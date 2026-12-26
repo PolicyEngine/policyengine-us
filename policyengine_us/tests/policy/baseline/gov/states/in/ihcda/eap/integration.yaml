@@ -1594,13 +1594,16 @@
     in_eap_household_size: [1, 1, 2, 2, 2, 1, 2, 2, 2]
     in_eap: [375, 0, 250, 0, 250, 0, 325, 0, 0]
 
-- name: Case 32, PY2027 stay of one month in a hospital is not an absence.
+- name: Case 32, PY2027 stay in a facility for part of the year does not settle who counts.
   # Section 3.3 (page 22) leaves out members who are "out of the household for three (3)
-  # months or longer".
-  # Household 1: a spouse in a medical facility in January only. Two people with $36,000:
-  # $200 as household 4 of Case 23.
-  # Household 2: the same stay from January to March. One person is left, and $36,000 is
-  # above $34,635.
+  # months or longer". The month of the application is not an input, so after a stay for
+  # part of the year the award does not move: everyone in the SPM unit counts, and SPM
+  # units stand alone. The last month given holds for the rest of the year.
+  # Household 1: a spouse in a medical facility in January. Two people with $36,000: $200
+  # as household 4 of Case 23.
+  # Household 2: the same stay from January to March gives the same.
+  # Household 3: an unrelated adult in prison from January to June. The other SPM unit is
+  # one person, and $36,000 is above $34,635.
   period: 2027
   input:
     people:
@@ -1611,6 +1614,7 @@
         age: 44
         is_in_medicaid_facility:
           2027-01: true
+          2027-02: false
       adult2:
         age: 45
         employment_income: 36_000
@@ -1620,6 +1624,20 @@
           2027-01: true
           2027-02: true
           2027-03: true
+          2027-04: false
+      adult3:
+        age: 45
+        employment_income: 36_000
+      prisoner3:
+        age: 30
+        is_incarcerated:
+          2027-01: true
+          2027-02: true
+          2027-03: true
+          2027-04: true
+          2027-05: true
+          2027-06: true
+          2027-07: false
     spm_units:
       unit1:
         members: [adult1, spouse1]
@@ -1631,6 +1649,14 @@
         heating_type: NATURAL_GAS
         gas_expense: 1_000
         pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [adult3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      prisoner_unit3:
+        members: [prisoner3]
+        heating_type: NATURAL_GAS
     households:
       household1:
         members: [adult1, spouse1]
@@ -1638,7 +1664,246 @@
       household2:
         members: [adult2, spouse2]
         state_code: IN
+      household3:
+        members: [adult3, prisoner3]
+        state_code: IN
   output:
-    in_eap_excluded_person: [false, false, false, true]
-    in_eap_household_size: [2, 1]
-    in_eap: [200, 0]
+    in_eap_excluded_person: [false, false, false, false, false, false]
+    in_eap_household_size: [2, 2, 1, 1]
+    in_eap: [200, 200, 0, 0]
+
+- name: Case 33, PY2026 SPM units stand alone where an adult student can be on exchange or a roommate.
+  # Section 3.3 (page 25) leaves out exchange students, and Section 3.2 (page 23) counts
+  # the income of a roommate. An adult noncitizen in secondary school can be either.
+  # Household 1: two roommates and such a student. $36,000 for two people would give $200,
+  # and with the student's wages $52,000 is above the two-person limit of $43,882. Until an
+  # input tells the two apart, the award does not move: one person with $36,000 is above
+  # $33,556.
+  # Household 2 has a student aged 17, whose wages do not count anyway: two people with
+  # $36,000. $9,000 for three months is above $8,227: 2 + 3 + 1 = 6 points x $25 + $50 =
+  # $200.
+  # Household 3 has a citizen of the same age as in household 1: three people with $52,000,
+  # within $54,207. $13,000 for three months is above $10,163: $200.
+  period: 2026
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 36_000
+      roommate1:
+        age: 30
+      student1:
+        age: 19
+        employment_income: 16_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      adult2:
+        age: 45
+        employment_income: 36_000
+      roommate2:
+        age: 30
+      student2:
+        age: 17
+        employment_income: 16_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      adult3:
+        age: 45
+        employment_income: 36_000
+      roommate3:
+        age: 30
+      student3:
+        age: 19
+        employment_income: 16_000
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit1:
+        members: [adult1]
+      tax_unit2:
+        members: [roommate1]
+      tax_unit3:
+        members: [student1]
+      tax_unit4:
+        members: [adult2]
+      tax_unit5:
+        members: [roommate2]
+      tax_unit6:
+        members: [student2]
+      tax_unit7:
+        members: [adult3]
+      tax_unit8:
+        members: [roommate3]
+      tax_unit9:
+        members: [student3]
+    spm_units:
+      adult_unit1:
+        members: [adult1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit1:
+        members: [roommate1]
+        heating_type: NATURAL_GAS
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+      adult_unit2:
+        members: [adult2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+      student_unit2:
+        members: [student2]
+        heating_type: NATURAL_GAS
+      adult_unit3:
+        members: [adult3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit3:
+        members: [roommate3]
+        heating_type: NATURAL_GAS
+      student_unit3:
+        members: [student3]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [adult1, roommate1, student1]
+        state_code: IN
+      household2:
+        members: [adult2, roommate2, student2]
+        state_code: IN
+      household3:
+        members: [adult3, roommate3, student3]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true, true, false, false, false, false, false, false]
+    in_eap: [0, 0, 0, 200, 0, 0, 200, 0, 0]
+
+- name: Case 34, PY2026 foster placement for part of the year does not settle who counts.
+  # Section 3.3 (page 25) leaves out foster children but counts them once "the adults in the
+  # household" adopt them. The month of the application is not an input, so after a
+  # placement for part of the year the award does not move. The last month given holds for
+  # the rest of the year.
+  # Household 1: a child aged 5 in foster care in January. Two people with $36,000, within
+  # $43,882. $9,000 for three months is above $8,227: 2 + 3 + 1 + 2 = 8 points x $25 + $50 =
+  # $250.
+  # Household 2: the same child in foster care all year. One person with $36,000 is above
+  # $33,556.
+  # Household 3: a child aged 9 in foster care in January with an own SPM unit. The parent's
+  # SPM unit stands alone and is above the same limit.
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 36_000
+      child1:
+        age: 5
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+      parent2:
+        age: 40
+        employment_income: 36_000
+      child2:
+        age: 5
+        is_in_foster_care:
+          2026-01: true
+          2026-02: true
+      parent3:
+        age: 40
+        employment_income: 36_000
+      child3:
+        age: 9
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      family2:
+        members: [parent2, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      parent_unit3:
+        members: [parent3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      child_unit3:
+        members: [child3]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: IN
+      household2:
+        members: [parent2, child2]
+        state_code: IN
+      household3:
+        members: [parent3, child3]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, false, true, true]
+    in_eap_household_member: [true, true, true, false, true, true]
+    in_eap: [250, 0, 0, 0]
+
+- name: Case 35, PY2020 counts a foster child and a spouse in prison.
+  # No manual before PY2021 was found, so earlier years count everyone.
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 40
+      foster_child:
+        age: 9
+        is_in_foster_care: true
+      spouse:
+        age: 41
+        is_incarcerated: true
+    spm_units:
+      family:
+        members: [parent, foster_child, spouse]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [parent, foster_child, spouse]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, true, true]
+
+- name: Case 36, PY2021 leaves out a foster child and a spouse in prison.
+  # Section 3.3 of the PY2021 manual (pages 19-20) leaves both out.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 40
+      foster_child:
+        age: 9
+        is_in_foster_care: true
+      spouse:
+        age: 41
+        is_incarcerated: true
+    spm_units:
+      family:
+        members: [parent, foster_child, spouse]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [parent, foster_child, spouse]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, false, false]

@@ -20,7 +20,7 @@ class in_eap_separate_household(Variable):
         # Section 3.2 makes everyone in the residence one household. The PY2025 manual
         # counts roommates but not boarders, and the inputs cannot tell the two apart, so
         # through PY2025 each SPM unit stands alone. From PY2026 all SPM units of a home
-        # stand alone in two kinds of homes, until an input settles them.
+        # stand alone in four kinds of homes, until an input settles them.
         p = parameters(period).gov.states["in"].ihcda.eap
         person = spm_unit.members
         age = person("age", period)
@@ -28,7 +28,7 @@ class in_eap_separate_household(Variable):
         # 1. Section 3.3 leaves out foster children and gives no age. A youth aged 18 or
         # over in foster care who has an SPM unit alone in someone else's home can be a
         # foster child or a roommate.
-        foster = person("is_in_foster_care", period.first_month)
+        foster = any_month(person, period, ["is_in_foster_care"])
         foster_youth = adult & person.spm_unit.all(foster)
         foster_home = spm_unit.household.any(foster_youth) & spm_unit.household.any(
             adult & ~foster
@@ -39,7 +39,8 @@ class in_eap_separate_household(Variable):
         # qualified_medicaid_waiver_payments marks the stipend of a caregiver, so it
         # settles who its recipient is.
         stipend_known = person("qualified_medicaid_waiver_payments", period) > 0
-        unsettled = ~stipend_known & ~person("in_eap_excluded_person", period)
+        counted = ~person("in_eap_excluded_person", period)
+        unsettled = ~stipend_known & counted
         earner = (person("employment_income", period) > 0) | (
             person("self_employment_income", period) > 0
         )
@@ -55,4 +56,31 @@ class in_eap_separate_household(Variable):
             may_need_care
         )
         caregiver_home = spm_unit.household.any(possible_caregiver & in_other_units)
-        return (not p.eligibility.boarder_counted) | foster_home | caregiver_home
+        # 3. Section 3.3 leaves out exchange students. An adult in secondary school who
+        # is neither a citizen nor a qualified noncitizen can be one, or can be a
+        # roommate whose income counts. The student is left out in a home with one other
+        # SPM unit, which then keeps the award it gets alone. With two or more other
+        # units, leaving the student out would change their award.
+        student = (
+            adult
+            & person("is_in_secondary_school", period)
+            & ~person("is_citizen_or_legal_immigrant", period)
+            & ~counted
+        )
+        has_roommate = counted & (
+            person.household.sum(counted) > person.spm_unit.sum(counted)
+        )
+        student_home = spm_unit.household.any(student) & spm_unit.household.any(
+            has_roommate
+        )
+        # 4. A foster child or an adult in a facility for part of the year counts or not
+        # depending on the month of the application.
+        part_year = any_month(person, period, ["in_eap_excluded_in_month"]) & counted
+        part_year_home = spm_unit.household.any(part_year)
+        return (
+            (not p.eligibility.boarder_counted)
+            | foster_home
+            | caregiver_home
+            | student_home
+            | part_year_home
+        )
