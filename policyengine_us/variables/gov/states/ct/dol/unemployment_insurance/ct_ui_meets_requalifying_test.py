@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
+from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_weekly_benefit_amount import (
+    weekly_amount,
+)
 
 
 class ct_ui_meets_requalifying_test(Variable):
@@ -35,18 +43,32 @@ class ct_ui_meets_requalifying_test(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ct.dol.unemployment_insurance.eligibility
         paid_in_prior_benefit_year = person(
             "unemployment_insurance_received_in_prior_benefit_year", period
         )
-        wages = person(
-            "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+        wages = whole_cents(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            )
         )
-        weekly_benefit_amount = person("ct_ui_weekly_benefit_amount", period)
-        required = max_(
-            p.requalifying_min_wages,
-            p.requalifying_wba_multiple * weekly_benefit_amount,
+
+        def meets_requirement(tree, undated):
+            ui = tree.gov.states.ct.dol.unemployment_insurance
+            p = ui.eligibility
+            amount = (
+                person("ct_ui_weekly_benefit_amount", period)
+                if undated
+                else weekly_amount(person, period, ui.wba)
+            )
+            cents = whole_cents(amount)
+            meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
+            return (wages >= whole_cents(p.requalifying_min_wages)) & meets_multiple
+
+        return ~paid_in_prior_benefit_year | meets_at_start(
+            person,
+            period,
+            parameters,
+            "2020-10-04",
+            meets_requirement,
+            partial_earnings=whole_cents(person("ct_ui_gross_weekly_earnings", period)),
         )
-        required_cents = np.round(required * 100).astype(int)
-        wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
-        return ~paid_in_prior_benefit_year | (wage_cents >= required_cents)

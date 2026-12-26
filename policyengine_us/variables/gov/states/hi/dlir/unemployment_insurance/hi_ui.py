@@ -137,6 +137,13 @@ class hi_ui(Variable):
     - Failing this test does not change hi_ui_weekly_benefit_amount or
       hi_ui_maximum_benefit_amount, but the claimant is paid nothing.
 
+    Enter unemployment_insurance_benefit_year_start_day for the later
+    benefit year, counting back from January 1 for a continuing claim.
+    Only the requalification test uses that date. Zero or a blank keeps
+    January 1. Payment still uses this year's weekly rate, which can be
+    too high. Enter only the remaining weeks in weeks_unemployed, including
+    any modeled waiting week. Enter zero if the claim is exhausted.
+
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own: a remaining balance, benefits already paid or a
     waiting week already served in the prior year is not modeled. The model
@@ -168,13 +175,12 @@ class hi_ui(Variable):
     which the benefit year began (§ 383-22(b)); the model uses the simulated
     year's. So a claim whose benefit year began in 2025 gets up to $868 a week
     in a 2026 run instead of $835. With high-quarter wages above $18,207, it is
-    also wrongly refused if wages since the earlier year began are $4,175.00 to
-    $4,339.99, or if base-period wages are $21,710.00 to $22,567.99.
-    High-quarter wages of $17,535.01 to $18,207.00 give narrower ranges from the
-    same lower ends. The same kind of error follows whenever the maximum changes
-    from one year to the next.
+    still wrongly refused if base-period wages are $21,710.00 to $22,567.99.
+    With a 2025 start entered, the requalification test uses at most
+    5 x $835 = $4,175. At $17,550 in the high quarter, 26 full weeks pay
+    $21,736 at $836 instead of $21,710 at $835.
 
-    Parameters are read on January 1 of the simulated year. Those of the
+    Payment parameters are read on January 1 of the simulated year. Those of the
     statutory regime that 1991 Act 68 began carry its true start date,
     January 5, 1992 (benefit years beginning after January 4, 1992), so a
     YEAR run applies them from 1993. The published maximum weekly benefit
@@ -186,7 +192,7 @@ class hi_ui(Variable):
     partial claim (attachment to a regular employer, full-time worker, lack of
     full-time work); the § 383-22(b) annual derivation of the maximum weekly
     benefit amount from the state average weekly wage (only the published
-    dollar amount is parameterized) and its application by benefit-year start
+    dollar amount is parameterized) and its application to payments by benefit-year start
     date rather than calendar year; non-monetary eligibility under
     § 383-29(a)(1)-(3) and (6) and § 383-29(b); disqualifications under
     § 383-30; offsets for pensions, separation pay, workers' compensation and

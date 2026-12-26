@@ -16,10 +16,17 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "Zero, the default, reads the period's first day, the same amounts an "
         "annual period reads without it. A day after the end of the period "
         "reads its last day. A start before the earliest amounts a state "
-        "model holds reads those earliest amounts. The input does not model a "
-        "benefit year that began in an earlier period, which also needs the "
-        "earlier amounts and the benefits already paid; negative days are "
-        "reserved for that and read the period's first day for now. A value "
+        "model holds reads those earliest amounts. For requalification in "
+        "Hawaii, Louisiana, Connecticut, Maine and Rhode Island, count a "
+        "negative day back from the first day. In 2027, -292 means January "
+        "1, 2027 less 292 days, or March 15, 2026. Other uses still treat "
+        "negative days as zero. In these five states only the requalification "
+        "test uses this date. Payments still use the modeled year's rates. "
+        "In Connecticut, Louisiana and Maine a continuing partial claim "
+        "with weekly earnings keeps a January 1 refusal to avoid opening "
+        "it at too high a rate. Enter weeks_unemployed for the remaining weeks in this period, "
+        "including the modeled waiting week where applicable. Enter zero "
+        "when benefits are exhausted. No balance carries over. A value "
         "set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
         "a rule the law keys to one of those days needs its own input."
@@ -39,8 +46,8 @@ def benefit_year_start_dates(days, period):
     """Return the calendar date of each day-of-period number in a period.
 
     Day 1 is the period's first day, and so is day 0, the default. Negative
-    days also give the first day for now; they are reserved for benefit years
-    that began in an earlier period. Days past the end give the last day. It
+    days give the first day here. The five requalification tests handle them
+    separately. Days past the end give the last day. It
     serves any day-of-period input, such as a benefit-year start or a filing
     day. It reads a single day or a one-dimensional array of integer days, an
     ndarray subclass included, as plain integers. An array with more than one

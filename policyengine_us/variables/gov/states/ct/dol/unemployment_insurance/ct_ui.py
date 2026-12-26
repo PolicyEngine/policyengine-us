@@ -45,7 +45,7 @@ class ct_ui(Variable):
     $18,278 to $20,228, twenty-six times the maximum rate without and with
     the $75 allowance.
 
-    Rates and limits are the parameters in force on January 1 of the period.
+    Payment rates and limits are the parameters in force on January 1 of the period.
     Under § 31-231a(b)(4)(A), any increase in the maximum rate takes effect
     on the first Sunday in October, and the maximum does not increase for
     benefit years beginning from the first Sunday in October 2024 until the
@@ -83,7 +83,7 @@ class ct_ui(Variable):
       year is the model's choice. For a repaid year, the model follows what is
       marked.
     - Amount: the larger of $300 and five times the new benefit year's rate
-      (ct_ui_weekly_benefit_amount). The $300 is larger when the rate is below
+      at the start of that year. The $300 is larger when the rate is below
       $60. Neither the statute nor the regulation (Regs., Conn. State Agencies
       § 31-236-55) says which year's rate to use. CT DOL's benefits guide uses
       "the weekly benefit rate calculated for your second benefit year", and
@@ -187,6 +187,17 @@ class ct_ui(Variable):
       inputs to false and zero only if Connecticut paid no benefits in any
       earlier year.
 
+    Enter unemployment_insurance_benefit_year_start_day for the later
+    benefit year, counting back from January 1 for a continuing claim.
+    Only the requalification test uses that date. Zero or a blank keeps
+    January 1. Payment still uses this year's weekly rate, which can be
+    too high. Enter only the remaining weeks in weeks_unemployed. Enter
+    zero if the claim is exhausted.
+    For a continuing claim with positive weekly earnings, the model keeps
+    a January 1 refusal even if the earlier threshold would allow payment.
+    After the earnings deduction, paying at the new rate can overpay by
+    more than the whole partial benefit due.
+
     Claims that run past January 1. The model works out each calendar year on
     its own. It gives a new maximum benefit amount, whatever the claim has
     already used, and applies the minimum and maximum rates of the new
@@ -200,19 +211,13 @@ class ct_ui(Variable):
       claim with $600.00 to $1,599.99 in 2024. This cannot change the test for
       a later benefit year, because five times any of these minimums is below
       $300.
-    - Maximum: an October increase moves five times the maximum rate as well.
-      Take a claimant whose uncapped rate is $721 or more. A claim that began
-      in October to December 2023 is tested in 2023 against 5 x $703 = $3,515,
-      not 5 x $721 = $3,605. One that began before that October, at the $703
-      maximum, is tested in 2024 against $3,605, not $3,515. For an uncapped
-      rate of $704 to $720, read five times that rate in place of $3,605. So
-      wages of $3,515.00 to $3,604.99 since the earlier year began can give the
-      wrong answer. So can $3,425.00 to $3,514.99 around October 2022 and
-      $3,335.00 to $3,424.99 around October 2021. The maximum cannot rise again
-      before October 2028.
+    - Maximum: with a start date entered, the test uses at most
+      5 x $703 = $3,515 for September 2023 and 5 x $721 = $3,605 from
+      October 1, 2023. A December 2023 start therefore uses $721 even
+      in a 2023 run. Payment in 2024 still uses up to $721 for both.
 
     Not modeled: a claim whose benefit year spans two calendar years (no
-    balance or prior payments carry across January 1, and each period uses the
+    balance or prior payments carry across January 1, and each period pays at the
     rates in force on its January 1); the 53rd week that § 31-230(a) adds when
     a benefit year would otherwise end before the end of the third complete
     calendar quarter after the one it began in; the alternative base period

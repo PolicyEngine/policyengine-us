@@ -152,18 +152,28 @@ class me_ui(Variable):
       history inputs to false and zero only if no earlier year paid benefits
       under Maine's law.
 
+    Enter unemployment_insurance_benefit_year_start_day for the later
+    benefit year, counting back from January 1 for a continuing claim.
+    Only the requalification test uses that date. Zero or a blank keeps
+    January 1. Payment still uses this year's weekly rate, which can be
+    too high. Enter only the remaining weeks in weeks_unemployed, including
+    any modeled waiting week. Enter zero if the claim is exhausted.
+    For a continuing claim with positive weekly earnings, the model keeps
+    a January 1 refusal even if the earlier threshold would allow payment.
+    After the earnings deduction, paying at the new rate can overpay by
+    more than the whole partial benefit due.
+
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
     new amounts start each June 1 (§§ 1191(2) and 1192-A(2)(F)). The model
-    uses the amounts in effect on January 1 for the whole calendar year, so it
-    applies the previous June's amounts to a claim filed on or after June 1.
+    uses January 1 amounts for payment and base-period tests all year. A claim
+    filed on or after June 1 therefore uses the previous June's amounts.
     In 2026 it uses $7,193.04, $2,397.68 and $623, where a claim filed from
-    June 1, 2026 has $7,494.72, $2,498.24 and $649. For a claimant at the
-    maximum it asks for 8 x $623 = $4,984 of pay since the earlier year began,
-    where the law asks for up to 8 x $649 = $5,192. A claim filed January 1 to
-    May 31 that continues into the next calendar year moves to the new
-    amounts, though the law keeps the old ones: a claim filed at the $623
-    maximum in early 2026 is tested at up to $5,192 in 2027.
+    June 1, 2026 has $7,494.72, $2,498.24 and $649.
+    For requalification, a March 2026 start entered in 2027 still requires
+    at most 8 x $623 = $4,984. A June 1, 2026 start entered in 2026 can
+    require 8 x $649 = $5,192. Use the start as a proxy for filing when
+    the two dates differ.
 
     Not modeled: alternate and extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based

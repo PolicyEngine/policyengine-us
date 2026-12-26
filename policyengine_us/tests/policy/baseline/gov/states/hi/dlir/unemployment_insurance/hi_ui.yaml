@@ -190,3 +190,19 @@
       person1:
         hi_ui_monetarily_eligible: false
         hi_ui: 0
+
+- name: Benefit year start day -4 in 2026 with 27 weeks claimed
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui_high_quarter_wages: 17550
+    hi_ui_quarters_with_wages: 2
+    hi_ui_base_period_wages: 32000
+    weeks_unemployed: 27
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4179
+  output:
+    # 5 x 835 = 4,175. Payment still uses 26 x ceil(17,550 / 21) = 21,736.
+    hi_ui_meets_requalifying_test: true
+    hi_ui: 21736

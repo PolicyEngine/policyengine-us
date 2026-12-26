@@ -257,3 +257,68 @@
     ct_ui_weekly_payable: 100
     ct_ui_maximum_benefit_amount: 13_000
     ct_ui: 5_200
+
+- name: Benefit year start day -4 in 2024 with 20 weeks claimed
+  period: 2024
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 25000
+    ct_ui_second_high_quarter_wages: 24000
+    ct_ui_base_period_wages: 49000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+  output:
+    # December already uses the October 1 maximum. 3,550 < 5 x 721.
+    ct_ui_meets_requalifying_test: false
+    ct_ui: 0
+
+- name: Benefit year start day -99 in 2024 with 20 weeks claimed
+  period: 2024
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 25000
+    ct_ui_second_high_quarter_wages: 24000
+    ct_ui_base_period_wages: 49000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -99
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+  output:
+    # September 24 uses 5 x 703 = 3,515. Payment still uses 20 x 721.
+    ct_ui_meets_requalifying_test: true
+    ct_ui: 14420
+
+- name: Benefit year start day 274 in 2023 with 8 weeks claimed
+  period: 2023
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 25000
+    ct_ui_second_high_quarter_wages: 24000
+    ct_ui_base_period_wages: 49000
+    weeks_unemployed: 8
+    unemployment_insurance_benefit_year_start_day: 274
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3604.99
+  output:
+    # October 1 raises the threshold to 5 x 721 = 3,605.
+    ct_ui_meets_requalifying_test: false
+    ct_ui: 0
+
+- name: Continuing partial claim keeps annual refusal when opening it would increase the error
+  period: 2024
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 25000
+    ct_ui_second_high_quarter_wages: 24000
+    ct_ui_base_period_wages: 49000
+    ct_ui_gross_weekly_earnings: 1053
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -99
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+  output:
+    # 703 - 702 = 1 per week. At 721 the model would pay 19.
+    # Keep the existing zero until payment uses the claim rate too.
+    ct_ui: 0
