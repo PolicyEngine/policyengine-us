@@ -7,20 +7,20 @@
     gambling_winnings: {2026: 30.03}
     wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
   output:
-    # 3,003 - 1,999 - 1,004 = 0 cents remaining.
+    # $19.99 in January + $10.04 in February = $30.03, so March has $0.
     wy_ssp_countable_gambling_winnings: 0
     wy_ssp_eligible: true
     wy_ssp: 20
 
-- name: One cent of unallocated annual income still counts.
+- name: One cent of cash received in March counts.
   period: 2026-03
   input:
     state_code: {2026: WY}
     receives_ssi: true
     gambling_winnings: {2026: 30.04}
-    wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
+    wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04, 2026-03: 0.01}
   output:
-    # ($30.04 - $30.03) / 12 > $0 in March.
+    # $30.04 - $19.99 - $10.04 = $0.01 received in March, above $0.
     wy_ssp_eligible: false
     wy_ssp: 0
 
@@ -32,7 +32,7 @@
     gambling_winnings: {2026: 119.99}
     wy_ssp_monthly_gambling_winnings: {2026-07: 120}
   output:
-    # max($119.99 - $120, 0) = $0 to spread. July retains $120.
+    # July counts its $120. The annual total adds nothing to June or August.
     wy_ssp_countable_gambling_winnings: {2026-06: 0, 2026-07: 120, 2026-08: 0}
     wy_ssp: {2026-06: 20, 2026-07: 0, 2026-08: 20}
 
@@ -44,7 +44,7 @@
     gambling_winnings: {2026: 120}
     wy_ssp_monthly_gambling_winnings: {2026-06: -120, 2026-07: 120}
   output:
-    # M200 counts money received. $120 - ($0 + $120) leaves $0 to spread.
+    # M200 counts money received: max(-$120, 0) = $0 in June and $120 in July.
     wy_ssp_countable_gambling_winnings: {2026-06: 0, 2026-07: 120, 2026-08: 0}
     wy_ssp: {2026-06: 20, 2026-07: 0, 2026-08: 20}
 
@@ -78,10 +78,14 @@
     state_code: {2026: WY}
     age: {2026: 65}
     gambling_winnings: {2026: 240}
-    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
-    wy_ssp_gambling_winnings_deductions: {2026-07: 130}
+    # $240 - $120 = $120 comes at $10 a month. July has $120 + $10 = $130.
+    wy_ssp_monthly_gambling_winnings:
+      {2026-01: 10, 2026-02: 10, 2026-03: 10, 2026-04: 10, 2026-05: 10, 2026-06: 10,
+       2026-07: 130, 2026-08: 10, 2026-09: 10, 2026-10: 10, 2026-11: 10, 2026-12: 10}
+    # M200 nets the payment, so $130 of fees stops at the $120 prize.
+    wy_ssp_gambling_winnings_deductions: {2026-07: 120}
   output:
-    # M200 nets the payment. max($120 - $130, 0) + ($240 - $120) / 12 = $10.
+    # $130 - $120 = $10.
     wy_ssp_countable_gambling_winnings: 10
     wy_ssp_eligible: false
     wy_ssp: 0
@@ -104,24 +108,25 @@
     state_code: {2026: WY}
     age: {2026: 65}
     gambling_winnings: {2026: 120}
-    wy_ssp_noncash_gambling_winnings: {2026: 120}
   output:
-    # IRS Topic 419 includes $120. M200 money received = $120 - $120 = $0.
+    # IRS Topic 419 includes $120. M200 counts money received, which is $0.
     gambling_winnings: {2026: 120}
     wy_ssp_countable_gambling_winnings: 0
     wy_ssp_eligible: true
     wy_ssp: 20
 
-- name: Dated cash and noncash prizes both reduce the undated balance.
+- name: Recurring cash adds to a dated prize, and a noncash prize adds nothing.
   period: 2026-07
   input:
     state_code: {2026: WY}
     age: {2026: 65}
     gambling_winnings: {2026: 300}
-    wy_ssp_noncash_gambling_winnings: {2026: 60}
-    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
+    # $300 - $60 noncash = $240 of cash: $120 in July and $120 at $10 a month.
+    wy_ssp_monthly_gambling_winnings:
+      {2026-01: 10, 2026-02: 10, 2026-03: 10, 2026-04: 10, 2026-05: 10, 2026-06: 10,
+       2026-07: 130, 2026-08: 10, 2026-09: 10, 2026-10: 10, 2026-11: 10, 2026-12: 10}
   output:
-    # ($300 - $60 - $120) / 12 = $10, plus July's $120.
+    # $120 / 12 = $10 in June. July has $10 + $120 = $130.
     wy_ssp_countable_gambling_winnings: {2026-06: 10, 2026-07: 130}
 
 - name: A supplied countable amount determines eligibility.
@@ -130,9 +135,10 @@
     state_code: {2026: WY}
     age: {2026: 65}
     gambling_winnings: {2026: 120}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
     wy_ssp_countable_gambling_winnings: 0
   output:
-    # Supplied $0 replaces the $120 / 12 estimate.
+    # Supplied $0 replaces the $120 received in July.
     wy_ssp_eligible: true
     wy_ssp: 20
 
@@ -151,7 +157,83 @@
     state_code: {2018: WY}
     age: {2018: 65}
     gambling_winnings: {2018: 12}
+    wy_ssp_monthly_gambling_winnings: {2018: 12}
   output:
-    # The model applies the sole-income test throughout. $12 / 12 = $1 > $0.
+    # The model applies the sole-income test throughout. $12 / 12 = $1 received
+    # in each month, above $0.
     wy_ssp_eligible: {2018-08: false, 2018-09: false, 2018-10: false}
     wy_ssp: {2018-08: 0, 2018-09: 0, 2018-10: 0}
+
+# W.S. 42-2-103(d): the payment is due "for each month the condition exists".
+- name: One prize known only from the annual total does not end the supplement all year.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    # One $12 prize, won in July and entered only in the annual total.
+    gambling_winnings: {2026: 12}
+  output:
+    # January has $0 of other income, so SSP is $20.
+    wy_ssp_countable_gambling_winnings: 0
+    wy_ssp_eligible: true
+    wy_ssp: 20
+
+- name: The same prize entered in July ends only July's supplement.
+  period: 2026
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    gambling_winnings: {2026: 12}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+  output:
+    # $20 * 11 months = $220. July has $12 of other income and pays $0.
+    wy_ssp: 220
+
+# The model carries gambling_winnings into later years, but not the monthly input.
+- name: A prize entered in July 2026 does not reach the 2027 supplement.
+  period: 2027
+  input:
+    state_code: {2026: WY, 2027: WY}
+    age: {2026: 71, 2027: 72}
+    gambling_winnings: {2026: 12}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+  output:
+    # The prize is income in July 2026 only. 2027 has $0 of other income in each
+    # month, so SSP is $20 * 12 months = $240.
+    wy_ssp: 240
+
+- name: Winnings of $10 a month entered for 2026 and 2027 end the 2027 supplement.
+  period: 2027
+  input:
+    state_code: {2026: WY, 2027: WY}
+    age: {2026: 71, 2027: 72}
+    gambling_winnings: {2026: 120, 2027: 120}
+    wy_ssp_monthly_gambling_winnings: {2026: 120, 2027: 120}
+  output:
+    # $120 / 12 = $10 of other income in each month of 2027, so SSP is $0.
+    wy_ssp: 0
+
+- name: Large prizes entered in the months received leave no income in January.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    # $131,071.01 + $1 = $131,072.01.
+    gambling_winnings: {2026: 131_072.01}
+    wy_ssp_monthly_gambling_winnings: {2026-06: 131_071.01, 2026-07: 1}
+  output:
+    # January has $0 of other income and pays $20.
+    # June has $131,071.01 and July has $1, so both pay $0.
+    wy_ssp: {2026-01: 20, 2026-06: 0, 2026-07: 0}
+
+- name: One cent received in January ends January's supplement beside large prizes.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    # $0.01 + $131,071.01 + $1 = $131,072.02.
+    gambling_winnings: {2026: 131_072.02}
+    wy_ssp_monthly_gambling_winnings: {2026-01: 0.01, 2026-06: 131_071.01, 2026-07: 1}
+  output:
+    # January has $0.01 of other income, above $0, so SSP is $0.
+    wy_ssp: 0

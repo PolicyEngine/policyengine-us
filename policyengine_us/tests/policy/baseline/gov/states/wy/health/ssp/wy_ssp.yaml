@@ -209,6 +209,9 @@
       2026: 65
     gambling_winnings:
       2026: 120
+    # A prize every month: $120 / 12 = $10 received in each month.
+    wy_ssp_monthly_gambling_winnings:
+      2026: 120
   output:
     # The federal SSI model omits prizes from unearned income.
     # Modeled federal SSI is $994 - $0 = $994.
@@ -243,8 +246,10 @@
       2021: 65
     gambling_winnings:
       2021: 120
+    wy_ssp_monthly_gambling_winnings:
+      2021: 120
   output:
-    # $120 / 12 = $10 of other income in June, so SSP is $0.
+    # A prize every month: $120 / 12 = $10 of other income in June, so SSP is $0.
     wy_ssp_eligible: false
     wy_ssp: 0
 
@@ -278,11 +283,13 @@
       2026: 65
     gambling_winnings:
       2026: 120
+    wy_ssp_monthly_gambling_winnings:
+      2026: 120
     wy_ssp_gambling_winnings_deductions:
       2026-06: 10  # Required legal fees.
       2026-07: 10  # Payer-designated medical amount.
   output:
-    # $120 / 12 = $10 per month. $10 - $10 = $0 in June and July.
+    # A prize every month: $120 / 12 = $10 per month. $10 - $10 = $0 in June and July.
     # August has no deduction, so $10 - $0 = $10 and SSP is $0.
     wy_ssp_countable_gambling_winnings:
       2026-06: 0
@@ -309,7 +316,7 @@
     wy_ssp_monthly_gambling_winnings:
       2026-07: 120
   output:
-    # The July prize accounts for all $120 of the full-year winnings.
+    # The $120 in gambling_winnings is the July prize, not a second one.
     # June and August have $0 and pay $20. July has $120 and pays $0.
     wy_ssp_countable_gambling_winnings:
       2026-06: 0
