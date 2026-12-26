@@ -146,25 +146,25 @@
       licensed_at_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        pension_income: {2026: 18_012.72}
+        pension_income: {2026: 18_636.72}
         ssi: {2026-01: 0}
         in_resides_in_licensed_residential_facility: true
       county_at_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        pension_income: {2026: 13_504.92}
+        pension_income: {2026: 14_128.92}
         ssi: {2026-01: 0}
         in_resides_in_unlicensed_residential_facility: true
       licensed_over_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        pension_income: {2026: 18_012.84}
+        pension_income: {2026: 18_636.84}
         ssi: {2026-01: 0}
         in_resides_in_licensed_residential_facility: true
       county_over_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        pension_income: {2026: 13_505.04}
+        pension_income: {2026: 14_129.04}
         ssi: {2026-01: 0}
         in_resides_in_unlicensed_residential_facility: true
     households:
@@ -178,7 +178,7 @@
       - UNLICENSED_RESIDENTIAL
       - LICENSED_RESIDENTIAL
       - UNLICENSED_RESIDENTIAL
-    # Annual pensions / 12 give $1,501.06, $1,125.41, $1,501.07 and $1,125.42.
+    # Annual pensions / 12 less $52 give $1,501.06, $1,125.41, $1,501.07 and $1,125.42.
     # The first two meet their ceilings. The other two exceed them by $0.01.
     in_ssp_rcap_eligible: [true, true, false, false]
 
@@ -271,11 +271,11 @@
       home_worker: {members: [worker], state_code: IN}
   output:
     # $48,000 / 12 = $4,000. The loss counts as zero.
-    # $4,000 - ($4,000 - $16) / 2 = $2,008 > $1,501.06.
+    # $4,000 - $52 - ($4,000 - $16) / 2 = $1,956 > $1,501.06.
     in_ssp_rcap_eligible: [false, false]
     in_ssp_rcap: [0, 0]
 
-- name: Indiana RCAP rounds half cents consistently across pension splits.
+- name: Indiana RCAP detects fractional cents across pension splits.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -286,35 +286,35 @@
         in_resides_in_licensed_residential_facility: true
         ssi: {2026-01: 0}
         taxable_private_pension_income: {2026: 9000}
-        taxable_public_pension_income: {2026: 9012.78}
+        taxable_public_pension_income: {2026: 9636.74}
       second:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
         in_resides_in_licensed_residential_facility: true
         ssi: {2026-01: 0}
         taxable_private_pension_income: {2026: 9000.01}
-        taxable_public_pension_income: {2026: 9012.77}
+        taxable_public_pension_income: {2026: 9636.73}
       third:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
         in_resides_in_unlicensed_residential_facility: true
         ssi: {2026-01: 0}
         taxable_private_pension_income: {2026: 6000}
-        taxable_public_pension_income: {2026: 7504.98}
+        taxable_public_pension_income: {2026: 8128.94}
       fourth:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
         in_resides_in_unlicensed_residential_facility: true
         ssi: {2026-01: 0}
         taxable_private_pension_income: {2026: 6000.01}
-        taxable_public_pension_income: {2026: 7504.97}
+        taxable_public_pension_income: {2026: 8128.93}
     households:
       home_first: {members: [first], state_code: IN}
       home_second: {members: [second], state_code: IN}
       home_third: {members: [third], state_code: IN}
       home_fourth: {members: [fourth], state_code: IN}
   output:
-    # Totals $18,012.78 and $13,504.98 / 12 round up to $1,501.07 and $1,125.42.
+    # Both splits exceed the annualized ceiling plus $624 by two cents.
     in_ssp_rcap_eligible: [false, false, false, false]
 
 - name: Indiana RCAP includes both pension and supplied SSI at the licensed ceiling.
@@ -324,10 +324,10 @@
     state_code: IN
     medicaid_enrolled: {2026: true}
     in_resides_in_licensed_residential_facility: true
-    pension_income: {2026: 14_400}
+    pension_income: {2026: 15_024}
     ssi: {2026-01: 301.05, 2026-02: 301.06, 2026-03: 301.07}
   output:
-    # $14,400 / 12 + SSI = $1,501.05, $1,501.06 and $1,501.07.
+    # $15,024 / 12 - $52 + SSI = $1,501.05, $1,501.06 and $1,501.07.
     in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
 
 - name: Indiana RCAP exempts the additional earned allowance and qualifying retained taxes.
@@ -353,7 +353,7 @@
       home_worker: {members: [worker], state_code: IN}
       home_taxpayer: {members: [taxpayer], state_code: IN}
   output:
-    # Wages plus SSI less ($1,502 - $16 - $150) / 2 = $1,119.50. Pension less $1 = $1,501.
+    # After $52 and $668 exemptions, $1,067.50 counts. Pension less $53 gives $1,449.
     in_ssp_rcap_eligible: [true, true]
 
 - name: Indiana RCAP keeps strike benefits and wages separate from losses before the allowance.
@@ -367,7 +367,7 @@
         in_resides_in_unlicensed_residential_facility: true
         ssi: {2026-01: 0}
         employment_income: {2026: 12000}
-        strike_benefits: {2026: 2400}
+        strike_benefits: {2026: 3024}
         in_ssp_rcap_work_expenses: {2026-01: 900}
       licensed:
         age: {2026: 70}
@@ -381,7 +381,7 @@
       home_striker: {members: [striker], state_code: IN}
       home_licensed: {members: [licensed], state_code: IN}
   output:
-    # With $900 expenses, $1,200 - $42 = $1,158 and $1,600 - $342 = $1,258.
+    # $1,252 - $52 - $42 = $1,158 and $1,600 - $52 - $342 = $1,206.
     in_ssp_rcap_excess_income: [32.59, 0]
     in_ssp_rcap_eligible: [false, true]
 
@@ -426,7 +426,7 @@
     in_ssp_rcap_countable_resources: 1_999
     in_ssp_rcap_eligible: true
 
-- name: Indiana RCAP uses reported income and resources for the month under review.
+- name: Indiana RCAP averages annual wages and checks reported resources each month.
   period: 2026-01
   input:
     age: {2026: 70}
@@ -442,13 +442,11 @@
       2026-03: 2_000.01
       2026-11: 0
       2026-12: 0
-    in_ssp_rcap_reported_earnings: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-11: 0, 2026-12: 1_800}
-    in_ssp_rcap_reported_unearned_income: {2026-11: 1_501.07, 2026-12: 0}
     in_ssp_rcap_work_expenses: {2026-12: 1_200}
   output:
-    # Only January is below $2,000 in the first quarter. November is $0.01 over.
-    # December wages less ($1,800 - $16 - $1,200) / 2 = $1,508, not $150.
-    in_ssp_rcap_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-11: false, 2026-12: false}
+    # January and February meet the resource limit. March exceeds it.
+    # Wages average $150 even in December when expenses exhaust the earned exemption.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-11: true, 2026-12: true}
 
 - name: Indiana RCAP permits accumulated savings through the individual maximum.
   period: 2026-01
@@ -499,10 +497,10 @@
     state_code: IN
     medicaid_enrolled: {2026: true}
     in_resides_in_unlicensed_residential_facility: true
-    pension_income: {2026: 12_000}
+    pension_income: {2026: 12_624}
     ssi: {2026-01: 125.40, 2026-02: 125.41, 2026-03: 125.42}
   output:
-    # $12,000 / 12 plus SSI puts income one cent below, at and above $1,125.41.
+    # $12,624 / 12 less $52 plus SSI puts income one cent below, at and above $1,125.41.
     in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
 
 - name: Indiana RCAP subtracts the earned allowance once before comparing cents.
@@ -515,10 +513,10 @@
     in_resides_in_licensed_residential_facility: true
     employment_income: {2026: 18_024}
     in_ssp_rcap_work_expenses: {2026-01: 150, 2026-02: 150}
-    pension_income: {2026: 4_578.72}
+    pension_income: {2026: 5_202.72}
     ssi: {2026-01: 285.50, 2026-02: 285.51}
   output:
-    # ($1,502 - $16 - $150) / 2 = $668. Add $381.56 pension to $1,119.50.
+    # ($1,502 - $16 - $150) / 2 = $668. Add $433.56 pension to $1,067.50 after the $52 exemption.
     in_ssp_rcap_excess_income: {2026-01: 0, 2026-02: 0.01}
     in_ssp_rcap_eligible: {2026-01: true, 2026-02: false}
 
@@ -550,7 +548,7 @@
         age: {2017: 70}
         medicaid_enrolled: {2017: true}
         in_resides_in_licensed_residential_facility: {2017-09: true, 2017-10: true}
-        pension_income: {2017: 18_024}
+        pension_income: {2017: 18_648}
         ssi: {2017-09: 0, 2017-10: 0}
     households:
       first: {members: [savings], state_code: {2017: IN}}

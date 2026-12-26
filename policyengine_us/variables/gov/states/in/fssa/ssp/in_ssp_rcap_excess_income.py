@@ -16,13 +16,13 @@ class in_ssp_rcap_excess_income(Variable):
 
     def formula_2017_09_07(person, period, parameters):
         p = parameters(period)
-        limits = p.gov.states["in"].fssa.ssp.rcap.gross_income_limit
+        ssp = p.gov.states["in"].fssa.ssp
+        limits = ssp.rcap.gross_income_limit
         arrangement = person("in_ssp_living_arrangement", period)
         licensed = arrangement == arrangement.possible_values.LICENSED_RESIDENTIAL
         ceiling = where(licensed, limits.licensed, limits.county_home)
 
-        # Annual inputs arrive as float32. Recover cents before combining
-        # sources, then round half a cent up only after monthly conversion.
+        # Restore annual cents by source before adding or averaging.
         year = period.this_year
         earned_sources = p.gov.ssa.ssi.income.sources.earned
         earnings_by_source = [
@@ -30,14 +30,14 @@ class in_ssp_rcap_excess_income(Variable):
             for source in (*earned_sources, "farm_operations_income")
         ]
         earned = sum(earnings_by_source)
-        unearned = max_(_cents(person("ssi_unearned_income", year)), 0)
-        wages = person("in_ssp_rcap_reported_earnings", period)
-        other = person("in_ssp_rcap_reported_unearned_income", period)
-        earnings = where(wages >= 0, _cents(wages), earned / MONTHS_IN_YEAR)
-        other_income = where(other >= 0, _cents(other), unearned / MONTHS_IN_YEAR)
+        unearned = sum(
+            max_(_cents(person(source, year)), 0)
+            for source in p.gov.ssa.ssi.income.sources.unearned
+        )
+        earnings = earned / MONTHS_IN_YEAR
+        other_income = unearned / MONTHS_IN_YEAR
         expenses = max_(_cents(person("in_ssp_rcap_work_expenses", period)), 0)
         retained_tax = max_(_cents(person("in_ssp_rcap_retained_tax", period)), 0)
-        # FAQ 4(d) already includes the fixed personal allowance in the ceiling.
         allowance = limits.earned_share * max_(
             earnings - limits.earned_offset * 100 - expenses, 0
         )
@@ -45,10 +45,13 @@ class in_ssp_rcap_excess_income(Variable):
             earnings
             + other_income
             + _cents(person("ssi", period))
+            - ssp.personal_needs_allowance * 100
             - allowance
             - retained_tax
         )
-        return max_(np.floor(monthly + 0.5) - _cents(ceiling), 0) / 100
+        excess = monthly - _cents(ceiling)
+        # Report only excesses greater than one tenth of a cent.
+        return where(excess > 0.1, excess / 100, 0)
 
 
 def _cents(amount):

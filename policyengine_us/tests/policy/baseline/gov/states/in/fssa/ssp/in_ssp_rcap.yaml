@@ -151,13 +151,13 @@
       resident:
         age: {2026: 70}
         employment_income: {2026: 18_024}
-        in_ssp_rcap_work_expenses: {2026-01: 950}
+        in_ssp_rcap_work_expenses: {2026-01: 1_100}
         medicaid_enrolled: {2026: false}
         in_resides_in_licensed_residential_facility: true
     households:
       household: {members: [resident], state_code: IN}
   output:
-    # $1,502 + $285.50 - ($1,502 - $16 - $950) / 2 = $1,519.50 > $1,501.06.
+    # $1,502 + $285.50 - $52 - ($1,502 - $16 - $1,100) / 2 = $1,542.50.
     # Federal SSI remains $994 - ($1,502 - $85) / 2 = $285.50.
     ssi: 285.50
     in_ssp_rcap_eligible: false
@@ -170,13 +170,13 @@
       resident:
         age: {2026: 70}
         employment_income: {2026: 13_512}
-        in_ssp_rcap_work_expenses: {2026-10: 200}
+        in_ssp_rcap_work_expenses: {2026-10: 300}
         medicaid_enrolled: {2026: false}
         in_resides_in_unlicensed_residential_facility: true
     households:
       household: {members: [resident], state_code: {2026: IN}}
   output:
-    # $1,126 + $473.50 - ($1,126 - $16 - $200) / 2 = $1,144.50 > $1,125.41.
+    # $1,126 + $473.50 - $52 - ($1,126 - $16 - $300) / 2 = $1,142.50.
     # Federal SSI remains $994 - ($1,126 - $85) / 2 = $473.50.
     ssi: 473.50
     in_ssp_rcap_eligible: false
@@ -191,29 +191,70 @@
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
         in_resides_in_licensed_residential_facility: true
-        ssi: {2026-01: 0}
-        pension_income: {2026: 18024}
+        employment_income: {2026: 18_024}
+        in_ssp_rcap_work_expenses: {2026-01: 1_100}
         in_ssp_rcap_continuing: {2026-01: true}
         in_ssp_rcap_pays_excess: {2026-01: true}
       declining:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
         in_resides_in_licensed_residential_facility: true
-        ssi: {2026-01: 0}
-        pension_income: {2026: 18024}
+        employment_income: {2026: 18_024}
+        in_ssp_rcap_work_expenses: {2026-01: 1_100}
         in_ssp_rcap_continuing: {2026-01: true}
       applying:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
         in_resides_in_licensed_residential_facility: true
-        ssi: {2026-01: 0}
-        pension_income: {2026: 18024}
+        employment_income: {2026: 18_024}
+        in_ssp_rcap_work_expenses: {2026-01: 1_100}
         in_ssp_rcap_pays_excess: {2026-01: true}
     households:
       home_paying: {members: [paying], state_code: IN}
       home_declining: {members: [declining], state_code: IN}
       home_applying: {members: [applying], state_code: IN}
   output:
-    # Excess = $1,502 - $1,501.06 = $0.94. Payment = $1,501.06 - $1,482 - $0.94.
+    # $1,542.50 - $1,501.06 = $41.44. Only the payer keeps $507.06 less $41.44.
+    in_ssp_rcap_excess_income: [41.44, 41.44, 41.44]
     in_ssp_rcap_eligible: [true, false, false]
-    in_ssp_rcap: [18.12, 0, 0]
+    in_ssp_rcap: [465.62, 0, 0]
+
+- name: Indiana RCAP excludes the personal allowance and prevents rental losses from offsetting pensions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      licensed:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        social_security: {2026: 18_120}
+        ssi: 0
+      county:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        social_security: {2026: 13_560}
+        ssi: 0
+      worker:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        employment_income: {2026: 36_000}
+        ssi: 0
+      landlord:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        pension_income: {2026: 19_200}
+        rental_income: {2026: -2_400}
+        ssi: 0
+    households:
+      home_licensed: {members: [licensed], state_code: IN}
+      home_county: {members: [county], state_code: IN}
+      home_worker: {members: [worker], state_code: IN}
+      home_landlord: {members: [landlord], state_code: IN}
+  output:
+    # Income after exemptions is $1,458, $1,078, $1,456 and $1,548.
+    in_ssp_rcap_eligible: [true, true, true, false]
+    in_ssp_rcap: [11.06, 15.42, 43.56, 0]
