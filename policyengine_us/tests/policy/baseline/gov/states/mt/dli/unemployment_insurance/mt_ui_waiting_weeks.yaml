@@ -1,0 +1,169 @@
+# A benefit year has one unpaid waiting week (MCA 39-51-2104(1)(c)). A claim that began the
+# year before has normally served it by January 1. But a week is not a waiting week "unless
+# the individual was eligible for benefits during the week" (39-51-2104(1)(c)(ii)). So a
+# claimant who first meets the test for a later benefit year (39-51-2107) in the new year
+# serves it in the new year.
+#
+# Everyone has the same wages: 25,000 in the best quarter, 15,000 in the next and 40,000 in
+# all. 1.9% x 40,000 = 760. The test asks for 6 x 760 = 4,560, less than 3/13 x 25,000 =
+# 5,769.24. 40,000 is 1.6 x 25,000, which gives 12 weeks: 12 x 760 = 9,120. The claim began on
+# Sunday, November 8, 2026: day 312, and 54 days before January 1, 2027. Seven weeks pay
+# 7 x 760 = 5,320, or 6 x 760 = 4,560 after a waiting week.
+# References:
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0040/0390-0510-0210-0040.html
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+
+- name: Case 1, this year's pay is what meets the test, with only 2027 entered.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_560
+        employment_income: 4_560
+      person2:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_559.99
+        employment_income: 3_000
+      person3:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_560
+        employment_income: 3_000
+      person4:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_560
+        employment_income: 4_560
+        mt_ui_benefits_already_paid_reported: 760
+      person5:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        employment_income: 4_560
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: MT
+  output:
+    # The first earned all of the 4,560 in 2027. The second earned 4,559.99 before 2027, a
+    # cent short. Both serve the waiting week in 2027. The third earned 4,560 before 2027.
+    # The fourth was paid a week in 2026, so the waiting week came before that. The fifth
+    # has no earlier benefit year, so there was no test to meet.
+    mt_ui_monetarily_eligible: [true, true, true, true, true]
+    mt_ui_waiting_weeks: [1, 1, 0, 0, 0]
+    mt_ui: [4_560, 4_560, 5_320, 5_320, 5_320]
+
+- name: Case 2, 2027 entries that do not show when the test was met.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_560
+      person2:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_560
+        employment_income: 20_000
+      person3:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 15_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+        employment_income: 2_100
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MT
+  output:
+    # The first enters no pay for 2027. The second earned 20,000 in 2027, more than the
+    # 4,560 entered, so the entry leaves out some of this year's pay. The third earned the
+    # 2,100 in the 7 claimed weeks, which come after the test is met: a week pays 760 -
+    # 50% x (300 - 190) = 705, and 7 x 705 = 4,935. The model takes no waiting week.
+    mt_ui_waiting_weeks: [0, 0, 0]
+    mt_ui: [5_320, 5_320, 4_935]
+
+- name: Case 3, last year's entries show when the test was met.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 25_000, 2027: 25_000}
+        mt_ui_second_high_quarter_wages: {2026: 15_000, 2027: 15_000}
+        mt_ui_base_period_wages: {2026: 40_000, 2027: 40_000}
+        weeks_unemployed: {2026: 7, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 312, 2027: -54}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_559.99, 2027: 4_560}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 25_000, 2027: 25_000}
+        mt_ui_second_high_quarter_wages: {2026: 15_000, 2027: 15_000}
+        mt_ui_base_period_wages: {2026: 40_000, 2027: 40_000}
+        weeks_unemployed: {2026: 1, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 312, 2027: -54}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_560, 2027: 4_560}
+        employment_income: {2026: 0, 2027: 4_560}
+      person3:
+        mt_ui_high_quarter_wages: {2026: 25_000, 2027: 25_000}
+        mt_ui_second_high_quarter_wages: {2026: 15_000, 2027: 15_000}
+        mt_ui_base_period_wages: {2026: 40_000, 2027: 40_000}
+        weeks_unemployed: {2026: 3, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: -207, 2027: -54}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 0, 2027: 4_560}
+        employment_income: {2026: 0, 2027: 4_560}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The first was a cent short in 2026, so the waiting week comes in 2027. The second met
+    # the test in 2026 and served the waiting week then, whatever 2027's pay is. The third
+    # had another claim in 2026, of June 8, 2025, which paid 3 x 732 = 2,196 on the maximum
+    # of July 2024. It says nothing about the new claim, so 2027's entries decide, as for
+    # the first person in Case 1.
+    mt_ui_waiting_weeks:
+      2026: [1, 1, 0]
+      2027: [1, 0, 1]
+    mt_ui_benefits_already_paid: [0, 0, 0]
+    mt_ui:
+      2026: [0, 0, 2_196]
+      2027: [4_560, 5_320, 4_560]
