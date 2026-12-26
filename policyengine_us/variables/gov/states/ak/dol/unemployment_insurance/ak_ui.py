@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
-    reads_2026_amounts,
+    continued_repeat_claim,
 )
 
 
@@ -45,7 +45,9 @@ class ak_ui(Variable):
       dependent allowance. If the state corrected it, entering the corrected
       one is the model's choice. If you leave the prior
       amount at zero, the test uses the highest weekly maximum in force
-      before this calendar year. Enter the actual amount if pay falls short.
+      before this calendar year. Enter the actual amount if pay falls short. A
+      claim that began last year then needs one more entry; see "Repeat claims
+      from last year".
     - First day: count work from the Sunday that began that year, normally the
       Sunday of the week the claim was filed (AS 23.20.520(4); 8 AAC
       85.100(c)).
@@ -140,8 +142,8 @@ class ak_ui(Variable):
       which grows with incomes when carried over, so enter it even if it has
       not changed. ak_ui_quarters_with_wages keeps the last count.
     - The model takes off a new waiting week and gives a new maximum benefit in
-      each calendar year, whatever the claim has already used. "Amounts for
-      2027" has one exception, for the waiting week.
+      each calendar year, whatever the claim has already used. "Repeat claims
+      from last year" describes the one exception.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false,
       and the earlier value is lost. That includes the claim history and
@@ -153,22 +155,29 @@ class ak_ui(Variable):
       inputs to false and zero only if no Alaska benefit year came before the
       claim or the most recent one paid nothing.
 
+    Repeat claims from last year. A negative
+    unemployment_insurance_benefit_year_start_day says that the claim began
+    last year. January 1 is day 1, so in a run for 2027, Sunday, December 27,
+    2026 is day -4. If such a repeat claim has no earlier weekly benefit amount
+    entered, the model pays nothing until
+    unemployment_insurance_benefits_already_paid is entered, because the claim
+    may have used up its benefits. Neither entry carries over to a later year.
+    - Enter the benefits for the weeks of this benefit year that ended before
+      January 1, with the dependent allowance, or zero if no week was paid. The
+      model takes them off the maximum benefit. Count each week in the year in
+      which it ends, because a week can't be claimed before its end (8 AAC
+      85.102(g)).
+    - A claim has one waiting week in its benefit year (AS 23.20.375(b) and AS
+      23.20.520(22)). If the start day is -6 or earlier, that week was over
+      before January 1, so the model takes off none. For 2027, the last such
+      claim began on Sunday, December 20, 2026 (day -11). The waiting week of a
+      claim from December 27, 2026 ended on January 2, 2027, so it counts in
+      2027. If the claimant's first week of unemployment came only after January
+      1, the model pays one week too much, because no input says so.
+
     Amounts for 2027. A claim filed before January 3, 2027 keeps the amounts
-    set when it was made, and it has one waiting week in its benefit year (AS
-    23.20.375(b) and AS 23.20.520(22)). The model gives a claim 2026's amounts
-    in 2027 if two things hold:
-    - unemployment_insurance_benefit_year_start_day is negative, which says
-      that the claim began in 2026. January 1, 2027 is day 1, so Sunday,
-      December 27, 2026 is day -4. The entry for 2026 does not carry over.
-    - The claim is a repeat claim, and no earlier weekly benefit amount is
-      entered.
-    If that start day is -7 or earlier, the waiting week was over before January
-    1, so the model takes off none in 2027. The last such claim began on Sunday,
-    December 20, 2026 (day -11). Count each week in the year in which it ends,
-    because a week can't be claimed before its end (8 AAC 85.102(g)). So the
-    waiting week of a claim from December 27, 2026, which ended on January 2,
-    2027, counts in 2027. If the claimant's first week of unemployment came only
-    in 2027, the model pays one week too much, because no input says so.
+    set when it was made. The model gives 2026's amounts in 2027 only to the
+    repeat claims just described.
 
     Every other claim gets the calendar year's amounts less a waiting week: one
     with a blank, zero or positive start day, a first claim, and a repeat claim
@@ -179,9 +188,9 @@ class ak_ui(Variable):
     for each, up to three. The maximum benefit is then too high as well. If its
     waiting week was over before January 1, the model also pays one week too
     few. First claims, and repeat claims with the earlier amount entered, stay
-    this way. The model can't see which claims have used up their benefits, and
-    correcting both errors would pay many of those claims more than now. None of
-    this affects the test for a later benefit year.
+    this way, and the model doesn't read the benefits already paid for them.
+    Correcting both errors without that amount would pay many used-up claims
+    more than now.
 
     The 2027 benefit table and dependent allowance take effect only if the U.S.
     Secretary of Labor approves them, or finds approval unnecessary, by July 1,
@@ -245,10 +254,15 @@ class ak_ui(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.mba
         weekly = person("ak_ui_weekly_payable", period)
-        # A waiting week that was over before January 1, 2027 is not taken off again.
+        continued = continued_repeat_claim(person, period)
+        # Day 0 is December 31. A waiting week that ended by then is not taken off
+        # again.
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
-        served = reads_2026_amounts(person, period) & (start_day <= -7)
+        served = continued & (start_day + 6 <= 0)
         waiting_weeks = where(served, 0, p.waiting_weeks)
         weeks = max_(person("weeks_unemployed", period) - waiting_weeks, 0)
+        # What the claim has paid before this year is no longer available.
+        already_paid = person("unemployment_insurance_benefits_already_paid", period)
         maximum = person("ak_ui_maximum_benefit_amount", period)
-        return min_(weekly * weeks, maximum)
+        left = max_(maximum - where(continued, already_paid, 0), 0)
+        return min_(weekly * weeks, left)

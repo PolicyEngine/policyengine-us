@@ -218,8 +218,8 @@
 # Two repeat claims with the same entries. The first began on January 4, 2026: there is
 # no waiting week, so the law pays 8 x $400 = $3,200.
 # The second began on March 2, 2025. It was used up by August 30, 2025,
-# after 26 weeks x $400 = $10,400, so the law pays nothing in 2026. No entry says how
-# much a claim has already paid (issue #12887), so the model gives both $3,200.
+# after 26 weeks x $400 = $10,400, so the law pays nothing in 2026. The model
+# does not read how much a claim has already paid (issue #12887), so it gives both $3,200.
 # 10,000 / 25 = $400. 26 x 400 = 10,400 = 31,200 / 3. 3 x $631 = $1,893 <= $5,000.
 - name: 8 weeks in 2026, a new repeat claim and a repeat claim used up in 2025
   period: 2026

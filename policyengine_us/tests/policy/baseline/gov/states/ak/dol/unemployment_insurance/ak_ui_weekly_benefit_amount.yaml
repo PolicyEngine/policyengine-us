@@ -57,6 +57,7 @@
     unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
     unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
     unemployment_insurance_benefit_year_start_day: [-4, -4, -4]
+    unemployment_insurance_benefits_already_paid: [0, 0, 0]
   output: {ak_ui_weekly_benefit_amount: [204, 206, 206]}
 - name: 2027 weekly amount at $21,250 of wages, claims of January 3, 2027
   period: 2027

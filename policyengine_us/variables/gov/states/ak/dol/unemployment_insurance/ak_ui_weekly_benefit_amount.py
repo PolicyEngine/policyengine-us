@@ -1,22 +1,30 @@
 from policyengine_us.model_api import *
 
 
-def reads_2026_amounts(person, period):
-    """Whether a claim run for 2027 reads the amounts of December 31, 2026.
+def continued_repeat_claim(person, period):
+    """Whether a repeat claim with no earlier weekly amount entered began last year.
 
-    A claim filed before January 3, 2027 keeps the amounts set when it was made.
-    A negative start day says that the claim began in the year before. Only a
-    repeat claim with no earlier weekly amount entered reads 2026's amounts.
-    ak_ui says why other claims don't.
+    A negative start day says that it did. ak_ui says why other claims from last
+    year are worked out differently.
     """
-    if period.start.year != 2027:
-        return False
-    began_in_2026 = person("unemployment_insurance_benefit_year_start_day", period) < 0
+    began_last_year = (
+        person("unemployment_insurance_benefit_year_start_day", period) < 0
+    )
     repeat = person("unemployment_insurance_received_in_prior_benefit_year", period)
     earlier_amount = person(
         "unemployment_insurance_prior_weekly_benefit_amount", period
     )
-    return began_in_2026 & repeat & (earlier_amount == 0)
+    return began_last_year & repeat & (earlier_amount == 0)
+
+
+def reads_2026_amounts(person, period):
+    """Whether a claim run for 2027 reads the amounts of December 31, 2026.
+
+    A claim filed before January 3, 2027 keeps the amounts set when it was made.
+    """
+    if period.start.year != 2027:
+        return False
+    return continued_repeat_claim(person, period)
 
 
 def constant_step_amount(wages, parameters):
