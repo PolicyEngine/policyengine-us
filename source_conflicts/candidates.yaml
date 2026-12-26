@@ -7571,6 +7571,32 @@ candidates:
   state: open
   note: The model treats the earlier branch list as inclusive and counts Space Force pay under the armed forces
     category. The General Assembly pages did not expose the earlier code or enrolled act for verification.
+- id: us-in:rcap-resource-maximum
+  program: ssi-state-supplement
+  years: {from: 2014, to: 2026, type: program, note: Beginning June 2014}
+  question: Does the Medicaid resource maximum itself qualify at RCAP admission?
+  sources:
+  - kind: statute
+    citation: IC 12-10-6-2.1(d)
+    url: https://openindianalaw.org/code/12-10-6-2.1
+  - kind: regulation
+    citation: 405 IAC 2-3-14(c)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14
+  - kind: manual
+    citation: FSSA RCAP Provider Guide FAQ 5(b)
+    url: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=11
+  readings:
+    statute: Savings may reach the Medicaid allowance. The regulation disqualifies a balance that exceeds it.
+    other: The guide requires less than the limit at admission.
+  example: An individual with exactly $2,000 qualifies under the Medicaid maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ssp/in_ssp_rcap_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11636
+  state: unreviewed
+
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:

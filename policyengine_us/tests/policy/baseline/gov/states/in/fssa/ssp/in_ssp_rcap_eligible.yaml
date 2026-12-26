@@ -182,7 +182,7 @@
     # The first two meet their ceilings. The other two exceed them by $0.01.
     in_ssp_rcap_eligible: [true, true, false, false]
 
-- name: Indiana RCAP requires less than $2,000 in individual countable resources.
+- name: Indiana RCAP permits up to $2,000 in individual countable resources.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -200,21 +200,22 @@
       above_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        bank_account_assets: {2026: 2_001}
+        bank_account_assets: {2026: 2_000.01}
         in_resides_in_licensed_residential_facility: true
     households:
       below: {members: [below_limit], state_code: IN}
       at: {members: [at_limit], state_code: IN}
       above: {members: [above_limit], state_code: IN}
   output:
-    # Bank assets are the only resources. Only $1,999 is less than $2,000.
-    # $49.35 x 365 / 12 - $994 SSI = $507.06 for the eligible resident.
+    # Both $1,999 and $2,000 meet the maximum.
+    # $49.35 x 365 / 12 - $994 SSI = $507.06 for each eligible resident.
     ssi: [994, 994, 0]
-    in_ssp_rcap_eligible: [true, false, false]
-    in_ssp: [507.06, 0, 0]
+    in_ssp_rcap_eligible: [true, true, false]
+    in_ssp: [507.06, 507.06, 0]
 
 - name: Indiana RCAP combines countable resources of spouses who live together.
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
       below_limit:
@@ -230,12 +231,12 @@
       at_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        bank_account_assets: {2026: 1_500.01}
+        bank_account_assets: {2026: 1_234.56}
         in_resides_in_licensed_residential_facility: true
       at_limit_spouse:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        bank_account_assets: {2026: 1_499.99}
+        bank_account_assets: {2026: 1_765.44}
         in_resides_in_licensed_residential_facility: true
     marital_units:
       below: {members: [below_limit, below_limit_spouse]}
@@ -245,8 +246,9 @@
       at: {members: [at_limit, at_limit_spouse], state_code: IN}
   output:
     # $1,500 + $1,499.99 = $2,999.99, which passes the $3,000 test.
-    # $1,500.01 + $1,499.99 = $3,000, which fails.
-    in_ssp_rcap_eligible: [true, true, false, false]
+    # $1,234.56 + $1,765.44 = $3,000. Each receives $1,501.06 less $745.50 SSI.
+    in_ssp_rcap_eligible: [true, true, true, true]
+    in_ssp_rcap: [755.56, 755.56, 755.56, 755.56]
 
 - name: Indiana RCAP counts farm profits and keeps losses from reducing wages.
   period: 2026-01
@@ -446,7 +448,7 @@
   output:
     # January and February meet the resource limit. March exceeds it.
     # Wages average $150 even in December when expenses exhaust the earned exemption.
-    in_ssp_rcap_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-11: true, 2026-12: true}
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false, 2026-11: true, 2026-12: true}
 
 - name: Indiana RCAP permits accumulated savings through the individual maximum.
   period: 2026-01

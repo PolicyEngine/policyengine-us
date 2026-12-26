@@ -62,11 +62,8 @@ class in_ssp_rcap_eligible(Variable):
             rcap.resource_limit.with_spouse,
             rcap.resource_limit.individual,
         )
-        # FAQ 5(b) is strict at admission. Accumulated reserves may
-        # reach the state maximum under IC 12-10-6-2.1(d).
+        # IC 12-10-6-2.1(d) and 405 IAC 2-3-14(c) allow the maximum.
         reserves = np.round(resources, 2)
-        resource_eligible = (reserves < resource_limit) | (
-            continuing & (reserves == resource_limit)
-        )
+        resource_eligible = reserves <= resource_limit
 
         return otherwise_eligible & income_eligible & resource_eligible
