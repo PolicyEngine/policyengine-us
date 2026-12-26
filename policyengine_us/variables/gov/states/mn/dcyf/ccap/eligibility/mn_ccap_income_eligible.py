@@ -9,11 +9,6 @@ def _whole_dollars(amount):
 
 
 def _smi_rate(spm_unit, period, parameters):
-    # Families enrolled during the 12-month eligibility period remain
-    # eligible until income exceeds 85% of SMI; we apply that limit to all
-    # enrolled families. The separate 67%-of-SMI limit tested at
-    # redetermination is not modeled, because we don't track
-    # redetermination events at the moment (a point-in-time limitation).
     p = parameters(period).gov.states.mn.dcyf.ccap.income.smi_rate
     enrolled = spm_unit("mn_ccap_enrolled", period)
     # Minnesota Family Investment Program (MFIP) families enter at 67% of
@@ -22,7 +17,9 @@ def _smi_rate(spm_unit, period, parameters):
     # program was repealed on March 1, 2026.
     on_mfip_or_dwp = spm_unit("is_tanf_enrolled", period)
     entrance_rate = where(on_mfip_or_dwp, p.entrance_mfip, p.entrance_other)
-    return where(enrolled, p.exit_during_period, entrance_rate)
+    renewing = spm_unit("mn_ccap_at_redetermination", period)
+    enrolled_rate = where(renewing, p.entrance_mfip, p.exit_during_period)
+    return where(enrolled, enrolled_rate, entrance_rate)
 
 
 def _published_limit(size_adjusted_smi, rate):

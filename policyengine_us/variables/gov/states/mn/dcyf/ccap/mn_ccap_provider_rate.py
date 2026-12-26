@@ -81,9 +81,11 @@ def monthly_provider_rate(person, period, parameters, differential):
     hourly_rate = adjusted_rate(hourly_rate)
     lnl_hourly_rate = adjusted_rate(lnl_hourly_rate)
 
-    hours_per_day = person("childcare_hours_per_day", period.this_year)
-    hours_per_week = person("childcare_hours_per_week", period.this_year)
-    days_per_month = person("childcare_attending_days_per_month", period.this_year)
+    hours_per_day = max_(person("mn_ccap_provider_hours_per_day", period), 0)
+    hours_per_week = max_(person("mn_ccap_provider_hours_per_week", period), 0)
+    days_per_month = max_(
+        person("mn_ccap_provider_attending_days_per_month", period), 0
+    )
     weeks_per_month = WEEKS_IN_YEAR / MONTHS_IN_YEAR
 
     # Minn. Stat. 142E.17 subd. 1(f): payment for one day of care cannot

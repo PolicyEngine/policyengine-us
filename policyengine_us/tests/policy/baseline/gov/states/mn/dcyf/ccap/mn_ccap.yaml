@@ -1,0 +1,145 @@
+- name: A November bill included in the annual total is paid only once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 20}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-11: 500, 2026-12: -1}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 500
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 142E.17: $500 - $500 = $0 left for other months, $0 copay.
+    mn_child_care_subsidies: 500
+    mn_ccap: {2026-10: 0, 2026-11: 500, 2026-12: 0}
+
+- name: Itemized charges a cent below, at and above each child's maximum.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: {2026: 1}, mn_ccap_max_rate: 221, mn_ccap_childcare_charge: 220.99}
+      exact: {age: {2026: 1}, mn_ccap_max_rate: 221, mn_ccap_childcare_charge: 221}
+      above: {age: {2026: 1}, mn_ccap_max_rate: 221, mn_ccap_childcare_charge: 221.01}
+    spm_units:
+      family:
+        members: [below, exact, above]
+        mn_ccap_eligible: true
+        mn_ccap_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 663}
+    households:
+      home: {members: [below, exact, above], state_code: {2026: MN}}
+  output:
+    # Section 142E.17: min(charge, $221) per child = $220.99 + $221 + $221.
+    mn_ccap: 662.99
+
+- name: A five-year-old in center care gets the school-age rate before September.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 22_000, weekly_hours_worked_before_lsr: 40}
+      child:
+        age: 5
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: CHILD_CARE_CENTER
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      home: {members: [parent, child], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # $200 * 52 / 12 less a monthly copay of $27 * 26 / 12.
+    mn_ccap_max_rate: {2026-01: [0, 866.67]}
+    mn_ccap: {2026-07: 808.17}
+
+- name: A January renewal does not block February's continuing weekly authorization.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 22_000, weekly_hours_worked_before_lsr: 40}
+      child:
+        age: 6
+        childcare_hours_per_week: 30
+        childcare_hours_per_day: 10
+        childcare_attending_days_per_month: 13
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_has_started_kindergarten: {2026-02: false}
+        mn_ccap_weekly_schedule: {2026-01: true}
+        mn_ccap_has_weekly_authorization: {2026-02: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        mn_ccap_enrolled: true
+        mn_ccap_at_redetermination: {2026-01: true}
+    households:
+      home: {members: [parent, child], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Preschool weekly rate of $190 * 1.20 * 52 / 12.
+    mn_ccap_max_rate: {2026-02: [0, 988]}
+
+- name: Enrollment ends after a failed November renewal at 15 hours of work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 22_000, weekly_hours_worked_before_lsr: 15}
+      child:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        # Consecutive enrollment protects the January copay through October.
+        mn_ccap_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: false
+        mn_ccap_at_redetermination: {2026-11: true}
+    households:
+      home: {members: [parent, child], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap: {2026-10: 829.83, 2026-11: 0, 2026-12: 0}
+
+- name: An itemized March bill leaves the April payment at the ordinary maximum less copay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 22_000, weekly_hours_worked_before_lsr: 40}
+      child:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-03: 500}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      home: {members: [parent, child], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # March pays $500 less $58.50. April pays $205 * 52 / 12 less $58.50.
+    mn_ccap: {2026-03: 441.50, 2026-04: 829.83}

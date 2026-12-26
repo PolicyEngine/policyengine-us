@@ -24,6 +24,8 @@ class mn_ccap_max_rate(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dcyf.ccap
         quality_rating = person("mn_ccap_quality_rating", period)
+        # Higher-quality providers receive a 15% or 20% differential above the
+        # standard maximum rate. The differential is capped at the provider's
+        # actual charge downstream when calculating the family benefit.
         differential = p.quality_differential[quality_rating]
-        # mn_ccap caps the adjusted maximum at the family's actual expenses.
         return monthly_provider_rate(person, period, parameters, differential)

@@ -14,16 +14,34 @@ class mn_ccap(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # The subsidy pays the lower of the family's actual child care expenses
-        # or the sum of each eligible child's maximum rate (including any
-        # quality differential), less the family copayment, floored at zero.
-        # Capping at actual expenses also caps the quality differential at the
-        # provider's charge.
-        total_max_rate = add(spm_unit, period, ["mn_ccap_max_rate"])
-        pre_subsidy_childcare_expenses = spm_unit(
-            "spm_unit_pre_subsidy_childcare_expenses", period
+        person = spm_unit.members
+        max_rate = person("mn_ccap_max_rate", period)
+        charge = person("mn_ccap_childcare_charge", period)
+        has_charge = charge >= 0
+        capped_charges = spm_unit.sum(where(has_charge, min_(charge, max_rate), 0))
+
+        # Apply any unassigned family expenses only against the caps of
+        # children whose charges were not reported separately.
+        annual_expenses = spm_unit(
+            "spm_unit_pre_subsidy_childcare_expenses", period.this_year
         )
-        capped_expenses = min_(pre_subsidy_childcare_expenses, total_max_rate)
+        monthly_budget = annual_expenses / MONTHS_IN_YEAR
+        # Itemized bills are part of the annual expense. Preserve the
+        # monthly split where possible. Where a bill exceeds its month's
+        # share, reduce the other months' unused shares proportionally.
+        total_charges = 0
+        total_unused = 0
+        for month in period.this_year.get_subperiods(MONTH):
+            charges = spm_unit.sum(max_(person("mn_ccap_childcare_charge", month), 0))
+            total_charges += charges
+            total_unused += max_(monthly_budget - charges, 0)
+        remaining = max_(annual_expenses - total_charges, 0)
+        unused = max_(monthly_budget - spm_unit.sum(max_(charge, 0)), 0)
+        unassigned_expenses = (
+            unused * remaining / where(total_unused > 0, total_unused, 1)
+        )
+        unassigned_caps = spm_unit.sum(where(has_charge, 0, max_rate))
+        capped_expenses = capped_charges + min_(unassigned_expenses, unassigned_caps)
         copay = spm_unit("mn_ccap_copay", period)
         subsidy = max_(capped_expenses - copay, 0)
         # The program also pays the provider's registration fee on the family's
