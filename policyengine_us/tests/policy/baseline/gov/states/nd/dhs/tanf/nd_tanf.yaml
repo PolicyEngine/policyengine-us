@@ -482,3 +482,63 @@
     # The model can't tell him from the child's father, who may deduct support:
     # $962 - ($730 - $400) = $632. With the child's parent id it gives $232.
     nd_tanf: 632
+
+- name: Support that a grown dependent without income pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      son:
+        age: {2026: 22}
+        is_tax_unit_dependent: {2026: true}
+        child_support_expense: {2026: 2_400}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: ($1,000 - $270) * 50% = $365. The son isn't in the household
+    # (400-19-45-05), so the $200 that he pays stays out: $739 - $365 = $374.
+    nd_tanf: 374
+
+- name: Support that a grown dependent with wages pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      son:
+        age: {2026: 22}
+        is_tax_unit_dependent: {2026: true}
+        employment_income_before_lsr: {2026: 7_200}
+        child_support_expense: {2026: 2_400}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: $365, and ($600 - $180) * 50% = $210 for the son. $739 - $575 = $164,
+    # without the $200 that he pays. By law his wages don't count either: $374.
+    nd_tanf: 164
+
+- name: A pregnant woman who lives with her mother deducts the support that she pays.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, person_id: {2026: 1}, ssi: 100}
+      daughter:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_pregnant: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_200}
+    spm_units:
+      family: {members: [mother, daughter]}
+    tax_units:
+      mothers_return: {members: [mother]}
+      daughters_return: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter], state_code: {2026: ND}}
+  output:
+    # The mother gets SSI. The daughter is a household of her own (N.D.A.C.
+    # 75-02-01.2-30 and -31(3)). Wages: ($800 - $216) * 50% = $292. One caretaker:
+    # $523 - ($292 - $100) = $331.
+    nd_tanf: 331
