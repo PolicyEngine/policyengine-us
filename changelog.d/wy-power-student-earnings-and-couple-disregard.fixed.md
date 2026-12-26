@@ -1,1 +1,1 @@
-Corrected Wyoming POWER’s student earnings exclusion and limited the married-couple earnings disregard to spouses with a child in common. Applied the individual disregard separately to each eligible worker’s earnings.
+Wyoming POWER now excludes earnings of dependent full-time students under 18 living with a caretaker relative, except minor parents. Unmarried parents and other eligible workers in one unit each deduct up to $600 of their own monthly earnings. Married couples keep their shared $1,200 disregard. Changes in POWER grants can affect SNAP benefits.

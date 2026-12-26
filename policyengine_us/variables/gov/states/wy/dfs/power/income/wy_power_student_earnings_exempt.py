@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-)
 
 
 class wy_power_student_earnings_exempt(Variable):
@@ -9,30 +6,23 @@ class wy_power_student_earnings_exempt(Variable):
     entity = Person
     label = "Wyoming POWER student earnings are exempt"
     definition_period = MONTH
-    reference = (
-        "https://wyoleg.gov/statutes/compress/title42.pdf#page=25",
-        "https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715",
-    )
+    reference = "https://wyoleg.gov/statutes/compress/title42.pdf#page=25"
     documentation = (
-        "A dependent full-time high school student under 18 who lives with a "
-        "caretaker relative and is not a parent qualifies. The default infers "
-        "care from a named co-resident parent and uses the monthly high school "
-        "attendance determination. Set this flag for the "
-        "month when those inputs miss the facts, such as care by a nonparent "
-        "relative, a parent who does not provide care, a change in attendance "
-        "or parenthood."
+        "W.S. 42-2-202(d)(iii) excludes a dependent full-time student's "
+        "earnings before age 18, except for minor parents. An adult in the "
+        "same assistance unit is a proxy for a caretaker relative. Override "
+        "this flag for months when care, dependency or attendance differs."
     )
     defined_for = StateCode.WY
 
     def formula(person, period, parameters):
         year = period.this_year
-        first, second = co_resident_parent_indices(person, year)
-        lives_with_caretaker = (first >= 0) | (second >= 0)
-        full_time_high_school = person("wy_power_full_time_high_school", period)
+        age = person("monthly_age", period)
+        lives_with_adult = person.spm_unit.any(age >= 18)
         return (
-            (person("monthly_age", period) < 18)
-            & full_time_high_school
+            (age < 18)
+            & person("is_full_time_student", year)
             & ~person("is_parent", year)
             & ~person("wy_power_emancipated", period)
-            & lives_with_caretaker
+            & lives_with_adult
         )

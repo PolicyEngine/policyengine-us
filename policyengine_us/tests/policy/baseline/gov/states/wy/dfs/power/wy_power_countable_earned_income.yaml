@@ -253,7 +253,7 @@
     wy_power_countable_earned_income: 100
     wy_power: 782
 
-- name: A sibling who starts providing caretaker care in August.
+- name: An adult sibling provides care by default in July and explicitly in August.
   period: 2026-07
   input:
     people:
@@ -272,8 +272,8 @@
     households:
       home: {members: [sibling, student], state_code: {"2026": WY}}
   output:
-    # July: $700 + $600 - $600 = $700. August: $700 - $600 = $100.
-    wy_power_countable_earned_income: {"2026-07": 700, "2026-08": 100}
+    # Both months: $700 - $600 = $100.
+    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 100}
 
 - name: A parent in a different household cannot establish caretaker residence.
   period: 2026-07
@@ -318,7 +318,7 @@
     # At 17: $700 - $600 = $100. At 18: $700 + $600 - $600 = $700.
     wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 700}
 
-- name: College-only, part-time high school and minor-parent earnings count.
+- name: Part-time and minor-parent wages count while full-time college wages are exempt.
   period: 2026-07
   input:
     people:
@@ -349,10 +349,10 @@
     households:
       home: {members: [mother, college, part_time, minor_parent], state_code: {"2026": WY}}
   output:
-    # All four earnings amounts count: $700 + 3 × $200 - $600 = $700.
-    wy_power_countable_earned_income: 700
+    # Exclude the college wages: $700 + 2 × $200 - $600 = $500.
+    wy_power_countable_earned_income: 500
 
-- name: Full-time college cannot establish full-time high school attendance.
+- name: Full-time college qualifies in both months.
   period: 2026-07
   input:
     people:
@@ -366,15 +366,13 @@
         is_in_secondary_school: {"2026": true}
         is_full_time_college_student: {"2026": true}
         tanf_gross_earned_income: {"2026-07": 600, "2026-08": 600}
-        wy_power_full_time_high_school: {"2026-08": true}
     spm_units:
       unit: {members: [parent, student]}
     households:
       home: {members: [parent, student], state_code: {"2026": WY}}
   output:
-    # §9(a)(vii)(B)(I): July $700 + $600 - $600 = $700.
-    # In August full-time high school is confirmed, leaving $700 - $600 = $100.
-    wy_power_countable_earned_income: {"2026-07": 700, "2026-08": 100}
+    # Both months exclude the student wages, leaving $700 - $600 = $100.
+    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 100}
 
 - name: A named parent provides no care and the caller denies the exemption.
   period: 2026-07
@@ -425,3 +423,36 @@
       "2026-01": [0, 0]
       "2026-02": [0, 0]
       "2026-03": [0.01, 0.01]
+
+- name: A 16-year-old qualifies by default without parent or school inputs.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8400}
+      student: {age: 16, employment_income_before_lsr: 7200}
+    households:
+      home: {members: [parent, student], state_code: WY}
+  output:
+    # $700 - $600 = $100. The grant is $882 - $100 = $782.
+    wy_power_student_earnings_exempt: [false, true]
+    wy_power_countable_income: 100
+    wy_power: 782
+
+- name: A full-time college student qualifies at 17 but not at 18.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35, monthly_age: {"2026-10": 35, "2026-11": 35}, employment_income_before_lsr: 8400}
+      student:
+        age: 17
+        monthly_age: {"2026-10": 17, "2026-11": 18}
+        is_in_k12_school: false
+        is_full_time_college_student: true
+        employment_income_before_lsr: 7200
+    households:
+      home: {members: [parent, student], state_code: WY}
+  output:
+    # At 18 the wages enter gross earnings even if a worker disregard applies.
+    wy_power_student_earnings_exempt: {"2026-10": [false, true], "2026-11": [false, false]}
+    wy_power_countable_income: 100
+    wy_power: 782

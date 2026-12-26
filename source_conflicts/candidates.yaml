@@ -25561,7 +25561,7 @@ candidates:
     statute: Exclude the earnings of any otherwise qualifying full-time student.
     other: Exclude the earnings of otherwise qualifying full-time high school students.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_student_earnings_exempt.py
     prs: []
