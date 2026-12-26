@@ -85,3 +85,1238 @@
     adjusted_gross_income: 300_000
   output:
     state_sales_tax_income_bracket: 19
+
+# "Your 2025 income is the amount shown on your Form 1040 or 1040-SR, line
+# 11b, plus any nontaxable items" (2025 Schedule A instructions, page 5). A
+# dependent's income is on the dependent's own return. Each $1,000 below would
+# alone move the filer from $119,000 to the $120,000-$140,000 row.
+- name: A dependent's nontaxable income stays out of the filer's row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        tax_exempt_interest_income: 1_000
+        veterans_benefits: 1_000
+        workers_compensation: 1_000
+        social_security_survivors: 1_000
+        tax_exempt_pension_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    adjusted_gross_income: 119_000
+    state_sales_tax_income_bracket: 10
+
+- name: A joint filer's spouse's nontaxable income counts in the row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        workers_compensation: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # $119,000 + $1,000 = $120,000.
+    state_sales_tax_income_bracket: 11
+
+# "If married filing separately, don't include your spouse's income" (2025
+# Schedule A instructions, page 5). The model's AGI still pools a couple held
+# in one tax unit, so the cases below leave out only the spouse's nontaxable
+# items.
+- name: A separate return leaves out the spouse's workers' compensation, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        workers_compensation: 1_000
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The filer's own return shows $119,000, row 10. Either of the spouse's
+    # $1,000 payments would reach $120,000, row 11.
+    state_sales_tax_income_bracket: 10
+
+- name: A separate return leaves out the spouse's VA education cash, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The instructions add the nontaxable items of the people on the
+    # return, and the spouse files separately: $119,000 stays in row 10.
+    # Counting the spouse's $1,000 would reach $120,000, row 11.
+    state_sales_tax_income_bracket: 10
+
+- name: A minor who files alone keeps their own tax-exempt interest, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 17
+        tax_exempt_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 19_000
+    spm_units:
+      spm_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    # The model treats a lone minor as a dependent, and the income is still
+    # theirs: $19,000 + $1,000 = $20,000.
+    state_sales_tax_income_bracket: 2
+    state_sales_tax: 535
+
+- name: A minor who files alone keeps their own Social Security, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 17
+        social_security_survivors: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 19_000
+    spm_units:
+      spm_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    # $19,000 + $1,000 = $20,000.
+    state_sales_tax_income_bracket: 2
+
+- name: The filer's SSI counts and a dependent's does not, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_500
+        ssi: 600
+      dependent:
+        age: 10
+        tax_unit_role_input: DEPENDENT
+        ssi: 6_000
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    # $19,500 + $600 = $20,100. The dependent's $6,000 would reach $26,100,
+    # still the second row, so the next case checks it alone.
+    state_sales_tax_income_bracket: 2
+
+- name: A dependent's SSI alone leaves the filer in the first row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_500
+      dependent:
+        age: 10
+        tax_unit_role_input: DEPENDENT
+        ssi: 6_000
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    state_sales_tax_income_bracket: 1
+
+- name: TANF shared by two returns counts by each return's members, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_400
+      dependent:
+        age: 10
+        tax_unit_role_input: DEPENDENT
+      other_filer:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income: 19_400
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+      other_tax_unit:
+        members: [other_filer]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent, other_filer]
+        tanf: 1_500
+    households:
+      household:
+        members: [filer, dependent, other_filer]
+        state_code: TX
+  output:
+    # The model holds TANF for the SPM unit and gives each member an equal
+    # share: $1,000 for the first return's two members and $500 for the
+    # other. $19,400 + $1,000 = $20,400, and $19,400 + $500 = $19,900.
+    state_sales_tax_income_bracket: [2, 1]
+
+- name: Joint filers' unequal Social Security reaches a row's threshold exactly, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 90_000
+        social_security_retirement: 5_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 25_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Combined income is $90,000 + $30,000 / 2 = $105,000, so section 86
+    # taxes 85% of the $30,000: $25,500. AGI is $115,500, and the untaxed
+    # $4,500 brings the total to exactly $120,000.
+    adjusted_gross_income: 115_500
+    state_sales_tax_income_bracket: 11
+
+- name: A separate return counts the filer's Social Security and leaves out the spouse's tax-exempt interest, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 19_100
+        social_security_retirement: 1_000
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        tax_exempt_interest_income: 10_000
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Whatever part of the $1,000 section 86 taxes, AGI and the untaxed rest
+    # add up to $19,100 + $1,000 = $20,100, row 2. The spouse's $10,000 of
+    # interest would make $30,100, row 3.
+    state_sales_tax_income_bracket: 2
+
+- name: A separate filer with a supplied AGI leaves out the spouse's tax-exempt interest, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 19_000
+        social_security_retirement: 1_000
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        tax_exempt_interest_income: 8_000
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 19_000
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The model pools the couple under section 86. Combined income is $19,000
+    # + $8,000 + $1,000 / 2 = $27,500, over the $25,000 base amount, so half
+    # of the $1,000 is taxable. The untaxed $500 lifts the supplied AGI of
+    # $19,000 to $19,500, row 1. The spouse's $8,000 would make $27,500,
+    # row 2.
+    tax_unit_taxable_social_security: 500
+    state_sales_tax_income_bracket: 1
+
+- name: A separate return with a supplied AGI adds the untaxed part of the filer's Social Security, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 77_500
+        social_security_retirement: 42_500
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 17_500
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 113_625
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Section 86 taxes 85% of the couple's $60,000, or $51,000, and
+    # $51,000 x $42,500 / $60,000 = $36,125 of it is the filer's. The filer's
+    # untaxed $6,375 lifts the supplied AGI of $113,625 to exactly $120,000.
+    # Splitting the taxable amount between the spouses in single precision
+    # would put this return in row 10.
+    tax_unit_taxable_social_security: 51_000
+    state_sales_tax_income_bracket: 11
+
+- name: A separate return leaves out the spouse's untaxed Social Security, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 76_750
+        social_security_retirement: 5_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 20_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The model's AGI pools the couple: section 86 taxes $21,250 of their
+    # $25,000, so AGI is $76,750 + $21,250 = $98,000. The filer's untaxed
+    # $750 makes $98,750, row 9. The spouse's untaxed $3,000 would make
+    # $101,750, row 10.
+    adjusted_gross_income: 98_000
+    state_sales_tax_income_bracket: 9
+
+- name: A spouse's net Social Security repayment leaves a separate filer's own benefits whole, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+        social_security: 10_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security: -3_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Section 86 taxes 85% of the couple's net $7,000, or $5,950, so AGI is
+    # $115,950. The filer's untaxed $10,000 - $5,950 = $4,050 makes exactly
+    # $120,000. The spouse's repayment would lower it to $117,000, row 10.
+    adjusted_gross_income: 115_950
+    state_sales_tax_income_bracket: 11
+
+- name: A separate return leaves out the spouse's share of TANF, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_400
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+        tanf: 1_000
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The model gives each member an equal $500 of the SPM unit's TANF:
+    # $19,400 + $500 = $19,900, row 1. Both shares would make $20,400, row 2.
+    state_sales_tax_income_bracket: 1
+
+- name: A member the user marks as not a dependent counts, as their income does in AGI, 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 46_000
+        social_security_retirement: 10_000
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        takes_up_ssi_if_eligible: false
+      other:
+        age: 70
+        tax_unit_role_input: DEPENDENT
+        is_tax_unit_dependent: false
+        social_security_retirement: 12_000
+        tax_exempt_interest_income: 5_000
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse, other]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, other]
+    households:
+      household:
+        members: [head, spouse, other]
+        state_code: TX
+  output:
+    # Model compatibility case: the user overrides is_tax_unit_dependent,
+    # and the model's AGI then counts this member's income. Section 86
+    # taxes 85% of the return's $22,000 of benefits, or $18,700, so AGI is
+    # $46,000 + $18,700 = $64,700. The row adds the other member's $5,000
+    # of interest and the untaxed $3,300: $73,000. Without either addition
+    # the total would be $69,700 or $68,000, row 6.
+    adjusted_gross_income: 64_700
+    state_sales_tax_income_bracket: 7
+
+- name: Joint filers' fractional Social Security reaches a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        social_security_retirement: 5000.90
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 14999.10
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Combined income of $10,000 leaves the benefits untaxed. The sum of
+    # $5,000.90 and $14,999.10 in single precision is exactly $20,000,
+    # the lower bound of row 2.
+    adjusted_gross_income: 0
+    state_sales_tax_income_bracket: 2
+
+- name: Joint filers' fractional Social Security a cent below a row's threshold stays in the row below, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        social_security_retirement: 5000.90
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 14999.09
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # $5,000.90 + $14,999.09 = $19,999.99, a cent below row 2.
+    # The sum in single precision is still below $20,000.
+    adjusted_gross_income: 0
+    state_sales_tax_income_bracket: 1
+
+- name: Joint filers' nontaxable retirement distributions and interest a cent below a row's threshold stay in the row below, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        tax_exempt_ira_distributions: 70000.02
+        tax_exempt_interest_income: 39999.95
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        tax_exempt_ira_distributions: 70000.02
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Both IRA distributions and the interest are tax exempt, so AGI is $0.
+    # Table income is 2 × $70,000.02 + $39,999.95 = $179,999.99. The
+    # exact amount falls in row 13, a cent below row 14's $180,000 lower
+    # bound.
+    adjusted_gross_income: 0
+    state_sales_tax_income_bracket: 13
+
+- name: Joint filers' fractional Social Security reaches a row's threshold with a supplied AGI, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        social_security_retirement: 66000.01
+        tax_exempt_interest_income: 3999.97
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 66000.05
+        tax_exempt_public_pension_income: 3999.97
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        adjusted_gross_income: 28_100
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Benefits total $66,000.01 + $66,000.05 = $132,000.06.
+    # Combined income is $132,000.06 ÷ 2 + $3,999.97 = $70,000.
+    # Section 86 taxes 85% × ($70,000 − $44,000) + $6,000 = $28,100,
+    # below 85% of benefits. The supplied AGI equals the taxable amount.
+    # Adding untaxed benefits, interest and pension to AGI gives
+    # $28,100 + ($132,000.06 − $28,100) + 2 × $3,999.97 = $140,000.
+    # The exact amount sits on row 12's $140,000 lower bound.
+    adjusted_gross_income: 28_100
+    tax_unit_taxable_social_security: 28_100
+    state_sales_tax_income_bracket: 12
+
+# The untaxed part of Social Security counts whichever way it is entered. An
+# entered unit amount includes any dependent's benefits, as in
+# tax_unit_social_security_for_taxability, and the row leaves them out.
+- name: Social Security entered for the person counts its untaxed part on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+        social_security_retirement: 10_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+        social_security_retirement: 10_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+        social_security_retirement: 10_000
+    tax_units:
+      below_tax_unit:
+        members: [below]
+      at_tax_unit:
+        members: [at]
+      above_tax_unit:
+        members: [above]
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code: TX
+      at_household:
+        members: [at]
+        state_code: TX
+      above_household:
+        members: [above]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's total counts its untaxed part on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+    tax_units:
+      below_tax_unit:
+        members: [below]
+        tax_unit_social_security: 10_000
+      at_tax_unit:
+        members: [at]
+        tax_unit_social_security: 10_000
+      above_tax_unit:
+        members: [above]
+        tax_unit_social_security: 10_000
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code: TX
+      at_household:
+        members: [at]
+        state_code: TX
+      above_household:
+        members: [above]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's untaxed amount counts its untaxed part on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+    tax_units:
+      below_tax_unit:
+        members: [below]
+        adjusted_gross_income: 118_499
+        tax_exempt_social_security: 1_500
+      at_tax_unit:
+        members: [at]
+        adjusted_gross_income: 118_500
+        tax_exempt_social_security: 1_500
+      above_tax_unit:
+        members: [above]
+        adjusted_gross_income: 118_501
+        tax_exempt_social_security: 1_500
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code: TX
+      at_household:
+        members: [at]
+        state_code: TX
+      above_household:
+        members: [above]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered for the person leaves out a dependent's benefits on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+        social_security_retirement: 10_000
+      below_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+        social_security_retirement: 10_000
+      at_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+        social_security_retirement: 10_000
+      above_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+    tax_units:
+      below_tax_unit:
+        members: [below, below_dependent]
+      at_tax_unit:
+        members: [at, at_dependent]
+      above_tax_unit:
+        members: [above, above_dependent]
+    spm_units:
+      below_spm_unit:
+        members: [below, below_dependent]
+      at_spm_unit:
+        members: [at, at_dependent]
+      above_spm_unit:
+        members: [above, above_dependent]
+    households:
+      below_household:
+        members: [below, below_dependent]
+        state_code: TX
+      at_household:
+        members: [at, at_dependent]
+        state_code: TX
+      above_household:
+        members: [above, above_dependent]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    # The dependent's benefits would put all three in row 11.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's total leaves out a dependent's benefits on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      below_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      at_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+      above_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+    tax_units:
+      below_tax_unit:
+        members: [below, below_dependent]
+        tax_unit_social_security: 16_000
+      at_tax_unit:
+        members: [at, at_dependent]
+        tax_unit_social_security: 16_000
+      above_tax_unit:
+        members: [above, above_dependent]
+        tax_unit_social_security: 16_000
+    spm_units:
+      below_spm_unit:
+        members: [below, below_dependent]
+      at_spm_unit:
+        members: [at, at_dependent]
+      above_spm_unit:
+        members: [above, above_dependent]
+    households:
+      below_household:
+        members: [below, below_dependent]
+        state_code: TX
+      at_household:
+        members: [at, at_dependent]
+        state_code: TX
+      above_household:
+        members: [above, above_dependent]
+        state_code: TX
+  output:
+    # The $16,000 total includes the dependent's $6,000.
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    # The dependent's benefits would put all three in row 11.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's untaxed amount leaves out a dependent's benefits on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      below_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      at_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+      above_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+    tax_units:
+      below_tax_unit:
+        members: [below, below_dependent]
+        adjusted_gross_income: 118_499
+        tax_exempt_social_security: 7_500
+      at_tax_unit:
+        members: [at, at_dependent]
+        adjusted_gross_income: 118_500
+        tax_exempt_social_security: 7_500
+      above_tax_unit:
+        members: [above, above_dependent]
+        adjusted_gross_income: 118_501
+        tax_exempt_social_security: 7_500
+    spm_units:
+      below_spm_unit:
+        members: [below, below_dependent]
+      at_spm_unit:
+        members: [at, at_dependent]
+      above_spm_unit:
+        members: [above, above_dependent]
+    households:
+      below_household:
+        members: [below, below_dependent]
+        state_code: TX
+      at_household:
+        members: [at, at_dependent]
+        state_code: TX
+      above_household:
+        members: [above, above_dependent]
+        state_code: TX
+  output:
+    # The $7,500 includes the dependent's $6,000.
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    # The dependent's benefits would put all three in row 11.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: A dependent's benefits leave cents above a row's threshold in place, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 200_000
+        social_security: 47314.60
+        veterans_benefits: 1459.72
+      dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security: 4589.40
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        adjusted_gross_income: 216443.10
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    # Section 86 taxes 85% of the filer's $47,314.60, or $40,217.41, and
+    # leaves $7,097.19 untaxed. $216,443.10 + $1,459.72 + $7,097.19 =
+    # $225,000.01, a cent into row 16. Adding the dependent's $4,589.40 and
+    # taking it out again in single precision would round this into row 15.
+    tax_unit_taxable_social_security: 40_217.41
+    state_sales_tax_income_bracket: 16
+
+# A couple's Social Security, entered three ways. Each case holds the same
+# eight couples, and each couple must land in the same row in all three. Except
+# in the first case, the user enters the spouse's own benefits and a unit
+# amount, and leaves the filer's own benefits out. On a separate return, the
+# spouse's untaxed part stays out of the row.
+- name: Couples' Social Security entered for each person gives the same rows, 2025
+  period: 2025
+  input:
+    people:
+      half_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000, social_security: 40_000}
+      half_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      below_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_199.99, social_security: 40_000}
+      below_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      at_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200, social_security: 40_000}
+      at_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      above_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200.01, social_security: 40_000}
+      above_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      opposite_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700, social_security: 40_000}
+      opposite_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      spouse_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 82_000}
+      spouse_only_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      filer_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 80_000, social_security: 40_000}
+      filer_only_spouse: {age: 67, tax_unit_role_input: SPOUSE}
+      joint_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000, social_security: 40_000}
+      joint_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      half: {members: [half_filer, half_spouse], filing_status: SEPARATE}
+      below: {members: [below_filer, below_spouse], filing_status: SEPARATE}
+      at: {members: [at_filer, at_spouse], filing_status: SEPARATE}
+      above: {members: [above_filer, above_spouse], filing_status: SEPARATE}
+      opposite: {members: [opposite_filer, opposite_spouse], filing_status: SEPARATE}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], filing_status: SEPARATE}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], filing_status: SEPARATE}
+      joint: {members: [joint_filer, joint_spouse], filing_status: JOINT}
+    spm_units:
+      half: {members: [half_filer, half_spouse]}
+      below: {members: [below_filer, below_spouse]}
+      at: {members: [at_filer, at_spouse]}
+      above: {members: [above_filer, above_spouse]}
+      opposite: {members: [opposite_filer, opposite_spouse]}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse]}
+      filer_only: {members: [filer_only_filer, filer_only_spouse]}
+      joint: {members: [joint_filer, joint_spouse]}
+    households:
+      half: {members: [half_filer, half_spouse], state_code: TX}
+      below: {members: [below_filer, below_spouse], state_code: TX}
+      at: {members: [at_filer, at_spouse], state_code: TX}
+      above: {members: [above_filer, above_spouse], state_code: TX}
+      opposite: {members: [opposite_filer, opposite_spouse], state_code: TX}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], state_code: TX}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], state_code: TX}
+      joint: {members: [joint_filer, joint_spouse], state_code: TX}
+  output:
+    # Untaxed benefits: $80,000 - $43,600 = $36,400 with $40,000 of wages, and
+    # $80,000 - $26,600 = $53,400 with $20,000. The filer has half of each.
+    # half: $83,600 + $14,000 + $18,200 = $115,800. below, at and above add
+    # $18,199.99, $18,200 and $18,200.01 of VA benefits to $101,800.
+    # opposite: $46,600 + $46,700 + $26,700 = $120,000.
+    # spouse_only: $116,000. The untaxed $6,000 would reach $122,000.
+    # filer_only: $114,000 + $6,000 = $120,000.
+    # joint: $76,600 + $14,000 + $43,400 = $134,000.
+    adjusted_gross_income: [83_600, 83_600, 83_600, 83_600, 46_600, 116_000, 114_000, 76_600]
+    state_sales_tax_income_bracket: [10, 10, 11, 11, 11, 10, 11, 11]
+
+- name: Couples' Social Security entered as the unit's total beside the spouse's own gives the same rows, 2025
+  period: 2025
+  input:
+    people:
+      half_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      half_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      below_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_199.99}
+      below_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      at_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200}
+      at_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      above_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200.01}
+      above_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      opposite_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700}
+      opposite_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      spouse_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 82_000}
+      spouse_only_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      filer_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 80_000}
+      filer_only_spouse: {age: 67, tax_unit_role_input: SPOUSE}
+      joint_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      joint_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      half: {members: [half_filer, half_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      below: {members: [below_filer, below_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      at: {members: [at_filer, at_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      above: {members: [above_filer, above_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      opposite: {members: [opposite_filer, opposite_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], filing_status: SEPARATE, tax_unit_social_security: 40_000}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], filing_status: SEPARATE, tax_unit_social_security: 40_000}
+      joint: {members: [joint_filer, joint_spouse], filing_status: JOINT, tax_unit_social_security: 80_000}
+    spm_units:
+      half: {members: [half_filer, half_spouse]}
+      below: {members: [below_filer, below_spouse]}
+      at: {members: [at_filer, at_spouse]}
+      above: {members: [above_filer, above_spouse]}
+      opposite: {members: [opposite_filer, opposite_spouse]}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse]}
+      filer_only: {members: [filer_only_filer, filer_only_spouse]}
+      joint: {members: [joint_filer, joint_spouse]}
+    households:
+      half: {members: [half_filer, half_spouse], state_code: TX}
+      below: {members: [below_filer, below_spouse], state_code: TX}
+      at: {members: [at_filer, at_spouse], state_code: TX}
+      above: {members: [above_filer, above_spouse], state_code: TX}
+      opposite: {members: [opposite_filer, opposite_spouse], state_code: TX}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], state_code: TX}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], state_code: TX}
+      joint: {members: [joint_filer, joint_spouse], state_code: TX}
+  output:
+    # Untaxed benefits: $80,000 - $43,600 = $36,400 with $40,000 of wages, and
+    # $80,000 - $26,600 = $53,400 with $20,000. The filer has half of each.
+    # half: $83,600 + $14,000 + $18,200 = $115,800. below, at and above add
+    # $18,199.99, $18,200 and $18,200.01 of VA benefits to $101,800.
+    # opposite: $46,600 + $46,700 + $26,700 = $120,000.
+    # spouse_only: $116,000. The untaxed $6,000 would reach $122,000.
+    # filer_only: $114,000 + $6,000 = $120,000.
+    # joint: $76,600 + $14,000 + $43,400 = $134,000.
+    adjusted_gross_income: [83_600, 83_600, 83_600, 83_600, 46_600, 116_000, 114_000, 76_600]
+    state_sales_tax_income_bracket: [10, 10, 11, 11, 11, 10, 11, 11]
+
+- name: Couples' Social Security entered as the unit's untaxed amount beside the spouse's own gives the same rows, 2025
+  period: 2025
+  input:
+    people:
+      half_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      half_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      below_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_199.99}
+      below_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      at_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200}
+      at_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      above_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200.01}
+      above_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      opposite_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700}
+      opposite_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      spouse_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 82_000}
+      spouse_only_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      filer_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 80_000}
+      filer_only_spouse: {age: 67, tax_unit_role_input: SPOUSE}
+      joint_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      joint_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      half: {members: [half_filer, half_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      below: {members: [below_filer, below_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      at: {members: [at_filer, at_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      above: {members: [above_filer, above_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      opposite: {members: [opposite_filer, opposite_spouse], filing_status: SEPARATE, adjusted_gross_income: 46_600, tax_exempt_social_security: 53_400}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], filing_status: SEPARATE, adjusted_gross_income: 116_000, tax_exempt_social_security: 6_000}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], filing_status: SEPARATE, adjusted_gross_income: 114_000, tax_exempt_social_security: 6_000}
+      joint: {members: [joint_filer, joint_spouse], filing_status: JOINT, adjusted_gross_income: 76_600, tax_exempt_social_security: 43_400}
+    spm_units:
+      half: {members: [half_filer, half_spouse]}
+      below: {members: [below_filer, below_spouse]}
+      at: {members: [at_filer, at_spouse]}
+      above: {members: [above_filer, above_spouse]}
+      opposite: {members: [opposite_filer, opposite_spouse]}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse]}
+      filer_only: {members: [filer_only_filer, filer_only_spouse]}
+      joint: {members: [joint_filer, joint_spouse]}
+    households:
+      half: {members: [half_filer, half_spouse], state_code: TX}
+      below: {members: [below_filer, below_spouse], state_code: TX}
+      at: {members: [at_filer, at_spouse], state_code: TX}
+      above: {members: [above_filer, above_spouse], state_code: TX}
+      opposite: {members: [opposite_filer, opposite_spouse], state_code: TX}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], state_code: TX}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], state_code: TX}
+      joint: {members: [joint_filer, joint_spouse], state_code: TX}
+  output:
+    # Untaxed benefits: $80,000 - $43,600 = $36,400 with $40,000 of wages, and
+    # $80,000 - $26,600 = $53,400 with $20,000. The filer has half of each.
+    # half: $83,600 + $14,000 + $18,200 = $115,800. below, at and above add
+    # $18,199.99, $18,200 and $18,200.01 of VA benefits to $101,800.
+    # opposite: $46,600 + $46,700 + $26,700 = $120,000.
+    # spouse_only: $116,000. The untaxed $6,000 would reach $122,000.
+    # filer_only: $114,000 + $6,000 = $120,000.
+    # joint: $76,600 + $14,000 + $43,400 = $134,000.
+    adjusted_gross_income: [83_600, 83_600, 83_600, 83_600, 46_600, 116_000, 114_000, 76_600]
+    state_sales_tax_income_bracket: [10, 10, 11, 11, 11, 10, 11, 11]
+
+- name: An entered untaxed amount splits by the spouses' own benefits on a separate return, 2025
+  period: 2025
+  input:
+    people:
+      filer: {age: 67, tax_unit_role_input: HEAD, social_security: 30_000}
+      spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 10_000}
+    tax_units:
+      tax_unit: {members: [filer, spouse], filing_status: SEPARATE, adjusted_gross_income: 108_000, tax_exempt_social_security: 20_000}
+    spm_units:
+      spm_unit: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: TX}
+  output:
+    # The filer has $30,000 of the $40,000, so $15,000 of the untaxed $20,000.
+    # $108,000 + $15,000 = $123,000.
+    state_sales_tax_income_bracket: 11
