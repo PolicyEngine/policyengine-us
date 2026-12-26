@@ -389,3 +389,134 @@
     ga_tanf_childcare_deduction: 149.99  # $100.16 + $49.83
     ga_tanf_countable_income: 200.51  # $600.50 - $250 - $149.99
     ga_tanf: 223  # $424 - $201
+
+- name: The higher limit lasts through the second birthday month.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 7_800}
+      child:
+        age: 2
+        monthly_age: {"2026-02": 1, "2026-03": 2, "2026-04": 2}
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: 2_400
+        is_tanf_enrolled: {"2026-03": true, "2026-04": true}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    # PAMMS 1615 and Appendix A: 356 - (650 - 250 - 200) = 156.
+    # In April the limit falls to 175, reducing the grant by 25.
+    ga_tanf: {"2026-03": 156, "2026-04": 131}
+    ga_tanf_childcare_deduction: {"2026-03": 200, "2026-04": 175}
+
+- name: An adult's care bill cannot use a five-year-old's unused limit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7_800}
+      adult: {age: 35, is_incapable_of_self_care: true, care_expenses: 3_000}
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, adult, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, adult, child], state_code: GA}
+  output:
+    # PAMMS 1615: min(3,000 / 12, 175) = 175.
+    # Appendix A: 424 - (650 - 250 - 175) = 199.
+    ga_tanf: 199
+    ga_tanf_childcare_deduction: 175
+
+- name: Monthly birthdays and annual ages use separate limits across New Year.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child1:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2}
+        is_tax_unit_dependent: true
+      child2:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2}
+        is_tax_unit_dependent: true
+      child3:
+        age: {"2025": 1, "2026": 2}
+        is_tax_unit_dependent: true
+    spm_units:
+      below: {members: [child1], childcare_expenses: 2_399.88}
+      above: {members: [child2], childcare_expenses: 2_400.12}
+      annual: {members: [child3], childcare_expenses: 2_400}
+    households:
+      home1: {members: [child1], state_code: GA}
+      home2: {members: [child2], state_code: GA}
+      home3: {members: [child3], state_code: GA}
+  output:
+    # PAMMS 1615: min(199.99, 200), min(200.01, 200).
+    # Yearly age alone gives no birthday month: min(200, 175).
+    ga_tanf_childcare_deduction: [199.99, 200, 175]
+
+- name: Each adult's limit applies separately, even with child care in the same home.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      adult1: {age: 30, is_incapable_of_self_care: true, care_expenses: 2_099.88}
+      child1: {age: 5, is_tax_unit_dependent: true}
+      adult2: {age: 30, is_incapable_of_self_care: true, care_expenses: 2_100}
+      child2: {age: 5, is_tax_unit_dependent: true}
+      adult3: {age: 30, is_incapable_of_self_care: true, care_expenses: 2_100.12}
+      child3: {age: 5, is_tax_unit_dependent: true}
+      adult4: {age: 30, is_incapable_of_self_care: true, care_expenses: 3_000, is_tax_unit_dependent: true}
+      adult5: {age: 40, is_incapable_of_self_care: true, care_expenses: 600}
+      child4: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      below: {members: [adult1, child1]}
+      at: {members: [adult2, child2]}
+      above: {members: [adult3, child3]}
+      mixed: {members: [adult4, adult5, child4], childcare_expenses: 1_200}
+    households:
+      home1: {members: [adult1, child1], state_code: GA}
+      home2: {members: [adult2, child2], state_code: GA}
+      home3: {members: [adult3, child3], state_code: GA}
+      home4: {members: [adult4, adult5, child4], state_code: GA}
+  output:
+    # PAMMS 1615: min(annual bill / 12, 175) at 174.99, 175 and 175.01.
+    # Mixed: min(250, 175) + min(50, 175) + min(100, 175) = 325.
+    ga_tanf_childcare_deduction: [174.99, 175, 175, 325]
+
+- name: A dependent teenager's own care bill counts up to the child's limit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7_800}
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    # PAMMS 1615 and Appendix A: 356 - (650 - 250 - min(250, 175)) = 131.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 131
+
+- name: A dependent adult's care bill requires incapacity even with a child at home.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7_800}
+      grandparent: {age: 72, is_tax_unit_dependent: true, care_expenses: 3_000}
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, grandparent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, grandparent, child], state_code: GA}
+  output:
+    # PAMMS 1615: only care for an incapacitated adult qualifies.
+    ga_tanf_childcare_deduction: 0
