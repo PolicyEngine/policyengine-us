@@ -47,7 +47,7 @@ class ar_liheap_countable_income(Variable):
         # 9868). Section 4.7 (page 56) excludes the earnings of members aged 18
         # in high school, dependent or not, "unless working full time or the
         # individual is emancipated and applying as the head of household";
-        # those exceptions are not modeled. is_in_k12_school is imputed only
+        # only emancipation is unmodeled. is_in_k12_school is imputed only
         # through age 17, so a high school student 18 or older is captured via
         # is_in_secondary_school. Appendix F (page 158) excludes a child's
         # earnings only during at least half-time school attendance; following
@@ -64,8 +64,18 @@ class ar_liheap_countable_income(Variable):
             & (age <= p.full_time_student_age_limit)
         )
         high_school_student = in_high_school & (age <= p.high_school_student_age_limit)
-        counted_worker = (
-            (age >= p.earned_minimum_age) & ~dependent_student & ~high_school_student
+        # Section 4.7 (FFY 2026, page 48) overrides both student
+        # exclusions at age 18, regardless of dependency.
+        full_time_pupil = (
+            in_high_school
+            & (age == p.high_school_student_age_limit)
+            & (
+                person("weekly_hours_worked_before_lsr", period)
+                >= p.full_time_weekly_hours
+            )
+        )
+        counted_worker = (age >= p.earned_minimum_age) & (
+            full_time_pupil | (~dependent_student & ~high_school_student)
         )
 
         # Business inputs are already net of expenses, which stands in for the

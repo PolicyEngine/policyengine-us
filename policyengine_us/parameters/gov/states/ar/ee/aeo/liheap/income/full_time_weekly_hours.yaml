@@ -1,0 +1,16 @@
+description: Arkansas counts a high school student's earnings at the high school exclusion age when weekly work hours reach this threshold under the Low Income Home Energy Assistance Program.
+# Section 4.7 says "working full time" without specifying hours. Use 40
+# hours as an unambiguous full-time week. This proxy misses some full-time
+# schedules of 30 to 39 hours. The emancipated head exception is unmodeled.
+values:
+  2024-10-01: 40
+
+metadata:
+  unit: hour
+  period: year
+  label: Arkansas LIHEAP full-time weekly work hours for high school students
+  reference:
+    - title: Arkansas FFY 2025 LIHEAP Policy and Procedures Manual, Section 4.7, page 56
+      href: https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=56
+    - title: Arkansas FFY 2026 LIHEAP Policy and Procedures Manual, Section 4.7, page 48
+      href: https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=48

@@ -1,8 +1,9 @@
-description: Arkansas excludes the earned income of high school students who are this age or younger under the Low Income Home Energy Assistance Program.
+description: Arkansas generally excludes the earned income of high school students who are this age or younger under the Low Income Home Energy Assistance Program.
 # Section 4.7 excludes the earned income of household members "aged 18 and
 # enrolled in an institution of secondary education (high school)" unless
 # "working full time or the individual is emancipated and applying as the head
-# of household"; those exceptions are not modeled. This exclusion applies
+# of household". See full_time_weekly_hours for the work exception.
+# Emancipated heads are not identified. This exclusion applies
 # whether or not the student is a dependent. Members younger than
 # earned_minimum_age have all earnings excluded. The section 17.0 Full-time
 # Student definition (page 141) also covers "High school students over age
