@@ -508,7 +508,20 @@
           "2026-11": true
           "2026-12": true
         ne_child_care_subsidy_eligible: *all_year
-        ne_child_care_subsidy_at_redetermination: {"2026-02": true}
+        # Explicitly end the February review so it does not carry forward.
+        ne_child_care_subsidy_at_redetermination:
+          "2026-01": false
+          "2026-02": true
+          "2026-03": false
+          "2026-04": false
+          "2026-05": false
+          "2026-06": false
+          "2026-07": false
+          "2026-08": false
+          "2026-09": false
+          "2026-10": false
+          "2026-11": false
+          "2026-12": false
         ne_child_care_subsidy_family_fee: {"2026-01": 0, "2026-02": 0, "2026-03": 0, "2026-06": 0, "2026-12": 0}
       monthly: &pair
         <<: *reviewed
