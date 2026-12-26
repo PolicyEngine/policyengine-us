@@ -401,26 +401,54 @@
   period: 2021
   absolute_error_margin: 0.001
   input:
-    state_code: NY
-    age: 35
-    eitc_child_count: 1
-    eitc_earned_income: 5000
-    adjusted_gross_income: 5000
-    dependent_care_assistance_exclusion: 6000
-    ny_income_tax_before_credits: 0
+    people:
+      parent: {age: 35, employment_income: 13000, dependent_care_employer_benefits: 6000}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [parent, child]
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      household: {members: [parent, child], state_code: NY}
   output:
-    # IT-215 Worksheet A adds 6,000 - 5,000. 6,000 x 34% x 30% = 612.
-    ny_eitc: 612
+    eitc_earned_income: 7000
+    # IT-215 Worksheet A adds 6,000 - 5,000. 8,000 x 34% x 30% = 816.
+    ny_eitc: 816
+
+- name: 2021 IT-215 leaves elected 2019 earnings unchanged but still adjusts AGI
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 13000, dependent_care_employer_benefits: 6000}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [parent, child]
+        dependent_care_assistance_qualified_expenses: 6000
+        eitc_earned_income: 9000
+    households:
+      household: {members: [parent, child], state_code: NY}
+  output:
+    ny_recomputed_federal_agi: 8000
+    # IT-215-I lines 6 and 8 skip Worksheet A. 9,000 x 34% x 30% = 918.
+    ny_eitc: 918
 
 - name: 2021 A-022 raises AGI above the one-child limit even with lower earnings
   period: 2021
   input:
-    state_code: NY
-    age: 35
-    eitc_child_count: 1
+    people:
+      parent: {age: 35, employment_income: 28000, dependent_care_employer_benefits: 8000, taxable_private_pension_income: 20000}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [parent, child]
+        dependent_care_assistance_qualified_expenses: 8000
+    households:
+      household: {members: [parent, child], state_code: NY}
+  output:
     eitc_earned_income: 20000
     adjusted_gross_income: 40000
-    dependent_care_assistance_exclusion: 8000
-  output:
+    ny_recomputed_federal_agi: 43000
     # 40,000 + (8,000 - 5,000) = 43,000 exceeds 42,158 for a single filer.
     ny_eitc: 0

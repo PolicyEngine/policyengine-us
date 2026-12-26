@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.period_branch import drop_recomputed_values
 from policyengine_us.tools.pinned_tbs import get_pre_arpa_eitc_tbs
 from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_recomputed_federal_agi import (
@@ -15,10 +16,15 @@ def ny_pre_arpa_federal_eitc(tax_unit, period):
     addback = tax_unit("ny_dependent_care_addback", period)
     overrides = {}
     if addback.any():
-        overrides = {
-            "eitc_earned_income": tax_unit("eitc_earned_income", period) + addback,
-            "adjusted_gross_income": tax_unit("ny_recomputed_federal_agi", period),
-        }
+        overrides["adjusted_gross_income"] = tax_unit(
+            "ny_recomputed_federal_agi", period
+        )
+        # IT-215-I, caution for lines 6 and 8: elected 2019 earnings
+        # (supplied by the caller) bypass all Worksheet A adjustments.
+        if not has_input_for_period(simulation, "eitc_earned_income", period):
+            overrides["eitc_earned_income"] = (
+                tax_unit("eitc_earned_income", period) + addback
+            )
     branch = get_override_branch(simulation, "ny_pre_arpa_eitc", period, overrides)
     branch.tax_benefit_system = get_pre_arpa_eitc_tbs(simulation.tax_benefit_system)
     # ARPA sections 9622 and 9624 changed eligibility, leaving the child
