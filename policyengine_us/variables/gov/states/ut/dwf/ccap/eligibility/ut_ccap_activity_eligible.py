@@ -32,7 +32,7 @@ class ut_ccap_activity_eligible(Variable):
         # Manual 330-2 applies the wage floor to each working parent.
         # Annual records give one combined rate. Net losses cannot offset wages.
         wages = np.round(person("employment_income", year).astype(float), 2)
-        profit = sum(
+        business_income = [
             np.round(person(source, year).astype(float), 2)
             for source in (
                 "self_employment_income",
@@ -40,8 +40,8 @@ class ut_ccap_activity_eligible(Variable):
                 "partnership_self_employment_net_earnings",
                 "farm_operations_income",
             )
-        )
-        earnings = max_(wages, 0) + max_(profit, 0)
+        ]
+        earnings = max_(wages, 0) + max_(sum(business_income), 0)
         minimum_wage = parameters(period).gov.dol.minimum_wage
         meets_floor = (
             np.round(
