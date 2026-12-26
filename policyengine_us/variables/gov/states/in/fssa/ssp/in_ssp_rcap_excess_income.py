@@ -32,10 +32,11 @@ class in_ssp_rcap_excess_income(Variable):
             for source in (*earned_sources, "farm_operations_income")
         ]
         earned = sum(earnings_by_source)
-        unearned = sum(
+        unearned_by_source = [
             max_(_cents(person(source, year)), 0)
             for source in p.gov.ssa.ssi.income.sources.unearned
-        )
+        ]
+        unearned = sum(unearned_by_source)
         earnings = earned / MONTHS_IN_YEAR
         other_income = unearned / MONTHS_IN_YEAR
         expenses = max_(_cents(person("in_ssp_rcap_work_expenses", period)), 0)
