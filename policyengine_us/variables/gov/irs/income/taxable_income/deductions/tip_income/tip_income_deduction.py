@@ -3,72 +3,86 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     form_7206_earned_incomes,
     form_7206_plan_index,
 )
-from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
-    share,
-)
 
 
 def business_net_income(person, period):
-    """Add up each kind of business's profit after its own deductions.
+    """The most that a person's business tips can count for.
 
-    Section 224(c) tests each business alone, so a loss or a deduction in one
-    business doesn't reduce another's net income.
+    Section 224(c) tests each business alone. The income inputs don't say which
+    business paid the tips, so several businesses share one limit: all profits
+    less all deductions. reported_qualified_business_tips replaces it.
     """
-    schedule_c = max_(0, person("self_employment_income", period)) + max_(
-        0, person("sstb_self_employment_income", period)
-    )
-    farm = max_(0, person("farm_operations_income", period))
-    earnings = max_(0, person("partnership_self_employment_net_earnings", period))
+    own_businesses = [
+        person(source, period)
+        for source in (
+            "self_employment_income",
+            "sstb_self_employment_income",
+            "farm_operations_income",
+        )
+    ]
+    has_own_business = np.any([income != 0 for income in own_businesses], axis=0)
     partnership = person("partnership_income", period)
     s_corp = person("s_corp_income", period)
     total = person("partnership_s_corp_income", period)
-    # Net profit is the Schedule E amount (Form 1040 instructions, page 104). The
-    # total less the reported part gives the other part. K-1 earnings can exceed
-    # the partnership's income, because they leave out a limited partner's share
-    # of a loss (26 U.S.C. 1402(a)(13)). They only stand in when no Schedule E
-    # amount covers the partnership. A total of zero counts as not entered: once
-    # one person enters a total, everyone else's reads zero (policyengine-core#810).
-    # Candidate: us:qualified-tips-partner-statement
-    from_total = where(s_corp != 0, total - s_corp, min_(total, earnings))
-    partnership = select(
-        [partnership != 0, (total == 0) | (total == s_corp)],
-        [partnership, earnings],
-        default=from_total,
-    )
-    s_corp = where((s_corp != 0) | (total == 0), s_corp, total - partnership)
+    earnings = person("partnership_self_employment_net_earnings", period)
 
-    # Split the self-employment tax deduction by profit (Form 7206 lines 5-7).
-    # The health plan belongs to one business, and the model bases retirement
-    # contributions on Schedule C income. The QBI deduction uses the same split.
-    tax = person("self_employment_tax_ald_person", period)
-    taxed_profit = schedule_c + farm + earnings
-    pension = person("self_employed_pension_contribution_ald_person", period)
-    health = person("self_employed_health_insurance_ald_person", period)
+    # Net profit is the Schedule E amount (Form 1040 instructions, page 104). An
+    # entered total less the reported part gives the other part. K-1 earnings can
+    # exceed the partnership's income, because they leave out a limited partner's
+    # share of a loss (26 U.S.C. 1402(a)(13)), so they only stand in when no total
+    # was entered. A total of zero counts as not entered: once one person enters a
+    # total, everyone else's reads zero (policyengine-core#810).
+    # Candidate: us:qualified-tips-partner-statement
+    total_entered = (total != 0) & has_input_for_period(
+        person.simulation, "partnership_s_corp_income", period
+    )
+    # The other part counts even though the reported part may have paid the tips.
+    # That is too much, for example, for tips from an S corporation with a loss
+    # next to K-1 earnings. reported_qualified_business_tips tells them apart.
+    other_part = select(
+        [total_entered, (partnership == 0) & (s_corp < 0)],
+        [total - partnership - s_corp, earnings],
+        default=0,
+    )
+    one_part = (partnership != 0) != (s_corp != 0)
+    pass_through = where(
+        (partnership != 0) | (s_corp != 0),
+        max_(0, partnership)
+        + max_(0, s_corp)
+        # A person's own business may have paid the tips instead.
+        + max_(0, other_part) * (one_part & ~has_own_business),
+        max_(0, where(total != 0, total, earnings)),
+    )
+    profit = sum(max_(0, income) for income in own_businesses) + pass_through
+
+    # A shareholder's health plan is measured against the wages that the S
+    # corporation pays (Form 7206 line 11). If the corporation reports no profit
+    # or loss, the plan doesn't lower the limit of a person's only business.
     plan = form_7206_plan_index(
         person, period, form_7206_earned_incomes(person, period)
     )
-    return (
-        max_(
-            0,
-            schedule_c
-            - tax * share(schedule_c, taxed_profit)
-            - pension
-            - health * (plan == 0),
-        )
-        + max_(0, farm - tax * share(farm, taxed_profit) - health * (plan == 1))
-        + max_(
-            0,
-            partnership - tax * share(earnings, taxed_profit) - health * (plan == 2),
-        )
-        + max_(0, s_corp - health * (plan == 3))
+    businesses = sum(income != 0 for income in own_businesses) + (
+        (partnership != 0) | (earnings != 0)
     )
+    s_corp_has_no_income = (s_corp == 0) & ((total == 0) | (total == partnership))
+    plan_elsewhere = (plan == 3) & s_corp_has_no_income & (businesses == 1)
+    deductions = (
+        person("self_employment_tax_ald_person", period)
+        + person("self_employed_pension_contribution_ald_person", period)
+        + person("self_employed_health_insurance_ald_person", period) * ~plan_elsewhere
+    )
+    return max_(0, profit - deductions)
 
 
 def limit_self_employment_tips(person, period, tips):
-    net_income = business_net_income(person, period)
+    after_limits = person("reported_qualified_business_tips", period)
+    net_income = where(
+        after_limits >= 0, after_limits, business_net_income(person, period)
+    )
 
     # With no reported split, assign as much as possible to wages first.
-    has_business = person("is_self_employed", period) | np.any(
+    has_business = (after_limits >= 0) | person("is_self_employed", period)
+    has_business |= np.any(
         [
             person(source, period) != 0
             for source in (
@@ -98,20 +112,25 @@ def qualified_tips(person, period):
 
     26 U.S.C. 224(d)(2)(B) looks at the business in which a person receives the
     tips. Profit from the person's own specified service business therefore
-    doesn't rule out tips reported as an employee's.
+    doesn't rule out tips reported as an employee's, or as qualified tips of the
+    person's other businesses. An entered occupation requirement replaces this.
     """
+    requirement = "tip_income_deduction_occupation_requirement_met"
     tips = person("tip_income", period)
     reported = person("self_employment_tip_income", period)
+    after_limits = person("reported_qualified_business_tips", period)
     employee_tips = where(reported >= 0, max_(0, tips - reported), 0)
+    other_business_tips = min_(tips - employee_tips, max_(0, after_limits))
     only_own_business_is_sstb = (
         (person("treasury_tipped_occupation_code", period) > 0)
         & (person("sstb_self_employment_income", period) > 0)
         & ~person("business_is_sstb", period)
+        & (not has_input_for_period(person.simulation, requirement, period))
     )
     return where(
-        person("tip_income_deduction_occupation_requirement_met", period),
+        person(requirement, period),
         tips,
-        employee_tips * only_own_business_is_sstb,
+        (employee_tips + other_business_tips) * only_own_business_is_sstb,
     )
 
 
@@ -163,7 +182,7 @@ class tip_income_deduction(Variable):
         "https://www.ecfr.gov/current/title-26/section-1.224-1#p-1.224-1(e)",
         "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf#page=1",
         "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=104",
-        # Form 7206 lines 5-7: each business's share of self-employment tax.
+        # Form 7206 line 11: an S corporation's plan is measured against its wages.
         "https://www.irs.gov/pub/irs-prior/f7206--2023.pdf#page=1",
     )
 

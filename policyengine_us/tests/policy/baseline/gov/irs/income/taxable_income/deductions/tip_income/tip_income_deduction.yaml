@@ -1361,8 +1361,45 @@
     tip_income: 2_100
     state_code: TX
   output:
+    # The partnership paid the tips:
     # min(2,100, 2,000 - (2,000 × 92.35% × 15.3% / 2)) = 1,858.70.
+    # If the S corporation paid them, the law allows 0. These inputs are the
+    # same for both, so the model needs reported_qualified_business_tips. With
+    # 85,000 of wages, the tax for 2025 is 408.91 too low without it. With
+    # 16,000 of K-1 earnings and 14,000 of tips, it is 3,080 too low.
     tip_income_deduction: 1_858.70
+
+- name: Tips that the S corporation with the loss paid don't count once that is reported.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    s_corp_income: -200
+    partnership_self_employment_net_earnings: 2_000
+    tip_income: 2_100
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # min(2,100, max(0, -200)) = 0.
+    tip_income_deduction: 0
+
+- name: A combined total equal to the S corporation's loss leaves no partnership profit.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 85_000
+    partnership_s_corp_income: -1_200
+    s_corp_income: -1_200
+    partnership_self_employment_net_earnings: 16_000
+    tip_income: 14_000
+    self_employment_tip_income: 14_000
+    state_code: TX
+  output:
+    # The partnership earned -1,200 - (-1,200) = 0, whatever its K-1 earnings.
+    tip_income_deduction: 0
 
 - name: A limited partner's share of a loss leaves no profit behind the K-1 earnings.
   period: 2025
@@ -1486,6 +1523,73 @@
     # The combined total repeats the same 1,000: min(1,500, 1,000) = 1,000.
     tip_income_deduction: 1_000
 
+- name: An S corporation's profit doesn't cover tips from a sole proprietorship with a loss.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 85_000
+    self_employment_income: -1_000
+    partnership_s_corp_income: 9_000
+    partnership_income: -6_000
+    tip_income: 14_000
+    self_employment_tip_income: 14_000
+    state_code: TX
+  output:
+    # The sole proprietorship paid the tips: min(14,000, max(0, -1,000)) = 0.
+    tip_income_deduction: 0
+
+- name: An S corporation's profit doesn't cover tips from a sole proprietorship with less profit.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 85_000
+    self_employment_income: 100
+    partnership_s_corp_income: 9_000
+    partnership_income: -6_000
+    tip_income: 14_000
+    self_employment_tip_income: 14_000
+    state_code: TX
+  output:
+    # min(14,000, 100) = 100. Earnings are below the SE tax threshold.
+    tip_income_deduction: 100
+
+- name: Reported tips after each business's limit replace the limit across businesses.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 40_000
+    self_employment_income: 200
+    s_corp_income: 4_000
+    tip_income: 1_500
+    self_employment_tip_income: 1_500
+    reported_qualified_business_tips: 200
+    state_code: TX
+  output:
+    # The sole proprietorship paid the tips: min(1,500, 200) = 200.
+    tip_income_deduction: 200
+
+- name: Reported tips after each business's limit can't exceed the business tips.
+  period: 2026
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 40_000
+    self_employment_income: 5_000
+    tip_income: 1_900
+    self_employment_tip_income: 400
+    reported_qualified_business_tips: 1_000
+    state_code: TX
+  output:
+    # 1,500 employee tips + min(400, 1,000) = 1,900.
+    tip_income_deduction: 1_900
+
 - name: Profit from a person's own consulting doesn't rule out tips from a restaurant job.
   period: 2025
   input:
@@ -1530,6 +1634,38 @@
     state_code: TX
   output:
     # 800 - 800 = 0.
+    tip_income_deduction: 0
+
+- name: Reported tips from driving count next to the person's own consulting.
+  period: 2026
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 10_000
+    sstb_self_employment_income: 900
+    tip_income: 2_000
+    self_employment_tip_income: 2_000
+    reported_qualified_business_tips: 2_000
+    state_code: TX
+  output:
+    # min(2,000, 10,000 - 706.48) = 2,000 from driving. Consulting paid none.
+    tip_income_deduction: 2_000
+
+- name: Tips don't count when the occupation requirement is entered as not met.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    # The employer is a specified service business, and so is the person's own.
+    tip_income_deduction_occupation_requirement_met: false
+    employment_income: 85_000
+    sstb_self_employment_income: 1_200
+    tip_income: 14_000
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
     tip_income_deduction: 0
 
 # 26 U.S.C. 224(e): the person who received the tips needs a Social Security

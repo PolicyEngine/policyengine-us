@@ -1,1 +1,1 @@
-Keep one business's health insurance deduction or loss from lowering the tips deduction for another business's tips, and keep employee tips eligible when the person also earns a profit from a specified service business.
+Stop an S corporation's health plan from lowering the tips deduction for a person's only other business, count partnership and S corporation profit that a reported loss hid, keep employee tips eligible when the person also earns a profit from a specified service business, and add an input for the business tips that remain after each business's own limit.

@@ -20,14 +20,13 @@ class self_employment_tip_income(Variable):
         "is unknown. In that case, a person with a business can count tips "
         "up to positive wages plus net business income. Tips alone remain "
         "eligible when no business is indicated. Under 26 USC 224(c), each "
-        "business has its own limit. Because this input does not identify "
-        "which business received the tips, the model uses the most the law "
-        "can allow across businesses: each kind of business's profit after "
-        "its own deductions, floored at zero and added up. That is too much "
-        "when the tips came from a business that earned less than the tips "
-        "while another business made a profit. A profit from the person's own "
-        "specified service business is the exception. The model then allows "
-        "no business tips, even if another business received them."
+        "business has its own limit, but this input doesn't say which "
+        "business paid the tips. The model limits the tips of a person with "
+        "one business to its profit after its own deductions. Several "
+        "businesses share one limit: all profits less all deductions. That "
+        "can be more or less than the law allows. A person whose own "
+        "specified service business makes a profit can't count business tips "
+        "at all. In both cases, enter reported_qualified_business_tips."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/224#c",
