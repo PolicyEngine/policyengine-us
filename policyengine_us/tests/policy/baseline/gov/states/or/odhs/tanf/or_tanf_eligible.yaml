@@ -34,6 +34,27 @@
   output:
     or_tanf_eligible: false
 
+- name: Compact resident parent joins the citizen child when the monthly list includes the status
+  # OAR 461-120-0125(1)(m). Before March 9, 2024, only the child
+  # counts ($228). Afterward the two-person standard is $432.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: {2024: 30, 2025: 31}
+        immigration_status: {2024: COFA_RESIDENT, 2025: COFA_RESIDENT}
+      child:
+        age: {2024: 5, 2025: 6}
+        immigration_status: {2024: CITIZEN, 2025: CITIZEN}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2024: OR, 2025: OR}
+  output:
+    or_tanf: {2024-02: 228, 2024-10: 432, 2025-10: 432}
+
 - name: Not income eligible is not eligible
   period: 2024-01
   input:

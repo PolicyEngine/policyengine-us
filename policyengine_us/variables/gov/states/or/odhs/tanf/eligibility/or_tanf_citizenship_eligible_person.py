@@ -13,6 +13,12 @@ class or_tanf_citizenship_eligible_person(Variable):
     defined_for = StateCode.OR
 
     def formula(person, period, parameters):
-        return person("is_citizen_or_legal_immigrant", period.this_year) | person(
-            "or_tanf_citizenship_exception", period
+        # The annual flag misses the midyear addition in OAR 461-120-0125(1)(m).
+        status = person("immigration_status", period.this_year)
+        cofa = status.possible_values.COFA_RESIDENT
+        qualified = parameters(period).gov.dhs.immigration.qualified_noncitizen_status
+        return (
+            person("is_citizen_or_legal_immigrant", period.this_year)
+            | person("or_tanf_citizenship_exception", period)
+            | ((status == cofa) & (cofa.name in qualified))
         )
