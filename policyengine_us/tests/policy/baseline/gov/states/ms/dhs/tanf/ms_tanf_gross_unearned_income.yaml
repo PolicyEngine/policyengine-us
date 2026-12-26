@@ -103,3 +103,122 @@
   output:
     # floor(0.60 * ($339 - $300)) = $23.
     ms_tanf: 23
+
+- name: Child support paid to a mother of 17 on SSI counts for her baby.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 700, child_support_received: 5_760}
+      baby: {age: 0, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, baby]}
+    spm_units:
+      unit: {members: [mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, baby], state_code: MS}
+  output:
+    # The support is the baby's: $5,760 / 12 = $480, above the $339 need for one.
+    ms_tanf_gross_unearned_income: [480, 0]
+    ms_tanf: 0
+
+- name: Child support counts for the baby when a mother of 17 reports SSI without an amount.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_tax_unit_head: true, is_disabled: true, receives_ssi: true, child_support_received: 5_760}
+      baby: {age: 0, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, baby]}
+    spm_units:
+      unit: {members: [mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, baby], state_code: MS}
+  output:
+    # $5,760 / 12 = $480, above the $339 need for one.
+    ms_tanf_gross_unearned_income: [480, 0]
+    ms_tanf: 0
+
+- name: Child support entered on the baby of a mother of 17 on SSI counts in full.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 700}
+      baby: {age: 0, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, child_support_received: 5_760}
+    tax_units:
+      return: {members: [mother, baby]}
+    spm_units:
+      unit: {members: [mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, baby], state_code: MS}
+  output:
+    # $5,760 / 12 = $480, above the $339 need for one.
+    ms_tanf_gross_unearned_income: [0, 480]
+    ms_tanf: 0
+
+- name: Child support below the need standard lowers the grant for the baby of a mother of 17 on SSI.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 700, child_support_received: 1_200}
+      baby: {age: 0, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, baby]}
+    spm_units:
+      unit: {members: [mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, baby], state_code: MS}
+  output:
+    # $1,200 / 12 = $100, and floor(0.60 * ($339 - $100)) = $143.
+    ms_tanf_gross_unearned_income: [100, 0]
+    ms_tanf: 143
+
+- name: Child support for two children is split equally when one of them is on SSI.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 33, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 4_320}
+      older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      return: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: MS}
+  output:
+    # $4,320 / 12 = $360, and half is for the child in the case: $180.
+    # floor(0.60 * ($339 - $180)) = $95.
+    ms_tanf_gross_unearned_income: [180, 0, 0]
+    ms_tanf: 95
+
+- name: Child support entered on each child counts only for the child in the case.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 33, person_id: 1, immigration_status: UNDOCUMENTED}
+      older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, child_support_received: 1_440}
+      younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 2_880
+    tax_units:
+      return: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: MS}
+  output:
+    # $1,440 / 12 = $120, and floor(0.60 * ($339 - $120)) = $131. The $240 for the
+    # child on SSI doesn't count.
+    ms_tanf_gross_unearned_income: [0, 120, 0]
+    ms_tanf: 131

@@ -169,8 +169,9 @@
   output:
     # The husband's $18,000 / 12 = $1,500 rules out a grant, whether he is the
     # father or a stepfather. A father's wages are above the gross limit for
-    # three, $581 * 1.85 = $1,074. Of a stepfather's, $1,500 - $90 - $339 = $1,071
-    # counts, above the gross limit for two, $460 * 1.85 = $851.
+    # three: $581 * 1.85 = $1,074.85, cut to $1,074. Of a stepfather's,
+    # $1,500 - $90 - $339 = $1,071 counts, above the gross limit for two,
+    # $460 * 1.85 = $851.
     ms_tanf: 0
 
 - name: A mother of 20 whom her own mother claims shares a case with only her baby.
