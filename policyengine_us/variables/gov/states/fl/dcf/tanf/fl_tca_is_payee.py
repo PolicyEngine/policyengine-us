@@ -26,7 +26,8 @@ class fl_tca_is_payee(Variable):
     the applicant. It takes an unmarried pregnant student of 18 who lives with
     an adult for that adult's child, even if the adult is her partner. Set this
     input for a relative payee, or when a parent's role is different. The month
-    that a birthday adds to the age limits doesn't make a marked parent a child.
+    that a birthday adds to the age limits doesn't make a child of a marked
+    parent, or of the head of a tax unit with another minor child.
     An entry for one person sets everybody without an entry to false, so enter
     it for each person in the run.
     """
@@ -42,12 +43,17 @@ class fl_tca_is_payee(Variable):
         age = person("age", year)
         size = person.spm_unit("spm_unit_size", year)
         # Rule 65A-4.207(2) keeps a child eligible through the month of the
-        # birthday. A parent who has reached the age limit is still a parent.
+        # birthday. A parent who has reached the age limit is still a parent, and
+        # so is a head who has another minor child in the tax unit.
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         full_time = person("fl_tca_is_full_time_high_school_student", period)
         age_limit = where(full_time, p.student, p.non_student)
         reached_limit = person("age_in_month", period) >= age_limit
-        minor_child = person("fl_tca_minor_child", period) & ~(parent & reached_limit)
+        in_age_limit = person("fl_tca_minor_child", period)
+        has_minor_child = person("is_tax_unit_head", year) & (
+            person.tax_unit.sum(in_age_limit) > in_age_limit
+        )
+        minor_child = in_age_limit & ~((parent | has_minor_child) & reached_limit)
         other_payee = person.spm_unit.any(~minor_child)
         oldest = person.get_rank(person.spm_unit, -age) == 0
         heads_minors = oldest & ~other_payee & (size > 1)

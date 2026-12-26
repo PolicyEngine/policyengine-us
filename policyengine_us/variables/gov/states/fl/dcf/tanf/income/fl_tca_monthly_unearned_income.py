@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
-    lives_with_own_parent,
+    ids_show_sibling,
 )
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
@@ -27,10 +27,13 @@ class fl_tca_monthly_unearned_income(Variable):
     parent or other adult is taken for the children in the home, in equal
     parts, if the adult or a child in the home receives SSI. Then only the
     parts of the minor children in the unit count. Without SSI, all of it
-    counts. Support entered on a child outside the unit, or on a grown child on
-    SSI, is that child's own and doesn't count. Mark a young parent with a child
-    count or a parent id, and a grown child as a dependent or with a parent id.
-    Enter other income of a child, such as Social Security, on the child.
+    counts. Support entered on a minor child is that child's own, so it doesn't
+    count if the child is outside the unit. Support entered on a student of 19
+    who is left out, or on a grown person on SSI, is that person's own only if
+    the person and each minor child in the unit have a parent id. Otherwise it
+    counts like support entered on a parent, because it can be for a child of
+    that person. Mark a young parent with a child count or a parent id. Enter
+    other income of a child, such as Social Security, on the child.
     """
     reference = (
         # PDF pages 32-33
@@ -71,15 +74,12 @@ class fl_tca_monthly_unearned_income(Variable):
         # Support entered on a child is the child's own, unless the child is a
         # parent too. Section 743.07(2) allows support past 18 for a person
         # whose incapacity began before, so a grown child on SSI can have some.
-        # A filer who was a minor at the dependent's birth can be a partner.
-        adult_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        grown_child = (
-            ~in_unit
+        # Only parent ids tell a grown child from the parent of a small child.
+        grown_child = ~in_unit & ids_show_sibling(person, period, child_in_unit)
+        own_support = (
+            (minor_child | grown_child)
             & ~payee
-            & lives_with_own_parent(person, period, adult_age.non_student)
-        )
-        own_support = (child_in_unit | child_outside | grown_child) & ~person(
-            "is_parent", period.this_year
+            & ~person("is_parent", period.this_year)
         )
 
         # Any other entry doesn't say which child the support is for. DCF
@@ -90,12 +90,12 @@ class fl_tca_monthly_unearned_income(Variable):
         children = children_in_unit + children_outside
         support_for_unit = np.round(support * children_in_unit / max_(children, 1), 2)
 
-        # Without a child on SSI, support entered on a person in the unit
-        # counts in full.
+        # If neither the person nor a child receives SSI, such support counts in
+        # full, even when it is entered on a student who is left out.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        child_on_ssi = person.spm_unit.any(child_outside & receives_ssi)
+        in_parts = receives_ssi | person.spm_unit.any(child_outside & receives_ssi)
         return select(
-            [in_unit & (own_support | ~child_on_ssi), in_unit, own_support],
-            [income, income - support + support_for_unit, 0],
-            default=support_for_unit,
+            [in_unit & (own_support | ~in_parts), in_unit, own_support, in_parts],
+            [income, income - support + support_for_unit, 0, support_for_unit],
+            default=support,
         )

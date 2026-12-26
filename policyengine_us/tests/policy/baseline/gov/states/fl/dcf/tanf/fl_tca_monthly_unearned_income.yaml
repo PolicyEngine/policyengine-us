@@ -190,7 +190,7 @@
     # d: $241 - $2,400 / 12 / 2 = $241 - $100 = $141.
     fl_tca: [180, 180, 179, 141, 180]
 
-- name: Support entered on a grown child on SSI is that child's own
+- name: Support entered on a grown child on SSI is that child's own if parent ids show it
   period: 2026-04
   input:
     people:
@@ -212,9 +212,89 @@
       b: {members: [parent_b, child_b, daughter_with_id], state_code: {2026: FL}}
   output:
     # Section 743.07(2) allows support past 18 for a person whose incapacity began
-    # before. It is the daughter's income (DCF 1820.0700), and she is outside the
-    # unit. The parent and the child of 8 get $241 - $0 = $241.
-    fl_tca: [241, 241]
+    # before. $3,600 / 12 = $300.
+    # a: without parent ids, the entries fit a mother who gets support for the
+    # child too, so the support counts. It is above the $241 for two.
+    # b: the ids show two siblings. The support is the daughter's income (DCF
+    # 1820.0700), and she is outside the unit: $241 - $0 = $241.
+    fl_tca: [0, 241]
+
+- name: Support entered on a grown mother on SSI counts for her small child
+  period: 2026-04
+  input:
+    people:
+      grandmother_a: {age: {2026: 50}, pre_subsidy_rent: {2026: 9_600}}
+      mother_aged_25: {age: {2026: 25}, ssi: 400, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 3_600}}
+      child_a: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      grandmother_b: {age: {2026: 45}, pre_subsidy_rent: {2026: 9_600}}
+      mother_aged_18: {age: {2026: 18}, ssi: 400, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 3_600}}
+      child_b: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      a: {members: [grandmother_a, mother_aged_25, child_a]}
+      b: {members: [grandmother_b, mother_aged_18, child_b]}
+    spm_units:
+      a: {members: [grandmother_a, mother_aged_25, child_a]}
+      b: {members: [grandmother_b, mother_aged_18, child_b]}
+    households:
+      a: {members: [grandmother_a, mother_aged_25, child_a], state_code: {2026: FL}}
+      b: {members: [grandmother_b, mother_aged_18, child_b], state_code: {2026: FL}}
+  output:
+    # The support is the income of the child it is for (DCF 1820.0700). $3,600 /
+    # 12 = $300 is above the $180 for one person and the $241 for two.
+    fl_tca: [0, 0]
+
+- name: Support entered on a student of 19 counts for the minor children without parent ids
+  period: 2026-04
+  input:
+    people:
+      grandmother: {age: {2026: 45}, pre_subsidy_rent: {2026: 9_600}}
+      student_mother: &student_with_support
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        child_support_received: {2026: 3_600}
+      baby: {age: {2026: 1}}
+      parent_b: &parent_aged_40 {age: {2026: 40}, pre_subsidy_rent: {2026: 9_600}}
+      student_b: *student_with_support
+      child_b: &sibling_aged_8 {age: {2026: 8}}
+      parent_c: {age: {2026: 40}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student_c:
+        <<: *student_with_support
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      child_c: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      parent_d: *parent_aged_40
+      student_d:
+        <<: *student_with_support
+        child_support_received: {2026: 1_200}
+      twin_d:
+        <<: *student_with_support
+        child_support_received: {2026: 0}
+      child_d: *sibling_aged_8
+    tax_units:
+      a: {members: [grandmother, student_mother, baby]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c]}
+      d: {members: [parent_d, student_d, twin_d, child_d]}
+    spm_units:
+      a: {members: [grandmother, student_mother, baby]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c]}
+      d: {members: [parent_d, student_d, twin_d, child_d]}
+    households:
+      a: {members: [grandmother, student_mother, baby], state_code: {2026: FL}}
+      b: {members: [parent_b, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, student_c, child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, student_d, twin_d, child_d], state_code: {2026: FL}}
+  output:
+    # A support order normally ends before the 19th birthday (section
+    # 61.13(1)(a)1.a), so the support is taken for the younger child.
+    # $3,600 / 12 = $300.
+    # a: $303 - $300 = $3 is below the $10 minimum.
+    # b: the student is outside the group, and $300 is above the $241 for two.
+    # c: the ids show two siblings, so the support is the student's own: $241.
+    # d: nobody receives SSI, so all of the support counts: $241 - $100 = $141.
+    fl_tca: [0, 0, 241, 141]
 
 - name: Support of a mother of 17 on SSI counts for her baby if she is marked as a parent
   period: 2026-04

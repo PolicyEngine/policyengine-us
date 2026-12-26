@@ -167,6 +167,45 @@
       2026-04: [0, 0, 0, 0]
       2026-05: [0, 0, 0, 0]
 
+- name: A birthday month does not turn the filer of the child's return into a child
+  period: 2026
+  input:
+    people:
+      mother_a: {age: {2026: 26}, pre_subsidy_rent: {2026: 12_000}}
+      father: &student_who_turns_19
+        age: {2026: 18}
+        monthly_age: {2026-03: 18, 2026-04: 19, 2026-05: 19}
+        social_security_birth_day: {2026: 13}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_120}
+      child_a: {age: {2026: 2}}
+      mother_b: {age: {2026: 40}, pre_subsidy_rent: {2026: 12_000}}
+      brother: *student_who_turns_19
+      child_b: {age: {2026: 8}}
+    tax_units:
+      a: {members: [father, child_a]}
+      a_mother: {members: [mother_a]}
+      b: {members: [mother_b, brother, child_b]}
+    spm_units:
+      a: {members: [mother_a, father, child_a]}
+      b: {members: [mother_b, brother, child_b]}
+    households:
+      a: {members: [mother_a, father, child_a], state_code: {2026: FL}}
+      b: {members: [mother_b, brother, child_b], state_code: {2026: FL}}
+  output:
+    # $6,120 / 12 = $510. $510 - $90 = $420 is above the $303 for three.
+    # a: the father heads the return with the child. From the month in which he
+    # turns 19, he isn't "included in the benefit as a minor child" (rule
+    # 65A-4.209(2)(a), F.A.C.), and his wages count. In March, at 18, the model
+    # takes him for a child, because he lives with an adult.
+    # b: the brother is a child through April (rule 65A-4.207(2)), and his wages
+    # don't count. In May he is out of the group, which leaves $241 for two.
+    fl_tca:
+      2026-03: [303, 303]
+      2026-04: [0, 303]
+      2026-05: [0, 241]
+
 - name: A pregnant student who applies for herself is the payee
   period: 2026-04
   input:
