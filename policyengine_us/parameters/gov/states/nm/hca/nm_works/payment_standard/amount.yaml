@@ -10,6 +10,12 @@ metadata:
     - Assistance unit size
   label: New Mexico Works payment standard amount
   reference:
+    - title: New Mexico Register, Volume XXXVII, Issue 18, 8.102.500 NMAC amendment
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/0f3cff48-7b43-41a6-af47-41917b0a7de0/8.102.500emeramend.pdf#page=2
+    - title: New Mexico Register, Volume XXXVII, Issue 6, 8.102.500 NMAC amendment
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/59c78d33-5ea4-4411-a9a9-da8ef623ef19/8.102.500amend.pdf#page=2
+    - title: NMSA 1978, Section 14-4-5.6(E), emergency rule expiration
+      href: https://www.srca.nm.gov/wp-content/uploads/2023/02/ARTICLE-4-State-Rules-_-Chapter-14-Records-Rules-Legal-Notices-Oaths-_-NMOneSource.com_.pdf#page=8
     - title: 8.102.500.8(D)NMAC - Eligibility Policy
       href: https://www.srca.nm.gov/parts/title08/08.102.0500.html
     - title: NM Human Services Register Vol. 41 No. 17 - Removal of Budgetary Allowance
@@ -41,6 +47,10 @@ metadata:
   2015-08-01: 409
   2018-11-01: 447
   2023-08-01: 549
+  2026-10-01: 550
+  # April is the first benefit month after the March 30 emergency deadline.
+  # The March 2026 standard resumes if no permanent rule replaces it.
+  2027-04-01: 549
 4:
   2015-08-01: 493
   2018-11-01: 539

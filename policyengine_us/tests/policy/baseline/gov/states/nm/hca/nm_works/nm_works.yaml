@@ -63,3 +63,25 @@
     # Size 1 payment standard = $327
     # $327 - $0 = $327
     nm_works: 327
+
+- name: Drop cents from countable income before calculating the grant
+  period: 2026-10
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 3}
+    is_demographic_tanf_eligible: true
+    nm_works_countable_unearned_income: 549.75
+  output:
+    # Drop $0.75 from $549.75, then subtract: $550 - $549 = $1.
+    nm_works: 1
+
+- name: Negative countable income leaves the grant at the payment standard
+  period: 2026-10
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 3}
+    is_demographic_tanf_eligible: true
+    nm_works_countable_income: -1
+  output:
+    # $550 - (-$1) = $551, capped at $550.
+    nm_works: 550

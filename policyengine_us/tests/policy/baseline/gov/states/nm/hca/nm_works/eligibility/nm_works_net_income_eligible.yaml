@@ -16,7 +16,7 @@
         members: [person1, person2]
         state_code: NM
   output:
-    # $0 <= $439 = eligible
+    # $0 < $439 = eligible
     nm_works_net_income_eligible: true
 
 - name: Case 2, countable income below standard is eligible.
@@ -37,10 +37,10 @@
         members: [person1, person2]
         state_code: NM
   output:
-    # $300 <= $439 = eligible
+    # $300 < $439 = eligible
     nm_works_net_income_eligible: true
 
-- name: Case 3, countable income at standard is eligible.
+- name: Case 3, countable income at standard is ineligible.
   period: 2024-01
   input:
     people:
@@ -58,8 +58,8 @@
         members: [person1, person2]
         state_code: NM
   output:
-    # $439 <= $439 = eligible (boundary)
-    nm_works_net_income_eligible: true
+    # $439 is not less than $439.
+    nm_works_net_income_eligible: false
 
 - name: Case 4, countable income above standard is ineligible.
   period: 2024-01
@@ -104,5 +104,44 @@
         members: [person1, person2, person3, person4]
         state_code: NM
   output:
-    # $500 <= $663 = eligible
+    # $500 < $663 = eligible
     nm_works_net_income_eligible: true
+
+- name: Three-person income below and above the October 2026 cutoff
+  period: 2026-10
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 3}
+    is_demographic_tanf_eligible: {2026-09: true, 2026-10: true, 2026-11: true}
+    nm_works_countable_income: {2026-09: 550, 2026-10: 549, 2026-11: 551}
+  output:
+    # September: $550 > $549. October: $549 < $550. November: $551 > $550.
+    nm_works_net_income_eligible: {2026-09: false, 2026-10: true, 2026-11: false}
+    # Only October pays a grant: $550 - $549 = $1.
+    nm_works: {2026-09: 0, 2026-10: 1, 2026-11: 0}
+
+- name: Three-person income at the October 2026 cutoff is ineligible
+  period: 2026-10
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 3}
+    is_demographic_tanf_eligible: true
+    nm_works_countable_income: 550
+  output:
+    # $550 is not less than $550.
+    nm_works_net_income_eligible: false
+    nm_works_eligible: false
+    nm_works: 0
+
+- name: Nine-person income at the October 2025 cutoff is ineligible
+  period: 2025-10
+  input:
+    state_code: {2025: NM}
+    spm_unit_size: {2025: 9}
+    is_demographic_tanf_eligible: true
+    nm_works_countable_income: 1_246
+  output:
+    # $1,134 + $112 = $1,246. Income at that amount fails the test.
+    nm_works_net_income_eligible: false
+    nm_works_eligible: false
+    nm_works: 0

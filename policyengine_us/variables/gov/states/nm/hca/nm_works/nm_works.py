@@ -14,9 +14,8 @@ class nm_works(Variable):
     defined_for = "nm_works_eligible"
 
     def formula(spm_unit, period, parameters):
-        # Per 8.102.620 NMAC:
-        # Benefit = Payment Standard - Net Countable Income
         maximum_benefit = spm_unit("nm_works_maximum_benefit", period)
-        countable_income = spm_unit("nm_works_countable_income", period)
+        # 8.102.620.9(B)(4) NMAC drops cents before calculating the grant.
+        countable_income = np.floor(spm_unit("nm_works_countable_income", period))
         benefit = max_(maximum_benefit - countable_income, 0)
         return min_(benefit, maximum_benefit)
