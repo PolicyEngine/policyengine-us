@@ -1,0 +1,1 @@
+Apply the adjusted gross income percentages to Oregon's 529 plan contribution credit, use a separately filing couple's combined income for the percentage, and add the 2023 and 2024 maximum credit amounts.

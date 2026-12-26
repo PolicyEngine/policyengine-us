@@ -7,6 +7,8 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 2024 Publication OR-17, Oregon higher education savings plan and ABLE account contribution maximum credit, tax years 2021 to 2024
+    href: https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2024.pdf#page=143
   - title: Oregon Department of Revenue - Tax benefits for families
     href: https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx
   - title: ORS 315.643
@@ -14,21 +16,31 @@ metadata:
 
 JOINT:
   2020-01-01: 300
+  2023-01-01: 340
+  2024-01-01: 360
   2025-01-01: 360
   2026-01-01: 380
 SURVIVING_SPOUSE:
   2020-01-01: 300
+  2023-01-01: 170
+  2024-01-01: 180
   2025-01-01: 360
   2026-01-01: 380
 SINGLE:
   2020-01-01: 150
+  2023-01-01: 170
+  2024-01-01: 180
   2025-01-01: 180
   2026-01-01: 190
 HEAD_OF_HOUSEHOLD:
   2020-01-01: 150
+  2023-01-01: 170
+  2024-01-01: 180
   2025-01-01: 180
   2026-01-01: 190
 SEPARATE:
   2020-01-01: 150
+  2023-01-01: 170
+  2024-01-01: 180
   2025-01-01: 180
   2026-01-01: 190
