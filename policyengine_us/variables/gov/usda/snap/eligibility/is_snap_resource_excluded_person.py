@@ -16,9 +16,16 @@ class is_snap_resource_excluded_person(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # TANF cash is modeled at the SPM-unit level (annual `tanf` or monthly
         # `receives_tanf`), so every member of a unit receiving TANF is treated
-        # as a PA recipient (known unit-level TANF modeling limitation).
+        # as a PA recipient (known unit-level TANF modeling limitation). Arkansas
+        # is the exception: somebody outside the TEA unit receives nothing. If the
+        # model finds no qualifying child, the TANF was entered, and nothing shows
+        # whom it covers.
         spm_unit = person.spm_unit
         unit_receives_tanf = (spm_unit("tanf", period.this_year) > 0) | spm_unit(
             "receives_tanf", period
         )
-        return receives_ssi | unit_receives_tanf
+        unit_is_known = (
+            spm_unit.household("state_code_str", period) == "AR"
+        ) & spm_unit.any(person("ar_tea_qualifying_child", period))
+        in_tanf_unit = ~unit_is_known | person("ar_tea_unit_member", period)
+        return receives_ssi | (unit_receives_tanf & in_tanf_unit)

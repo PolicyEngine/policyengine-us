@@ -1,0 +1,140 @@
+# 7 CFR 273.8(e)(17) excludes the resources of "a household member who receives
+# SSI or PA benefits". The sibling is outside the TEA unit and receives none, and
+# 7 CFR 273.2(j)(2)(i) asks that "all members" receive them. $20,000 is above the
+# limit of $2,750.
+- name: A grown sibling outside the TEA unit has 20000 dollars
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 22, person_id: 3, parent_1_id: 1, bank_account_assets: 20_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap_countable_resources: 20_000
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# $3,000 + $162 = $3,162 is above the gross income limit for three, $2,694.
+- name: A grown sibling outside the TEA unit earns 3000 dollars a month
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 22, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 36_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# The household passes the ordinary tests. $162 - $198 is below zero, so it gets
+# the maximum for three, $766.
+- name: A grown sibling outside the TEA unit has nothing
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 22, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 766
+
+# The parent isn't a SNAP member, and the child receives TEA. So everybody in the
+# SNAP household receives cash assistance.
+- name: An undocumented parent has 2900 dollars and a child on TEA
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, immigration_status: UNDOCUMENTED, bank_account_assets: 2_900}
+      child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 81
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
+
+# One member receives SSI and the other TEA.
+- name: A parent on SSI has a child on TEA
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, receives_ssi: true}
+      child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 81
+    meets_snap_categorical_eligibility: true
+
+# The entries show no parent, so the model finds no TEA unit. The family says that it
+# receives cash assistance, and that counts for everybody.
+- name: A family enters its cash assistance without saying whose child it is
+  period: 2024-01
+  input:
+    people:
+      adult: {age: 36, bank_account_assets: 2_900}
+      child: {age: 7}
+    tax_units:
+      t1: {members: [adult]}
+      t2: {members: [child]}
+    marital_units:
+      m1: {members: [adult]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: true}
+    households:
+      home: {members: [adult, child], state_code: AR}
+  output:
+    ar_tea: 0
+    snap_countable_resources: 0
+    meets_snap_categorical_eligibility: true

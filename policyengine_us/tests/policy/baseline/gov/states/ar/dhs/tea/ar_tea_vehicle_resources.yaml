@@ -1,5 +1,7 @@
-# $6,002 / 2 = $3,001 for each vehicle. See the TEA manual, pp. 57 and 71.
+# Two vehicles worth $3,001 each. See the TEA manual, pp. 57 and 71.
 # Exclude one vehicle. The other $3,001 exceeds the $3,000 resource limit.
+# The household total alone doesn't show what the second one is worth, so the
+# family enters it.
 - name: Second vehicle puts a two-person family over the resource limit
   period: 2026-01
   input:
@@ -18,6 +20,7 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        ar_tea_countable_vehicle_value: 3_001
         is_tanf_enrolled: true
   output:
     spm_unit_cash_assets: 0
@@ -118,25 +121,23 @@
     ar_tea_resources_eligible: [false, true]
     ar_tea: [0, 162]
 
-# $500.13 + ($4,999.74 / 2) = $3,000.00, which is eligible.
+# $500.13 + $2,499.87 = $3,000.00, which is eligible.
 - name: Cash and vehicle total exactly 3000 dollars
   period: 2026-01
   input:
     state_code: AR
     spm_unit_cash_assets: 500.13
-    household_vehicles_owned: 2
-    household_vehicles_value: 4_999.74
+    ar_tea_countable_vehicle_value: 2_499.87
   output:
     ar_tea_resources_eligible: true
 
-# $500.14 + ($4,999.74 / 2) = $3,000.01, which is ineligible.
+# $500.14 + $2,499.87 = $3,000.01, which is ineligible.
 - name: Cash and vehicle total 3000 dollars and one cent
   period: 2026-01
   input:
     state_code: AR
     spm_unit_cash_assets: 500.14
-    household_vehicles_owned: 2
-    household_vehicles_value: 4_999.74
+    ar_tea_countable_vehicle_value: 2_499.87
   output:
     ar_tea_resources_eligible: false
 
@@ -194,16 +195,62 @@
   output:
     ar_tea_resources_eligible: false
 
-# A limit of the estimate: cars worth $9,000 and $1,000 count $1,000, but the
-# household total only gives their $5,000 average.
-- name: The estimate treats a household's vehicles as equal in value
+# 20 CAR § 502-433(a): "The vehicle with the highest market value will be the
+# disregarded vehicle." Cars worth $9,000 and $1,000 count $1,000, under $3,000.
+# This case used to expect their $5,000 average, which failed the family. The
+# average is the most that the second car can be worth.
+- name: The average of two cars doesn't count against a family
   period: 2026-01
   input:
-    state_code: AR
-    household_vehicles_owned: 2
-    household_vehicles_value: 10_000
+    people:
+      parent: {age: 36}
+      child: {age: 7}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 10_000}
   output:
-    ar_tea_countable_vehicle_value: 5_000
+    ar_tea_resources_eligible: true
+    ar_tea: 162
+
+# The same cars, with the second one's $1,000 entered.
+- name: A second car of 1000 dollars is within the limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 36}
+      child: {age: 7}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0, ar_tea_countable_vehicle_value: 1_000}
+    households:
+      home: {members: [parent, child], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 10_000}
+  output:
+    ar_tea_resources_eligible: true
+    ar_tea: 162
+
+# The parent and the grown sibling each own a $4,000 car. The sibling is outside
+# the unit, so only the parent's car is the family's, and it is exempt.
+- name: A grown sibling's car doesn't count
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 8_000}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
 
 # $3,100 of cash exceeds $3,000. A negative entry counts as $0.
 - name: A negative reported vehicle value cannot offset cash

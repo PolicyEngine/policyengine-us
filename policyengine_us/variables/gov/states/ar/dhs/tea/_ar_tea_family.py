@@ -2,8 +2,10 @@
 
 A parent id decides who a child's parent is. Without ids, the parents are the
 adult head and spouse of the child's tax unit, and anyone in the SPM unit who has more
-own children than their ids and their own return show. When both ids name people
-who live elsewhere, the head and spouse are caretaker relatives, not parents.
+own children than their ids and their own return show. When one id is left out,
+someone who reports an own child whom nothing else shows is the other parent. When
+both ids name people who live elsewhere, the head and spouse are caretaker
+relatives, not parents.
 """
 
 import numpy as np
@@ -11,7 +13,9 @@ import numpy as np
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
     is_parent_of_any,
+    linked_child_count,
     unlinked_parent,
 )
 
@@ -57,16 +61,24 @@ def without_head(person, year):
     return ~person.tax_unit.any(person("is_tax_unit_head", year))
 
 
-def in_couple(person, period):
-    """Members of a two-person marital unit whom ids don't show as parent and child."""
+def in_couple(person, period, age_limit):
+    """Members of a two-person marital unit who aren't a parent and child.
+
+    Ids can show that. So can ages: a minor who is at most half as old as the
+    other member is a child, not a spouse.
+    """
     marital_unit = person.marital_unit.reference_entity.members_entity_id
     linked = np.zeros(person.count, dtype=bool)
     for parent in co_resident_parent_indices(person, period):
         linked |= (parent >= 0) & (marital_unit[parent] == marital_unit)
-    return (person.marital_unit.nb_persons() == 2) & ~person.marital_unit.any(linked)
+    age = person("age_in_month", period)
+    younger = person.marital_unit.min(age)
+    child = (younger < age_limit) & (2 * younger <= person.marital_unit.max(age))
+    pair = person.marital_unit.nb_persons() == 2
+    return pair & ~child & ~person.marital_unit.any(linked)
 
 
-def married_filer(person, period):
+def married_filer(person, period, age_limit):
     """Tax filers whose marriage shows, whatever their age.
 
     A couple shows in a two-person marital unit or as a return with a marked
@@ -74,7 +86,7 @@ def married_filer(person, period):
     federal parameters behind filing status are complete from 2015.
     """
     year = period.this_year
-    couple = in_couple(person, period)
+    couple = in_couple(person, period, age_limit)
     files = files_a_return(person, period, couple)
     married = couple | person.tax_unit.any(person("is_tax_unit_spouse", year))
     if period.start.year >= 2015:
@@ -90,7 +102,7 @@ def adult_filer(person, period, age_limit):
     adult = filer & (person("age_in_month", period) >= age_limit)
     approved = person("ar_tea_minor_parent_is_head", period)
     minor_head = approved & (filer | without_head(person, year))
-    return adult | minor_head | married_filer(person, period)
+    return adult | minor_head | married_filer(person, period, age_limit)
 
 
 def minor_applicant(person, period):
@@ -141,6 +153,30 @@ def has_child_not_shown(person, period):
     )
 
 
+def has_one_parent_id(person, year):
+    return (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
+
+
+def has_child_with_one_parent_id(person, period, age_limit):
+    """Whether someone's own child must be one whose ids name only one parent.
+
+    The other own children they may have are the ones whose ids name them and
+    the people without ids who are at least age_limit years younger. That
+    keeps out a grandparent whose own child is the child's parent.
+    """
+    year = period.this_year
+    age = person("age_in_month", period)
+    without_ids = ~has_parent_ids(person, year)
+    others = linked_child_count(person, year)
+    for member in household_member_indices(person):
+        others = others + (
+            (member >= 0) & without_ids[member] & (age - age[member] >= age_limit)
+        )
+    return has_child_not_shown(person, period) & (
+        person("own_children_in_household", year) > others
+    )
+
+
 def lives_with_parent_or_relative(person, period, age_limit):
     year = period.this_year
     without_ids = ~has_parent_ids(person, year)
@@ -157,6 +193,10 @@ def lives_with_parent_or_relative(person, period, age_limit):
     # counts whatever the flag says.
     parent = has_child_not_shown(person, period)
     with_parent = without_ids & (person.spm_unit.sum(parent) > parent)
+    other_parent = has_child_with_one_parent_id(person, period, age_limit)
+    with_other_parent = has_one_parent_id(person, year) & (
+        person.spm_unit.sum(other_parent) > other_parent
+    )
     # An application for a minor parent and her child says whose child it is.
     applies = person("ar_tea_in_minor_parent_application", period)
     in_application = applies & ~minor_applicant(person, period)
@@ -164,6 +204,7 @@ def lives_with_parent_or_relative(person, period, age_limit):
         lives_with_linked_parent(person, period)
         | with_relative
         | with_parent
+        | with_other_parent
         | in_application
     )
 
@@ -187,11 +228,22 @@ def parent_or_stepparent(person, period, age_limit):
     child = person("ar_tea_qualifying_child", period)
     filer = person("is_tax_unit_head_or_spouse", year)
     without_ids = child & ~has_parent_ids(person, year)
+    one_id = child & has_one_parent_id(person, year)
     presumed_children = (
         child
         & person("is_related_to_head_or_spouse", year)
         & ~lives_with_linked_parent(person, period)
         & ~parents_live_elsewhere(person, period)
+    )
+    # Ids can show that an adult on the return is another filer's child. If they
+    # report no child and are less than age_limit years older than the youngest
+    # one, they are a grown sibling.
+    age = person("age_in_month", period)
+    youngest = person.tax_unit.min(np.where(presumed_children, age, np.inf))
+    grown_sibling = (
+        linked_to_filer(person, period, filer)
+        & ~person("is_parent", year)
+        & (age - youngest < age_limit)
     )
     parent = (
         is_parent_of_any(person, year, child)
@@ -200,7 +252,12 @@ def parent_or_stepparent(person, period, age_limit):
             & (person.spm_unit.sum(without_ids) > without_ids)
         )
         | (
+            has_child_with_one_parent_id(person, period, age_limit)
+            & (person.spm_unit.sum(one_id) > one_id)
+        )
+        | (
             adult_filer(person, period, age_limit)
+            & ~grown_sibling
             & (count_in_shared_units(person, presumed_children) > 0)
         )
         | (

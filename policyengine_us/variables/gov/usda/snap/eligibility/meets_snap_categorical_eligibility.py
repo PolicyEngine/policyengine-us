@@ -9,6 +9,7 @@ class meets_snap_categorical_eligibility(Variable):
     definition_period = MONTH
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
+        "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(i)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
     )
 
@@ -18,11 +19,27 @@ class meets_snap_categorical_eligibility(Variable):
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         all_members_receive_ssi = spm_unit.all(receives_ssi)
-        receives_qualifying_benefit = (
-            all_members_receive_ssi
-            | (add(spm_unit, period, spm_level_programs) > 0)
-            | spm_unit("receives_tanf", period)
+        # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
+        # when "all members" receive cash assistance or SSI. TANF is modeled for
+        # the whole SPM unit. Arkansas is the exception: somebody outside the TEA
+        # unit receives nothing. If the model finds no qualifying child, the TANF
+        # was entered, and nothing shows whom it covers.
+        unit_is_known = (
+            spm_unit.household("state_code_str", period) == "AR"
+        ) & spm_unit.any(person("ar_tea_qualifying_child", period))
+        without_cash = unit_is_known & spm_unit.any(
+            ~person("ar_tea_unit_member", period)
+            & ~receives_ssi
+            & ~person("is_snap_excluded_member", period)
         )
+        receives_qualifying_benefit = all_members_receive_ssi | (
+            spm_unit("receives_tanf", period) & ~without_cash
+        )
+        for program in spm_level_programs:
+            receives = add(spm_unit, period, [program]) > 0
+            if program == "tanf":
+                receives = receives & ~without_cash
+            receives_qualifying_benefit = receives_qualifying_benefit | receives
         # 7 CFR 273.2(j)(2)(vii)(C): no household is categorically eligible
         # if "the head of the household is disqualified for failure to comply
         # with the work requirements in accordance with § 273.7". That is the
