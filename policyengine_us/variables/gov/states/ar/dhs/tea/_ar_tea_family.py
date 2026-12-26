@@ -192,6 +192,50 @@ def shown_as_other_kin(person, period, child):
     )
 
 
+def unclear_support(person, period, p):
+    """Child support of an adult on SSI that may be for a child outside the case.
+
+    That child is under the age limit and can't join because of SSI or immigration
+    status. Ids name the adult, or they leave a parent out and the adult has more own
+    children than ids show.
+    """
+    year = period.this_year
+    row = np.arange(person.count)
+    age = person("age_in_month", period)
+    minor = under_age_limit(person, period, p.child_age_limit)
+    on_ssi = receives_ssi(person, period)
+    support = np.where(
+        on_ssi & ~minor, np.maximum(person("child_support_received", period), 0), 0
+    )
+    if not support.any():
+        return support
+    spm_unit = person.spm_unit.reference_entity.members_entity_id
+    cannot_join = minor & (
+        on_ssi | ~person("ar_tea_immigration_status_eligible", period)
+    )
+    first, second = co_resident_parent_indices(person, period)
+    leaves_out_parent = (person("parent_1_id", year) == 0) | (
+        person("parent_2_id", year) == 0
+    )
+    linked = linked_child_count(person, year)
+    has_more = (linked == 0) | (person("own_children_in_household", year) > linked)
+    child_outside = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        named = (first[member] == row) | (second[member] == row)
+        possible = (
+            has_more
+            & leaves_out_parent[member]
+            & (age - age[member] >= p.parent_child_age_difference)
+        )
+        child_outside |= (
+            (member >= 0)
+            & cannot_join[member]
+            & (spm_unit[member] == spm_unit)
+            & (named | possible)
+        )
+    return np.where(child_outside, support, 0)
+
+
 def children_of_other_parent(person, period, p):
     """Find the children whose one parent id leaves out a parent in the home.
 
@@ -211,6 +255,10 @@ def children_of_other_parent(person, period, p):
     and a grown sister whose own child gets SSI. It also keeps out a second parent who
     is older than the child's linked parent, because the entries are the same. Two ids
     on the linked parent or on the child settle it.
+
+    Unclear support for the linked parent can decide whether the family with the second
+    parent gets a grant. Then the second parent stays out until the support is entered on
+    each child.
     """
     year = period.this_year
     row = np.arange(person.count)
@@ -266,7 +314,8 @@ def children_of_other_parent(person, period, p):
             left_out_by(member) & can_join[member] & (tax_unit[member] == tax_unit)
         )
     left_over = np.where(
-        has_child_not_shown(person, period),
+        has_child_not_shown(person, period)
+        & ~person("ar_tea_other_parent_is_unclear", period),
         person("own_children_in_household", year) - others,
         0,
     )
@@ -282,7 +331,7 @@ def children_of_other_parent(person, period, p):
 
 
 def may_be_unshown_parent(person, period, p):
-    """People outside the case who may be a parent of a child in it.
+    """People outside the case who may be a parent of a child or minor parent in it.
 
     One of the child's parent ids is left out, and the person is at least
     p.parent_child_age_difference years older and could join the case. Ids that show
@@ -292,7 +341,10 @@ def may_be_unshown_parent(person, period, p):
     row = np.arange(person.count)
     age = person("age_in_month", period)
     spm_unit = person.spm_unit.reference_entity.members_entity_id
-    child = person("ar_tea_qualifying_child", period)
+    child = person("ar_tea_qualifying_child", period) | (
+        person("ar_tea_unit_member", period)
+        & under_age_limit(person, period, p.child_age_limit)
+    )
     first, second = co_resident_parent_indices(person, period)
     leaves_out_parent = (person("parent_1_id", year) == 0) | (
         person("parent_2_id", year) == 0
@@ -414,6 +466,26 @@ def parent_or_stepparent(person, period, p):
         person.marital_unit.any(parent) | (filer & person.tax_unit.any(parent & filer))
     ) & ~linked_to_filer(person, period, filer)
     return parent | spouse
+
+
+def may_be_grown_sibling(person, period, p):
+    """People counted as a child's parent who may be the child's grown sibling.
+
+    Ids make them the child of another filer on the return. The child has no ids, and
+    they are at least p.parent_child_age_difference years older and report no child.
+    """
+    year = period.this_year
+    filer = person("is_tax_unit_head_or_spouse", year)
+    without_ids = person("ar_tea_qualifying_child", period) & ~has_parent_ids(
+        person, year
+    )
+    age = person("age_in_month", period)
+    youngest = person.tax_unit.min(np.where(without_ids, age, np.inf))
+    return (
+        linked_to_filer(person, period, filer)
+        & ~person("is_parent", year)
+        & (age - youngest >= p.parent_child_age_difference)
+    )
 
 
 def support_through_ssi_parent(person, period, support, p):

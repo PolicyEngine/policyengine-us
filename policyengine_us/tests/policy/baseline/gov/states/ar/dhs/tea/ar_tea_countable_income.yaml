@@ -583,3 +583,152 @@
   output:
     ar_tea_countable_income: {2024-02: 0, 2024-03: 1_200}
     ar_tea: {2024-02: 81, 2024-03: 0}
+
+# The $800 may be for the child in the unit, and then it ends the grant. Or it may be for the child on SSI, and then
+# the father and the child get $162. The entry fits both, so he stays out until the support is entered on each child: $81.
+- name: Support of 800 dollars is entered on a mother on SSI beside a father whom an id leaves out
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 39, person_id: 1, own_children_in_household: 2, receives_ssi: {2024: true}, child_support_received: {2024: 9_600}}
+      father: {age: 37, person_id: 2, own_children_in_household: 2}
+      child: {age: 3, person_id: 3, parent_1_id: 1}
+      child_on_ssi: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child, child_on_ssi]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [father]}
+      m3: {members: [child]}
+      m4: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [mother, father, child, child_on_ssi]}
+    households:
+      home: {members: [mother, father, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, false, true, false]
+    ar_tea: 81
+
+# $800 is above $513.
+- name: The 800 dollars are entered on the child in the unit
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 39, person_id: 1, own_children_in_household: 2, receives_ssi: {2024: true}}
+      father: {age: 37, person_id: 2, own_children_in_household: 2}
+      child: {age: 3, person_id: 3, parent_1_id: 1, child_support_received: {2024: 9_600}}
+      child_on_ssi: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child, child_on_ssi]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [father]}
+      m3: {members: [child]}
+      m4: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [mother, father, child, child_on_ssi]}
+    households:
+      home: {members: [mother, father, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea: 0
+
+# Her income doesn't count. The father and the child get $162.
+- name: The 800 dollars are entered on the child on SSI
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 39, person_id: 1, own_children_in_household: 2, receives_ssi: {2024: true}}
+      father: {age: 37, person_id: 2, own_children_in_household: 2}
+      child: {age: 3, person_id: 3, parent_1_id: 1}
+      child_on_ssi: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, receives_ssi: {2024: true}, child_support_received: {2024: 9_600}}
+    tax_units:
+      t1: {members: [mother, child, child_on_ssi]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [father]}
+      m3: {members: [child]}
+      m4: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [mother, father, child, child_on_ssi]}
+    households:
+      home: {members: [mother, father, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
+
+# $100 is within $513 whoever it is for. The father and the child get $162.
+- name: Support of 100 dollars on a mother on SSI does not decide the grant
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 39, person_id: 1, own_children_in_household: 2, receives_ssi: {2024: true}, child_support_received: {2024: 1_200}}
+      father: {age: 37, person_id: 2, own_children_in_household: 2}
+      child: {age: 3, person_id: 3, parent_1_id: 1}
+      child_on_ssi: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child, child_on_ssi]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [father]}
+      m3: {members: [child]}
+      m4: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [mother, father, child, child_on_ssi]}
+    households:
+      home: {members: [mother, father, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
+
+# $641.25 x 80% = $513, just at the limit. With any of the $100 there is no grant.
+# So he stays out, and the child gets $81.
+- name: Support of 100 dollars on a mother on SSI decides the grant with the father's wages
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 39, person_id: 1, own_children_in_household: 2, receives_ssi: {2024: true}, child_support_received: {2024: 1_200}}
+      father: {age: 37, person_id: 2, own_children_in_household: 2, tanf_gross_earned_income: 641.25}
+      child: {age: 3, person_id: 3, parent_1_id: 1}
+      child_on_ssi: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child, child_on_ssi]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [father]}
+      m3: {members: [child]}
+      m4: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [mother, father, child, child_on_ssi]}
+    households:
+      home: {members: [mother, father, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea: 81
+
+# $641.26 x 80% = $513.01, above $513.
+- name: A father's wages end the grant whoever the support is for
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 39, person_id: 1, own_children_in_household: 2, receives_ssi: {2024: true}, child_support_received: {2024: 1_200}}
+      father: {age: 37, person_id: 2, own_children_in_household: 2, tanf_gross_earned_income: 641.26}
+      child: {age: 3, person_id: 3, parent_1_id: 1}
+      child_on_ssi: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child, child_on_ssi]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [father]}
+      m3: {members: [child]}
+      m4: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [mother, father, child, child_on_ssi]}
+    households:
+      home: {members: [mother, father, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea: 0

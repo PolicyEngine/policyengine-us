@@ -5,14 +5,18 @@ from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
 
 
 def grant_is_known_by_month(spm_unit, period, parameters):
-    """Whether TANF cash is Arkansas's calculated grant, which goes by month."""
+    """Whether TANF cash is Arkansas's calculated grant, which goes by month.
+
+    Where the entries fit another TEA family too, the grant can be wrong in some months,
+    so its yearly amount and status count.
+    """
     arkansas = spm_unit.household("state_code_str", period) == "AR"
+    if not arkansas.any():
+        return arkansas
     yearly_entries = {"tanf", "tanf_if_takes_up", "is_tanf_recipient_paid_or_withheld"}
-    if arkansas.any() and _payment_decides(
-        spm_unit, period.this_year, yearly_entries, parameters
-    ):
+    if _payment_decides(spm_unit, period.this_year, yearly_entries, parameters):
         return np.zeros_like(arkansas)
-    return arkansas
+    return arkansas & ~spm_unit("ar_tea_family_is_unclear", period)
 
 
 def tanf_cash_this_month(spm_unit, period, parameters):

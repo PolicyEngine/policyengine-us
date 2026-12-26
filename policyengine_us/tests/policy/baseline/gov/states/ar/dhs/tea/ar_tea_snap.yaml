@@ -644,3 +644,123 @@
   output:
     ar_tea: 162
     snap: 973
+
+# The woman may be the mother's own mother, who belongs to the unit. So the household counts as categorically
+# eligible, as for a child whose id leaves a parent out: the maximum for three, $766.
+- name: A mother of 17 without ids lives with a woman of 56 who has 2900 dollars
+  period: 2024-01
+  input:
+    people:
+      woman: {age: 56, person_id: 1, bank_account_assets: 2_900}
+      mother: {age: 17, person_id: 2, own_children_in_household: 1}
+      baby: {age: 0, person_id: 3, parent_1_id: 2, parent_2_id: 93}
+    tax_units:
+      t1: {members: [woman]}
+      t2: {members: [mother, baby]}
+    marital_units:
+      m1: {members: [woman]}
+      m2: {members: [mother]}
+      m3: {members: [baby]}
+    spm_units:
+      unit: {members: [woman, mother, baby]}
+    households:
+      home: {members: [woman, mother, baby], state_code: AR}
+  output:
+    ar_tea_may_be_unshown_parent: [true, false, false]
+    ar_tea: 162
+    snap: 766
+
+# By the mother's wages the grant starts in July. If he is the father, it is another amount. So SNAP counts a twelfth
+# of the year's grant in each month: $162 x 6 / 12 = $81.
+- name: A grant starts in July beside a man who may be the father
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1, tanf_gross_earned_income: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: true
+    ar_tea: {2024-06: 0, 2024-07: 162}
+    snap_unearned_income: {2024-06: 81, 2024-07: 81}
+
+# The child's second id names a father elsewhere. SNAP counts the grant in the months that have it.
+- name: A grant starts in July beside an uncle
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1, tanf_gross_earned_income: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+      child: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 92}
+      uncle: {age: 40, person_id: 3}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [uncle]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [uncle]}
+    spm_units:
+      unit: {members: [mother, child, uncle]}
+    households:
+      home: {members: [mother, child, uncle], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: false
+    ar_tea: {2024-06: 0, 2024-07: 162}
+    snap_unearned_income: {2024-06: 0, 2024-07: 162}
+
+# The sibling counts as a parent, because a young mother has the same entries. $204 x 6 / 12 = $102 counts in each month.
+- name: A grown sibling of 26 earns wages until June beside a child of 8 without ids
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 46, person_id: 1}
+      child: {age: 8, person_id: 2}
+      sibling: {age: 26, person_id: 3, parent_1_id: 1, tanf_gross_earned_income: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+    tax_units:
+      t1: {members: [parent, child, sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: true
+    ar_tea: {2024-06: 0, 2024-07: 204}
+    snap_unearned_income: {2024-06: 102, 2024-07: 102}
+
+# The sibling is outside the unit, and the grant is $162 all year.
+- name: A grown sibling of 26 earns wages until June beside a child of 8 whose id names the parent
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 46, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      sibling: {age: 26, person_id: 3, parent_1_id: 1, tanf_gross_earned_income: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+    tax_units:
+      t1: {members: [parent, child, sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: false
+    ar_tea: {2024-06: 162, 2024-07: 162}
+    snap_unearned_income: {2024-06: 162, 2024-07: 162}
