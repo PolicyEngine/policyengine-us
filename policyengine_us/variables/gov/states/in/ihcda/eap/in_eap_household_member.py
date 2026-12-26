@@ -18,23 +18,22 @@ class in_eap_household_member(Variable):
 
     def formula(person, period, parameters):
         # Section 3.2 lists everyone living in the residence, and "any roommates or
-        # housemates must be counted as household members" even when unrelated. The
-        # PY2025 manual also left out boarders. The variables that add up members handle
-        # that with boarder_counted. Guests of under three months, whom Section 3.3
-        # leaves out, have no input. January status stands in for status at application.
+        # housemates must be counted as household members" even when unrelated. SPM units
+        # that stand alone are in in_eap_separate_household. Guests of under three months,
+        # whom Section 3.3 leaves out, have no input. January status stands in for status
+        # at application.
         p = parameters(period).gov.states["in"].ihcda.eap.eligibility
         month = period.first_month
         adult = person("age", period) >= p.adult_age
         # Section 3.3 leaves out foster children and foreign exchange students. No input
         # names an exchange student: a secondary school student who is neither a citizen
-        # nor a qualified noncitizen can be one, or can be a relative or a roommate. The
-        # manual does not say whether a youth aged 18 or over in foster care is a foster
-        # child. Both are left out only when no one else is in their SPM unit.
+        # nor a qualified noncitizen can be one, or can be a relative or a roommate. Such
+        # students are left out only when no one else is in their SPM unit.
         foster = person("is_in_foster_care", month)
         exchange_student = person("is_in_secondary_school", period) & ~person(
             "is_citizen_or_legal_immigrant", period
         )
-        placed_unit = ~person.spm_unit.any(~(foster | exchange_student))
+        exchange_unit = person.spm_unit.all(exchange_student)
         # Section 3.3 also leaves out adults who live in a correctional facility, a
         # hospital, a nursing home or a group home.
         facilities = [
@@ -46,8 +45,14 @@ class in_eap_household_member(Variable):
         in_facility = (add(person, month, facilities) > 0) | person(
             "in_out_of_home_care_facility", period
         )
-        left_out = (foster & ~adult) | placed_unit | (adult & in_facility)
+        left_out = (foster & ~adult) | exchange_unit | (adult & in_facility)
         # They are left out of someone else's household. Without another adult in the
-        # home, or through PY2025 in the SPM unit, they are the household.
-        home = person.household if p.boarder_counted else person.spm_unit
-        return ~(left_out & home.any(adult & ~left_out))
+        # home, or in an SPM unit that stands alone, they are the household.
+        host = adult & ~left_out
+        separate = person.spm_unit("in_eap_separate_household", period)
+        hosted = where(
+            separate,
+            person.spm_unit.any(host),
+            person.household.any(host & ~separate),
+        )
+        return ~(left_out & hosted)

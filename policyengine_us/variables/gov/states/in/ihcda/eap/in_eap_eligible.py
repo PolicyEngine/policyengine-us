@@ -36,15 +36,26 @@ class in_eap_eligible(Variable):
         # Emancipated minors, residency duration, eviction writs, SSNs, and sanctions
         # cannot be determined here. Section 8.8 separates household eligibility from
         # whether each utility can receive a benefit; burden is checked in in_eap.
-        # The eligible member can be anyone in the residence (Section 3.2). Through
-        # PY2025 each SPM unit stands alone, as in in_eap_household_size.
+        # The eligible member can be anyone in the residence (Section 3.2), except in an
+        # SPM unit that stands alone, as in in_eap_household_size.
         person = spm_unit.members
-        eligible_member = person("in_eap_household_member", period) & person(
-            "is_citizen_or_legal_immigrant", period
+        member = person("in_eap_household_member", period)
+        qualified = person("is_citizen_or_legal_immigrant", period)
+        separate = spm_unit("in_eap_separate_household", period)
+        eligible_member = where(
+            separate,
+            spm_unit.any(member & qualified),
+            spm_unit.household.any(member & qualified & ~spm_unit.project(separate)),
         )
-        household = spm_unit.household if p.eligibility.boarder_counted else spm_unit
+        # Section 3.3 calls an exchange student "an ineligible applicant".
+        exchange_student = (
+            person("is_in_secondary_school", period) & ~qualified & ~member
+        )
+        applicant = (
+            person("age", period) >= p.eligibility.adult_age
+        ) & ~exchange_student
         return (
-            household.any(eligible_member)
-            & spm_unit.any(person("age", period) >= p.eligibility.adult_age)
+            eligible_member
+            & spm_unit.any(applicant)
             & ((income <= limit) | (income < floor))
         )
