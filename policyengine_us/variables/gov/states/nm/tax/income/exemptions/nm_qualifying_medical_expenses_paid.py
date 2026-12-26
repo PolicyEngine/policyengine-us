@@ -14,5 +14,8 @@ class nm_qualifying_medical_expenses_paid(Variable):
         "Enter annual qualifying expenses under NMSA 7-2-5.9 paid by each "
         "filer aged 65 or older for themselves, their spouse, or their "
         "dependents. Assign each expense only once. Enter zero for a filer "
-        "who paid none. The default of -1 indicates an unreported amount."
+        "who paid none. The default of -1 indicates an unreported amount; if any "
+        "filer aged 65 or older leaves it, nm_medical_expense_exemption uses "
+        "nm_estimated_medical_expenses_paid, or a supplied "
+        "itemized_medical_expenses, for the whole return."
     )

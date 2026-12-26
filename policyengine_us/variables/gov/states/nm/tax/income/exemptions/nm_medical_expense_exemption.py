@@ -1,5 +1,11 @@
 from policyengine_us.model_api import *
 
+# Amounts a caller can supply for the return as a whole.
+RETURN_LEVEL_EXPENSES = [
+    "itemized_medical_expenses",
+    "itemized_medical_expenses_long_term_care_premiums",
+]
+
 
 class nm_medical_expense_exemption(Variable):
     value_type = float
@@ -14,63 +20,70 @@ class nm_medical_expense_exemption(Variable):
     defined_for = StateCode.NM
 
     documentation = (
-        "When each filer aged 65 or older reports their qualifying expenses "
-        "paid for the tax year, each can qualify separately. Otherwise the "
-        "return-level subtotal can establish one exemption. "
-        "Senior medical exemption based on gross unreimbursed costs paid, "
-        "preserving premiums deducted through the federal self-employed health "
-        "insurance ALD. The exclusion applied to the federal medical amount is "
-        "restored: by the federal formula, or as supplied with a caller's "
-        "subtotal in itemized_medical_expenses_applied_exclusion. A "
-        "caller-supplied subtotal without that amount is used unchanged even "
-        "with components. "
-        "This assumes qualifying costs were funded from income "
-        "included in AGI. Premium inputs use payer attribution: each person "
-        "reports premiums that person paid, including family coverage regardless "
-        "of whom it covers. "
+        "Each head or spouse aged 65 or older gets the exemption when their own "
+        "payments exceed the threshold; spouses' payments are not pooled. "
+        "Payments are gross unreimbursed costs, including premiums deducted "
+        "through the federal self-employed health insurance ALD. "
+        "nm_qualifying_medical_expenses_paid gives them when every filer aged "
+        "65 or older reports it for the tax year. Otherwise "
+        "nm_estimated_medical_expenses_paid derives them from the person-level "
+        "inputs. A caller-supplied itemized_medical_expenses (or "
+        "itemized_medical_expenses_long_term_care_premiums) does not say who "
+        "paid, so without complete reports the return's subtotal can establish "
+        "one exemption. A supplied subtotal is used unchanged, even with "
+        "components, plus any exclusion supplied in "
+        "itemized_medical_expenses_applied_exclusion. "
+        "This assumes qualifying costs were funded from income included in AGI."
     )
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
+        simulation = tax_unit.simulation
         p = parameters(
             period
         ).gov.states.nm.tax.income.exemptions.unreimbursed_medical_care_expense
-        age = person("age", period)
-        # Restore premiums excluded from the federal subtotal (computed, or
-        # supplied with a caller's subtotal).
-        medical_expense = add(
-            tax_unit,
-            period,
-            [
-                "itemized_medical_expenses",
-                "itemized_medical_expenses_applied_exclusion",
-            ],
-        )
         # NMSA 7-2-5.9(A) allows the exemption to "any individual sixty-five
-        # years of age or older" for expenses paid "for that individual or
-        # for the individual's spouse or dependent", and PIT-ADJ line 18 asks
-        # whether "you or your spouse are 65 years of age or older". A
-        # dependent aged 65 or older does not qualify the return.
+        # years of age or older" for expenses "paid by the individual for that
+        # individual or for the individual's spouse or dependent", and 7-2-2(I)
+        # defines an individual as a natural person. So each spouse tests their
+        # own payments, and a dependent aged 65 or older does not qualify the
+        # return.
+        # Candidate: us-nm:medical-exemption-two-qualifying-spouses
         filer = person("is_tax_unit_head_or_spouse", period)
-        eligible_filer = filer & (age >= p.age_eligibility)
+        eligible_filer = filer & (person("age", period) >= p.age_eligibility)
+        # Only reports for this tax year establish who paid the expenses.
+        reported = person("nm_qualifying_medical_expenses_paid", period)
+        payers_reported = has_input_for_period(
+            simulation, "nm_qualifying_medical_expenses_paid", period
+        ) & tax_unit.all(~eligible_filer | (reported >= 0))
+        paid = where(
+            tax_unit.project(payers_reported),
+            reported,
+            person("nm_estimated_medical_expenses_paid", period),
+        )
         # NMSA 7-2-5.9(A) requires expenses that "exceed twenty-eight thousand
         # dollars ($28,000)", but the PIT-ADJ line 18 instructions say expenses
         # "of $28,000 or more" qualify. The model follows the statute, so
         # expenses of exactly $28,000 do not qualify.
-        aggregate_eligible = tax_unit.any(eligible_filer) & (
-            medical_expense > p.min_expenses
-        )
+        exemptions = tax_unit.sum(eligible_filer & (paid > p.min_expenses))
+        if any(
+            has_input_for_period(simulation, name, period)
+            for name in RETURN_LEVEL_EXPENSES
+        ):
+            # A return-level amount does not say who paid. Restore the premiums
+            # that the federal subtotal leaves out.
+            subtotal = add(
+                tax_unit,
+                period,
+                [
+                    "itemized_medical_expenses",
+                    "itemized_medical_expenses_applied_exclusion",
+                ],
+            )
+            one_exemption = tax_unit.any(eligible_filer) & (subtotal > p.min_expenses)
+            exemptions = where(payers_reported, exemptions, one_exemption)
         # Neither 7-2-5.9 nor the PIT-ADJ line 18 instructions halve the
         # exemption for married individuals filing separately. Sections that
         # do, such as the 65+ medical care credit (7-2-18.13(B)) and the organ
         # donation deduction (7-2-36(B), the next PIT-ADJ line), say so.
-        # Candidate: us-nm:medical-exemption-two-qualifying-spouses
-        # NMSA 7-2-5.9(A) and 7-2-2(I) allow $3,000 per qualifying payer.
-        paid = person("nm_qualifying_medical_expenses_paid", period)
-        # Only reports for this tax year establish who paid the expenses.
-        simulation = tax_unit.simulation
-        have_payer_data = has_input_for_period(
-            simulation, "nm_qualifying_medical_expenses_paid", period
-        ) & tax_unit.all(~eligible_filer | (paid >= 0))
-        qualified_count = tax_unit.sum(eligible_filer & (paid > p.min_expenses))
-        return where(have_payer_data, qualified_count, aggregate_eligible) * p.amount
+        return exemptions * p.amount
