@@ -1,1 +1,1 @@
-Count military retired pay for Illinois and Mississippi child care assistance. Exclude federal survivor benefits in Illinois and count military survivor annuities only for parents and responsible adults in Mississippi.
+Count military retired pay of parents and responsible adults with eligible children for Illinois and Mississippi child care assistance. Exclude federal survivor benefits in Illinois and count military survivor annuities for the same adults in Mississippi.
