@@ -24,10 +24,12 @@ from policyengine_us.tools.default_uprating import (
 from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.parameters.uprating_extensions import (
     LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
+    adjust_part_d_lis_resource_limit_for_inflation,
     get_average_for_12_months_ending_august,
     get_irs_cola,
     get_irs_cola_denominator,
     get_irs_cpi,
+    get_september_cpi_u_values,
     round_social_security_amount,
     round_social_security_payroll_cap,
     set_irs_c_cpi_u_index,
@@ -1619,3 +1621,31 @@ def test_educator_expense_cap_base_mode_rounds_the_base_increase_to_nearest_50()
     # $250 x (126 / 75 - 1) = $170, nearest to $150 (rounding up gives $200).
     assert cap("2033-01-01") == 400
     assert cap("2040-01-01") == 400
+
+
+@pytest.mark.parametrize(
+    "kind, published", [("individual", 10_320), ("couple", 15_470)]
+)
+def test_msp_asset_limits_follow_september_cpi(kind, published):
+    asset = PARAMETERS.gov.hhs.medicare.savings_programs.eligibility.asset
+    limit = getattr(asset, kind)
+    cpi = PARAMETERS.gov.bls.cpi
+    previous = limit("2026-01-01")
+    # 336.940 / 324.800 gives $10,321.90 and $15,467.29 before rounding.
+    # Rounding the growth rate to 3.7% would give the couple only $15,460.
+    assert (
+        adjust_part_d_lis_resource_limit_for_inflation(
+            previous, *get_september_cpi_u_values(cpi, 2027)
+        )
+        == published
+    )
+    assert limit("2027-01-01") == published
+    for year in range(2028, 2101):
+        prior, current = get_september_cpi_u_values(cpi, year)
+        previous = limit(f"{year - 1}-01-01")
+        value = limit(f"{year}-01-01")
+        assert value >= previous, year
+        assert value % 10 == 0, year
+        assert value == max(
+            previous, 10 * math.floor(previous * current / prior / 10 + 0.5)
+        ), year
