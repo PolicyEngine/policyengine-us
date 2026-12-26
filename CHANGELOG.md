@@ -1,3 +1,10 @@
+## [2.280.1] - 2026-12-26
+
+### Fixed
+
+- Restore Oregon TANF eligibility for families with exactly $2,500 or $10,000 in countable resources, including fractional cash balances and vehicle equity above the $10,000 exclusion.
+
+
 ## [2.280.0] - 2026-12-26
 
 ### Added
