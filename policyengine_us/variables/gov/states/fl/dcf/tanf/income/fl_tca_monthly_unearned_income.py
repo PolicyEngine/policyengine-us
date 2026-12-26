@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    gets_ssi,
     ids_show_sibling,
 )
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
@@ -30,14 +31,15 @@ class fl_tca_monthly_unearned_income(Variable):
     child it is for. Support entered on a minor child is that child's own, so it
     doesn't count if the child is outside the unit. But a minor who is at least
     13 years older than another minor child can be that child's parent, and then
-    the support can be for either. Support entered on a student of 19 or a
-    relative who is left out, or on a grown person on SSI, is that person's own
-    only if the person and each minor child in the unit have a parent id. Mark a
-    young parent with a child count or a parent id. Then the support is taken
-    for the children. If a grown parent lives with a parent of their own, support
-    can also be for the grown parent. If it is, enter this variable and
-    fl_tca_is_in_filing_unit for each person. Enter other income of a child, such
-    as Social Security, on the child. If fl_tca_is_in_filing_unit is entered, and
+    the support can be for either. Support entered on a student of 19 who is left
+    out, or on a grown person on SSI, is that person's own only if the person and
+    each minor child in the unit have a parent id. Mark a young parent with a
+    child count or a parent id. Then the support is taken for the children,
+    unless the young parent receives SSI. Support can also be a grown child's
+    own, a minor parent's on SSI, or a grown parent's who lives with a parent of
+    their own. If it is, enter this variable and fl_tca_is_in_filing_unit for
+    each person. Enter other income of a child, such as Social Security, on the
+    child. If fl_tca_is_in_filing_unit is entered, and
     the person or a child outside the unit receives SSI, support for children in
     and outside the unit is divided into equal parts, and only the parts of the
     minor children in the unit count. If none of them receives SSI, all of the
@@ -100,7 +102,7 @@ class fl_tca_monthly_unearned_income(Variable):
 
         # If neither the person nor a child receives SSI, such support counts in
         # full, even when it is entered on a student who is left out.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = gets_ssi(person, period)
         in_parts = receives_ssi | person.spm_unit.any(child_outside & receives_ssi)
         return select(
             [in_unit & (own_support | ~in_parts), in_unit, own_support, in_parts],

@@ -155,3 +155,41 @@
     fl_tca_is_payee: [true, false]
     fl_tca_gross_earned_income: [350, 0]
     fl_tca: 0
+
+- name: The wages of a pregnant student of 19 count beside a younger child
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_aged_44 {age: {2026: 44}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &child_aged_9 {age: {2026: 9}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      student_a: &pregnant_student {age: {2026: 19}, person_id: {2026: 3}, parent_1_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income_before_lsr: {2026: 6_000}}
+      parent_b: *parent_aged_44
+      child_b: *child_aged_9
+      student_b:
+        <<: *pregnant_student
+        employment_income_before_lsr: {2026: 3_000}
+      parent_c: *parent_aged_44
+      child_c: *child_aged_9
+      student_c:
+        <<: *pregnant_student
+        age: {2026: 18}
+    tax_units:
+      a: {members: [parent_a, child_a, student_a]}
+      b: {members: [parent_b, child_b, student_b]}
+      c: {members: [parent_c, child_c, student_c]}
+    spm_units:
+      a: {members: [parent_a, child_a, student_a]}
+      b: {members: [parent_b, child_b, student_b]}
+      c: {members: [parent_c, child_c, student_c]}
+    households:
+      a: {members: [parent_a, child_a, student_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b, student_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, student_c], state_code: {2026: FL}}
+  output:
+    # DCF 2420.0363 leaves out the wages of "the child who is under age 19". At 19
+    # she is in the group because of her own pregnancy.
+    # a: $6,000 / 12 = $500, and $500 - $90 = $410 is above the $303 for three.
+    # b: $3,000 / 12 = $250, of which ($250 - $200) / 2 = $25 counts: $303 - $25.
+    # c: at 18 she is still a minor child, so her wages don't count.
+    fl_tca_gross_earned_income: [0, 0, 500, 0, 0, 250, 0, 0, 0]
+    fl_tca: [0, 278, 303]

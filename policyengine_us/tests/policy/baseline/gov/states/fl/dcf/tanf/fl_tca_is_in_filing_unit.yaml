@@ -331,12 +331,13 @@
   output:
     # The one on SSI has $1,200 / 12 = $100 in survivor benefits.
     # a: the entries fit b and c, so nobody is left out: $303 - $100 = $203.
-    # b: the grandmother is out too (rule 65A-4.208(4)(b)1): $180 for the child.
+    # b: the ids show the mother, but not whose the benefit is. If it is her own,
+    # $180 is right, and if it is for the child, $80. So nobody is left out: $203.
     # c: parent and child, $241. The daughter's benefits don't count.
-    fl_tca_is_in_filing_unit: [true, true, true, false, false, true, true, false, true]
-    fl_tca: [203, 180, 241]
+    fl_tca_is_in_filing_unit: [true, true, true, true, true, true, true, false, true]
+    fl_tca: [203, 203, 241]
 
-- name: Two adults of similar age are taken for the parents if nobody is marked as one
+- name: Nobody is left out if an adult has a benefit that can be for a child on SSI
   period: 2026-04
   input:
     people:
@@ -368,12 +369,14 @@
       b: {members: [parent_b, partner_b, child_b], state_code: {2026: FL}}
       c: {members: [parent_c, other_parent_c, child_c], state_code: {2026: FL}}
   output:
-    # $2,400 / 12 = $200. The child on SSI is outside the group in a and c.
-    # a and c: two parents, $241 - $200 = $41.
+    # $2,400 / 12 = $200. The benefit can be the adult's own or for the child on
+    # SSI. So nobody is left out: $303 - $200 = $103.
+    # a and c: for two parents, $241 - $200 = $41 is right if it is the parent's
+    # own, and $241 if it is the child's.
     # b: only one of the two is marked. If the other one isn't a parent, the right
-    # amount is $180 for one person. So nobody is left out: $303 - $200 = $103.
-    fl_tca_is_in_filing_unit: [true, true, false, true, true, true, true, true, false]
-    fl_tca: [41, 103, 41]
+    # amount is $180 for one person.
+    fl_tca_is_in_filing_unit: [true, true, true, true, true, true, true, true, true]
+    fl_tca: [103, 103, 103]
 
 - name: Nobody is left out if the minor children can belong to two families
   period: 2026-04
@@ -520,7 +523,7 @@
       2026-12: [303, 241]
       2026: [3_636, 3_574]
 
-- name: Two adults of similar age are taken for the parents of a child on SSI until an id names one parent
+- name: Two adults of similar age are not taken for the parents if one has a benefit
   period: 2026-04
   input:
     people:
@@ -544,10 +547,10 @@
   output:
     # $2,400 / 12 = $200. The child on SSI isn't in the group.
     # a: if both are the child's parents, $241 - $200 = $41 is right. If only the
-    # older one is, the right amount is $180. The entries fit both families.
-    # b: the id names one parent. The other can still be the second parent, so
+    # older one is, the right amount is $180. The entries fit both families, so
     # nobody is left out: $303 - $200 = $103.
-    fl_tca: [41, 103]
+    # b: the id names one parent. The other can still be the second parent: $103.
+    fl_tca: [103, 103]
 
 - name: Two adults of similar age on two tax returns are the parents only if an entry shows it
   period: 2026-04
@@ -575,8 +578,9 @@
     # a: two returns can also show a partner who isn't the child's parent. Then
     # $180 is right, and for two parents $241 - $200 = $41. So nobody is left
     # out: $303 - $200 = $103.
-    # b: the child counts show two parents: $41.
-    fl_tca: [103, 41]
+    # b: the child counts show two parents, but the benefit can be for the child
+    # on SSI. Then $241 is right. So nobody is left out: $103.
+    fl_tca: [103, 103]
 
 - name: The only adult who can be the child's parent is taken for it
   period: 2026-04
@@ -640,22 +644,31 @@
       grandmother_b: {age: {2026: 44}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
       mother_b: {age: {2026: 22}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400, social_security_survivors: {2026: 2_880}}
       child_b: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      grandmother_c: {age: {2026: 44}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      mother_c: {age: {2026: 22}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400, social_security_disability: {2026: 2_880}}
+      child_c: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
     tax_units:
       a: {members: [grandmother_a, mother_a, child_a]}
       b: {members: [grandmother_b, mother_b, child_b]}
+      c: {members: [grandmother_c, mother_c, child_c]}
     spm_units:
       a: {members: [grandmother_a, mother_a, child_a]}
       b: {members: [grandmother_b, mother_b, child_b]}
+      c: {members: [grandmother_c, mother_c, child_c]}
     households:
       a: {members: [grandmother_a, mother_a, child_a], state_code: {2026: FL}}
       b: {members: [grandmother_b, mother_b, child_b], state_code: {2026: FL}}
+      c: {members: [grandmother_c, mother_c, child_c], state_code: {2026: FL}}
   output:
     # $2,880 / 12 = $240.
     # a: the one of 44 is marked as a parent, but only of the one of 22. The child
     # of 4 can be her own or her grandchild, so nobody is left out: $303 - $240 =
     # $63.
-    # b: the child's id shows a grandmother. The child is alone in the group: $180.
-    fl_tca: [63, 180]
+    # b: the child's id shows a grandmother, but the benefit can be the child's.
+    # Then the right amount is $0, and $180 if it is the mother's own: $63.
+    # c: disability benefits are the mother's own. The child is alone in the group:
+    # $180.
+    fl_tca: [63, 63, 180]
 
 - name: Nobody is left out if wages can be those of somebody who is not a parent
   period: 2026-04
@@ -728,3 +741,246 @@
     # The parents differ by 17 years, but both have both children. The child on SSI
     # is outside the group: $303 for three.
     fl_tca: 303
+
+- name: Two adults of similar age with wages on one tax return are taken for the parents
+  period: 2026-04
+  input:
+    people:
+      parent_a: &renter_aged_37 {age: {2026: 37}, pre_subsidy_rent: {2026: 9_600}}
+      other_parent_a: &aged_29_with_wages {age: {2026: 29}, employment_income_before_lsr: {2026: 3_600}}
+      child_a: &ssi_child_aged_6 {age: {2026: 6}, ssi: 400}
+      parent_b: *renter_aged_37
+      other_parent_b: *aged_29_with_wages
+      child_b: *ssi_child_aged_6
+    tax_units:
+      a: {members: [parent_a, other_parent_a, child_a]}
+      b_parent_b: {members: [parent_b, child_b]}
+      b_other_parent_b: {members: [other_parent_b]}
+    spm_units:
+      a: {members: [parent_a, other_parent_a, child_a]}
+      b: {members: [parent_b, other_parent_b, child_b]}
+    households:
+      a: {members: [parent_a, other_parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, other_parent_b, child_b], state_code: {2026: FL}}
+  output:
+    # $3,600 / 12 = $300 in wages, of which ($300 - $200) / 2 = $50 counts.
+    # a: two parents of a child on SSI: $241 - $50 = $191. If only the one of 37 is
+    # a parent, $180 is right.
+    # b: on two returns, the one of 29 may not be a parent. Then $180 is right. So
+    # nobody is left out: $303 - $50 = $253.
+    fl_tca: [191, 253]
+
+- name: Entries for each person show a partner or sister who is not a parent
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 37}, pre_subsidy_rent: {2026: 9_600}, fl_tca_is_in_filing_unit: true}
+      partner: {age: {2026: 29}, employment_income_before_lsr: {2026: 3_600}, fl_tca_is_in_filing_unit: false}
+      child: {age: {2026: 6}, ssi: 400, fl_tca_is_in_filing_unit: false}
+      sister: {age: {2026: 23}, pre_subsidy_rent: {2026: 9_600}, fl_tca_is_in_filing_unit: false}
+      student: {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, fl_tca_is_in_filing_unit: true}
+      child_of_student: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_200}, fl_tca_is_in_filing_unit: false}
+    tax_units:
+      a: {members: [parent, partner, child]}
+      b: {members: [sister, student, child_of_student]}
+    spm_units:
+      a: {members: [parent, partner, child]}
+      b: {members: [sister, student, child_of_student]}
+    households:
+      a: {members: [parent, partner, child], state_code: {2026: FL}}
+      b: {members: [sister, student, child_of_student], state_code: {2026: FL}}
+  output:
+    # a: the parent is alone in the group, and the partner's wages don't count.
+    # b: the student is alone in the group. The support belongs to the child on SSI.
+    fl_tca: [180, 180]
+
+- name: The only adult beside a student parent is taken for the other parent
+  period: 2026-04
+  input:
+    people:
+      adult: {age: {2026: 23}, pre_subsidy_rent: {2026: 9_600}}
+      student: {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      child: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_200}}
+    tax_units:
+      a: {members: [adult, student, child]}
+    spm_units:
+      a: {members: [adult, student, child]}
+    households:
+      a: {members: [adult, student, child], state_code: {2026: FL}}
+  output:
+    # If the one of 23 is the other parent, $241 for two is right. If she is the
+    # student's sister, $180 for the student alone is. The case above settles it.
+    fl_tca: 241
+
+- name: A student with wages who can be a small child's parent keeps everybody in until an entry settles it
+  period: 2026-04
+  input:
+    people:
+      parent_a: &renter_aged_40 {age: {2026: 40}, pre_subsidy_rent: {2026: 9_600}, ssi: 400}
+      student_a: &student_with_wages {age: {2026: 17}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 8_400}}
+      child_a: &child_aged_2 {age: {2026: 2}}
+      parent_b:
+        <<: *renter_aged_40
+        person_id: {2026: 1}
+      student_b:
+        <<: *student_with_wages
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      child_b:
+        <<: *child_aged_2
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+      parent_c: *renter_aged_40
+      student_c: *student_with_wages
+      child_c: {age: {2026: 5}}
+    tax_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c]}
+    spm_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c]}
+    households:
+      a: {members: [parent_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, student_c, child_c], state_code: {2026: FL}}
+  output:
+    # a: the student of 17 can be the brother of the child of 2, and then the wages
+    # don't count ($241 for two). Or he is the father, beside the other parent. Then
+    # his $700 - $90 = $610 is above $241. So nobody is left out: $303 for three.
+    # b: the id names the student's own parent: $241.
+    # c: he was 12 at the birth of the child of 5, so he can't be the father: $241.
+    fl_tca: [303, 241, 241]
+
+# Rule 65A-4.207(2), F.A.C., adds the month of the 18th birthday. The entries of the
+# families below fit more than one family.
+
+- name: A month that only a birthday adds pays nothing if the entries fit two families
+  period: 2026
+  input:
+    people:
+      parent_a: &parent_on_ssi {age: {2025: 39, 2026: 40}, ssi: {2026-01: 400, 2026-02: 400}, survivor_benefits: {2026: 360}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &turns_18_on_january_17
+        age: {2025: 17, 2026: 18}
+        monthly_age: {2025-12: 17, 2026-01: 18, 2026-02: 18}
+        social_security_birth_day: {2026: 17}
+        child_support_received: {2026: 2_280}
+      parent_b:
+        <<: *parent_on_ssi
+        survivor_benefits: {2026: 0}
+      child_b:
+        <<: *turns_18_on_january_17
+        child_support_received: {2026: 1_200}
+      parent_c: &parent_aged_42 {age: {2025: 41, 2026: 42}, receives_ssi: {2026-01: true, 2026-02: true}, pre_subsidy_rent: {2026: 9_600}}
+      other_parent_c: &aged_39 {age: {2025: 38, 2026: 39}}
+      child_c:
+        <<: *turns_18_on_january_17
+        child_support_received: {2026: 3_120}
+      parent_d:
+        <<: *parent_aged_42
+        person_id: {2026: 1}
+      other_parent_d:
+        <<: *aged_39
+        person_id: {2026: 2}
+      child_d:
+        <<: *turns_18_on_january_17
+        child_support_received: {2026: 1_200}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+      parent_e: *parent_aged_42
+      other_adult_e: *aged_39
+      child_e: &on_ssi_turns_18
+        age: {2025: 17, 2026: 18}
+        monthly_age: {2025-12: 17, 2026-01: 18, 2026-02: 18}
+        social_security_birth_day: {2026: 17}
+        ssi: {2026-01: 400, 2026-02: 400}
+      parent_f: {age: {2025: 41, 2026: 42}, pre_subsidy_rent: {2026: 9_600}}
+      child_f: *on_ssi_turns_18
+      grandmother_g: {age: {2025: 67, 2026: 68}}
+      parent_g: {age: {2025: 45, 2026: 46}, own_children_in_household: {2026: 1}, survivor_benefits: {2026: 3_120}, pre_subsidy_rent: {2026: 9_600}}
+      child_g:
+        <<: *turns_18_on_january_17
+        child_support_received: {2026: 0}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c_parent_c: {members: [parent_c, child_c]}
+      c_other_parent_c: {members: [other_parent_c]}
+      d_parent_d: {members: [parent_d, child_d]}
+      d_other_parent_d: {members: [other_parent_d]}
+      e: {members: [parent_e, other_adult_e, child_e]}
+      f: {members: [parent_f, child_f]}
+      g: {members: [grandmother_g, parent_g, child_g]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, other_parent_c, child_c]}
+      d: {members: [parent_d, other_parent_d, child_d]}
+      e: {members: [parent_e, other_adult_e, child_e]}
+      f: {members: [parent_f, child_f]}
+      g: {members: [grandmother_g, parent_g, child_g]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, other_parent_c, child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, other_parent_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, other_adult_e, child_e], state_code: {2026: FL}}
+      f: {members: [parent_f, child_f], state_code: {2026: FL}}
+      g: {members: [grandmother_g, parent_g, child_g], state_code: {2026: FL}}
+  output:
+    # a: $2,280 / 12 = $190 in support and $360 / 12 = $30 in survivor benefits. The
+    # parent on SSI is outside the group. $190 is above the $180 for one person,
+    # whoever the $30 is for. So nobody can get a grant.
+    # b: without the $30, the entries are clear: $180 - $1,200 / 12 = $80.
+    # c: $3,120 / 12 = $260 is above $241 if both adults are parents, and above
+    # $180 if only the one on SSI is.
+    # d: the ids show both parents: $241 - $100 = $141.
+    # e: the parent and the child get SSI. The one of 39 gets $180 as the other
+    # parent, and nothing if only the one of 42 is a parent.
+    # f: the only adult is the parent, who can get TCA beside a child on SSI: $180.
+    # g: $3,120 / 12 = $260 in benefits is above the $241 for parent and child. Only
+    # with the one of 68 as a third member would $43 be left.
+    fl_tca:
+      2026-01: [0, 80, 0, 141, 0, 180, 0]
+      2026-02: [0, 0, 0, 0, 0, 0, 0]
+
+- name: The months before the birthday month keep the grant of everybody in the home
+  period: 2026
+  input:
+    people:
+      parent_a: &on_ssi_in_spring {age: {2026: 40}, ssi: {2026-03: 400, 2026-04: 400, 2026-05: 400}, survivor_benefits: {2026: 360}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &turns_18_on_april_17
+        age: {2026: 17}
+        monthly_age: {2026-03: 17, 2026-04: 18, 2026-05: 18}
+        social_security_birth_day: {2026: 17}
+        child_support_received: {2026: 2_280}
+      parent_b:
+        <<: *on_ssi_in_spring
+        survivor_benefits: {2026: 0}
+      child_b:
+        <<: *turns_18_on_april_17
+        child_support_received: {2026: 1_200}
+      parent_c: *on_ssi_in_spring
+      child_c: *turns_18_on_april_17
+      sister_c: {age: {2026: 9}}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c, sister_c]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c, sister_c]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, sister_c], state_code: {2026: FL}}
+  output:
+    # a: in March the entries fit two families, so nobody is left out: $241 - $190 -
+    # $30 = $21. By law the grant is $0, as in the case above. Only the birthday
+    # makes anybody a minor child in April, so there is no grant.
+    # b: the entries are clear: $180 - $100 = $80 through April.
+    # c: the sister of 9 is a minor child in every month: $303 - $220 = $83.
+    fl_tca: {2026-03: [21, 80, 83], 2026-04: [0, 80, 83], 2026-05: [0, 0, 83]}

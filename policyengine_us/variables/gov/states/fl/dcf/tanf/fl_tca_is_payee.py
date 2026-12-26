@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    can_live_with_own_parent,
+    reached_age_limit,
+)
 
 
 class fl_tca_is_payee(Variable):
@@ -14,9 +18,11 @@ class fl_tca_is_payee(Variable):
     )
     documentation = """
     By default, a parent who lives with their own child is the payee, unless
-    the parent meets the age limits for a minor child and lives with somebody
-    who doesn't, because that person is then paid for them. A parent is found by
-    a child count, a parent ID, is_mother or is_father. Without those, the payee
+    the parent meets the age limits for a minor child and somebody in the SPM
+    unit can be the parent's own parent, because that person is then paid for
+    them. Anybody can be who is at least 13 years older, except the child's other
+    parent whom a parent ID names. A parent is found by a child count, a parent
+    ID, is_mother or is_father. Without those, the payee
     is the oldest in a family where everybody meets those age limits, the only
     adult who lives with a minor child, or a tax unit head aged 18 or older with
     a minor child in the tax unit. So is a married full-time student, unless the
@@ -45,10 +51,7 @@ class fl_tca_is_payee(Variable):
         # Rule 65A-4.207(2) keeps a child eligible through the month of the
         # birthday. A parent who has reached the age limit is still a parent, and
         # so is a head who has another minor child in the tax unit.
-        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        full_time = person("fl_tca_is_full_time_high_school_student", period)
-        age_limit = where(full_time, p.student, p.non_student)
-        reached_limit = person("age_in_month", period) >= age_limit
+        reached_limit = reached_age_limit(person, period, parameters)
         in_age_limit = person("fl_tca_minor_child", period)
         has_minor_child = person("is_tax_unit_head", year) & (
             person.tax_unit.sum(in_age_limit) > in_age_limit
@@ -91,4 +94,9 @@ class fl_tca_is_payee(Variable):
             | pregnant_applicant
             | married_parent
         )
-        return payee & ~(minor_child & other_payee)
+        # DCF 2420.0363: the student whose wages don't count is "the minor child
+        # whose needs are included", not "a parent or relative payee". A parent of
+        # that age is a child only beside a parent of their own (rule
+        # 65A-4.208(6)).
+        own_household = parent & ~can_live_with_own_parent(person, period)
+        return payee & ~(minor_child & other_payee & ~own_household)

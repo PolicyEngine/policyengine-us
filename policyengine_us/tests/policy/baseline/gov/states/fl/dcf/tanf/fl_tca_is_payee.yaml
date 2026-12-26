@@ -156,14 +156,14 @@
     # are included in the benefit as a minor child not as a parent". Rule
     # 65A-4.207(2) extends a child's eligibility, not the exclusion of a parent's
     # wages. $6,120 / 12 = $510. $510 - $90 = $420 is above the $303 for three.
-    # At 18, in March, the model takes an unmarried father who lives with an
-    # adult for a child, so it leaves out his wages. A husband isn't one.
+    # At 18, in March, the wages count too: he has a child, and the mother of 26
+    # can't be his own parent.
     fl_tca_countable_earned_income:
-      2026-03: [0, 0, 0, 420]
+      2026-03: [420, 420, 420, 420]
       2026-04: [420, 420, 420, 420]
       2026-05: [420, 420, 420, 420]
     fl_tca:
-      2026-03: [303, 303, 303, 0]
+      2026-03: [0, 0, 0, 0]
       2026-04: [0, 0, 0, 0]
       2026-05: [0, 0, 0, 0]
 
@@ -380,3 +380,66 @@
     # caretaker, which section 414.095(4) leaves open: $241 - $0 = $241 for two.
     fl_tca_is_payee: [true, false, true, false]
     fl_tca: [241, 241]
+
+- name: The wages of a student parent of 18 count beside the other parent
+  period: 2026-04
+  input:
+    people:
+      other_parent_a: &marked_aged_24 {age: {2026: 24}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student_a: &marked_student {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 8_400}}
+      child_a: &ssi_child_with_310 {age: {2026: 2}, ssi: 400, child_support_received: {2026: 3_720}}
+      other_parent_b: *marked_aged_24
+      student_b:
+        <<: *marked_student
+        employment_income_before_lsr: {2026: 3_000}
+      child_b: *ssi_child_with_310
+      other_parent_c: {age: {2026: 24}, pre_subsidy_rent: {2026: 9_600}}
+      student_c:
+        <<: *marked_student
+        own_children_in_household: {2026: 0}
+      child_c: *ssi_child_with_310
+      other_parent_d: {age: {2026: 33}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student_d: {age: {2026: 18}, person_id: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 8_400}}
+      child_d: {age: {2026: 2}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, ssi: 400}
+      grandmother_e: {age: {2026: 40}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student_e: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 8_400}}
+      child_e: {age: {2026: 2}, person_id: {2026: 3}, parent_1_id: {2026: 2}, ssi: 400}
+      aged_33_f: {age: {2026: 33}, pre_subsidy_rent: {2026: 9_600}}
+      student_f: *marked_student
+      child_f: {age: {2026: 2}, ssi: 400}
+    tax_units:
+      a: {members: [other_parent_a, student_a, child_a]}
+      b: {members: [other_parent_b, student_b, child_b]}
+      c: {members: [other_parent_c, student_c, child_c]}
+      d: {members: [other_parent_d, student_d, child_d]}
+      e: {members: [grandmother_e, student_e, child_e]}
+      f: {members: [aged_33_f, student_f, child_f]}
+    spm_units:
+      a: {members: [other_parent_a, student_a, child_a]}
+      b: {members: [other_parent_b, student_b, child_b]}
+      c: {members: [other_parent_c, student_c, child_c]}
+      d: {members: [other_parent_d, student_d, child_d]}
+      e: {members: [grandmother_e, student_e, child_e]}
+      f: {members: [aged_33_f, student_f, child_f]}
+    households:
+      a: {members: [other_parent_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [other_parent_b, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [other_parent_c, student_c, child_c], state_code: {2026: FL}}
+      d: {members: [other_parent_d, student_d, child_d], state_code: {2026: FL}}
+      e: {members: [grandmother_e, student_e, child_e], state_code: {2026: FL}}
+      f: {members: [aged_33_f, student_f, child_f], state_code: {2026: FL}}
+  output:
+    # DCF 2420.0363: the student whose wages don't count is "the minor child whose
+    # needs are included", not "a parent or relative payee". The child on SSI and
+    # the child's support are outside the group.
+    # a: $8,400 / 12 = $700, and $700 - $90 = $610 is above the $241 for two.
+    # b: $3,000 / 12 = $250, of which ($250 - $200) / 2 = $25 counts: $241 - $25.
+    # c: nobody is marked, so the entries also fit a brother. Everybody stays in,
+    # and the wages are left out: $303 - $3,720 / 12 is below zero.
+    # d: the ids name both parents, so the one of 33 isn't the student's own: $610
+    # is above $241.
+    # e: the id names the student's own parent, so she is a child in that parent's
+    # group, and her wages don't count: $241.
+    # f: the one of 33 can be the student's own parent or the other parent. So
+    # nobody is left out: $303 for three.
+    fl_tca: [0, 216, 0, 0, 241, 303]

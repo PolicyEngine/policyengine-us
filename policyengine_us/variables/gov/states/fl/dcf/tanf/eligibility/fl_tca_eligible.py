@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
-    has_parent_at_home,
+    is_child_in_own_unit,
 )
 
 
@@ -19,14 +19,15 @@ class fl_tca_eligible(Variable):
         # A minor child who lives with somebody (section 414.095(2)(a)4), or a
         # pregnancy far enough along (section 414.095(5)). Somebody must also be
         # left to pay for: the only child may receive SSI, but not everybody.
-        # A child alone in the SPM unit lives with a parent if a parent id names
-        # somebody in the household.
+        # A child alone in the SPM unit lives with somebody if an adult has
+        # another SPM unit in the household or a parent id names somebody there.
+        # If everybody there receives SSI, nobody can get a grant.
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
         minor_child = members("fl_tca_minor_child", period)
         shares_unit = spm_unit("spm_unit_size", period.this_year) > 1
         has_child = (shares_unit & spm_unit.any(minor_child)) | spm_unit.any(
-            minor_child & has_parent_at_home(members, period)
+            is_child_in_own_unit(members, period, parameters)
         )
         pregnant = spm_unit.any(members("fl_tca_pregnancy_eligible", period) & in_unit)
         demographic_eligible = (has_child & spm_unit.any(in_unit)) | pregnant

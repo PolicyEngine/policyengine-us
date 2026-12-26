@@ -475,3 +475,78 @@
     # child is alone in it, without rent: $95 in Tier III, or $1,140 a year.
     # The other child has nobody at home.
     fl_tca: [0, 95, 0]
+
+- name: A child on SSI alone in an SPM unit keeps the grant if an adult lives in another one
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 36}, person_id: {2026: 1}}
+      child_a: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400}
+      parent_b: {age: {2026: 36}, ssi: 400}
+      child_b: {age: {2026: 8}, pre_subsidy_rent: {2026: 9_600}}
+      child_c: {age: {2026: 8}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      parent_d: {age: {2026: 36}, person_id: {2026: 1}, ssi: 400}
+      child_d: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      parent_e: {age: {2026: 36}, person_id: {2026: 1}, child_support_received: {2026: 2_400}, pre_subsidy_rent: {2026: 9_600}}
+      child_e: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      ssi_child_e: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}, ssi: 400}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e, ssi_child_e]}
+    spm_units:
+      a_parent_a: {members: [parent_a]}
+      a_child_a: {members: [child_a]}
+      b_parent_b: {members: [parent_b]}
+      b_child_b: {members: [child_b]}
+      c: {members: [child_c]}
+      d_parent_d: {members: [parent_d]}
+      d_child_d: {members: [child_d]}
+      e_parent_e: {members: [parent_e, ssi_child_e]}
+      e_child_e: {members: [child_e]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, child_e, ssi_child_e], state_code: {2026: FL}}
+  output:
+    # a: the parent may get TCA because the only child receives SSI (DCF 2220.0409):
+    # $95 without rent, or $1,140 a year. The model has one group for an SPM unit.
+    # So it pays the $95 once, to the child's.
+    # b: without a parent id, the adult can be the parent. A parent on SSI is
+    # outside the group, so the child gets $180.
+    # c: nobody else lives in the home.
+    # d: everybody in the home gets SSI, so nobody is left to pay for.
+    # e: the child of 8 is alone in an SPM unit, so nobody in the home is left out.
+    # The $2,400 / 12 = $200 in support counts: $241 - $200 = $41, and $95 for the
+    # child of 8. By law, $241 - $200 = $41 is right if it is for the child of 8, and
+    # $241 if it is for the child on SSI.
+    fl_tca: [0, 95, 0, 180, 0, 0, 0, 41, 95]
+
+- name: A child alone in an SPM unit does not get the month that only a birthday adds
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 12_000}}
+      child:
+        age: {2026: 17}
+        monthly_age: {2026-03: 17, 2026-04: 18}
+        social_security_birth_day: {2026: 17}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        pre_subsidy_rent: {2026: 9_600}
+    tax_units:
+      a: {members: [parent, child]}
+    spm_units:
+      a_parent: {members: [parent]}
+      a_child: {members: [child]}
+    households:
+      a: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    # The parent's $1,000 a month in wages is above the $241 for two, so by law
+    # there is no grant. The model can't count income from another SPM unit. It pays
+    # the child $180 through March, but nothing in the month of the birthday.
+    fl_tca: {2026-03: [0, 180], 2026-04: [0, 0]}
