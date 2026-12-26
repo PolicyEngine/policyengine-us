@@ -1,74 +1,213 @@
 import numpy as np
 
+from policyengine_us.model_api import MONTHS_IN_YEAR, WEEKS_IN_YEAR, max_, min_
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
+    linked_child_count,
     unlinked_parent,
 )
 
+# Somebody at least this much younger could be a person's child.
+# Not parameterized because this is an imputation rather than a policy rule.
+MIN_YEARS_OLDER = 12
+
+
+def yearly(amount, parts_of_a_cent=1):
+    """Monthly amounts as 64-bit yearly amounts, rounded to the nearest cent.
+
+    Yearly entries have whole cents, so this takes out what storing a twelfth in
+    32 bits added, and sums of these amounts are exact. Earnings after a 75%
+    disregard have quarters of a cent: pass 4 for those.
+    """
+    parts = 100 * parts_of_a_cent
+    return np.round(amount.astype(np.float64) * MONTHS_IN_YEAR * parts) / parts
+
+
+def known_couple(person, year):
+    """Whether the two people in a marital unit can't be a parent and a child.
+
+    Without entered marital units, the model pairs the two oldest adults of a tax
+    unit, who can be a grandparent and a parent. So the two are less than 12 years
+    apart in age, or a child's ids name both.
+    """
+    age = person("age", year)
+    marital = person.marital_unit
+    close = marital.max(age) - marital.min(age) < MIN_YEARS_OLDER
+    couple = marital.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    both = (first >= 0) & (second >= 0) & (couple[first] == couple[second])
+    rows = np.arange(person.count)
+    return close | np.isin(rows, first[both]) | np.isin(rows, second[both])
+
+
+def presumed_parents(person, year):
+    """Adults who count as the parents of the children without ids in their unit.
+
+    Those are the unlinked parents. If there are none, known parents in the unit
+    stand in for them, or else its adults who are nobody's tax dependents.
+    """
+    is_parent = person("is_parent", year)
+    unlinked = unlinked_parent(person, year)
+    stand_in = (
+        (person("age", year) >= 18)
+        & ~person("is_tax_unit_dependent", year)
+        & ~person.spm_unit.any(unlinked)
+        & (is_parent | ~person.spm_unit.any(is_parent))
+    )
+    return unlinked | stand_in
+
+
+def parents_by_count(person, period):
+    """Adults whose own_children_in_household shows whose parents they are.
+
+    The count has to cover everybody in the home without parent ids who is young
+    enough to be this person's child, apart from their spouse, and the children
+    whose ids name them. A smaller count doesn't say which of these people it
+    means. It can be a grandmother's count of her grown daughter.
+    """
+    year = period.this_year
+    age = person("age", year)
+    without_ids = ~has_parent_ids(person, year)
+    child = person("nj_wfnj_dependent_child", period)
+    couple = person.marital_unit.reference_entity.members_entity_id
+    spouses = known_couple(person, year)
+    could_be_theirs = linked_child_count(person, year)
+    for other in household_member_indices(person):
+        could_be_theirs = could_be_theirs + (
+            (other >= 0)
+            & without_ids[other]
+            & (age - age[other] >= MIN_YEARS_OLDER)
+            & ~(spouses & (couple == couple[other]))
+        )
+    oldest_child = person.spm_unit.max(np.where(child & without_ids, age, 0))
+    own_children = person("own_children_in_household", year)
+    return (
+        ~child
+        & (own_children > 0)
+        & (own_children >= could_be_theirs)
+        & (age - oldest_child >= MIN_YEARS_OLDER)
+        & ~person("is_grandparent_raising_grandchild", year)
+    )
+
 
 def deeming_pairs(person, period):
-    """Rows of (assistance unit, ineligible parent or spouse), each once.
+    """Rows of (assistance unit, parent or spouse left out of it), each once.
 
     A parent whom a child's ids name counts in that child's unit, and a spouse in
     the unit of the member they are married to, even from another SPM unit of
-    the household. A child without ids gets the unlinked parents in their own
-    unit. If there are none, known parents in the unit stand in for them, or
-    else its adults who are nobody's tax dependents.
+    the household. For immigration-ineligible people, a child without ids gets
+    the presumed parents in their own unit.
+
+    Parents and spouses are left out for their immigration status or because
+    they receive SSI. By 10:90-3.12(a), a parent's income counts for children
+    under 18, and a spouse's for the other spouse whatever their child's age.
+
+    Many SSI recipients live with children who aren't theirs. So their income
+    counts only where ``nj_wfnj_family_settled`` is true. An exception is the
+    spouse of a pregnant woman without a child at home, less than 12 years apart
+    in age: she isn't eligible for TANF by the state plan.
     """
     year = period.this_year
     unit = person.spm_unit.reference_entity.members_entity_id
     rows = np.arange(person.count)
     ineligible = ~person("nj_wfnj_immigration_status_eligible", period)
     in_unit = person("nj_wfnj_unit_member", period)
+    on_ssi = ~ineligible & ~in_unit
     age = person("age", year)
     child = in_unit & (
         (age < 18) | ((age < 19) & person("is_in_secondary_school", year))
     )
+    dependent = person("nj_wfnj_dependent_child", period)
+    settled = person.spm_unit("nj_wfnj_family_settled", period)
+    minor = settled & in_unit & dependent & (person("age_in_month", period) < 18)
+    parent_on_ssi = settled & on_ssi & ~dependent
+    without_ids = ~has_parent_ids(person, year)
 
     pairs = []
     for parent in co_resident_parent_indices(person, year):
-        linked = child & (parent >= 0) & ineligible[parent]
+        linked = (parent >= 0) & (
+            (child & ineligible[parent]) | (minor & parent_on_ssi[parent])
+        )
         pairs.append(np.column_stack((unit[linked], parent[linked])))
 
     marital = person.marital_unit
     home = person.household.reference_entity.members_entity_id
     lives_with_partner = marital.min(home) == marital.max(home)
     partner_unit = marital.max(np.where(in_unit, unit, -1))
-    spouse = ineligible & lives_with_partner & (partner_unit >= 0)
+    childless_pregnancy = (
+        marital.any(person("is_pregnant", period))
+        & ~marital.any(person.spm_unit.any(dependent))
+        & known_couple(person, year)
+    )
+    spouse = (
+        (ineligible | parent_on_ssi | (on_ssi & childless_pregnancy))
+        & lives_with_partner
+        & (partner_unit >= 0)
+    )
     pairs.append(np.column_stack((partner_unit[spouse], rows[spouse])))
 
-    is_parent = person("is_parent", year)
-    unlinked = unlinked_parent(person, year)
-    stand_in = (
-        (age >= 18)
-        & ~person("is_tax_unit_dependent", year)
-        & ~person.spm_unit.any(unlinked)
-        & (is_parent | ~person.spm_unit.any(is_parent))
-    )
     own = (
         ineligible
-        & (unlinked | stand_in)
-        & person.spm_unit.any(child & ~has_parent_ids(person, year))
+        & presumed_parents(person, year)
+        & person.spm_unit.any(child & without_ids)
+    ) | (
+        parent_on_ssi
+        & parents_by_count(person, period)
+        & person.spm_unit.any(minor & without_ids)
     )
     pairs.append(np.column_stack((unit[own], rows[own])))
     return np.unique(np.concatenate(pairs), axis=0).astype(int)
 
 
-def deemed_income(spm_unit, period, earned):
-    """Income of ineligible parents and spouses, by assistance unit.
+def yearly_profit(person, year):
+    """Profit from self-employment in whole cents."""
+    business = person("self_employment_income_before_lsr", year)
+    sstb = person("sstb_self_employment_income_before_lsr", year)
+    return np.round(business.astype(np.float64), 2) + np.round(
+        sstb.astype(np.float64), 2
+    )
 
-    ``earned`` holds each person's earnings as the test counts them. Their
+
+def hours_from_profit(profit, period, parameters):
+    """Weekly hours: the profit divided by the federal minimum wage.
+
+    Six decimals of an hour tell yearly profits a cent apart.
+    """
+    minimum_wage = parameters(period).gov.dol.minimum_wage
+    return np.round(max_(profit, 0) / (WEEKS_IN_YEAR * minimum_wage), 6)
+
+
+def support_paid(person, period):
+    """Child and spousal support that each person pays, as a yearly amount."""
+    return yearly(person("child_support_expense", period)) + yearly(
+        person("alimony_expense", period)
+    )
+
+
+def after_support_paid(spm_unit, period, income):
+    """Yearly income less the support that unit members pay, down to zero.
+
+    Only where the entries settle who the family is and what its income counts.
+    """
+    person = spm_unit.members
+    in_unit = person("nj_wfnj_unit_member", period)
+    paid = spm_unit.sum(support_paid(person, period) * in_unit)
+    settled = spm_unit("nj_wfnj_family_settled", period)
+    return income - min_(paid * settled, max_(income, 0))
+
+
+def deemed_income(spm_unit, period, earned):
+    """Yearly income of parents and spouses left out, by assistance unit.
+
+    ``earned`` holds each person's yearly earnings as the test counts them. Their
     unearned income is added and the support they pay is taken off.
     """
     person = spm_unit.members
-    support = person("child_support_expense", period) + person(
-        "alimony_expense", period
-    )
-    net = (earned + person("nj_wfnj_unearned_income", period) - support).astype(
-        np.float64
-    )
-    return np.maximum(sum_by_unit(spm_unit, deeming_pairs(person, period), net), 0)
+    unearned = yearly(person("nj_wfnj_unearned_income", period))
+    net = earned + unearned - support_paid(person, period)
+    return max_(sum_by_unit(spm_unit, deeming_pairs(person, period), net), 0)
 
 
 def sum_by_unit(spm_unit, pairs, amount):

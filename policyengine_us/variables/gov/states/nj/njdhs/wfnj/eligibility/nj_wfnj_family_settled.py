@@ -1,0 +1,146 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    hours_from_profit,
+    known_couple,
+    parents_by_count,
+    yearly_profit,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
+
+# Grade 5, the first grade that can be in a middle school, starts at 10. Not
+# parameterized because this is an imputation rather than a policy rule.
+MIDDLE_SCHOOL_AGE = 10
+
+
+class nj_wfnj_family_settled(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Entries settle how New Jersey WFNJ counts this family"
+    definition_period = MONTH
+    defined_for = StateCode.NJ
+    documentation = """
+    A parent and an aunt, a pupil and a school leaver, or full-time and
+    part-time work can have the same entries. The hours worked out from profit,
+    the pupils' exemption, support paid, the income of a parent on SSI and the
+    exemption of a veteran's child apply only where this is true.
+
+    The entries have to show three things:
+
+    - Who the family is. The SPM unit is one or two parents and their children.
+      The children's parent ids name them, or own_children_in_household of a
+      parent covers everybody in the home who has no ids and is at least 12
+      years younger, apart from the spouse. Spouses at least 12 years apart
+      also need a child whose ids name both. Ids can also name a stepparent, so
+      each of a married couple needs the count, without stepchildren. Without
+      these entries, one adult or a couple with children is enough if neither
+      gets SSI and the rules can only raise the grant.
+    - The weekly hours of every earner in the months when they matter.
+    - The school of a child of 10 or older who earns money:
+      is_in_secondary_school or nj_wfnj_is_middle_school_student.
+      is_in_k12_school shows a school leaver only if it is false for everybody in
+      the unit: entered for one child, it is false for all people without an entry.
+
+    Where other facts show all this, enter true for the months.
+    """
+    # N.J.A.C. 10:90-2.7(a)1, 10:90-3.8(b) and 10:90-3.19(a)7
+    reference = (
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=48",
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=95",
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=127",
+    )
+
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        year = period.this_year
+        child = person("nj_wfnj_dependent_child", period)
+        adults = spm_unit.sum(~child)
+        on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+
+        # The parents whom the entries show for each child.
+        with_ids = has_parent_ids(person, year)
+        counted = parents_by_count(person, period)
+        parents = where(with_ids, 0, person.spm_unit.sum(counted))
+        unit = person.spm_unit.reference_entity.members_entity_id
+        parent_outside = person.filled_array(False)
+        for parent in co_resident_parent_indices(person, year):
+            named = parent >= 0
+            here = unit[parent] == unit
+            parents = parents + (named & here & ~child[parent])
+            parent_outside = parent_outside | (named & ~here)
+        one_home = ~spm_unit.any(child & parent_outside)
+        single = person.marital_unit.nb_persons() == 1
+        are_parents = (
+            one_home
+            & ((adults == 1) | (adults == 2))
+            & ~spm_unit.any(child & (parents == 0))
+            & (spm_unit.max(where(child, parents, 0)) == adults)
+            & ~spm_unit.any(~child & ~single & ~counted)
+        )
+        # Support entered on an adult can be for a child outside the unit.
+        outsider = on_ssi | (
+            person("immigration_status", year).decode_to_str() != "CITIZEN"
+        )
+        gets_support = person("child_support_received", period) > 0
+        support_unclear = spm_unit.any(~child & gets_support) & spm_unit.any(
+            child & outsider
+        )
+        may_lower = are_parents & ~support_unclear
+
+        couple = person.marital_unit.reference_entity.members_entity_id
+        one_couple = spm_unit.max(where(child, -1, couple)) == spm_unit.min(
+            where(child, np.inf, couple)
+        )
+        no_parent_and_child = ~spm_unit.any(~child & ~known_couple(person, year))
+        all_or_none = ~(
+            spm_unit.any(child & with_ids) & spm_unit.any(child & ~with_ids)
+        )
+        may_raise = (
+            one_home
+            & all_or_none
+            & spm_unit.any(child)
+            & ((adults == 1) | ((adults == 2) & one_couple & no_parent_and_child))
+            & ~spm_unit.any(~child & on_ssi)
+        )
+
+        only_raises = may_raise & ~(may_lower & (adults == 2))
+
+        # Under 20 hours a week the disregard is lower, but not in the first
+        # month or once it is 50% for everybody.
+        p = parameters(period).gov.states.nj.njdhs.wfnj.income
+        month = period.start.month
+        full_time_rate = p.earned_income_disregard.calc(month)
+        hours_matter = (month > 1) & (full_time_rate > p.part_time_disregard.rate)
+        wages = person("employment_income_before_lsr", year)
+        profit = yearly_profit(person, year)
+        by_profit = hours_from_profit(profit, period, parameters)
+        entered = person("weekly_hours_worked", year)
+        full_time = p.part_time_disregard.hours
+        entered_part_time = (entered > 0) & (entered < full_time)
+        known = select(
+            [profit == 0, wages <= 0],
+            [
+                entered > 0,
+                # The lower disregard for these hours can take a grant away.
+                spm_unit.project(may_lower) | entered_part_time,
+            ],
+            # Entered hours can include the self-employment or not. The model
+            # takes the lower total, which is safe where the grant only rises.
+            default=entered_part_time
+            & ((entered + by_profit < full_time) | spm_unit.project(only_raises)),
+        )
+        known = known | (by_profit >= full_time)
+        earns = (wages > 0) | (profit > 0)
+        exempt = person("nj_wfnj_exempt_student_earner", period)
+        hours_unknown = hours_matter & earns & ~exempt & ~known
+
+        school_unknown = (
+            child
+            & earns
+            & ~exempt
+            & person.spm_unit.any(person("is_in_k12_school", year))
+            & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
+        )
+        return (may_lower | may_raise) & ~spm_unit.any(hours_unknown | school_unknown)

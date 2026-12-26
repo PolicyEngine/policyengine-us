@@ -190,5 +190,5 @@
     households:
       home: {members: [parent, child1, child2], state_code: NJ}
   output:
-    # $1.15 + $837.85 = $839, stored as 839.00006.
+    # $1.15 + $837.85 = $839. Added in 32 bits, the two come to 839.00006.
     nj_wfnj_gross_income_eligible: true
