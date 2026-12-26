@@ -10,8 +10,9 @@ class nd_tanf_is_caretaker(Variable):
         "parent who lives with their child, and a pregnant minor who lives alone. "
         "Enter is_mother, is_father or own_children_in_household for a minor "
         "parent: from ages alone, the model takes minors without an adult as a "
-        "child-only case. It takes a minor caretaker as allowed to live without an "
-        "adult. An entry for one person sets everybody without an entry to false, "
+        "child-only case. A minor needs approval to live without an adult: see "
+        "nd_tanf_minor_caretaker_may_live_apart. "
+        "An entry for one person sets everybody without an entry to false, "
         "so enter it for each person in the run."
     )
     definition_period = MONTH

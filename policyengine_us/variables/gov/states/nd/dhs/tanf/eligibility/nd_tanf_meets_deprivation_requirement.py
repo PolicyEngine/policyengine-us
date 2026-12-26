@@ -5,6 +5,10 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
 )
 
+# Without parent ids, ages show who can be a parent. This infers a relationship. It
+# isn't a rule of the program.
+MIN_YEARS_BETWEEN_PARENT_AND_CHILD = 15
+
 
 def _is_able(person, period, parameters):
     # Incapacity needs a condition that cuts work or child care for 30 days or
@@ -38,7 +42,12 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         "Without ids, the two caretakers on the child's tax return count as the "
         "parents, unless a dependent on that return is entered as a parent. So "
         "enter parent ids for a child who lives with a stepparent or with a couple "
-        "of relatives. An id that names a stepparent makes them count as a parent. "
+        "of relatives. If somebody on that return gets or pays child or spousal "
+        "support, one of the two may have the child with somebody else. The same "
+        "holds if one of them is fewer than 15 years older than the child, or if a "
+        "dependent of 18 or older on that return is at least 15 years older. The "
+        "child then meets it unless ids name two able parents. "
+        "An id that names a stepparent makes them count as a parent. "
         "Enter is_disabled for an incapacitated parent without SSI or Social "
         "Security disability benefits. A pregnant woman without a child at home "
         "meets it unless she lives with her husband and both are able. An entry "
@@ -73,6 +82,26 @@ class nd_tanf_meets_deprivation_requirement(Variable):
             person.tax_unit.max(where(is_caretaker, unit, -1)) == unit
         )
         able_couple = same_unit & (person.tax_unit.sum(is_caretaker & able) == 2)
+        # Support in or out shows a child with somebody else, and two minors with
+        # several children can be a parent each. An adult can be too young to be the
+        # parent, and a grown dependent can be the parent instead. In these cases only
+        # ids name the parents.
+        without_ids = is_child & ~has_parent_ids(person, year)
+        paid = add(person, period, ["child_support_expense", "alimony_expense"])
+        support = (person("nd_tanf_child_support_received", period) > 0) | (paid > 0)
+        adults = person.tax_unit.any(person("is_tax_unit_head_or_spouse", year))
+        several = person.tax_unit.sum(without_ids) > 1
+        age = person("age", year)
+        over_oldest = age - person.tax_unit.max(where(without_ids, age, -np.inf))
+        over_youngest = age - person.tax_unit.min(where(without_ids, age, np.inf))
+        other_parent = where(
+            is_caretaker,
+            over_oldest < MIN_YEARS_BETWEEN_PARENT_AND_CHILD,
+            person("is_adult", year)
+            & (over_youngest >= MIN_YEARS_BETWEEN_PARENT_AND_CHILD),
+        )
+        unclear = person.tax_unit.any(support | other_parent) | (~adults & several)
+        able_couple = able_couple & ~(person.tax_unit.any(without_ids) & unclear)
         entered_as_parent = any_(person, year, ["is_parent", "is_mother", "is_father"])
         young_parent = person.tax_unit.any(~is_caretaker & entered_as_parent)
 

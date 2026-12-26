@@ -10,10 +10,10 @@ class nd_tanf_excluded_child_support(Variable):
         "agency disbursed, that is assigned to the Child Support Division, or "
         "that was used for a child outside the household, such as a grown child who "
         "isn't at school. Count each dollar once, "
-        "even if more than one reason applies. The model takes support as paid "
-        "directly to the family unless it is entered here. Before April 2026, "
-        "support received before the case was authorized counted even if an agency "
-        "disbursed it, so leave it out here."
+        "even if more than one reason applies. From April 2026 the model takes "
+        "support as paid directly to the family unless it is entered here. Before "
+        "then it counts no support, but it deducts the support that a family pays "
+        "only if every dollar received is entered here."
     )
     unit = USD
     definition_period = MONTH

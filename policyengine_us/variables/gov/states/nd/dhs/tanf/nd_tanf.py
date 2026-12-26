@@ -1,8 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-    linked_child_count,
-)
 
 
 # Amounts are stored in single precision, so an exact dollar can land a few
@@ -11,69 +7,65 @@ MAX_STORAGE_STEPS = 4
 MAX_STORAGE_ERROR = 0.005
 
 
-def _is_stepparent_or_grown_child(person, period):
-    # Stepparents may not deduct support here (400-19-55-30-05), and a parent's
-    # grown child isn't in the household (400-19-45-05). Only parent ids show a
-    # stepparent or a grown child with their own tax return. A grown dependent
-    # shows without ids.
-    year = period.this_year
+def _household_is_known(spm_unit, period, parameters):
+    # Only the TANF household deducts support here, not a stepparent, a partner or
+    # a grown child (400-19-55-30-05 and 400-19-45-05). Where two caretakers live
+    # with a child, parent ids have to show who they are. Otherwise the model
+    # deducts nothing.
+    person = spm_unit.members
     is_caretaker = person("nd_tanf_is_caretaker", period)
     qualifies = person("is_person_demographic_tanf_eligible", period)
-    left_out_child = person("nd_tanf_is_left_out_child", period)
-    is_child = qualifies & ~is_caretaker & ~left_out_child
-    # Pregnancy qualifies a caretaker of any age.
-    pregnant_caretaker = is_caretaker & person("is_pregnant", period)
-    grown = ~qualifies | pregnant_caretaker
-    first, second = co_resident_parent_indices(person, year)
-    lives_with_parent = (first >= 0) | (second >= 0)
-    unlinked_child = is_child & ~lives_with_parent
-    is_parent_of_child = linked_child_count(person, year, is_child) > 0
-    # Every child's ids name a parent in the home, and none names this person.
-    others_are_parents = person.spm_unit.any(is_child) & ~person.spm_unit.any(
-        unlinked_child
-    )
-    separate_grown_child = (
-        lives_with_parent
-        & person("is_tax_unit_head_or_spouse", year)
-        & ~person("is_parent", year)
-        & ~person.tax_unit.any(unlinked_child)
-    )
-    # Neither a caretaker nor a child of the household by age, school or pregnancy,
-    # so also a dependent of 18 who isn't entered as a secondary school student.
-    grown_dependent = ~is_caretaker & ~qualifies
-    # A pregnant woman is a household of her own, also in her parent's home
-    # (N.D.A.C. 75-02-01.2-30 and -31(3)). One who files with the parent of a
-    # child at home is a stepparent.
+    is_child = qualifies & ~is_caretaker
+    # An SSI recipient has no part in a case without a child.
     ssi = person("nd_tanf_receives_ssi", period)
-    own_household = (
-        pregnant_caretaker
-        & person("is_adult", year)
-        & (person.spm_unit.sum(is_caretaker & ~ssi) == 1)
-        & ~person.tax_unit.any(is_parent_of_child)
+    caretaker = is_caretaker & (person.spm_unit.any(is_child) | ~ssi)
+    count = spm_unit.sum(caretaker)
+    unknown = (
+        caretaker
+        & ~person("nd_tanf_is_known_parent", period)
+        & ~person("nd_tanf_is_stepparent", period)
     )
-    left_out = others_are_parents | separate_grown_child | grown_dependent
-    return grown & ~is_parent_of_child & ~own_household & left_out
+    with_child = (count == 1) | ((count > 1) & ~spm_unit.any(unknown))
+    # Without a child: a pregnant woman, alone or with the husband who shares her
+    # return, from the month of pregnancy that the state pays for (400-19-45-30).
+    p = parameters(period).gov.states.nd.dhs.tanf.pregnancy
+    month_counts = person("current_pregnancy_month", period) >= p.minimum_month
+    pregnant = caretaker & person("is_pregnant", period) & month_counts
+    share_return = caretaker & (person.tax_unit.sum(caretaker) == 2)
+    couple = (count == 2) & spm_unit.any(share_return)
+    without_child = spm_unit.any(pregnant) & ((count == 1) | couple)
+    known = where(spm_unit.any(is_child), with_child, without_child)
+    unapproved = person("nd_tanf_is_unapproved_minor_caretaker", period)
+    return known & ~spm_unit.any(unapproved)
 
 
-def _support_paid(spm_unit, period):
+def _support_paid(spm_unit, period, parameters):
     # Child or spousal support that a household member pays lowers the income
     # used for the grant, not for the income test (400-19-110-20, step 6).
     person = spm_unit.members
     paid = add(person, period, ["child_support_expense", "alimony_expense"])
-    ssi = person("nd_tanf_receives_ssi", period)
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    qualifies = person("is_person_demographic_tanf_eligible", period)
     left_out = (
-        ssi
+        person("nd_tanf_receives_ssi", period)
         | person("nd_tanf_is_left_out_child", period)
-        | _is_stepparent_or_grown_child(person, period)
+        # nd_tanf_stepparent_income takes off what a stepparent pays.
+        | person("nd_tanf_is_stepparent", period)
+        # A grown dependent isn't in the household, nor is a dependent of 18 who
+        # isn't entered as a secondary school student.
+        | (~is_caretaker & ~qualifies)
     )
-    return spm_unit.sum(where(left_out, 0, max_(paid, 0)))
+    deductible = _household_is_known(spm_unit, period, parameters) & (
+        spm_unit("nd_tanf_unsettled_child_support", period) <= 0
+    )
+    return spm_unit.sum(where(left_out, 0, max_(paid, 0))) * deductible
 
 
 def _payment(spm_unit, period, parameters, child_care=0):
     minimum = parameters(period).gov.states.nd.dhs.tanf.benefit.minimum
     standard = spm_unit("nd_tanf_standard_of_need", period)
     income = spm_unit("nd_tanf_countable_income", period).astype(np.float64)
-    expenses = _support_paid(spm_unit, period) + child_care
+    expenses = _support_paid(spm_unit, period, parameters) + child_care
     grant = standard - max_(income - expenses, 0)
     steps = MAX_STORAGE_STEPS * np.spacing(standard).astype(np.float64)
     payment = np.floor(grant + min_(steps, MAX_STORAGE_ERROR))

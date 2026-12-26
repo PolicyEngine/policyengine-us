@@ -19,20 +19,25 @@ class nd_tanf_standard_of_need(Variable):
         person = spm_unit.members
 
         # SSI recipients may not be included in the household, nor a child who
-        # isn't deprived when another child is.
+        # isn't deprived when another child is. A stepparent without an eligible
+        # child of their own isn't an eligible caretaker.
         included = ~(
             person("nd_tanf_receives_ssi", period)
             | person("nd_tanf_is_left_out_child", period)
+            | person("nd_tanf_is_stepparent", period)
         )
 
         # Caretakers: head or spouse of tax unit, or a minor parent without an adult
         is_caretaker = person("nd_tanf_is_caretaker", period)
-        caretaker_count = spm_unit.sum(is_caretaker & included)
+        # A minor who isn't known to have approval to live without an adult
+        # counts as a child.
+        unapproved = person("nd_tanf_is_unapproved_minor_caretaker", period)
+        caretaker_count = spm_unit.sum(is_caretaker & ~unapproved & included)
 
         # Children: dependents who meet TANF demographic eligibility
         is_dependent = person("is_tax_unit_dependent", period)
         is_tanf_eligible = person("is_person_demographic_tanf_eligible", period)
-        is_child = is_dependent & is_tanf_eligible & ~is_caretaker
+        is_child = is_dependent & is_tanf_eligible & (~is_caretaker | unapproved)
         child_count = spm_unit.sum(is_child & included)
 
         # Cap to match 400-19-110-05 table structure (0-2 caretakers, 0-10 children)

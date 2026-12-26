@@ -116,10 +116,10 @@
       home_2: {members: [mother2, father2, child2], state_code: {2026: ND}}
       home_3: {members: [grandmother3, grandfather3, child3], state_code: {2026: ND}}
   output:
-    # The first and third child are deprived. The model counts a stepparent or a
-    # grandparent as a caretaker: $962. By law a stepfather without a child of his own
-    # in the household isn't one ($739), nor is a married grandparent ($366).
-    nd_tanf: [962, 0, 962]
+    # The first and third child are deprived. A stepfather without a child of his own
+    # in the household isn't a caretaker: $739. The model counts married grandparents
+    # as caretakers: $962. By law they aren't ($366).
+    nd_tanf: [739, 0, 962]
 
 - name: The child of both spouses is left out when one of them has a child from before.
   period: 2026-04
@@ -155,11 +155,12 @@
   output:
     nd_tanf_is_left_out_child: [false, false, false, true, false, false, false, false, true]
     # "that child's needs will be unmet" (400-19-45-05), and the child's $100 of
-    # benefits stays out. One child counts at $962, and two at $1,175.
-    nd_tanf_standard_of_need: [962, 1_175]
-    # The stepfather's wages: ($2,000 - $540) * 50% = $730. As a stepparent he can't
-    # deduct the $400 that he pays: $962 - $730 = $232.
-    nd_tanf: [232, 1_175]
+    # benefits stays out. The mother and her child count at $739. In the second home
+    # both parents have an eligible child: two caretakers and two children, $1,175.
+    nd_tanf_standard_of_need: [739, 1_175]
+    # The stepfather's income counts after $739 for him and the common child and the
+    # $400 that he pays: $2,000 - $540 - $739 - $400 = $321. $739 - $321 = $418.
+    nd_tanf: [418, 1_175]
 
 - name: A left-out child counts neither for the immigration test nor for the asset limit.
   period: 2026-04
@@ -192,7 +193,7 @@
   output:
     # The limit for three people is $15,000 + $500 = $15,500. For four it is $16,000.
     nd_tanf_resources_eligible: [true, true, false]
-    nd_tanf: [0, 962, 0]
+    nd_tanf: [0, 739, 0]
 
 - name: Two parents of 17 need one who is incapacitated too.
   period: 2026-04
@@ -201,8 +202,8 @@
       mother1: &mother {age: {2026: 17}, is_mother: {2026: true}}
       father1: &father {age: {2026: 17}, is_father: {2026: true}, tanf_gross_earned_income: 2_000}
       baby1: {age: {2026: 0}}
-      mother2: {<<: *mother, is_disabled: {2026: true}}
-      father2: *father
+      mother2: {<<: *mother, is_disabled: {2026: true}, nd_tanf_minor_caretaker_may_live_apart: true}
+      father2: {<<: *father, nd_tanf_minor_caretaker_may_live_apart: true}
       baby2: {age: {2026: 0}}
     spm_units:
       both_able: {members: [mother1, father1, baby1]}
@@ -214,7 +215,8 @@
       home_1: {members: [mother1, father1, baby1], state_code: {2026: ND}}
       home_2: {members: [mother2, father2, baby2], state_code: {2026: ND}}
   output:
-    # ($2,000 - $540) * 50% = $730. $962 - $730 = $232 with one parent incapacitated.
+    # ($2,000 - $540) * 50% = $730. $962 - $730 = $232 with one parent incapacitated,
+    # if they may live without an adult.
     nd_tanf: [0, 232]
 
 - name: A pregnant woman who lives with an able husband gets no grant.
@@ -285,3 +287,122 @@
     # A child on SSI who is the last in the home lets a caretaker qualify only as a
     # dependent child (N.D.A.C. 75-02-01.2-01(6)(c) and (10)).
     nd_tanf: 0
+
+- name: A child on SSI beside a child of both spouses.
+  period: 2026-04
+  input:
+    people:
+      mother1: &her {age: {2026: 34}, person_id: {2026: 1}}
+      stepfather1: &him {age: {2026: 36}, person_id: {2026: 2}}
+      on_ssi1: &on_ssi {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, ssi: 450}
+      common1: &common {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      mother2: *her
+      stepfather2: {<<: *him, employment_income_before_lsr: {2026: 18_000}}
+      on_ssi2: *on_ssi
+      common2: *common
+    spm_units:
+      no_income: {members: [mother1, stepfather1, on_ssi1, common1]}
+      he_earns_1500: {members: [mother2, stepfather2, on_ssi2, common2]}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, on_ssi1, common1]}
+      return_2: {members: [mother2, stepfather2, on_ssi2, common2]}
+    households:
+      home_1: {members: [mother1, stepfather1, on_ssi1, common1], state_code: {2026: ND}}
+      home_2: {members: [mother2, stepfather2, on_ssi2, common2], state_code: {2026: ND}}
+  output:
+    # The child on SSI is the only dependent child, because the common child isn't
+    # deprived. Then "the parent in the TANF household may remain eligible"
+    # (400-19-45-05): $523 for the mother. The stepfather's $1,500 - $405 - $739 for
+    # him and the common child = $356 counts: $523 - $356 = $167.
+    nd_tanf: [523, 167]
+
+- name: Two sisters of 17 with a baby each need parent ids.
+  period: 2026-04
+  input:
+    people:
+      sister1: {age: {2026: 17}, is_mother: {2026: true}}
+      sister2: {age: {2026: 17}, is_mother: {2026: true}}
+      baby1: {age: {2026: 1}}
+      baby2: {age: {2026: 0}}
+      sister3: {age: {2026: 17}, person_id: {2026: 1}, nd_tanf_minor_caretaker_may_live_apart: true}
+      sister4: {age: {2026: 17}, person_id: {2026: 2}, nd_tanf_minor_caretaker_may_live_apart: true}
+      baby3: {age: {2026: 1}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      baby4: {age: {2026: 0}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
+      mother5: {age: {2026: 17}, person_id: {2026: 1}}
+      father5: {age: {2026: 17}, person_id: {2026: 2}}
+      baby5: {age: {2026: 1}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      baby6: {age: {2026: 0}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      no_ids: {members: [sister1, sister2, baby1, baby2]}
+      sisters: {members: [sister3, sister4, baby3, baby4]}
+      parents: {members: [mother5, father5, baby5, baby6]}
+    tax_units:
+      return_1: {members: [sister1, sister2, baby1, baby2]}
+      return_2: {members: [sister3, sister4, baby3, baby4]}
+      return_3: {members: [mother5, father5, baby5, baby6]}
+    households:
+      home_1: {members: [sister1, sister2, baby1, baby2], state_code: {2026: ND}}
+      home_2: {members: [sister3, sister4, baby3, baby4], state_code: {2026: ND}}
+      home_3: {members: [mother5, father5, baby5, baby6], state_code: {2026: ND}}
+  output:
+    # Without ids they can be the parents of both babies or a mother each, so the model
+    # counts four children: $866. With ids and the state's approval to live apart the
+    # sisters are two caretakers with two children: $1,175. Two able parents get $0.
+    nd_tanf: [866, 1_175, 0]
+
+- name: Ages can show that a couple may not both be a child's parents.
+  period: 2026-04
+  input:
+    people:
+      grandmother1: &grandmother {age: {2026: 45}, person_id: {2026: 1}}
+      grandfather1: &grandfather {age: {2026: 46}, person_id: {2026: 2}}
+      daughter1: &daughter {age: {2026: 20}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      baby1: &baby {age: {2026: 1}, person_id: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      grandmother2: *grandmother
+      grandfather2: *grandfather
+      daughter2: *daughter
+      baby2: {<<: *baby, parent_1_id: {2026: 3}}
+      mother3: *grandmother
+      father3: *grandfather
+      daughter3: *daughter
+      baby3: {<<: *baby, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      mother4: *grandmother
+      father4: *grandfather
+      son4: *daughter
+      child4: {<<: *baby, age: {2026: 8}}
+      mother5: &mother_of_40 {age: {2026: 40}, person_id: {2026: 1}}
+      husband5: &husband_of_27 {age: {2026: 27}, person_id: {2026: 2}}
+      child5: &child_of_13 {age: {2026: 13}, person_id: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      mother6: *mother_of_40
+      husband6: *husband_of_27
+      child6: {<<: *child_of_13, parent_1_id: {2026: 1}}
+    spm_units:
+      grandchild_no_ids: {members: [grandmother1, grandfather1, daughter1, baby1]}
+      grandchild: {members: [grandmother2, grandfather2, daughter2, baby2]}
+      late_child: {members: [mother3, father3, daughter3, baby3]}
+      twelve_years_apart: {members: [mother4, father4, son4, child4]}
+      young_husband_no_ids: {members: [mother5, husband5, child5]}
+      young_husband: {members: [mother6, husband6, child6]}
+    tax_units:
+      return_1: {members: [grandmother1, grandfather1, daughter1, baby1]}
+      return_2: {members: [grandmother2, grandfather2, daughter2, baby2]}
+      return_3: {members: [mother3, father3, daughter3, baby3]}
+      return_4: {members: [mother4, father4, son4, child4]}
+      return_5: {members: [mother5, husband5, child5]}
+      return_6: {members: [mother6, husband6, child6]}
+    households:
+      home_1: {members: [grandmother1, grandfather1, daughter1, baby1], state_code: {2026: ND}}
+      home_2: {members: [grandmother2, grandfather2, daughter2, baby2], state_code: {2026: ND}}
+      home_3: {members: [mother3, father3, daughter3, baby3], state_code: {2026: ND}}
+      home_4: {members: [mother4, father4, son4, child4], state_code: {2026: ND}}
+      home_5: {members: [mother5, husband5, child5], state_code: {2026: ND}}
+      home_6: {members: [mother6, husband6, child6], state_code: {2026: ND}}
+  output:
+    # 1: the daughter is 19 years older than the baby, so the baby can be hers. The
+    # couple keep two caretakers and one child: $962. 2: the same with her id. By law
+    # she and her baby get $739. The model counts the grandparents instead of her.
+    # 3: the ids name the couple, who are both able: $0. 4: the son is 12 years older
+    # than the child, so the couple count as the parents: $0. 5: the husband is 14
+    # years older than the child, so he can't count as the father: $962. 6: the
+    # mother's id shows a stepfather: $739.
+    nd_tanf: [962, 962, 0, 0, 962, 739]

@@ -36,8 +36,6 @@
         social_security_dependents: 6_000
         # $200/month child support = $2,400/year
         child_support_received: 2_400
-        # The state keeps it: it is assigned to the Child Support Division.
-        nd_tanf_excluded_child_support: 200
     spm_units:
       spm_unit:
         members: [person1]
@@ -59,8 +57,6 @@
         age: 30
         # Only child support: $300/month = $3,600/year
         child_support_received: 3_600
-        # The state keeps it: it is assigned to the Child Support Division.
-        nd_tanf_excluded_child_support: 300
     spm_units:
       spm_unit:
         members: [person1]
@@ -83,8 +79,6 @@
         social_security_dependents: 2_400
         # $150/month child support = $1,800/year
         child_support_received: 1_800
-        # The state keeps it: it is assigned to the Child Support Division.
-        nd_tanf_excluded_child_support: 150
     spm_units:
       spm_unit:
         members: [person1]
@@ -108,8 +102,6 @@
         social_security_dependents: 1_200
         # $500/month child support = $6,000/year
         child_support_received: 6_000
-        # The state keeps it: it is assigned to the Child Support Division.
-        nd_tanf_excluded_child_support: 500
     spm_units:
       spm_unit:
         members: [person1]
@@ -132,8 +124,6 @@
       person2:
         age: 8
         child_support_received: 3_600
-        # The state keeps it: it is assigned to the Child Support Division.
-        nd_tanf_excluded_child_support: 300
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -142,7 +132,7 @@
         members: [person1, person2]
         state_code: ND
   output:
-    # Gross $200 GA + $300 child support, less the $300 assigned to the state.
+    # Gross $200 GA + $300 child support; existing child support rules apply.
     nd_tanf_countable_unearned_income: 200
 
 - name: Direct child support reduces the TANF grant.
@@ -301,15 +291,13 @@
     # $200 of general assistance, plus $325 of support in July.
     nd_tanf_countable_unearned_income: {2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 525}
 
-- name: The model counts child support before and from April 2026.
+- name: The model counts child support from April 2026.
   period: 2026
   input:
     state_code: ND
     child_support_received: 2_400
   output:
-    # Support received directly counted before April 2026 too (400-19-55-20-15-02,
-    # revised 10/1/2023). $2,400 / 12 = $200 a month.
-    nd_tanf_countable_unearned_income: {2026-03: 200, 2026-04: 200}
+    nd_tanf_countable_unearned_income: {2026-03: 0, 2026-04: 200}
 
 - name: An SSI recipient's own income stays out of the budget.
   period: 2026-04
@@ -357,36 +345,44 @@
     # $2,400 / 12 = $200 a month.
     nd_tanf_countable_unearned_income: {2026-04: 0, 2026-05: 200}
 
-- name: Support a parent collects for a child on SSI is the child's income.
+- name: Support for a child on SSI stays out if it is entered for the child.
   period: 2026-04
   input:
     people:
       parent1: &collects {age: {2026: 34}, child_support_received: {2026: 3_600}}
-      on_ssi1: {age: {2026: 7}, ssi: 450}
+      on_ssi1: &on_ssi {age: {2026: 7}, ssi: 450}
       parent2: *collects
       child2: {age: {2026: 7}}
       parent3: *collects
-      on_ssi3: {age: {2026: 7}, ssi: 450}
+      on_ssi3: *on_ssi
       child3: {age: {2026: 5}}
+      parent4: {age: {2026: 34}}
+      on_ssi4: {<<: *on_ssi, child_support_received: {2026: 3_600}}
     spm_units:
       first: {members: [parent1, on_ssi1]}
       second: {members: [parent2, child2]}
       third: {members: [parent3, on_ssi3, child3]}
+      fourth: {members: [parent4, on_ssi4]}
     tax_units:
       first_return: {members: [parent1, on_ssi1]}
       second_return: {members: [parent2, child2]}
       third_return: {members: [parent3, on_ssi3, child3]}
+      fourth_return: {members: [parent4, on_ssi4]}
     households:
       first_home: {members: [parent1, on_ssi1], state_code: {2026: ND}}
       second_home: {members: [parent2, child2], state_code: {2026: ND}}
       third_home: {members: [parent3, on_ssi3, child3], state_code: {2026: ND}}
+      fourth_home: {members: [parent4, on_ssi4], state_code: {2026: ND}}
   output:
-    # $3,600 / 12 = $300. It stays out only where the one child receives SSI.
-    nd_tanf_countable_unearned_income: [0, 300, 300]
-    # One caretaker: $523. One caretaker and one child: $739 - $300 = $439.
-    nd_tanf: [523, 439, 439]
+    # $3,600 / 12 = $300. Entered for a parent it can be for a child who lives
+    # elsewhere, and then it is the parent's income (400-19-55-20-15-02). So it counts.
+    # Entered for the child on SSI it stays out.
+    nd_tanf_countable_unearned_income: [300, 300, 300, 0]
+    # One caretaker: $523 - $300 = $223, and $523. One caretaker and one child:
+    # $739 - $300 = $439.
+    nd_tanf: [223, 439, 439, 523]
 
-- name: Support a parent on SSI collects for a child without SSI counts.
+- name: Support for a child of a parent on SSI counts if it is entered for the child.
   period: 2026-04
   input:
     people:
@@ -394,17 +390,24 @@
       child1: {age: {2026: 7}}
       parent2: {age: {2026: 34}, ssi: 450, survivor_benefits: {2026: 1_884}}
       child2: {age: {2026: 7}}
+      parent3: {age: {2026: 34}, ssi: 450}
+      child3: {age: {2026: 7}, child_support_received: {2026: 1_884}}
     spm_units:
       first: {members: [parent1, child1]}
       second: {members: [parent2, child2]}
+      third: {members: [parent3, child3]}
     tax_units:
       first_return: {members: [parent1, child1]}
       second_return: {members: [parent2, child2]}
+      third_return: {members: [parent3, child3]}
     households:
       first_home: {members: [parent1, child1], state_code: {2026: ND}}
       second_home: {members: [parent2, child2], state_code: {2026: ND}}
+      third_home: {members: [parent3, child3], state_code: {2026: ND}}
   output:
-    # $1,884 / 12 = $157. The child's support counts. The parent's own benefit doesn't.
-    nd_tanf_countable_unearned_income: [157, 0]
-    # No caretaker and one child: $366 - $157 = $209, and $366.
-    nd_tanf: [209, 366]
+    # $1,884 / 12 = $157. Entered for the parent it can be for a child elsewhere, and
+    # then it is income of somebody on SSI. So it stays out, like the parent's own
+    # benefit. Entered for the child it counts.
+    nd_tanf_countable_unearned_income: [0, 0, 157]
+    # No caretaker and one child: $366, and $366 - $157 = $209.
+    nd_tanf: [366, 366, 209]
