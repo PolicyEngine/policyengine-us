@@ -1864,8 +1864,9 @@
   # the group. $425 is above $361, and so is $425 - $50 = $375, so the grant is $0.
   # no_ids: the tax unit roles take the grown child for the other parent. $426 - $425 = $1 is below
   # the $10 minimum. $0. ids: the ids name the mother. $0. none: the grown child's role is NONE. $0.
-  # couple: the ids of the child name two parents. Three people. $426 - $425 = $1 again. $0. With
-  # current support the law gives $426 - $375 = $51.
+  # couple: the ids of the child name two parents. Three people. $426 - $425 = $1 again. $0. A child
+  # whose parents both live at home gets no support, so these entries fit no real home. They check the
+  # arithmetic only: as current support, the $425 would leave $426 - $375 = $51.
   # none_less: the role is NONE, and she gets $300. $361 - $300 = $61.
   period: 2026-01
   absolute_error_margin: 0.01
