@@ -17,6 +17,7 @@
     medicaid_category: MEDICALLY_NEEDY
     is_emergency_medicaid_eligible: false
     medicaid_federal_share: 0
+    # The model lets every kind of Medicaid bar the credit, medically needy coverage too.
     aca_ptc: 0
 
 # 12 x ceil(1.38 x $15,650 / 12) = $21,600.

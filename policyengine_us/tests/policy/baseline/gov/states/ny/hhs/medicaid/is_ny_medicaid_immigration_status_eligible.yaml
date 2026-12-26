@@ -470,6 +470,7 @@
     is_medicaid_eligible: true
     ny_non_magi_daca_medicaid_eligible: true
     medicaid_federal_share: 0
+    # The model lets every kind of Medicaid bar the credit, medically needy coverage too.
     aca_ptc: 0
     is_basic_health_program_eligible: false
 
