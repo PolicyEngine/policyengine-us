@@ -1,0 +1,18 @@
+description: West Virginia treats a claimant who has not been separated from employment as partially unemployed only in a week when wages are less than the weekly benefit amount plus this amount under the Unemployment Insurance program.
+
+values:
+  # §21A-1A-27(2): wages payable "are less than his or her weekly benefit
+  # amount plus $60". Dated from HB 4862 (1996), passed March 7, 1996 and in
+  # effect from passage, the earliest act read for this encoding ("plus sixty
+  # dollars").
+  1996-03-07: 60
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: West Virginia UI partial unemployment earnings limit above the weekly benefit amount without separation
+  reference:
+    - title: W. Va. Code §21A-1A-27(2)
+      href: https://code.wvlegislature.gov/21A-1A-27/
+    - title: W. Va. Code §21A-1A-27(2), Enrolled Committee Substitute for HB 4862 (1996)
+      href: https://code.wvlegislature.gov/signed_bills/1996/1996-RS-HB4862-SUB%20ENR_signed.pdf#page=19

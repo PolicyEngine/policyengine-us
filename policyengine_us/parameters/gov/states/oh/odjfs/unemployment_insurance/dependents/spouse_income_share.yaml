@@ -1,0 +1,14 @@
+description: Ohio limits a dependent spouse's average weekly income to this share of the claimant's average weekly wage under the Unemployment Insurance program.
+
+values:
+  2017-03-28: 0.25
+
+metadata:
+  unit: /1
+  period: week
+  label: Ohio UI dependent spouse income limit share
+  reference:
+    - title: Ohio Revised Code § 4141.30(E)(2)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: Ohio Unemployment Program Policy, Dependency Status
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Dependency_Status_Final.pdf#page=2

@@ -1,0 +1,24 @@
+description: Virginia uses these printed minimum base-period wages for duration cells that differ from the regular progression in the Unemployment Insurance benefit table.
+documentation: >-
+  Each entry gives the whole-dollar two-quarter wage band anchor, the number
+  of weeks, and the minimum base-period wages for that cell. Candidate
+  us-va:ui-january-2026-duration-misprint: the January $390 row prints
+  23,593.01 in its 25-week cell, below its 17-week cell. Tables A, B and D
+  and the July table print 32,593.01 for the same anchor, which the regular
+  progression gives, so the list has no entry for that cell.
+values:
+  2026-01-01:
+    - [16_600, 22, 28_458.01]
+    - [16_900, 21, 27_746.01]
+    - [17_000, 23, 30_375.01]
+    - [17_250, 19, 25_785.01]
+  2026-07-01: []
+metadata:
+  unit: currency-USD
+  period: year
+  label: Virginia UI printed duration thresholds
+  reference:
+    - title: "2026 Virginia Acts of Assembly, Chapter 774, § 60.2-602(C) and (D) #page 56,60-77"
+      href: https://lis.blob.core.windows.net/files/1222686.PDF#page=56
+    - title: "Virginia Employment Commission, Benefit Table #page 1-18"
+      href: https://vec.virginia.gov/sites/default/files/bentable.pdf#page=1

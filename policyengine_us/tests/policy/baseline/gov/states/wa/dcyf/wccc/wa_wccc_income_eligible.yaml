@@ -208,3 +208,467 @@
     # Size 2 monthly limit at 65% SMI = $4,827.156.
     # Income $58,000/yr = $4,833.333/mo, above limit -> ineligible.
     wa_wccc_income_eligible: false
+
+- name: January reapplicants at and above 65% SMI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+        is_wccc_enrolled: true
+      spouse:
+        age: 31
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      child1: &january_child
+        age: 2
+        is_tax_unit_dependent: true
+        wa_wccc_provider_type: CENTER
+      child2: *january_child
+    spm_units:
+      unit:
+        members: &january_members [parent, spouse, child1, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 28_800
+        snap: 0
+    tax_units:
+      tax:
+        members: *january_members
+    households:
+      home:
+        members: *january_members
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+    axes:
+      - - name: employment_income
+          period: "2026"
+          index: 0
+          count: 2
+          min: 90_553.45
+          max: 90_566
+  output:
+    # $139,313 × 65% = $90,553.45. The inclusive limit accepts equality.
+    # $28,800 / 12 − $215 = $2,185. The cap is 2 × 23 × $56.14 = $2,582.44.
+    wa_wccc_income_eligible: [true, false]
+    wa_wccc_eligible: [true, false]
+    wa_wccc: [2_185, 0]
+
+- name: Four-person initial limit, one annual cent on either side
+  period: 2026-01
+  input: &initial_edges
+    people: &edge_people
+      parent: &edge_parent
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      spouse: *edge_parent
+      child1: *january_child
+      child2: *january_child
+    spm_units:
+      unit: &edge_unit
+        members: *january_members
+        snap: 0
+        is_snap_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 28_800
+    tax_units: &edge_tax
+      tax: {members: *january_members}
+    households:
+      home: &edge_home
+        members: *january_members
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 3, min: 83587.79, max: 83587.81}
+  output:
+    # $139,313 × 60% = $83,587.80 inclusive.
+    wa_wccc_income_eligible: [true, true, false]
+
+- name: Four-person reapplication, one annual cent on either side
+  period: 2026-01
+  input:
+    <<: *initial_edges
+    people:
+      <<: *edge_people
+      parent: {<<: *edge_parent, is_wccc_enrolled: true}
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 3, min: 90553.44, max: 90553.46}
+  output:
+    # $139,313 × 65% = $90,553.45. $28,800 / 12 - $215 = $2,185.
+    wa_wccc_income_eligible: [true, true, false]
+    wa_wccc_eligible: [true, true, false]
+    wa_wccc: [2185, 2185, 0]
+
+- name: Grace period, one annual cent on either side and a whole monthly dollar
+  period: 2026-01
+  input: &grace_edges
+    <<: *initial_edges
+    households:
+      home: {<<: *edge_home, is_homeless: true}
+    spm_units:
+      unit: {<<: *edge_unit, spm_unit_assets: 1500000, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 7, min: 118416, max: 118416.06}
+  output:
+    # $139,313 × 85% = $118,416.05 exclusive. $12,000 / 12 = $1,000.
+    wa_wccc_income_eligible: [true, true, true, true, true, false, false]
+    wa_wccc_eligible: [true, true, true, true, true, false, false]
+    wa_wccc: [1000, 1000, 1000, 1000, 1000, 0, 0]
+
+- name: Two earners just above a supplied monthly limit
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *edge_parent, employment_income: 72183.41}
+      spouse: {<<: *edge_parent, employment_income: 30000.62}
+      child1: *january_child
+      child2: *january_child
+    tax_units: *edge_tax
+    households:
+      home: *edge_home
+    spm_units:
+      unit: {<<: *edge_unit, wa_wccc_smi_limit: 8515.33}
+  output:
+    # ($72,183.41 + $30,000.62) / 12 = $8,515.33583... > $8,515.33.
+    wa_wccc_income_eligible: false
+
+- name: Supplied initial income above the three-person limit
+  period: 2026-01
+  input:
+    state_code: {"2026": WA}
+    spm_unit_size: {"2026": 3}
+    wa_wccc_countable_income: 5851.15
+    is_snap_eligible: false
+    snap: 0
+  output:
+    # $139,313 × 0.84 × 60% / 12 = $5,851.146.
+    wa_wccc_income_eligible: false
+
+- name: SNAP receipt before the categorical route
+  period: 2024-10
+  input: &recipient
+    state_code: {"2024": WA, "2026": WA}
+    wa_wccc_countable_income: 7000
+    wa_wccc_smi_limit: 6000
+    snap: 100
+    is_snap_eligible: false
+  output:
+    # $7,000 > $6,000 and the November exception is not effective.
+    wa_wccc_income_eligible: false
+
+- name: SNAP receipt at the start of the categorical route
+  period: 2024-11
+  input: *recipient
+  output:
+    # $100 > $0 qualifies despite $7,000 > $6,000.
+    wa_wccc_income_eligible: true
+
+- name: Homeless SNAP recipient at the strict limit still qualifies through the standard route
+  period: 2026-01
+  input:
+    <<: *recipient
+    is_homeless: true
+    wa_wccc_smi_limit: 7000
+    wa_wccc_activity_eligible: true
+    wa_wccc_eligible_child: true
+    is_ccdf_asset_eligible: true
+  output:
+    # $7,000 = $7,000 fails HGP, but $100 SNAP qualifies.
+    wa_wccc_income_eligible: true
+    wa_wccc_eligible: true
+
+- name: SNAP eligibility without receipt
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    is_snap_eligible: true
+  output:
+    # $7,000 > $6,000 but RCW 43.216.802(3) includes eligible units.
+    wa_wccc_income_eligible: true
+
+- name: State food assistance qualifies without federal SNAP
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    wa_wccc_state_food_assistance: true
+  output:
+    # $7,000 > $6,000 but RCW 43.216.802(3) includes state assistance.
+    wa_wccc_income_eligible: true
+
+- name: Reported SNAP receipt without an allotment amount
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    receives_snap: true
+  output:
+    # $7,000 > $6,000 but reported participation suffices under RCW 43.216.802(3).
+    wa_wccc_income_eligible: true
+
+- name: Zero and negative monthly incomes satisfy the initial test
+  period: 2026-01
+  input:
+    <<: *initial_edges
+    axes:
+      - - {name: wa_wccc_countable_income, index: 0, count: 2, min: -100, max: 0}
+  output:
+    # Both -$100 and $0 are below $139,313 × 60% / 12 = $6,965.65.
+    wa_wccc_income_eligible: [true, true]
+
+- name: Supplied monthly limit and income preserve sub-cent differences
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    wa_wccc_smi_limit: 6000.001
+    wa_wccc_countable_income: 6000.002
+  output:
+    # $6,000.002 - $6,000.001 = $0.001 above the inclusive limit.
+    wa_wccc_income_eligible: false
+
+- name: Homeless family of six, one cent below 85% SMI and above it
+  period: 2026-01
+  input: &six_homeless
+    people:
+      parent: &one_parent
+        age: 32
+        is_tax_unit_head_or_spouse: true
+        is_in_k12_school: false
+      child1: *january_child
+      child2: *january_child
+      child3: *january_child
+      child4: *january_child
+      child5: *january_child
+    spm_units:
+      unit:
+        members: &six [parent, child1, child2, child3, child4, child5]
+        snap: 0
+        spm_unit_assets: 5_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+    tax_units:
+      tax: {members: *six}
+    households:
+      home: {<<: *edge_home, members: *six, is_homeless: true}
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 2, min: 156309.18, max: 156309.20}
+  output:
+    # $139,313 × 1.32 × 85% = $156,309.186, exclusive. $9,600 / 12 = $800.
+    # $156,309.19 has the same 32-bit value as $156,309.18, so no formula can
+    # tell them apart. The next stored amount stands for $156,309.20.
+    wa_wccc_income_eligible: [true, false]
+    wa_wccc_eligible: [true, false]
+    wa_wccc: [800, 0]
+
+- name: Homeless family of six with assets above $1 million, below 85% SMI and one cent above it
+  period: 2026-01
+  input:
+    <<: *six_homeless
+    spm_units:
+      unit:
+        members: *six
+        snap: 0
+        spm_unit_assets: 1_500_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 2, min: 156309.17, max: 156309.19}
+  output:
+    # WAC 110-15-0023(2) lifts the asset limit and keeps income under 85% SMI:
+    # $156,309.17 < $156,309.186 < $156,309.19. $9,600 / 12 = $800.
+    wa_wccc_income_eligible: [true, false]
+    wa_wccc_eligible: [true, false]
+    wa_wccc: [800, 0]
+
+- name: Reapplying family of eight, one cent below 65% SMI and above it
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {"2026": 32}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_wccc_enrolled: true
+      child1: &october_child
+        age: {"2026": 2}
+        is_tax_unit_dependent: {"2026": true}
+      child2: *october_child
+      child3: *october_child
+      child4: *october_child
+      child5: *october_child
+      child6: *october_child
+      child7: *october_child
+    spm_units:
+      unit:
+        members: &eight [parent, child1, child2, child3, child4, child5, child6, child7]
+        snap: 0
+    tax_units:
+      tax: {members: *eight}
+    households:
+      home: {members: *eight, state_code: {"2026": WA}}
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 2, min: 131693.94, max: 131693.96}
+  output:
+    # $146,816 × 1.38 × 65% = $131,693.952 inclusive.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Wages and SSI that add up to 60% SMI, and one cent more
+  period: 2026-01
+  input:
+    <<: *initial_edges
+    people:
+      <<: *edge_people
+      child1: {<<: *january_child, ssi: {"2026": 8_000}}
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 2, min: 75587.80, max: 75587.81}
+  output:
+    # $75,587.80 + $8,000 = $83,587.80 = $139,313 × 60% inclusive.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Application at 200% of the poverty guideline before October 2021, and one cent more
+  period: 2019-01
+  input: &guideline_edges
+    people:
+      parent: *one_parent
+      child1: *january_child
+      child2: *january_child
+      child3: *january_child
+    spm_units:
+      unit: {members: &four_people [parent, child1, child2, child3]}
+    tax_units:
+      tax: {members: *four_people}
+    households:
+      home: {members: *four_people, state_code: WA}
+    axes:
+      - - {name: employment_income, period: "2019", index: 0, count: 2, min: 51500, max: 51500.01}
+  output:
+    # The 2019 guideline for four is $25,750. $25,750 × 200% = $51,500 inclusive.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Reapplication one cent below 220% of the poverty guideline before October 2021, and at it
+  period: 2019-01
+  input:
+    <<: *guideline_edges
+    people:
+      parent: {<<: *one_parent, is_wccc_enrolled: true}
+      child1: *january_child
+      child2: *january_child
+      child3: *january_child
+    axes:
+      - - {name: employment_income, period: "2019", index: 0, count: 2, min: 56649.99, max: 56650}
+  output:
+    # $25,750 × 220% = $56,650 exclusive.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Homeless family of eight below and above 200% of the poverty guideline before October 2021
+  period: 2019-01
+  input:
+    people:
+      parent: *one_parent
+      child1: *january_child
+      child2: *january_child
+      child3: *january_child
+      child4: *january_child
+      child5: *january_child
+      child6: *january_child
+      child7: *january_child
+    spm_units:
+      unit: {members: *eight}
+    tax_units:
+      tax: {members: *eight}
+    households:
+      home: {members: *eight, state_code: WA, is_homeless: true}
+    axes:
+      - - {name: employment_income, period: "2019", index: 0, count: 2, min: 80000, max: 90000}
+  output:
+    # The 2019 guideline for eight is $43,430. $43,430 × 200% = $86,860.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Equivalency student before the September 2020 route
+  period: 2020-08
+  input:
+    people:
+      parent:
+        age: {"2020": 20}
+        is_tax_unit_head_or_spouse: {"2020": true}
+        is_in_k12_school: {"2020": false}
+        is_in_secondary_school: {"2020": true}
+      child:
+        age: {"2020": 2}
+        is_tax_unit_dependent: {"2020": true}
+    spm_units:
+      unit: {members: &two_people [parent, child]}
+    tax_units:
+      tax: {members: *two_people}
+    households:
+      home: {members: *two_people, state_code: {"2020": WA}}
+    axes:
+      - - {name: employment_income, period: "2020", index: 0, count: 2, min: 30000, max: 45000}
+  output:
+    # The 2020 guideline for two is $17,240. $17,240 × 200% = $34,480.
+    # The 85% SMI limit of RCW 43.216.814 starts on September 1, 2020.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Equivalency student at 85% SMI when the September 2020 route starts, and one cent more
+  period: 2020-09
+  input:
+    people:
+      parent:
+        age: {"2020": 20}
+        is_tax_unit_head_or_spouse: {"2020": true}
+        is_in_k12_school: {"2020": false}
+        is_in_secondary_school: {"2020": true}
+      child:
+        age: {"2020": 2}
+        is_tax_unit_dependent: {"2020": true}
+    spm_units:
+      unit: {members: *two_people}
+    tax_units:
+      tax: {members: *two_people}
+    households:
+      home: {members: *two_people, state_code: {"2020": WA}}
+    axes:
+      - - {name: employment_income, period: "2020", index: 0, count: 2, min: 55954.44, max: 55954.45}
+  output:
+    # $96,807 × 0.68 × 85% = $55,954.446 inclusive.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Application at 200% of the poverty guideline in its last month, and one cent more
+  period: 2021-09
+  input:
+    people:
+      parent:
+        age: {"2021": 32}
+        is_tax_unit_head_or_spouse: {"2021": true}
+        is_in_k12_school: {"2021": false}
+      child:
+        age: {"2021": 2}
+        is_tax_unit_dependent: {"2021": true}
+    spm_units:
+      unit: {members: *two_people}
+    tax_units:
+      tax: {members: *two_people}
+    households:
+      home: {members: *two_people, state_code: {"2021": WA}}
+    axes:
+      - - {name: employment_income, period: "2021", index: 0, count: 2, min: 34840, max: 34840.01}
+  output:
+    # The 2021 guideline for two is $17,420. $17,420 × 200% = $34,840 inclusive.
+    wa_wccc_income_eligible: [true, false]
+
+- name: Two earners in a family of fourteen, one cent above 200% of the poverty guideline
+  period: 2019-01
+  input:
+    people:
+      parent: {<<: *one_parent, employment_income: 135_000.19}
+      spouse: {<<: *one_parent, employment_income: 4_899.82}
+    spm_units:
+      unit: {members: &couple [parent, spouse], spm_unit_size: 14}
+    tax_units:
+      tax: {members: *couple}
+    households:
+      home: {members: *couple, state_code: WA}
+  output:
+    # The 2019 guideline for fourteen is $12,490 + 13 × $4,420 = $69,950, and
+    # $69,950 × 200% = $139,900. $135,000.19 + $4,899.82 = $139,900.01. The first
+    # amount has the same 32-bit value as $135,000.18.
+    wa_wccc_income_eligible: false

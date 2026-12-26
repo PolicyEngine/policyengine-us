@@ -15,4 +15,5 @@ class md_senior_tax_credit_eligible(Variable):
         filing_status = tax_unit("filing_status", period)
         agi = tax_unit("adjusted_gross_income", period)
 
-        return agi < p.income_threshold[filing_status]
+        # Md. Code, Tax-Gen. § 10-754(b)(1)–(2) includes AGI at the limit.
+        return agi <= p.income_threshold[filing_status]
