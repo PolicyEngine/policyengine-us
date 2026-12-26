@@ -1,6 +1,6 @@
 # Income eligibility: monthly net income at or below the max grant qualifies.
 # A single, unmarried unit has a max grant of $387/month.
-# Net income is YEAR-defined; the formula divides the annual value by 12.
+# Supply annual totals explicitly so Core divides them across months.
 - name: Monthly net income below the grant is eligible
   period: 2026-01
   input:
@@ -17,7 +17,7 @@
     spm_units:
       spm_unit:
         members: [person1]
-        ca_marin_general_relief_net_income: 1_200  # 100/month < 387
+        ca_marin_general_relief_net_income: {2026: 1_200}  # 100/month < 387
   output:
     ca_marin_general_relief_income_eligible: true
 
@@ -37,7 +37,7 @@
     spm_units:
       spm_unit:
         members: [person1]
-        ca_marin_general_relief_net_income: 4_644  # 387/month == 387 (inclusive)
+        ca_marin_general_relief_net_income: {2026: 4_644}  # 387/month == 387 (inclusive)
   output:
     ca_marin_general_relief_income_eligible: true
 
@@ -57,7 +57,7 @@
     spm_units:
       spm_unit:
         members: [person1]
-        ca_marin_general_relief_net_income: 4_656  # 388/month > 387
+        ca_marin_general_relief_net_income: {2026: 4_656}  # 388/month > 387
   output:
     ca_marin_general_relief_income_eligible: false
 
@@ -82,7 +82,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_marin_general_relief_net_income: 7_620  # 635/month < 636
+        ca_marin_general_relief_net_income: {2026: 7_620}  # 635/month < 636
   output:
     ca_marin_general_relief_income_eligible: true
 
@@ -105,7 +105,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_marin_general_relief_net_income: 7_632  # 636/month == 636 (inclusive)
+        ca_marin_general_relief_net_income: {2026: 7_632}  # 636/month == 636 (inclusive)
   output:
     ca_marin_general_relief_income_eligible: true
 
@@ -128,6 +128,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_marin_general_relief_net_income: 7_644  # 637/month > 636
+        ca_marin_general_relief_net_income: {2026: 7_644}  # 637/month > 636
   output:
     ca_marin_general_relief_income_eligible: false
