@@ -19,19 +19,21 @@ class ms_tanf_income_share(Variable):
     is divided by the number of members plus such people, and the members' part
     counts. In the manual's example, two-thirds counts for a unit of three with
     one person left out. Child support for a child in the unit doesn't follow
-    this share. The model doesn't cover other reasons for leaving out a family
-    member.
+    this share. If ms_tanf_case_is_unsettled is true, this holds for every
+    relative who is left out for immigration status. The model doesn't cover
+    other reasons for leaving out a family member.
     """
 
     def formula(person, period, parameters):
         year = period.this_year
         in_unit = person("ms_tanf_is_assistance_unit_member", period)
-        left_out = (
-            ~in_unit
-            & person("ms_tanf_is_family_member", period)
-            & ~person("is_citizen_or_legal_immigrant", year)
-            & ~person("ms_tanf_receives_ssi", period)
+        required = where(
+            person.spm_unit("ms_tanf_case_is_unsettled", period),
+            person("is_related_to_head_or_spouse", year),
+            person("ms_tanf_is_family_member", period)
+            & ~person("ms_tanf_receives_ssi", period),
         )
+        left_out = ~in_unit & required & ~person("is_citizen_or_legal_immigrant", year)
         members = person.spm_unit("ms_tanf_assistance_unit_size", period)
         divisor = max_(members + person.spm_unit.sum(left_out), 1)
         return where(in_unit, 1, where(left_out, members / divisor, 0))

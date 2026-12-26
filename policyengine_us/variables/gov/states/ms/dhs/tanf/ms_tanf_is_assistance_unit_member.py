@@ -7,10 +7,12 @@ class ms_tanf_is_assistance_unit_member(Variable):
     label = "Mississippi TANF assistance unit member"
     documentation = (
         "Monthly case membership. By default, a family member who is a citizen "
-        "or qualified noncitizen and doesn't receive SSI. Set "
-        "is_related_to_head_or_spouse by Mississippi's own list of relatives. "
-        "An entry for one person sets everybody without an entry to false, "
-        "so enter it for each person in the run."
+        "or qualified noncitizen and doesn't receive SSI. If "
+        "ms_tanf_case_is_unsettled is true, it is every relative who is a citizen "
+        "or qualified noncitizen, also on SSI. Set is_related_to_head_or_spouse by "
+        "Mississippi's own list of relatives. An entry for one person sets "
+        "everybody without an entry to false, so enter it for each person in the "
+        "run."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
@@ -20,8 +22,11 @@ class ms_tanf_is_assistance_unit_member(Variable):
     )
 
     def formula(person, period, parameters):
-        return (
+        year = period.this_year
+        counts = where(
+            person.spm_unit("ms_tanf_case_is_unsettled", period),
+            person("is_related_to_head_or_spouse", year),
             person("ms_tanf_is_family_member", period)
-            & person("is_citizen_or_legal_immigrant", period.this_year)
-            & ~person("ms_tanf_receives_ssi", period)
+            & ~person("ms_tanf_receives_ssi", period),
         )
+        return counts & person("is_citizen_or_legal_immigrant", year)

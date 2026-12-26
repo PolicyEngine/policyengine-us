@@ -25,11 +25,12 @@ class ms_tanf_is_family_member(Variable):
         "Otherwise every relative of the head or spouse belongs, except an adult "
         "tax dependent who is less than 12 years older than each child without a "
         "named parent in the home. Such an adult can't be the parent. The model "
-        "infers this from the ages; it isn't law. Three adults always belong if "
-        "they are relatives: a named parent's spouse, an adult with "
-        "own_children_in_household whom no child's ids name, and a pregnant "
-        "adult. The ids can name a stepparent, who isn't a legal parent. The "
-        "manual leaves a stepparent out and counts only income above the "
+        "infers this from the ages; it isn't law. The adult belongs when no other "
+        "adult relative is in the home, like a sister who raises a child. Three "
+        "adults always belong if they are relatives: a named parent's spouse, an "
+        "adult with own_children_in_household whom no child's ids name, and a "
+        "pregnant adult. The ids can name a stepparent, who isn't a legal parent. "
+        "The manual leaves a stepparent out and counts only income above the "
         "stepparent's own need. The model doesn't do that: a stepparent and all "
         "of the stepparent's income count like a parent's."
     )
@@ -68,8 +69,12 @@ class ms_tanf_is_family_member(Variable):
         too_young = person("is_tax_unit_dependent", year) & (
             age - youngest < MINIMUM_YEARS_OLDER_THAN_CHILD
         )
+        # Without another adult relative, that adult raises the child.
+        another_adult = person.spm_unit.any(related & ~child & ~too_young)
         every_parent_named = ~person.spm_unit.any(unnamed_child)
         other_adult = (
-            person.spm_unit.any(child) & ~may_belong & (every_parent_named | too_young)
+            person.spm_unit.any(child)
+            & ~may_belong
+            & (every_parent_named | (too_young & another_adult))
         )
         return named_parent | (related & ~other_adult)

@@ -2,8 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
     is_under_age_limit,
 )
+from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_is_family_member import (
+    MINIMUM_YEARS_OLDER_THAN_CHILD,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     is_parent_of_any,
     linked_child_count,
 )
@@ -20,13 +24,15 @@ class ms_tanf_gross_unearned_income(Variable):
         "caretaker doesn't show which child it is for, so the model assumes an "
         "equal part for each of the family's children. That is an assumption, not "
         "law. If one child is on SSI and the support is only for the other one, "
-        "the grant is too high until the support is entered on that child. "
+        "the grant is too high until the support is entered on that child. If the "
+        "support is so high that the answer decides whether there is a grant, "
+        "ms_tanf_case_is_unsettled keeps everybody in the case instead. "
         "When the caretaker is left out of the case for SSI or immigration status, "
         "only the parts of the children in the case count. That includes a parent "
-        "under 18 of a child in the case. When the caretaker is in the case, the "
-        "part of each child on SSI doesn't count, unless the ids of these children "
-        "name only other people in the home. Support entered on a relative of 21 "
-        "or older who isn't in the family, such as a grandmother next to the "
+        "under 18 on SSI of a child in the case. When the caretaker is in the "
+        "case, the part of each child on SSI doesn't count, unless the ids of these "
+        "children name only other people in the home. Support entered on a relative "
+        "of 21 or older who isn't in the family, such as a grandmother next to the "
         "child's parent, counts for the children in the case, too, unless the "
         "relative's own ids name a parent in the home. "
         "The family's children are the children under 18. A person of 18 to 20 on "
@@ -38,12 +44,16 @@ class ms_tanf_gross_unearned_income(Variable):
         "is in the case. The same goes for a parent under 18 on SSI. "
         "Support entered on a parent under 18 who is in the case counts in full, as "
         "their own. If it is for their child on SSI, enter it on that child. "
-        "Support entered on a parent of 18 to 20 in the case whose child is on SSI "
-        "counts as that child's. If it is the parent's own, enter it in "
+        "Support entered on a parent of 18 to 20 in the case whose only child is on "
+        "SSI counts as that child's. If it is the parent's own, enter it in "
         "financial_assistance instead. "
-        "Support entered on a parent under 18 who is left out counts as the "
-        "support of that parent's child. If the parent is on SSI, leave out "
-        "support that is paid for them."
+        "Support entered on a parent under 21 who is left out for immigration "
+        "status counts in part, as the parent's own. If it is for the parent's "
+        "child, enter it on that child. Support entered on a parent under 21 who is "
+        "on SSI counts as the support of that parent's child. If it is paid for the "
+        "parent, leave it out. A person of 21 or older whose own ids name a parent "
+        "in the home, and who isn't entered as a parent, isn't paid for the "
+        "children in the case."
     )
     unit = USD
     definition_period = MONTH
@@ -62,23 +72,42 @@ class ms_tanf_gross_unearned_income(Variable):
         on_ssi = person("ms_tanf_receives_ssi", period)
         left_out = on_ssi | ~person("is_citizen_or_legal_immigrant", year)
         child_in_unit = in_unit & child
-        has_child_in_unit = is_parent_of_any(person, year, child_in_unit)
+        # The oldest minor in a home without an adult is the parent of a child who
+        # is at least 12 years younger, even if nobody entered it.
+        age = person("age", year)
+        child_without_ids = child_in_unit & ~has_parent_ids(person, year)
+        youngest = person.spm_unit.min(where(child_without_ids, age, np.inf))
+        lives_alone_with_child = (
+            person("ms_tanf_is_payee", period)
+            & ~person.spm_unit.any(person("is_adult", year))
+            & (age - youngest >= MINIMUM_YEARS_OLDER_THAN_CHILD)
+        )
+        has_child_in_unit = (
+            is_parent_of_any(person, year, child_in_unit) | lives_alone_with_child
+        )
         minor_parent = child & has_child_in_unit
         family_member = person("ms_tanf_is_family_member", period)
+        first, second = co_resident_parent_indices(person, year)
+        names_no_parent = (first < 0) & (second < 0)
+        p = parameters(period).gov.states.ms.dhs.tanf
+        can_be_supported = is_under_age_limit(person, period, p.child_support_age_limit)
+        # The support can be the person's own: of somebody under 21 who is left out
+        # for immigration status, or of an adult whose own parent is in the home.
+        is_own_support = where(
+            can_be_supported, ~on_ssi, ~names_no_parent & ~person("is_parent", year)
+        )
         paid_for_child = (
             family_member
             & ~in_unit
             & (~child | minor_parent)
             & left_out
+            & ~is_own_support
             & person.spm_unit.any(child_in_unit)
+            & ~person.spm_unit("ms_tanf_case_is_unsettled", period)
         )
         # The payee can also be a relative outside the family, such as a
         # grandmother next to the child's parent (PDF page 482). An amount entered
         # on a person under 21, or on somebody's child in the home, is their own.
-        first, second = co_resident_parent_indices(person, year)
-        names_no_parent = (first < 0) & (second < 0)
-        p = parameters(period).gov.states.ms.dhs.tanf
-        can_be_supported = is_under_age_limit(person, period, p.child_support_age_limit)
         relative = (
             person("is_related_to_head_or_spouse", year)
             & ~family_member
