@@ -259,8 +259,8 @@
   # Two people: $361. step: the same with a stepfather outside the grant: $361.
   # aunt: a needy aunt, her niece and an unrelated child: $361.
   # grandmother: she stays outside. One grandchild: $183.
-  # cousins: no child is entered as related, and both are the caretaker's cousins.
-  # Three people: $426.
+  # cousins: both children are the caretaker's cousins, but no child is entered as related. The
+  # role doesn't say which child it covers, so neither joins: $0.
   period: 2026-01
   input:
     people:
@@ -315,17 +315,22 @@
       grandmother: {members: [grandmother, grandchild, other4], state_code: IA}
       cousins: {members: [cousin, child5, child6], state_code: IA}
   output:
-    ia_fip_eligible_group_size: [2, 2, 2, 1, 3]
-    ia_fip: [361, 361, 361, 183, 426]
+    ia_fip_eligible_group_size: [2, 2, 2, 1, 1]
+    ia_fip: [361, 361, 361, 183, 0]
 
-- name: A reported role lets in every child when all of them are entered as unrelated
-  # Iowa Code 239B.1(13) lists second cousins, and not a friend's child.
+- name: A reported role brings in a child entered as unrelated only if there is one
+  # Iowa Code 239B.1(13) lists second cousins, and not a friend's child. The role doesn't say which
+  # of two children it covers.
   # needy: a needy relative and two children of 8 and 6, both entered as unrelated. If both are her
-  # second cousins, three people get $426. If only one is, the law gives $361 for two people. The
-  # entries are the same, and the model pays $426 for both homes.
+  # second cousins, the law gives three people $426. If only one is, it gives two people $361. The
+  # entries are the same, and neither child joins. $0.
+  # needy_both: both are hers, and the input says so. Three people: $426.
   # needy_related: only the child of 8 is hers, and the input says so. Two people: $361.
-  # outside: the same children with a relative outside the grant. $361 for two children, and $183 by
-  # law if only one is hers. outside_related: the input says that only one is hers. $183.
+  # outside, outside_both and outside_related: the same children with a relative outside the grant.
+  # $0, $361 for two children and $183 for one.
+  # income: the needy relative gets $4,920 a year of Social Security, $410 a month. With both
+  # cousins, $426 - $410 = $16. With one, $410 is above $361. $0. income_both: the input says that
+  # both are hers. $16. income_related: only one is. $0.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -333,46 +338,90 @@
       relative1: {age: 35, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
       cousin1: {age: 8, is_related_to_head_or_spouse: false}
       other1: {age: 6, is_related_to_head_or_spouse: false}
+      relative5: {age: 35, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      cousin5a: {age: 8, is_related_to_head_or_spouse: true}
+      cousin5b: {age: 6, is_related_to_head_or_spouse: true}
       relative2: {age: 35, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
       cousin2: {age: 8, is_related_to_head_or_spouse: true}
       other2: {age: 6, is_related_to_head_or_spouse: false}
       relative3: {age: 35, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
       cousin3: {age: 8, is_related_to_head_or_spouse: false}
       other3: {age: 6, is_related_to_head_or_spouse: false}
+      relative6: {age: 35, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      cousin6a: {age: 8, is_related_to_head_or_spouse: true}
+      cousin6b: {age: 6, is_related_to_head_or_spouse: true}
       relative4: {age: 35, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
       cousin4: {age: 8, is_related_to_head_or_spouse: true}
       other4: {age: 6, is_related_to_head_or_spouse: false}
+      relative7: {age: 42, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE, social_security: 4_920}
+      cousin7: {age: 8, is_related_to_head_or_spouse: false}
+      other7: {age: 6, is_related_to_head_or_spouse: false}
+      relative8: {age: 42, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE, social_security: 4_920}
+      cousin8a: {age: 8, is_related_to_head_or_spouse: true}
+      cousin8b: {age: 6, is_related_to_head_or_spouse: true}
+      relative9: {age: 42, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE, social_security: 4_920}
+      cousin9: {age: 8, is_related_to_head_or_spouse: true}
+      other9: {age: 6, is_related_to_head_or_spouse: false}
     marital_units:
       m1: {members: [relative1]}
       m2: {members: [cousin1]}
       m3: {members: [other1]}
-      m4: {members: [relative2]}
-      m5: {members: [cousin2]}
-      m6: {members: [other2]}
-      m7: {members: [relative3]}
-      m8: {members: [cousin3]}
-      m9: {members: [other3]}
-      m10: {members: [relative4]}
-      m11: {members: [cousin4]}
-      m12: {members: [other4]}
+      m4: {members: [relative5]}
+      m5: {members: [cousin5a]}
+      m6: {members: [cousin5b]}
+      m7: {members: [relative2]}
+      m8: {members: [cousin2]}
+      m9: {members: [other2]}
+      m10: {members: [relative3]}
+      m11: {members: [cousin3]}
+      m12: {members: [other3]}
+      m13: {members: [relative6]}
+      m14: {members: [cousin6a]}
+      m15: {members: [cousin6b]}
+      m16: {members: [relative4]}
+      m17: {members: [cousin4]}
+      m18: {members: [other4]}
+      m19: {members: [relative7]}
+      m20: {members: [cousin7]}
+      m21: {members: [other7]}
+      m22: {members: [relative8]}
+      m23: {members: [cousin8a]}
+      m24: {members: [cousin8b]}
+      m25: {members: [relative9]}
+      m26: {members: [cousin9]}
+      m27: {members: [other9]}
     tax_units:
       needy: {members: [relative1, cousin1, other1]}
+      needy_both: {members: [relative5, cousin5a, cousin5b]}
       needy_related: {members: [relative2, cousin2, other2]}
       outside: {members: [relative3, cousin3, other3]}
+      outside_both: {members: [relative6, cousin6a, cousin6b]}
       outside_related: {members: [relative4, cousin4, other4]}
+      income: {members: [relative7, cousin7, other7]}
+      income_both: {members: [relative8, cousin8a, cousin8b]}
+      income_related: {members: [relative9, cousin9, other9]}
     spm_units:
       needy: {members: [relative1, cousin1, other1]}
+      needy_both: {members: [relative5, cousin5a, cousin5b]}
       needy_related: {members: [relative2, cousin2, other2]}
       outside: {members: [relative3, cousin3, other3]}
+      outside_both: {members: [relative6, cousin6a, cousin6b]}
       outside_related: {members: [relative4, cousin4, other4]}
+      income: {members: [relative7, cousin7, other7]}
+      income_both: {members: [relative8, cousin8a, cousin8b]}
+      income_related: {members: [relative9, cousin9, other9]}
     households:
       needy: {members: [relative1, cousin1, other1], state_code: IA}
+      needy_both: {members: [relative5, cousin5a, cousin5b], state_code: IA}
       needy_related: {members: [relative2, cousin2, other2], state_code: IA}
       outside: {members: [relative3, cousin3, other3], state_code: IA}
+      outside_both: {members: [relative6, cousin6a, cousin6b], state_code: IA}
       outside_related: {members: [relative4, cousin4, other4], state_code: IA}
+      income: {members: [relative7, cousin7, other7], state_code: IA}
+      income_both: {members: [relative8, cousin8a, cousin8b], state_code: IA}
+      income_related: {members: [relative9, cousin9, other9], state_code: IA}
   output:
-    ia_fip_eligible_group_size: [3, 2, 2, 1]
-    ia_fip: [426, 361, 361, 183]
+    ia_fip: [0, 426, 361, 0, 361, 183, 0, 16, 0]
 
 - name: A partner's own child joins only as a half-sibling
   # Rule 441-41.28(1)"a": the group is all dependent children who are siblings of whole

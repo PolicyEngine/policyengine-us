@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import monthly_amount
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
-    countable_support,
+    support_by_recipient,
 )
 
 
@@ -24,15 +24,12 @@ class ia_fip_nonexempt_unearned_income_person(Variable):
         "child. What is entered on a parent or other caretaker outside the "
         "eligible group counts here for the children in it, but see "
         "ia_fip_support_counts_as_entered for homes where it may be for someone "
-        "else. The first $50 a month is left out once for all the people whose "
-        "income ia_fip_income_included counts, shared by what they receive. For "
-        "anyone else, such as a child whom immigration status keeps out, it is "
-        "left out of that person's own support. The model can't tell past-due "
-        "support, which has no exemption, from current support."
+        "else. The $50 exemption isn't taken off here. It is for current support "
+        "only, and the entries can't tell that from past-due support."
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip.income
         other = [source for source in p.unearned if source != "child_support_received"]
         unearned = sum(monthly_amount(person, source, period) for source in other)
-        return unearned + countable_support(person, period, p.child_support_exemption)
+        return unearned + support_by_recipient(person, period)

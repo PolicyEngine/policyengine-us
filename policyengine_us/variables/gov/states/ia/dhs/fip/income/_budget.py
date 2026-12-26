@@ -37,11 +37,11 @@ def less_share(amount, rate, as_entered=False):
     return amount * (1 - rate) if as_entered else amount - share_of(amount, rate)
 
 
-def nonexempt_income(person, period, p, as_entered=False):
+def nonexempt_income(person, period, p, as_entered=False, exemption=0):
     """Monthly gross earnings, earnings after the 20% deduction, unearned income.
 
     ``as_entered`` leaves support whole with the person it is entered on, and cuts
-    nothing to cents.
+    nothing to cents. ``exemption`` is what comes off current child support.
     """
     gross = person("ia_fip_nonexempt_earned_income_person", period)
     if as_entered:
@@ -54,6 +54,7 @@ def nonexempt_income(person, period, p, as_entered=False):
     else:
         gross = drop_third_digit(gross)
         unearned = person("ia_fip_nonexempt_unearned_income_person", period)
+        unearned = unearned - exempt_support(person, period, exemption)
     net = less_share(gross, p.income.earned_income_deduction, as_entered)
     return gross, net, unearned.astype(np.float64)
 
@@ -147,8 +148,8 @@ def child_called_unrelated(person, period):
     return person("ia_fip_child_has_caretaker", period) & ~related
 
 
-def countable_support(person, period, exemption):
-    """Monthly child support by the person whose income it is, after the exemption.
+def exempt_support(person, period, exemption):
+    """The exempt part of monthly child support, if all of it is current support.
 
     The first $50 a month is left out once for all the people whose income counts,
     shared by what they receive. Anyone else has it on their own support.
@@ -156,14 +157,16 @@ def countable_support(person, period, exemption):
     support = support_by_recipient(person, period)
     grouped = person("ia_fip_income_included", period)
     received = where(grouped, person.spm_unit.sum(grouped * support), support)
-    exempt = min_(received, exemption)
     share = support / where(received > 0, received, 1)
-    return support - exempt * share
+    return min_(received, exemption) * share
 
 
 def support_paid(person, period, payments):
-    """What a person pays each month to people outside the home."""
-    return drop_third_digit(max_(add(person, period, payments), 0))
+    """What a person pays each month to people outside the home.
+
+    Each payment is cut to cents before they are added.
+    """
+    return sum(max_(monthly_amount(person, source, period), 0) for source in payments)
 
 
 def dependent_outside_grant(person, period, p, income):
@@ -191,7 +194,7 @@ def deemed_stepparent(person, period):
     )
 
 
-def stepparent_budget(person, period, p, as_entered=False):
+def stepparent_budget(person, period, p, as_entered=False, exemption=0):
     """What the needs of a stepparent's own unit leave of the stepparent's income.
 
     Child support and alimony paid to people outside the home come off first,
@@ -207,7 +210,7 @@ def stepparent_budget(person, period, p, as_entered=False):
     stepparent = deemed_stepparent(person, period)
     role = person("ia_fip_caretaker_role", period)
     gross_earned, net_earned, gross_unearned = nonexempt_income(
-        person, period, p, as_entered
+        person, period, p, as_entered, exemption
     )
     income = gross_earned + gross_unearned
 
@@ -233,7 +236,7 @@ def stepparent_budget(person, period, p, as_entered=False):
     )
 
 
-def companion_budget(person, period, p, schedule, disregard, barred_child):
+def companion_budget(person, period, p, schedule, disregard, barred_child, exemption):
     """What a parent's unmarried companion can give the barred children they share.
 
     Rule 441-41.27(4)"a" and manual 4-E, pages 82-88. The parent can divert income
@@ -251,7 +254,9 @@ def companion_budget(person, period, p, schedule, disregard, barred_child):
         & ~deemed_stepparent(person, period)
         & ~person("ia_fip_excluded_for_ssi", period)
     )
-    gross_earned, net_earned, gross_unearned = nonexempt_income(person, period, p)
+    gross_earned, net_earned, gross_unearned = nonexempt_income(
+        person, period, p, exemption=exemption
+    )
     income = gross_earned + gross_unearned
     children_income = sum_of_own_children(person, period, barred_child * income)
     other = dependent_outside_grant(person, period, p, income) & ~barred_child
@@ -303,13 +308,38 @@ def budget_income(spm_unit, period, p, schedule, disregard=0):
     payment standard for the grant. ``disregard`` is the work disregard of the
     same test.
     """
+    count = [spm_unit, period, p, schedule, disregard]
+    return choose_count(
+        spm_unit,
+        period,
+        entered=income_left(*count, True),
+        past_due=income_left(*count, False),
+        current=income_left(*count, False, p.income.child_support_exemption),
+    )
+
+
+def choose_count(spm_unit, period, entered, past_due, current):
+    """Which count of income applies, when the entries don't tell support apart.
+
+    The $50 exemption is for current support and not for past-due support (manual
+    4-E, page 38), and one entry holds both. If the count of support as entered lies
+    between the two lawful counts, it stays. If not, the nearer lawful count applies.
+    Without the children whom only a role or parent ids let in, some homes have no
+    child in the grant. There all of the support counts. Each count is a list of
+    parts, such as earned and unearned income.
+    """
+    person = spm_unit.members
+    in_grant = person("ia_fip_child_has_caretaker", period) & person(
+        "ia_fip_group_member", period
+    )
+    has_child = spm_unit.any(in_grant & ~child_called_unrelated(person, period))
+    low, high = sum(current), sum(past_due)
+    held = where(has_child, sum(entered), np.inf)
     as_entered = spm_unit("ia_fip_support_counts_as_entered", period)
+    stays = as_entered | ((held > low) & (held < high))
     return [
-        where(as_entered, entered, usual)
-        for usual, entered in zip(
-            income_left(spm_unit, period, p, schedule, disregard, False),
-            income_left(spm_unit, period, p, schedule, disregard, True),
-        )
+        select([stays, held <= low], [as_is, exempt], default=whole)
+        for as_is, exempt, whole in zip(entered, current, past_due)
     ]
 
 
@@ -325,16 +355,17 @@ def children_let_in_add(spm_unit, period, p, schedule):
     return with_them - without
 
 
-def gross_income(spm_unit, period, p, as_entered):
+def gross_income(spm_unit, period, p, as_entered, exemption=0):
     """Gross income for the 185% test, in one of the two counts of support."""
     person = spm_unit.members
     counted = person("ia_fip_income_included", period)
     if as_entered:
         counted = counted & ~child_called_unrelated(person, period)
-    earned, _, unearned = nonexempt_income(person, period, p, as_entered)
+    count = [person, period, p, as_entered, exemption]
+    earned, _, unearned = nonexempt_income(*count)
     # A stepparent's income counts after the stepparent's own deductions, which
     # include the work disregard only once the family receives FIP.
-    step_earned, step_unearned, _ = stepparent_budget(person, period, p, as_entered)
+    step_earned, step_unearned, _ = stepparent_budget(*count)
     enrolled = spm_unit("is_tanf_enrolled", period)
     disregard = p.income.work_incentive_disregard * enrolled
     total = spm_unit.sum(counted * (earned + unearned) + step_unearned) + less_share(
@@ -346,13 +377,13 @@ def gross_income(spm_unit, period, p, as_entered):
     return total
 
 
-def income_left(spm_unit, period, p, schedule, disregard, as_entered):
-    """Income for ``budget_income`` in one of the two counts of support.
+def income_left(spm_unit, period, p, schedule, disregard, as_entered, exemption=0):
+    """Income for ``budget_income`` in one of the counts of support.
 
     The count of support as entered is for homes where the entries don't show whose
-    it is. It leaves out the exemption, the support paid, the companion's income and
-    the children whom only a reported role or parent ids let in. Their part of the
-    standard then counts as income.
+    it is, or whether it is past due. It leaves out the exemption, the support paid,
+    the companion's income and the children whom only a reported role or parent ids
+    let in. Their part of the standard then counts as income.
     """
     person = spm_unit.members
     role = person("ia_fip_caretaker_role", period)
@@ -377,15 +408,16 @@ def income_left(spm_unit, period, p, schedule, disregard, as_entered):
     # A parent whom immigration status keeps out retains their own added need.
     one_more = person.spm_unit.project(added_need(1))
     gross_earned, net_earned, gross_unearned = nonexempt_income(
-        person, period, p, as_entered
+        person, period, p, as_entered, exemption
     )
     if as_entered:
         support = paid = np.zeros(person.count)
     else:
         # Support entered on a parent or relative is income of the child it is for
         # (manual 4-E, page 48). What is entered on a child is that child's own.
-        support = (counted & ~child) * countable_support(
-            person, period, p.income.child_support_exemption
+        support = (counted & ~child) * (
+            support_by_recipient(person, period)
+            - exempt_support(person, period, exemption)
         )
         # Court-ordered child support that is paid comes off (441-41.27(4)"b").
         paid = support_paid(person, period, ["child_support_expense"])
@@ -401,7 +433,7 @@ def income_left(spm_unit, period, p, schedule, disregard, as_entered):
     # stepparent belongs to the stepparent's unit, whose income comes first.
     # An unmarried companion who shares the barred child is found by parent ids.
     step_earned, step_unearned, step_unmet = stepparent_budget(
-        person, period, p, as_entered
+        person, period, p, as_entered, exemption
     )
     barred_child = child & barred
     child_income = gross_earned + gross_unearned
@@ -409,7 +441,7 @@ def income_left(spm_unit, period, p, schedule, disregard, as_entered):
         fails, companion_left = np.zeros((2, person.count), dtype=bool)
     else:
         fails, companion_left = companion_budget(
-            person, period, p, schedule, disregard, barred_child
+            person, period, p, schedule, disregard, barred_child, exemption
         )
     needy_child = (
         barred_child

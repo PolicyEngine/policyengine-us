@@ -29,5 +29,5 @@ class ia_fip_reported_caretaker_role(Variable):
         "month in which no child of the caretaker's own is left, for example "
         "because the grandchild is too old. The role shows the relationship to a "
         "child whom is_related_to_head_or_spouse calls unrelated, unless such a "
-        "grandchild still lives there."
+        "grandchild or a second child entered as unrelated lives there."
     )

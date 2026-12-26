@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    choose_count,
     gross_income,
 )
 
@@ -30,8 +31,11 @@ class ia_fip_gross_income(Variable):
 
     def formula_2010_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip
-        return where(
-            spm_unit("ia_fip_support_counts_as_entered", period),
-            gross_income(spm_unit, period, p, as_entered=True),
-            gross_income(spm_unit, period, p, as_entered=False),
-        )
+        count = [spm_unit, period, p]
+        return choose_count(
+            spm_unit,
+            period,
+            entered=[gross_income(*count, True)],
+            past_due=[gross_income(*count, False)],
+            current=[gross_income(*count, False, p.income.child_support_exemption)],
+        )[0]
