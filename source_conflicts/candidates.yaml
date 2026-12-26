@@ -12470,6 +12470,29 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
+- id: us-mi:reciprocal-public-pension-private-cap
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does a reciprocal state's public pension reduce the tier one private pension limit?
+  sources:
+  - kind: statute
+    citation: MCL 206.30(1)(f)(i), (ii), (iv) and (9)(a)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30
+  - kind: form
+    citation: Michigan 2025 Form 4884, Section A, lines 12 through 16
+    url: https://www.legislature.mi.gov/Publications/TaxpayerGuide.pdf#page=32
+  readings:
+    statute: Subparagraph (iv) reduces the limit for pensions under (i) but omits reciprocal pensions under (ii).
+    other: Line 13 subtracts all public benefits on line 12 from the remaining limit for private benefits.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mi/tax/income/deductions/retirement/tier_one/mi_retirement_benefits_deduction_tier_one_amount.py
+    prs: []
+  state: unreviewed
 - id: us-mi:fip-earned-income-disregard-cap
   program: tanf
   years:
