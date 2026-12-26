@@ -40,15 +40,14 @@ def annual_snc_income_cents(person, period):
     # Share the annual amount among explicitly reported months for each
     # claimant. SNAP's inferred receipt months are not reported payments.
     simulation = person.simulation
-    name = "is_receiving_unemployment_compensation"
-    holder = simulation.get_holder(name)
+    holder = simulation.get_holder("is_receiving_unemployment_compensation")
     count = np.zeros_like(income)
     received = np.zeros_like(income, dtype=bool)
     supplied = set(holder.get_input_periods(simulation.branch_name))
     # Read every month so a later branch input invalidates the cached
     # annual fallback. Only reported months contribute to the allocation.
     for month in year.get_subperiods(MONTH):
-        flag = person(name, month)
+        flag = person("is_receiving_unemployment_compensation", month)
         if month in supplied:
             count += flag
             if month == period:
@@ -61,10 +60,9 @@ def annual_snc_income_cents(person, period):
 def snc_deficit_cents(person, period):
     # Avoid a float32 monthly round trip unless income itself was supplied.
     simulation = person.simulation
-    name = "mo_snc_countable_income"
-    holder = simulation.get_holder(name)
+    holder = simulation.get_holder("mo_snc_countable_income")
     if period in holder.get_input_periods(simulation.branch_name):
-        income = 12 * cents(person(name, period))
+        income = 12 * cents(person("mo_snc_countable_income", period))
     else:
         income = annual_snc_income_cents(person, period)
 
