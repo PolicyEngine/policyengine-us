@@ -494,6 +494,37 @@
     # 1,346.40 + 43.25 - 217 = 1,172.65, rounded to 1,173. 30% rounds up to 352. 562 - 352.
     snap: [210, 210]
 
+- name: SNAP counts the month's Texas TANF once ids settle whose child is on SSI
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_father: &immigrant_father {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 10_080}, person_id: {2026: 1}}
+      a_mother: &citizen_mother {age: {2026: 33}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: &child_of_both {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a_ssi_child: &child_without_ids {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, person_id: {2026: 4}}
+      b_father: *immigrant_father
+      b_mother: *citizen_mother
+      b_child: *child_of_both
+      b_ssi_child: {<<: *child_without_ids, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      a: {members: &open_home [a_father, a_mother, a_child, a_ssi_child], is_tanf_enrolled: {2026-08: true}}
+      b: {members: &settled_home [b_father, b_mother, b_child, b_ssi_child], is_tanf_enrolled: {2026-08: true}}
+    tax_units:
+      a_father: {members: [a_father]}
+      a_mother: {members: [a_mother, a_child, a_ssi_child]}
+      b_father: {members: [b_father]}
+      b_mother: {members: [b_mother, b_child, b_ssi_child]}
+    households:
+      a: {members: *open_home, state_code: {2026: TX}}
+      b: {members: *settled_home, state_code: {2026: TX}}
+  output:
+    # a: no id, so the ordinary deductions: 331 - 72 = 259 in August and 336 - 72 = 264
+    # from October. 482.40 is over the limit for an applicant. (259 + 3 * 264) / 12.
+    # b: 840 - 120 - 650 = 70, for recipients and applicants: 331 - 70 = 261.
+    tx_tanf: [0, 261]
+    snap_unearned_income: [87.5833, 261]
+
 - name: A Texas family that does not take up TANF has none in its SNAP income
   period: 2026-10
   absolute_error_margin: 0.001

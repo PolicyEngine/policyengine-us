@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_gross_earned_income import (
     counted_income,
+    monthly_income,
 )
 
 
@@ -12,7 +13,8 @@ class tx_tanf_gross_unearned_income(Variable):
         "Unearned income before deductions. Only child support for a person who "
         "receives SSI, for a parent disqualified by immigration status, whose other "
         "income is in tx_tanf_applied_income, and for an adult with such a status "
-        "whom parent ids rule out as a parent."
+        "whom parent ids rule out as a parent. In a home with "
+        "tx_tanf_has_unsettled_income, everyone's unearned income."
     )
     unit = USD
     definition_period = MONTH
@@ -39,7 +41,11 @@ class tx_tanf_gross_unearned_income(Variable):
         applied = person("tx_tanf_immigration_disqualified_parent", period)
         not_counted = person("tx_tanf_immigration_disqualified_non_parent", period)
         other_income = where(
-            applied | not_counted, 0, counted_income(person, period, other_sources)
+            person.spm_unit("tx_tanf_has_unsettled_income", period),
+            monthly_income(person, period, other_sources),
+            where(
+                applied | not_counted, 0, counted_income(person, period, other_sources)
+            ),
         )
         if "child_support_received" not in sources:
             return other_income

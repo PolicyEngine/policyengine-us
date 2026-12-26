@@ -20,8 +20,9 @@ def unit_income(spm_unit, period, source):
     # `tanf` is a yearly total, so `amount` is a twelfth of the year's grants. 7 CFR
     # 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
     # Texas TANF limits and grants change in October, so count the month's own Texas
-    # grant. Other states keep the twelfth, and so does a year's total that was entered
-    # or that a reform changed.
+    # grant. Other states keep the twelfth, and so do a year's total that was entered or
+    # that a reform changed, and a home where the entries leave open how income counts
+    # for Texas TANF.
     year = period.this_year
     if any(
         has_input_for_period(spm_unit.simulation, total, year)
@@ -31,7 +32,10 @@ def unit_income(spm_unit, period, source):
     takes_up = spm_unit("takes_up_tanf_if_eligible", year)
     texas_grants = add(spm_unit, year, ["tx_tanf"]) * takes_up
     is_texas_total = is_calculated(spm_unit("tanf", year), texas_grants)
-    return where(is_texas_total, spm_unit("tx_tanf", period) * takes_up, amount)
+    settled = ~spm_unit("tx_tanf_has_unsettled_income", period)
+    return where(
+        is_texas_total & settled, spm_unit("tx_tanf", period) * takes_up, amount
+    )
 
 
 def counted_unearned_income(spm_unit, period, parameters, share, rounding):

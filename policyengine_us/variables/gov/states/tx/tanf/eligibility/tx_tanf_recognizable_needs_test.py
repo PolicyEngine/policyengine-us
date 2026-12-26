@@ -1,6 +1,20 @@
 from policyengine_us.model_api import *
 
 
+def passes_quarter_of_needs(spm_unit, period, countable_income, recognizable_needs):
+    """§ 372.402 and § 372.408(a)(2), in force since September 1, 2009: countable income
+    of recipients and applicants may equal the recognizable needs amount.
+
+    It does not pass at the amount in a home where the entries leave a family relation
+    open, because the income may count differently by law.
+    """
+    return where(
+        spm_unit("tx_tanf_has_unsettled_income", period),
+        countable_income < recognizable_needs,
+        countable_income <= recognizable_needs,
+    )
+
+
 class tx_tanf_recognizable_needs_test(Variable):
     value_type = bool
     entity = SPMUnit
@@ -22,9 +36,9 @@ class tx_tanf_recognizable_needs_test(Variable):
 
         recognizable_needs = budgetary_needs * p.recognizable_needs.rate
 
-        # § 372.402 and § 372.408(a)(2), in force since September 1, 2009: countable
-        # income of recipients and applicants may equal the recognizable needs amount.
-        return countable_income <= recognizable_needs
+        return passes_quarter_of_needs(
+            spm_unit, period, countable_income, recognizable_needs
+        )
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.tanf.needs_standard.recognizable_needs
@@ -46,5 +60,7 @@ class tx_tanf_recognizable_needs_test(Variable):
         recipient_passes = countable_income <= recognizable_needs
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
-        applicant_passes = countable_income <= budgetary_needs * p.rate
+        applicant_passes = passes_quarter_of_needs(
+            spm_unit, period, countable_income, budgetary_needs * p.rate
+        )
         return where(is_continuing_recipient, recipient_passes, applicant_passes)
