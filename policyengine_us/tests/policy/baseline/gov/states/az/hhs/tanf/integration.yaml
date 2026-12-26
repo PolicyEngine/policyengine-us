@@ -580,13 +580,13 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
     spm_units:
       unit:
         members: [adult, child]
@@ -596,10 +596,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 1
+    az_tanf_assistance_unit_size: {2026: 1}
     az_tanf_countable_income: 0
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -611,14 +611,14 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
-        employment_income_before_lsr: 9_600
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
+        employment_income_before_lsr: {2026: 9_600}
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
     spm_units:
       unit:
         members: [adult, child]
@@ -628,10 +628,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 1
+    az_tanf_assistance_unit_size: {2026: 1}
     az_tanf_countable_income: 497
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -643,13 +643,13 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
         tanf_gross_unearned_income: 100
     spm_units:
       unit:
@@ -660,10 +660,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 1
+    az_tanf_assistance_unit_size: {2026: 1}
     az_tanf_countable_income: 100
     az_tanf_payment_countable_income: 100
     az_tanf_eligible: true
@@ -675,16 +675,16 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
       second_child:
-        age: 12
-        az_tanf_child_only_applicant: true
+        age: {2026: 12}
+        az_tanf_child_only_applicant: {2026: true}
     spm_units:
       unit:
         members: [adult, child, second_child]
@@ -694,10 +694,10 @@
     households:
       household:
         members: [adult, child, second_child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 2
+    az_tanf_assistance_unit_size: {2026: 2}
     az_tanf_countable_income: 0
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -709,15 +709,15 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 1
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 1}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 11
+        age: {2026: 11}
       second_child:
-        age: 12
-        az_tanf_child_only_applicant: true
+        age: {2026: 12}
+        az_tanf_child_only_applicant: {2026: true}
     spm_units:
       unit:
         members: [adult, child, second_child]
@@ -727,10 +727,10 @@
     households:
       household:
         members: [adult, child, second_child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 1
+    az_tanf_assistance_unit_size: {2026: 1}
     az_tanf_countable_income: 0
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -742,14 +742,14 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
         tanf_gross_unearned_income: 2344
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
     spm_units:
       unit:
         members: [adult, child]
@@ -759,10 +759,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 1
+    az_tanf_assistance_unit_size: {2026: 1}
     az_tanf_countable_income: 2344
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -774,14 +774,14 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
         tanf_gross_unearned_income: 2345
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
     spm_units:
       unit:
         members: [adult, child]
@@ -791,10 +791,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 1
+    az_tanf_assistance_unit_size: {2026: 1}
     az_tanf_countable_income: 2345
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: false
@@ -806,14 +806,14 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
-        is_citizen_or_legal_immigrant: false
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: false}
     spm_units:
       unit:
         members: [adult, child]
@@ -823,10 +823,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 0
+    az_tanf_assistance_unit_size: {2026: 0}
     az_tanf_countable_income: 0
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: false
@@ -838,12 +838,12 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 8
+        age: {2026: 8}
     spm_units:
       unit:
         members: [adult, child]
@@ -853,10 +853,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1
-    az_tanf_assistance_unit_size: 2
+    az_tanf_assistance_unit_size: {2026: 2}
     az_tanf_countable_income: 0
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -868,12 +868,12 @@
   input:
     people:
       adult:
-        age: 30
-        is_tax_unit_head: true
-        own_children_in_household: 1
-        pre_subsidy_rent: 6_000
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 1}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 5
+        age: {2026: 5}
     spm_units:
       unit:
         members: [adult, child]
@@ -883,10 +883,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1
-    az_tanf_assistance_unit_size: 2
+    az_tanf_assistance_unit_size: {2026: 2}
     az_tanf_countable_income: 0
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -898,11 +898,11 @@
   input:
     people:
       adult:
-        age: 30
-        is_tax_unit_head: true
-        pre_subsidy_rent: 6_000
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 5
+        age: {2026: 5}
     spm_units:
       unit:
         members: [adult, child]
@@ -912,10 +912,10 @@
     households:
       household:
         members: [adult, child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1
-    az_tanf_assistance_unit_size: 2
+    az_tanf_assistance_unit_size: {2026: 2}
     az_tanf_countable_income: 0
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
@@ -927,17 +927,17 @@
   input:
     people:
       adult:
-        age: 45
-        is_tax_unit_head: true
-        own_children_in_household: 0
-        pre_subsidy_rent: 6_000
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 0}
+        pre_subsidy_rent: {2026: 6_000}
       child:
-        age: 8
-        az_tanf_child_only_applicant: true
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026: true}
       second_child:
-        age: 12
-        az_tanf_child_only_applicant: true
-        is_citizen_or_legal_immigrant: false
+        age: {2026: 12}
+        az_tanf_child_only_applicant: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: false}
         tanf_gross_unearned_income: 100
     spm_units:
       unit:
@@ -948,10 +948,10 @@
     households:
       household:
         members: [adult, child, second_child]
-        state_code: AZ
+        state_code: {2026: AZ}
   output:
     az_tanf_fpg_rate: 1.3
-    az_tanf_assistance_unit_size: 1
+    az_tanf_assistance_unit_size: {2026: 1}
     az_tanf_countable_income: 100
     az_tanf_payment_countable_income: 0
     az_tanf_eligible: true
