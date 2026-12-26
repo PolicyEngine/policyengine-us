@@ -463,13 +463,14 @@
     tanf_non_cash_gross_income_limit: [4_553.33, 4_553.33, 4_553.33, 4_553.33, 4_553.33]
     meets_tanf_non_cash_gross_income_test: [true, true, true, false, false]
 
-- name: KY and OH use different limits for the same October 2026 income
-  # 1.3 x 15,960 / 12 = 1,729 < 2,000 < 2 x 15,960 / 12 = 2,660.
+- name: KY and GA use different limits for the same October 2026 income
+  # USDA's November 2026 BBCE chart lists GA at 130% and KY at 200%.
+  # GA: 1.3 x 15,960 / 12 = 1,729 < 2,000. KY: 2 x 15,960 / 12 = 2,660.
   period: 2026-10
   absolute_error_margin: 0.01
   input:
     state_code:
-      2026: [KY, OH]
+      2026: [KY, GA]
     age:
       2026: [30, 30]
     snap_unit_size: [1, 1]
