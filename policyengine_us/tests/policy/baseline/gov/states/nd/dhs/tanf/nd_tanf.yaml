@@ -244,3 +244,51 @@
     # ($1,000 - $270) * 50% = $365. $739 - ($365 - $120) = $494 in April only.
     nd_tanf: {2026-04: 494, 2026-05: 374}
     nd_tanf_work_child_care_expenses: {2026-05: 0, 2027-01: 0}
+
+- name: ND annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 75, child_support_received: 15_161}
+      child1: {age: 16}
+      child2: {age: 17}
+      child3: {age: 16}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+    tax_units:
+      unit: {members: [parent, child1, child2, child3]}
+    families:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: ND}
+  output:
+    nd_tanf: 2_091  # Three months at $697 before direct support counts.
+
+- name: ND annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 75}
+      child1: {age: 16}
+      child2: {age: 17}
+      child3: {age: 16, child_support_received: 15_161}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+    tax_units:
+      unit: {members: [parent, child1, child2, child3]}
+    families:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: ND}
+  output:
+    nd_tanf: 2_091  # Three months at $697 before direct support counts.
