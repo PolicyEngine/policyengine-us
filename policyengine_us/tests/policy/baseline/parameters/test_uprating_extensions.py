@@ -17,7 +17,11 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from policyengine_core.variables.variable import QuantityType
 
 from policyengine_us.system import system
+from policyengine_us.tools.annual_reported_input import (
+    calculate_annual_reported_input,
+)
 from policyengine_us.tools.default_uprating import (
+    ANNUAL_REPORTED_AMOUNTS,
     DATA_YEAR_AMOUNTS,
     NO_DEFAULT_UPRATING_VARIABLES,
 )
@@ -356,7 +360,8 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 def test_float_dollar_inputs_have_long_run_upraters():
     """Every float USD input should have a resolvable non-flat 2100 uprater,
     except the stocks default_uprating.py deliberately holds at their dataset
-    value and the amounts stated for one data year."""
+    value, the amounts stated for one data year and the amounts copied from
+    one year's tax forms."""
     missing = []
     unresolvable = []
     flat = []
@@ -368,7 +373,12 @@ def test_float_dollar_inputs_have_long_run_upraters():
             and variable.unit == "currency-USD"
         ):
             continue
-        if variable.name in NO_DEFAULT_UPRATING_VARIABLES | DATA_YEAR_AMOUNTS:
+        if (
+            variable.name
+            in NO_DEFAULT_UPRATING_VARIABLES
+            | DATA_YEAR_AMOUNTS
+            | ANNUAL_REPORTED_AMOUNTS
+        ):
             continue
 
         if variable.uprating is None:
@@ -409,6 +419,18 @@ def test_data_year_amounts_are_unuprated_inputs():
         variable = system.variables[name]
         assert variable.is_input_variable(), name
         assert variable.uprating is None, name
+
+
+def test_annual_reported_amounts_are_unuprated_single_year_flows():
+    """Each amount copied from one year's tax forms exists, is an input and a
+    flow, declares no uprater and is never carried into another year, so the
+    exemption cannot go stale."""
+    for name in ANNUAL_REPORTED_AMOUNTS:
+        variable = system.variables[name]
+        assert variable.is_input_variable(), name
+        assert variable.quantity_type == QuantityType.FLOW, name
+        assert variable.uprating is None, name
+        assert variable.calculate_output is calculate_annual_reported_input, name
 
 
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():

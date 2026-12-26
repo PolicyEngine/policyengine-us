@@ -1,0 +1,225 @@
+# Which retirement benefits count toward the Idaho retirement benefits
+# deduction (Form 39R line 8e). The benefits of Idaho Code 63-3022A(1)(a)
+# count for a head or spouse who is 65, or 62 and disabled. Military
+# retirement benefits count on the test of 63-3022A(1)(b): before 2025 the
+# same age test, and from 2025 a recipient who is disabled, is 62 or older,
+# or works enough to have to file a federal return.
+
+- name: 2024 a 40-year-old cannot deduct military retired pay.
+  period: 2024
+  input:
+    state_code: ID
+    age: 40
+    military_retirement_pay: 30_000
+  output:
+    id_retirement_benefits_deduction_eligible_person: false
+    id_retirement_benefits_deduction_military_eligible_person: false
+    id_retirement_benefits_deduction_relevant_income: 0
+    id_retirement_benefits_deduction: 0
+
+- name: 2024 a 66-year-old deducts military retired pay.
+  period: 2024
+  input:
+    state_code: ID
+    age: 66
+    military_retirement_pay: 30_000
+  output:
+    id_retirement_benefits_deduction_military_eligible_person: true
+    id_retirement_benefits_deduction_relevant_income: 30_000
+    id_retirement_benefits_deduction: 30_000
+
+- name: 2025 a 40-year-old without a job or disability cannot deduct military retired pay.
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    military_retirement_pay: 30_000
+  output:
+    id_retirement_benefits_deduction_military_eligible_person: false
+    id_retirement_benefits_deduction_relevant_income: 0
+    id_retirement_benefits_deduction: 0
+
+- name: 2025 a working 40-year-old deducts military retired pay.
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    employment_income: 50_000
+    military_retirement_pay: 30_000
+  output:
+    id_retirement_benefits_deduction_military_eligible_person: true
+    id_retirement_benefits_deduction_relevant_income: 30_000
+    id_retirement_benefits_deduction: 30_000
+
+- name: 2025 a disabled 40-year-old deducts military retired pay.
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    is_disabled: true
+    military_retirement_pay: 30_000
+  output:
+    id_retirement_benefits_deduction_relevant_income: 30_000
+    id_retirement_benefits_deduction: 30_000
+
+- name: 2025 a 40-year-old with a public pension still needs the general age test.
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    employment_income: 50_000
+    public_pension_income: 20_000
+  output:
+    id_retirement_benefits_deduction_relevant_income: 0
+    id_retirement_benefits_deduction: 0
+
+- name: 2025 working couple deducts all of the retiree's $30,000.
+  period: 2025
+  input:
+    people:
+      retiree:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 30_000
+      spouse:
+        age: 43
+    tax_units:
+      tax_unit:
+        members: [retiree, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [retiree, spouse]
+        state_code: ID
+  output:
+    id_retirement_benefits_deduction_relevant_income: [30_000, 0]
+    id_retirement_benefits_deduction: 30_000
+
+- name: 2024 a pension entirely from FERS does not qualify through a disability award.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    social_security_disability: 10_000
+    taxable_public_pension_income: 20_000
+    id_nonqualifying_public_pension_income: 20_000
+  output:
+    # $20,000 - $20,000 = $0. ($20,000 - $14,600 - $4,673) x 5.695% = $41.40,
+    # + $10 building fund tax - $120 grocery credit = -$68.60.
+    id_retirement_benefits_deduction_disabled: true
+    id_retirement_benefits_deduction_relevant_income: 0
+    id_retirement_benefits_deduction: 0
+    id_income_tax: -68.60
+
+- name: 2024 a public pension counts in full when no part is reported as nonqualifying.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    social_security_disability: 10_000
+    taxable_public_pension_income: 20_000
+  output:
+    id_nonqualifying_public_pension_income: 0
+    id_retirement_benefits_deduction_relevant_income: 20_000
+    id_retirement_benefits_deduction: 20_000
+    id_income_tax: -110
+
+- name: 2025 the nonqualifying part comes off the pension before the $48,216 cap, for four filers in one run.
+  period: 2025
+  input:
+    people:
+      a:
+        age: 66
+        taxable_public_pension_income: 60_000
+        id_nonqualifying_public_pension_income: 11_783
+      b:
+        age: 66
+        taxable_public_pension_income: 60_000
+        id_nonqualifying_public_pension_income: 11_784
+      c:
+        age: 66
+        taxable_public_pension_income: 60_000
+        id_nonqualifying_public_pension_income: 11_785
+      d:
+        age: 66
+        taxable_public_pension_income: 60_000
+    tax_units:
+      a_unit:
+        members: [a]
+      b_unit:
+        members: [b]
+      c_unit:
+        members: [c]
+      d_unit:
+        members: [d]
+    households:
+      a_household:
+        members: [a]
+        state_code: ID
+      b_household:
+        members: [b]
+        state_code: ID
+      c_household:
+        members: [c]
+        state_code: ID
+      d_household:
+        members: [d]
+        state_code: ID
+  output:
+    # $60,000 less $11,783, $11,784, $11,785 and nothing. The cap is $48,216.
+    id_retirement_benefits_deduction_relevant_income: [48_217, 48_216, 48_215, 60_000]
+    id_retirement_benefits_deduction: [48_216, 48_216, 48_215, 48_216]
+
+- name: 2025 the nonqualifying part takes nothing below zero or off military pay.
+  period: 2025
+  input:
+    people:
+      a:
+        age: 66
+        taxable_public_pension_income: 20_000
+        id_nonqualifying_public_pension_income: 19_999
+      b:
+        age: 66
+        taxable_public_pension_income: 20_000
+        id_nonqualifying_public_pension_income: 20_001
+        military_retirement_pay: 5_000
+      c:
+        age: 66
+        taxable_public_pension_income: 20_000
+        id_nonqualifying_public_pension_income: -1_000
+      d:
+        age: 66
+        taxable_public_pension_income: 20_000
+        tax_exempt_public_pension_income: 5_000
+        id_nonqualifying_public_pension_income: 12_000
+    tax_units:
+      a_unit:
+        members: [a]
+      b_unit:
+        members: [b]
+      c_unit:
+        members: [c]
+      d_unit:
+        members: [d]
+    households:
+      a_household:
+        members: [a]
+        state_code: ID
+      b_household:
+        members: [b]
+        state_code: ID
+      c_household:
+        members: [c]
+        state_code: ID
+      d_household:
+        members: [d]
+        state_code: ID
+  output:
+    # A: $20,000 - $19,999 = $1.
+    # B: max($20,000 - $20,001, $0) + $5,000 of military pay = $5,000.
+    # C: a negative amount counts as zero.
+    # D: $25,000 gross - $5,000 exempt - $12,000 = $8,000.
+    id_retirement_benefits_deduction_relevant_income: [1, 5_000, 20_000, 8_000]
+    id_retirement_benefits_deduction: [1, 5_000, 20_000, 8_000]
