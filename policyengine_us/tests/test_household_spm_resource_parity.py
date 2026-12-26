@@ -122,6 +122,7 @@ GROSS_INCOME_IN_RESOURCES = {
     # deduction, and neither net income total subtracts them.
     "gambling_winnings": "gambling_winnings",
     "ak_permanent_fund_dividend": "ak_permanent_fund_dividend",
+    "taxable_ak_energy_relief": "ak_energy_relief",
     "taxable_alimony_income": "alimony_income",
     "military_retirement_income": "military_retirement_income",
 }

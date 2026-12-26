@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
     magi_dependents,
+    one_time_energy_relief,
 )
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     dependent_positive_income,
@@ -16,8 +17,9 @@ class medicaid_adjusted_gross_income_person(Variable):
     label = "Federal adjusted gross income for Medicaid MAGI household rules"
     unit = USD
     documentation = (
-        "Each person's Medicaid gross income less their above-the-line "
-        "deductions, plus taxable basic income. The head and spouse share "
+        "Each person's Medicaid gross income less Alaska's one-time energy "
+        "relief and their above-the-line deductions, plus taxable basic "
+        "income. The head and spouse share "
         "return deductions. Where tax roles agree a dependent deducts "
         "their own allowable capital and business losses. A loss can "
         "offset other household income before the household floor."
@@ -29,7 +31,10 @@ class medicaid_adjusted_gross_income_person(Variable):
     )
 
     def formula(person, period, parameters):
-        gross_income = person("medicaid_irs_gross_income", period)
+        # 42 CFR 435.603(e)(1) counts a lump sum only in the month received.
+        gross_income = person(
+            "medicaid_irs_gross_income", period
+        ) - one_time_energy_relief(person, period, parameters)
         deductions = person("above_the_line_deductions_person", period)
         agi = gross_income - deductions
 
