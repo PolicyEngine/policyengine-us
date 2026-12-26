@@ -1,0 +1,170 @@
+- name: One-third of the support for a child is excluded
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 17
+        child_support_received: 3_600
+      adult:
+        age: 40
+        child_support_received: 0
+    tax_units:
+      tax_unit:
+        members: [child, adult]
+    marital_units:
+      unit0:
+        members: [child]
+      unit1:
+        members: [adult]
+    households:
+      household:
+        members: [child, adult]
+  output:
+    ssi_child_support_exclusion: [1_200, 0]
+
+- name: A disabled student is still a child for SSI at 21, but not at 22 or as head of the household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 50
+      student_21:
+        age: 21
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      student_22:
+        age: 22
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      head_21:
+        age: 21
+        is_full_time_student: true
+        is_household_head: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, student_21, student_22, head_21]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [student_21]
+      unit2:
+        members: [student_22]
+      unit3:
+        members: [head_21]
+    households:
+      household:
+        members: [parent, student_21, student_22, head_21]
+  output:
+    # 42 U.S.C. 1382c(c): under 22, a student, unmarried and not a head
+    ssi_child_support_exclusion: [0, 1_200, 0, 0]
+
+- name: A disabled student aged 21 who lives alone gets no exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    is_full_time_student: true
+    meets_ssi_disability_criteria: true
+    child_support_received: 3_600
+  output:
+    ssi_child_support_exclusion: 0
+    # ($994 - ($300 - $20)) x 12
+    ssi: 8_568
+
+- name: An entered household head overrides the age assumption only in that household
+  period: 2026
+  input:
+    people:
+      student1:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+      younger_head:
+        age: 19
+        is_household_head: true
+      student2:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+      younger_housemate:
+        age: 19
+      student3:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+      older_head:
+        age: 25
+        is_household_head: true
+    marital_units:
+      unit1:
+        members: [student1]
+      unit2:
+        members: [younger_head]
+      unit3:
+        members: [student2]
+      unit4:
+        members: [younger_housemate]
+      unit5:
+        members: [student3]
+      unit6:
+        members: [older_head]
+    households:
+      younger:
+        members: [student1, younger_head]
+      unspecified:
+        members: [student2, younger_housemate]
+      older:
+        members: [student3, older_head]
+  output:
+    # With either head entered, $300 / 3 = $100 excluded per month.
+    # In the second household the oldest student is presumed to be head.
+    ssi_child_support_exclusion: [1_200, 0, 0, 0, 1_200, 0]
+    # $994 - ($300 - $100 - $20) = $814 per month, or $9,768 per year.
+    # Without the exclusion, $994 - ($300 - $20) = $714, or $8,568 per year.
+    ssi: [9_768, 0, 8_568, 0, 9_768, 0]
+
+- name: Support for a student parent living with an older relative stays with the student
+  period: 2026
+  input:
+    people:
+      relative:
+        age: 50
+        person_id: 1
+      student:
+        age: 20
+        person_id: 2
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+    tax_units:
+      family:
+        members: [relative, student, toddler]
+    marital_units:
+      unit1:
+        members: [relative]
+      unit2:
+        members: [student]
+      unit3:
+        members: [toddler]
+    households:
+      home:
+        members: [relative, student, toddler]
+  output:
+    # The student is also an SSI child, so all $300 x 12 stays with them.
+    ssi_child_support_income: [0, 3_600, 0]
+    # $3,600 / 3 = $1,200 for the student and $0 for the toddler.
+    ssi_child_support_exclusion: [0, 1_200, 0]

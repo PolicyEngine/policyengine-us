@@ -395,14 +395,15 @@
   output:
     # (2_600 - 85) / 2 = 1_257.5 - 994 parent allocation = 263.5.
     ssi_unearned_income_deemed_from_ineligible_parent: [0, 263.5]
-    # Federal SSI counts all child support: 994 - (400 + 263.5 - 20) = 350.5.
-    ssi: [0, 350.5]
+    # Federal SSI excludes one-third of the child support (20 CFR
+    # 416.1124(c)(11)): 994 - (266.67 + 263.5 - 20) = 483.83.
+    ssi: [0, 483.83]
     ok_ssp_eligible: [false, true]
     # Mother: (2_600 - 85) / 2 = 1_257.5.
-    # Child: 400 - 400 / 3 = 266.67 + 263.5 - 20 = 510.17 + 350.5 = 860.67.
-    ok_ssp_own_countable_income: [1_257.5, 860.67]
-    ok_ssp_countable_income: [1_257.5, 860.67]
-    # min(1_034 - 860.67, 40) = 40.
+    # Child: 400 - 400 / 3 = 266.67 + 263.5 - 20 = 510.17 + 483.83 = 994.
+    ok_ssp_own_countable_income: [1_257.5, 994]
+    ok_ssp_countable_income: [1_257.5, 994]
+    # min(1_034 - 994, 40) = 40.
     ok_ssp: [0, 40]
 
 - name: Case 15, children's allocation is summed and reduced by a teen's earnings.

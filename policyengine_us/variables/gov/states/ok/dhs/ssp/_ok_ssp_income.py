@@ -23,12 +23,13 @@ def ok_ssp_income(person, period, parameters, *, combined):
         if source not in p.excluded_unearned_sources:
             unearned = unearned + np.floor(max_(person(source, period), 0) + 0.5)
     # 317:35-5-42(f)(11) excludes one-third of a child's child support.
-    # Federal SSI does not apply 20 CFR 416.1124(c)(11) yet (issue 10242).
+    # Federal SSI does the same (20 CFR 416.1124(c)(11)), but not in its list
+    # of sources, which this sums.
     child = person("is_child", period.this_year)
     unearned = max_(
         unearned
         - child
-        * np.floor(max_(person("child_support_received", period), 0) + 0.5)
+        * np.floor(max_(person("ssi_child_support_income", period), 0) + 0.5)
         * ssi.income.exclusions.child_support_share,
         0,
     )

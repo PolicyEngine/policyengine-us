@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.tanf_child_support_income import (
+    allocate_support,
+)
 from policyengine_us.variables.gov.states.mi.mdhhs.fip.income._budget import (
     drop_cents,
 )
@@ -31,10 +34,22 @@ class mi_fip_countable_unearned_income(Variable):
         person = spm_unit.members
         in_group = person("mi_fip_is_in_financial_group", period)
         gross = _gross_unearned_income(spm_unit, period, parameters)
-        support = max_(person("mi_fip_child_support", period), 0) * in_group
+        support = max_(person("mi_fip_child_support", period), 0)
         direct = np.clip(person("mi_fip_direct_child_support", period), 0, support)
         voluntary = np.clip(
             person("mi_fip_voluntary_child_support", period), 0, support - direct
+        )
+        direct = (
+            allocate_support(
+                person, period, direct, _excluded_for_ssi(person, period, in_group)
+            )
+            * in_group
+        )
+        voluntary = (
+            allocate_support(
+                person, period, voluntary, _excluded_for_ssi(person, period, in_group)
+            )
+            * in_group
         )
         # Lines C8 and D8, then one voluntary support disregard for the group
         # on lines C10 and D10.
@@ -43,6 +58,10 @@ class mi_fip_countable_unearned_income(Variable):
             drop_cents(spm_unit.sum(voluntary)), p.voluntary_child_support_disregard
         )
         return max_(countable - disregard, 0)
+
+
+def _excluded_for_ssi(person, period, in_group):
+    return ~in_group & ((person("ssi", period) > 0) | person("receives_ssi", period))
 
 
 def _gross_unearned_income(spm_unit, period, parameters):
@@ -71,13 +90,17 @@ def _gross_unearned_income(spm_unit, period, parameters):
     # A loss in one source, such as a rental, doesn't lower the others (BEM 504).
     # A total that isn't the sum of its sources was entered, so it stands.
     is_calculated = np.abs(baseline - sources(kept, as_is)) < 0.01
+    in_group = person("mi_fip_is_in_financial_group", period)
+    support = sources(["mi_fip_child_support"], at_least_zero)
     gross = (
         where(is_calculated, sources(kept, at_least_zero), baseline)
-        + sources(["mi_fip_child_support"], at_least_zero)
+        + allocate_support(
+            person, period, support, _excluded_for_ssi(person, period, in_group)
+        )
         + sources(p.additional_unearned_sources, at_least_zero)
     )
     # Excluded income can't offset other income.
     excluded = np.clip(
         person("mi_fip_excluded_unearned_income", period), 0, max_(gross, 0)
     )
-    return (gross - excluded) * person("mi_fip_is_in_financial_group", period)
+    return (gross - excluded) * in_group

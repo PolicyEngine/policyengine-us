@@ -1136,15 +1136,14 @@
         state_code:
           2026: IA
   output:
-    # SSI countable income 1,500 - 20 = 1,480 exceeds 994, so SSI is 0.
-    # Iowa: 1,500 - 500 one-third exclusion = 1,000; participation 1,000 - 994 = 6.
-    # Federal SSI does not yet apply 20 CFR 416.1124(c)(11) (issue 10242). Once
-    # it does, SSI is 994 - (1,000 - 20) = 14, participation
-    # 1,000 + 14 - 994 = 20 and ia_ssa 380.
-    ssi: [0, 0]
-    ia_ssa_care_countable_income: [0, 1_000]
-    ia_ssa_ihhrc_participation: [0, 6]
-    ia_ssa: [0, 394]
+    # SSI excludes one-third too (20 CFR 416.1124(c)(11)):
+    # 994 - (1,500 - 500 - 20) = 14.
+    # Iowa: 1,500 - 500 + 14 = 1,014; participation 1,014 - 994 = 20.
+    ssi: [0, 14]
+    ia_ssa_care_countable_income: [0, 1_014]
+    ia_ssa_ihhrc_participation: [0, 20]
+    # 400 - 20
+    ia_ssa: [0, 380]
 
 # Iowa Code 249.3(4)(g): income "of at least one hundred twenty percent of the
 # federal poverty level" (441 IAC 51.7(6) and 6-B p.77 say "exceed"; the model

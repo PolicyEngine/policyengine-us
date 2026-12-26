@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.tanf_child_support_income import (
+    allocate_support,
+)
 
 
 def _unearned_income(spm_unit, period, counted_support):
@@ -30,4 +33,8 @@ class nd_tanf_countable_unearned_income(Variable):
         person = spm_unit.members
         support = max_(person("nd_tanf_child_support_received", period), 0)
         excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
-        return _unearned_income(spm_unit, period, max_(support - excluded, 0))
+        counted = max_(support - excluded, 0)
+        ssi = person("nd_tanf_receives_ssi", period)
+        return _unearned_income(
+            spm_unit, period, allocate_support(person, period, counted, ssi)
+        )

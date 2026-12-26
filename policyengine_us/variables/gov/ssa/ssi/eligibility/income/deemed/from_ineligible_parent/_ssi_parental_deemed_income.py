@@ -44,9 +44,13 @@ def _child_deeming_limit(person, period, parameters):
     p = parameters(period).gov.ssa.ssi.income.exclusions
     student = person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
     earned = max_(0, person("ssi_earned_income", period) - student - p.earned)
-    unearned = person("ssi_unearned_income", period) + person(
-        "ssi_in_kind_support_and_maintenance_monthly", period
-    )
+    unearned = person("ssi_unearned_income", period)
+    child_support_exclusion = person("ssi_child_support_exclusion", period)
+    unearned = where(
+        child_support_exclusion > 0,
+        max_(unearned - child_support_exclusion, 0),
+        unearned,
+    ) + person("ssi_in_kind_support_and_maintenance_monthly", period)
     # Once unearned income uses the general exclusion, each further dollar
     # reduces payment dollar for dollar. Before then it displaces a dollar
     # of the exclusion from wages, only part of which SSI counts.

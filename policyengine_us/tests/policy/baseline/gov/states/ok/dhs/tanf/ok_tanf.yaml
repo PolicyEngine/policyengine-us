@@ -134,3 +134,43 @@
   output:
     # Family of 7: 544 - 300 = 244
     ok_tanf: 244
+
+- name: OK annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67, child_support_received: 12_000}
+      child1: {age: 12}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: OK}
+  output:
+    ok_tanf: 0
+
+- name: OK annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67}
+      child1: {age: 12, child_support_received: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: OK}
+  output:
+    ok_tanf: 0
