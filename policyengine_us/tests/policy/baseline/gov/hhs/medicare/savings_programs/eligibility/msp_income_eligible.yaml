@@ -17,3 +17,33 @@
     spm_unit_is_married: false
   output:
     msp_income_eligible: false
+
+- name: MSP income eligible - exact 135% FPL in 2021 is excluded, and a cent less is not
+  period: 2021-01
+  input:
+    people:
+      cent_under:
+        age: 67
+        ssi_unearned_income: 17_627.99
+      at_limit:
+        age: 67
+        ssi_unearned_income: 17_628
+    marital_units:
+      marital_unit_1: {members: [cent_under]}
+      marital_unit_2: {members: [at_limit]}
+    tax_units:
+      tax_unit_1: {members: [cent_under]}
+      tax_unit_2: {members: [at_limit]}
+    spm_units:
+      spm_unit_1: {members: [cent_under]}
+      spm_unit_2: {members: [at_limit]}
+    households:
+      household_1:
+        members: [cent_under]
+        state_code: TX
+      household_2:
+        members: [at_limit]
+        state_code: TX
+  output:
+    # 1.35 x 12,880 = 17,388 a year. 17,628 - 240 = 17,388 isn't less.
+    msp_income_eligible: [true, false]

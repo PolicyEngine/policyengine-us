@@ -1165,3 +1165,55 @@
     msp_countable_income: [280, 557.5]
     msp_fpg: [1_330, 1_330]
     msp_category: [QMB, NONE]
+
+# 2025 rates: (1,450 - 967) x 12 = 5,796. "If the amount of your ineligible spouse's
+# income that remains ... is not more than" that difference, "there is no income to
+# deem" (20 CFR 416.1163(d)(1)). In binary the first spouse's three amounts add up to
+# slightly more than 5,796, so the comparison is to the cent.
+
+- name: Case 39, a spouse's three amounts add up to the rate difference to the cent.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        social_security: 15_890
+      person2:
+        age: 60
+        pension_income: 2_886.61
+        disability_benefits: 1_592.17
+        veterans_benefits: 1_317.22
+      person3:
+        age: 70
+        social_security: 15_890
+      person4:
+        age: 60
+        pension_income: 2_886.61
+        disability_benefits: 1_592.17
+        veterans_benefits: 1_317.23
+    marital_units:
+      marital_unit_1: {members: [person1, person2]}
+      marital_unit_2: {members: [person3, person4]}
+    tax_units:
+      tax_unit_1: {members: [person1, person2]}
+      tax_unit_2: {members: [person3, person4]}
+    spm_units:
+      spm_unit_1: {members: [person1, person2]}
+      spm_unit_2: {members: [person3, person4]}
+    households:
+      household_1:
+        members: [person1, person2]
+        state_code: TX
+      household_2:
+        members: [person3, person4]
+        state_code: TX
+  output:
+    # 2,886.61 + 1,592.17 + 1,317.22 = 5,796.00: person1 is tested alone. 15,890 - 240 =
+    # 15,650 is 100% of the one-person guideline, so QMB.
+    # A cent more is deemed: 15,890 + 5,796.01 - 240 = 21,446.01, over the two-person
+    # 21,150 and under 120% (25,380), so SLMB.
+    # The spouses aren't on Medicare. Each has 15,890 deemed, which is over 5,796.
+    msp_tests_as_couple:
+      2025-07: [false, true, true, true]
+    msp_category:
+      2025-07: [QMB, NONE, SLMB, NONE]

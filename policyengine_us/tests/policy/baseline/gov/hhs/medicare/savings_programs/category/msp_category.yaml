@@ -221,3 +221,207 @@
     is_federal_medicaid_immigration_status_eligible: false
     msp_category:
       2026-01: NONE
+
+# 2026 guidelines: $15,960 for one person and $21,640 for two (contiguous states).
+# Yearly limits: 100% is $15,960 and $21,640, 120% is $19,152 and $25,968, and 135%
+# is $21,546 and $29,214. The $20 exclusion adds $240 to each. QMB is for income that
+# "does not exceed" 100% (42 U.S.C. 1396d(p)(1)(B)), SLMB for "less than" 120%, and QI
+# for "at least 120 percent, but less than 135 percent" (1396a(a)(10)(E)(iii), (iv)).
+
+- name: Case 17, one person's category changes at the cent.
+  period: 2026
+  input:
+    people:
+      at_100:
+        age: 70
+        social_security: 16_200
+      cent_over_100:
+        age: 70
+        social_security: 16_200.01
+      cent_under_120:
+        age: 70
+        social_security: 19_391.99
+      at_120:
+        age: 70
+        social_security: 19_392
+      cent_under_135:
+        age: 70
+        social_security: 21_785.99
+      at_135:
+        age: 70
+        social_security: 21_786
+    marital_units:
+      marital_unit_1: {members: [at_100]}
+      marital_unit_2: {members: [cent_over_100]}
+      marital_unit_3: {members: [cent_under_120]}
+      marital_unit_4: {members: [at_120]}
+      marital_unit_5: {members: [cent_under_135]}
+      marital_unit_6: {members: [at_135]}
+    tax_units:
+      tax_unit_1: {members: [at_100]}
+      tax_unit_2: {members: [cent_over_100]}
+      tax_unit_3: {members: [cent_under_120]}
+      tax_unit_4: {members: [at_120]}
+      tax_unit_5: {members: [cent_under_135]}
+      tax_unit_6: {members: [at_135]}
+    spm_units:
+      spm_unit_1: {members: [at_100]}
+      spm_unit_2: {members: [cent_over_100]}
+      spm_unit_3: {members: [cent_under_120]}
+      spm_unit_4: {members: [at_120]}
+      spm_unit_5: {members: [cent_under_135]}
+      spm_unit_6: {members: [at_135]}
+    households:
+      household_1:
+        members: [at_100]
+        state_code: TX
+      household_2:
+        members: [cent_over_100]
+        state_code: TX
+      household_3:
+        members: [cent_under_120]
+        state_code: TX
+      household_4:
+        members: [at_120]
+        state_code: TX
+      household_5:
+        members: [cent_under_135]
+        state_code: TX
+      household_6:
+        members: [at_135]
+        state_code: TX
+  output:
+    msp_category:
+      2026-07: [QMB, SLMB, SLMB, QI, QI, NONE]
+
+- name: Case 18, two spouses' cents add up before their category is set.
+  period: 2026
+  input:
+    people:
+      wife_1:
+        age: 70
+        social_security: 12_975.23
+      husband_1:
+        age: 72
+        social_security: 8_904.77
+      wife_2:
+        age: 70
+        social_security: 12_975.23
+      husband_2:
+        age: 72
+        social_security: 8_904.78
+      wife_3:
+        age: 70
+        social_security: 12_975.23
+      husband_3:
+        age: 72
+        social_security: 13_232.76
+      wife_4:
+        age: 70
+        social_security: 12_975.23
+      husband_4:
+        age: 72
+        social_security: 13_232.77
+      wife_5:
+        age: 70
+        social_security: 14_226.68
+      husband_5:
+        age: 72
+        social_security: 15_227.31
+      wife_6:
+        age: 70
+        social_security: 14_226.68
+      husband_6:
+        age: 72
+        social_security: 15_227.32
+    marital_units:
+      marital_unit_1: {members: [wife_1, husband_1]}
+      marital_unit_2: {members: [wife_2, husband_2]}
+      marital_unit_3: {members: [wife_3, husband_3]}
+      marital_unit_4: {members: [wife_4, husband_4]}
+      marital_unit_5: {members: [wife_5, husband_5]}
+      marital_unit_6: {members: [wife_6, husband_6]}
+    tax_units:
+      tax_unit_1: {members: [wife_1, husband_1]}
+      tax_unit_2: {members: [wife_2, husband_2]}
+      tax_unit_3: {members: [wife_3, husband_3]}
+      tax_unit_4: {members: [wife_4, husband_4]}
+      tax_unit_5: {members: [wife_5, husband_5]}
+      tax_unit_6: {members: [wife_6, husband_6]}
+    spm_units:
+      spm_unit_1: {members: [wife_1, husband_1]}
+      spm_unit_2: {members: [wife_2, husband_2]}
+      spm_unit_3: {members: [wife_3, husband_3]}
+      spm_unit_4: {members: [wife_4, husband_4]}
+      spm_unit_5: {members: [wife_5, husband_5]}
+      spm_unit_6: {members: [wife_6, husband_6]}
+    households:
+      household_1:
+        members: [wife_1, husband_1]
+        state_code: TX
+      household_2:
+        members: [wife_2, husband_2]
+        state_code: TX
+      household_3:
+        members: [wife_3, husband_3]
+        state_code: TX
+      household_4:
+        members: [wife_4, husband_4]
+        state_code: TX
+      household_5:
+        members: [wife_5, husband_5]
+        state_code: TX
+      household_6:
+        members: [wife_6, husband_6]
+        state_code: TX
+  output:
+    # Couples' totals: 21,880.00, 21,880.01, 26,207.99, 26,208.00, 29,453.99 and
+    # 29,454.00.
+    msp_category:
+      2026-07: [QMB, QMB, SLMB, SLMB, SLMB, SLMB, QI, QI, QI, QI, NONE, NONE]
+
+# QI is only for people "who are not otherwise eligible for medical assistance under
+# the State plan" (42 U.S.C. 1396a(a)(10)(E)(iv)). SLMB (clause (iii)) has no such
+# test. California's plan covers seniors up to 138% of the guideline, 1.38 x $15,960 =
+# $22,024.80 in 2026 (CMS approval of CA SPA 20-0045), and $19,392 - $240 = $19,152.
+# At 120% ($19,152) the Californian is too high for SLMB and can't get QI.
+
+- name: Case 19, a senior whom Medicaid covers gets no category at 120% of the guideline.
+  period: 2026
+  input:
+    people:
+      california_cent_under:
+        age: 70
+        social_security: 19_391.99
+      california_at_120:
+        age: 70
+        social_security: 19_392
+      texas_at_120:
+        age: 70
+        social_security: 19_392
+    marital_units:
+      marital_unit_1: {members: [california_cent_under]}
+      marital_unit_2: {members: [california_at_120]}
+      marital_unit_3: {members: [texas_at_120]}
+    tax_units:
+      tax_unit_1: {members: [california_cent_under]}
+      tax_unit_2: {members: [california_at_120]}
+      tax_unit_3: {members: [texas_at_120]}
+    spm_units:
+      spm_unit_1: {members: [california_cent_under]}
+      spm_unit_2: {members: [california_at_120]}
+      spm_unit_3: {members: [texas_at_120]}
+    households:
+      household_1:
+        members: [california_cent_under]
+        state_code: CA
+      household_2:
+        members: [california_at_120]
+        state_code: CA
+      household_3:
+        members: [texas_at_120]
+        state_code: TX
+  output:
+    is_medicaid_eligible: [true, true, false]
+    msp_category:
+      2026-07: [SLMB, NONE, QI]

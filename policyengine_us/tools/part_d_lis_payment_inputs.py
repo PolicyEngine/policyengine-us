@@ -266,8 +266,12 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
         (with_date == 0) & (names_months | (without_date == 0))
         for with_date, without_date in known.values()
     ]
-    # Amounts are stored in single precision, so round to the cent.
-    left = np.maximum(np.round(entry - sum(counted), 2), 0)
+    # Amounts are stored in single precision, so round what the known months leave
+    # to the cent. An entry of its own can be one month's share of a longer one,
+    # less than a cent, so keep that to a hundredth of a cent.
+    held = sum(counted)
+    left = np.where(held > 0, np.round(entry - held, 2), np.round(entry, 4))
+    left = np.maximum(left, 0)
     share = np.where(
         left > 0,
         left / np.maximum(sum(np.asarray(month, int) for month in is_open), 1),

@@ -512,3 +512,159 @@
     # Nobody is 65 or has a disability, so nobody is in Medicare.
     part_d_lis_deemed_in_second_half: {2025: [false, false, false]}
     part_d_lis: [0, 0, 0]
+
+# 42 U.S.C. 1396a(a)(10)(E)(iv) gives QI to people with income "less than 135
+# percent" of the guideline, so income equal to 135% is out.
+
+- name: Income of exactly 135% of the guideline in one year gives no Extra Help in the next.
+  period: 2022
+  input:
+    people:
+      cent_under:
+        age: {2021: 74, 2022: 75}
+        social_security: {2021: 17_627.99, 2022: 17_628}
+        employment_income: {2021: 0, 2022: 24_000}
+        bank_account_assets: {2021: 4_200, 2022: 4_200}
+      at_limit:
+        age: {2021: 74, 2022: 75}
+        social_security: {2021: 17_628, 2022: 17_628}
+        employment_income: {2021: 0, 2022: 24_000}
+        bank_account_assets: {2021: 4_200, 2022: 4_200}
+      cent_over:
+        age: {2021: 74, 2022: 75}
+        social_security: {2021: 17_628.01, 2022: 17_628}
+        employment_income: {2021: 0, 2022: 24_000}
+        bank_account_assets: {2021: 4_200, 2022: 4_200}
+    marital_units:
+      marital_unit_1: {members: [cent_under]}
+      marital_unit_2: {members: [at_limit]}
+      marital_unit_3: {members: [cent_over]}
+    tax_units:
+      tax_unit_1: {members: [cent_under]}
+      tax_unit_2: {members: [at_limit]}
+      tax_unit_3: {members: [cent_over]}
+    spm_units:
+      spm_unit_1: {members: [cent_under]}
+      spm_unit_2: {members: [at_limit]}
+      spm_unit_3: {members: [cent_over]}
+    households:
+      household_1:
+        members: [cent_under]
+        state_code: {2021: TX, 2022: TX}
+      household_2:
+        members: [at_limit]
+        state_code: {2021: TX, 2022: TX}
+      household_3:
+        members: [cent_over]
+        state_code: {2021: TX, 2022: TX}
+  output:
+    # 2021 guideline $12,880: 1.35 x 12,880 = 17,388. The second person has
+    # 17,628 - 240 = 17,388, which isn't less. $4,200 is within the $7,970
+    # resource limit.
+    msp_eligible: {2021-07: [true, false, false]}
+    part_d_lis_deemed_in_second_half: {2021: [true, false, false]}
+    # 2022: (17,628 - 240) + (24,000 - 780) / 2 = 28,998 is over the subsidy's
+    # 1.5 x 13,590 = 20,385. The first person keeps it through 2022 (42 CFR
+    # 423.773(c)(2)(ii)). All three pass the ordinary tests in 2021: 1.5 x 12,880
+    # = 19,320.
+    part_d_lis: {2021: [2_646, 2_646, 2_646], 2022: [2_873, 0, 0]}
+
+- name: Two spouses' incomes that add up to 135% of the guideline give no Extra Help in the next year.
+  period: 2018
+  input:
+    people:
+      wife_1:
+        age: {2017: 70, 2018: 71}
+        social_security: {2017: 11_082.35, 2018: 14_000}
+      husband_1:
+        age: {2017: 70, 2018: 71}
+        social_security: {2017: 11_081.64, 2018: 14_000}
+      wife_2:
+        age: {2017: 70, 2018: 71}
+        social_security: {2017: 11_082.35, 2018: 14_000}
+      husband_2:
+        age: {2017: 70, 2018: 71}
+        social_security: {2017: 11_081.65, 2018: 14_000}
+    marital_units:
+      marital_unit_1: {members: [wife_1, husband_1]}
+      marital_unit_2: {members: [wife_2, husband_2]}
+    tax_units:
+      tax_unit_1: {members: [wife_1, husband_1]}
+      tax_unit_2: {members: [wife_2, husband_2]}
+    spm_units:
+      spm_unit_1: {members: [wife_1, husband_1]}
+      spm_unit_2: {members: [wife_2, husband_2]}
+    households:
+      household_1:
+        members: [wife_1, husband_1]
+        state_code: {2017: TX, 2018: TX}
+      household_2:
+        members: [wife_2, husband_2]
+        state_code: {2017: TX, 2018: TX}
+  output:
+    # 2017 guideline for two $16,240: 1.35 x 16,240 = 21,924. 11,082.35 +
+    # 11,081.64 - 240 = 21,923.99 is less. 11,082.35 + 11,081.65 - 240 = 21,924
+    # isn't.
+    msp_eligible: {2017-07: [true, true, false, false]}
+    part_d_lis_deemed_in_second_half: {2017: [true, true, false, false]}
+    # 2018: 28,000 - 240 = 27,760 is over the subsidy's 1.5 x 16,460 = 24,690.
+    part_d_lis: {2018: [2_204, 2_204, 0, 0]}
+
+# At 120% of the guideline income is no longer "less than" 120%, so SLMB ends, and QI
+# is for people "who are not otherwise eligible for medical assistance under the State
+# plan" (42 U.S.C. 1396a(a)(10)(E)(iii) and (iv)). California's plan covers this senior.
+
+- name: Income of exactly 120% gives no Extra Help the next year if the state's Medicaid covers the person.
+  period: 2022
+  input:
+    people:
+      california_cent_under:
+        age: {2021: 74, 2022: 75}
+        social_security: {2021: 15_695.99, 2022: 17_628}
+        employment_income: {2021: 0, 2022: 24_000}
+        bank_account_assets: {2021: 1_500, 2022: 1_500}
+        takes_up_medicaid_if_eligible: {2021: false, 2022: false}
+      california_at_120:
+        age: {2021: 74, 2022: 75}
+        social_security: {2021: 15_696, 2022: 17_628}
+        employment_income: {2021: 0, 2022: 24_000}
+        bank_account_assets: {2021: 1_500, 2022: 1_500}
+        takes_up_medicaid_if_eligible: {2021: false, 2022: false}
+      texas_at_120:
+        age: {2021: 74, 2022: 75}
+        social_security: {2021: 15_696, 2022: 17_628}
+        employment_income: {2021: 0, 2022: 24_000}
+        bank_account_assets: {2021: 1_500, 2022: 1_500}
+        takes_up_medicaid_if_eligible: {2021: false, 2022: false}
+    marital_units:
+      marital_unit_1: {members: [california_cent_under]}
+      marital_unit_2: {members: [california_at_120]}
+      marital_unit_3: {members: [texas_at_120]}
+    tax_units:
+      tax_unit_1: {members: [california_cent_under]}
+      tax_unit_2: {members: [california_at_120]}
+      tax_unit_3: {members: [texas_at_120]}
+    spm_units:
+      spm_unit_1: {members: [california_cent_under]}
+      spm_unit_2: {members: [california_at_120]}
+      spm_unit_3: {members: [texas_at_120]}
+    households:
+      household_1:
+        members: [california_cent_under]
+        state_code: {2021: CA, 2022: CA}
+      household_2:
+        members: [california_at_120]
+        state_code: {2021: CA, 2022: CA}
+      household_3:
+        members: [texas_at_120]
+        state_code: {2021: TX, 2022: TX}
+  output:
+    # 2021 guideline $12,880: 1.2 x 12,880 = 15,456 = 15,696 - 240. California's
+    # Medicaid limit is 1.38 x 12,880 = 17,774.40, with savings up to $2,000. Nobody
+    # here signs up for Medicaid, which would bring Extra Help by itself.
+    is_medicaid_eligible: {2021: [true, true, false]}
+    msp_category: {2021-07: [SLMB, NONE, QI]}
+    part_d_lis_deemed_in_second_half: {2021: [true, false, true]}
+    # 2022: (17,628 - 240) + (24,000 - 780) / 2 = 28,998 is over the subsidy's
+    # 1.5 x 13,590 = 20,385.
+    part_d_lis: {2022: [2_873, 0, 2_873]}

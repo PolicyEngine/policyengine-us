@@ -28875,6 +28875,37 @@ candidates:
     still applies the July rule to Medicaid, SSI and reported savings program payments, which follows the manual over
     the regulation then in force. Savings program eligibility without a dated payment carries over only for deemings
     from that date.
+- id: us:msp-monthly-income-limits-rounded-up
+  program: medicare-savings-programs
+  years:
+    from: 2015
+    type: calendar
+  question: Do the Medicare Savings Program income limits end at the exact share of the poverty guideline, or at the
+    monthly amounts that CMS rounds up to the next dollar?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(E)(iii)-(iv) and 1396d(p)(1)(B)
+    url: https://uscode.house.gov/us/usc/t42/s1396a/#a-10-E-iv
+  - kind: regulation
+    citation: 42 CFR 435.125(b) (October 1, 2025 edition)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-125.pdf#page=1
+  - kind: manual
+    citation: SSA POMS HI 00815.023 B and C (effective February 26, 2026)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0600815023
+  readings:
+    statute: QI is for income that "is at least 120 percent, but less than 135 percent, of the official poverty line".
+    other: '"CMS rounds up to the nearest dollar when computing the monthly income limits." The 2026 QI limit for one
+      person is listed as $1,816, while 135% of the guideline plus the $20 exclusion is $1,815.50.'
+  example: A Texan, 70, has $1,815.75 a month in 2026. After the $20 exclusion that is $1,795.75, over 135% of the
+    guideline ($1,795.50), so the statute gives no QI. The published $1,816 would let the state pay the Part B premium.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/_msp_income_limit.py
+    prs: []
+  state: unreviewed
+  note: The gap is under a dollar a month. It is zero when the exact limit is a whole number of dollars, as for one
+    person in 2021 ($1,469).
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:

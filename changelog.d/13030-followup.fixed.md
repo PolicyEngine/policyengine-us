@@ -1,0 +1,1 @@
+Compare income with the Medicare Savings Program limits to the cent, so that income of exactly 120% or 135% of the poverty guideline no longer counts as below that limit, and keep a savings program payment entered in days whole when its months are recorded.
