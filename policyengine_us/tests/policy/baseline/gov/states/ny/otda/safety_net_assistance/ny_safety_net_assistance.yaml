@@ -54,3 +54,14 @@
     household_benefits: [2_400, 0, 0]
     spm_unit_benefits: [2_400, 0, 0]
     household_net_income: [2_400, 0, 0]
+
+- name: New York Safety Net Assistance counts in Census income and CBO transfers
+  period: 2026
+  input:
+    age: 30
+    state_code: NY
+    employment_income: 500_000
+    ny_safety_net_assistance: 2_400
+  output:
+    census_household_money_income: 502_400
+    cbo_household_means_tested_transfers: 2_400

@@ -8,6 +8,8 @@ values:
     - co_oap
     # Massachusetts Emergency Aid to the Elderly, Disabled and Children.
     - ma_eaedc
+    # New York Safety Net Assistance is public assistance under § 159(1)(a).
+    - ny_safety_net_assistance_for_benefits
     # Washington State Family Assistance and Refugee Cash Assistance.
     - wa_sfa
     - wa_rca
@@ -23,6 +25,8 @@ metadata:
   period: year
   label: Census money income public assistance sources
   reference:
+    - title: New York Social Services Law § 159(1)(a)
+      href: https://www.nysenate.gov/legislation/laws/SOS/159
     - title: "Census Bureau, Current Population Reports P60-200, Appendix A, source 6 (public assistance) #page 1,3"
       href: https://www2.census.gov/programs-surveys/cps/methodology/Appendix%20A%20P60-200%20income%20measurement%20definition.pdf#page=1
     - title: Code of the District of Columbia § 4-202.01 - Public assistance categories established
