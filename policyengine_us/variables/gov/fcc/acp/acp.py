@@ -14,6 +14,10 @@ class acp(Variable):
     def formula(spm_unit, period, parameters):
         broadband_cost = spm_unit("broadband_cost_after_lifeline", period)
         tribal = spm_unit.household("is_on_tribal_land", period)
-        p = parameters(period).gov.fcc.acp
-        max_amount = where(tribal, p.amount.tribal, p.amount.standard) * MONTHS_IN_YEAR
+        # The program ended on June 1, 2024, so the months of a year can differ.
+        amount = parameters.gov.fcc.acp.amount
+        max_amount = 0
+        for month in period.get_subperiods(MONTH):
+            p = amount(month)
+            max_amount = max_amount + where(tribal, p.tribal, p.standard)
         return min_(max_amount, broadband_cost)

@@ -32,3 +32,49 @@
         broadband_cost_after_lifeline: 1
   output:
     acp: 0
+
+- name: Students with no income in 2022 and 39,349 in 2024 and 600 of broadband costs
+  period: 2024
+  input:
+    people:
+      first:
+        age: {2022: 33, 2024: 35}
+        employment_income: {2022: 0, 2024: 39_349}
+        is_full_time_college_student: {2022: false, 2024: true}
+        cost_of_attending_college: 20_000
+        pell_grant_started_after_acp_ended: true
+      second:
+        age: {2022: 33, 2024: 35}
+        employment_income: {2022: 0, 2024: 39_349}
+        is_full_time_college_student: {2022: false, 2024: true}
+        cost_of_attending_college: 20_000
+      third:
+        age: {2022: 33, 2024: 35}
+        employment_income: {2022: 0, 2024: 39_349}
+        is_full_time_college_student: {2022: false, 2024: true}
+        cost_of_attending_college: 20_000
+    tax_units:
+      first_unit: {members: [first], pell_grant_uses_second_preceding_tax_year: true}
+      second_unit: {members: [second], pell_grant_uses_second_preceding_tax_year: true}
+      third_unit: {members: [third]}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+    spm_units:
+      first_family: {members: [first], broadband_cost: 600}
+      second_family: {members: [second], broadband_cost: 600}
+      third_family: {members: [third], broadband_cost: 600}
+    households:
+      first_home: {members: [first], state_code: AL}
+      second_home: {members: [second], state_code: AL}
+      third_home: {members: [third], state_code: AL}
+  output:
+    # No income in 2022 gives the maximum grant. 39,349 is above 200% of the
+    # poverty guideline, so only the grant can qualify these households.
+    # The first student's first grant is for 2024-25, which began on July 1,
+    # 2024, after the program ended. The second also had one for 2023-24:
+    # 5 months x 30. The third has no grant on 2024 income.
+    pell_grant: [7_395, 7_395, 0]
+    is_acp_eligible: [false, true, false]
+    acp: [0, 150, 0]

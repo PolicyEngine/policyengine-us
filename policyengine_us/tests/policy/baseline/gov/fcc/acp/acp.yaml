@@ -30,3 +30,14 @@
         members: person
   output:
     acp: 75 * 12
+
+- name: The program ended on June 1, 2024, after five months
+  period: 2024
+  input:
+    is_acp_eligible: [true, true, true]
+    is_on_tribal_land: [false, false, true]
+    broadband_cost_after_lifeline: [600, 120, 1_200]
+  output:
+    # 47 U.S.C. 1752(a)(7)(A): at most $30 a month, or $75 on Tribal land.
+    # 5 x 30 and 5 x 75. A cost of 120 is under the limit.
+    acp: [150, 120, 375]

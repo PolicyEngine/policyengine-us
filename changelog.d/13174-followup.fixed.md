@@ -1,0 +1,1 @@
+Compute the Student Aid Index in whole dollars from the IRS Tax Table and the award year's own contribution table when the second preceding tax year is entered for a Pell Grant, and pay the Affordable Connectivity Program only until it ended on June 1, 2024.

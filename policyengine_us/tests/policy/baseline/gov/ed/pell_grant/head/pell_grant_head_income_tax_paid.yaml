@@ -1,0 +1,56 @@
+- name: The 2022 Tax Table sets the tax with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    filing_status:
+      2022: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+      2024: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    taxable_income:
+      2022: [24.99, 25, 2_999.99, 3_000, 60_599.99, 60_600, 60_649.99, 60_650, 99_999.99, 100_000, 60_600]
+      2024: [24.99, 25, 2_999.99, 3_000, 60_599.99, 60_600, 60_649.99, 60_650, 99_999.99, 100_000, 60_600]
+    pell_grant_uses_second_preceding_tax_year: [true, true, true, true, true, true, true, true, true, true, false]
+  output:
+    # Printed amounts for single filers. Rows start at 25, 2,975, 3,000, 60,550,
+    # 60,600, 60,650 and 99,950. At 100,000 the worksheet gives
+    # 100,000 x 24% - 6,164.50 = 17,835.50.
+    # Without that year, 2024 rates: 1,160 + 4,266 + (60,600 - 47,150) x 22%.
+    pell_grant_head_income_tax_paid: [2, 4, 299, 303, 8_944, 8_955, 8_955, 8_966, 17_830, 17_836, 8_385]
+
+- name: Credits come off the 2022 Tax Table amount
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: {2022: 33, 2024: 35}, is_tax_unit_head: {2022: true, 2024: true}, employment_income: {2022: 39_000, 2024: 39_000}}
+      first_child: {age: {2022: 8, 2024: 10}, is_tax_unit_dependent: {2022: true, 2024: true}}
+      second: {age: {2022: 33, 2024: 35}, is_tax_unit_head: {2022: true, 2024: true}, employment_income: {2022: 38_000, 2024: 38_000}}
+      second_child: {age: {2022: 8, 2024: 10}, is_tax_unit_dependent: {2022: true, 2024: true}}
+    tax_units:
+      first_unit: {members: [first, first_child], pell_grant_uses_second_preceding_tax_year: true}
+      second_unit: {members: [second, second_child], pell_grant_uses_second_preceding_tax_year: true}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [first_child]}
+      c: {members: [second]}
+      d: {members: [second_child]}
+    spm_units:
+      first_family: {members: [first, first_child]}
+      second_family: {members: [second, second_child]}
+    households:
+      first_home: {members: [first, first_child], state_code: TX}
+      second_home: {members: [second, second_child], state_code: TX}
+  output:
+    # Heads of household. 39,000 - 19,400 = 19,600: 2,062 in the table less the
+    # 2,000 child tax credit. 38,000 - 19,400 = 18,600: 1,942, less than 2,000.
+    pell_grant_head_income_tax_paid: [62, 0]
+
+- name: A tax entered from the 2022 return stays as entered
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    taxable_income: {2022: 60_600, 2024: 60_600}
+    income_tax_before_refundable_credits: {2022: 8_955, 2024: 8_385}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # The printed amount for a single filer, not raised by the table again.
+    pell_grant_head_income_tax_paid: 8_955
