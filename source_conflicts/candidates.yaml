@@ -18410,7 +18410,7 @@ candidates:
   years:
     from: 2023
     type: tax
-  question: Can two qualifying spouses each claim the $3,000 medical exemption or is it limited to $3,000 per return?
+  question: On a joint return, does each spouse aged 65 or older test their own payments against $28,000 and claim $3,000, or does the return pool the payments and claim $3,000 once?
   sources:
   - kind: statute
     citation: NMSA 7-2-5.9(A)
@@ -18422,17 +18422,20 @@ candidates:
     citation: 2025 PIT-ADJ line 18 instructions
     url: https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf#page=5
   readings:
-    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses.
+    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses. Spouses' payments are not pooled.
     other: The instructions direct an eligible return to enter $3,000 on line 18.
-  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions.
+  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions. If each paid $15,000, they receive nothing under the statute and $3,000 under the instructions.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_medical_expense_exemption.py
+    - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_estimated_medical_expenses_paid.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10047
+    - https://github.com/PolicyEngine/policyengine-us/pull/11935
+    - https://github.com/PolicyEngine/policyengine-us/pull/13308
   state: ruled
-  note: PE-US counts each qualifying payer when all filers aged 65 or older report their own qualifying payments. For incomplete or aggregate-only reporting it retains the single-exemption calculation based on the return subtotal.
+  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. A caller-supplied return subtotal without a payer report does not say who paid, so it can establish only one exemption.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:

@@ -24,14 +24,15 @@ class nm_medical_expense_exemption(Variable):
         "payments exceed the threshold; spouses' payments are not pooled. "
         "Payments are gross unreimbursed costs, including premiums deducted "
         "through the federal self-employed health insurance ALD. "
-        "nm_qualifying_medical_expenses_paid gives them when every filer aged "
-        "65 or older reports it for the tax year. Otherwise "
+        "A filer's nm_qualifying_medical_expenses_paid for the tax year gives "
+        "them; if only one spouse reports it, the other paid the rest of the "
+        "return's expenses. Without any report, "
         "nm_estimated_medical_expenses_paid derives them from the person-level "
         "inputs. A caller-supplied itemized_medical_expenses (or "
         "itemized_medical_expenses_long_term_care_premiums) does not say who "
-        "paid, so without complete reports the return's subtotal can establish "
-        "one exemption. A supplied subtotal is used unchanged, even with "
-        "components, plus any exclusion supplied in "
+        "paid, so without a report it can establish only one exemption for the "
+        "return. A supplied subtotal is used unchanged, even with components, "
+        "plus any exclusion supplied in "
         "itemized_medical_expenses_applied_exclusion. "
         "This assumes qualifying costs were funded from income included in AGI."
     )
@@ -51,15 +52,32 @@ class nm_medical_expense_exemption(Variable):
         # Candidate: us-nm:medical-exemption-two-qualifying-spouses
         filer = person("is_tax_unit_head_or_spouse", period)
         eligible_filer = filer & (person("age", period) >= p.age_eligibility)
+        # The return's gross expenses: restore the premiums that the federal
+        # subtotal leaves out.
+        total = add(
+            tax_unit,
+            period,
+            [
+                "itemized_medical_expenses",
+                "itemized_medical_expenses_applied_exclusion",
+            ],
+        )
         # Only reports for this tax year establish who paid the expenses.
         reported = person("nm_qualifying_medical_expenses_paid", period)
-        payers_reported = has_input_for_period(
-            simulation, "nm_qualifying_medical_expenses_paid", period
-        ) & tax_unit.all(~eligible_filer | (reported >= 0))
-        paid = where(
-            tax_unit.project(payers_reported),
-            reported,
-            person("nm_estimated_medical_expenses_paid", period),
+        has_report = (
+            filer
+            & (reported >= 0)
+            & has_input_for_period(
+                simulation, "nm_qualifying_medical_expenses_paid", period
+            )
+        )
+        any_report = tax_unit.any(has_report)
+        # One spouse's report leaves the rest of the expenses to the other.
+        rest = np.round(max_(total - tax_unit.sum(has_report * reported), 0), 2)
+        paid = select(
+            [has_report, tax_unit.project(any_report)],
+            [reported, tax_unit.project(rest)],
+            default=person("nm_estimated_medical_expenses_paid", period),
         )
         # NMSA 7-2-5.9(A) requires expenses that "exceed twenty-eight thousand
         # dollars ($28,000)", but the PIT-ADJ line 18 instructions say expenses
@@ -70,18 +88,9 @@ class nm_medical_expense_exemption(Variable):
             has_input_for_period(simulation, name, period)
             for name in RETURN_LEVEL_EXPENSES
         ):
-            # A return-level amount does not say who paid. Restore the premiums
-            # that the federal subtotal leaves out.
-            subtotal = add(
-                tax_unit,
-                period,
-                [
-                    "itemized_medical_expenses",
-                    "itemized_medical_expenses_applied_exclusion",
-                ],
-            )
-            one_exemption = tax_unit.any(eligible_filer) & (subtotal > p.min_expenses)
-            exemptions = where(payers_reported, exemptions, one_exemption)
+            # A return-level amount does not say who paid.
+            one_exemption = tax_unit.any(eligible_filer) & (total > p.min_expenses)
+            exemptions = where(any_report, exemptions, one_exemption)
         # Neither 7-2-5.9 nor the PIT-ADJ line 18 instructions halve the
         # exemption for married individuals filing separately. Sections that
         # do, such as the 65+ medical care credit (7-2-18.13(B)) and the organ

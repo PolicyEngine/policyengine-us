@@ -3,10 +3,10 @@
 NMSA 7-2-18.34(J)(2) defines the child income tax credit's "qualifying child"
 by IRC 152(c), which has no taxpayer identification number requirement, so
 `nm_ctc_qualifying_children` counts 152(c) children whatever their Social
-Security number status. NMSA 7-2-5.9 gives $3,000 to a filer or spouse 65 or
-older with more than $28,000 of medical care expenses (NMSA 7-2-5.9(A); the
-PIT-ADJ instructions' "$28,000 or more" is not followed), with no halving for
-married filing separately.
+Security number status. NMSA 7-2-5.9(A) gives $3,000 to each filer or spouse 65 or
+older who paid more than $28,000 of medical care expenses (the PIT-ADJ
+instructions' "$28,000 or more" is not followed), with no pooling of spouses'
+payments and no halving for married filing separately.
 
 For households drawn by Hypothesis and a seeded population, in 2023-2026:
 
@@ -25,9 +25,19 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
    the count, `nm_ctc` nor `nm_medical_expense_exemption`.
 5. Separate filing: a single adult filing separately gets half of `nm_ctc`
    (7-2-18.34(G)) and the whole `nm_medical_expense_exemption`.
-6. Reference exemption: `nm_medical_expense_exemption` is $3,000 exactly when
-   a filer (not a dependent) is 65 or older and medical expenses are more than
-   $28,000 (NMSA 7-2-5.9(A)), and 0 otherwise.
+6. Reference exemption: `nm_medical_expense_exemption` equals $3,000 for each
+   filer (not a dependent) aged 65 or older whose own premiums, eligible
+   long-term care premiums and other expenses, plus an equal share of the
+   dependents' care, are more than $28,000 (NMSA 7-2-5.9(A)), worked out in
+   whole cents. So it never exceeds 2 x $3,000.
+7. Moved payments: when one spouse's payments move to the other, who stays at
+   or under $28,000, the exemption never rises.
+8. Single filers: the exemption equals the return-level rule, $3,000 when the
+   filer is 65 or older and the federal subtotal plus its exclusion is more
+   than $28,000. That was the rule for every return before spouses' payments
+   were separated.
+9. Conservation: `nm_estimated_medical_expenses_paid` adds up over the filers
+   to the federal subtotal plus its exclusion, and is 0 for dependents.
 """
 
 import numpy as np
@@ -36,6 +46,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_us import Simulation
+from policyengine_us.system import system
 
 YEARS = [2023, 2024, 2025, 2026]
 STATES = ["NM", "NM", "NM", "TX"]
@@ -44,22 +55,47 @@ RELATIONS = ["child", "child", "child", "parent", "grandparent"]
 EXEMPTION = 3_000
 MIN_EXPENSES = 28_000
 TOLERANCE = 0.01
-# Each drawn unit is computed four times: as drawn; with every dependent
+# Each drawn unit is computed five times: as drawn; with every dependent
 # given a Social Security number; with the head and spouse labels exchanged;
-# and filing separately (a single adult only).
-DRAWN, CITIZEN, SWAPPED, SEPARATE = range(4)
+# filing separately (a single adult only); and with some of one spouse's
+# payments moved to the other (a couple only).
+COPIES = DRAWN, CITIZEN, SWAPPED, SEPARATE, MOVED = range(5)
 
 
 def money(high):
     return st.one_of(st.just(0), st.integers(1, high))
 
 
+def _payments(total, premiums=0, long_term_care=0):
+    """An adult's payments in cents, with `other` as the rest of the total."""
+    return {
+        "premiums": premiums,
+        "long_term_care": long_term_care,
+        "other": max(0, total - premiums - long_term_care),
+    }
+
+
+@st.composite
+def payments(draw):
+    total = draw(
+        st.one_of(
+            st.sampled_from([2_799_999, 2_800_000, 2_800_001]),
+            st.integers(2_000_000, 3_200_000),
+            money(6_000_000),
+        )
+    )
+    # Long-term care premiums within the lowest age's limit stay whole, so
+    # the total keeps its place next to the threshold.
+    return _payments(total, draw(money(900_000)), draw(st.integers(0, 47_000)))
+
+
 @st.composite
 def adults(draw):
     return {
-        "age": draw(st.integers(18, 90)),
+        "age": draw(st.one_of(st.integers(18, 90), st.sampled_from([64, 65, 66]))),
         "employment_income": draw(money(120_000)),
         "claimed_as_dependent_on_another_return": draw(st.booleans()),
+        "payments": draw(payments()),
     }
 
 
@@ -78,6 +114,12 @@ def dependents(draw):
             st.booleans() if relation == "child" else st.just(False)
         ),
         "ssn_card_type": draw(st.sampled_from(SSN_CARD_TYPES)),
+        # Whole dollars, so a spouse's half share is a whole number of cents.
+        # The dependent's own premiums never count.
+        "payments": _payments(
+            100 * draw(money(8_000)), long_term_care=100 * draw(money(7_000))
+        )
+        | {"premiums": 100 * draw(money(30_000))},
     }
 
 
@@ -87,12 +129,8 @@ def units(draw):
         "state": draw(st.sampled_from(STATES)),
         "adults": draw(st.lists(adults(), min_size=1, max_size=2)),
         "dependents": draw(st.lists(dependents(), max_size=3)),
-        "medical_expenses": draw(
-            st.one_of(
-                st.sampled_from([27_999, 28_000, 28_001]),
-                money(60_000),
-            )
-        ),
+        "deduction": draw(money(20_000)),
+        "moved_share": draw(st.floats(0, 1)),
     }
 
 
@@ -107,6 +145,13 @@ def _seeded_units(n, seed=20261009):
                     "age": int(rng.integers(18, 91)),
                     "employment_income": float(round(rng.uniform(0, 120_000))),
                     "claimed_as_dependent_on_another_return": bool(rng.random() < 0.2),
+                    "payments": _payments(
+                        [2_799_999, 2_800_000, 2_800_001][i % 3]
+                        if i % 4 == 0
+                        else int(rng.integers(0, 6_000_001)),
+                        premiums=int(rng.integers(0, 900_001)),
+                        long_term_care=int(rng.integers(0, 47_001)),
+                    ),
                 }
             )
         drawn_dependents = []
@@ -128,6 +173,11 @@ def _seeded_units(n, seed=20261009):
                     "ssn_card_type": SSN_CARD_TYPES[
                         int(rng.integers(len(SSN_CARD_TYPES)))
                     ],
+                    "payments": {
+                        "premiums": 100 * int(rng.integers(0, 30_001)),
+                        "long_term_care": 100 * int(rng.integers(0, 7_001)),
+                        "other": 100 * int(rng.integers(0, 8_001)) * (i % 2),
+                    },
                 }
             )
         out.append(
@@ -135,11 +185,8 @@ def _seeded_units(n, seed=20261009):
                 "state": STATES[i % len(STATES)],
                 "adults": drawn_adults,
                 "dependents": drawn_dependents,
-                "medical_expenses": float(
-                    [27_999, 28_000, 28_001][i % 3]
-                    if i % 4 == 0
-                    else round(rng.uniform(0, 60_000))
-                ),
+                "deduction": int(rng.integers(0, 20_001)) * (i % 2),
+                "moved_share": float(rng.random()),
             }
         )
     return out
@@ -148,11 +195,12 @@ def _seeded_units(n, seed=20261009):
 def _crafted_units():
     """Edge cases the seeded draw rarely reaches."""
 
-    def adult(age, income=20_000.0):
+    def adult(age, income=20_000.0, paid=0):
         return {
             "age": age,
             "employment_income": income,
             "claimed_as_dependent_on_another_return": False,
+            "payments": _payments(100 * paid),
         }
 
     def dependent(age, student=False, disabled=False, ssn="OTHER_NON_CITIZEN"):
@@ -162,14 +210,16 @@ def _crafted_units():
             "is_full_time_student": student,
             "is_permanently_and_totally_disabled": disabled,
             "ssn_card_type": ssn,
+            "payments": _payments(0),
         }
 
-    def unit(adults, dependents, expenses=0.0):
+    def unit(adults, dependents):
         return {
             "state": "NM",
             "adults": adults,
             "dependents": dependents,
-            "medical_expenses": expenses,
+            "deduction": 0,
+            "moved_share": 1.0,
         }
 
     elderly_parent = {**dependent(70, ssn="CITIZEN"), "relation": "parent"}
@@ -182,18 +232,78 @@ def _crafted_units():
         # Younger than the older spouse only.
         unit([adult(25), adult(20)], [dependent(22, student=True)]),
         # The only 65+ person is a dependent parent.
-        unit([adult(40)], [elderly_parent], expenses=30_000.0),
+        unit([adult(40, paid=30_000)], [elderly_parent]),
         # A 65+ filer with exactly $28,000 of expenses (not over $28,000).
-        unit([adult(70)], [], expenses=28_000.0),
+        unit([adult(70, paid=28_000)], []),
+        # Couples aged 65 or older: both, one and neither over $28,000.
+        unit([adult(70, paid=30_000), adult(68, paid=28_001)], []),
+        unit([adult(70, paid=30_000), adult(68, paid=5_000)], []),
+        unit([adult(70, paid=15_000), adult(68, paid=15_000)], []),
+        # Only the younger spouse paid over $28,000.
+        unit([adult(66), adult(64, paid=40_000)], []),
     ]
+
+
+def _eligible_long_term_care(person, year):
+    """Long-term care premiums in cents up to the 26 U.S.C. 213(d)(10) limit."""
+    limit = system.parameters(
+        f"{year}-01-01"
+    ).gov.irs.deductions.itemized.medical.long_term_care_premium_limit
+    cap = 100 * int(limit.calc(np.array([person["age"]]), right=True)[0])
+    return min(person["payments"]["long_term_care"], cap)
+
+
+def _filer_payments(unit, year):
+    """Each adult's own payments in half-cents, with an equal share of the
+    dependents' care. A dependent's own health insurance premiums don't count."""
+    care = sum(
+        _eligible_long_term_care(d, year) + d["payments"]["other"]
+        for d in unit["dependents"]
+    )
+    return [
+        2
+        * (
+            a["payments"]["premiums"]
+            + _eligible_long_term_care(a, year)
+            + a["payments"]["other"]
+        )
+        + 2 * care // len(unit["adults"])
+        for a in unit["adults"]
+    ]
+
+
+def _moved(unit, year):
+    """The unit with some of the first spouse's payments moved to the second,
+    who stays at or under $28,000."""
+    if len(unit["adults"]) == 1:
+        return unit
+    giver, receiver = unit["adults"]
+    room = max(0, 2 * 100 * MIN_EXPENSES - _filer_payments(unit, year)[1]) // 2
+    amount = min(int(unit["moved_share"] * giver["payments"]["other"]), room)
+
+    def add(adult, change):
+        paid = adult["payments"]
+        return {**adult, "payments": {**paid, "other": paid["other"] + change}}
+
+    return {**unit, "adults": [add(giver, -amount), add(receiver, amount)]}
+
+
+def _payment_inputs(person):
+    paid = person["payments"]
+    return {
+        "health_insurance_premiums": paid["premiums"] / 100,
+        "long_term_health_insurance_premiums": paid["long_term_care"] / 100,
+        "other_medical_expenses": paid["other"] / 100,
+    }
 
 
 def _situation(drawn_units, year):
     people, tax_units, households = {}, {}, {}
     for i, unit in enumerate(drawn_units):
-        for copy in (DRAWN, CITIZEN, SWAPPED, SEPARATE):
+        for copy in COPIES:
             members = []
-            adult_list = list(unit["adults"])
+            source = _moved(unit, year) if copy == MOVED else unit
+            adult_list = list(source["adults"])
             if copy == SWAPPED:
                 adult_list = adult_list[::-1]
             for j, adult in enumerate(adult_list):
@@ -208,9 +318,9 @@ def _situation(drawn_units, year):
                     "is_tax_unit_spouse": j == 1,
                     "is_tax_unit_dependent": False,
                     "medicare_enrolled": False,
+                    **_payment_inputs(adult),
                 }
                 members.append(name)
-            people[members[0]]["other_medical_expenses"] = unit["medical_expenses"]
             for j, dependent in enumerate(unit["dependents"]):
                 name = f"dependent_{i}_{copy}_{j}"
                 people[name] = {
@@ -229,9 +339,13 @@ def _situation(drawn_units, year):
                     "is_tax_unit_spouse": False,
                     "is_tax_unit_dependent": True,
                     "medicare_enrolled": False,
+                    **_payment_inputs(dependent),
                 }
                 members.append(name)
-            tax_unit = {"members": members}
+            tax_unit = {
+                "members": members,
+                "self_employed_health_insurance_ald": {year: unit["deduction"]},
+            }
             if len(unit["adults"]) == 2:
                 tax_unit["filing_status"] = {year: "JOINT"}
             elif copy == SEPARATE:
@@ -265,19 +379,22 @@ def _reference_children(unit):
     )
 
 
-def _reference_exemption(unit):
+def _reference_exemption(unit, year):
     if unit["state"] != "NM":
         return 0
-    filer_65 = any(a["age"] >= 65 for a in unit["adults"])
-    # NMSA 7-2-5.9(A): expenses that "exceed" $28,000.
-    return EXEMPTION * (filer_65 and unit["medical_expenses"] > MIN_EXPENSES)
+    # NMSA 7-2-5.9(A): "any individual sixty-five years of age or older" whose
+    # own payments "exceed" $28,000.
+    return EXEMPTION * sum(
+        adult["age"] >= 65 and paid > 2 * 100 * MIN_EXPENSES
+        for adult, paid in zip(unit["adults"], _filer_payments(unit, year))
+    )
 
 
 def _describe(unit):
     return (
-        f"{unit['state']} adults={[(a['age'], a['claimed_as_dependent_on_another_return']) for a in unit['adults']]} "
-        f"dependents={[(d['relation'], d['age'], d['ssn_card_type']) for d in unit['dependents']]} "
-        f"expenses={unit['medical_expenses']}"
+        f"{unit['state']} adults={[(a['age'], a['claimed_as_dependent_on_another_return'], a['payments']) for a in unit['adults']]} "
+        f"dependents={[(d['relation'], d['age'], d['ssn_card_type'], d['payments']) for d in unit['dependents']]} "
+        f"deduction={unit['deduction']} moved_share={unit['moved_share']}"
     )
 
 
@@ -285,12 +402,23 @@ def check_invariants(drawn_units, year):
     sim = Simulation(situation=_situation(drawn_units, year))
 
     def calc(name):
-        return np.asarray(sim.calculate(name, year), dtype=float).reshape(-1, 4)
+        return np.asarray(sim.calculate(name, year), dtype=float).reshape(
+            -1, len(COPIES)
+        )
 
     children = calc("nm_ctc_qualifying_children")
     eitc_children = calc("eitc_child_count")
     credit = calc("nm_ctc")
     exemption = calc("nm_medical_expense_exemption")
+    gross = calc("itemized_medical_expenses") + calc(
+        "itemized_medical_expenses_applied_exclusion"
+    )
+    paid = sim.calculate("nm_estimated_medical_expenses_paid", year)
+    attributed = np.asarray(
+        sim.map_result(paid, "person", "tax_unit"), dtype=float
+    ).reshape(-1, len(COPIES))
+    dependent = sim.calculate("is_tax_unit_dependent", year)
+    assert (np.asarray(paid)[np.asarray(dependent, dtype=bool)] == 0).all()
     for i, unit in enumerate(drawn_units):
         where = f"{year} unit {i}: {_describe(unit)}"
         single = len(unit["adults"]) == 1
@@ -314,12 +442,31 @@ def check_invariants(drawn_units, year):
         if single:
             assert abs(credit[i, SEPARATE] - credit[i, DRAWN] / 2) <= TOLERANCE, where
             assert abs(exemption[i, SEPARATE] - exemption[i, DRAWN]) <= TOLERANCE, where
-        # 6. Reference exemption.
-        assert abs(exemption[i, DRAWN] - _reference_exemption(unit)) <= TOLERANCE, where
+        # 6. Reference exemption, at most one per filer.
+        assert exemption[i, DRAWN] == _reference_exemption(unit, year), where
+        assert 0 <= exemption[i, DRAWN] <= len(unit["adults"]) * EXEMPTION, where
+        # 7. Moving payments to a spouse who stays at or under $28,000.
+        assert exemption[i, MOVED] <= exemption[i, DRAWN], where
+        assert exemption[i, MOVED] == _reference_exemption(_moved(unit, year), year), (
+            where
+        )
+        # 8. Return-level rule for a single filer. The inputs are whole cents;
+        # the federal sum can miss them by less than half a cent.
+        if single and unit["state"] == "NM":
+            for copy in (DRAWN, SEPARATE):
+                over = np.round(gross[i, copy], 2) > MIN_EXPENSES
+                assert exemption[i, copy] == EXEMPTION * (
+                    unit["adults"][0]["age"] >= 65 and over
+                ), where
+        # 9. Conservation.
+        if unit["state"] == "NM":
+            np.testing.assert_allclose(
+                attributed[i], gross[i], rtol=0, atol=0.05, err_msg=where
+            )
     return credit[:, DRAWN], exemption[:, DRAWN]
 
 
-def _assert_coverage(drawn_units, credit, exemption):
+def _assert_coverage(drawn_units, credit, exemption, year):
     """The seeded population reaches the cases the invariants are about."""
     single = np.array([len(u["adults"]) == 1 for u in drawn_units])
     child_without_ssn = np.array(
@@ -338,7 +485,7 @@ def _assert_coverage(drawn_units, credit, exemption):
             u["state"] == "NM"
             and all(a["age"] < 65 for a in u["adults"])
             and any(d["age"] >= 65 for d in u["dependents"])
-            and u["medical_expenses"] > MIN_EXPENSES
+            and max(_filer_payments(u, year)) > 2 * 100 * MIN_EXPENSES
             for u in drawn_units
         ]
     )
@@ -359,6 +506,18 @@ def _assert_coverage(drawn_units, credit, exemption):
     assert (single & (credit > 0)).any()
     assert (single & (exemption > 0)).any()
     assert elderly_dependent_only.any()
+    # Couples both 65 or older who together paid over $28,000 and get two
+    # exemptions, one or none.
+    pooled = np.array(
+        [
+            u["state"] == "NM"
+            and len(u["adults"]) == 2
+            and all(a["age"] >= 65 for a in u["adults"])
+            and sum(_filer_payments(u, year)) > 2 * 100 * MIN_EXPENSES
+            for u in drawn_units
+        ]
+    )
+    assert set(exemption[pooled]) == {0, EXEMPTION, 2 * EXEMPTION}
 
 
 @settings(
@@ -376,4 +535,4 @@ def test_nm_ctc_children_and_medical_exemption_hypothesis(year, drawn_units):
 def test_nm_ctc_children_and_medical_exemption_seeded_population(year):
     drawn_units = _seeded_units(40) + _crafted_units()
     credit, exemption = check_invariants(drawn_units, year)
-    _assert_coverage(drawn_units, credit, exemption)
+    _assert_coverage(drawn_units, credit, exemption, year)
