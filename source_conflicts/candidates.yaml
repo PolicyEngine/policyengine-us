@@ -18435,7 +18435,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11935
     - https://github.com/PolicyEngine/policyengine-us/pull/13308
   state: ruled
-  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. A caller-supplied return subtotal without a payer report does not say who paid, so it can establish only one exemption.
+  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. A caller-supplied return subtotal that the filers' own inputs don't add up to does not say who paid, so without a payer report it can establish only one exemption.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:
