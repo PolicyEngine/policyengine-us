@@ -77,6 +77,16 @@ def _grown_child_counts(spm_unit, period):
     )
 
 
+def _minor_caretaker_beside_adult(spm_unit, period):
+    """Whether a caretaker under 18 lives with an adult caretaker."""
+    person = spm_unit.members
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    is_adult = person("is_adult", period.this_year)
+    return spm_unit.any(is_caretaker & ~is_adult) & spm_unit.any(
+        is_caretaker & is_adult
+    )
+
+
 def _can_leave_people_out(spm_unit, period, parameters):
     person = spm_unit.members
     child_support = person("child_support_expense", period.this_year)
@@ -85,6 +95,7 @@ def _can_leave_people_out(spm_unit, period, parameters):
     return (
         _every_place_is_known(spm_unit, period, parameters)
         & ~_grown_child_counts(spm_unit, period)
+        & ~_minor_caretaker_beside_adult(spm_unit, period)
         & ~pays_both
     )
 
@@ -102,7 +113,9 @@ class nd_tanf_budgets_stepfamily(Variable):
         "because the two together would take the grant further from the state's "
         "amount: a grown child at home has a child or a pregnancy of their own beside "
         "another eligible child, or is a dependent with income or with a child, or "
-        "the family pays both child support and alimony. Before April 2026 the model "
+        "the family pays both child support and alimony. They stay in too if a parent "
+        "under 18 files a return beside an adult caretaker: the manual counts a minor "
+        "parent as a child of their own parents' household. Before April 2026 the model "
         "neither counts support received nor deducts the cost of child care, so a "
         "family with one of them stays as it is too."
     )

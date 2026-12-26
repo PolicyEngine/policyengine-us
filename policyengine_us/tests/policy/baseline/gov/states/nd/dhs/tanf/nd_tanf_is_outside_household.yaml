@@ -408,3 +408,47 @@
     # the mother $523 and the code nothing, so the partner stays in: $962 - $730 = $232.
     # 4: nobody knows of a court order: $962 - ($1,000 - $270) * 50% = $597.
     nd_tanf: [1_175, 526, 232, 597]
+
+# Manual 400-19-45-05: a parent under 18 at home is a child of their own parents'
+# household. At 18 the parent has a household of their own.
+- name: A mother of 17 with her own tax return stays in her mother's North Dakota TANF household, and one of 18 doesn't.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 40}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 0}}
+      daughter1: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, is_tax_unit_head: {2026: true}}
+      baby1: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 98}, is_tax_unit_head: {2026: false}}
+      mother2: {age: {2026: 40}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 24_000}}
+      daughter2: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, is_tax_unit_head: {2026: true}}
+      baby2: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 98}, is_tax_unit_head: {2026: false}}
+      mother3: {age: {2026: 40}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 36_000}}
+      daughter3: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, is_tax_unit_head: {2026: true}}
+      baby3: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 98}, is_tax_unit_head: {2026: false}}
+      mother4: {age: {2026: 40}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 24_000}}
+      daughter4: {age: {2026: 18}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, is_tax_unit_head: {2026: true}}
+      baby4: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 98}, is_tax_unit_head: {2026: false}}
+    spm_units:
+      unit1: {members: [mother1, daughter1, baby1]}
+      unit2: {members: [mother2, daughter2, baby2]}
+      unit3: {members: [mother3, daughter3, baby3]}
+      unit4: {members: [mother4, daughter4, baby4]}
+    tax_units:
+      return1: {members: [mother1]}
+      daughters_return1: {members: [daughter1, baby1]}
+      return2: {members: [mother2]}
+      daughters_return2: {members: [daughter2, baby2]}
+      return3: {members: [mother3]}
+      daughters_return3: {members: [daughter3, baby3]}
+      return4: {members: [mother4]}
+      daughters_return4: {members: [daughter4, baby4]}
+    households:
+      home1: {members: [mother1, daughter1, baby1], state_code: {2026: ND}}
+      home2: {members: [mother2, daughter2, baby2], state_code: {2026: ND}}
+      home3: {members: [mother3, daughter3, baby3], state_code: {2026: ND}}
+      home4: {members: [mother4, daughter4, baby4], state_code: {2026: ND}}
+  output:
+    nd_tanf_budgets_stepfamily: [false, false, false, true]
+    # The standard for three is $962. Wages of $2,000 count for ($2,000 - $540) * 50%
+    # = $730, and $962 - $730 = $232. With $3,000 nothing is left. The daughter of 18
+    # and her baby get the standard for two, $739.
+    nd_tanf: [962, 232, 0, 739]
