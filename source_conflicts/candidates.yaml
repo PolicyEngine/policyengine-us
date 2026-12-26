@@ -39705,3 +39705,67 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-ca:wdp-spousal-deeming-at-threshold
+  program: medicaid
+  years:
+    from: 2000
+    type: calendar
+    note: The program started on April 1, 2000. The form opened is the May 2007 edition.
+  question: In California's 250% Working Disabled Program, does spousal deeming apply when the spouse's remaining income is exactly the couple rate less the individual rate?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 14007.9(a)(1) and (b)(1), as added by Assembly Bill 155 (Statutes of 1999, Chapter 820)
+    url: https://www.leginfo.ca.gov/pub/99-00/bill/asm/ab_0151-0200/ab_155_bill_19991010_chaptered.html
+  - kind: regulation
+    citation: 20 CFR 416.1163(d)(1)
+    url: https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(d)
+  - kind: form
+    citation: DHCS MC 338 (05/07), section III, line 6
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2
+  - kind: instructions
+    citation: DHCS MC 338 (05/07) Instructions, section III, line 6
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820instr.pdf#page=2
+  readings:
+    statute: The two-person limit applies "if the deeming of spousal income applies to the individual". Under the SSI regulation there is no income to deem when the spouse's remaining income is "not more than" the difference between the two rates.
+    other: The form stops deeming only if the remaining income "is less than" the difference. Its instructions apply deeming if the income "equals or is greater than" it.
+  example: In 2026 the difference is $5,964 a year. A worker with $85,000 of wages whose spouse has a $5,964 pension is over the one-person limit under the regulation, with $41,990 against $39,900. Under the form the couple has $47,834 against the two-person limit of $54,100 and the worker qualifies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13039
+  state: unreviewed
+  note: The two readings differ only at exactly the difference.
+- id: us-ca:wdp-income-at-ssi-ssp-level
+  program: medicaid
+  years:
+    from: 2000
+    type: calendar
+    note: The program started on April 1, 2000. The letter is of March 16, 2000. The editions of the forms are May 2007 for MC 338 A and January 2001 for MC 338 B.
+  question: Does a worker whose countable income equals the SSI/SSP payment level pass the SSI/SSP test of California's 250% Working Disabled Program?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(XIII)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: guidance
+    citation: Department of Health Services All County Welfare Directors Letter 00-16, Procedures, section VI.B.5(ii), page 8 (PDF page 14)
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c00-16.pdf#page=14
+  - kind: form
+    citation: DHCS MC 338 A (05/07), part III, line 10
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820A.pdf#page=1
+  - kind: form
+    citation: DHS MC 338 B (1/01), section III, line 18, in All County Welfare Directors Letter 01-26 (PDF page 9)
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=9
+  readings:
+    statute: The worker must be a person who but for earnings "would be considered to be receiving supplemental security income". Income equal to the level leaves nothing to pay. Both forms also pass only income that "is less than" the level.
+    other: The letter says that income "must be equal to or less than the SSI/SSP payment level". The same page also tells counties to check whether income "is less than the SSI/SSP payment standard".
+  example: In 2026 a single worker with a pension of $15,047.28 has $14,807.28 after the $240 exclusion, exactly the level for one. The forms refuse the worker and the letter's second sentence accepts the worker.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13039
+  state: unreviewed
+  note: The two readings differ only at exactly the level.

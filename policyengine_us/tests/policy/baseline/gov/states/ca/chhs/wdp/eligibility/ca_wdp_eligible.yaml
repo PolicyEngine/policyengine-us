@@ -156,7 +156,7 @@
     ca_wdp_ssi_ssp_income_eligible: [false, true]
     ca_wdp_eligible: [false, false]
 
-- name: Case 10, SSI spousal deeming triggers the married SSI SSP standard.
+- name: Case 10, SSI spousal deeming counts the spouse's pension in the SSI SSP screen.
   period: 2026
   input:
     people:
@@ -186,7 +186,10 @@
     people:
       recipient:
         is_ssi_spousal_deeming_applies: true
-        ca_wdp_ssi_ssp_income_eligible: true
+        # MC 338 A, part I: with spousal deeming, the unearned income is that
+        # of both spouses. 20,000 + 7,200 - 240 = 26,960, above the SSI/SSP
+        # level for two, (1,491 + 607.83) x 12 = 25,185.96.
+        ca_wdp_ssi_ssp_income_eligible: false
 
 - name: Case 11, worker who meets the SSI disability criteria qualifies with earnings above the SGA amount.
   period: 2026
@@ -271,3 +274,667 @@
     # Cases 11 and 12 in one run.
     ca_wdp_disability_eligible: [true, false]
     ca_wdp_eligible: [true, false]
+
+# In the next cases the spouse's income is more than the couple rate less the
+# individual rate, (1,491 - 994) x 12 = 5,964 a year, so it counts. MC 338
+# compares the couple's income with 2.5 x (15,960 + 5,680) = 54,100. MC 338 A
+# leaves out the wages of whoever applies and compares the rest with the
+# SSI/SSP level for two, (1,491 + 607.83) x 12 = 25,185.96.
+
+- name: Case 14, a spouse's pension above the SSI SSP level for two ends eligibility.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 31_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 36_000
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (31,000 - 780) / 2 + 36,000 - 240 = 50,870, below 54,100.
+        # Without the wages: 36,000 - 240 = 35,760, above 25,185.96.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
+        is_medicaid_eligible: false
+
+- name: Case 15, a spouse's pension below the SSI SSP level for two keeps eligibility.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 31_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 24_000
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # 24,000 - 240 = 23,760, below 25,185.96.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+        is_medicaid_eligible: true
+
+- name: Case 16, the income of a spouse aged 67 counts.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 31_000
+      spouse:
+        age: 67
+        is_tax_unit_spouse: true
+        social_security_retirement: 30_000
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # The spouse is aged for SSI but can't apply for this program.
+        # 30,000 - 240 = 29,760, above 25,185.96.
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 17, an SSDI worker whose spouse has wages and two children to support qualifies.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        is_disabled: true
+        employment_income: 55_000
+        social_security_disability: 14_400
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 60_000
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      child_unit_1:
+        members: [child_1]
+      child_unit_2:
+        members: [child_2]
+    tax_units:
+      family:
+        members: [worker, spouse, child_1, child_2]
+    households:
+      household:
+        members: [worker, spouse, child_1, child_2]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # The SSDI is exempt. The spouse keeps 60,000 - 2 x 5,964 = 48,072.
+        # (55,000 + 48,072 - 240 - 780) / 2 = 51,026, below 54,100.
+        # Without the worker's wages: (48,072 - 240 - 780) / 2 = 23,526.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+
+- name: Case 18, two disabled workers who both apply leave both wages out of the SSI SSP screen.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 30_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (90,000 - 240 - 780) / 2 = 44,490, below 54,100.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+      spouse:
+        ca_wdp_eligible: true
+
+# MC 338 B: for a worker under 18, what's left of the parents' income after
+# SSI's exclusions and the SSI rate for the parents is the worker's unearned
+# income. The rate is 1,491 x 12 = 17,892 a year for two parents and 994 x 12 =
+# 11,928 for one. The limits are 2.5 x 15,960 = 39,900 and, without the worker's
+# wages, the SSI/SSP level for a disabled minor, (994 + 97.27) x 12 = 13,095.24.
+
+- name: Case 19, the parents' wages end a teenager's eligibility.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 120_000
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+    marital_units:
+      parents:
+        members: [parent_1, parent_2]
+      teenager_unit:
+        members: [teenager]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # (120,000 - 1,020) / 2 - 17,892 = 41,598 from the parents.
+        # 41,598 - 240 = 41,358 without the wages of the teenager.
+        ca_wdp_income_eligible: false
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 20, the parents' lower wages leave a teenager eligible.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 60_000
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+    marital_units:
+      parents:
+        members: [parent_1, parent_2]
+      teenager_unit:
+        members: [teenager]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # (60,000 - 1,020) / 2 - 17,892 = 11,598, less 240 = 11,358. With the
+        # wages, 11,358 + (6,000 - 780) / 2 = 13,968.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+
+- name: Case 21, the parents' wages count for a teenager with wages above the SGA amount.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 90_000
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+    marital_units:
+      parents:
+        members: [parent_1, parent_2]
+      teenager_unit:
+        members: [teenager]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # (90,000 - 1,020) / 2 - 17,892 - 240 = 26,358, above 13,095.24. With
+        # the wages, 26,358 + (24,000 - 780) / 2 = 37,968, below 39,900.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 22, the child support that a parent pays comes off the parents' wages.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 90_000
+        child_support_expense: 27_000
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1, parent_2]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # 20 CFR 416.1161(a)(10) leaves out income used for support.
+        # (90,000 - 27,000 - 1,020) / 2 - 17,892 - 240 = 12,858. Without the
+        # support it would be 26,358.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+
+- name: Case 23, two married parents who file separately count as two parents.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 60_000
+      parent_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1, parent_2]
+    tax_units:
+      family:
+        members: [teenager, parent_1]
+      other_return:
+        members: [parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # MC 338 B, line 16: the rate is for two "if both parents live in the
+        # home". (60,000 - 1,020) / 2 - 17,892 - 240 = 11,358. With the rate for
+        # one it would be 17,322.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+
+- name: Case 24, the wages of an unmarried parent in the home count from another tax return.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        person_id: 1
+      parent_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 120_000
+        person_id: 2
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parent_1_unit:
+        members: [parent_1]
+      parent_2_unit:
+        members: [parent_2]
+    tax_units:
+      family:
+        members: [teenager, parent_1]
+      other_return:
+        members: [parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # (120,000 - 1,020) / 2 - 17,892 - 240 = 41,358.
+        ca_wdp_income_eligible: false
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 25, nothing is deemed if a parent in the home gets the state supplement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        social_security_survivors: 9_600
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        ssi_countable_resources: 0
+        meets_ssi_disability_criteria: true
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+        employment_income: 48_000
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1, parent_2]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # MC 338 B: no deeming "if there also is a parent in the home who is on
+        # SSI/SSP". The parent's supplement is 25,185.96 - (48,000 - 1,020) / 2 =
+        # 1,695.96. The teenager has 9,600 - 240 = 9,360.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+      parent_1:
+        ca_state_supplement_person: 1_695.96
+
+- name: Case 26, the same income is deemed if neither parent gets the state supplement.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        social_security_survivors: 9_600
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+        employment_income: 48_000
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1, parent_2]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # (48,000 - 1,020) / 2 - 17,892 = 5,598, and 5,598 + 9,600 - 240 =
+        # 14,958, above 13,095.24.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 27, nothing is deemed if a parent is in the program too.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 70_000
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1]
+    tax_units:
+      family:
+        members: [teenager, parent_1]
+    households:
+      household:
+        members: [teenager, parent_1]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # The parent has (70,000 - 1,020) / 2 = 34,490, below 39,900. Deemed,
+        # it would leave the teenager with 34,490 - 11,928 - 240 = 22,322.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+      parent_1:
+        ca_wdp_eligible: true
+
+- name: Case 28, the wages of a disabled parent who earns too much for the program count.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 120_000
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1]
+    tax_units:
+      family:
+        members: [teenager, parent_1]
+    households:
+      household:
+        members: [teenager, parent_1]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # The parent has (120,000 - 1,020) / 2 = 59,490, above 39,900. The
+        # teenager has 59,490 - 11,928 - 240 = 47,322.
+        ca_wdp_income_eligible: false
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
+      parent_1:
+        ca_wdp_eligible: false
+
+- name: Case 29, a couple that fails together is tested again with one applicant.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 10_000
+        pension_income: 2_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 12_000
+        pension_income: 25_000
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      child_unit_1:
+        members: [child_1]
+      child_unit_2:
+        members: [child_2]
+    tax_units:
+      family:
+        members: [worker, spouse, child_1, child_2]
+    households:
+      household:
+        members: [worker, spouse, child_1, child_2]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # MC 338 A, line 10. Together: 27,000 - 240 = 26,760, above 25,185.96.
+        # The worker alone, after the allocations for two children: 2,000 +
+        # 25,000 - 11,928 - 240 + (12,000 - 780) / 2 = 20,442. The spouse alone:
+        # 2,000 + 10,000 - 11,928 = 72 of the worker is not deemed, so 25,000 -
+        # 240 = 24,760 is above the level for one, 14,807.28.
+        ca_wdp_ssi_ssp_income_eligible: true
+        ca_wdp_eligible: true
+      spouse:
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: false
+        ca_wdp_eligible: false
