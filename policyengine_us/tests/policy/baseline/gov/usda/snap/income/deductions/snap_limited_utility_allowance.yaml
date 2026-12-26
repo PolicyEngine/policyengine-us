@@ -127,8 +127,8 @@
     phone_expense: 20
   output:
     # Texas publishes $417 for fiscal year 2027 (MEPD and TW Bulletin 26-16,
-    # page 5). Fiscal year 2028 is 417 * 342.578 / 333.952 = 427.77.
-    snap_limited_utility_allowance: 427.77
+    # page 5). Fiscal year 2028 is 417 * 342.578 / 333.952 = 427.77, rounded to $428.
+    snap_limited_utility_allowance: 428
 
 # Missouri excludes telephone from its LUA (the Non-Heating/Cooling
 # Standard) and adds the telephone standard on top for households with
@@ -639,3 +639,14 @@
       2026-07: [292, 400, 431, 556, 419, 388, 355]
     snap_limited_utility_allowance:
       2026-07: [292, 400, 431, 556, 419, 388, 355]
+
+- name: Colorado's projected limited allowance rounds down for fiscal 2028
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: CO
+  output:
+    # 390 * 342.578 / 333.952 = 400.07, rounded to $400.
+    snap_limited_utility_allowance:
+      2027-10: 400
