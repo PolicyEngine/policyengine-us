@@ -9,9 +9,9 @@ class in_ssp_rcap(Variable):
     definition_period = MONTH
     defined_for = "in_ssp_rcap_eligible"
     reference = (
-        "https://iar.iga.in.gov/code/current/460/17",
+        "https://www.law.cornell.edu/regulations/indiana/455-IAC-1-4-4",
         "https://www.law.cornell.edu/regulations/indiana/455-IAC-1-3-3",
-        "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/in.html",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501401001CHI",
     )
 
     def formula(person, period, parameters):
@@ -32,6 +32,6 @@ class in_ssp_rcap(Variable):
         ssi_monthly = person("ssi", period)
         countable_income = person("ssi_countable_income_monthly", period)
         # Only continuing recipients paying the excess can qualify above
-        # the ceiling (460 IAC 17-4-4 and 17-3-3(c)).
+        # the ceiling (455 IAC 1-4-4 and 1-3-3(c)).
         excess = person("in_ssp_rcap_excess_income", period)
         return max_(state_standard - ssi_monthly - countable_income - excess, 0)

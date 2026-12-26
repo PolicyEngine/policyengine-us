@@ -8,6 +8,8 @@ class in_ssp_rcap_excess_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     reference = (
+        "https://openindianalaw.org/code/12-10-6-2.1",
+        "https://openindianalaw.org/code/12-10-6-1",
         "https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=10",
         "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2800.pdf#page=10",
         "https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=12",
