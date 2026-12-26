@@ -199,12 +199,21 @@
     # out (26 U.S.C. 3121(a)(2)(B)): 10,000.
     employment_income: 22_000
     s_corp_shareholder_medicare_wages: 10_000
+    s_corp_shareholder_health_insurance_premiums: 12_000
     health_insurance_premiums: 12_000
   output:
     # Form 7206: line 3 is 12,000; line 13 is line 11, 10,000.
     self_employed_health_insurance_ald_person: 10_000
+    # Box 1: 22,000.
+    irs_employment_income: 22_000
     # 22,000 - 10,000.
     adjusted_gross_income: 12_000
+    # Boxes 3 and 5: 22,000 - 12,000.
+    payroll_tax_gross_wages: 10_000
+    # 6.2% x 10,000.
+    employee_social_security_tax: 620
+    # 1.45% x 10,000.
+    employee_medicare_tax: 145
 
 - name: Case 12, a plan named under the smaller farm is limited to the farm's earned income.
   period: 2024
@@ -230,9 +239,12 @@
     # sets box 5 Medicare wages to 7,000.
     employment_income: 15_500
     s_corp_shareholder_medicare_wages: 7_000
+    s_corp_shareholder_health_insurance_premiums: 8_500
     health_insurance_premiums: 6_000
     long_term_health_insurance_premiums: 2_500
   output:
+    # Box 5 leaves out both kinds of premium: 15,500 - 8,500.
+    payroll_tax_gross_wages: 7_000
     # Line 1 is 6,000; line 2 is min(2,500, 1,860) = 1,860 (ages 51 to 60);
     # line 3 is 7,860; line 13 is line 11, 7,000.
     self_employed_health_insurance_ald_person: 7_000

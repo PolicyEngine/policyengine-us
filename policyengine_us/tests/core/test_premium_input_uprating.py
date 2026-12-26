@@ -19,6 +19,8 @@ it:
   without employer-sponsored coverage. It follows the closest CMS series for
   them, the direct purchase premium per enrollee (individually bought plans,
   Marketplace plans and Medigap).
+  ``s_corp_shareholder_health_insurance_premiums`` holds the part of those
+  same dollars that an S corporation pays, so it follows the same series.
 - ``long_term_health_insurance_premiums``: no dataset fills it, and CMS's
   health expenditure projections have no long-term care insurance premium
   series. 26 U.S.C. 213(d)(10)(B) indexes the deductible limits on these
@@ -85,6 +87,7 @@ SERIES = {
     "health_insurance_premiums_without_medicare_part_b": ESI,
     "other_health_insurance_premiums": ESI,
     "health_insurance_premiums": DIRECT_PURCHASE,
+    "s_corp_shareholder_health_insurance_premiums": DIRECT_PURCHASE,
     "long_term_health_insurance_premiums": MEDICAL_CPI,
     "medicare_part_b_premiums_reported": PART_B,
 }

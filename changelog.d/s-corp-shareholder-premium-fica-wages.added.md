@@ -1,0 +1,1 @@
+Added an input for the health insurance premiums an S corporation pays for a more-than-2% shareholder (`s_corp_shareholder_health_insurance_premiums`), which stay in income tax wages but leave Social Security, Medicare and other payroll tax wages.

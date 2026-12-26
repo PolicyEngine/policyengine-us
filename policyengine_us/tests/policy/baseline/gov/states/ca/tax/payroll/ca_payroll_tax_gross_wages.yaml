@@ -18,3 +18,16 @@
   output:
     payroll_tax_gross_wages: 0
     ca_payroll_tax_gross_wages: 1_000
+
+- name: Case 3, California payroll wages leave out an S corporation shareholder's premiums.
+  period: 2026
+  input:
+    # EDD DE 231TP: coverage under an employer's health plan is not subject to
+    # UI, ETT or SDI (UIC 931); for a 2% shareholder it is reportable as
+    # personal income tax wages.
+    employment_income: 22_000
+    s_corp_shareholder_health_insurance_premiums: 12_000
+    state_code: CA
+  output:
+    payroll_tax_gross_wages: 10_000
+    ca_payroll_tax_gross_wages: 10_000

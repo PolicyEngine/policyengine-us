@@ -7,12 +7,14 @@ values:
   0000-01-01:
     - pre_tax_health_insurance_premiums
     - health_savings_account_payroll_contributions
+    - s_corp_shareholder_health_insurance_premiums
     - military_basic_pay
   # The law did not change in 2004. The federal elective deferral limit that the
   # contribution variables below read starts then, as does the contribution rate.
   2004-01-01:
     - pre_tax_health_insurance_premiums
     - health_savings_account_payroll_contributions
+    - s_corp_shareholder_health_insurance_premiums
     - military_basic_pay
     # HRS 383-11(4)(A) covers what an employer pays on an individual's behalf to
     # a trust described in IRC 401(a). It sets no condition on income tax

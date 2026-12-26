@@ -1,0 +1,178 @@
+# Premiums an S corporation pays for a more-than-2% shareholder are in W-2 box 1
+# but not in boxes 3 and 5 when section 3121(a)(2)(B) applies (Notice 2008-1,
+# page 2). Rates: 6.2% Social Security and 1.45% Medicare on each side (26 U.S.C.
+# 3101 and 3111), and 0.9% Additional Medicare Tax (26 U.S.C. 3101(b)(2)).
+
+- name: Case 1, premiums an S corporation pays for a shareholder leave payroll tax wages and stay in income tax wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # Box 1 is 22,000, of which 12,000 is premiums.
+    employment_income: 22_000
+    s_corp_shareholder_health_insurance_premiums: 12_000
+    state_code: CA
+  output:
+    irs_employment_income: 22_000
+    # 22,000 - 12,000.
+    payroll_tax_gross_wages: 10_000
+    taxable_earnings_for_social_security: 10_000
+    # 6.2% x 10,000, on each side.
+    employee_social_security_tax: 620
+    employer_social_security_tax: 620
+    # 1.45% x 10,000, on each side.
+    employee_medicare_tax: 145
+    employer_medicare_tax: 145
+    # EDD DE 3395: the 2025 rate is 1.2%. 1.2% x 10,000.
+    ca_employee_state_disability_insurance_contribution: 120
+    # 620 + 145 + 120.
+    employee_payroll_tax: 885
+
+- name: Case 2, the same box 1 wages without the premium input are all payroll tax wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 22_000
+    state_code: CA
+  output:
+    irs_employment_income: 22_000
+    payroll_tax_gross_wages: 22_000
+    # 6.2% x 22,000.
+    employee_social_security_tax: 1_364
+    # 1.45% x 22,000.
+    employee_medicare_tax: 319
+    # 1.2% x 22,000.
+    ca_employee_state_disability_insurance_contribution: 264
+    # 1,364 + 319 + 264.
+    employee_payroll_tax: 1_947
+
+- name: Case 3, payroll tax wages stop at zero when the premiums exceed box 1 wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 5_000
+    s_corp_shareholder_health_insurance_premiums: 8_000
+  output:
+    irs_employment_income: 5_000
+    payroll_tax_gross_wages: 0
+    employee_social_security_tax: 0
+    employee_medicare_tax: 0
+
+- name: Case 4, pre-tax contributions leave both kinds of wages and the shareholder's premiums leave only payroll tax wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    s_corp_shareholder_health_insurance_premiums: 9_000
+    # From another job.
+    pre_tax_health_insurance_premiums: 2_000
+  output:
+    # 60,000 - 2,000.
+    irs_employment_income: 58_000
+    # 60,000 - 2,000 - 9,000.
+    payroll_tax_gross_wages: 49_000
+
+- name: Case 5, each shareholder's premiums come off before the wage base and the Additional Medicare Tax threshold.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_wage_base:
+        age: 45
+        employment_income: 180_000
+        s_corp_shareholder_health_insurance_premiums: 10_000
+      below_threshold:
+        age: 45
+        employment_income: 215_000
+        s_corp_shareholder_health_insurance_premiums: 25_000
+      above_threshold:
+        age: 45
+        employment_income: 250_000
+        s_corp_shareholder_health_insurance_premiums: 20_000
+    tax_units:
+      tax_unit_1:
+        members: [below_wage_base]
+      tax_unit_2:
+        members: [below_threshold]
+      tax_unit_3:
+        members: [above_threshold]
+    households:
+      household_1:
+        members: [below_wage_base]
+        state_code: TX
+      household_2:
+        members: [below_threshold]
+        state_code: TX
+      household_3:
+        members: [above_threshold]
+        state_code: TX
+  output:
+    irs_employment_income: [180_000, 215_000, 250_000]
+    payroll_tax_gross_wages: [170_000, 190_000, 230_000]
+    # The 2025 wage base is 176,100.
+    taxable_earnings_for_social_security: [170_000, 176_100, 176_100]
+    # 6.2% x 170,000 and 6.2% x 176,100.
+    employee_social_security_tax: [10_540, 10_918.20, 10_918.20]
+    # 1.45% of all payroll tax wages.
+    employee_medicare_tax: [2_465, 2_755, 3_335]
+    # 0.9% x (230,000 - 200,000) for a single filer.
+    additional_medicare_tax: [0, 0, 270]
+    additional_medicare_tax_withheld: [0, 0, 270]
+
+- name: Case 6, the shareholder's premiums leave room under the wage base for self-employment income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 180_000
+    s_corp_shareholder_health_insurance_premiums: 20_000
+    taxable_self_employment_income: 50_000
+  output:
+    # 180,000 - 20,000.
+    payroll_tax_gross_wages: 160_000
+    # 176,100 - 160,000.
+    social_security_taxable_self_employment_income: 16_100
+
+- name: Case 7, unemployment taxes and state paid leave contributions on federal payroll tax wages leave out the shareholder's premiums.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      texas:
+        employment_income: 8_000
+        s_corp_shareholder_health_insurance_premiums: 3_000
+      connecticut:
+        employment_income: 60_000
+        s_corp_shareholder_health_insurance_premiums: 10_000
+      delaware:
+        employment_income: 60_000
+        s_corp_shareholder_health_insurance_premiums: 10_000
+    households:
+      household_1:
+        members: [texas]
+        state_code: TX
+      household_2:
+        members: [connecticut]
+        state_code: CT
+      household_3:
+        members: [delaware]
+        state_code: DE
+  output:
+    payroll_tax_gross_wages: [5_000, 50_000, 50_000]
+    # The federal unemployment wage base is 7,000.
+    taxable_earnings_for_federal_unemployment_tax: [5_000, 7_000, 7_000]
+    # Conn. Gen. Stat. 31-49g: 0.5% x 50,000.
+    ct_employee_paid_leave_contribution: [0, 250, 0]
+    # 19 Del. C. 3705: half of 0.8% x 50,000.
+    de_employee_paid_leave_contribution: [0, 0, 200]
+
+- name: Case 8, Maryland paid leave wages leave out the shareholder's premiums from 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    s_corp_shareholder_health_insurance_premiums: 10_000
+    state_code: MD
+  output:
+    payroll_tax_gross_wages: 50_000
+    md_famli_taxable_wages: 50_000
+    # Half of 0.9% x 50,000.
+    md_employee_famli_contribution: 225

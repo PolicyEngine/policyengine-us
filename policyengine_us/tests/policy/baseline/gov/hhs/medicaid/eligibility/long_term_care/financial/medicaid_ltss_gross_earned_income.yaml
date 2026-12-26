@@ -1,0 +1,24 @@
+# SSI counts wages as 42 U.S.C. 403(f)(5)(C) determines them (42 U.S.C.
+# 1382a(a)(1)(A)), and 42 U.S.C. 409(a)(2) leaves out what an employer pays under
+# a plan for its employees' medical expenses.
+
+- name: Case 1, premiums an S corporation pays for a shareholder are not earned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      shareholder:
+        employment_income: {2026: 24_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+      employee:
+        employment_income: {2026: 24_000}
+    households:
+      household_1:
+        members: [shareholder]
+        state_code: {2026: TX}
+      household_2:
+        members: [employee]
+        state_code: {2026: TX}
+  output:
+    # (24,000 - 6,000) / 12 and 24,000 / 12.
+    medicaid_ltss_gross_earned_income: [1_500, 2_000]
