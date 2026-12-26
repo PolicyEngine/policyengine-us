@@ -445,21 +445,21 @@
   absolute_error_margin: 0.005
   input:
     people:
-      parent: {age: 35, employment_income: 20_605}
+      parent: {age: {2025: 35}, employment_income: {2025: 20_605}}
       child:
-        age: 4
-        is_tax_unit_dependent: true
+        age: {2025: 4}
+        is_tax_unit_dependent: {2025: true}
         in_ccdf_provider_type: LICENSED_CENTER
         in_ccdf_ptq_level: BASE
     spm_units:
       family:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 25_200
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 25_200}
     households:
       home:
         members: [parent, child]
-        state_code: IN
-        county_str: MARION_COUNTY_IN
+        state_code: {2025: IN}
+        county_str: {2025: MARION_COUNTY_IN}
   output:
     # 231 * 52 / 12, with no copay.
     in_ccdf: 1_001.00
