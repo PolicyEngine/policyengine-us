@@ -1,0 +1,66 @@
+- name: Minnesota subtraction makes the standard deduction larger overall in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 58_790
+        deductible_mortgage_interest: 15_000
+        real_estate_taxes: 18_000
+        charitable_cash_donations: 6_188
+      spouse:
+        age: 30
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # The $29,900 standard deduction plus $2,844 exceeds $31,188. The 2025
+    # subtraction has no 1% floor.
+    mn_itemizing: false
+    mn_itemized_deductions: 31_188  # $15,000 + $10,000 + $6,188
+    mn_charity_subtraction: 2_844  # ($6,188 - $500) * 50%
+    mn_taxable_income: 26_046  # $58,790 - $29,900 - $2,844
+    mn_income_tax: 1_393.46  # $26,046 * 5.35%
+
+- name: Personal property tax makes itemized deductions exceed the standard deduction alone
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    real_estate_taxes: 9_700
+    mn_personal_property_taxes: 300
+    charitable_cash_donations: 5_000
+  output:
+    # The standard deduction plus half of gifts over $500 totals $17,200.
+    mn_itemized_deductions: 15_000
+    mn_itemizing: false
+    mn_deductions: 14_950
+    mn_charity_subtraction: 2_250
+    mn_taxable_income: 82_800
+
+- name: Minnesota's property tax cap makes the standard deduction and charity subtraction preferable
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    real_estate_taxes: 18_000
+    mn_personal_property_taxes: 300
+    charitable_cash_donations: 5_000
+  output:
+    mn_itemized_deductions: 15_000
+    mn_itemizing: false
+    mn_deductions: 14_950
+    mn_charity_subtraction: 2_250
+    mn_taxable_income: 82_800
