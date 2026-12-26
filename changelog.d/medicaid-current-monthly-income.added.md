@@ -1,0 +1,1 @@
+Allow each applicant to report current monthly household income for MAGI Medicaid and CHIP eligibility. For dependents claimed elsewhere, apply the below-poverty exception only when the claiming return is available and its income qualifies.
