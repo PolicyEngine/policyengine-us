@@ -1977,7 +1977,7 @@
       b2: {age: 16, is_in_secondary_school: true, employment_income_before_lsr: 6_720, weekly_hours_worked_before_lsr: 12}
       # Nobody here is in school.
       c: {age: 45, receives_ssi: true, pension_income: 1_200, own_children_in_household: 2}
-      c1: {age: 17, is_in_k12_school: false}
+      c1: {age: 4, is_in_k12_school: false}
       c2: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 6_720, weekly_hours_worked_before_lsr: 12}
     marital_units:
       a: {members: [a]}
@@ -2548,3 +2548,278 @@
       # 425 - 600 x 50%, then less the support; the same with $400.
       2026-08: [125, 225, 225, 325, 225]
       2026: [2_700, 2_900, 3_500, 4_000, 2_700]
+
+- name: False on school for one child doesn't make a school leaver of another one
+  period: 2026
+  input:
+    people:
+      # False for the child of 17 makes is_in_k12_school false for the pupil too.
+      # The pay can be a pupil's or a school leaver's.
+      a: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
+      a1: {age: 17, is_in_k12_school: false}
+      a2: {age: 16, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+      b: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
+      b1: {age: 17, is_in_k12_school: false}
+      b2: {age: 16, is_in_secondary_school: true, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+      # A child of 15 has to be in school.
+      c: {age: 40, self_employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 30, own_children_in_household: 2}
+      c1: {age: 17, is_in_k12_school: false}
+      c2: {age: 15, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 5}
+      d: {age: 40, self_employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 30, own_children_in_household: 2}
+      d1: {age: 17, is_in_k12_school: false}
+      d2: {age: 15, is_in_secondary_school: true, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 5}
+      # The child of 5 hasn't started school.
+      e: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
+      e1: {age: 5, is_in_k12_school: false}
+      e2: {age: 16, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+      # Only the child of 17 can have left school. The sister of 8 can't.
+      f: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
+      f1: {age: 17, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+      f2: {age: 8}
+      # Both left school. The first family can have the same entries.
+      g: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
+      g1: {age: 17, is_in_k12_school: false}
+      g2: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      e2: {members: [e2]}
+      f: {members: [f]}
+      f1: {members: [f1]}
+      f2: {members: [f2]}
+      g: {members: [g]}
+      g1: {members: [g1]}
+      g2: {members: [g2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+      g: {members: [g, g1, g2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+      g: {members: [g, g1, g2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+      e: {members: [e, e1, e2], state_code: NJ}
+      f: {members: [f, f1, f2], state_code: NJ}
+      g: {members: [g, g1, g2], state_code: NJ}
+  output:
+    nj_wfnj:
+      # 425 - 400 x 50% as long as the school isn't settled, 425 - 200 with the pupil's
+      # entry; 559 - 400 x 25% - 200 x 50%, then 559 - 400 x 50%; and for the school
+      # leaver 425 - 200 - 400 x 50%.
+      2026-07: [225, 225, 359, 359, 225, 25, 225]
+      # By law the first and the fifth family get 2,700, the third one gets 4,508, and
+      # the last one gets 500, see the next case.
+      2026: [2_900, 2_700, 4_008, 4_508, 2_900, 500, 2_900]
+
+- name: Two children who both left school can be entered as settled
+  period: 2026
+  input:
+    people:
+      a: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
+      a1: {age: 17, is_in_k12_school: false}
+      a2: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2], nj_wfnj_family_settled: {2026-01: true, 2026-07: true}}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # 425 - 200 without the pay in January; 425 - 200 - 400 x 50% in July.
+    nj_wfnj: {2026-01: 225, 2026-07: 25}
+
+- name: Support that a married parent pays comes off for the couple and the child
+  period: 2026
+  input:
+    people:
+      a: {age: 33, pension_income: 3_600, child_support_expense: 1_608}
+      a_spouse: {age: 30}
+      a1: {age: 6}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+  output:
+    # 12 x (559 - (300 - 134))
+    nj_wfnj: 4_716
+
+- name: Without marital units, a sister on the parent's tax return passes for the spouse
+  period: 2026
+  input:
+    people:
+      # The entries can also be those of the married couple before. By law the sister
+      # isn't in the unit: 12 x (425 - (300 - 134)) = 3,108.
+      a: {age: 33, pension_income: 3_600, child_support_expense: 1_608}
+      a_sister: {age: 30}
+      a1: {age: 6}
+    tax_units:
+      a: {members: [a, a_sister, a1]}
+    spm_units:
+      a: {members: [a, a_sister, a1]}
+    households:
+      a: {members: [a, a_sister, a1], state_code: NJ}
+  output:
+    nj_wfnj: 4_716
+
+- name: A sister who is entered as a dependent doesn't pass for the spouse
+  period: 2026
+  input:
+    people:
+      a: {age: 33, pension_income: 3_600, child_support_expense: 1_608}
+      a_sister: {age: 30, is_tax_unit_dependent: true}
+      a1: {age: 6}
+    tax_units:
+      a: {members: [a, a_sister, a1]}
+    spm_units:
+      a: {members: [a, a_sister, a1]}
+    households:
+      a: {members: [a, a_sister, a1], state_code: NJ}
+  output:
+    # The support doesn't come off, and the sister counts: 12 x (559 - 300). By law
+    # it is the same amount, 12 x (425 - (300 - 134)).
+    nj_wfnj: 3_108
+
+- name: Support that a parent's spouse pays comes off for the couple and the child
+  period: 2026
+  input:
+    people:
+      a: {age: 33}
+      a_spouse: {age: 35, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 30, child_support_expense: 3_000}
+      a1: {age: 6}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+  output:
+    # 7 x 559, and 5 x (559 - (600 x 50% - 250)) from August.
+    nj_wfnj: 6_458
+
+- name: Without marital units, a partner on the parent's tax return passes for the spouse
+  period: 2026
+  input:
+    people:
+      # The entries can also be those of the married couple before. By law a partner who
+      # isn't the child's parent isn't in the unit: 12 x 425 = 5,100.
+      a: {age: 33}
+      a_partner: {age: 35, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 30, child_support_expense: 3_000}
+      a1: {age: 6}
+    tax_units:
+      a: {members: [a, a_partner, a1]}
+    spm_units:
+      a: {members: [a, a_partner, a1]}
+    households:
+      a: {members: [a, a_partner, a1], state_code: NJ}
+  output:
+    nj_wfnj: 6_458
+
+- name: A partner who is entered as a dependent doesn't pass for the spouse
+  period: 2026
+  input:
+    people:
+      a: {age: 33}
+      a_partner: {age: 35, is_tax_unit_dependent: true, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 30, child_support_expense: 3_000}
+      a1: {age: 6}
+    tax_units:
+      a: {members: [a, a_partner, a1]}
+    spm_units:
+      a: {members: [a, a_partner, a1]}
+    households:
+      a: {members: [a, a_partner, a1], state_code: NJ}
+  output:
+    # The support doesn't come off, and the partner counts: 559 + 6 x (559 - 600 x 25%)
+    # + 5 x (559 - 600 x 50%). In an SPM unit of their own, the partner leaves the
+    # lawful 12 x 425 = 5,100.
+    nj_wfnj: 4_308
+
+- name: Parent ids name a stepparent on SSI like a parent
+  period: 2026
+  input:
+    people:
+      # A parent, or a stepparent who raises the child alone. The income of a parent
+      # counts. A stepparent's doesn't, and the child should get 12 x 214 = 2,568.
+      a: {age: 45, person_id: 1, receives_ssi: true, social_security: 3_600}
+      a1: {age: 8, person_id: 2, parent_1_id: 1}
+      # The id names the parent who lives elsewhere.
+      b: {age: 45, person_id: 3, receives_ssi: true, social_security: 3_600}
+      b1: {age: 8, person_id: 4, parent_1_id: 99}
+      # No ids.
+      c: {age: 45, person_id: 5, receives_ssi: true, social_security: 3_600}
+      c1: {age: 8, person_id: 6}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+  output:
+    nj_wfnj: [0, 2_568, 2_568]
+
+- name: A stepparent on SSI who raises the child alone can be entered as not settled
+  period: 2026-01
+  input:
+    people:
+      a: {age: 45, person_id: 1, receives_ssi: true, social_security: 3_600}
+      a1: {age: 8, person_id: 2, parent_1_id: 1}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1], nj_wfnj_family_settled: false}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    nj_wfnj: 214

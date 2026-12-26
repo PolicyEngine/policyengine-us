@@ -16,6 +16,12 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # Grade 5, the first grade that can be in a middle school, starts at 10. Not
 # parameterized because this is an imputation rather than a policy rule.
 MIDDLE_SCHOOL_AGE = 10
+# School is required from 6 to 16 in New Jersey (N.J.S.A. 18A:38-25). Of the ages
+# that is_in_k12_school takes as in school by default (5 to 17), a child can be
+# out of school at these.
+NOT_YET_REQUIRED_AGE = 5
+LEAVING_AGE = 16
+ADULT_AGE = 18
 
 
 class nj_wfnj_family_settled(Variable):
@@ -49,8 +55,10 @@ class nj_wfnj_family_settled(Variable):
     - The school of a child of 10 or older who earns money:
       is_in_secondary_school or nj_wfnj_is_middle_school_student. If
       is_full_time_student is entered for somebody, it has to be true for the pupil.
-      is_in_k12_school shows a school leaver only if it is false for everybody in
-      the unit: entered for one child, it is false for all people without an entry.
+      Entered for one child, is_in_k12_school is false for all people without an
+      entry. So it shows a school leaver only if it is false for everybody in the
+      unit, the child who earns is at least 16, and nobody else in the unit is 5, 16
+      or 17, because false can be meant for that other child.
 
     Where other facts show all this, enter true for the months. Before 2015, when
     the model's amounts for the program start, this is false.
@@ -165,11 +173,23 @@ class nj_wfnj_family_settled(Variable):
             (hours_matter | (pays_support & no_hours)) & earns & ~exempt & ~known
         )
 
+        # False on school can be meant for another child whom the law doesn't
+        # require to be in school.
+        old_enough_to_leave = age >= LEAVING_AGE
+        may_be_out = (old_enough_to_leave & (age < ADULT_AGE)) | (
+            (age >= NOT_YET_REQUIRED_AGE) & (age < NOT_YET_REQUIRED_AGE + 1)
+        )
+        others_may_be_out = person.spm_unit.sum(may_be_out) > may_be_out
+        left_school = (
+            old_enough_to_leave
+            & ~others_may_be_out
+            & ~person.spm_unit.any(person("is_in_k12_school", year))
+        )
         school_unknown = (
             child
             & earns
             & ~exempt
-            & person.spm_unit.any(person("is_in_k12_school", year))
+            & ~left_school
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
         settled = (may_lower | may_raise) & ~parent_unclear
