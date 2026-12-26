@@ -69,9 +69,15 @@ class nd_tanf_family_resources_eligible(Variable):
         equity = tax_unit.sum(where(head, fraction * total, 0))
 
         included = ~person("nd_tanf_receives_ssi", period)
-        assets = add(
-            person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
+        assets = sum(
+            np.round(person(source, year).astype(np.float64), 2)
+            for source in ("bank_account_assets", "stock_assets", "bond_assets")
         )
+        # Subtract everyone's accounts, including SSI recipients', before
+        # dividing cash that has no identified owner among the families.
+        unit_cash = np.round(spm("spm_unit_cash_assets", year).astype(np.float64), 2)
+        unassigned = max_(unit_cash - spm.sum(assets), 0)
         cash = tax_unit.sum(where(included, assets, 0))
+        cash += tax_unit.sum(where(head, unassigned / max_(spm.sum(head), 1), 0))
         size = tax_unit.sum(included)
         return tax_unit.any(head) & (size > 0) & within_limit(cash, equity, size, p)
