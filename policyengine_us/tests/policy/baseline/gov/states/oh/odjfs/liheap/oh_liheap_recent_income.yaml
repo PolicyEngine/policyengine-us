@@ -1,0 +1,75 @@
+- name: Case 1, steady income uses the annual amount when recent income is omitted.
+  period: 2026
+  input:
+    state_code: [OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [35, 35]
+    employment_income: [23_475, 30_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200]
+  output:
+    oh_liheap_countable_income: [23_475, 30_000]
+    oh_liheap: [184, 0]
+
+- name: Case 2, a recent drop can increase the payment or restore eligibility.
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [35, 35, 35, 35]
+    employment_income: [23_475, 23_475, 23_475, 30_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200, 1_200, 1_200]
+    oh_liheap_recent_income: [500, 0, 3_000, 500]
+  output:
+    oh_liheap_countable_income: [6_000, 0, 23_475, 6_000]
+    oh_liheap: [197, 197, 184, 197]
+
+# Annual limit = floor(15,650 * 1.75). Use unrounded twelfths.
+- name: Case 3, annualized recent income can equal the limit but cannot exceed it by one cent.
+  period: 2026
+  input:
+    state_code: [OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [35, 35, 35]
+    employment_income: [30_000, 30_000, 30_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200, 1_200]
+    oh_liheap_recent_income: [2282.249166666667, 2282.25, 2282.250833333333]
+  output:
+    oh_liheap_income_limit: [27_387, 27_387, 27_387]
+    oh_liheap_eligible: [true, true, false]
+    oh_liheap: [184, 184, 0]
+
+- name: Case 4, a reported zero affects only the household reporting it.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 30_000
+      second:
+        age: 35
+        employment_income: 30_000
+    spm_units:
+      reported:
+        members: [first]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        oh_liheap_recent_income: 0
+      omitted:
+        members: [second]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+    households:
+      one:
+        members: [first]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      two:
+        members: [second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_countable_income: [0, 30_000]
+    oh_liheap: [197, 0]

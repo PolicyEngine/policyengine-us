@@ -40,9 +40,9 @@ class oh_liheap_countable_income(Variable):
         # "Earned income of a child under the age of 18"; the Guidelines govern.
         social_security = max_(person("social_security", period), 0)
         counted = where(dependent_minor, 0, income) + social_security
-        # Nonqualified members' income is not prorated or excluded. Annual
-        # inputs represent the 12-month option; a separate favorable 30-day
-        # comparison and whole-dollar document processing are not modeled.
+        # Nonqualified members' income is not prorated or excluded.
+        # Compare net amounts so recent deductions are not taken twice.
+        # Whole-dollar document processing is not modeled.
         # Existing estate/financial inputs cannot capture all principal payouts,
         # nonretirement investment draws, royalties, or legal settlements, and
         # no input holds Utility Assistance income (Appendix XXIII, page 73).
@@ -57,4 +57,11 @@ class oh_liheap_countable_income(Variable):
         # twice. Spenddown, disability premium, legal-fee, and work-expense
         # reimbursement deductions (Appendix XXIII, pages 74-75) have no input.
         deductions = add(spm_unit, period, p.deductions)
-        return max_(spm_unit.sum(counted) - deductions, 0)
+        annual = max_(spm_unit.sum(counted) - deductions, 0)
+        # Start with the July 2025 application, as for sources and deductions.
+        if period.start < (2025, 7, 1):
+            return annual
+        recent = spm_unit("oh_liheap_recent_income", period)
+        # Treat 30 days as one month. Round only after annualizing.
+        annualized = np.round(recent.astype(np.float64) * MONTHS_IN_YEAR, 2)
+        return where(recent >= 0, min_(annual, annualized), annual)
