@@ -1,8 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
-    adults_yearly_income,
     is_in_adults_care,
-    is_within_fpg_limit,
+    is_within_income_limit,
 )
 
 
@@ -23,11 +22,14 @@ class ia_cca_income_eligible(Variable):
         enrolled = spm_unit("ia_cca_enrolled", period)
         # The family standard rises if any eligible child receives
         # special-needs care. Iowa Code 237A.13(2)"a" sets the higher limit
-        # "for children needing special needs care". If parent ids show who
-        # applies, that child must be in care on the adults' application.
+        # "for children needing special needs care". If the entries show the
+        # family, that child must be in care on the adults' application. A
+        # family between the two limits gets aid only for that child
+        # (ia_cca_covers_basic_care).
         person = spm_unit.members
+        uses_family_rules = spm_unit("ia_cca_uses_family_rules", period)
         has_special_needs_child = where(
-            spm_unit("ia_cca_minor_parent_is_known", period),
+            uses_family_rules,
             spm_unit.any(
                 is_in_adults_care(person, period)
                 & person("is_disabled", period.this_year)
@@ -59,19 +61,12 @@ class ia_cca_income_eligible(Variable):
         # ceiling, including its 85% MFI cap, is applied where it has effect:
         # as the copay-mechanism dispatch boundary in ia_cca_in_exit_tier.
         income_limit = where(enrolled, exit_limit, initial_limit)
-        # If parent ids show who applies, use the guideline in effect for
+        # If the entries show the family, use the guideline in effect for
         # Iowa's July-to-June year and compare to the cent.
-        within_fpg_limit = is_within_fpg_limit(
-            spm_unit,
-            period,
-            parameters,
-            adults_yearly_income(spm_unit, period, parameters),
-            spm_unit("ia_cca_family_size", period),
-            where(enrolled, exit_fpl_rate, initial_fpl_rate),
-        )
-        within_smi_limit = countable_income <= spm_unit("ia_cca_smi", period)
         return where(
-            spm_unit("ia_cca_minor_parent_is_known", period),
-            within_fpg_limit & (enrolled | within_smi_limit),
+            uses_family_rules,
+            is_within_income_limit(
+                spm_unit, period, parameters, has_special_needs_child
+            ),
             countable_income <= income_limit,
         )

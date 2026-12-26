@@ -35,7 +35,7 @@ class ia_cca_in_exit_tier(Variable):
             p.plus_basic,
         )
         exceeds_plus_limit = where(
-            spm_unit("ia_cca_minor_parent_is_known", period),
+            spm_unit("ia_cca_uses_family_rules", period),
             ~within_fpg_limit | (income > smi_cap),
             income > plus_limit,
         )

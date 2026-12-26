@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
-    is_in_adults_care,
+    is_covered,
 )
 from policyengine_us.variables.gov.states.ia.hhs.cca.copay.ia_cca_sliding_fee_level import (
     SLIDING_FEE_LEVELS,
@@ -22,7 +22,7 @@ class ia_cca_copay(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.hhs.cca.copay
         person = spm_unit.members
-        is_in_care_child = is_in_adults_care(person, period)
+        is_in_care_child = is_covered(person, period)
         children_in_care = spm_unit("ia_cca_children_in_care", period)
 
         # --- Mechanism A: CCA and CCA Plus sliding unit fee ---

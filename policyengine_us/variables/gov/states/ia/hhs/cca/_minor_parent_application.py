@@ -51,12 +51,19 @@ def child_count(person, period, children=None):
 
 
 def is_minor(person, period, parameters):
-    """Whether each person is a minor and not a tax unit head or spouse."""
+    """Whether each person is a minor and not a tax unit head or spouse.
+
+    Through 2026, the ages are those of the children whose earnings don't count,
+    with a higher age for a full-time student.
+    """
     year = period.this_year
     p = parameters(period).gov.states.ia.hhs.cca.income
-    return (person("age", year) <= p.minor_earnings_age) & ~person(
-        "is_tax_unit_head_or_spouse", year
+    age = person("age", year)
+    is_student = person("is_full_time_student", year)
+    is_young = (age <= p.minor_earnings_age) | (
+        is_student & (age <= p.minor_student_age)
     )
+    return is_young & ~person("is_tax_unit_head_or_spouse", year)
 
 
 def is_of_age(person, period, parameters):
@@ -78,6 +85,12 @@ def is_in_paid_care(person, period):
     return is_in_care(person, period) & (expenses > 0)
 
 
+def has_in_home_provider(person, period):
+    """Whether each person's provider comes to the home."""
+    provider_type = person("ia_cca_provider_type", period)
+    return provider_type == IACCAProviderType.IN_HOME
+
+
 def needs_aid(person, period):
     """Whether each person is a child in care who counts for the family fee.
 
@@ -86,9 +99,14 @@ def needs_aid(person, period):
     13-G, page 95). One bill may cover them all, so each of them counts.
     """
     in_care = is_in_care(person, period)
-    provider_type = person("ia_cca_provider_type", period)
-    in_home = in_care & (provider_type == IACCAProviderType.IN_HOME)
-    return is_in_paid_care(person, period) | (in_care & person.spm_unit.any(in_home))
+    in_home = in_care & has_in_home_provider(person, period)
+    on_minors = is_child_on_minors_application(person, period)
+    family_has_in_home = where(
+        on_minors,
+        person.spm_unit.any(in_home & on_minors),
+        person.spm_unit.any(in_home & ~on_minors),
+    )
+    return is_in_paid_care(person, period) | (in_care & family_has_in_home)
 
 
 def is_child_on_minors_application(person, period):
@@ -105,14 +123,44 @@ def is_child_on_minors_application(person, period):
 def is_in_adults_care(person, period):
     """Whether each person is a child in care on the adults' application.
 
-    A minor parent's own application takes that parent's children. Where ids
-    don't show who applies, every eligible child in care is on one application.
+    A minor parent's own application takes that parent's children. Where the
+    entries don't show whose child is in care, every eligible child in care is on
+    one application.
     """
-    on_adults_application = needs_aid(person, period) & ~is_child_on_minors_application(
-        person, period
+    on_adults_application = (
+        needs_aid(person, period)
+        & ~is_child_on_minors_application(person, period)
+        & ~person("ia_cca_outside_family", period)
     )
-    is_known = person.spm_unit("ia_cca_minor_parent_is_known", period)
-    return is_in_care(person, period) & (on_adults_application | ~is_known)
+    follows_family = person.spm_unit("ia_cca_uses_family_rules", period)
+    return is_in_care(person, period) & (on_adults_application | ~follows_family)
+
+
+def is_covered(person, period):
+    """Whether each person is a child in care whom the adults' application covers."""
+    return is_in_adults_care(person, period) & (
+        person("is_disabled", period.this_year)
+        | person.spm_unit("ia_cca_covers_basic_care", period)
+    )
+
+
+def payable_charges(spm_unit, period, is_paid_for):
+    """Return what Iowa pays for some of a family's children, before the fee.
+
+    Iowa pays the charge for each child up to that child's own ceiling: the rate
+    times the units of care. The in-home rate "is not a per-child amount. It is
+    the maximum amount paid for all the children in a family receiving in-home
+    care" (Employees' Manual 13-G, page 106). So all of them together also get no
+    more than the ceiling of the child with the most units. The entries don't
+    show if the children come at the same time. This takes it that they do.
+    """
+    person = spm_unit.members
+    ceiling = person("ia_cca_max_rate", period) * person("ia_cca_monthly_units", period)
+    capped = min_(person("pre_subsidy_childcare_expenses", period), ceiling)
+    in_home = is_paid_for & has_in_home_provider(person, period)
+    return spm_unit.sum(capped * (is_paid_for & ~in_home)) + min_(
+        spm_unit.sum(capped * in_home), spm_unit.max(ceiling * in_home)
+    )
 
 
 def children_in_care_on_same_application(person, period):
@@ -214,8 +262,8 @@ def is_in_adults_family(person, period, parameters):
 
     A child whose care is on a minor parent's application isn't (Employees'
     Manual 13-G, pages 55 and 56). Neither is a minor parent's partner of full age
-    who isn't the child, the spouse or the co-parent of one of the other adults.
-    Everyone else is.
+    who isn't the child, the spouse or the co-parent of one of the other adults,
+    nor someone whom the entries show to be outside the family. Everyone else is.
     """
     year = period.this_year
     on_minors_application = needs_aid(person, period) & is_child_on_minors_application(
@@ -235,7 +283,9 @@ def is_in_adults_family(person, period, parameters):
     )
     # A partner is someone whose child's other parent belongs to the family.
     is_partner = child_count(person, year, is_child_of(person, year, belongs)) > 0
-    return ~on_minors_application & (belongs | ~is_partner)
+    in_split_family = ~on_minors_application & (belongs | ~is_partner)
+    is_split = person.spm_unit("ia_cca_minor_parent_is_known", period)
+    return ~person("ia_cca_outside_family", period) & (in_split_family | ~is_split)
 
 
 def yearly_income(person, period, parameters, counts_earnings):
@@ -285,3 +335,32 @@ def is_within_fpg_limit(spm_unit, period, parameters, income, size, rate):
     )
     limit_in_cents = np.floor(np.round(guideline * np.float64(rate) * 100, 4))
     return np.round(income * 100) <= limit_in_cents
+
+
+def income_limit_rate(spm_unit, period, parameters, has_special_needs):
+    """Return the income limit as a share of the poverty guideline.
+
+    The limit depends on the care that a child needs (Iowa Code 237A.13(2)"a")
+    and is higher for an enrolled family (237A.14(1)).
+    """
+    p = parameters(period).gov.states.ia.hhs.cca.income.fpl_rate
+    return where(
+        spm_unit("ia_cca_enrolled", period),
+        where(has_special_needs, p.exit_special_needs, p.exit_basic),
+        where(has_special_needs, p.initial_special_needs, p.initial_basic),
+    )
+
+
+def is_within_income_limit(spm_unit, period, parameters, has_special_needs):
+    """Whether the income on the adults' application is within a care type's limit."""
+    is_within_smi = spm_unit("ia_cca_countable_income", period) <= spm_unit(
+        "ia_cca_smi", period
+    )
+    return is_within_fpg_limit(
+        spm_unit,
+        period,
+        parameters,
+        adults_yearly_income(spm_unit, period, parameters),
+        spm_unit("ia_cca_family_size", period),
+        income_limit_rate(spm_unit, period, parameters, has_special_needs),
+    ) & (spm_unit("ia_cca_enrolled", period) | is_within_smi)

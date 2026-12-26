@@ -17,7 +17,9 @@ class ia_cca_countable_income(Variable):
     parent ids show whose child is in care, a minor parent's own application
     is in ia_cca_minor_parent_benefit and no minor's earnings count here.
     Without ids, the model counts the earnings of anyone with their own child
-    in the household, whoever is in care. It incorrectly leaves out the wages
+    in the household, whoever is in care. The income of an adult who lives with
+    the family but isn't in it doesn't count (ia_cca_outside_family). The model
+    incorrectly leaves out the wages
     of a minor who applies for a child who isn't entered as theirs, and of a
     married minor who isn't entered as a tax unit head or spouse.
     """
@@ -50,7 +52,7 @@ class ia_cca_countable_income(Variable):
         counted_earned = spm_unit.sum(earned_per_person * ~excluded_minor)
         unearned_income = add(spm_unit, period, p.countable_income.unearned_sources)
         return where(
-            spm_unit("ia_cca_minor_parent_is_known", period),
+            spm_unit("ia_cca_uses_family_rules", period),
             adults_yearly_income(spm_unit, period, parameters) / MONTHS_IN_YEAR,
             counted_earned + unearned_income,
         )

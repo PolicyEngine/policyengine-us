@@ -1,9 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
+    income_limit_rate,
     is_within_fpg_limit,
     minor_parent_family,
     needs_aid,
     parents_meet_need,
+    payable_charges,
     yearly_income,
 )
 from policyengine_us.variables.gov.states.ia.hhs.cca.copay.ia_cca_exit_fee_level import (
@@ -71,21 +73,29 @@ class ia_cca_minor_parent_benefit(Variable):
 
         # The 85% median income cap is above these limits for families of this
         # size.
-        rates = p.income.fpl_rate
         income = spm_unit.sum(
             yearly_income(person, period, parameters, is_parent) * in_family
         )
-        limit_rate = where(
-            enrolled,
-            where(special_needs, rates.exit_special_needs, rates.exit_basic),
-            where(special_needs, rates.initial_special_needs, rates.initial_basic),
-        )
-        income_eligible = is_within_fpg_limit(
-            spm_unit, period, parameters, income, size, limit_rate
-        )
+        income_eligible, basic_care_eligible = [
+            is_within_fpg_limit(
+                spm_unit,
+                period,
+                parameters,
+                income,
+                size,
+                income_limit_rate(spm_unit, period, parameters, has_special_needs),
+            )
+            for has_special_needs in (special_needs, False)
+        ]
         in_exit_tier = enrolled & ~is_within_fpg_limit(
-            spm_unit, period, parameters, income, size, rates.plus_basic
+            spm_unit, period, parameters, income, size, p.income.fpl_rate.plus_basic
         )
+
+        # Between the two income limits, only a child with special needs gets
+        # aid. Families eligible without regard to income have no limit.
+        income_exception = spm_unit("ia_cca_income_exception", period)
+        covers_basic_care = basic_care_eligible | ~special_needs | income_exception
+        in_care = in_care & (is_disabled | spm_unit.project(covers_basic_care))
 
         # The fee per unit applies once, to the child with the most units. The
         # exit fee is a share of the cost of each child's care.
@@ -121,9 +131,8 @@ class ia_cca_minor_parent_benefit(Variable):
         )
 
         # Families eligible without regard to income pay no fee.
-        income_exception = spm_unit("ia_cca_income_exception", period)
         eligible = spm_unit("ia_cca_asset_eligible", period) & (
             (activity_eligible & income_eligible) | income_exception
         )
-        payment = spm_unit.sum(min_(charge, person("ia_cca_max_rate", period) * units))
+        payment = payable_charges(spm_unit, period, in_care)
         return eligible * max_(payment - where(income_exception, 0, fee), 0)

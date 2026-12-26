@@ -16,9 +16,6 @@ class ia_cca_has_special_needs_child(Variable):
         person = spm_unit.members
         is_eligible_child = person("ia_cca_eligible_child", period)
         is_disabled = person("is_disabled", period.this_year)
-        # If parent ids show who applies, only the family on the adults'
-        # application counts here.
-        is_counted = is_in_adults_family(person, period, parameters) | ~person.spm_unit(
-            "ia_cca_minor_parent_is_known", period
-        )
-        return spm_unit.any(is_eligible_child & is_disabled & is_counted)
+        # Only the family on the adults' application counts here.
+        in_family = is_in_adults_family(person, period, parameters)
+        return spm_unit.any(is_eligible_child & is_disabled & in_family)

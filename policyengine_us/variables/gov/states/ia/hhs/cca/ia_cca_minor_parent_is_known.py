@@ -1,9 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.hhs.cca._application_family import (
+    family_of,
+)
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     child_count,
+    has_in_home_provider,
     has_unlinked_child,
     hours_are_open,
     is_child_of,
+    is_in_care,
     is_in_paid_care,
     is_minor,
     may_have_unnamed_parent,
@@ -28,7 +33,10 @@ class ia_cca_minor_parent_is_known(Variable):
     shows whose the other children are. It is also false if someone reports a
     child whom no id links, and that person may be the other parent of a minor's
     child in care or that child may belong to the minor's family. And it is false
-    if the sources disagree on the hours of work that the minor needs.
+    if the sources disagree on the hours of work that the minor needs. If the
+    adults apply too, it is false unless the entries also show one family on
+    their application. Last, it is false if the only bill for in-home care is
+    entered for a minor's child and may cover the others.
     """
     definition_period = MONTH
     defined_for = StateCode.IA
@@ -77,6 +85,22 @@ class ia_cca_minor_parent_is_known(Variable):
                 | may_have_unnamed_parent(person, period, reports_child)
             )
         ) | (in_care & may_have_unnamed_parent(person, period, minor & reports_child))
+        # The adults may apply for the other children.
+        others_child_in_care = in_care & ~minors_child_in_care
+        _, _, is_settled = family_of(person, period, parameters, others_child_in_care)
+        is_adults_family_open = spm_unit.any(others_child_in_care) & ~spm_unit.any(
+            is_settled
+        )
+        # One bill for in-home care may cover children of both families.
+        in_home = is_in_care(person, period) & has_in_home_provider(person, period)
+        minors_in_home = in_home & is_child_of(person, year, minor)
+        others_in_home = in_home & ~minors_in_home
+        is_bill_open = (
+            spm_unit.any(minors_in_home & in_care)
+            & spm_unit.any(others_in_home)
+            & ~spm_unit.any(others_in_home & in_care)
+            & (spm_unit.sum(minors_in_home) < p.payment.in_home_min_children)
+        )
         minors_children = spm_unit.sum(minors_child_in_care)
         own_children_in_care = child_count(person, year, minors_child_in_care)
         shares_all_children = spm_unit.any(
@@ -88,6 +112,8 @@ class ia_cca_minor_parent_is_known(Variable):
             & spm_unit.any(in_care)
             & ~is_unclear
             & ~spm_unit.any(is_open)
+            & ~is_adults_family_open
+            & ~is_bill_open
             & ~hours_are_open(spm_unit, period, parameters, minors_child_in_care)
             & ((minors_children == 0) | shares_all_children)
         )

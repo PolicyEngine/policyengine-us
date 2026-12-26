@@ -11,8 +11,9 @@ class ia_cca_family_size(Variable):
     documentation = """
     This is the family on the adults' application. If parent ids show that a
     minor parent applies too, those are two families, and the minor's child in
-    care counts only in the minor's. Where ids don't show who applies, everyone
-    in the SPM unit counts here.
+    care counts only in the minor's. Someone whom the entries show to be outside
+    the family doesn't count (ia_cca_outside_family). Where the entries don't
+    show the family, everyone in the SPM unit counts here.
     """
     definition_period = MONTH
     defined_for = StateCode.IA
@@ -24,7 +25,7 @@ class ia_cca_family_size(Variable):
     def formula(spm_unit, period, parameters):
         in_family = is_in_adults_family(spm_unit.members, period, parameters)
         return where(
-            spm_unit("ia_cca_minor_parent_is_known", period),
+            spm_unit("ia_cca_uses_family_rules", period),
             max_(spm_unit.sum(in_family), 1),
             spm_unit("spm_unit_size", period.this_year),
         )
