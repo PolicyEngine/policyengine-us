@@ -59,16 +59,17 @@ READ_THE_START_DAY = (
 def fits_last_years_inputs(person, period):
     """Return whether last year's inputs without a start day fit each claim.
 
-    They do if the CLAIM_INPUTS are the same in both years. They also do if last year
-    has a payment entered in ks_ui without the wages behind it, and this year's inputs
-    give no earlier benefit year. Then no other claim can have been paid.
+    They do if the CLAIM_INPUTS are the same in both years and last year's weeks out of
+    work fit into the claim (see fits_one_claim). They also do if last year has a payment
+    entered in ks_ui without the wages behind it, and this year's inputs give no earlier
+    benefit year. Then no other claim can have been paid.
     """
     last_year = period.last_year
     had_earlier_year = person(EARLIER_YEAR[0], period) | person(EARLIER_YEAR[1], period)
     has_only_a_payment = (person("ks_ui", last_year) > 0) & (
         person("ks_ui_high_quarter_wages", last_year) <= 0
     )
-    return fits_one_claim(person, period, CLAIM_INPUTS) | (
+    return fits_one_claim(person, period, CLAIM_INPUTS, LONGEST_BENEFIT_YEAR_DAYS) | (
         has_only_a_payment & ~had_earlier_year
     )
 
