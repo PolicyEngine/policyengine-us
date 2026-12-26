@@ -55,7 +55,7 @@ class ia_cca_income_eligible(Variable):
             period,
             parameters,
             adults_yearly_income(spm_unit, period, parameters),
-            spm_unit("spm_unit_size", period.this_year),
+            spm_unit("ia_cca_family_size", period),
             where(enrolled, exit_fpl_rate, initial_fpl_rate),
         )
         within_smi_limit = countable_income <= spm_unit("ia_cca_smi", period)

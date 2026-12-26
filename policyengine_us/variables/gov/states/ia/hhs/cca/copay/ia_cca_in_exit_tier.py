@@ -31,7 +31,7 @@ class ia_cca_in_exit_tier(Variable):
             period,
             parameters,
             adults_yearly_income(spm_unit, period, parameters),
-            spm_unit("spm_unit_size", period.this_year),
+            spm_unit("ia_cca_family_size", period),
             p.plus_basic,
         )
         exceeds_plus_limit = where(

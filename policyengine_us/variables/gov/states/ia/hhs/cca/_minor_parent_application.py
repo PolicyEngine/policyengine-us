@@ -3,23 +3,48 @@
 IAC 441-170.1 defines "parent" as the parent of the child receiving child care
 assistance. So a minor is the parent on the application only for care of the
 minor's own child, not for a younger sibling's care. Parent ids show whose
-child is in paid care. The functions for income and limits serve only SPM units
-where they do (ia_cca_minor_parent_is_known).
+child is in paid care. The functions for families, income and limits serve only
+SPM units where they do (ia_cca_minor_parent_is_known).
 """
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    linked_child_count,
-    unlinked_parent,
 )
+
+
+def parent_rows(person, period):
+    """Return the rows of each person's parents in the household, or -1.
+
+    Parent ids name them. If the ids name only one parent in the household,
+    that parent's spouse is the other: someone who shares a marital unit with
+    the parent. A person who only reports a child isn't named.
+    """
+    rows = co_resident_parent_indices(person, period)
+    named, second = np.maximum(*rows), np.minimum(*rows)
+    spouse = np.where(named >= 0, _ssi_spouse_index(person, period)[named], -1)
+    return named, np.where(second >= 0, second, spouse)
 
 
 def is_child_of(person, period, parents):
     """Whether a boolean selection of people includes a co-resident parent."""
-    first, second = co_resident_parent_indices(person, period)
+    first, second = parent_rows(person, period)
     return ((first >= 0) & parents[first]) | ((second >= 0) & parents[second])
+
+
+def child_count(person, period, children=None):
+    """Count each person's children, or those in a boolean selection of people."""
+    rows = np.concatenate(
+        [
+            row if children is None else row[children]
+            for row in parent_rows(person, period)
+        ]
+    )
+    return np.bincount(rows[rows >= 0], minlength=person.count)
 
 
 def is_minor(person, period, parameters):
@@ -29,6 +54,12 @@ def is_minor(person, period, parameters):
     return (person("age", year) <= p.minor_earnings_age) & ~person(
         "is_tax_unit_head_or_spouse", year
     )
+
+
+def is_of_age(person, period, parameters):
+    """Whether each person is of full age. Marriage ends minority (Iowa Code 599.1)."""
+    is_married = _ssi_spouse_index(person, period.this_year) >= 0
+    return is_married | ~is_minor(person, period, parameters)
 
 
 def is_in_paid_care(person, period):
@@ -58,40 +89,73 @@ def is_in_adults_care(person, period):
 
 
 def has_unlinked_child(person, period):
-    """Whether each person has a child in the household whom no parent id names."""
+    """Whether each person reports a child whom no id or marriage links to them."""
     year = period.this_year
-    own_children = person("own_children_in_household", year)
-    return unlinked_parent(person, year) | (
-        own_children > linked_child_count(person, year)
+    linked = child_count(person, year)
+    return (person("is_parent", year) & (linked == 0)) | (
+        person("own_children_in_household", year) > linked
     )
+
+
+def may_have_unnamed_parent(person, period, reporters):
+    """Whether one of a selection of people may be a person's other parent.
+
+    The entries leave this open if the person's ids have room for another
+    parent and no marriage names one. A child of the parent whom the ids name is
+    the person's sibling.
+    """
+    year = period.this_year
+    first, second = parent_rows(person, year)
+    has_open_id = (person("parent_1_id", year) == 0) | (
+        person("parent_2_id", year) == 0
+    )
+    siblings = np.where(first >= 0, child_count(person, year, reporters)[first], 0)
+    return has_open_id & (second < 0) & (person.household.sum(reporters) > siblings)
 
 
 def minor_parent_family(person, period, parameters):
     """Return the parents and all members of a minor parent's own family.
 
     The family is the parents of the minor's child in care and those parents'
-    children. A second minor with a child whom no parent id names counts as the
-    other parent if the child in care names only one.
+    children.
     """
     year = period.this_year
-    minor = is_minor(person, period, parameters)
     minors_child_in_care = (
         person.spm_unit("ia_cca_minor_parent_is_known", period)
         & is_in_paid_care(person, period)
-        & is_child_of(person, year, minor)
+        & is_child_of(person, year, is_minor(person, period, parameters))
     )
-    has_open_id = (person("parent_1_id", year) == 0) | (
-        person("parent_2_id", year) == 0
-    )
-    is_other_parent = (
-        minor
-        & has_unlinked_child(person, period)
-        & person.spm_unit.any(minors_child_in_care & has_open_id)
-    )
-    is_parent = (
-        linked_child_count(person, year, minors_child_in_care) > 0
-    ) | is_other_parent
+    is_parent = child_count(person, year, minors_child_in_care) > 0
     return is_parent, is_parent | is_child_of(person, year, is_parent)
+
+
+def is_in_adults_family(person, period, parameters):
+    """Whether each person is in the family on the adults' application.
+
+    A child whose care is on a minor parent's application isn't (Employees'
+    Manual 13-G, pages 55 and 56). Neither is a minor parent's partner of full age
+    who isn't the child, the spouse or the co-parent of one of the other adults.
+    Everyone else is.
+    """
+    year = period.this_year
+    on_minors_application = is_in_paid_care(person, period) & person(
+        "ia_cca_in_minor_parent_family", period
+    )
+    of_age = is_of_age(person, period, parameters)
+    minors_child = is_child_of(person, year, is_minor(person, period, parameters))
+    has_minors_child = of_age & (child_count(person, year, minors_child) > 0)
+    adult = of_age & ~has_minors_child
+    adults_child = is_child_of(person, year, adult)
+    spouse = _ssi_spouse_index(person, year)
+    belongs = (
+        ~has_minors_child
+        | adults_child
+        | (child_count(person, year, adults_child) > 0)
+        | ((spouse >= 0) & adult[spouse])
+    )
+    # A partner is someone whose child's other parent belongs to the family.
+    is_partner = child_count(person, year, is_child_of(person, year, belongs)) > 0
+    return ~on_minors_application & (belongs | ~is_partner)
 
 
 def yearly_income(person, period, parameters, counts_earnings):
@@ -118,8 +182,11 @@ def yearly_income(person, period, parameters, counts_earnings):
 def adults_yearly_income(spm_unit, period, parameters):
     """Return the yearly income that counts on the adults' application."""
     person = spm_unit.members
-    counts_earnings = ~is_minor(person, period, parameters)
-    return spm_unit.sum(yearly_income(person, period, parameters, counts_earnings))
+    counts_earnings = is_of_age(person, period, parameters)
+    return spm_unit.sum(
+        yearly_income(person, period, parameters, counts_earnings)
+        * is_in_adults_family(person, period, parameters)
+    )
 
 
 def is_within_fpg_limit(spm_unit, period, parameters, income, size, rate):
