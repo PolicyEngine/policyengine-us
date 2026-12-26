@@ -3728,7 +3728,7 @@
 - name: Missing prior weekly amount at the highest possible threshold in 2026
   period: 2026
   input:
-    state_code: NV
+    state_code: [NV, NV, NV]
     nv_ui_high_quarter_wages: [10000, 10000, 10000]
     nv_ui_base_period_wages: [40000, 40000, 40000]
     nv_ui_quarters_with_wages: [4, 4, 4]

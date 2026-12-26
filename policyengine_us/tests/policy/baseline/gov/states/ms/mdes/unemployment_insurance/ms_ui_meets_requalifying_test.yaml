@@ -2942,7 +2942,7 @@
 - name: Missing prior weekly amount at the highest possible threshold in 2026
   period: 2026
   input:
-    state_code: MS
+    state_code: [MS, MS, MS]
     ms_ui_high_quarter_wages: [4160, 4160, 4160]
     ms_ui_base_period_wages: [12480, 12480, 12480]
     ms_ui_quarters_with_wages: [3, 3, 3]

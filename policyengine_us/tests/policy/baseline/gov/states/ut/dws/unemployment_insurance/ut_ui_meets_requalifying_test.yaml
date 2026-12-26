@@ -3276,7 +3276,7 @@
 - name: Missing prior weekly amount at the highest possible threshold in 2026
   period: 2026
   input:
-    state_code: UT
+    state_code: [UT, UT, UT]
     ut_ui_high_quarter_wages: [22100, 22100, 22100]
     ut_ui_base_period_wages: [34800, 34800, 34800]
     ut_ui_quarters_with_wages: [2, 2, 2]

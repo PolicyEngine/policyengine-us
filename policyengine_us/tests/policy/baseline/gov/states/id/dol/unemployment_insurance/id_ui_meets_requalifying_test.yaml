@@ -3247,7 +3247,7 @@
 - name: Missing prior weekly amount at the highest possible threshold in 2026
   period: 2026
   input:
-    state_code: ID
+    state_code: [ID, ID, ID]
     id_ui_high_quarter_wages: [7800, 7800, 7800]
     id_ui_base_period_wages: [11700, 11700, 11700]
     weeks_unemployed: [8, 8, 8]
