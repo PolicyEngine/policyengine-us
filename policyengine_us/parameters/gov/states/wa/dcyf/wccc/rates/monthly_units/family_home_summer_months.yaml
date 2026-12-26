@@ -1,0 +1,10 @@
+description: Washington applies summer school-age authorizations for family homes in these months under Working Connections Child Care.
+values:
+  2023-07-01: [7, 8]
+
+metadata:
+  unit: list
+  label: Washington WCCC family home summer months
+  reference:
+    - title: WAC 110-15-0205(4)-(5), Family home authorizations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0205
