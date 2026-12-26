@@ -70,6 +70,8 @@ def build(units):
                     itemized_deductions_less_salt={YEAR: u["base"]},
                     capped_property_taxes={YEAR: 0},
                     salt_deduction={YEAR: u["income_tax"]},
+                    # The entered total doesn't say which tax it holds.
+                    state_and_local_sales_tax={YEAR: 0},
                 )
             elif state == "ME":
                 common.update(

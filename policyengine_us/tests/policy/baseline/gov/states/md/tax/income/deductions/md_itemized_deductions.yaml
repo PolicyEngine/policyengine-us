@@ -19,6 +19,7 @@
     state_code: MD
     itemized_deductions_less_salt: 25_000
     capped_property_taxes: 10_000
+    state_and_local_sales_tax: 0
   output:
     md_itemized_deductions: 35_000
 
@@ -31,6 +32,7 @@
     state_code: MD
     itemized_deductions_less_salt: 25_000
     capped_property_taxes: 10_000
+    state_and_local_sales_tax: 0
   output:
     md_itemized_deductions: 35_000
 
@@ -43,6 +45,7 @@
     state_code: MD
     itemized_deductions_less_salt: 25_000
     capped_property_taxes: 10_000
+    state_and_local_sales_tax: 0
   output:
     # Base deductions: $35,000
     # Excess income: $300,000 - $200,000 = $100,000
@@ -59,6 +62,7 @@
     state_code: MD
     itemized_deductions_less_salt: 20_000
     capped_property_taxes: 10_000
+    state_and_local_sales_tax: 0
   output:
     # Base deductions: $30,000
     # Excess income: $250,000 - $200,000 = $50,000
@@ -75,6 +79,7 @@
     state_code: MD
     itemized_deductions_less_salt: 15_000
     capped_property_taxes: 10_000
+    state_and_local_sales_tax: 0
   output:
     # Base deductions: $25,000
     # Excess income: $150,000 - $100,000 = $50,000
@@ -91,6 +96,7 @@
     state_code: MD
     itemized_deductions_less_salt: 30_000
     capped_property_taxes: 10_000
+    state_and_local_sales_tax: 0
   output:
     # Base deductions: $40,000
     # Excess income: $400,000 - $200,000 = $200,000
@@ -123,6 +129,7 @@
     state_code: MD
     itemized_deductions_less_salt: 28_000
     capped_property_taxes: 10_000
+    state_and_local_sales_tax: 0
   output:
     # Base deductions: $38,000
     # Excess income: $350,000 - $200,000 = $150,000
@@ -142,6 +149,7 @@
     itemized_taxable_income_deductions_reduction: 5_405.405405
     salt_deduction: 0
     capped_property_taxes: 0
+    state_and_local_sales_tax: 0
   output:
     # Tax-General 10-218(b)(1): federal itemized deductions after section 68.
     # No income taxes to remove, so the whole reduction stays.
@@ -162,6 +170,7 @@
     itemized_taxable_income_deductions_reduction: 5_945.945946
     salt_deduction: 10_000
     capped_property_taxes: 0
+    state_and_local_sales_tax: 0
   output:
     # Tax-General 10-218(b)(3): the $10,000 of SALT is all income tax.
     # Pro rata restoration: $5,945.95 * $10,000 / $110,000 = $540.54.
@@ -181,6 +190,7 @@
     itemized_taxable_income_deductions_reduction: 0
     salt_deduction: 10_000
     capped_property_taxes: 4_000
+    state_and_local_sales_tax: 0
   output:
     # $30,000 + $4,000 property taxes; AGI is below the $200,000 phaseout.
     md_itemized_deductions: 34_000
@@ -197,6 +207,7 @@
     itemized_taxable_income_deductions_reduction: 3_700
     salt_deduction: 40_000
     capped_property_taxes: 15_000
+    state_and_local_sales_tax: 0
   output:
     # Income-tax component: $74,000 - $34,000 - $15,000 = $25,000.
     # $74,000 - $3,700 - $25,000 + $3,700 * $25,000 / $74,000 = $46,550.
@@ -217,3 +228,471 @@
     capped_property_taxes: 0
   output:
     md_itemized_deductions: 0
+
+- name: Maryland keeps sales tax up to the phased federal cap
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 550_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 20_000
+    state_withheld_income_tax: 4_000
+    state_and_local_sales_tax: 6_000
+  output:
+    # Cap = 40,000 - 30% of 50,000. Maryland subtracts 7.5% of 350,000.
+    salt_deduction: 25_000
+    md_itemized_deductions: 38_750
+
+- name: Maryland keeps sales tax when joint filers exceed the 2027 cap by one dollar
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: JOINT
+    adjusted_gross_income: 270_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 19_589
+    state_withheld_income_tax: 20_000
+    state_and_local_sales_tax: 21_216
+  output:
+    salt_deduction: 40_804
+    # 20,000 + 40,804 - 7.5% of 70,000.
+    md_itemized_deductions: 55_554
+
+- name: Maryland keeps sales tax below the federal cap
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 150_000
+    itemized_deductions_less_salt: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 2_000
+    state_and_local_sales_tax: 3_000
+  output:
+    md_itemized_deductions: 27_000
+
+- name: Maryland keeps sales tax on a tie but removes income tax when it wins by a cent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 4_000
+      bob:
+        real_estate_taxes: 4_000
+    tax_units:
+      income:
+        members: [alice]
+        filing_status: SINGLE
+        adjusted_gross_income: 150_000
+        itemized_deductions_less_salt: 20_000
+        state_withheld_income_tax: 3_000.01
+        state_and_local_sales_tax: 3_000
+      tie:
+        members: [bob]
+        filing_status: SINGLE
+        adjusted_gross_income: 150_000
+        itemized_deductions_less_salt: 20_000
+        state_withheld_income_tax: 3_000
+        state_and_local_sales_tax: 3_000
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+  output:
+    md_itemized_deductions: [24_000, 27_000]
+
+- name: Maryland keeps sales tax when either choice reaches the federal cap
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: JOINT
+    adjusted_gross_income: 190_000
+    itemized_deductions_less_salt: 30_000
+    real_estate_taxes: 35_000
+    state_withheld_income_tax: 12_000
+    state_and_local_sales_tax: 6_000
+  output:
+    md_itemized_deductions: 70_000
+
+- name: Maryland applies the full section 68 reduction when sales tax is claimed
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000_000
+    interest_deduction: 101_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 6_000
+  output:
+    # The full 101,000 + 4,000 + 6,000 is above the top bracket threshold.
+    # Section 68 takes 2/37 of 111,000. Maryland takes 7.5% of 800,000.
+    itemized_taxable_income_deductions_reduction: 6_000
+    md_itemized_deductions: 45_000
+
+- name: Maryland keeps property tax in full when the federal limit to taxable income binds
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 14_000
+      bob:
+        real_estate_taxes: 14_000
+    tax_units:
+      claims_income_tax:
+        members: [alice]
+        filing_status: SINGLE
+        adjusted_gross_income: 6_000
+        itemized_deductions_less_salt: 10_000
+        state_withheld_income_tax: 1_000
+        state_and_local_sales_tax: 600
+      claims_sales_tax:
+        members: [bob]
+        filing_status: SINGLE
+        adjusted_gross_income: 6_000
+        itemized_deductions_less_salt: 10_000
+        state_withheld_income_tax: 1_000
+        state_and_local_sales_tax: 1_200
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+  output:
+    # The model limits the federal deduction to income of 6,000. Schedule A has
+    # no such limit: 10,000 + 14,000 + 1,000 - 1,000 = 24,000, and
+    # 10,000 + 14,000 + 1,200 = 25,200.
+    salt_deduction: [6_000, 6_000]
+    md_itemized_deductions: [24_000, 25_200]
+
+- name: An entered federal total does not decide which tax Maryland keeps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 150_000
+    total_itemized_taxable_income_deductions: 40_000
+    itemized_deductions_less_salt: 30_000
+    itemized_taxable_income_deductions_reduction: 0
+    salt_deduction: 10_000
+    capped_property_taxes: 4_000
+    state_and_local_sales_tax: 800
+  output:
+    # No income tax is withheld, so sales tax wins: 30,000 + 4,000 + 800.
+    md_itemized_deductions: 34_800
+
+- name: Maryland keeps an entered capped property tax when income tax wins
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 150_000
+    itemized_deductions_less_salt: 20_000
+    capped_property_taxes: 4_000
+    state_withheld_income_tax: 5_000
+    state_and_local_sales_tax: 3_000
+  output:
+    # 20,000 + 4,000. The income tax is removed.
+    md_itemized_deductions: 24_000
+
+- name: Another household's entered federal deduction leaves Maryland's sales tax in place
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        age: 40
+        employment_income: 80_000
+        deductible_mortgage_interest: 20_000
+        real_estate_taxes: 4_000
+      bob:
+        age: 40
+        employment_income: 90_000
+        real_estate_taxes: 5_000
+    tax_units:
+      computed:
+        members: [alice]
+        filing_status: SINGLE
+        capped_property_taxes: 4_000
+        state_withheld_income_tax: 2_000
+        state_and_local_sales_tax: 3_000
+      entered:
+        members: [bob]
+        filing_status: SINGLE
+        capped_property_taxes: 5_000
+        state_withheld_income_tax: 4_000
+        state_and_local_sales_tax: 1_000
+        salt_deduction: 9_000
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+  output:
+    # First: 20,000 + 4,000 + 3,000, as when it runs alone. Second: income tax
+    # wins, so 5,000 of property tax.
+    md_itemized_deductions: [27_000, 5_000]
+
+- name: The same first household runs alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MD
+    filing_status: SINGLE
+    employment_income: 80_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    capped_property_taxes: 4_000
+    state_withheld_income_tax: 2_000
+    state_and_local_sales_tax: 3_000
+  output:
+    md_itemized_deductions: 27_000
+    md_income_tax: 2_313
+
+- name: Maryland joint filers one cent below, at and above the $39,998.80 SALT cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 36_998.74
+      bob:
+        real_estate_taxes: 36_998.74
+      carol:
+        real_estate_taxes: 36_998.74
+    tax_units:
+      below:
+        members: [alice]
+        filing_status: JOINT
+        adjusted_gross_income: 500_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.05
+      tie:
+        members: [bob]
+        filing_status: JOINT
+        adjusted_gross_income: 500_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.06
+      above:
+        members: [carol]
+        filing_status: JOINT
+        adjusted_gross_income: 500_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.07
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+      third:
+        members: [carol]
+        state_code: MD
+  output:
+    # IRC 164: 40,000 - 30% of 4 = 39,998.80.
+    # MD reduction = 7.5% of 300,004 = 22,500.30.
+    # Below: 40,000 + 36,998.74 - 22,500.30. At/above: 40,000 + 39,998.80 - 22,500.30.
+    md_itemized_deductions: [54_498.44, 57_498.50, 57_498.50]
+
+- name: Maryland joint filers one cent below, at and above the $32,767.90 SALT cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 29_767.87
+      bob:
+        real_estate_taxes: 29_767.87
+      carol:
+        real_estate_taxes: 29_767.87
+    tax_units:
+      below:
+        members: [alice]
+        filing_status: JOINT
+        adjusted_gross_income: 524_107
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.02
+      tie:
+        members: [bob]
+        filing_status: JOINT
+        adjusted_gross_income: 524_107
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.03
+      above:
+        members: [carol]
+        filing_status: JOINT
+        adjusted_gross_income: 524_107
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.04
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+      third:
+        members: [carol]
+        state_code: MD
+  output:
+    # IRC 164: 40,000 - 30% of 24,107 = 32,767.90.
+    # MD reduction = 7.5% of 324,107 = 24,308.025.
+    # Below: 40,000 + 29,767.87 - 24,308.025. At/above: 40,000 + 32,767.90 - 24,308.025.
+    md_itemized_deductions: [45_459.845, 48_459.88, 48_459.88]
+
+- name: Maryland joint filers one cent below, at and above the $24,998.80 SALT cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 21_998.79
+      bob:
+        real_estate_taxes: 21_998.79
+      carol:
+        real_estate_taxes: 21_998.79
+    tax_units:
+      below:
+        members: [alice]
+        filing_status: JOINT
+        adjusted_gross_income: 550_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.00
+      tie:
+        members: [bob]
+        filing_status: JOINT
+        adjusted_gross_income: 550_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.01
+      above:
+        members: [carol]
+        filing_status: JOINT
+        adjusted_gross_income: 550_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.02
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+      third:
+        members: [carol]
+        state_code: MD
+  output:
+    # IRC 164: 40,000 - 30% of 50,004 = 24,998.80.
+    # MD reduction = 7.5% of 350,004 = 26,250.30.
+    # Below: 40,000 + 21,998.79 - 26,250.30. At/above: 40,000 + 24,998.80 - 26,250.30.
+    md_itemized_deductions: [35_748.49, 38_748.50, 38_748.50]
+
+- name: Maryland keeps sales tax before FAMLI contributions begin
+  period: 2026
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_100
+  output:
+    md_itemized_deductions: 27_100
+
+- name: Maryland removes income tax when employee FAMLI contributions decide the election
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_100
+  output:
+    # Income tax includes 0.45% of $50,000, bringing it to $3,225.
+    md_itemized_deductions: 24_000
+
+- name: Maryland counts the employee FAMLI share paid by the employer
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    employer_state_payroll_premium_deduction_share: 0
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_100
+  output:
+    md_itemized_deductions: 24_000
+
+- name: Maryland removes income tax when sales tax falls one cent short including FAMLI
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_224.99
+  output:
+    md_itemized_deductions: 24_000
+
+- name: Maryland keeps sales tax on an exact tie including FAMLI
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_225
+  output:
+    md_itemized_deductions: 27_225
+
+- name: Maryland keeps personal property tax alongside elected sales tax
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 80_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    personal_property_taxes: 600
+    state_withheld_income_tax: 2_000
+    state_and_local_sales_tax: 3_000
+  output:
+    md_itemized_deductions: 27_600

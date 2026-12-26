@@ -1,0 +1,1 @@
+Fixed Maryland itemized deductions to retain elected general sales tax and deductible personal property tax up to the federal limit, counting the employee share of Maryland family leave contributions as income tax from 2027 even when the employer pays it.

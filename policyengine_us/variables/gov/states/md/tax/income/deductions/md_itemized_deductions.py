@@ -23,12 +23,35 @@ class md_itemized_deductions(Variable):
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
-        # Base itemized deductions (federal itemized deductions less SALT plus capped property taxes)
-        base_itemized = add(
+        # Tax-General 10-218(b)(3) removes only income tax claimed on Schedule A.
+        cap = tax_unit("salt_cap", period)
+        capped_property_tax = tax_unit("capped_property_taxes", period)
+        property_tax = capped_property_tax + tax_unit(
+            "personal_property_tax_deduction", period
+        )
+        # Match state_and_local_sales_or_income_tax, including the employee
+        # FAMLI share whether withheld or paid by the employer (Rev. Rul. 2025-4).
+        income_tax = tax_unit_non_dep_add(
             tax_unit,
             period,
-            ["itemized_deductions_less_salt", "capped_property_taxes"],
+            [
+                "state_withheld_income_tax",
+                "local_income_tax",
+                "md_employee_famli_contribution",
+                "md_famli_employer_pickup",
+            ],
         )
+        sales_tax = tax_unit("state_and_local_sales_tax", period)
+        salt_with_income_tax = min_(cap, property_tax + income_tax)
+        salt_with_sales_tax = min_(cap, property_tax + sales_tax)
+        # Elect sales tax on a federal tie. The sum and the phased cap can
+        # differ by a few float32 steps. Limit the tolerance to half a cent.
+        steps = 4 * np.spacing(np.abs(salt_with_income_tax).astype(np.float32))
+        tolerance = min_(steps, 0.005)
+        # An entered salt_deduction does not identify the elected tax.
+        claims_sales_tax = salt_with_income_tax - salt_with_sales_tax <= tolerance
+        allowed_salt = where(claims_sales_tax, salt_with_sales_tax, capped_property_tax)
+        base_itemized = tax_unit("itemized_deductions_less_salt", period) + allowed_salt
         if parameters(period).gov.irs.deductions.itemized.limitation.obbb.applies:
             # Tax-General 10-218(b)(1) starts from federal itemized deductions
             # after the section 68 reduction R, and 10-218(b)(3) subtracts
