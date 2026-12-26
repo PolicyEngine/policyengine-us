@@ -470,3 +470,36 @@
     # Both children qualify. (20 + 10) × $30 = $900, below the $1,000 bill.
     va_ccsp: 900
     va_ccsp_child_eligible: [false, true, true]
+
+- name: Average monthly attendance retains fractional days.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 0
+        immigration_status: CITIZEN
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 21.67
+        childcare_hours_per_day: 8
+        va_ccsp_provider_type: CENTER
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # 21.67 × $30 = $650.10, below the $1,000 bill with no copay.
+    va_ccsp: 650.10

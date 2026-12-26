@@ -2,12 +2,14 @@ from policyengine_us.model_api import *
 
 
 class va_ccsp_reimbursable_days(Variable):
-    value_type = int
+    value_type = float
     entity = Person
     label = "Virginia CCSP reimbursable days in the month"
     documentation = (
         "Total payable days, including attendance and any authorized "
-        "reimbursable absences or provider closures."
+        "reimbursable absences or provider closures. Defaults to average monthly "
+        "attendance. If anyone enters reimbursable days for a month, everyone "
+        "else in the simulation without an entry reads zero days that month."
     )
     definition_period = MONTH
     unit = "days"
