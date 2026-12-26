@@ -37,14 +37,20 @@ class ut_ui(Variable):
     One claim per year: inputs describe one claim with weeks in the simulated
     calendar year.
 
-    Inputs: ut_ui_base_period_wages, ut_ui_high_quarter_wages and
-    ut_ui_quarters_with_wages describe the standard base period.
-    ut_ui_gross_weekly_earnings describes one representative claimed week and
-    applies to every claimed week. weeks_unemployed counts claimed weeks of
-    unemployment, the waiting week included, which the model deducts. A week
-    of full-time work (generally 40 hours, R994-207-102(1)(a)) is not a week
-    of unemployment under § 35A-4-207(1)(a), so leave such weeks out of
-    weeks_unemployed; the model has no hours input.
+    Base period. ut_ui_base_period_wages, ut_ui_high_quarter_wages and
+    ut_ui_quarters_with_wages describe the base period that applies to the
+    claim: the regular one or, for a claimant without enough wages in it, the
+    alternate one, the last four completed calendar quarters
+    (§ 35A-4-201(1)(a)-(b)). The tests and the benefit formulas are the same
+    for both. The caller works out which one applies, as
+    ut_ui_base_period_wages explains; the model does not compare them.
+
+    Other inputs: ut_ui_gross_weekly_earnings describes one representative
+    claimed week and applies to every claimed week. weeks_unemployed counts
+    claimed weeks of unemployment, the waiting week included, which the model
+    deducts. A week of full-time work (generally 40 hours, R994-207-102(1)(a))
+    is not a week of unemployment under § 35A-4-207(1)(a), so leave such weeks
+    out of weeks_unemployed; the model has no hours input.
 
     Later benefit years. A person "applying for benefits in a successive
     benefit year" needs "subsequent employment since the effective date of the
@@ -185,7 +191,8 @@ class ut_ui(Variable):
       does not apply: each keeps the last value entered.
     - A claim filed in January before the year's first Sunday normally takes
       effect in December. Describe one filed on January 1 or 2, 2027 as a 2026
-      claim, with a base period that ends June 30, 2026.
+      claim, with a regular base period that ends June 30, 2026, or an
+      alternate one that ends September 30, 2026.
 
     Amounts fixed when a claim takes effect. The maximum and the monetary
     requirement belong to the year the claim takes effect, but the model uses
@@ -215,17 +222,17 @@ class ut_ui(Variable):
     benefit $1 above 1/26 minus $5. The formula follows the statute for
     high-quarter wages of $20,332.00 through $21,059.99.
 
-    Not modeled: the alternate base period; the workers' compensation
-    extended base period (§ 35A-4-404); non-monetary eligibility;
-    disqualifications; pension (§ 35A-4-401(2)(c)), severance and workers'
-    compensation offsets; emergency and approved-training waiting-week
-    waivers (§§ 35A-4-403(2)(b), 35A-4-403.5); weeks with varying earnings;
-    liable-state and combined-wage claims; Extended Benefits and training
-    extensions; work sharing; and child-support and income-tax withholding
-    from payments, which do not change the benefit. Utah has no dependents'
-    allowance or unemployment-rate duration schedule. The annual
-    insured-wage computation behind the maximum is represented by the
-    published 2026 amount.
+    Not modeled: automatic choice between the regular and alternate base
+    periods; the workers' compensation extended base period (§ 35A-4-404);
+    non-monetary eligibility; disqualifications; pension (§ 35A-4-401(2)(c)),
+    severance and workers' compensation offsets; emergency and
+    approved-training waiting-week waivers (§§ 35A-4-403(2)(b), 35A-4-403.5);
+    weeks with varying earnings; liable-state and combined-wage claims;
+    Extended Benefits and training extensions; work sharing; and child-support
+    and income-tax withholding from payments, which do not change the benefit.
+    Utah has no dependents' allowance or unemployment-rate duration schedule.
+    The annual insured-wage computation behind the maximum is represented by
+    the published 2026 amount.
 
     Microsimulation limitation: claim-specific wage, quarter, earnings, weeks
     and claim-history inputs default to zero or false and are not imputed, so
@@ -243,6 +250,7 @@ class ut_ui(Variable):
         "https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html",
         "https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1",
         "https://jobs.utah.gov/ui/FAQ.html",
+        "https://jobs.utah.gov/ui/jobseeker/claimantguide.pdf#page=8",
         # The maximum for benefit years that began in 2025
         "https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2",
         # The test for a later benefit year, and when a claim takes effect:
