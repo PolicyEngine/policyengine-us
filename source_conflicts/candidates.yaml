@@ -19468,8 +19468,9 @@ candidates:
     from: 2027
     to: 2027
     type: federal-fiscal
-  question: Are Ohio's July 2026-May 2027 HEAP limits for households of 9 and 10 the Consumers' Counsel sheet's
-    $96,946 and $99,010, or the HHS FFY2026 60%-of-SMI amounts of $96,944 and $99,007?
+  question: Are Ohio's July 2026-May 2027 HEAP limits for households of eight or more the 2026-2027 Guidelines' 60%
+    of the FFY2027 SMI ($97,546 for size 8), or the Consumers' Counsel sheet's amounts based on the FFY2026 SMI
+    ($94,881 for size 8)?
   sources:
   - kind: statute
     citation: 42 U.S.C. 8624(b)(2)(B)
@@ -19480,15 +19481,20 @@ candidates:
   - kind: guidance
     citation: HHS Attachment 4, SMI for optional use in FY26 and mandatory use in FY27, Ohio row
     url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=5
+  - kind: manual
+    citation: Ohio 2026-2027 Energy Assistance Programs Guidelines (July 1, 2026), section E-2.2
+    url: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=8
   - kind: guidance
     citation: Office of the Ohio Consumers' Counsel, Home Energy Assistance Program fact sheet (August 2026)
     url: https://occ.ohio.gov/sites/default/files/2026-08/OCC-Home-Energy-Assistance-Program-HEAP_0.pdf#page=1
   readings:
     statute: No statute supplied; both sets are within 60% of the FFY2027 SMI ($99,667 and $101,787), which HHS
-      makes optional for FY2026 and mandatory for FY2027. The HHS FFY2026 table gives $96,944 and $99,007.
-    other: The Consumers' Counsel sheet prints $96,946 and $99,010, $2 and $3 above the FFY2026 table.
+      makes optional for FY2026 and mandatory for FY2027. The Guidelines print the FFY2027 amounts, $97,546 to
+      $106,029 for sizes 8 to 12.
+    other: The Consumers' Counsel sheet prints the HHS FFY2026 amounts for sizes 8, 11 and 12, and $96,946 and $99,010
+      for sizes 9 and 10, $2 and $3 above the FFY2026 table.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/oh/odjfs/liheap/eligibility/oh_liheap_income_limit.py
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/smi_year_lag.yaml
@@ -19496,10 +19502,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9975
   state: unreviewed
-  note: PE-US uses the HHS FFY2026 amounts, reusing the FFY2026 SMI for the 2026-27 season (a one-year lag the parameter
-    calls inferred), and the comment records that the sheet's figures for sizes 9 and 10 exceed even unrounded 60%
-    of the FFY2026 SMI (oh_liheap_income_limit.py, eligibility/smi_year_lag.yaml, liheap_smi_limit in gov/hhs/hhs_smi.py).
-    Verify the sheet and which figures the agency applies.
+  note: PE-US follows the Guidelines, issued by the department that runs the program, and uses the FFY2027 SMI for the
+    2026-27 season (oh_liheap_income_limit.py, eligibility/smi_year_lag.yaml, liheap_smi_limit in gov/hhs/hhs_smi.py).
 - id: us-oh:heap-awards-above-150-percent-poverty
   program: liheap
   years:
@@ -19515,6 +19519,9 @@ candidates:
   - kind: worksheet
     citation: 2021 and 2023 FINAL benefit workbooks, Table 4 (page 29)
     url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=1
+  - kind: worksheet
+    citation: Ohio FY2026 draft benefit matrix, POV VS. PERCENT row 110, columns D and E (zero above 150%) and Plus6% A108 and Minus6% A109 (150+)
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx
   readings:
     statute: No statutory rule supplied; Tables 2B and 2C pay the 150+ row through the 175% limit.
     other: Table 4 pays zero above 150%.
@@ -19871,6 +19878,45 @@ candidates:
   note: 'PE-US follows the Guidelines: from July 2022 the limit is 175% of the poverty guideline for every household
     size, and the comment records the FY2023 plan''s 60% SMI (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml,
     oh_liheap_income_limit.py). Reconcile the agency sources for sizes 1-7.'
+- id: us-oh:heap-pipp-main-heating-source
+  program: liheap
+  years:
+    from: 2021
+    to: 2027
+    type: program
+    note: program year as the program defines it
+  question: Does PIPP Plus enrollment reduce HEAP if the plan covers only a utility other than the main heating source?
+  sources:
+  - kind: manual
+    citation: Ohio 2026-2027 Energy Assistance Programs Guidelines, Appendix XXI, page 75
+    url: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=75
+  - kind: worksheet
+    citation: Ohio 2021 FINAL HEAP Benefit Matrix, Table 2A
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=12
+  - kind: worksheet
+    citation: Ohio 2023 FINAL LIHEAP Benefit Matrix, Table 2A
+    url: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=12
+  - kind: worksheet
+    citation: Ohio FY2026 draft LIHEAP Benefit Matrix, PAYMENTS with Discount, Table 2A
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx
+  - kind: guidance
+    citation: Ohio January 2025 HEAP FAQ for Customers, question 2
+    url: https://wofb.org/wp-content/uploads/2025/01/ATTACHMENT-2025-5-HEAP-FAQ-for-Customers.pdf#page=1
+  readings:
+    statute: No statutory rule supplied. Appendix XXI says "Enrolled in the Percentage of Income Payment Plan Plus
+      for your main heating source", excluding oil, kerosene, coal and wood.
+    other: Table 2A in all three matrices prints 25% of the targeted award for those central households. The FAQ says "those on both HEAP and
+      PIPP receive a 75% HEAP reduction".
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/liheap/oh_liheap.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13193
+  state: unreviewed
+  note: For every fuel and region, reported enrollment reduces the award by 75% of the central non-targeted
+    payment. Whether to reduce it when enrollment covers only another utility remains open, including for
+    gas heating with PIPP Plus on electricity alone.
 - id: us-oh:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
