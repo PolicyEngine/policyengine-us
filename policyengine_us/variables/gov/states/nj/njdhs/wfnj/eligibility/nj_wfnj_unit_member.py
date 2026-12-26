@@ -8,8 +8,9 @@ class nj_wfnj_unit_member(Variable):
     definition_period = MONTH
     defined_for = StateCode.NJ
     documentation = """
-    Everybody in the SPM unit counts, also a partner who isn't the child's
-    parent, or a relative beside a parent. The rule leaves such adults out
+    Everybody in the SPM unit counts, apart from people on SSI and people whose
+    immigration status rules them out. That includes a partner who isn't the
+    child's parent, or a relative beside a parent. The rule leaves these out
     (10:90-2.7(a)1). Enter them in an SPM unit of their own to do the same.
     """
     # N.J.A.C. 10:90-2.8(a)2-4

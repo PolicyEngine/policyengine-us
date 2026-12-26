@@ -46,6 +46,13 @@ class nj_wfnj_countable_earned_income_person(Variable):
         profit = np.round(business.astype(np.float64), 2) + np.round(
             sstb.astype(np.float64), 2
         )
+        # The model pays a pregnant woman without a child at home, whom the state
+        # plan leaves out. This rule doesn't add to her grant.
+        unit = person.spm_unit
+        childless_pregnancy = unit.any(person("is_pregnant", year)) & ~unit.any(
+            person("nj_wfnj_dependent_child", period)
+        )
+        profit = where(childless_pregnancy, 0, profit)
         only_self_employed = (profit > 0) & (
             person("employment_income_before_lsr", year) <= 0
         )

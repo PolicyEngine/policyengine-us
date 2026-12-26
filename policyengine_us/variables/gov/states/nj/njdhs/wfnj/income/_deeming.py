@@ -62,6 +62,8 @@ def counted_parents(person, year, children, families, on_ssi):
     Children whom parent ids name are left to those ids. For the others, an
     entry of ``own_children_in_household`` decides. If two people have one and
     the younger may be the other's child, it doesn't settle whose child this is.
+    Nor does the entry of somebody more than 50 years older than the child, if
+    somebody else in the home can be the parent.
 
     Many SSI recipients live with children who aren't theirs. So without an
     entry that decides, they count only where nobody else can be the parent:
@@ -124,6 +126,16 @@ def counted_parents(person, year, children, families, on_ssi):
         )
         possible = here & old_enough & not_too_old & (same_spm_unit | ~has_family)
         in_couple = np.where(lives_with_partner, marital.sum(possible), possible)
+        somebody_else = person.household.sum(possible) > in_couple
+        # More than 50 years older than the child, beside somebody who can be the
+        # parent: the entry can be about a grown child.
+        unsettled = unsettled | (
+            here
+            & same_spm_unit
+            & unnamed[other]
+            & (years_older > MAX_YEARS_OLDER)
+            & somebody_else
+        )
         by_age = by_age | (
             here
             & old_enough_for_all
@@ -134,7 +146,7 @@ def counted_parents(person, year, children, families, on_ssi):
                 (heads_tax_unit & (tax_unit == tax_unit[other]))
                 | (heads_spm_unit & same_spm_unit)
             )
-            & (person.household.sum(possible) <= in_couple)
+            & ~somebody_else
         )
     decided = entered & ~unsettled & person.spm_unit.any(unnamed)
     return presumed & (decided | by_age)
@@ -213,12 +225,13 @@ def support_paid(person, period):
 def after_support_paid(spm_unit, period, income):
     """Yearly income less the support that unit members pay, down to zero.
 
-    A pregnant woman without a child in the unit isn't eligible for TANF by the
-    state plan. The model pays her a grant, so the deduction doesn't add to it.
+    A pregnant woman without a child at home isn't eligible for TANF by the state
+    plan. The model pays her a grant, so the deduction doesn't add to it. A child
+    who is left out for SSI or immigration status is still a child at home.
     """
     person = spm_unit.members
     in_unit = person("nj_wfnj_unit_member", period)
-    has_child = spm_unit.any(person("nj_wfnj_dependent_child", period) & in_unit)
+    has_child = spm_unit.any(person("nj_wfnj_dependent_child", period))
     paid = spm_unit.sum(support_paid(person, period) * in_unit) * has_child
     return income - min_(paid, max_(income, 0))
 

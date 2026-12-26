@@ -1054,7 +1054,7 @@
   input:
     people:
       a: {age: 37}
-      a1: {age: 9, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+      a1: {age: 11, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
       b: {age: 37}
       b1: {age: 12, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
     marital_units:
@@ -1069,7 +1069,8 @@
       a: {members: [a, a1], state_code: NJ}
       b: {members: [b, b1], state_code: NJ}
   output:
-    # $425 less half of $300. In middle school the $300 don't count.
+    # $425 less half of $300. In middle school the $300 don't count. At 11 the
+    # child can still be in elementary school.
     nj_wfnj:
       2026-02: [275, 425]
 
@@ -1127,6 +1128,93 @@
       b: {members: [b, b_partner, b1], state_code: NJ}
   output:
     nj_wfnj: [0, 559]
+
+- name: Support paid comes off when the only child is left out
+  period: 2026-01
+  input:
+    people:
+      a: {age: 40, pension_income: 1_320, child_support_expense: 1_200}
+      a_spouse: {age: 42, receives_ssi: true, social_security: 1_200}
+      a1: {age: 8, receives_ssi: true}
+      b: {age: 40, pension_income: 1_320, child_support_expense: 1_200}
+      b_spouse: {age: 42, receives_ssi: true, social_security: 1_200}
+      b1: {age: 8, immigration_status: UNDOCUMENTED}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      b: {members: [b, b_spouse]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+      b: {members: [b, b_spouse, b1], state_code: NJ}
+  output:
+    # The parent is the unit. $214 - ($110 + the spouse's $100 - $100 paid).
+    nj_wfnj: [104, 104]
+
+- name: An entry far from the child's age doesn't settle who the parent is
+  period: 2026-01
+  input:
+    people:
+      # The grandmother's own child is the mother.
+      a: {age: 74, receives_ssi: true, social_security: 7_620, own_children_in_household: 1}
+      a1: {age: 37}
+      a2: {age: 13}
+      # At 63, the same entry can be about the child.
+      b: {age: 63, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      b1: {age: 37}
+      b2: {age: 13}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, a2]}
+      a1: {members: [a1]}
+      b: {members: [b, b2]}
+      b1: {members: [b1]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+  output:
+    nj_wfnj_deemed_income: [0, 300]
+    nj_wfnj: [425, 125]
+
+- name: Hours from profit don't help a pregnant woman without children
+  period: 2026
+  input:
+    people:
+      a: {age: 35, is_pregnant: true, self_employment_income_before_lsr: 8_820, weekly_hours_worked_before_lsr: 19.5}
+      b: {age: 35, self_employment_income_before_lsr: 8_820, weekly_hours_worked_before_lsr: 19.5}
+      b1: {age: 3}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # $8,820 / 52 / $7.25 = 23.4 hours. The mother keeps 75%: $425 - $735 / 4.
+    # The pregnant woman's 19.5 hours count: $735 / 2 is over $214.
+    nj_wfnj: {2026-07: [0, 241.25]}
 
 - name: Two earners and outside support meet the limit to the cent
   period: 2026-01

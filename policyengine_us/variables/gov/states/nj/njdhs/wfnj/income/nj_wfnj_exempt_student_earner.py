@@ -1,8 +1,9 @@
 from policyengine_us.model_api import *
 
-# Middle school starts with grade 5 or 6. Not parameterized because this is an
-# imputation of the grade rather than a policy rule.
-MIDDLE_SCHOOL_AGE = 10
+# Middle school starts with grade 5 or 6, at 10 to 12. At 12, pupils
+# are normally in grade 6 or 7. Not parameterized because this is an imputation
+# of the grade rather than a policy rule.
+MIDDLE_SCHOOL_AGE = 12
 
 
 class nj_wfnj_exempt_student_earner(Variable):
@@ -15,7 +16,7 @@ class nj_wfnj_exempt_student_earner(Variable):
     reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=127"
     documentation = """
     A middle or secondary school student in the assistance unit. The rule asks
-    for full-time school, which the model assumes. It takes people aged 10 to 17
+    for full-time school, which the model assumes. It takes people aged 12 to 17
     to be in middle or secondary school unless is_in_k12_school says otherwise.
     An entry for one person makes everybody without an entry count as not in
     school. At 18, is_in_secondary_school decides.
