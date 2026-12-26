@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import drop_third_digit
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import monthly_amount
 
 
 class ia_fip_nonexempt_earned_income_person(Variable):
@@ -19,10 +19,11 @@ class ia_fip_nonexempt_earned_income_person(Variable):
         age = person("ia_fip_age_at_month_start", period)
         student = person("ia_fip_is_full_time_secondary_student", period)
         exempt = student & (age < p.student_earnings_age_limit)
-        earnings = person("tanf_gross_earned_income", period)
-        # The shared inputs already report net self-employment income.
-        # A loss cannot offset wages or profit from a separate enterprise.
-        business = person("self_employment_income_before_lsr", period)
-        sstb = person("sstb_self_employment_income_before_lsr", period)
-        nonexempt = earnings - min_(business, 0) - min_(sstb, 0)
-        return drop_third_digit(where(exempt, 0, nonexempt))
+        # The shared inputs already report net self-employment income. Each source
+        # is cut to cents by itself, and a loss cannot offset wages or profit from
+        # a separate enterprise.
+        sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+        nonexempt = sum(
+            max_(monthly_amount(person, source, period), 0) for source in sources
+        )
+        return where(exempt, 0, nonexempt)

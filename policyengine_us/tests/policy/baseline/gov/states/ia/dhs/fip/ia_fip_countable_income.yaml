@@ -295,6 +295,175 @@
     ia_fip_countable_income: [296.10, 294]
     ia_fip: [64, 67]
 
+- name: Support entered on a caretaker outside the grant counts for the children
+  # Manual 4-E, page 48: "Child support is considered income of the child." On page 2,
+  # what an SSI recipient gets for another person is "still considered income of the
+  # other person".
+  # cousin: a cousin outside the grant gets $100 a month for the child. $100 - $50 = $50.
+  # $183 - $50 = $133.
+  # partner: the mother is on SSI, and an unrelated partner claims her and the child.
+  # Again $133. His wages don't count.
+  # grandmother: no role is reported, and the ids name an absent parent. Again $133.
+  # ssi: a parent on SSI gets $300. $300 - $50 = $250, above $183, so the grant is $0.
+  # split: $100 is entered on the parent on SSI and $200 on the child. There is one
+  # exemption, so again $250 and $0.
+  # barred: a parent whom immigration status keeps out and the child have $100 each.
+  # $200 - $50 = $150. $183 - $150 = $33.
+  # cents: the child's $2,076.03 a year of Social Security is $173.00 a month, and the
+  # parent on SSI gets $300. $173 + $250 = $423, so the grant is $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      cousin: {age: 32, employment_income_before_lsr: 9_000, child_support_received: 1_200, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      child1: {age: 8, is_related_to_head_or_spouse: false}
+      partner: {age: 36, person_id: 3, employment_income_before_lsr: 36_000}
+      mother2: {age: 32, person_id: 4, receives_ssi: true, child_support_received: 1_200}
+      child2: {age: 8, person_id: 5, parent_1_id: 4, is_related_to_head_or_spouse: false}
+      grandmother: {age: 60, person_id: 6, employment_income_before_lsr: 9_000, child_support_received: 1_200}
+      child3: {age: 8, person_id: 7, parent_1_id: 99}
+      parent4: {age: 32, person_id: 8, receives_ssi: true, child_support_received: 3_600}
+      child4: {age: 8, person_id: 9, parent_1_id: 8}
+      parent5: {age: 32, person_id: 10, receives_ssi: true, child_support_received: 1_200}
+      child5: {age: 8, person_id: 11, parent_1_id: 10, child_support_received: 2_400}
+      parent6: {age: 32, person_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, child_support_received: 1_200}
+      child6: {age: 8, person_id: 13, parent_1_id: 12, child_support_received: 1_200}
+      parent7: {age: 32, person_id: 14, receives_ssi: true, child_support_received: 3_600}
+      child7: {age: 8, person_id: 15, parent_1_id: 14, social_security: 2_076.03}
+    marital_units:
+      m1: {members: [cousin]}
+      m2: {members: [child1]}
+      m3: {members: [partner]}
+      m4: {members: [mother2]}
+      m5: {members: [child2]}
+      m6: {members: [grandmother]}
+      m7: {members: [child3]}
+      m8: {members: [parent4]}
+      m9: {members: [child4]}
+      m10: {members: [parent5]}
+      m11: {members: [child5]}
+      m12: {members: [parent6]}
+      m13: {members: [child6]}
+      m14: {members: [parent7]}
+      m15: {members: [child7]}
+    tax_units:
+      cousin: {members: [cousin, child1]}
+      partner: {members: [partner, mother2, child2]}
+      grandmother: {members: [grandmother, child3]}
+      ssi: {members: [parent4, child4]}
+      split: {members: [parent5, child5]}
+      barred: {members: [parent6, child6]}
+      cents: {members: [parent7, child7]}
+    spm_units:
+      cousin: {members: [cousin, child1]}
+      partner: {members: [partner, mother2, child2]}
+      grandmother: {members: [grandmother, child3]}
+      ssi: {members: [parent4, child4]}
+      split: {members: [parent5, child5]}
+      barred: {members: [parent6, child6]}
+      cents: {members: [parent7, child7]}
+    households:
+      cousin: {members: [cousin, child1], state_code: IA}
+      partner: {members: [partner, mother2, child2], state_code: IA}
+      grandmother: {members: [grandmother, child3], state_code: IA}
+      ssi: {members: [parent4, child4], state_code: IA}
+      split: {members: [parent5, child5], state_code: IA}
+      barred: {members: [parent6, child6], state_code: IA}
+      cents: {members: [parent7, child7], state_code: IA}
+  output:
+    ia_fip_countable_income: [50, 50, 50, 250, 250, 150, 423]
+    ia_fip: [133, 133, 133, 0, 0, 33, 0]
+
+- name: Support entered on a parent on SSI is divided equally when a child is on SSI too
+  # The entry doesn't say which child the support is for, so each child at home gets an
+  # equal part. Manual 4-E, page 48, doesn't count support for a child who is at home
+  # and outside the group.
+  # two: $300 a month, one child in the group and one on SSI. $150 - $50 = $100.
+  # $183 - $100 = $83.
+  # three: $500, two children in the group and one on SSI. Two parts are $333.33.
+  # $333.33 - $50 = $283.33. $361 - $283.33 = $77.67, paid as $77.
+  # hers: the $300 is entered on the child in the group. $300 - $50 = $250, so $0.
+  # his: the $300 is entered on the child on SSI. $183 - $0 = $183.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 34, receives_ssi: true, child_support_received: 3_600}
+      child1: {age: 8}
+      ssi1: {age: 6, receives_ssi: true}
+      parent2: {age: 34, receives_ssi: true, child_support_received: 6_000}
+      child2a: {age: 8}
+      child2b: {age: 10}
+      ssi2: {age: 6, receives_ssi: true}
+      parent3: {age: 34, receives_ssi: true}
+      child3: {age: 8, child_support_received: 3_600}
+      ssi3: {age: 6, receives_ssi: true}
+      parent4: {age: 34, receives_ssi: true}
+      child4: {age: 8}
+      ssi4: {age: 6, receives_ssi: true, child_support_received: 3_600}
+    tax_units:
+      two: {members: [parent1, child1, ssi1]}
+      three: {members: [parent2, child2a, child2b, ssi2]}
+      hers: {members: [parent3, child3, ssi3]}
+      his: {members: [parent4, child4, ssi4]}
+    spm_units:
+      two: {members: [parent1, child1, ssi1]}
+      three: {members: [parent2, child2a, child2b, ssi2]}
+      hers: {members: [parent3, child3, ssi3]}
+      his: {members: [parent4, child4, ssi4]}
+    households:
+      two: {members: [parent1, child1, ssi1], state_code: IA}
+      three: {members: [parent2, child2a, child2b, ssi2], state_code: IA}
+      hers: {members: [parent3, child3, ssi3], state_code: IA}
+      his: {members: [parent4, child4, ssi4], state_code: IA}
+  output:
+    ia_fip_countable_income: [100, 283.33, 250, 0]
+    ia_fip: [83, 77, 0, 183]
+
+- name: A grown student's own support doesn't count for the child in the grant
+  # Manual 4-E, page 92: support is income of the person for whom it is paid, at any
+  # age. The student of 20 isn't in the group. One child: $183 - $0 = $183.
+  # reported: the grandmother's role is outside the grant. head: no role is reported.
+  # mother: the student and the child both have a mother on SSI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother1: {age: 60, person_id: 1, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      child1: {age: 8, person_id: 2, parent_1_id: 99}
+      student1: {age: 20, person_id: 3, parent_1_id: 99, is_full_time_student: true, child_support_received: 3_600}
+      grandmother2: {age: 60, person_id: 4}
+      child2: {age: 8, person_id: 5, parent_1_id: 98}
+      student2: {age: 20, person_id: 6, parent_1_id: 98, is_full_time_student: true, child_support_received: 3_600}
+      mother3: {age: 45, person_id: 7, receives_ssi: true}
+      child3: {age: 8, person_id: 8, parent_1_id: 7}
+      student3: {age: 20, person_id: 9, parent_1_id: 7, is_full_time_student: true, child_support_received: 3_600}
+    marital_units:
+      m1: {members: [grandmother1]}
+      m2: {members: [child1]}
+      m3: {members: [student1]}
+      m4: {members: [grandmother2]}
+      m5: {members: [child2]}
+      m6: {members: [student2]}
+      m7: {members: [mother3]}
+      m8: {members: [child3]}
+      m9: {members: [student3]}
+    tax_units:
+      reported: {members: [grandmother1, child1, student1]}
+      head: {members: [grandmother2, child2, student2]}
+      mother: {members: [mother3, child3, student3]}
+    spm_units:
+      reported: {members: [grandmother1, child1, student1]}
+      head: {members: [grandmother2, child2, student2]}
+      mother: {members: [mother3, child3, student3]}
+    households:
+      reported: {members: [grandmother1, child1, student1], state_code: IA}
+      head: {members: [grandmother2, child2, student2], state_code: IA}
+      mother: {members: [mother3, child3, student3], state_code: IA}
+  output:
+    ia_fip_countable_income: [0, 0, 0]
+    ia_fip: [183, 183, 183]
+
 - name: The rules on child support start in July 2010
   # Rules 441-41.27(6)"u" and (4)"b" are in the July 14, 2010 edition of chapter 41.
   # received: $100 - $50 = $50. $361 - $50 = $311.

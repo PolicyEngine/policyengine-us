@@ -589,6 +589,45 @@
   output:
     ia_fip: [80, 92]
 
+- name: Each source of income is cut to cents before the sources are added
+  # Rule 441-41.27(9)"d" and manual 4-E, page 4.
+  # wages: $8,000 / 12 is $666.66 and $2,000 / 12 is $166.66, together $833.32. Less 20%
+  # ($166.66) that is $666.66, less 58% ($386.66) $280. $361 - $280 = $81.
+  # limit: $9,600.06 / 12 is $800.00 and $1,184.82 / 12 is $98.73, together $898.73.
+  # Less $179.74 that is $718.99, below the $719 standard. Less $417.01 it is $301.98.
+  # $361 - $301.98 = $59.02, paid as $59.
+  # loss: a business loss doesn't lower the wages. $10,000 / 12 is $833.33. Less $166.66
+  # that is $666.67, less $386.66 $280.01. $361 - $280.01 = $80.99, paid as $80.
+  # unearned: $2,106.11 / 12 is $175.50, twice. $361 - $351 = $10.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 32, employment_income_before_lsr: 8_000, self_employment_income_before_lsr: 2_000}
+      child1: {age: 8}
+      parent2: {age: 32, employment_income_before_lsr: 9_600.06, self_employment_income_before_lsr: 1_184.82}
+      child2: {age: 8}
+      parent3: {age: 32, employment_income_before_lsr: 10_000, self_employment_income_before_lsr: -2_000}
+      child3: {age: 8}
+      parent4: {age: 32, social_security: 2_106.11, veterans_benefits: 2_106.11}
+      child4: {age: 8}
+    tax_units:
+      wages: {members: [parent1, child1]}
+      limit: {members: [parent2, child2]}
+      loss: {members: [parent3, child3]}
+      unearned: {members: [parent4, child4]}
+    spm_units:
+      wages: {members: [parent1, child1]}
+      limit: {members: [parent2, child2]}
+      loss: {members: [parent3, child3]}
+      unearned: {members: [parent4, child4]}
+    households:
+      wages: {members: [parent1, child1], state_code: IA}
+      limit: {members: [parent2, child2], state_code: IA}
+      loss: {members: [parent3, child3], state_code: IA}
+      unearned: {members: [parent4, child4], state_code: IA}
+  output:
+    ia_fip: [81, 59, 80, 10]
+
 - name: Sum varying monthly FIP payments and pass the total to TANF
   # $4,332 / 12 = $361. The first three months leave $9.99, $10.99 and $1.
   # Income exceeds $361 in each later month. Only February pays $10.

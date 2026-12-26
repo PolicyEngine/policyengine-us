@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
+    is_or_is_married_to,
+    lives_with_another,
     names_parent,
     sum_of_own_children,
 )
@@ -7,6 +9,7 @@ from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import (
     drop_third_digit,
     fip_standard,
     is_below,
+    monthly_amount,
     share_of,
     storage_error,
 )
@@ -28,6 +31,41 @@ def nonexempt_income(person, period, p):
     net = gross - share_of(gross, p.income.earned_income_deduction)
     unearned = person("ia_fip_nonexempt_unearned_income_person", period)
     return gross, net, unearned.astype(np.float64)
+
+
+def support_by_recipient(person, period):
+    """Monthly child support by the person whose income it is.
+
+    Support is income of the child it is for, whoever in the home gets it (manual
+    4-E, pages 2, 48 and 92). What is entered on a caretaker outside the eligible
+    group, such as a parent on SSI, goes in equal parts to the children at home who
+    live with a caretaker. A child outside the group takes a part as well. What is
+    entered on anyone else stays with that person.
+    """
+    support = monthly_amount(person, "child_support_received", period)
+    child = person("ia_fip_child_has_caretaker", period)
+    grouped = person("ia_fip_group_member", period)
+    role = person("ia_fip_caretaker_role", period)
+    r = role.possible_values
+    # Without any role at home, a relative who heads the child's tax unit cares
+    # for the child. A stepparent beside the parent has a budget of their own.
+    head = is_or_is_married_to(person, person("is_tax_unit_head", period.this_year))
+    caretaker = where(
+        person.spm_unit.any(role != r.NONE),
+        (role != r.NONE)
+        & ((role != r.STEPPARENT) | ~person.spm_unit.any(role == r.PARENT)),
+        head & lives_with_another(person, child),
+    )
+    moves = caretaker & ~grouped & ~child & person.spm_unit.any(child)
+    moved = person.spm_unit.sum(moves * support)
+    children = max_(person.spm_unit.sum(child), 1)
+
+    def parts(selected):
+        """The parts of these children, cut to cents together."""
+        count = person.spm_unit.sum(selected)
+        return selected * share_of(moved, count / children) / max_(count, 1)
+
+    return ~moves * support + parts(child & grouped) + parts(child & ~grouped)
 
 
 def support_paid(person, period, payments):
