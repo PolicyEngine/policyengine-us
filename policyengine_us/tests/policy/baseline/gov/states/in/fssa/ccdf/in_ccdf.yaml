@@ -3,7 +3,7 @@
 #               - monthly copay, 0).
 # The copay variable converts Indiana's weekly copay to monthly (* 52 / 12).
 # The family pays directly for any provider charge above the reimbursement rate.
-# Policy Manual Section 2.6.
+# Policy Manual Section 2.6. The October 2025 schedule sets the mixed rates.
 
 - name: Case 1, expenses above rate, capped at rate then copay deducted.
   period: 2026-01
@@ -27,10 +27,10 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # rate = 374.4 * 52/12 = 1,622.40; expenses 2,500 capped to 1,622.40
+    # Rate = 387 * 52/12 = 1,677. The cap reduces expenses from 2,500 to 1,677.
     # weekly copay = 1,893.33 * 0.0116 = 21.96; monthly = 21.96 * 52/12 = 95.17
-    # benefit = 1,622.40 - 95.17 = 1,527.23
-    in_ccdf: 1_527.23
+    # benefit = 1,677 - 95.17 = 1,581.83
+    in_ccdf: 1_581.83
 
 - name: Case 2, expenses below rate, capped at expenses.
   period: 2026-01
@@ -54,7 +54,7 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # expenses 1,000/mo < rate 1,622.40 -> capped at 1,000
+    # expenses 1,000/mo < rate 1,677 -> capped at 1,000
     # monthly copay 95.17 -> benefit = 1,000 - 95.17 = 904.83
     in_ccdf: 904.83
 
@@ -70,7 +70,7 @@
         age: 8
         is_tax_unit_dependent: true
         in_ccdf_provider_type: REGISTERED_MINISTRY
-        in_ccdf_ptq_level: BASE  # School Age Before/After = 47.45/wk = 205.62/mo
+        in_ccdf_ptq_level: BASE  # School Age Before/After = 40/wk = 173.33/mo
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -80,7 +80,8 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # expenses 50/mo capped (rate 205.62); monthly copay = 36.74 * 52/12 = 159.22
+    # The expense of 50/mo is below the rate of 173.33.
+    # Monthly copay = 36.74 * 52/12 = 159.22.
     # 50 - 159.22 < 0 -> floored to 0
     in_ccdf: 0
 
@@ -164,10 +165,9 @@
         members: [person1, person2, person3]
         state_code: IN
   output:
-    # Countable income is negative -> floored at 0 -> copay 0. The subsidy is
-    # capped at the reimbursement rate (374.4 * 52/12 = 1,622.40), NOT inflated
-    # by the negative income.
-    in_ccdf: 1_622.40
+    # Countable income is floored at zero, so the copay is zero.
+    # The subsidy is capped at the reimbursement rate (387 * 52/12 = 1,677).
+    in_ccdf: 1_677
 
 - name: Case 7, two children of different ages, per-child rates summed.
   period: 2026-01
@@ -196,8 +196,390 @@
         members: [person1, person2, person3]
         state_code: IN
   output:
-    # Infant rate 374.4 * 52/12 = 1,622.40; school-age before/after 71.5 *
-    # 52/12 = 309.83; combined rate = 1,932.23. Expenses 5,000/mo capped to
-    # 1,932.23. Copay: 3-person FPG 2026 = 27,320/yr; income 22,720 -> ratio
-    # ~0.83 < 100% FPL -> zero copay. Benefit = 1,932.23 - 0 = 1,932.23.
-    in_ccdf: 1_932.23
+    # Infant 387/week plus school-age before/after 51/week gives
+    # (387 + 51) * 52/12 = 1,898/month. Expenses 5,000/month are capped at 1,898.
+    # Income 22,720 is below the 3-person guideline of 27,320, so the copay is zero.
+    in_ccdf: 1_898
+
+- name: Copays above and below the mixed ministry ceiling.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN, IN, IN, IN]}
+    county: {2026: [ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN]}
+    age: {2026: [8, 8, 8, 8, 8]}
+    in_ccdf_provider_type: [REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY]
+    in_ccdf_eligible: [true, true, true, true, true]
+    is_in_ccdf_enrolled: [true, false, true, true, true]
+    in_ccdf_copay: [185, 185, 185, 185, 150]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [3_600, 3_600, 0, -12, 3_600]}
+  output:
+    # min(300/month in charges, 40/week * 52/12) = 173.33/month.
+    # The pooled benefit floors at zero when the copay exceeds the cap.
+    # With a 150 copay, the active voucher pays 173.33 - 150 = 23.33.
+    in_ccdf: [0, 0, 0, 0, 23.33]
+
+- name: October copay exceeds the mixed ministry ceiling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN}
+    county: {2026: ADAMS_COUNTY_IN}
+    age: {2026: 8}
+    in_ccdf_provider_type: REGISTERED_MINISTRY
+    in_ccdf_eligible: true
+    is_in_ccdf_enrolled: true
+    in_ccdf_copay: 185
+    spm_unit_pre_subsidy_childcare_expenses: {2026: 3_600}
+  output:
+    # The copay exceeds the 40/week * 52/12 = 173.33 monthly cap.
+    # max(173.33 - 185, 0) = 0. The model omits the voucher minimum.
+    in_ccdf: 0
+
+- name: October 2025 uses the first-day ceiling for the whole month.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    county: {2025: MARION_COUNTY_IN}
+    age: {2025: 0.5}
+    in_ccdf_provider_type: EXEMPT_CENTER
+    in_ccdf_eligible_child: true
+    in_ccdf_eligible: true
+    in_ccdf_copay: 0
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 23400}
+  output:
+    # min(23,400 / 12, 532 * 52 / 12) = 1,950.
+    in_ccdf: 1_950
+
+- name: A copay above one ministry ceiling is deducted from the pooled caps.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people: &two_children
+      younger: {age: {2026: 7}, in_ccdf_provider_type: REGISTERED_MINISTRY, in_ccdf_eligible_child: true}
+      older: {age: {2026: 8}, in_ccdf_provider_type: REGISTERED_MINISTRY, in_ccdf_eligible_child: true}
+    spm_units:
+      family:
+        members: [younger, older]
+        in_ccdf_eligible: true
+        is_in_ccdf_enrolled: true
+        in_ccdf_copay: 216.666667
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6240}
+    households: &adams_household
+      home:
+        members: [younger, older]
+        state_code: {2026: IN}
+        county: {2026: ADAMS_COUNTY_IN}
+  output:
+    # (40 + 40 - 50) * 52 / 12 = 130 under the existing pooled calculation.
+    in_ccdf: 130
+
+- name: Copay above both ministry ceilings combined.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people: *two_children
+    spm_units:
+      family:
+        members: [younger, older]
+        in_ccdf_eligible: true
+        is_in_ccdf_enrolled: true
+        in_ccdf_copay: 390
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6240}
+    households: *adams_household
+  output:
+    # max(40 + 40 - 90, 0) * 52 / 12 = 0.
+    in_ccdf: 0
+
+- name: Equal copay and capped charge pay zero under all filing statuses
+  period: 2026-11
+  input:
+    state_code: {2026: [IN, IN, IN, IN, IN]}
+    filing_status: {2026: [SINGLE, SEPARATE, SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD, JOINT]}
+    age: {2026: [8, 8, 8, 8, 8]}
+    in_ccdf_eligible: [true, true, true, true, true]
+    in_ccdf_eligible_child: [true, true, true, true, true]
+    is_in_ccdf_enrolled: [true, true, true, true, true]
+    in_ccdf_copay: [100, 100, 100, 100, 100]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [1200, 1200, 1200, 1200, 1200]}
+  output:
+    # The 100/month copay equals 1,200/12 in capped charges, so all pay zero.
+    in_ccdf: [0, 0, 0, 0, 0]
+
+- name: An explicitly supplied October 2025 ceiling applies throughout the month.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    in_ccdf_eligible: true
+    in_ccdf_eligible_child: true
+    in_ccdf_max_rate_per_child: 150
+    in_ccdf_copay: 25
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 2400}
+  output:
+    # min(2,400/12, 150) - 25 = 125/month.
+    in_ccdf: 125
+
+- name: The pooled benefit uses both ceilings when the younger child is second.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: {2026: 8}, in_ccdf_eligible_child: true}
+      younger: {age: {2026: 7}, in_ccdf_provider_type: REGISTERED_MINISTRY, in_ccdf_eligible_child: true}
+    spm_units:
+      family:
+        members: [older, younger]
+        in_ccdf_eligible: true
+        is_in_ccdf_enrolled: true
+        in_ccdf_copay: 195
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 4732}
+    households:
+      household:
+        members: [older, younger]
+        state_code: {2026: IN}
+        county: {2026: ADAMS_COUNTY_IN}
+  output:
+    # (40 + 51 - 45) * 52 / 12 = 199.33.
+    in_ccdf: 199.33
+
+- name: Case A, Marion preschooler.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # 203 * 52 / 12, with no copay.
+    in_ccdf: 879.67
+
+- name: Case B, Adams preschooler.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: ADAMS_COUNTY_IN
+  output:
+    # 191 * 52 / 12, with no copay.
+    in_ccdf: 827.67
+
+- name: Case C, Benton preschooler.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: BENTON_COUNTY_IN
+  output:
+    # 184 * 52 / 12, with no copay.
+    in_ccdf: 797.33
+
+- name: Case D, Marion school-age child.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # 54 * 52 / 12, with no copay.
+    in_ccdf: 234.00
+
+- name: Case E, September 2025 historical rate.
+  period: 2025-09
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: {2025: 35}, employment_income: {2025: 20_605}}
+      child:
+        age: {2025: 4}
+        is_tax_unit_dependent: {2025: true}
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 25_200}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: IN}
+        county_str: {2025: MARION_COUNTY_IN}
+  output:
+    # 231 * 52 / 12, with no copay.
+    in_ccdf: 1_001.00
+
+- name: Case F, Bill below ceiling.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_400
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # 8,400 / 12 is below the 203/week ceiling.
+    in_ccdf: 700.00
+
+- name: Case G, Special needs supplement.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # 203 * 1.10 * 52 / 12, with no copay.
+    in_ccdf: 967.63
+
+- name: Case H, Unaccredited exempt center at PTQ 4.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: EXEMPT_CENTER
+        in_ccdf_ptq_level: PTQ_4
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # 176 * 52 / 12, with no copay.
+    in_ccdf: 762.67
+
+- name: Case I, Registered ministry at PTQ 1.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: REGISTERED_MINISTRY
+        in_ccdf_ptq_level: PTQ_1
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # 43 * 52 / 12, with no copay.
+    in_ccdf: 186.33
+
+- name: Case J, No county supplied.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_605}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 25_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+  output:
+    # 191 * 52 / 12, with no copay.
+    in_ccdf: 827.67
