@@ -659,8 +659,8 @@
         <<: *unit
         child_care_subsidies: 0
   output:
-    # This family's real parent fee uses up the payment, so it owes the county
-    # rate of $11,502.40. A family outside CCCAP makes the same entries and owes
+    # Suppose this family's real parent fee used up the payment, so that it owes
+    # the county rate of $11,502.40. A family outside CCCAP makes the same entries and owes
     # $14,000, and the model takes that one: $2,497.60 too much here. Entering
     # 0 for co_child_care_subsidies gives $11,502.40 (Case 16).
     child_care_charges_providers_absorb: 0
