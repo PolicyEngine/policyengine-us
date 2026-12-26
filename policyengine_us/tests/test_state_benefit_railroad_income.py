@@ -570,6 +570,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
+    # Reads the disability benefit only to infer retirement due to disability.
+    _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_reported_tier.py": SIGNAL,
     _STATE_CODE + "wi/dhs/ssp/wi_ssp_countable_for_hud.py": SIGNAL,
     # WHEAP Manual 3.2.2.4 counts a non-citizen who receives FoodShare or "any
     # form of monthly Social Security income" as an eligible household member.
