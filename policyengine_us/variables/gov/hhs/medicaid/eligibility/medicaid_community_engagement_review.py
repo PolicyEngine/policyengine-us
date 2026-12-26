@@ -15,14 +15,18 @@ class medicaid_community_engagement_review(Variable):
     possible_values = MedicaidCommunityEngagementReview
     default_value = MedicaidCommunityEngagementReview.NONE
     documentation = (
-        "Enter a new application in its submission month. Enter a Nebraska "
-        "renewal in the month the coverage period ends or a Montana renewal "
-        "in the month the renewal is initiated. This input identifies the "
-        "individuals whose 2026 eligibility is reviewed under the early rules. "
+        "Enter a new application in its submission month, except in IL in 2027. "
+        "Enter a Nebraska renewal in the month the coverage period ends or a "
+        "Montana renewal in the month the renewal is initiated. This input "
+        "identifies the individuals whose 2026 eligibility is reviewed under "
+        "the early rules. "
         "For 2027 renewals, enter the due month in CA, DE, LA, MI, NC, NJ, "
-        "RI, VA, WI and WV, or the first month of potential coverage loss "
-        "in IL. In all other states delaying enforcement, enter the month "
-        "the state initiates the renewal."
+        "RI, VA, WI and WV. In all other states delaying enforcement except "
+        "IL, enter the month the state initiates the renewal. In IL in 2027, "
+        "enter an application or a renewal in the first month in which "
+        "coverage could be denied or lost, October 2027 at the earliest. In "
+        "WI, enter an early or late renewal submitted from July 1, 2027 as "
+        "APPLICATION in its submission month."
     )
     reference = (
         "https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf",

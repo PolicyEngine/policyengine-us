@@ -62,6 +62,21 @@
     is_medicaid_ineligible_due_to_work_requirement: [true, false, false, false, false, true, false, true, false, true, false, true, false]
     is_medicaid_eligible: [false, true, true, true, true, false, true, false, true, false, true, false, true]
 
+# Health First Colorado ends or denies no coverage for this reason from January
+# through June 2027. An application is a one-month event. This adult is alone in
+# the simulation, so no one else's entry fills July.
+- name: A June 2027 application in Colorado does not carry into July
+  period: 2027
+  input:
+    state_code: CO
+    age: 40
+    monthly_hours_worked: 0
+    employment_income: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-06: APPLICATION}
+  output:
+    is_medicaid_eligible: true
+
 # By January 2028 Colorado's SMD 26-006 delay has expired and P.L. 119-21
 # § 71119 applies all year in both Colorado and Idaho.
 - name: Colorado and Idaho enforce Medicaid work requirements throughout 2028

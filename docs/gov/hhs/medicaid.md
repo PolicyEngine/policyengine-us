@@ -30,7 +30,7 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 In states with a delay, nobody loses coverage for this reason before July. A later review can end coverage only for the rest of the year. Without a reported review, the annual result represents the status the person has for most of the year, retaining coverage in a six-month tie. To model a particular decision, set `medicaid_community_engagement_review` for the person in the relevant month. For example, in Colorado, `{2027-06: APPLICATION}` protects an otherwise eligible applicant who falls short, while `{2027-07: APPLICATION}` makes the failure count in the annual result.
 
-Enter `APPLICATION` in the submission month and `RENEWAL` as shown below. In Illinois use the first month coverage could be denied or lost.
+Except in Illinois, enter `APPLICATION` in the submission month and `RENEWAL` as shown below. In Illinois, enter an application or a renewal in the first month in which coverage could be denied or lost, October 2027 at the earliest. In Wisconsin, enter an early or late renewal submitted from July 1, 2027 as `APPLICATION` in its submission month.
 
 | State | First application month enforced | First renewal month enforced | Renewal month to enter |
 | --- | --- | --- | --- |

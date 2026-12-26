@@ -43,14 +43,18 @@ metadata:
       href: https://www.coverme.gov/learn/what-plans-are-available/mainecare
     - title: MI Medicaid community engagement hold harmless period
       href: https://www.mha.org/newsroom/michigan-opts-into-hold-harmless-period-for-medicaid-requirements/
+    - title: MI Medicaid work requirements for renewals due before and from July 2027
+      href: https://www.michigan.gov/healthymiplan/new-medicaid-work-requirements
     - title: MN Medicaid community engagement hold harmless period
       href: https://content.govdelivery.com/accounts/MNDHS/bulletins/434e66e
     - title: NC Medicaid community engagement hold harmless period
       href: https://www.ncdhhs.gov/news/press-releases/2026/11/25/north-carolina-opts-federal-six-month-hold-harmless-grace-period-new-medicaid-expansion-work
+    - title: NC Medicaid work requirements for renewals from July 2027
+      href: https://medicaid.ncdhhs.gov/beneficiaries/impact-hr-1-and-federal-changes-medicaid/nc-medicaid-work-and-community-engagement-requirements
     - title: NH Medicaid community engagement hold harmless period
       href: https://www.nhpr.org/nh-news/2026-11-20/medicaid-work-requirements-newhampshire-holdharmless-nh
     - title: NJ Medicaid community engagement hold harmless period
-      href: https://www.nj.gov/humanservices/news/pressreleases/2026/approved/20261207.shtml
+      href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/obbba/CE_quick_reference_guide.pdf
     - title: NM Medicaid community engagement hold harmless period
       href: https://www.governor.state.nm.us/newsroom/state-adopts-grace-period-for-federal-medicaid-work-rules-2269
     - title: NV and RI Medicaid community engagement hold harmless period
@@ -77,6 +81,8 @@ metadata:
 # Announced plans as of December 25, 2026, subject to CMS approval.
 # Alaska has an exemption through June. Arizona's exemption ends in
 # March and the end of its requested transition is still uncertain.
+# Kentucky's House Bill 2 requires work requirements no later than
+# January 1, 2027, and it is unresolved whether that law allows the delay.
 application:
   AK:
     0000-01-01: 0
