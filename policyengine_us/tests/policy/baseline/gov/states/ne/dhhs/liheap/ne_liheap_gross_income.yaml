@@ -115,3 +115,163 @@
     # 17,400 - 0.2 * 12,000 = 15,000; 15,000 / 26,650 = 0.563,
     # propane Tier 1.
     ne_liheap: 850
+
+# 475 NAC 3-002.02(B), text in effect from July 28, 2026: (vi) lists "retirement benefits"
+# and "strike benefits", (xiii) money withdrawn from a trust fund, and (xi) "all other direct
+# money payments which can be construed as a gain or benefit to the household".
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=29
+# One adult per household, each with one source of $9,000 and nothing else. The fifth has
+# guaranteed income, another direct money payment under (xi). The sixth has lottery winnings, a
+# one-time lump sum the state plan leaves unticked (section 1.9, page 7).
+- name: Case 3, strike pay, railroad retirement, trust income, paid leave and guaranteed income count and lottery winnings do not.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45, 45]
+    strike_benefits: [9_000, 0, 0, 0, 0, 0]
+    railroad_benefits: [0, 9_000, 0, 0, 0, 0]
+    estate_income: [0, 0, 9_000, 0, 0, 0]
+    pfml_benefits: [0, 0, 0, 9_000, 0, 0]
+    gi_cash_assistance: [0, 0, 0, 0, 9_000, 0]
+    gambling_winnings: [0, 0, 0, 0, 0, 9_000]
+    ssi: [0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+  output:
+    ne_liheap_earned_income: [0, 0, 0, 0, 0, 0]
+    ne_liheap_gross_income: [9_000, 9_000, 9_000, 9_000, 9_000, 0]
+
+# The FY2026 text (page 34) lists strike and retirement benefits in the same words.
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/historical-chapter-pdfs/475%20NAC%203%20(09-17-2024)-202607280000.pdf#page=34
+- name: Case 4, strike pay and railroad retirement count in FY2026 too.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE]
+    age: [45, 68]
+    strike_benefits: [9_000, 0]
+    railroad_benefits: [0, 9_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+  output:
+    ne_liheap_gross_income: [9_000, 9_000]
+
+- name: Case 5, a trust loss does not offset strike pay or interest.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: NE
+    age: 45
+    strike_benefits: 6_000
+    estate_income: -4_000
+    interest_income: 500
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+  output:
+    # 6,000 + max(-4,000, 0) + 500 = 6,500.
+    ne_liheap_gross_income: 6_500
+
+- name: Case 6, an excluded member's strike pay is prorated like other unearned income.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+        railroad_benefits: 4_000
+      person2:
+        age: 41
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+        immigration_status: UNDOCUMENTED
+        strike_benefits: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    ne_liheap_household_size: 1
+    # 4,000 + 6,000 * 1 / 2 = 7,000.
+    ne_liheap_gross_income: 7_000
+
+# 475 NAC 3-002.02(A)(ii), page 28, and 7 CFR 273.9(c)(3), (7).
+- name: Case 7, exclude a schoolchild's rent but count a work-study participant's rent.
+  period: 2027
+  input:
+    people:
+      p1: {age: 21, is_federal_work_study_participant: true, roomer_income: 25_000, rental_income: 25_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p2: {age: 22, employment_income: 26_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p3: {age: 21, is_federal_work_study_participant: true, roomer_income: 9_000, rental_income: 9_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p4: {age: 45, employment_income: 26_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p5: {age: 17, is_in_k12_school: true, boarder_income: 9_000, rental_income: 9_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      s1: {members: [p1], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      s2: {members: [p2, p3], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      s3: {members: [p4, p5], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      h1: {members: [p1], state_code: NE}
+      h2: {members: [p2, p3], state_code: NE}
+      h3: {members: [p4, p5], state_code: NE}
+  output:
+    # 7 CFR 273.9(c)(7) excludes the child's $9,000. Payment income is
+    # $26,000 × 80% = $20,800, below the two-person poverty guideline.
+    ne_liheap_earned_income: [25_000, 35_000, 26_000]
+    ne_liheap_gross_income: [25_000, 35_000, 26_000]
+    ne_liheap: [0, 0, 550]
+
+- name: Case 8, a small farm loss reduces equipment gains but no other income.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [45, 45, 45]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    social_security_disability: [12_000, 12_000, 12_000]
+    farm_operations_income: [-8_000, -8_000, -8_000]
+    ne_liheap_farm_meets_proceeds_threshold: [false, true, false]
+    other_net_gain: [9_500, 9_500, 0]
+  output:
+    # 7 CFR 273.11(a)(2)(i)-(ii). Both farms count $1,500 net gain.
+    # Without a gain the small farm cannot offset disability income.
+    ne_liheap_earned_income: [1_500, 1_500, 0]
+    ne_liheap_gross_income: [13_500, 13_500, 12_000]
+    ne_liheap: [550, 550, 550]
+
+# 7 CFR 273.11(a)(2)(i)-(ii), (b)(2)(iii). Schedule F can include depreciation.
+# Nonfarm costs use $2,000 of the last gain, leaving $1,000 for the farm.
+- name: Case 9, only an unused allowable farm loss offsets wages.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45, 45]
+    employment_income: [20_000, 20_000, 20_000, 20_000, 20_000, 20_000]
+    farm_operations_income: [-8_000, -8_000, -8_000, -8_000, -8_000, -8_000]
+    ne_liheap_allowable_farm_loss: [0, 0, 8_000, 9_000, 8_000, 8_000]
+    ne_liheap_farm_meets_proceeds_threshold: [true, true, true, true, false, true]
+    other_net_gain: [0, 3_000, 3_000, 3_000, 3_000, 3_000]
+    self_employment_income: [0, 0, 0, 0, 0, -2_000]
+    ssi: [0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+  output:
+    ne_liheap_farm_loss: [0, 0, 5_000, 5_000, 0, 7_000]
+    ne_liheap_gross_income: [20_000, 20_000, 15_000, 15_000, 20_000, 13_000]

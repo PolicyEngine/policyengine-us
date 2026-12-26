@@ -134,7 +134,7 @@
     ne_liheap_income_eligible: false
     ne_liheap_cooling: 0
 
-- name: Case 7, a household without a cooling cost receives no cooling payment.
+- name: Case 7, a household without an electric bill or cooling cost receives no cooling payment.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -312,9 +312,9 @@
     ne_liheap_cooling: 0
 
 # Case 11's retiree pays the same rent, but she pays her own utilities apart from the rent and
-# reports no cooling cost. With the utilities outside the rent and no cooling cost, she is not
-# paid cooling.
-- name: Case 14, a renter who pays her own utilities and reports no cooling cost is not paid.
+# reports neither an electric bill nor a cooling cost. She is not paid cooling; Case 19 adds
+# the bill.
+- name: Case 14, a renter who pays her own utilities and reports no electric bill or cooling cost is not paid.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -377,3 +377,102 @@
   output:
     ne_liheap_cooling_eligible: true
     ne_liheap_cooling: 335
+
+# 476 NAC 2-003(D) and the 2027 Cooling Season Payment Table (Guidance Document, page 4).
+# Adults age 45 living alone who received an air conditioner from DHHS and have only Social
+# Security. The one-person Tier 1 top is $11,172: a cent below it and at it pay $700, a cent
+# above it pays $595.
+# https://dhhs.ne.gov/Guidance%20Docs/Low%20Income%20Home%20Energy%20Assistance%20Program%20%28LIHEAP%29%20Guidance%20Document.pdf#page=4
+- name: Case 17, FY2027 single-family cooling payments for the air conditioner route around the Tier 1 top.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [45, 45, 45, 45]
+    social_security_disability: [10_000, 11_171.99, 11_172, 11_172.01]
+    ssi: [0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    has_cooling_expense: [true, true, true, true]
+    ne_liheap_received_dhhs_air_conditioner: [true, true, true, true]
+  output:
+    ne_liheap_cooling_eligible: [true, true, true, true]
+    ne_liheap_cooling: [700, 700, 700, 595]
+
+# $6,000 of strike pay on top of $10,000 of Social Security moves the first household from
+# Tier 1 ($700) to Tier 3: 16,000 / 15,960 = 100.3%, which pays $525. The same income in an
+# apartment pays $300.
+- name: Case 18, strike pay counts for the FY2027 cooling payment.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [45, 45]
+    social_security_disability: [10_000, 10_000]
+    strike_benefits: [6_000, 6_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    ne_liheap_dwelling_type: [SINGLE_FAMILY, MULTI_FAMILY]
+    has_cooling_expense: [true, true]
+    ne_liheap_received_dhhs_air_conditioner: [true, true]
+  output:
+    ne_liheap_gross_income: [16_000, 16_000]
+    ne_liheap_cooling: [525, 300]
+
+# Case 14's retiree in FY2027 with a $1,200 electric bill, first in a house and then in an
+# apartment. 14,400 / 15,960 = 0.902, Tier 2: $595 and $335. Neither reports a cooling cost.
+- name: Case 19, an electric bill is enough for the cooling payment.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [72, 72]
+    social_security_retirement: [14_400, 14_400]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    ne_liheap_dwelling_type: [SINGLE_FAMILY, MULTI_FAMILY]
+    tenant_pays_utilities: [true, true]
+    pre_subsidy_electricity_expense: [1_200, 1_200]
+    has_cooling_expense: [false, false]
+  output:
+    ne_liheap_cooling_eligible: [true, true]
+    ne_liheap_cooling: [595, 335]
+
+# The one-person limit is $23,940. $14,000 of Social Security plus guaranteed income comes to
+# $23,939.99, $23,940.00 and $23,940.01: Tier 4 ($478) twice, then nothing.
+- name: Case 20, an electric bill and guaranteed income at the FY2027 one-person limit and a cent either side.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    social_security_retirement: [14_000, 14_000, 14_000]
+    gi_cash_assistance: [9_939.99, 9_940, 9_940.01]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    pre_subsidy_electricity_expense: [1_200, 1_200, 1_200]
+  output:
+    ne_liheap_cooling_eligible: [true, true, false]
+    ne_liheap_cooling: [478, 478, 0]
+
+# A 70-year-old earns $30,000 and loses $15,000 farming: gross $15,000. The disregard is 20% of
+# the $30,000 of wages: 15,000 - 6,000 = 9,000, or 56.4% of $15,960, Tier 1 ($700).
+- name: Case 21, a farm loss offsets wages for the FY2027 cooling payment.
+  period: 2027
+  input:
+    state_code: NE
+    age: 70
+    employment_income: 30_000
+    farm_operations_income: -15_000
+    ne_liheap_allowable_farm_loss: 15_000
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    pre_subsidy_electricity_expense: 1_200
+  output:
+    ne_liheap_gross_income: 15_000
+    ne_liheap_cooling: 700

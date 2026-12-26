@@ -1,0 +1,40 @@
+description: Nebraska counts these unearned income sources, beyond the sources the model lists for the Supplemental Nutrition Assistance Program, under the Low Income Home Energy Assistance Program.
+# 476 NAC 2-002.01 applies the SNAP income rules of 475 NAC, under which
+# "household income is all income, regardless of source, that is not
+# specifically excluded" (3-002.02). The model's shared SNAP list
+# (gov.usda.snap.income.sources.unearned) leaves these out, and other programs
+# read that list, so they are listed here. A source that is also in the shared
+# list is counted once.
+# Not listed: gambling_winnings, because section 1.9 of the state plan leaves
+# one-time lump sums, "winnings from lotteries" among them, unticked, and
+# educational_assistance, which 475 NAC 3-002.03(A) excludes.
+values:
+  2025-10-01:
+    # 475 NAC 3-002.02(B)(vi): "strike benefits".
+    - strike_benefits
+    # (vi): "Retirement benefits ... annuities, and pensions".
+    - railroad_benefits
+    # (xiii): money withdrawn from a trust fund, and trust dividends.
+    - estate_income
+    # (xi): "All other direct money payments which can be construed as a gain
+    # or benefit to the household".
+    - pfml_benefits
+    # (xi) again: cash from guaranteed income pilots. (xii) leaves out the
+    # first $300 a quarter of charitable donations, but the input does not say
+    # whether a charity or a government pays, so all of it counts.
+    - gi_cash_assistance
+    # A share of a business the member does not work in is not self-employment.
+    - passive_partnership_s_corp_income
+metadata:
+  unit: list
+  period: year
+  label: Nebraska LIHEAP additional unearned income sources
+  reference:
+    - title: "475 NAC 3-002.02(B), text in effect from July 28, 2026 #page 29-30"
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=29
+    - title: "475 NAC 3-002.02(B), text in effect for FY2026 #page 34-35"
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/historical-chapter-pdfs/475%20NAC%203%20(09-17-2024)-202607280000.pdf#page=34
+    - title: 476 NAC 2-002.01 Income Guidelines
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/476%20NAC%202%20(06-26-2022).pdf/1747#page=1
+    - title: "Nebraska FY2027 state plan, Section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2027/state-plans/NE_Plan_2027.pdf#page=6

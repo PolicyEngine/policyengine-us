@@ -24,15 +24,16 @@
     # Each source is floored at zero: 12,000 + 6,000 + max(-4,000, 0) = 18,000.
     ne_liheap_earned_income: 18_000
 
-- name: Case 3, farm profits affect eligibility and payment while unsupported farm-loss offsets are excluded.
-  # 475 NAC 3-002.04(B): count farm profits with other self-employment.
-  # The special loss offset requires gross-receipts and tax-return evidence.
+- name: Case 3, farm profits count and a farm loss comes off the household's total.
+  # 475 NAC 3-002.04(B): count farm profits with other self-employment. 3-002.04(B)(i)(4)
+  # (pages 44-45) offsets a farm loss against other countable income.
   period: 2026
   input:
     state_code: [NE, NE, NE]
     age: [40, 40, 40]
     employment_income: [0, 0, 12_000]
     farm_operations_income: [18_000, 60_000, -5_000]
+    ne_liheap_allowable_farm_loss: [0, 0, 5_000]
     ssi: [0, 0, 0]
     social_security: [0, 0, 0]
     tanf: [0, 0, 0]
@@ -40,9 +41,183 @@
     gas_expense: [1_000, 1_000, 1_000]
   output:
     ne_liheap_earned_income: [18_000, 60_000, 12_000]
-    ne_liheap_gross_income: [18_000, 60_000, 12_000]
+    # The third farmer's loss leaves the wages whole and comes off the total:
+    # 12,000 - 5,000 = 7,000.
+    ne_liheap_gross_income: [18_000, 60_000, 7_000]
     # One-person limit: 15,650 * 1.5 = 23,475.
     ne_liheap_income_eligible: [true, false, true]
-    # After the 20% earned disregard: 14,400 and 9,600 fall in utility
-    # payment bands 2 and 1, respectively; 60,000 fails gross eligibility.
+    # After the 20% earned disregard: 14,400 and 7,000 - 2,400 = 4,600 fall in
+    # utility payment bands 2 and 1, respectively; 60,000 fails gross eligibility.
     ne_liheap: [550, 0, 700]
+
+# 475 NAC 3-002.02(A)(ii) counts income from self-employment as earned (page 28 of the text
+# in effect from July 28, 2026). A share of a business the member does not work in is not
+# self-employment, so it is unearned under 3-002.02(B)(xi).
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=28
+- name: Case 4, partnership and S corporation income is earned except for the passive part.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45]
+    employment_income: [0, 0, 0, 0, 12_000]
+    partnership_income: [19_500, 0, 19_500, 4_000, -5_000]
+    s_corp_income: [0, 19_500, 0, 0, 0]
+    passive_partnership_s_corp_income: [0, 0, 6_000, 10_000, 0]
+    ssi: [0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+  output:
+    # Unit 3: 19,500 - 6,000 = 13,500. Unit 4 nets $10,000 of passive income with a $6,000
+    # loss from a second business, which does not offset it. Unit 5's loss does not offset
+    # wages.
+    ne_liheap_active_partnership_s_corp_income: [19_500, 19_500, 13_500, 0, 0]
+    ne_liheap_earned_income: [19_500, 19_500, 13_500, 0, 12_000]
+    ne_liheap_gross_income: [19_500, 19_500, 19_500, 10_000, 12_000]
+
+# 475 NAC 3-002.04(B)(v): "The full amount of any capital gain is counted as income", with the
+# sale of capital goods or equipment computed as for federal income tax (page 38).
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=38
+- name: Case 5, a gain on business equipment counts and a loss does not offset profit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE]
+    age: [45, 45]
+    self_employment_income: [15_000, 15_000]
+    other_net_gain: [5_000, -5_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+  output:
+    ne_liheap_earned_income: [20_000, 15_000]
+    ne_liheap_gross_income: [20_000, 15_000]
+
+# 475 NAC 3-002.04(B)(iv) offsets a farm loss "against other countable income" (page 38).
+# 7 CFR 273.11(a)(2)(ii) takes it first from other self-employment income, then from the
+# total of earned and unearned income.
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=38
+# https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)
+- name: Case 6, a farm loss comes off other self-employment income first and then off the total.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [45, 45, 45, 45]
+    employment_income: [0, 20_000, 0, 10_000]
+    self_employment_income: [10_000, 3_000, 0, 0]
+    social_security_retirement: [0, 0, 6_000, 0]
+    farm_operations_income: [-4_000, -8_000, -9_000, -5_000]
+    ne_liheap_allowable_farm_loss: [4_000, 8_000, 9_000, 5_000]
+    partnership_income: [0, 0, 0, -2_000]
+    ssi: [0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+  output:
+    ne_liheap_self_employment_income: [10_000, 3_000, 0, 0]
+    ne_liheap_farm_loss: [4_000, 8_000, 9_000, 5_000]
+    # Unit 1: 10,000 - 4,000 = 6,000. Unit 2: the loss uses up the $3,000 of business income,
+    # and the wages stay whole.
+    ne_liheap_earned_income: [6_000, 20_000, 0, 10_000]
+    # Unit 2: 20,000 - (8,000 - 3,000) = 15,000. Unit 3: 6,000 - 9,000 is below zero. Unit 4:
+    # 10,000 - 5,000 = 5,000; the partnership loss is not a farm loss and offsets nothing.
+    ne_liheap_gross_income: [6_000, 15_000, 0, 5_000]
+
+# 475 NAC 3-002.06(A) divides an excluded member's income evenly among all members (page 40).
+# 7 CFR 273.9(c)(7) leaves out the earnings of a student under 18.
+- name: Case 7, an excluded member's farm loss is prorated and a school student's is left out.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 40, ssi: 0, ne_aabd: 0, general_assistance: 0, employment_income: 20_000}
+      person2: {age: 41, ssi: 0, ne_aabd: 0, general_assistance: 0, immigration_status: UNDOCUMENTED, farm_operations_income: -6_000, ne_liheap_allowable_farm_loss: 6_000}
+      person3: {age: 40, ssi: 0, ne_aabd: 0, general_assistance: 0, employment_income: 20_000}
+      person4: {age: 16, ssi: 0, ne_aabd: 0, general_assistance: 0, is_in_k12_school: true, farm_operations_income: -6_000, ne_liheap_allowable_farm_loss: 6_000}
+    spm_units:
+      spm_unit1: {members: [person1, person2], tanf: 0}
+      spm_unit2: {members: [person3, person4], tanf: 0}
+    households:
+      household1: {members: [person1, person2], state_code: NE}
+      household2: {members: [person3, person4], state_code: NE}
+  output:
+    # 6,000 * 1 / 2 = 3,000; the student's loss is not counted.
+    ne_liheap_farm_loss: [3_000, 0]
+    ne_liheap_earned_income: [20_000, 20_000]
+    ne_liheap_gross_income: [17_000, 20_000]
+
+# 475 NAC 3-002.02(A)(ii): self-employment "includes payments from a roomer or boarder" (page 28).
+# The payments are also in rental_income, so only their kind changes, not the total.
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=28
+- name: Case 8, roomer and boarder payments are earned and other rent is unearned.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45, 45]
+    rental_income: [19_500, 19_500, 15_000, 5_000, 0, -2_000]
+    roomer_income: [0, 19_500, 6_000, 8_000, 0, 3_000]
+    boarder_income: [0, 0, 4_000, 0, 6_000, 0]
+    self_employment_income: [0, 0, 0, 0, 6_000, 0]
+    ssi: [0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+  output:
+    # Unit 3: 6,000 + 4,000 = 10,000 of the $15,000. Unit 4 has $5,000 left of $8,000 after
+    # costs. Unit 5's boarder payments are already in self-employment income. Unit 6 has a loss.
+    ne_liheap_room_and_board_income: [0, 19_500, 10_000, 5_000, 0, 0]
+    ne_liheap_earned_income: [0, 19_500, 10_000, 5_000, 6_000, 0]
+    ne_liheap_gross_income: [19_500, 19_500, 15_000, 5_000, 6_000, 0]
+
+# 475 NAC 3-002.04(C)(ii), page 39. Net receipts reflect costs already.
+- name: Case 9, boarder costs leave unrelated rent unearned even at a loss.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    boarder_income: [6_000, 6_000, 6_000]
+    self_employment_income: [3_060, 2_200, -300]
+    rental_income: [14_000, 14_500, 17_000]
+  output:
+    ne_liheap_earned_income: [3_060, 2_200, 0]
+    ne_liheap: [400, 400, 400]
+    ne_liheap_cooling: [525, 525, 525]
+
+# 7 CFR 273.11(a)(2)(i). The last gain is split between spouses before
+# the calculation, but the full $8,000 loss belongs to just one of them.
+- name: Case 10, equipment gains cover operating losses before the zero floor.
+  period: 2027
+  input:
+    people:
+      p1: {age: 70, social_security_retirement: 14_000, self_employment_income: -5_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p2: {age: 45, social_security_disability: 12_000, self_employment_income: -8_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p3: {age: 70, social_security_retirement: 20_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p4: {age: 69, sstb_self_employment_income: -8_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    tax_units:
+      t1: {members: [p1], other_net_gain: 10_000}
+      t2: {members: [p2], other_net_gain: 9_500}
+      t3: {members: [p3, p4], other_net_gain: 10_000}
+    spm_units:
+      s1: {members: [p1], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+      s2: {members: [p2], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+      s3: {members: [p3, p4], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+    households:
+      h1: {members: [p1], state_code: NE}
+      h2: {members: [p2], state_code: NE}
+      h3: {members: [p3, p4], state_code: NE}
+  output:
+    ne_liheap_earned_income: [5_000, 1_500, 2_000]
+    ne_liheap_gross_income: [19_000, 13_500, 22_000]
+    ne_liheap: [400, 550, 550]
+    ne_liheap_cooling: [525, 0, 595]

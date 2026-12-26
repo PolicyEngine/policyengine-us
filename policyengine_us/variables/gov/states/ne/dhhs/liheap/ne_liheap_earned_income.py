@@ -12,28 +12,22 @@ class ne_liheap_earned_income(Variable):
         "https://liheapch.acf.gov/docs/2026/state-plans/NE_Plan_2026.pdf#page=7",
         # 475 NAC 3-002.04(B)(i) (page 44) and 3-002.06 (pages 47-48).
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/historical-chapter-pdfs/475%20NAC%203%20(09-17-2024)-202607280000.pdf#page=44",
+        # 475 NAC 3-002.04(B), text in effect from July 28, 2026 (pages 37-38).
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=37",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         countable = person("snap_countable_earner", period.first_month)
-        included = person("is_snap_immigration_status_eligible", period.first_month)
-        size = spm_unit("ne_liheap_household_size", period)
-        # 475 NAC 3-002.06(A)-(B), incorporated by 476 NAC 2-002.01:
-        # prorate excluded members' countable income across all members and
-        # retain the eligible members' shares. Eligible members count in full.
-        fraction = size / max_(spm_unit("spm_unit_size", period), 1)
-        share = where(included, 1, spm_unit.project(fraction))
-        # 475 NAC 3-002.04(B)(i), in the text in effect for FY2026 (the current
-        # text renumbers it), counts each source of self-employment, so
-        # existing net business and farm inputs are read, each floored at zero,
-        # without another business expense deduction. The special farm-loss
-        # offset requires tax-return evidence and at least $1,000 of gross farm
-        # income, which existing inputs cannot establish. That offset, Nebraska's
-        # tax-return/49%-ledger distinction, and capital gains from business
-        # assets are not modeled here.
-        p = parameters(period).gov.states.ne.dhhs.liheap
-        earned = 0
-        for source in p.earned_income_sources:
-            earned = earned + max_(person(source, period), 0)
-        return spm_unit.sum(earned * countable * share)
+        share = person("ne_liheap_income_share", period)
+        wages = max_(person("employment_income", period), 0)
+        self_employment = spm_unit("ne_liheap_self_employment_income", period)
+        # 7 CFR 273.11(a)(2)(ii)(A) takes a farm loss first from other
+        # self-employment income. What is left of it comes off the household's
+        # total in ne_liheap_gross_income, so it does not reduce the earned
+        # income that gets the 20% disregard.
+        farm_loss = spm_unit("ne_liheap_farm_loss", period)
+        return spm_unit.sum(wages * countable * share) + max_(
+            self_employment - farm_loss, 0
+        )
