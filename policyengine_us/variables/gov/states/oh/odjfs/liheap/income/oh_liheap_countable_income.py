@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 DAYS_IN_YEAR = 365
 
@@ -66,7 +67,11 @@ class oh_liheap_countable_income(Variable):
         # Start with the July 2025 application, as for sources and deductions.
         if period.start < (2025, 7, 1):
             return annual
-        recent = spm_unit("oh_liheap_recent_income", period)
+        # An entry describes one year. Core would carry it into later ones.
+        name = "oh_liheap_recent_income"
+        if not has_input_for_period(spm_unit.simulation, name, period):
+            return annual
+        recent = spm_unit(name, period)
         # The 2026-2027 Guidelines (page 8) print 30-day limits that are the
         # annual limits x 30 / 365: $97,546 a year and $8,017.48 in 30 days.
         # Page 8 also says that "whole dollar amounts are to be used without

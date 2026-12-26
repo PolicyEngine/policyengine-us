@@ -76,3 +76,26 @@
   output:
     oh_liheap_countable_income: [0, 30_000]
     oh_liheap: [197, 0]
+
+# The entry is for 2026 only. In 2027 the annual $23,475 counts: 147.09% of $15,960 pays
+# (304 - 0.19 x 147.09) x 0.6693565 = $184.78. A carried entry would pay $197.
+- name: Case 5, recent income entered for one year does not carry into the next.
+  period: 2026
+  input:
+    people:
+      person:
+        age: {2026: 35, 2027: 35}
+        employment_income: {2026: 23_475, 2027: 23_475}
+    spm_units:
+      unit:
+        members: [person]
+        heating_type: {2026: NATURAL_GAS, 2027: NATURAL_GAS}
+        heating_expense: {2026: 1_200, 2027: 1_200}
+        oh_liheap_recent_income: {2026: 500}
+    households:
+      home:
+        members: [person]
+        state_code: {2026: OH, 2027: OH}
+        county: {2026: FRANKLIN_COUNTY_OH, 2027: FRANKLIN_COUNTY_OH}
+  output:
+    oh_liheap: {2026: 197, 2027: 185}
