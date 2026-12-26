@@ -11,7 +11,9 @@ class snap_counted_housing_cost(Variable):
         "the utility allowance. A bill that an ineligible member pays counts "
         "at that member's counted share, and a bill that an eligible member "
         "pays counts in full. In Texas a prorated member pays every bill if "
-        "no other household member has income."
+        "no other household member has income. If the household also has a "
+        "mortgage, child care or another bill and nobody has said who pays that "
+        "one, rent and property tax are split evenly like it."
     )
     unit = USD
     reference = (
@@ -36,4 +38,15 @@ class snap_counted_housing_cost(Variable):
         total = add(spm_unit, period, ["housing_cost"])
         no_payer_share = spm_unit("snap_expense_counted_share", period)
         has_payer = min_(paid_by_members, total)
+        # Next to a bill with an unknown payer, counting only the rent or the
+        # property tax by payer can move the benefit away from the right amount,
+        # because the two errors of an even split can offset each other. So all
+        # bills stay evenly split until share_of_spm_unit_bills_paid is entered.
+        # The cent allows for rounding in 32-bit storage.
+        has_shared_bill = (total - has_payer > 0.01) | (
+            spm_unit("snap_dependent_care_deduction", period) > 0
+        )
+        payer_is_known = spm_unit("snap_shared_bill_payer_is_known", period)
+        split_evenly = has_shared_bill & ~payer_is_known
+        payer_share = where(split_evenly, no_payer_share, payer_share)
         return no_payer_share * total + (payer_share - no_payer_share) * has_payer

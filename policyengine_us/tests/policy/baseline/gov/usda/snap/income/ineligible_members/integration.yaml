@@ -161,6 +161,41 @@
         members: [person1, person2]
         housing_cost: 12_000
         childcare_expenses: 2_400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # "If only the disqualified member has income, the expenses must be considered to
+    # be paid by that member" (Texas Works Handbook A-1362.3). One of the two members
+    # is eligible, so half of each bill counts.
+    snap_expense_counted_share: 0.5
+    # $200/month childcare x 0.5 = $100
+    snap_dependent_care_deduction: 100
+    # $1,000 - $200 - $209 - $100 = $491. $1,000/month housing x 0.5 - $245.50 = $254.50
+    snap_excess_shelter_expense_deduction: 254.5
+    snap_earned_income: 1_000
+    # $491 - $254.50 = $236.50, rounded to $237; $298 - $72 (30% of $237 rounded up)
+    # = $226.
+    snap: 226
+
+- name: Case 6 in Georgia, prorated member's shares of shelter and dependent care expenses are not deductible.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_cost: 12_000
+        childcare_expenses: 2_400
         # The household does not receive cash assistance.
         tanf: 0
     households:
@@ -427,6 +462,38 @@
         members: [person1, person2]
         housing_cost: 6_000
         snap_utility_allowance: 300
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The prorated member has the only income and pays all of the housing cost (Texas
+    # Works Handbook A-1362.3), so the eligible member's half of it counts.
+    snap_expense_counted_share: 0.5
+    # Only the $500 monthly housing cost is prorated; the $300 standard
+    # utility allowance is not an expense paid by or billed to the
+    # prorated member, so it counts in full (7 CFR 273.11(c)(2)(iii)):
+    # (0.5 x $500 + $300) - 0.5 x $591 net income pre-shelter = $254.50.
+    # Prorating the allowance as well would yield $104.50.
+    snap_excess_shelter_expense_deduction: 254.5
+
+- name: Case 15 in Georgia, the standard utility allowance is not prorated.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_cost: 6_000
+        snap_utility_allowance: 300
         # The household does not receive cash assistance.
         tanf: 0
     households:
@@ -517,9 +584,9 @@
         state_code: TX
   output:
     has_snap_elderly_disabled_member: false
-    # Counted shelter: $2,000, because the excluded member has no income;
-    # uncapped deduction $2,000 - 0.5 x $1,391 = $1,304.50 exceeds the $744
-    # cap, which applies because the excluded elderly member does not waive it.
+    # Counted shelter: 0.75 x $2,000 = $1,500; uncapped deduction
+    # $1,500 - 0.5 x $1,391 = $804.50 exceeds the $744 cap, which applies
+    # because the excluded elderly member does not waive it.
     snap_excess_shelter_expense_deduction: 744
 
 - name: Case 19, California refugee is prorated once the OBBBA delay lapses.
@@ -552,6 +619,48 @@
     snap_earned_income: 1_333.33
 
 - name: Case 20, student, prorated alien, and sanctioned member in one household.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 20
+        is_snap_ineligible_student: true
+      person2:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        # Registration compliance is assumed in baseline; the sanction is
+        # modeled with the explicit noncompliance hook (7 CFR 273.7(f)).
+        is_snap_work_registration_noncompliant: true
+      person4:
+        age: 33
+      person5:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: TX
+  output:
+    # Household members exclude the student: 4; unit members exclude the
+    # student, the prorated alien, and the sanctioned member: 2. The
+    # proration fraction is 2/4 and the sanctioned member's share is 1.
+    snap_unit_size: 2
+    snap_prorated_income_fraction: 0.5
+    snap_income_counted_share: [0, 0.5, 1, 1, 1]
+    # The prorated alien has the only income and pays every bill (Texas Works
+    # Handbook A-1362.3), so the fraction is the expense share too.
+    snap_expense_counted_share: 0.5
+    snap_earned_income: 1_000
+
+- name: Case 20 in Georgia, student, prorated alien, and sanctioned member in one household.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -1238,7 +1347,7 @@
     meets_snap_gross_income_test: false
     snap: 0
 
-- name: Kansas counts all of a housing cost without a named payer when a member with Temporary Protected Status has no income.
+- name: Kansas counts all but a pro rata share of the rent when a member with Temporary Protected Status has no income.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -1267,9 +1376,49 @@
     snap_unit_size: 2
     # The citizen's $2,000 counts in full. The member with TPS earns nothing.
     snap_earned_income: 2_000
+    # That member's third of the rent counts at 2/3, so 1 - 1/3 x 1/3 = 8/9.
+    snap_expense_counted_share: 0.8889
+    # $2,000 - $400 earned income deduction - $209 standard deduction = $1,391.
+    # $1,000 x 8/9 = $888.89, less half of $1,391 ($695.50) = $193.39.
+    snap_excess_shelter_expense_deduction: 193.39
+    # $1,391 - $193.39 = $1,197.61, rounded.
+    snap_net_income: 1_198
+    # $546 - $360 (30% of $1,198 rounded up) = $186. With all of the rent counted,
+    # the deduction would be $304.50 and SNAP would be $546 - $327 = $219.
+    snap: 186
+
+- name: Kansas counts all of a housing cost entered as a total when the citizen pays it.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 33
+        immigration_status: TPS
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        housing_cost: 12_000
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_unit_size: 2
+    # The citizen's $2,000 counts in full. The member with TPS earns nothing.
+    snap_earned_income: 2_000
     # Kansas divides only costs "paid by or billed to the excluded member(s)" (KEESM
-    # 6520 (2)(a), 7 CFR 273.11(c)(2)(iii)). The housing cost names no payer. The
-    # member without income is assumed to pay none of it, so all of it counts.
+    # 6520 (2)(a), 7 CFR 273.11(c)(2)(iii)). The citizen pays all of it.
     snap_expense_counted_share: 1
     # $2,000 - $400 earned income deduction - $209 standard deduction = $1,391.
     # $1,000 less half of $1,391 ($695.50) = $304.50.
@@ -1411,7 +1560,39 @@
     # so it doesn't matter who pays.
     snap: 261
 
-- name: Kansas counts all of a mortgage when the member with Temporary Protected Status has no income.
+- name: Kansas counts all of a mortgage that the citizen pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 12_960
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # The citizen pays all of it.
+    snap_expense_counted_share: 1
+    snap_counted_housing_cost: 1_080
+    snap: 261
+
+- name: Kansas splits the same mortgage evenly when nobody has said who pays it.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -1437,13 +1618,44 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    # The mortgage names no payer. The member without income is assumed to pay none
-    # of it, because the citizen could.
-    snap_expense_counted_share: 1
-    snap_counted_housing_cost: 1_080
-    snap: 261
+    # The third of the member with TPS counts at 2/3: 1 - 1/3 x 1/3 = 8/9.
+    snap_expense_counted_share: 0.8889
+    snap_counted_housing_cost: 960
+    # $960 - $675.50 = $284.50. $1,351 - $284.50 = $1,066.50, rounded to $1,067;
+    # $546 - $321 = $225.
+    snap: 225
 
-- name: Kansas counts all of a mortgage when the household has only cash assistance and one parent has Temporary Protected Status.
+- name: Kansas counts all of a mortgage that the citizen pays when the household has only cash assistance.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 3_000
+        tanf: 4_800
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_expense_counted_share: 1
+    # $400 - $209 standard deduction = $191. $250 - $95.50 = $154.50.
+    snap_excess_shelter_expense_deduction: 154.5
+    # $191 - $154.50 = $36.50, rounded to $37; $546 - $12 = $534.
+    snap: 534
+
+- name: Kansas splits the same mortgage evenly when the household has only cash assistance and nobody has said who pays.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -1466,13 +1678,44 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    snap_expense_counted_share: 1
-    # $400 - $209 standard deduction = $191. $250 - $95.50 = $154.50.
-    snap_excess_shelter_expense_deduction: 154.5
-    # $191 - $154.50 = $36.50, rounded to $37; $546 - $12 = $534.
-    snap: 534
+    snap_expense_counted_share: 0.8889
+    # $250 x 8/9 = $222.22, less $95.50 = $126.72.
+    snap_excess_shelter_expense_deduction: 126.72
+    # $191 - $126.72 = $64.28, rounded to $64; $546 - $20 = $526.
+    snap: 526
 
-- name: Kansas counts all of a child care bill when the member with Temporary Protected Status has no income.
+- name: Kansas counts all of a child care bill that the citizen pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_dependent_care_deduction: 200
+    # $1,351 - $200 = $1,151; $546 - $346 = $200.
+    snap: 200
+
+- name: Kansas splits the same child care bill evenly when nobody has said who pays it.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -1498,9 +1741,234 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
+    # $200 x 8/9.
+    snap_dependent_care_deduction: 177.78
+    # $1,351 - $177.78 = $1,173.22, rounded to $1,173; $546 - $352 = $194.
+    snap: 194
+
+- name: Kansas counts two thirds of a mortgage that a worker with Temporary Protected Status pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: TPS
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 12_960
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_counted_housing_cost: 720
+    # $831 - ($720 - $415.50) = $526.50, rounded to $527; $546 - $159 = $387.
+    snap: 387
+
+- name: Kansas splits the mortgage evenly when a worker with Temporary Protected Status has the only income and nobody has said who pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: TPS
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 12_960
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_counted_housing_cost: 960
+    # $831 - ($960 - $415.50) = $286.50, rounded to $287; $546 - $87 = $459.
+    snap: 459
+
+- name: Kansas counts all of a mortgage when the only member with Temporary Protected Status is a child without income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+      person2:
+        age: 9
+        immigration_status: TPS
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 12_960
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # The child can't be the payer, and the citizen has income.
+    snap_counted_housing_cost: 1_080
+    snap: 261
+
+- name: Kansas splits rent and child care evenly when nobody has said who pays for the care.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        rent: 9_600
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # $800 x 8/9 and $200 x 8/9.
+    snap_counted_housing_cost: 711.11
+    snap_dependent_care_deduction: 177.78
+    # $1,351 - $177.78 = $1,173.22. $711.11 - $586.61 = $124.50. $1,173.22 - $124.50 =
+    # $1,048.72, rounded to $1,049; $546 - $315 = $231.
+    snap: 231
+
+- name: Kansas counts all of the rent and child care that the citizen pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        rent: 9_600
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_counted_housing_cost: 800
     snap_dependent_care_deduction: 200
-    # $1,351 - $200 = $1,151; $546 - $346 = $200.
-    snap: 200
+    # $1,351 - $200 = $1,151. $800 - $575.50 = $224.50. $1,151 - $224.50 = $926.50,
+    # rounded to $927; $546 - $279 = $267.
+    snap: 267
+
+- name: Kansas counts two thirds of the property tax billed to a member with Temporary Protected Status and all of the mortgage that the citizen pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        real_estate_taxes: 3_600
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 9_600
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # $800 + $300 x 2/3.
+    snap_counted_housing_cost: 1_000
+    # $1,351 - ($1,000 - $675.50) = $1,026.50, rounded to $1,027; $546 - $309 = $237.
+    snap: 237
+
+- name: Kansas splits the same property tax and mortgage evenly when nobody has said who pays the mortgage.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        real_estate_taxes: 3_600
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 9_600
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # $1,100 x 8/9.
+    snap_counted_housing_cost: 977.78
+    # $1,351 - ($977.78 - $675.50) = $1,048.72, rounded to $1,049; $546 - $315 = $231.
+    snap: 231
 
 - name: Tennessee counts all of the rent that a citizen pays when an undocumented member has no income.
   period: 2026-01

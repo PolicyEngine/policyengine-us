@@ -6,12 +6,12 @@ class snap_expense_counted_share(Variable):
     entity = SPMUnit
     label = "SNAP share of expenses without a named payer counted toward deductions"
     documentation = (
-        "Bills that name no payer, such as a mortgage or child care, are "
-        "assumed to be paid evenly per capita. Prorated members are assumed "
-        "to pay nothing if none of them has income, somebody who counts in "
-        "full does, and an adult who counts in full lives there. A member's "
-        "income is their own earnings and unearned income. Cash assistance "
-        "for the whole unit is not the prorated members' income."
+        "Bills that name no payer, such as a mortgage or child care, count at "
+        "the shares of the members in share_of_spm_unit_bills_paid. The part "
+        "that isn't entered for anyone is assumed to be paid evenly per capita. "
+        "Without any entry, all of a bill counts if every member who doesn't "
+        "count in full is a child who can't be the payer, and only the eligible "
+        "members' shares count in Texas if a prorated member has the only income."
     )
     definition_period = MONTH
     unit = "/1"
@@ -32,24 +32,23 @@ class snap_expense_counted_share(Variable):
         person = spm_unit.members
         share = person("snap_payer_counted_share", period)
         size = spm_unit("spm_unit_size", period.this_year)
-        # The entries don't show who pays a bill that names no payer. Prorated
-        # members without income are assumed to pay none of it if an adult who
-        # counts in full can pay from their own income, another such member's
-        # or cash assistance for the unit.
-        prorated = person("is_snap_prorated_income_member", period)
-        full_count = person("snap_income_counted_share", period) == 1
-        has_income = person("snap_own_income_person", period) > 0
-        p = parameters(period).gov.usda.snap.income.sources
-        unit_aid = add(spm_unit, period, p.unearned_spm_unit) > 0
-        adult = person("is_adult", period.this_year)
-        others_pay = (
-            ~spm_unit.any(prorated & has_income)
-            & (spm_unit.any(full_count & has_income) | unit_aid)
-            & spm_unit.any(full_count & adult)
-        )
         # Subtract the uncounted portion of each member's per capita
         # payment rather than summing counted shares directly, so a
         # spm_unit_size exceeding the modeled member count leaves the
         # share at one.
-        pays = ~(prorated & spm_unit.project(others_pay))
-        return max_(1 - spm_unit.sum((1 - share) * pays) / max_(size, 1), 0)
+        even_split = max_(1 - spm_unit.sum(1 - share) / max_(size, 1), 0)
+        paid = person("share_of_spm_unit_bills_paid", period.this_year)
+        entered = spm_unit.sum(paid)
+        payer_is_known = spm_unit("snap_shared_bill_payer_is_known", period)
+        not_entered = select(
+            [
+                spm_unit("snap_prorated_members_pay_all_bills", period),
+                # Only members who count in full can be the payers.
+                payer_is_known & (entered == 0),
+            ],
+            [spm_unit("snap_prorated_income_fraction", period), 1],
+            default=even_split,
+        )
+        counted = spm_unit.sum(paid * share) + max_(1 - entered, 0) * not_entered
+        # Entries that add up to more than one are scaled down.
+        return counted / max_(entered, 1)
