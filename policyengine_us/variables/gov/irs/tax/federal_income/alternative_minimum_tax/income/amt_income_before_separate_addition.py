@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
+    deduction_status,
+)
 
 
 class amt_income_before_separate_addition(Variable):
@@ -80,12 +83,18 @@ class amt_income_before_separate_addition(Variable):
             reduction = where(itemizes, tax_unit(reduction_name, period), 0)
             return amt_income - reduction
 
-        if itemized in itemizer_deductions and not any(
-            has_input_for_period(tax_unit.simulation, variable, period)
+        if itemized not in itemizer_deductions:
+            return reverse_reduction()
+
+        status = deduction_status(tax_unit, period, parameters, itemized)
+        if status == "disabled":
+            # No itemized deduction was taken, so there is nothing to reverse.
+            return amt_income
+        if status == "active" and all(
+            deduction_status(tax_unit, period, parameters, variable) == "active"
             for variable in (
                 "taxable_income_deductions",
                 "taxable_income_deductions_if_itemizing",
-                itemized,
             )
         ):
             other_deductions = [

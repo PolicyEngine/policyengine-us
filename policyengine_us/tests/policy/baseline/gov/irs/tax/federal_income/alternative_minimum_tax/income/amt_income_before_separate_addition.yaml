@@ -187,3 +187,16 @@
   output:
     # Regular income floors at zero. AMT retains 900,000 - 914,022.
     amt_income_before_separate_addition: -14_022
+
+- name: AMT does not reverse a reduction when federal itemized deductions are abolished
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 900_000
+    interest_deduction: 37_000
+    state_and_local_sales_or_income_tax: 0
+    tax_unit_itemizes: true
+    gov.abolitions.itemized_taxable_income_deductions: true
+  output:
+    amt_income_before_separate_addition: 900_000
