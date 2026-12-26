@@ -6,6 +6,10 @@ class or_erdc_filing_group_size(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Oregon ERDC filing group size"
+    documentation = (
+        "Covers the first application in the SPM unit only. When several "
+        "families apply, or_erdc adds the payments of all of them."
+    )
     defined_for = StateCode.OR
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0015"

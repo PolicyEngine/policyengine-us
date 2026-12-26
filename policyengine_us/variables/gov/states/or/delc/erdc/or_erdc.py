@@ -7,6 +7,10 @@ class or_erdc(Variable):
     definition_period = MONTH
     unit = USD
     label = "Oregon Employment Related Day Care benefit amount"
+    documentation = (
+        "Adds the payments of every application in the SPM unit. The other "
+        "or_erdc variables for the unit cover the first application only."
+    )
     defined_for = StateCode.OR
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075"

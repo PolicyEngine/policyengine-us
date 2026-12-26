@@ -34,9 +34,17 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         caretaker_count = spm_unit.sum(is_caretaker)
         multiple_caretakers = spm_unit.project(caretaker_count > 1)
         unable_to_care = person("is_disabled", period.this_year)
-        counted_caretaker = is_caretaker & ~(multiple_caretakers & unable_to_care)
-        # Non-caretakers and excused caretakers get infinity so they never lower
-        # the need; if every caretaker is excused, fall back to zero.
+        # A parent who isn't a tax filer, such as an adult student on her
+        # mother's return, may report no work hours. School hours aren't
+        # tracked, so leave her out of the minimum too. The activity test
+        # still decides whether she is available to provide care.
+        filer = person("is_tax_unit_head_or_spouse", period.this_year)
+        hours_unknown = ~filer & (weekly_hours == 0)
+        counted_caretaker = is_caretaker & ~(
+            multiple_caretakers & (unable_to_care | hours_unknown)
+        )
+        # Non-caretakers and caretakers left out get infinity so they never lower
+        # the need; if every caretaker is left out, fall back to zero.
         has_counted_caretaker = spm_unit.sum(counted_caretaker) > 0
         lowest_caretaker_hours = spm_unit.min(
             where(counted_caretaker, weekly_hours, np.inf)

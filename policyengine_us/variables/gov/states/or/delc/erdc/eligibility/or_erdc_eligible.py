@@ -6,6 +6,11 @@ class or_erdc_eligible(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Eligible for Oregon ERDC"
+    documentation = (
+        "Covers the first application in the SPM unit only. When several "
+        "families apply, or_erdc adds the payments of all of them, so it "
+        "can be positive when this is false."
+    )
     defined_for = StateCode.OR
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0015"

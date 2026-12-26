@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class or_erdc_caretaker(Variable):
@@ -12,5 +15,25 @@ class or_erdc_caretaker(Variable):
     )
 
     def formula(person, period, parameters):
+        year = period.this_year
+        unit = person.spm_unit
         member = person("or_erdc_filing_group_member", period)
-        return member & ~person("or_erdc_filing_group_child", period)
+        child = person("or_erdc_filing_group_child", period)
+        filer = person("is_tax_unit_head_or_spouse", year)
+        is_parent = person("is_parent", year)
+        numbered = person("or_erdc_filing_group_override", period) > 0
+        # An adult dependent who is only expecting a child isn't a caretaker.
+        adult = member & ~child
+        shown = adult & (filer | is_parent | numbered)
+        adult = where(unit.any(shown), shown, adult)
+        # OAR 414-175-0015(2)(e): a minor parent may apply as the caretaker of
+        # her own child. An 18-year-old student is treated alike, since a
+        # caretaker is whoever is responsible for the child, under OAR
+        # 414-175-0002(9). When an adult applies for her too she is a child.
+        # She still counts beside the other parent, when she files a return
+        # and doesn't live with a parent of her own.
+        parent = is_parent | (filer & person.tax_unit.any(child & ~filer))
+        first, second = co_resident_parent_indices(person, year)
+        beside_adult = parent & filer & (first < 0) & (second < 0)
+        young = where(unit.any(adult), beside_adult, parent | filer)
+        return adult | (member & child & young)
