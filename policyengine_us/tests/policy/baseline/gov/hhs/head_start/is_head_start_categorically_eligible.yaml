@@ -367,3 +367,55 @@
     # The ineligible child keeps the default duration, with no benefit.
     is_head_start_categorically_eligible: [false, true]
     head_start_qualifying_months: [12, 6]
+
+- name: Delaware TANF below the $10 minimum grant qualifies a child for Head Start
+  period: 2025
+  input:
+    people:
+      parent_a: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_a: {age: 4}
+      parent_b: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_b: {age: 1}
+      parent_c: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_c: {age: 4}
+      parent_d: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_d: {age: 4}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], is_tanf_enrolled: {2025-12: true}, takes_up_snap_if_eligible: false}
+      unit_b: {members: [parent_b, child_b], is_tanf_enrolled: {2025-12: true}, takes_up_snap_if_eligible: false}
+      unit_c: {members: [parent_c, child_c], is_tanf_enrolled: {2025-12: false}, takes_up_snap_if_eligible: false}
+      unit_d: {members: [parent_d, child_d], is_tanf_enrolled: {2025-12: true}, takes_up_snap_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, child_d], state_code: DE}
+  output:
+    # ($2,040 - $90 - $30) * 2/3 + $30 = $1,310. The standard of need is $1,321.875.
+    # $11.875 / 2 = $5.94, so Delaware issues no grant. DSSM 2006 keeps the family
+    # a recipient for other purposes. Its income of $24,840 is above the $21,150
+    # poverty guideline.
+    # The third family is an applicant: $2,040 - $90 + $30 = $1,980, above $270.
+    # The fourth doesn't take up TANF.
+    de_tanf_eligible: {2025-12: [true, true, false, true]}
+    de_tanf: {2025-12: [0, 0, 0, 0]}
+    tanf: [0, 0, 0, 0]
+    is_head_start_categorically_eligible: [true, true, true, true, false, false, false, false]
+    is_head_start_eligible: [false, true, false, false, false, false, false, false]
+    is_early_head_start_eligible: [false, false, false, true, false, false, false, false]
+    # December only.
+    head_start_qualifying_months: [1, 1, 1, 1, 12, 12, 12, 12]
+
+- name: Entered program amounts still settle the answer for a Delaware family before 2015
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, ssi: 0}
+      child: {age: 4, ssi: 0}
+    spm_units:
+      family: {members: [parent, child], tanf: 0, snap: 0}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    # The check for a Delaware grant below $10 starts in 2015.
+    is_head_start_categorically_eligible: [false, false]

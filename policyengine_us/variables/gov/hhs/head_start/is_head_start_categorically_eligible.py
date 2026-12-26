@@ -15,6 +15,20 @@ def head_start_fanf_eligible(person, month, parameters):
     return person.spm_unit("nh_fanf_eligible", month)
 
 
+def head_start_de_tanf_recipient(person, month, parameters):
+    # DSSM 2006: a recipient entitled to less than $10 gets no check, "but is
+    # considered a recipient for other purposes." The model's parameters go
+    # back to 2015. Before that, it can't work out this grant for every family.
+    if month.start < (2015, 1, 1) or parameters(month).gov.hhs.tanf.abolish_tanf:
+        return False
+    spm_unit = person.spm_unit
+    return (
+        spm_unit("takes_up_tanf_if_eligible", month.this_year)
+        & spm_unit("de_tanf_eligible", month)
+        & (spm_unit("de_tanf", month) == 0)
+    )
+
+
 class is_head_start_categorically_eligible(Variable):
     value_type = bool
     entity = Person
@@ -27,6 +41,8 @@ class is_head_start_categorically_eligible(Variable):
         # under 45 CFR 1302.12(c)(1)(ii).
         "https://www.headstart.gov/policy/im/acf-im-hs-22-03",
         "https://www.headstart.gov/ersea/article/snap-public-assistance-head-start-eligibility-faqs",
+        # DSSM 2006
+        "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/2000.pdf#page=7",
     )
 
     def formula(person, period, parameters):
@@ -35,7 +51,8 @@ class is_head_start_categorically_eligible(Variable):
             "was_in_foster_care", period
         )
 
-        # A family can be eligible for New Hampshire FANF with a zero cash grant.
+        # A family can be eligible for New Hampshire FANF, or receive Delaware
+        # TANF, with a zero cash grant.
         family_eligible = (
             (add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0)
             | person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
@@ -43,8 +60,10 @@ class is_head_start_categorically_eligible(Variable):
         )
         # A yearly read of a monthly flag would only check December.
         for month in period.get_subperiods(MONTH):
-            family_eligible = family_eligible | head_start_fanf_eligible(
-                person, month, parameters
+            family_eligible = (
+                family_eligible
+                | head_start_fanf_eligible(person, month, parameters)
+                | head_start_de_tanf_recipient(person, month, parameters)
             )
 
         return family_eligible | person_eligible

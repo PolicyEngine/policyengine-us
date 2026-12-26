@@ -12,6 +12,13 @@ class de_tanf_net_income_eligible(Variable):
         "https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6",
     )
     defined_for = StateCode.DE
+    documentation = (
+        "A family that received TANF in any of the four prior months takes the "
+        "recipient test. An entry for receives_tanf carries forward until the "
+        "next one, so enter false for the first month without TANF. Entering "
+        "is_tanf_enrolled as false doesn't end reported receipt, because every "
+        "other family in the run reads false for a month that one family enters."
+    )
 
     def formula(spm_unit, period, parameters):
         # Per State Plan Exhibits 1 & 2:

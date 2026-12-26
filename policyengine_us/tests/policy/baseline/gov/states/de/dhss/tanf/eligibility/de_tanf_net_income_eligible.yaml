@@ -316,3 +316,59 @@
     # The applicant test would fail: $500 - $90 = $410, above $270.
     de_tanf_net_income_eligible: [true, true]
     de_tanf: [270, 270]
+
+- name: Case 15, an entry of no receipt in June ends receipt in May.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 38}, employment_income_before_lsr: {2026: 7_200}}
+      child: {age: {2026: 6}}
+    spm_units:
+      family: {members: [parent, child], receives_tanf: {2026-05: true, 2026-06: false}}
+    households:
+      home: {members: [parent, child], state_code: {2026: DE}}
+  output:
+    # No receipt from June through September, the four prior months.
+    # Applicant: $600 - $90 = $510, above $324.
+    de_tanf_net_income_eligible: false
+    de_tanf: 0
+
+- name: Case 16, receipt that ended in June, the fourth prior month, counts.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 38}, employment_income_before_lsr: {2026: 7_200}}
+      child: {age: {2026: 6}}
+    spm_units:
+      family: {members: [parent, child], receives_tanf: {2026-06: true, 2026-07: false}}
+    households:
+      home: {members: [parent, child], state_code: {2026: DE}}
+  output:
+    # Recipient: ($600 - $90 - $30) * 2/3 = $320, below $1,353.
+    # min(($1,353 - $320) / 2, $324) = $324.
+    de_tanf_net_income_eligible: true
+    de_tanf: 324
+
+- name: Case 17, another family's entries of no receipt leave carried receipt in place.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 38}, employment_income_before_lsr: {2026: 7_200}}
+      child_a: {age: {2026: 6}}
+      parent_b: {age: {2026: 38}, employment_income_before_lsr: {2026: 7_200}}
+      child_b: {age: {2026: 6}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], receives_tanf: {2026-05: true}}
+      unit_b:
+        members: [parent_b, child_b]
+        receives_tanf: {2026-10: false}
+        is_tanf_enrolled: {2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2026: DE}}
+  output:
+    # The first family has had TANF since May. The second never had it.
+    # Recipient: ($600 - $90 - $30) * 2/3 = $320, below $1,353.
+    # Applicant: $600 - $90 = $510, above $324.
+    de_tanf_net_income_eligible: [true, false]
+    de_tanf: [324, 0]

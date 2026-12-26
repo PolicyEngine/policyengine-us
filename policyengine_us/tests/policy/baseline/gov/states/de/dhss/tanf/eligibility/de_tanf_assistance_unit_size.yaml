@@ -1,0 +1,260 @@
+# DSSM 3028.1 and 3028.2 (assistance units), 3027.1 (students of 18):
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=37
+
+- name: Case 1, which people of 18 are in the assistance unit.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}}
+      left_school_a: {age: {2026: 18}}
+      child_a: {age: {2026: 10}}
+      parent_b: {age: {2026: 40}}
+      student_b: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      child_b: {age: {2026: 10}}
+      grandmother_c: {age: {2026: 45}}
+      mother_c: {age: {2026: 18}, own_children_in_household: {2026: 1}}
+      baby_c: {age: {2026: 1}}
+      brother_d: {age: {2026: 18}}
+      child_d: {age: {2026: 10}}
+      parent_e: {age: {2026: 45}}
+      pregnant_e: {age: {2026: 18}, is_pregnant: {2026: true}, current_pregnancy_month: 5}
+      child_e: {age: {2026: 10}}
+      mother_f: {age: {2026: 20}}
+      father_f: {age: {2026: 18}, employment_income_before_lsr: {2026: 18_000}}
+      baby_f: {age: {2026: 1}}
+    spm_units:
+      unit_a: {members: [parent_a, left_school_a, child_a]}
+      unit_b: {members: [parent_b, student_b, child_b]}
+      unit_c: {members: [grandmother_c, mother_c, baby_c]}
+      unit_d: {members: [brother_d, child_d]}
+      unit_e: {members: [parent_e, pregnant_e, child_e]}
+      unit_f: {members: [mother_f, father_f, baby_f]}
+    households:
+      home_a: {members: [parent_a, left_school_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, student_b, child_b], state_code: {2026: DE}}
+      home_c: {members: [grandmother_c, mother_c, baby_c], state_code: {2026: DE}}
+      home_d: {members: [brother_d, child_d], state_code: {2026: DE}}
+      home_e: {members: [parent_e, pregnant_e, child_e], state_code: {2026: DE}}
+      home_f: {members: [mother_f, father_f, baby_f], state_code: {2026: DE}}
+  output:
+    # Out: the child who left school, and the daughter in month 5 of a pregnancy.
+    # In: the full-time student, the mother, the brother who cares for a child, and
+    # the father of 18, because nobody in that family could be his parent. His
+    # wages count: $1,500 - $90 = $1,410, above the $405 applicant limit.
+    # The others have no income: $324 for two people and $405 for three.
+    de_tanf_is_assistance_unit_member:
+      [true, false, true, true, true, true, true, true, true, true, true, true, false, true, true, true, true]
+    de_tanf_assistance_unit_size: [2, 3, 3, 2, 2, 3]
+    de_tanf: [324, 405, 405, 324, 324, 0]
+
+- name: Case 2, a woman of 18 whose baby is due is in the unit.
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 45}}
+      mother: {age: {2026: 18}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+    spm_units:
+      family: {members: [grandmother, mother]}
+    households:
+      home: {members: [grandmother, mother], state_code: {2026: DE}}
+  output:
+    # DSSM 3028.2(5).
+    people:
+      mother: {de_tanf_is_assistance_unit_member: true}
+
+- name: Case 3, SSI recipients are outside the unit.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, ssi: {2026-10: 900}}
+      child_a: {age: {2026: 10}}
+      parent_b: {age: {2026: 40}}
+      child_b: {age: {2026: 10}, receives_ssi: true}
+      parent_c: {age: {2026: 40}, ssi: {2026-10: 900}}
+      child_c: {age: {2026: 10}, ssi: {2026-10: 700}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_c: {members: [parent_c, child_c]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, child_c], state_code: {2026: DE}}
+  output:
+    # The first two families are units of one: min($998 * 50%, $241) = $241. The
+    # third family has nobody in the unit.
+    de_tanf_assistance_unit_size: [1, 1, 0]
+    de_tanf_standard_of_need: [998, 998, 0]
+    de_tanf_payment_standard: [241, 241, 0]
+    de_tanf: [241, 241, 0]
+
+- name: Case 4, a unit of one uses the poverty guideline for one person.
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 10}, ssi: {2026-09: 700}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: DE}}
+  output:
+    # $15,960 * 75% / 12 = $997.50. min($997.50 * 50%, $201) = $201.
+    de_tanf_standard_of_need: 997.50
+    de_tanf: 201
+
+- name: Case 5, the income of people outside the unit doesn't count.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, ssi: {2026-10: 300}, employment_income_before_lsr: {2026: 12_000}}
+      child_a: {age: {2026: 10}}
+      parent_b: {age: {2026: 40}}
+      child_b:
+        age: {2026: 10}
+        ssi: {2026-10: 300}
+        social_security_survivors: {2026: 4_800}
+        child_support_received: {2026: 1_200}
+      parent_c: {age: {2026: 40}, unemployment_compensation: {2026: 2_400}}
+      left_school_c: {age: {2026: 18}, unemployment_compensation: {2026: 6_000}}
+      child_c: {age: {2026: 10}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_c: {members: [parent_c, left_school_c, child_c]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, left_school_c, child_c], state_code: {2026: DE}}
+  output:
+    # DSSM 4006(4) leaves out an SSI recipient's income. The State Plan uses the
+    # income "for the assistance unit".
+    # First two families: one person and no income, so $241.
+    # Third family: only the parent's $200 counts. ($1,353 - $200) * 50% = $576.50,
+    # so two people get $324.
+    de_tanf_gross_income: [0, 0, 200]
+    de_tanf_countable_income: [0, 0, 200]
+    de_tanf: [241, 241, 324]
+
+- name: Case 6, a grant in October 2011, the first month with a modeled grant.
+  period: 2011-10
+  input:
+    people:
+      parent: {age: {2011: 35}}
+      child: {age: {2011: 4}}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: {2011: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2011: DE}}
+  output:
+    # The grant also reads the earlier months of 2011, when everybody is a member.
+    de_tanf_is_assistance_unit_member: {2011-09: [true, true], 2011-10: [true, true]}
+    # Two people without income get the full payment standard.
+    de_tanf: 270
+
+- name: Case 7, somebody of 18 who could be a small child's parent stays in the unit.
+  period: 2026-10
+  input:
+    people:
+      grandmother_a: {age: {2026: 45}}
+      mother_a: {age: {2026: 18}, employment_income_before_lsr: {2026: 12_000}}
+      baby_a: {age: {2026: 1}}
+      grandmother_b: {age: {2026: 45}}
+      mother_b: {age: {2026: 18}}
+      baby_b: {age: {2026: 1}}
+      mother_c: {age: {2026: 31}}
+      father_c: {age: {2026: 18}, employment_income_before_lsr: {2026: 18_000}}
+      baby_c: {age: {2026: 1}}
+      grandmother_d: {age: {2026: 45}}
+      mother_d: {age: {2026: 20}}
+      father_d: {age: {2026: 18}, employment_income_before_lsr: {2026: 18_000}}
+      baby_d: {age: {2026: 1}}
+    spm_units:
+      unit_a: {members: [grandmother_a, mother_a, baby_a]}
+      unit_b: {members: [grandmother_b, mother_b, baby_b]}
+      unit_c: {members: [mother_c, father_c, baby_c]}
+      unit_d: {members: [grandmother_d, mother_d, father_d, baby_d]}
+    households:
+      home_a: {members: [grandmother_a, mother_a, baby_a], state_code: {2026: DE}}
+      home_b: {members: [grandmother_b, mother_b, baby_b], state_code: {2026: DE}}
+      home_c: {members: [mother_c, father_c, baby_c], state_code: {2026: DE}}
+      home_d: {members: [grandmother_d, mother_d, father_d, baby_d], state_code: {2026: DE}}
+  output:
+    # Nobody entered whose child the baby is. DSSM 3028.1 budgets the income of a
+    # child's parent.
+    # First family: $1,000 - $90 = $910, above $405. The second has no income.
+    # The fathers: $1,500 - $90 = $1,410, above $405 for three and $488 for four.
+    de_tanf_assistance_unit_size: [3, 3, 3, 4]
+    de_tanf_gross_income: [1_000, 0, 1_500, 1_500]
+    de_tanf: [0, 405, 0, 0]
+
+- name: Case 8, a small child's brother or sister of 18 leaves the unit once that is entered.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 45}, person_id: {2026: 1}}
+      sibling_a: {age: {2026: 18}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 12_000}}
+      child_a: {age: {2026: 4}, person_id: {2026: 3}}
+      parent_b: {age: {2026: 45}, person_id: {2026: 4}}
+      sibling_b: {age: {2026: 18}, person_id: {2026: 5}}
+      child_b: {age: {2026: 4}, person_id: {2026: 6}}
+      parent_c: {age: {2026: 45}, person_id: {2026: 7}}
+      sibling_c:
+        age: {2026: 18}
+        person_id: {2026: 8}
+        parent_1_id: {2026: 7}
+        employment_income_before_lsr: {2026: 12_000}
+      child_c: {age: {2026: 4}, person_id: {2026: 9}, parent_1_id: {2026: 7}}
+      parent_d: {age: {2026: 45}, person_id: {2026: 10}, own_children_in_household: {2026: 2}}
+      sibling_d: {age: {2026: 18}, person_id: {2026: 11}, employment_income_before_lsr: {2026: 12_000}}
+      child_d: {age: {2026: 4}, person_id: {2026: 12}}
+    spm_units:
+      unit_a: {members: [parent_a, sibling_a, child_a]}
+      unit_b: {members: [parent_b, sibling_b, child_b]}
+      unit_c: {members: [parent_c, sibling_c, child_c]}
+      unit_d: {members: [parent_d, sibling_d, child_d]}
+    households:
+      home_a: {members: [parent_a, sibling_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, sibling_b, child_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, sibling_c, child_c], state_code: {2026: DE}}
+      home_d: {members: [parent_d, sibling_d, child_d], state_code: {2026: DE}}
+  output:
+    # The first two families have no entry of whose child the child of 4 is, so the
+    # model can't tell a sibling from a parent. By the rule, both get $324. The
+    # model counts three people: $1,000 - $90 = $910, above $405, and $405 without
+    # income.
+    # The last two show that both are the parent's children, so the unit is the
+    # parent and the child of 4, without income: $324.
+    de_tanf_assistance_unit_size: [3, 3, 2, 2]
+    de_tanf: [0, 405, 324, 324]
+
+- name: Case 9, naming one parent doesn't show that somebody of 18 isn't the other.
+  period: 2026-10
+  input:
+    people:
+      grandmother_a: {age: {2026: 45}, person_id: {2026: 1}, own_children_in_household: {2026: 1}}
+      mother_a: {age: {2026: 18}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 12_000}}
+      baby_a: {age: {2026: 1}, person_id: {2026: 3}}
+      mother_b: {age: {2026: 31}, person_id: {2026: 4}}
+      father_b: {age: {2026: 18}, person_id: {2026: 5}, employment_income_before_lsr: {2026: 18_000}}
+      baby_b: {age: {2026: 1}, person_id: {2026: 6}, parent_1_id: {2026: 4}}
+      parent_c: {age: {2026: 45}, person_id: {2026: 7}}
+      other_parent_c: {age: {2026: 44}, person_id: {2026: 8}}
+      sibling_c: {age: {2026: 18}, person_id: {2026: 9}, employment_income_before_lsr: {2026: 12_000}}
+      child_c: {age: {2026: 4}, person_id: {2026: 10}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}}
+    spm_units:
+      unit_a: {members: [grandmother_a, mother_a, baby_a]}
+      unit_b: {members: [mother_b, father_b, baby_b]}
+      unit_c: {members: [parent_c, other_parent_c, sibling_c, child_c]}
+    households:
+      home_a: {members: [grandmother_a, mother_a, baby_a], state_code: {2026: DE}}
+      home_b: {members: [mother_b, father_b, baby_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, other_parent_c, sibling_c, child_c], state_code: {2026: DE}}
+  output:
+    # The grandmother has one child of her own, and two people are young enough. The
+    # second baby has a mother and no entry of the father. Both families have
+    # wages above $405 after the $90.
+    # The third child has two named parents, so the person of 18 is out: $405 for
+    # three people.
+    de_tanf_assistance_unit_size: [3, 3, 3]
+    de_tanf: [0, 0, 405]

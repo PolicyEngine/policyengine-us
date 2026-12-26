@@ -253,3 +253,27 @@
     # Person2 is neither a dependent nor incapacitated, so the cap is $0:
     # min(100, 0) = 0.
     de_tanf_dependent_care_deduction: 0
+
+- name: Case 13, care for a child on SSI isn't deducted.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, employment_income_before_lsr: {2026: 18_000}}
+      child_a: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026-10: 700}}
+      parent_b: {age: {2026: 40}, employment_income_before_lsr: {2026: 18_000}}
+      child_b: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026-10: 700}}
+      sister_b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], childcare_expenses: {2026: 2_100}, receives_tanf: {2026-09: true}}
+      unit_b: {members: [parent_b, child_b, sister_b], childcare_expenses: {2026: 2_100}, receives_tanf: {2026-09: true}}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b, sister_b], state_code: {2026: DE}}
+  output:
+    # DSSM 4004.2(4): the child must be "receiving TANF". A child on SSI isn't.
+    # ($1,500 - $90 - $30) * 2/3 = $920. First family, one person:
+    # ($998 - $920) / 2 = $39.
+    # Second family, two people, and $175 for the sister of 6:
+    # ($1,353 - $920 + $175) / 2 = $304.
+    de_tanf_dependent_care_deduction: [0, 175]
+    de_tanf: [39, 304]
