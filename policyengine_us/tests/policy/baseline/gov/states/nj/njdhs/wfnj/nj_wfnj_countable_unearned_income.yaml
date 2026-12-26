@@ -134,3 +134,36 @@
     # Gross: $300, 3 children -> max $200 disregard (same as 2+)
     # Disregard: min(300, 200) = $200, Countable: $300 - $200 = $100
     nj_wfnj_countable_unearned_income: 100
+
+- name: Temporary workers' compensation counts as unearned income
+  period: 2026-08
+  input:
+    people:
+      parent: {age: {2026: 30}, workers_compensation: {2026: 1_200}}
+      child: {age: {2026: 5}}
+      other_parent: {age: {2026: 30}, workers_compensation: {2026: -1_200}, pension_income: {2026: 1_200}}
+      other_child: {age: {2026: 5}}
+    spm_units:
+      a: {members: [parent, child]}
+      b: {members: [other_parent, other_child]}
+    households:
+      a: {members: [parent, child], state_code: {2026: NJ}}
+      b: {members: [other_parent, other_child], state_code: {2026: NJ}}
+  output:
+    # $1,200 / 12 = $100 each. A negative entry doesn't offset the pension.
+    nj_wfnj_countable_unearned_income: [100, 100]
+    nj_wfnj: [325, 325]
+
+- name: A child on SSI does not raise the child support disregard
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, child_support_received: 2_400}
+      child: {age: 5}
+      ssi_child: {age: 8, receives_ssi: true}
+    households:
+      home: {members: [parent, child, ssi_child], state_code: NJ}
+  output:
+    # One child in the unit: 200 - 100 = 100, and 425 - 100 = 325.
+    nj_wfnj_countable_unearned_income: 100
+    nj_wfnj: 325

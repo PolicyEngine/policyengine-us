@@ -19,8 +19,6 @@ def create_ga_eitc() -> Reform:
             return federal_eitc * p.match
 
     class ga_refundable_credits(Variable):
-        # NOTE: GA currently has no baseline refundable credits.
-        # If GA adds refundable credits in baseline, this formula must be updated.
         value_type = float
         entity = TaxUnit
         label = "Georgia refundable credits"
@@ -29,7 +27,15 @@ def create_ga_eitc() -> Reform:
         defined_for = StateCode.GA
 
         def formula(tax_unit, period, parameters):
-            return tax_unit("ga_eitc", period)
+            credits = list(
+                parameters(period).gov.states.ga.tax.income.credits.refundable
+            )
+            # The CTC reform registers its refund on the variable, outside
+            # the parameter list. Core uses this formula in preference to adds.
+            variables = tax_unit.simulation.tax_benefit_system.variables
+            if "ga_refundable_ctc" in variables and "ga_refundable_ctc" not in credits:
+                credits.append("ga_refundable_ctc")
+            return add(tax_unit, period, credits) + tax_unit("ga_eitc", period)
 
     class reform(Reform):
         def apply(self):

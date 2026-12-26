@@ -7,27 +7,40 @@
       child:
         age: 10
         or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
       adult:
         age: 30
         or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
       pregnant:
         age: 28
         is_pregnant: true
         or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
       senior:
         age: 70
         or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
       disabled:
         age: 40
+        receives_ssi: true
         is_ssi_recipient_for_medicaid: true
         or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
     households:
       household:
         members: [child, adult, pregnant, senior, disabled]
         state_code: OR
   output:
-    or_healthier_oregon_group: [CHILD, EXPANSION_ADULT, NON_EXPANSION_ADULT, AGED_DISABLED, AGED_DISABLED]
+    # The two oldest adults (70 and 40) are the inferred caretakers.
+    # Their aged and disabled prices take precedence.
     # Aged 45,039.01 x 0.52 and disabled 32,039.48 x 0.89.
+    medicaid_cost_if_enrolled: [5_077.27, 9_328.28, 10_803.76, 23_420.29, 28_515.14]
     or_healthier_oregon_cost_if_enrolled: [5_077.27, 9_328.28, 10_803.76, 23_420.29, 28_515.14]
 
 - name: Case 2, fiscal 2023 still uses its own figures.
@@ -53,4 +66,142 @@
         members: [child, adult, pregnant, senior]
         state_code: OR
   output:
-    or_healthier_oregon_cost_if_enrolled: [4_647.04, 8_582.55, 11_522.99, 22_099.66]
+    # With no 40-year-old here, the 30-year-old is the second caretaker.
+    # Use the 2023 other adult price for both the caretaker and pregnant adult.
+    or_healthier_oregon_cost_if_enrolled: [4_647.04, 11_522.99, 11_522.99, 22_099.66]
+
+- name: Childless adult
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 30
+    or_healthier_oregon_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+  output:
+    # New adult price, no adjustment.
+    medicaid_cost_if_enrolled: 9_328.28
+    or_healthier_oregon_cost_if_enrolled: 9_328.28
+
+- name: Parent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 35
+    or_healthier_oregon_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_parent: true
+  output:
+    # Other adult price, no adjustment.
+    medicaid_cost_if_enrolled: 10_803.76
+    or_healthier_oregon_cost_if_enrolled: 10_803.76
+
+- name: Pregnant adult, conditional on enrollment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 28
+    or_healthier_oregon_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_pregnant: true
+  output:
+    # Other adult price, no adjustment.
+    medicaid_cost_if_enrolled: 10_803.76
+    or_healthier_oregon_cost_if_enrolled: 10_803.76
+
+- name: Disabled adult reporting SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    or_healthier_oregon_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    receives_ssi: true
+  output:
+    # 32,039.48 x 0.89
+    medicaid_cost_if_enrolled: 28_515.14
+    or_healthier_oregon_cost_if_enrolled: 28_515.14
+
+- name: Disabled adult without SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    or_healthier_oregon_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    meets_ssi_disability_criteria: true
+    receives_ssi: false
+    is_ssi_recipient_for_medicaid: false
+  output:
+    # 32,039.48 x 0.89
+    medicaid_cost_if_enrolled: 28_515.14
+    or_healthier_oregon_cost_if_enrolled: 28_515.14
+
+- name: Parent before the first benchmark year
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 35
+    or_healthier_oregon_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_parent: true
+  output:
+    # 11,522.99 x 13,689 / 14,580
+    medicaid_cost_if_enrolled: 10_818.81
+    or_healthier_oregon_cost_if_enrolled: 10_818.81
+
+- name: Parent after the last benchmark year
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 35
+    or_healthier_oregon_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_parent: true
+  output:
+    # 10,803.76 x 16,486 / 15,474
+    medicaid_cost_if_enrolled: 11_510.33
+    or_healthier_oregon_cost_if_enrolled: 11_510.33
+
+- name: Long-term care in a facility and at home
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 40
+        is_in_medicaid_facility: true
+        or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+      care_at_home:
+        age: 40
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2024-01: HCBS
+        or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+    households:
+      household:
+        members: [in_facility, care_at_home]
+        state_code: OR
+  output:
+    # Healthier Oregon pays for long-term care, so Medicaid's prices apply.
+    # In a facility: 66,759 x 12,928.88 / 11,452.09
+    # Care at home: 54,043 x 12,928.88 / 11,452.09
+    medicaid_cost_if_enrolled: [75_367.82, 61_012.05]
+    or_healthier_oregon_cost_if_enrolled: [75_367.82, 61_012.05]

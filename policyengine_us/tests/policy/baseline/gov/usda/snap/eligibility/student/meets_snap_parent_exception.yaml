@@ -129,6 +129,7 @@
     meets_snap_parent_exception: [false, false]
 
 # Two-parent household cases - requires child under 6 only
+# Pennsylvania's manual states no limit on how many parents can claim.
 - name: Two-parent household with child under 6 meets exception
   period: 2024
   input:
@@ -147,6 +148,10 @@
     spm_units:
       spm_unit:
         members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: PA
   output:
     meets_snap_parent_exception: [true, true, false]
 
@@ -276,6 +281,10 @@
     spm_units:
       spm_unit:
         members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: PA
   output:
     meets_snap_parent_exception: [true, true, false, false]
 
@@ -341,6 +350,10 @@
     spm_units:
       spm_unit:
         members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: PA
   output:
     meets_snap_parent_exception: [true, true, false]
 
@@ -657,7 +670,8 @@
     meets_snap_parent_exception: [true, true, false]
     is_snap_ineligible_student: [false, false, false]
 
-- name: Case 44, KS lets both student parents claim the exception for one young child.
+# Kansas allows one claim per child (KEESM 2531).
+- name: Case 44, KS lets one of two student parents claim the exception for one young child.
   period: 2025
   input:
     people:
@@ -671,8 +685,8 @@
     households:
       household: {members: [person1, person2, person3], state_code: KS}
   output:
-    meets_snap_parent_exception: [true, true, false]
-    is_snap_ineligible_student: [false, false, false]
+    meets_snap_parent_exception: [true, false, false]
+    is_snap_ineligible_student: [false, true, false]
 
 - name: Case 45, Missouri lets both parents claim the exception before the 2025 modeling start.
   period: 2024
@@ -987,3 +1001,568 @@
     # one. SNAP reads the adult's yearly age, 40, so neither has a child.
     age_in_month: [20, 40]
     meets_snap_parent_exception: [false, false]
+
+- name: Case 55, Kansas lets each student parent claim a different young child.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception: [true, true, false, false]
+    is_snap_ineligible_student: [false, false, false, false]
+
+- name: Case 56, Kansas counts only children under six, so a child aged six adds no claim.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+      person4: {age: 6, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception: [true, false, false, false]
+    is_snap_ineligible_student: [false, true, false, false]
+
+# North Dakota's section 204 has three adults and three children under six,
+# and "all adults could be eligible students". Here three adults share two.
+- name: Case 57, North Dakota gives two claims to three student parents of two young children.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4: {age: 34, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person5: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: ND}
+  output:
+    meets_snap_parent_exception: [true, true, false, false, false]
+    is_snap_ineligible_student: [false, false, false, true, false]
+
+# Illinois and Kentucky allow one claim per household. The model reads Arkansas
+# the same way: its text names one eligible student, but doesn't say whether
+# another parent could claim a second young child.
+- name: Case 58, Arkansas lets one of two student parents claim the exception for one young child.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: AR}
+  output:
+    meets_snap_parent_exception: [true, false, false]
+    is_snap_ineligible_student: [false, true, false]
+
+- name: Case 59, Arkansas keeps one claim with two young children.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: AR}
+  output:
+    meets_snap_parent_exception: [true, false, false, false]
+    is_snap_ineligible_student: [false, true, false, false]
+
+# Washington allows one claim per child, Illinois one per household, and
+# Pennsylvania's manual states no limit.
+- name: Case 60, One run applies each state's own limit.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+      person4: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person5: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person6: {age: 2, is_tax_unit_head_or_spouse: false}
+      person7: {age: 4, is_tax_unit_head_or_spouse: false}
+      person8: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person9: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person10: {age: 4, is_tax_unit_head_or_spouse: false}
+      person11: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person12: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person13: {age: 2, is_tax_unit_head_or_spouse: false}
+      person14: {age: 4, is_tax_unit_head_or_spouse: false}
+      person15: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person16: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person17: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6, person7]}
+      tax_unit3: {members: [person8, person9, person10]}
+      tax_unit4: {members: [person11, person12, person13, person14]}
+      tax_unit5: {members: [person15, person16, person17]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6, person7], tanf: 0}
+      spm_unit3: {members: [person8, person9, person10], tanf: 0}
+      spm_unit4: {members: [person11, person12, person13, person14], tanf: 0}
+      spm_unit5: {members: [person15, person16, person17], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: WA}
+      household2: {members: [person4, person5, person6, person7], state_code: WA}
+      household3: {members: [person8, person9, person10], state_code: IL}
+      household4: {members: [person11, person12, person13, person14], state_code: IL}
+      household5: {members: [person15, person16, person17], state_code: PA}
+  output:
+    meets_snap_parent_exception: [true, false, false, true, true, false, false, true, false, false, true, false, false, false, true, true, false]
+    is_snap_ineligible_student: [false, true, false, false, false, false, false, false, true, false, false, true, false, false, false, false, false]
+
+# The first parent works 25 hours a week, over the 20-hour work exception.
+- name: Case 61, Washington gives the claim to the parent who needs it when the other works 25 hours.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 25}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_non_parent_student_exception: [true, false, false]
+    meets_snap_parent_exception: [false, true, false]
+    is_snap_ineligible_student: [false, false, false]
+
+- name: Case 62, Kentucky gives the claim to the parent who needs it when the other works 25 hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 25}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: KY}
+  output:
+    meets_snap_non_parent_student_exception: [true, false, false]
+    meets_snap_parent_exception: [false, true, false]
+    is_snap_ineligible_student: [false, false, false]
+
+# Part-time study rules out the single-parent exception, which needs full-time
+# enrollment, so this is the under-six exception.
+- name: Case 63, A Kansas single part-time student parent of one young child keeps the exception.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_part_time_college_student: true}
+      person2: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2], tanf: 0}
+    households:
+      household: {members: [person1, person2], state_code: KS}
+  output:
+    meets_snap_parent_exception: [true, false]
+    is_snap_ineligible_student: [false, false]
+
+# The undocumented parent is an excluded member outside the household, so the
+# limit does not reach them and the citizen keeps the claim for the child.
+- name: Case 64, An immigration-ineligible student parent sits outside the Kansas limit.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true, immigration_status: UNDOCUMENTED}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: KS}
+  output:
+    meets_snap_parent_exception: [true, true, false]
+    is_snap_ineligible_student: [false, false, false]
+
+# Start and end dates. North Dakota's text is dated May 16, 2025, and the
+# model reads the value on the first day of the month.
+- name: Case 65, North Dakota's limit applies from June 2025.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+      person4: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person5: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person6: {age: 2, is_tax_unit_head_or_spouse: false}
+      person7: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6, person7]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6, person7], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: ND}
+      household2: {members: [person4, person5, person6, person7], state_code: ND}
+  output:
+    meets_snap_parent_exception:
+      2025-05: [true, true, false, true, true, false, false]
+      2025-06: [true, false, false, true, true, false, false]
+    is_snap_ineligible_student:
+      2025-05: [false, false, false, false, false, false, false]
+      2025-06: [false, true, false, false, false, false, false]
+
+# California's All County Letter 20-08 is dated February 12, 2020.
+- name: Case 66, California's limit applies from March 2020.
+  period: 2020
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: CA}
+  output:
+    meets_snap_parent_exception:
+      2020-02: [true, true, false]
+      2020-03: [true, false, false]
+    is_snap_ineligible_student:
+      2020-02: [false, false, false]
+      2020-03: [false, true, false]
+
+# Kentucky's section is dated July 1, 2026.
+- name: Case 67, Kentucky's limit applies from July 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-06: [true, true, false, false]
+      2026-07: [true, false, false, false]
+    is_snap_ineligible_student:
+      2026-06: [false, false, false, false]
+      2026-07: [false, true, false, false]
+
+# Texas's revision took effect on January 1, 2026.
+- name: Case 68, Texas does not apply its limit in December 2025.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    meets_snap_parent_exception:
+      2025-12: [true, true, false]
+
+- name: Case 69, Texas applies its limit from January 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    meets_snap_parent_exception:
+      2026-01: [true, false, false]
+
+# The oldest edition found with Indiana's limit is dated February 6, 2020.
+- name: Case 70, Indiana's limit applies from March 2020.
+  period: 2020
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: IN}
+  output:
+    meets_snap_parent_exception:
+      2020-02: [true, true, false, false]
+      2020-03: [true, false, false, false]
+
+# Indiana's Transmittal 11 removed the limit in September 2026.
+- name: Case 71, Indiana's limit ends in September 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: IN}
+  output:
+    meets_snap_parent_exception:
+      2026-08: [true, false, false, false]
+      2026-09: [true, true, false, false]
+    is_snap_ineligible_student:
+      2026-08: [false, true, false, false]
+      2026-09: [false, false, false, false]
+
+# Both parents are citizen full-time students. The first works 10 hours a
+# week, under the 20-hour work exception, and the second does not work, so
+# each needs the under-six exception. Kansas allows one claim per child. With
+# one child, the first parent claims it and the second is an ineligible
+# student outside the unit.
+# Wages: federal minimum wage of $7.25 an hour, also Kansas's minimum:
+# 10 x 52 x 7.25 = 3,770.
+# Earned income less the 20% deduction = 3,770 / 12 x 0.8 = 251.33;
+# standard deduction (one to three people) 204; no shelter costs.
+# Net = 251.33 - 204 = 47.33, rounded to 47;
+# contribution = 0.3 x 47 = 14.10, rounded up to 15.
+# SNAP = 536 two-person maximum - 15 = 521.
+- name: Case 72, In June 2025 one of two Kansas student parents can claim their four-year-old.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 32
+        is_full_time_college_student: true
+        employment_income_before_lsr: 3_770
+        weekly_hours_worked_before_lsr: 10
+      second: {age: 30, is_full_time_college_student: true}
+      child: {age: 4}
+    marital_units:
+      couple: {members: [first, second]}
+      child: {members: [child]}
+    families:
+      family: {members: [first, second, child]}
+    tax_units:
+      unit: {members: [first, second, child]}
+    spm_units:
+      unit: {members: [first, second, child], tanf: 0}
+    households:
+      home: {members: [first, second, child], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 521
+
+# Case 72's household with a second child under six, so each parent claims a
+# different child and all four people are in the unit.
+# Earned income less the 20% deduction as in Case 72: 251.33;
+# standard deduction (four people) 217.
+# Net = 251.33 - 217 = 34.33, rounded to 34;
+# contribution = 0.3 x 34 = 10.20, rounded up to 11.
+# SNAP = 975 four-person maximum - 11 = 964.
+- name: Case 73, In June 2025 two Kansas student parents each claim one of their two young children.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 32
+        is_full_time_college_student: true
+        employment_income_before_lsr: 3_770
+        weekly_hours_worked_before_lsr: 10
+      second: {age: 30, is_full_time_college_student: true}
+      child1: {age: 4}
+      child2: {age: 2}
+    marital_units:
+      couple: {members: [first, second]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+    families:
+      family: {members: [first, second, child1, child2]}
+    tax_units:
+      unit: {members: [first, second, child1, child2]}
+    spm_units:
+      unit: {members: [first, second, child1, child2], tanf: 0}
+    households:
+      home: {members: [first, second, child1, child2], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 964
+
+# Montana's section took effect on July 20, 2022, and the model reads the value
+# on the first day of the month.
+- name: Case 74, Montana's limit applies from August 2022.
+  period: 2022
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+      person4: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person5: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person6: {age: 2, is_tax_unit_head_or_spouse: false}
+      person7: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6, person7]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6, person7], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: MT}
+      household2: {members: [person4, person5, person6, person7], state_code: MT}
+  output:
+    meets_snap_parent_exception:
+      2022-07: [true, true, false, true, true, false, false]
+      2022-08: [true, false, false, true, true, false, false]
+    is_snap_ineligible_student:
+      2022-07: [false, false, false, false, false, false, false]
+      2022-08: [false, true, false, false, false, false, false]
+
+# Nevada's page is dated July 9, 2026.
+- name: Case 75, Nevada's limit applies from August 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+      person4: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person5: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person6: {age: 2, is_tax_unit_head_or_spouse: false}
+      person7: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6, person7]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6, person7], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: NV}
+      household2: {members: [person4, person5, person6, person7], state_code: NV}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, true, false, true, true, false, false]
+      2026-08: [true, false, false, true, true, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, false, false, false, false, false, false]
+      2026-08: [false, true, false, false, false, false, false]
+
+# The older child is five for the year and turns six in June, the one month with
+# a monthly age. Two children under six give two claims in May. One gives one
+# claim in June.
+- name: Case 76, A Kansas child who turns six in June no longer adds a claim.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4:
+        age: 5
+        monthly_age:
+          2025-06: 6
+        is_tax_unit_head_or_spouse: false
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    age_in_month:
+      2025-05: [30, 32, 2, 5]
+      2025-06: [30, 32, 2, 6]
+    meets_snap_parent_exception:
+      2025-05: [true, true, false, false]
+      2025-06: [true, false, false, false]
+    is_snap_ineligible_student:
+      2025-05: [false, false, false, false]
+      2025-06: [false, true, false, false]
+
+# The first adult isn't a head or spouse, which the model reads as not a parent,
+# so this adult gets no claim and takes none from the two parents.
+- name: Case 77, A Kansas adult student who isn't a parent takes no claim from two student parents.
+  period: 2025
+  input:
+    people:
+      person1: {age: 20, is_tax_unit_head_or_spouse: false, is_full_time_college_student: true}
+      person2: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person4: {age: 2, is_tax_unit_head_or_spouse: false}
+      person5: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KS}
+  output:
+    meets_snap_parent_exception: [false, true, true, false, false]
+    is_snap_ineligible_student: [true, false, false, false, false]

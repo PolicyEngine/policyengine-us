@@ -57,3 +57,152 @@
     military_retirement_pay_survivors: 5_000
   output:
     ga_retirement_income_exclusion_retirement_income: 27_500
+
+- name: Georgia bond interest is exempt while taxable interest counts for a 1956-born filer
+  period: 2026
+  input:
+    people:
+      exempt:
+        age: 70
+        employment_income: 40_000
+        social_security_retirement: 20_000
+        taxable_ira_distributions: 10_000
+        tax_exempt_interest_income: 20_000
+      taxable:
+        age: 70
+        employment_income: 40_000
+        social_security_retirement: 20_000
+        taxable_ira_distributions: 10_000
+        taxable_interest_income: 20_000
+    tax_units:
+      first:
+        members: [exempt]
+      second:
+        members: [taxable]
+    households:
+      first:
+        members: [exempt]
+        state_code: GA
+      second:
+        members: [taxable]
+        state_code: GA
+  output:
+    # IT-511 (2025), p. 24: $5,000 wages + $10,000 IRA + taxable interest only.
+    ga_retirement_exclusion: [15_000, 35_000]
+    # ($67,000 AGI - $17,000 Social Security - $15,000 exclusion - $15,000
+    # deduction) x 4.99% = $998. Taxable interest raises AGI and exclusion equally.
+    ga_income_tax: [998, 998]
+
+- name: Exempt interest does not fill the $5,000 earned income cap
+  period: 2026
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      below:
+        age: 70
+        employment_income: 4_999.99
+        tax_exempt_interest_income: 20_000
+      at:
+        age: 70
+        employment_income: 5_000.00
+        tax_exempt_interest_income: 20_000
+      above:
+        age: 70
+        employment_income: 5_000.01
+        tax_exempt_interest_income: 20_000
+    tax_units:
+      first:
+        members: [below]
+      second:
+        members: [at]
+      third:
+        members: [above]
+    households:
+      first:
+        members: [below]
+        state_code: GA
+      second:
+        members: [at]
+        state_code: GA
+      third:
+        members: [above]
+        state_code: GA
+  output:
+    # min(wages + $0 exempt interest, $5,000).
+    ga_retirement_exclusion: [4_999.99, 5_000, 5_000]
+
+- name: Exempt interest does not fill the $35,000 retirement exclusion cap
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below:
+        age: 63
+        taxable_ira_distributions: 34_999.99
+        tax_exempt_interest_income: 20_000
+      at:
+        age: 63
+        taxable_ira_distributions: 35_000.00
+        tax_exempt_interest_income: 20_000
+      above:
+        age: 63
+        taxable_ira_distributions: 35_000.01
+        tax_exempt_interest_income: 20_000
+    tax_units:
+      first:
+        members: [below]
+      second:
+        members: [at]
+      third:
+        members: [above]
+    households:
+      first:
+        members: [below]
+        state_code: GA
+      second:
+        members: [at]
+        state_code: GA
+      third:
+        members: [above]
+        state_code: GA
+  output:
+    # min(taxable IRA withdrawal + $0 exempt interest, $35,000).
+    ga_retirement_exclusion: [34_999.99, 35_000, 35_000]
+
+- name: Exempt interest does not fill the $65,000 retirement exclusion cap
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below:
+        age: 70
+        taxable_ira_distributions: 64_999.99
+        tax_exempt_interest_income: 20_000
+      at:
+        age: 70
+        taxable_ira_distributions: 65_000.00
+        tax_exempt_interest_income: 20_000
+      above:
+        age: 70
+        taxable_ira_distributions: 65_000.01
+        tax_exempt_interest_income: 20_000
+    tax_units:
+      first:
+        members: [below]
+      second:
+        members: [at]
+      third:
+        members: [above]
+    households:
+      first:
+        members: [below]
+        state_code: GA
+      second:
+        members: [at]
+        state_code: GA
+      third:
+        members: [above]
+        state_code: GA
+  output:
+    # min(taxable IRA withdrawal + $0 exempt interest, $65,000).
+    ga_retirement_exclusion: [64_999.99, 65_000, 65_000]
