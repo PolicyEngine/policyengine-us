@@ -1,0 +1,1 @@
+Corrected Iowa Family Investment Program grants: child support paid is deducted, the first $50 received a month is exempt, an unmarried companion's income is tested before a parent diverts income to a barred child they share, relatives reported for the program count, and amounts are cut to cents.

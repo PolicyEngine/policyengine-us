@@ -30,8 +30,8 @@ class ia_fip_caretaker_role(Variable):
         "co-resident whom an eligible child's parent ids name is a parent, "
         "that parent's spouse whom no eligible child's ids name is a "
         "stepparent, and the head of a tax unit and the head's spouse are "
-        "presumed to be the parents of another eligible person in it who has "
-        "no parent ids, even when they are minors themselves. If no adult in "
+        "presumed to be the parents of another eligible person in it who is "
+        "related and has no parent ids, even when minors themselves. If no adult in "
         "the child's tax unit lives with the child, the oldest person in the "
         "SPM unit is presumed to be the parent. The shared tax "
         "unit roles treat a second adult aged 19 or over as the spouse, so "
@@ -51,7 +51,11 @@ class ia_fip_caretaker_role(Variable):
 
         # A minor can head the unit and be the parent of a baby in it. The spouse
         # may file separately.
-        unlinked_child = child & ~has_parent_ids(person, year)
+        unlinked_child = (
+            child
+            & ~has_parent_ids(person, year)
+            & person("is_related_to_head_or_spouse", year)
+        )
         presumed_parent = is_or_is_married_to(
             person,
             (~has_parent_ids(person, year) | person("is_parent", year))

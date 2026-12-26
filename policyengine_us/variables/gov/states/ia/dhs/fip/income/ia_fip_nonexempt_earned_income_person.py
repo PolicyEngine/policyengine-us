@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import drop_third_digit
 
 
 class ia_fip_nonexempt_earned_income_person(Variable):
@@ -23,4 +24,5 @@ class ia_fip_nonexempt_earned_income_person(Variable):
         # A loss cannot offset wages or profit from a separate enterprise.
         business = person("self_employment_income_before_lsr", period)
         sstb = person("sstb_self_employment_income_before_lsr", period)
-        return where(exempt, 0, earnings - min_(business, 0) - min_(sstb, 0))
+        nonexempt = earnings - min_(business, 0) - min_(sstb, 0)
+        return drop_third_digit(where(exempt, 0, nonexempt))

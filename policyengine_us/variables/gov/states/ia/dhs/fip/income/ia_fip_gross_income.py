@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import share_of
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
     stepparent_budget,
 )
@@ -41,8 +42,9 @@ class ia_fip_gross_income(Variable):
         disregard = p.income.work_incentive_disregard * spm_unit(
             "is_tanf_enrolled", period
         )
-        from_stepparent = spm_unit.sum(step_earned) * (1 - disregard) + spm_unit.sum(
-            step_unearned
+        earned = spm_unit.sum(step_earned)
+        from_stepparent = (
+            earned - share_of(earned, disregard) + spm_unit.sum(step_unearned)
         )
         return (
             spm_unit("ia_fip_nonexempt_earned_income", period)

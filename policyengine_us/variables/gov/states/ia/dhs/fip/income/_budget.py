@@ -3,7 +3,13 @@ from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
     names_parent,
     sum_of_own_children,
 )
-from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import fip_standard
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import (
+    drop_third_digit,
+    fip_standard,
+    is_below,
+    share_of,
+    storage_error,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
 )
@@ -14,6 +20,33 @@ def divert(earned, unearned, needs):
     from_earned = min_(max_(earned, 0), needs)
     from_unearned = min_(max_(unearned, 0), needs - from_earned)
     return earned - from_earned, unearned - from_unearned
+
+
+def nonexempt_income(person, period, p):
+    """Monthly gross earnings, earnings after the 20% deduction, unearned income."""
+    gross = drop_third_digit(person("ia_fip_nonexempt_earned_income_person", period))
+    net = gross - share_of(gross, p.income.earned_income_deduction)
+    unearned = person("ia_fip_nonexempt_unearned_income_person", period)
+    return gross, net, unearned.astype(np.float64)
+
+
+def support_paid(person, period, payments):
+    """What a person pays each month to people outside the home."""
+    return drop_third_digit(max_(add(person, period, payments), 0))
+
+
+def dependent_outside_grant(person, period, p, income):
+    """Tax dependents outside the grant whose own income doesn't meet their needs."""
+    alone, with_another = [
+        fip_standard(np.full(person.count, people), p.max_unit_size, p.need_standard)
+        for people in (1, 2)
+    ]
+    return (
+        ~person("is_tax_unit_head_or_spouse", period.this_year)
+        & ~person("ia_fip_group_member", period)
+        & ~person("ia_fip_excluded_for_ssi", period)
+        & (income < with_another - alone)
+    )
 
 
 def deemed_stepparent(person, period):
@@ -30,9 +63,11 @@ def deemed_stepparent(person, period):
 def stepparent_budget(person, period, p):
     """What the needs of a stepparent's own unit leave of the stepparent's income.
 
-    The unit is the stepparent and the tax dependents outside the grant whose
-    parent ids name the stepparent, and its needs follow the standard of need.
-    A dependent's own income meets only that dependent's needs.
+    Child support and alimony paid to people outside the home come off first,
+    as rule 441-41.27(8)"b"(4) says. The unit is the stepparent and the tax
+    dependents outside the grant whose parent ids name the stepparent, and its
+    needs follow the standard of need. A dependent's own income meets only that
+    dependent's needs.
 
     Returns earned income (net of the 20% deduction and before the 58% work
     disregard), unearned income, and the needs of children shared with the FIP
@@ -40,8 +75,7 @@ def stepparent_budget(person, period, p):
     """
     stepparent = deemed_stepparent(person, period)
     role = person("ia_fip_caretaker_role", period)
-    gross_earned = person("ia_fip_nonexempt_earned_income_person", period)
-    gross_unearned = person("ia_fip_nonexempt_unearned_income_person", period)
+    gross_earned, net_earned, gross_unearned = nonexempt_income(person, period, p)
     income = gross_earned + gross_unearned
 
     def unit_needs(dependent):
@@ -49,22 +83,16 @@ def stepparent_budget(person, period, p):
         own_income = sum_of_own_children(person, period, dependent * income)
         return fip_standard(people, p.max_unit_size, p.need_standard) - own_income
 
-    alone, with_another = [
-        fip_standard(np.full(person.count, people), p.max_unit_size, p.need_standard)
-        for people in (1, 2)
-    ]
-    dependent = (
-        ~person("is_tax_unit_head_or_spouse", period.this_year)
-        & ~person("ia_fip_group_member", period)
-        & ~person("ia_fip_excluded_for_ssi", period)
-        & (income < with_another - alone)
-    )
+    dependent = dependent_outside_grant(person, period, p, income)
     shared = names_parent(person, period, role == role.possible_values.PARENT)
     needs = unit_needs(dependent)
     shared_needs = needs - unit_needs(dependent & ~shared)
 
-    earned = stepparent * gross_earned * (1 - p.income.earned_income_deduction)
-    unearned = stepparent * gross_unearned
+    earned, unearned = divert(
+        stepparent * net_earned,
+        stepparent * gross_unearned,
+        support_paid(person, period, ["child_support_expense", "alimony_expense"]),
+    )
     unmet_needs = max_(needs - earned - unearned, 0)
     return (
         *divert(earned, unearned, needs),
@@ -72,12 +100,75 @@ def stepparent_budget(person, period, p):
     )
 
 
-def budget_income(spm_unit, period, p, schedule):
+def companion_budget(person, period, p, schedule, disregard, barred_child):
+    """What a parent's unmarried companion can give the barred children they share.
+
+    Rule 441-41.27(4)"a" and manual 4-E, pages 82-88. The parent can divert income
+    to those children only if the companion and the children together pass all
+    three income tests. The companion's income then meets the needs of the
+    companion, of the companion's other dependents, and last of those children.
+
+    Returns the companions who fail a test, and the income left for the children.
+    """
+    role = person("ia_fip_caretaker_role", period)
+    children = sum_of_own_children(person, period, barred_child)
+    companion = (
+        (children > 0)
+        & (role != role.possible_values.PARENT)
+        & ~deemed_stepparent(person, period)
+        & ~person("ia_fip_excluded_for_ssi", period)
+    )
+    gross_earned, net_earned, gross_unearned = nonexempt_income(person, period, p)
+    income = gross_earned + gross_unearned
+    children_income = sum_of_own_children(person, period, barred_child * income)
+    other = dependent_outside_grant(person, period, p, income) & ~barred_child
+    others = sum_of_own_children(person, period, other)
+    others_income = sum_of_own_children(person, period, other * income)
+    earned, unearned = divert(
+        net_earned,
+        gross_unearned,
+        support_paid(person, period, ["child_support_expense"]),
+    )
+
+    def others_needs(people, schedule):
+        """What the other dependents need on top of a unit of this many people."""
+        with_others, without = [
+            fip_standard(size, p.max_unit_size, schedule)
+            for size in (people + others, people)
+        ]
+        return max_(with_others - without - others_income, 0)
+
+    def left_after(needs, disregard):
+        earned_left, unearned_left = divert(earned, unearned, needs)
+        return earned_left - share_of(earned_left, disregard) + unearned_left
+
+    def passes(schedule, disregard):
+        left = left_after(others_needs(1 + children, schedule), disregard)
+        limit = fip_standard(1 + children, p.max_unit_size, schedule)
+        return is_below(left + children_income, limit)
+
+    # The resource test already counts what the companion and the children own.
+    gross_limit = p.income.gross_income_limit_percent * fip_standard(
+        1 + children, p.max_unit_size, p.need_standard
+    )
+    within_limits = (
+        (income + children_income - gross_limit <= storage_error(gross_limit))
+        & passes(p.need_standard, 0)
+        & passes(p.payment_standard, p.income.work_incentive_disregard)
+    )
+    one = np.ones(person.count)
+    own_needs = fip_standard(one, p.max_unit_size, schedule)
+    left = left_after(own_needs + others_needs(one, schedule), disregard)
+    return companion & ~within_limits, companion * within_limits * left
+
+
+def budget_income(spm_unit, period, p, schedule, disregard=0):
     """Earned and unearned income left for the unit after every diversion.
 
     Earned income is net of the 20% deduction and before the 58% work
     disregard. ``schedule`` is the standard of need for the applicant net test
-    and the payment standard for the grant.
+    and the payment standard for the grant. ``disregard`` is the work disregard
+    that the same test allows an unmarried companion.
     """
     person = spm_unit.members
     role = person("ia_fip_caretaker_role", period)
@@ -95,33 +186,39 @@ def budget_income(spm_unit, period, p, schedule):
 
     # A parent whom immigration status keeps out retains their own added need.
     one_more = person.spm_unit.project(added_need(1))
-    gross_earned = person("ia_fip_nonexempt_earned_income_person", period)
-    gross_unearned = person("ia_fip_nonexempt_unearned_income_person", period)
+    gross_earned, net_earned, gross_unearned = nonexempt_income(person, period, p)
     counted = person("ia_fip_income_included", period)
+    # Court-ordered child support that is paid comes off as well (441-41.27(4)"b").
     earned, unearned = divert(
-        counted * gross_earned * (1 - p.income.earned_income_deduction),
+        counted * net_earned,
         counted * gross_unearned,
-        parent * barred * one_more,
+        support_paid(person, period, ["child_support_expense"])
+        + parent * barred * one_more,
     )
 
     # Parents then divert income to the unmet needs of their own barred children.
     # A child's income meets only that child's needs. A child shared with a
     # stepparent belongs to the stepparent's unit, whose income comes first.
-    # NOTE: the income of an unmarried partner who shares the barred child isn't
-    # tested. Rule 441-41.27(4)"a" allows this diversion only within FIP limits.
+    # An unmarried companion who shares the barred child is found by parent ids.
     step_earned, step_unearned, step_unmet = stepparent_budget(person, period, p)
     barred_child = person("ia_fip_child_has_caretaker", period) & barred
     child_income = gross_earned + gross_unearned
+    fails, companion_left = companion_budget(
+        person, period, p, schedule, disregard, barred_child
+    )
     needy_child = (
         barred_child
-        & ~names_parent(person, period, deemed_stepparent(person, period))
+        & ~names_parent(person, period, deemed_stepparent(person, period) | fails)
         & (child_income < one_more)
     )
-    unmet_needs = max_(
-        added_need(spm_unit.sum(needy_child))
-        - spm_unit.sum(needy_child * child_income),
-        0,
-    ) + spm_unit.sum(step_unmet)
+
+    def needs_of(children):
+        added = added_need(spm_unit.sum(children))
+        return max_(added - spm_unit.sum(children * child_income), 0)
+
+    shared_child = needy_child & names_parent(person, period, companion_left > 0)
+    met_by_companion = min_(spm_unit.sum(companion_left), needs_of(shared_child))
+    unmet_needs = needs_of(needy_child) - met_by_companion + spm_unit.sum(step_unmet)
     unlinked = ~has_parent_ids(person, period.this_year)
     diverts = parent & (
         (sum_of_own_children(person, period, barred_child) > 0)
