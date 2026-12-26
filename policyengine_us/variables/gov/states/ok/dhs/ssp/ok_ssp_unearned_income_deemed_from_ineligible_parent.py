@@ -11,9 +11,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
     ssi_child_allocation,
 )
-from policyengine_us.variables.gov.states.ok.dhs.ssp.ok_ssp_ineligible_child import (
-    ok_ssp_receives_public_assistance,
-)
 
 
 class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
@@ -24,7 +21,7 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
     definition_period = MONTH
     defined_for = StateCode.OK
     reference = (
-        # OAC 317:35-5-42(b)(9)(A), (i) and (n)(1).
+        # OAC 317:35-5-42(b)(9)(A), (i), (n)(1) and (n)(2).
         "https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-6",
         # OKDHS Appendix C-1, Schedule VIII.C.
@@ -35,7 +32,12 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
     documentation = (
         "Monthly SSP parental deeming for applicants younger than 18, with "
         "allocations limited to children younger than 18 (OAC 340:15-1-2) "
-        "and monthly gross wages rounded before exclusions."
+        "and no allocation for a child receiving public income maintenance. "
+        "A positive Oklahoma TANF amount entered for a one-person SPM unit "
+        "counts as receipt. In larger units, set "
+        "ssi_receives_public_income_maintenance for each recipient child. "
+        "Oklahoma rounds each monthly earned and unearned income source "
+        "before combining parents' income and applying exclusions."
     )
 
     def formula(person, period, parameters):
@@ -53,25 +55,43 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             parameters,
             ineligible_child=siblings,
             base_amount=parameters(period).gov.states.ok.dhs.ssp.child_allocation,
-            receives_public_assistance=ok_ssp_receives_public_assistance(
-                person, period
-            ),
         )
 
+        def rounded_income(month, name, sources, excluded=()):
+            supplied = monthly_input(person, month, name)
+            # Core stores a monthly entry for an annual SSI variable under
+            # the year starting that month. January shares the annual key.
+            input_period = month.start.period(YEAR)
+            if supplied is None and input_period != month.this_year:
+                supplied = monthly_input(person, input_period, name)
+            if supplied is not None:
+                return supplied
+            annual = annual_input(person, month, name)
+            if annual is not None:
+                return annual / MONTHS_IN_YEAR
+            # OAC 317:35-5-42(i): round monthly sources before pooling
+            # parents' income. Preserve losses when netting earnings.
+            total = 0
+            for source in sources:
+                if source not in excluded:
+                    amount = person(source, month)
+                    total = total + where(amount >= 0, np.floor(amount + 0.5), amount)
+            return total
+
         def earned_for_month(month):
-            monthly_supplied = monthly_input(person, month, "ssi_earned_income")
-            if monthly_supplied is not None:
-                return monthly_supplied
-            if annual_input(person, month, "ssi_earned_income") is not None:
-                return person("ssi_earned_income", month)
-            # OAC 317:35-5-42(b)(9)(A) and (i) round monthly gross wages
-            # before exclusions and before pooling earnings across parents.
-            wages = person("employment_income", month)
-            sources = parameters(month).gov.ssa.ssi.income.sources.earned
-            other_sources = [
-                source for source in sources if source != "employment_income"
-            ]
-            return np.floor(wages + 0.5) + add(person, month, other_sources)
+            return rounded_income(
+                month,
+                "ssi_earned_income",
+                parameters(month).gov.ssa.ssi.income.sources.earned,
+            )
+
+        gov = parameters(period).gov
+        unearned = rounded_income(
+            period,
+            "ssi_unearned_income",
+            gov.ssa.ssi.income.sources.unearned,
+            gov.states.ok.dhs.ssp.excluded_unearned_sources,
+        )
 
         return ssi_parental_deemed_income(
             person,
@@ -80,5 +100,6 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             allocations,
             # OAC 317:35-5-42(b)(9) deems parental income to blind/disabled applicants under 18.
             deeming_children=person("is_child", period.this_year),
+            unearned=unearned,
             earned_income=earned_for_month,
         )

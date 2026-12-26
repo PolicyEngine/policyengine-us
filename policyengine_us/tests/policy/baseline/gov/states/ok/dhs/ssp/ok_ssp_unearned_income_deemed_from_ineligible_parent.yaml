@@ -119,12 +119,16 @@
     ok_ssp_unearned_income_deemed_from_ineligible_parent:
       2026-07: [0, 263.50, 0]
       2026-08: [0, 14.50, 0]
-    # The federal budget keeps the $497 allowance in both months.
+    # Only August deducts $497, so federal deeming falls by 497 / 2.
+    # July SSI = 994 - (263.50 - 20) = 750.50, leaving
+    # 1,034 - (243.50 + 750.50) = 40 for SSP.
+    ssi:
+      2026-07: [0, 750.50, 0]
     ssi_unearned_income_deemed_from_ineligible_parent_monthly:
-      2026-07: [0, 15, 0]
+      2026-07: [0, 263.50, 0]
       2026-08: [0, 15, 0]
     ok_ssp:
-      2026-07: [0, 0, 0]
+      2026-07: [0, 40, 0]
       2026-08: [0, 40, 0]
 
 - name: Use Oklahoma's sibling allowance unless the monthly amount is supplied
@@ -153,3 +157,132 @@
     ok_ssp:
       2026-07: [0, 40, 0]
       2026-08: [0, 40, 0]
+
+- name: Round monthly self-employment income of $100.49
+  period: 2026-07
+  input:
+    people:
+      parent:
+        <<: *parent
+        pre_tax_health_insurance_premiums: {"2026": 0}
+        self_employment_income: {"2026": 1205.88}
+      claimant: *claimant
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # (2,802 + 100 - 85) / 2 - 994 = 414.5.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 414.5]
+
+- name: Round monthly self-employment income of $100.50
+  period: 2026-07
+  input:
+    people:
+      parent:
+        <<: *parent
+        pre_tax_health_insurance_premiums: {"2026": 0}
+        self_employment_income: {"2026": 1206}
+      claimant: *claimant
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # (2,802 + 101 - 85) / 2 - 994 = 415.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 415]
+    # Federal: (2,801.50 + 100.50 - 85) / 2 - 994 = 414.50.
+    # SSI pays 994 - 394.50. SSP pays 1,034 - (395 + 599.50).
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 414.50]
+    ssi: [0, 599.50]
+    ok_ssp: [0, 39.50]
+
+- name: Round monthly self-employment income of $100.51
+  period: 2026-07
+  input:
+    people:
+      parent:
+        <<: *parent
+        pre_tax_health_insurance_premiums: {"2026": 0}
+        self_employment_income: {"2026": 1206.12}
+      claimant: *claimant
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # (2,802 + 101 - 85) / 2 - 994 = 415.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 415]
+
+- name: Round monthly self-employment income of $101.49
+  period: 2026-07
+  input:
+    people:
+      parent:
+        <<: *parent
+        pre_tax_health_insurance_premiums: {"2026": 0}
+        self_employment_income: {"2026": 1217.88}
+      claimant: *claimant
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # (2,802 + 101 - 85) / 2 - 994 = 415.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 415]
+
+- name: Preserve a monthly loss of $100.50
+  period: 2026-07
+  input:
+    people:
+      parent:
+        <<: *parent
+        pre_tax_health_insurance_premiums: {"2026": 0}
+        employment_income: {"2026": 33_624}
+        self_employment_income: {"2026": -1206}
+      claimant: *claimant
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # (2,802 - 100.50 - 85) / 2 - 994 = 314.25.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 314.25]
+
+- name: Round monthly Social Security before the parental exclusions
+  period: 2026-07
+  input: &social_security_case
+    people:
+      parent: &beneficiary
+        age: {"2026": 40}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 24_000}
+        social_security: {"2026": 7_206}
+      claimant: *claimant
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # 7,206 / 12 = 600.50. Oklahoma uses 601 - 20 + (2,000 - 65) / 2 - 994.
+    # Federal SSI keeps the original $600.50, deeming 50 cents less.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 554.50]
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 554]
+
+- name: Preserve a supplied annual unearned income total
+  period: 2026-07
+  input:
+    <<: *social_security_case
+    people:
+      parent: {<<: *beneficiary, ssi_unearned_income: {"2026": 7_203}}
+      claimant: *claimant
+  output:
+    # 600.25 - 20 + 967.50 - 994 = 553.75, overriding Social Security.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 553.75]
+
+- name: Preserve a supplied monthly unearned income total
+  period: 2026-07
+  input:
+    <<: *social_security_case
+    people:
+      parent: {<<: *beneficiary, ssi_unearned_income: {2026-07: 600.25}}
+      claimant: *claimant
+  output:
+    # July uses 600.25 - 20 + 967.50 - 994 = 553.75. August uses $601 again.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-07: [0, 553.75]
+      2026-08: [0, 554.50]
