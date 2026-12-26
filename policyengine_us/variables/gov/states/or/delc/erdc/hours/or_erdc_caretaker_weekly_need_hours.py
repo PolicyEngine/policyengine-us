@@ -38,22 +38,37 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             | person("is_part_time_college_student", year)
             | person("is_in_secondary_school", year)
         )
-        hours_known = is_caretaker & (filer | ((weekly_hours > 0) & ~student))
+        # An excused caretaker without work hours leaves first, so that her zero
+        # doesn't replace the hours of the caretaker who works or studies.
         unit = person.spm_unit
-        counted_caretaker = where(unit.any(hours_known), hours_known, is_caretaker)
-        # OAR 414-175-0023(1)(b)(A) excuses a second caretaker who is unable to
-        # provide adequate care (proxied by disability, mirroring
-        # or_erdc_activity_eligible); drop them from the overlap minimum so a
-        # non-working excused caretaker does not collapse the need to zero. The
-        # excuse is only for a second caretaker, so a lone disabled caretaker is
-        # still counted.
-        multiple_caretakers = unit.sum(counted_caretaker) > 1
         unable_to_care = person("is_disabled", year)
-        counted_caretaker = counted_caretaker & ~(multiple_caretakers & unable_to_care)
-        # Non-caretakers and caretakers left out get infinity so they never lower
-        # the need; if every caretaker is left out, fall back to zero.
-        has_counted_caretaker = spm_unit.sum(counted_caretaker) > 0
-        lowest_caretaker_hours = spm_unit.min(
-            where(counted_caretaker, weekly_hours, np.inf)
-        )
-        return where(has_counted_caretaker, lowest_caretaker_hours, 0)
+        excused = unable_to_care & (weekly_hours == 0) & (unit.sum(is_caretaker) > 1)
+        caretaker = is_caretaker & ~excused
+        hours_known = caretaker & (filer | ((weekly_hours > 0) & ~student))
+
+        def lowest_hours(counted_caretaker):
+            # OAR 414-175-0023(1)(b)(A) excuses a second caretaker who is unable
+            # to provide adequate care (proxied by disability, mirroring
+            # or_erdc_activity_eligible); drop them from the overlap minimum so
+            # a non-working excused caretaker does not collapse the need to
+            # zero. The excuse is only for a second caretaker, so a lone
+            # disabled caretaker is still counted.
+            multiple_caretakers = unit.sum(counted_caretaker) > 1
+            counted_caretaker = counted_caretaker & ~(
+                multiple_caretakers & unable_to_care
+            )
+            # Non-caretakers and caretakers left out get infinity so they never
+            # lower the need; if every caretaker is left out, fall back to zero.
+            has_counted_caretaker = spm_unit.sum(counted_caretaker) > 0
+            lowest_caretaker_hours = spm_unit.min(
+                where(counted_caretaker, weekly_hours, np.inf)
+            )
+            return where(has_counted_caretaker, lowest_caretaker_hours, 0)
+
+        own_hours = lowest_hours(where(unit.any(hours_known), hours_known, caretaker))
+        # When a caretaker studies and none in the group has known hours, the
+        # hours of the tax filers in the home stand in for school hours, if
+        # they are longer.
+        studies = spm_unit.any(is_caretaker & student)
+        untracked = studies & ~spm_unit.any(hours_known)
+        return where(untracked, max_(own_hours, lowest_hours(filer)), own_hours)
