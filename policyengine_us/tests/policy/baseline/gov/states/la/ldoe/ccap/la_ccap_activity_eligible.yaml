@@ -505,3 +505,183 @@
     la_ccap: {2026-02: [0, 924], 2026-03: [924, 0]}
     la_ccap_activity_eligible: {2026-02: [false, true], 2026-03: [true, false]}
     la_ccap_minimum_wage_weekly_hours: {2026-03: [-1, -1, -1, -1]}
+
+- name: A farm loss takes no pay from a business that pays the minimum wage.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # The hours are not split by source, so all 40 count at the pay of
+        # $34,000, above 40 x 52 x $7.25 = $15,080. The net $14,000 is not.
+        weekly_hours_worked_before_lsr: {2026: 40}
+        self_employment_income: {2026: 34_000}
+        farm_operations_income: {2026: -20_000}
+      child: *activity_toddler
+  output:
+    <<: *activity_passes
+    # $34,000 / 12, in the $0 copay band.
+    la_ccap_countable_income: 2_833.33
+
+- name: Pay beside a loss is compared with the wage floor to the cent.
+  period: 2026-02
+  input:
+    # 20 x 52 x $7.25 = $7,540. The $1,000 farm loss changes nothing.
+    people:
+      first_parent:
+        <<: &loss_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20}
+          farm_operations_income: {2026: -1_000}
+        self_employment_income: {2026: 7_539.99}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *loss_worker
+        self_employment_income: {2026: 7_540}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *loss_worker
+        self_employment_income: {2026: 7_540.01}
+      third_child: *activity_toddler
+    <<: &three_families
+      tax_units:
+        first: {members: [first_parent, first_child]}
+        second: {members: [second_parent, second_child]}
+        third: {members: [third_parent, third_child]}
+      spm_units:
+        first: {members: [first_parent, first_child]}
+        second: {members: [second_parent, second_child]}
+        third: {members: [third_parent, third_child]}
+      households:
+        first: {members: [first_parent, first_child], state_code: {2026: LA}}
+        second: {members: [second_parent, second_child], state_code: {2026: LA}}
+        third: {members: [third_parent, third_child], state_code: {2026: LA}}
+  output: &first_fails
+    la_ccap_activity_eligible: [false, true, true]
+    la_ccap: [0, 924, 924]
+
+- name: Service business and partnership earnings survive a loss in another business.
+  period: 2026-02
+  input:
+    # Each parent earns $17,000, above 20 x 52 x $7.25 = $7,540, and loses
+    # $12,000 elsewhere.
+    people:
+      service_owner:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        sstb_self_employment_income: {2026: 17_000}
+        self_employment_income: {2026: -12_000}
+      first_child: *activity_toddler
+      partner:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        partnership_self_employment_net_earnings: {2026: 17_000}
+        farm_operations_income: {2026: -12_000}
+      second_child: *activity_toddler
+    tax_units:
+      first: {members: [service_owner, first_child]}
+      second: {members: [partner, second_child]}
+    spm_units:
+      first: {members: [service_owner, first_child]}
+      second: {members: [partner, second_child]}
+    households:
+      first: {members: [service_owner, first_child], state_code: {2026: LA}}
+      second: {members: [partner, second_child], state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [true, true]
+    # $17,000 / 12 = $1,416.67 is in the $0 copay band.
+    la_ccap: [924, 924]
+
+- name: High earnings beside a loss pass the wage floor and fail the income limit.
+  period: 2026-02
+  input:
+    # $60,000 / 12 = $5,000 of gross earnings. The two-person limit is
+    # 85% x 68% x $98,137 / 12 = $4,726.93.
+    people:
+      first_parent:
+        <<: &high_earner
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20}
+          farm_operations_income: {2026: -55_000}
+        self_employment_income: {2026: 60_000}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *high_earner
+        sstb_self_employment_income: {2026: 60_000}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *high_earner
+        partnership_self_employment_net_earnings: {2026: 60_000}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [true, true, true]
+    la_ccap_countable_income: [5_000, 5_000, 5_000]
+    la_ccap: [0, 0, 0]
+
+- name: Cents from wages and a business add up to the wage floor.
+  period: 2026-02
+  input:
+    # $3,770.00 + $3,769.99 = $7,539.99, $3,770.01 + $3,769.99 = $7,540.00
+    # and $3,770.02 + $3,769.99 = $7,540.01, beside 20 x 52 x $7.25 = $7,540.
+    people:
+      first_parent:
+        <<: &two_sources
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20}
+          self_employment_income: {2026: 3_769.99}
+        employment_income: {2026: 3_770}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *two_sources
+        employment_income: {2026: 3_770.01}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *two_sources
+        employment_income: {2026: 3_770.02}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Pay half a cent below the wage floor fails.
+  period: 2026-02
+  input:
+    # 20.25 x 50 x $7.25 = $7,340.625, so $7,340.62 is below the minimum
+    # wage and $7,340.63 is above it.
+    people:
+      first_parent:
+        <<: &quarter_hour_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20.25}
+          weeks_worked: {2026: 50}
+        employment_income: {2026: 7_340.62}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *quarter_hour_worker
+        employment_income: {2026: 7_340.63}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *quarter_hour_worker
+        employment_income: {2026: 7_340.64}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: A labor supply response with a fraction of a cent keeps the rate of pay.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # 40 x 52 x $7.25 = $15,080. A 1.37% cut gives 39.452 hours and
+        # $14,873.404, still $7.25 per hour.
+        weekly_hours_worked_before_lsr: {2026: 40}
+        weekly_hours_worked_behavioural_response: {2026: -0.548}
+        employment_income_before_lsr: {2026: 15_080}
+        labor_supply_behavioral_response: {2026: -206.596}
+        employment_income_behavioral_response: {2026: -206.596}
+      child: *activity_toddler
+  output: *activity_passes

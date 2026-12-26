@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    PRE_RESPONSE_INPUTS,
+)
 
 
 class la_ccap_activity_eligible(Variable):
@@ -6,7 +9,10 @@ class la_ccap_activity_eligible(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Louisiana CCAP activity eligible"
-    reference = "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22"
+    reference = (
+        "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22",
+        "https://doe.louisiana.gov/docs/default-source/child-care-providers/b-1110-eligibility-factor--employment-and-training.pdf#page=2",
+    )
     defined_for = StateCode.LA
 
     def formula(spm_unit, period, parameters):
@@ -39,20 +45,26 @@ class la_ccap_activity_eligible(Variable):
         hours = person("weekly_hours_worked", year)
         weeks = person("weeks_worked", year)
         weeks = where(weeks > 0, weeks, WEEKS_IN_YEAR)
-        wages = add(person, year, p.income.wage_sources)
-        self_employment_sources = p.income.self_employment_sources + [
-            "sstb_self_employment_income",
-            "partnership_self_employment_net_earnings",
-        ]
-        # The income list may already include either active business source.
-        unique_sources = list(dict.fromkeys(self_employment_sources))
-        self_employment = max_(add(person, year, unique_sources), 0)
-        annual_earnings = wages.astype(float) + self_employment
-        minimum_annual_earnings = hours.astype(float) * weeks * gov.dol.minimum_wage
-        # Rounding each amount separately can put equal pay on opposite
-        # sides of a half-cent boundary after a labor supply adjustment.
-        meets_wage_floor = np.round(annual_earnings - minimum_annual_earnings, 2) >= 0
-        estimated_hours = where(meets_wage_floor, hours, 0)
+        # A labor supply response changes hours and pay in proportion, so
+        # judge the rate of pay before it, when pay is in whole cents.
+        usual_hours = hours.astype(float) - person(
+            "weekly_hours_worked_behavioural_response", year
+        )
+        pay_cents = 0
+        for source in p.income.wage_sources + p.income.self_employment_sources:
+            pay = person(source, year).astype(float)
+            if source in PRE_RESPONSE_INPUTS:
+                pay = pay - person(f"{source}_behavioral_response", year)
+            # An additional job or business does not undo hours paid at the
+            # minimum wage (LDOE procedure B-1110, II.B.7), so a loss counts
+            # as no pay instead of reducing the pay from other work.
+            pay_cents = pay_cents + max_(np.round(pay * 100), 0)
+        # Five decimals recover the hours entered from their stored value.
+        annual_hours = np.round(usual_hours, 5) * weeks
+        # Keep the minimum's fraction of a cent: pay below it is below the
+        # minimum wage. Rounding to six decimals only removes float noise.
+        minimum_cents = np.round(annual_hours * gov.dol.minimum_wage * 100, 6)
+        estimated_hours = where(pay_cents >= minimum_cents, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
         meets_work_requirement = countable_hours >= spm_unit.project(required_hours)
         meets = meets_work_requirement | student | disabled

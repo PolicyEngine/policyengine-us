@@ -1,0 +1,1 @@
+Corrected Louisiana Child Care Assistance Program payments for parents with a business loss, so that the loss no longer reduces their pay from other work in the minimum wage test or their other earnings in household income.
