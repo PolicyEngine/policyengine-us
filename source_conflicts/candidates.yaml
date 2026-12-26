@@ -504,6 +504,37 @@ candidates:
     no published federal approval, refusal or finding on HB 302, so the condition for $490 isn''t shown to be met. A
     department notice of a higher 2027 maximum would reopen this. The model doesn''t yet apply the yearly increase in
     any year, so its amounts after 2027 follow neither reading.'
+- id: us-al:2021-recomputed-eitc-amounts
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Does Alabama recompute the earned income credit using the indexed 2021 amounts or the 2020 tables?
+  sources:
+  - kind: statute
+    citation: Alabama Act 2022-37 §1
+    url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2022RS/PrintFiles/HB231-Enr.pdf#page=2
+  - kind: statute
+    citation: 26 USC §32(j)
+    url: https://www.law.cornell.edu/uscode/text/26/32#j
+  - kind: guidance
+    citation: Rev. Proc. 2020-45 §3.07(1)
+    url: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
+  - kind: worksheet
+    citation: 2021 Alabama Form 40 Federal Income Tax Deduction Worksheet, Part II, line 8b
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40abk.pdf#page=20
+  readings:
+    statute: Apply the Code in effect on December 31, 2020, including its inflation adjustments for 2021.
+    other: Use the 2020 EIC worksheets and tables with 2021 income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/pinned_tbs.py
+    - policyengine_us/variables/gov/states/al/tax/income/deductions/federal_income_tax/al_federal_income_tax_deduction.py
+    prs: []
+  state: unreviewed
+
 - id: us-al:federal-tax-deduction-credit-list
   program: income-tax
   years:
@@ -540,6 +571,40 @@ candidates:
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
     the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked. From 2022 the
     list reads the federal total of refundable credits in place of the credits' names.
+- id: us-al:vehicle-loan-interest-phaseout
+  program: income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does federal modified AGI or Alabama AGI phase out the vehicle loan interest deduction?
+  sources:
+  - kind: statute
+    citation: Ala. Code §40-18-15(a)(2)
+    url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: regulation
+    citation: Ala. Admin. Code r. 810-3-15-.03(1)
+    url: https://admincode.legislature.state.al.us/api/chapter/810-3-15#page=3
+  - kind: statute
+    citation: 26 U.S.C. 163(h)(4)(C)
+    url: https://uscode.house.gov/us/usc/t26/s163/#h-4-C
+  - kind: instructions
+    citation: 2025 Alabama Form 40 booklet, Schedule A line 11c, Qualified Vehicle Loan Interest Worksheet, line 3
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=31
+  readings:
+    statute: Alabama limits interest to the amount allowable for federal income tax purposes.
+      Section 163 uses federal modified AGI to reduce the capped interest.
+    other: The worksheet starts with Form 40 line 10, Alabama AGI. It uses the same $10,000 cap
+      and $200 reduction for each $1,000 or fraction above $100,000 ($200,000 jointly).
+  example: A single filer with $4,000 of interest, $105,000 of federal modified AGI and $90,000
+    of Alabama AGI can deduct $3,000 federally. The worksheet allows $4,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/al/tax/income/deductions/itemized/al_investment_interest.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13113
+  state: unreviewed
 - id: us-al:ira-deduction-income-limit
   program: income-tax
   years:
@@ -2627,6 +2692,77 @@ candidates:
     gives $20, and the plan''s $3 caps it. Which reading applies is not settled. Below 101% the state plan waives the
     emergency copayment when the child is admitted to the hospital and section 320.1 doesn''t, so an admitted child owes
     nothing; the model has no admission input and charges the emergency copayment on every visit.'
+- id: us-co:chp-plus-mco-copays-below-rule-schedule
+  program: chip
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Colorado CHP+ member owe the full statewide copayment when the member's managed care plan
+    charges less?
+  sources:
+  - kind: statute
+    citation: C.R.S. 25.5-8-107(1)(c), 2025 title 25.5, PDF page 456
+    url: https://olls.info/crs/crs2025-title-25.5.pdf#page=456
+  - kind: regulation
+    citation: 10 CCR 2505-3 section 320.1, pages 22 to 25
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12687&fileName=10%20CCR%202505-3#page=22
+  - kind: guidance
+    citation: HCPF Denver Health CHP+ contract 23-176731A5, Exhibit B-4 section 11.10.1, PDF page 80
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=80
+  - kind: guidance
+    citation: HCPF Denver Health CHP+ contract 23-176731A5, Exhibit H, Covered Services and Copayments, PDF page 168
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=168
+  - kind: guidance
+    citation: HCPF responses to Joint Budget Committee questions for FY 2026-27, question 103, page 109
+    url: https://web.archive.org/web/20260822054659id_/https://hcpf.colorado.gov/sites/hcpf/files/FY26-27%20HCPF%20JBC%20Hearing%20Question%20Responses-B.pdf#page=109
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, October 2021, Spanish
+    url: https://web.archive.org/web/20240627021414id_/https://www.denverhealthmedicalplan.org/sites/default/files/2021-10/CHP%2B%20Member%20Handbook_2021_SPA_v2_508_10-29-21.pdf
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, February 2024, PDF page 38
+    url: https://web.archive.org/web/20240715084140id_/https://www.denverhealthmedicalplan.org/sites/default/files/2024-02/CHP%2B%20Member%20Handbook_2024_Eng_Final_508_2-28-24.pdf#page=38
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, June 2025 revision, PDF page 39
+    url: https://web.archive.org/web/20260104082103id_/https://www.denverhealthmedicalplan.org/sites/default/files/resources/document/CHP%2B%20Member%20Handbook_2024_Eng_508_6-25-25.pdf#page=39
+  - kind: guidance
+    citation: Kaiser Permanente CHP+ Evidence of Coverage, July 2024, page 16
+    url: https://web.archive.org/web/20240630144028id_/https://healthy.kaiserpermanente.org/content/dam/kporg/final/documents/health-plan-documents/coverage-information/chp-plus-eoc-co-en.pdf#page=16
+  - kind: guidance
+    citation: Rocky Mountain Health Plans CHP+ Member Handbook, August 2023, pages 18 to 20
+    url: https://web.archive.org/web/20240216173549id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=18
+  - kind: guidance
+    citation: Rocky Mountain Health Plans CHP+ Member Handbook, January 2025, pages 21 and 22
+    url: https://web.archive.org/web/20260424070803id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=21
+  - kind: guidance
+    citation: Rocky Mountain Health Plans Care Provider Manual, April 2026, PDF page 66
+    url: https://www.uhcprovider.com/content/dam/provider/docs/public/admin-guides/comm-plan/CO-RMHP-Care-Provider-Manual.pdf#page=66
+  readings:
+    statute: The department must design and implement a structure of copayments due to providers of managed
+      health-care plans. The statute does not set the amounts.
+    regulation: Section 320.1 says the listed copayments "shall be due for enrollees at the time of service".
+      Read as fixed charges, the full amounts apply regardless of plan.
+    other: Section 11.10.1 authorizes the contractor to charge up to the amounts in Exhibit H. HCPF reports that
+      the plans "each have their own copay structure" and that Denver Health and Kaiser collect no copays.
+      The member documents give the amounts the plans charge, including zero.
+  example: In 2024 a Denver Health child at 175% of the poverty line has $300 in each of nine services. Fixed
+    charges of $30 ER, $20 urgent care, $15 ambulance, $20 inpatient, four times $5 and a $6.50 mean prescription
+    copay total $111.50, leaving $2,588.50 of savings. Denver Health charges $0, leaving $2,700.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/managed_care_limit.yaml
+    - policyengine_us/variables/gov/states/co/hcpf/chp/co_chp.py
+    - policyengine_us/tests/policy/baseline/gov/states/co/hcpf/chp/co_chp.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12144
+  state: ruled
+  note: HCPF's reading fits the statutory delegation. The statewide schedule supplies the default and ceiling.
+    Use a lower amount only when the member's plan is specified. For Rocky Mountain's no-copay level the member
+    handbooks give $0 for emergency care, which controls over the provider manual's $3. Cases 21 through 25 in
+    co_chp.yaml, "Rocky Mountain inpatient and ER copays in 2025" and "Different CHP+ medical plans and copay
+    levels in one calculation" cover the lower charges, fallback and ceiling. The income bands are a separate
+    question in us-co:chp-plus-copay-income-bands. Section 320.1(C) starts the $5 office and $30 ER band at
+    151% of poverty, Exhibit H at 157%. The annual calculation uses 157% in 2023 and 156% from 2024.
 - id: us-co:claim-of-right-subtraction-practice
   program: income-tax
   years:
@@ -4290,7 +4426,7 @@ candidates:
     url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
   readings:
     statute: Section 178 raises the application limit to 225% of FPL and the upper limit at redetermination to 325% of FPL on October 1, 2026. The dated DSS income table gives the same percentages.
-    other: The handbook gives a 185% application limit and a 200% phase-out ceiling. The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
+    other: The handbook gives a 185% application limit and describes Tier 2 as "Income over 200% of the FPL". The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
   example: A family of two applying in October 2026 with monthly countable income of $4,059 meets the 225% limit in the Act and DSS table. The handbook's 185% limit applied to the $1,804 monthly poverty guideline would give $3,337 after whole-dollar rounding.
   pe_us:
     follows: statute
@@ -6831,6 +6967,50 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12136
   state: ruled
   note: The statute names no tax year, so the model counts the tax unit's dependents in the year it computes. It therefore also counts a child born in the claim year before the claim, whom no preceding-year return could have claimed. The readings agree for a claimant who claimed the same dependents on the preceding year's return.
+- id: us-id:chip-premium-income-tiers
+  program: chip
+  years:
+    from: 2015
+    type: calendar
+  question: At what income levels do Idaho's $10 and $15 monthly CHIP premiums per child begin?
+  sources:
+  - kind: regulation
+    citation: IDAPA 16.03.18.200.01 and .02, 2015 archive, page 4, which the rule's own note dates to March 29, 2010
+    url: https://adminrules.idaho.gov/rules/2015%20Archive/16/0318.pdf#page=4
+  - kind: regulation
+    citation: IDAPA 16.03.18.200.01 and .02, 2024 archive, page 3, through June 30, 2025
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/2024%20Archive/16/160318.pdf#page=3
+  - kind: statute
+    citation: Idaho HB 345 (2025), section 2 (Idaho Code 56-2203(2)(c)), page 2, and section 10 (repeal of IDAPA 16.03.18), page 10
+    url: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0345.pdf#page=2
+  - kind: plan
+    citation: Idaho CHIP State Plan ID-21-0006, sections 8.2.1 and 8.2.3, PDF pages 114-115
+    url: https://www.medicaid.gov/CHIP/Downloads/ID/ID-21-0006.pdf#page=114
+  - kind: guidance
+    citation: Idaho DHW, Idaho Medicaid and CHIP Public Schedule of Premiums and Cost-sharing Requirements, October 28, 2025, SCHIP row, page 1
+    url: https://publicdocuments.dhw.idaho.gov/WebLink/ElectronicFile.aspx?docid=19934&dbid=0&repo=PUBLIC-DOCUMENTS#page=1
+  readings:
+    statute: IDAPA 16.03.18.200 and the DHW schedule charge $10 above 133% through 150% of the federal poverty
+      guideline and $15 above 150% through 185%. Idaho Code 56-2203(2)(c) refers to existing Medicaid cost-sharing
+      without specifying income bands.
+    other: CHIP State Plan section 8.2.1 charges $10 above 142% of the federal poverty level and adds $5 for dental
+      services at or above 150%, for a total of $15 at exactly 150%.
+  example: In 2026 an Idaho parent and one CHIP-eligible child with $30,296 of income are at 140% of the $21,640
+    poverty guideline. The DHW schedule charges $10 x 12 = $120 a year. The State Plan charges $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/id/hhs/chip/premium/per_child.yaml
+    - policyengine_us/variables/gov/states/id/hhs/chip/id_chip_premium.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12156
+  state: open
+  note: >-
+    PolicyEngine has recorded no ruling. The proposed reading, which the model follows from 2015, is the regulation
+    and then the DHW schedule. The regulation governed until HB 345 section 10 voided it on July 1, 2025. Since then
+    no statute or rule specifies the bands, so the administering agency's published schedule would break the tie.
+    State Plan section 8.2.3 (PDF page 115) says, "The Department complies with the requirements of 42CFR 447.57 by
+    posting a public schedule on its website at healthandwelfare.idaho.gov."
 - id: us-ia:ui-requalifying-other-state-work
   program: unemployment-insurance
   years:
@@ -7357,6 +7537,71 @@ candidates:
     component (31) and an unearned component (38), which cannot represent a cell that departs from that sum. Issue
     10471, which encodes the full 21 x 21 table, will make PE-US follow the ruling. The other 440 cells of the
     regulation and the chart agree.'
+- id: us-il:ipass-assist-2023-guideline-year
+  program: ipass-assist
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Which federal poverty guidelines set the Illinois Tollway I-PASS Assist income limit in 2023?
+  sources:
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist summary, updated June 10, 2023, Eligibility Criteria (PDF page 1)
+    url: https://agency.illinoistollway.com/documents/20184/1344218/2023-06_IPASS%20Assist%20One%20Pager.pdf/11051bbf-1809-6d1b-de08-90ba3d931b23#page=1
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications, archived June 29, 2023
+    url: https://web.archive.org/web/20230629133120/https://illinoistollway.com/assist
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications, archived June 24, 2022
+    url: https://web.archive.org/web/20220624012516/https://illinoistollway.com/assist
+  readings:
+    statute: No statutory guideline year is supplied. The dated summary gives $13,590 for one person, matching
+      the 2022 guidelines.
+    other: The June 2023 qualifications page gives $12,880 for one person, matching the 2021 guidelines.
+  example: A single Illinois resident earning $33,975 with no SNAP or TANF meets the summary's limit of
+    $13,590 x 2.5 = $33,975 but exceeds the web page's limit of $12,880 x 2.5 = $32,200.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/il/tollway/ipass_assist/eligibility/fpg_year_lag.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12169
+  state: ruled
+  note: Ruled 2026-12-18. The dated June 10, 2023 summary governs 2023. No statute sets the guideline year, and the
+    June 29, 2023 web table repeats the amounts shown in June 2022. Both tables come from the Tollway, and neither
+    says which table governed applications.
+- id: us-il:ipass-assist-2026-six-person-limit
+  program: ipass-assist
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Is the Illinois Tollway I-PASS Assist income limit for a household of six in 2026 the printed $104,875 or
+    250% of the $43,150 guideline, $107,875?
+  sources:
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist fact sheet, updated May 21, 2026, Qualifications and Eligibility Criteria
+      table (PDF page 1)
+    url: https://agency.illinoistollway.com/documents/d/guest/2026-05_ipass-assist-one-pager-english#page=1
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications
+    url: https://agency.illinoistollway.com/assist
+  readings:
+    statute: No statute is supplied. The fact sheet's table prints $104,875 for a household of six.
+    other: Both sources limit household income to 250% of the federal poverty guidelines, and the table's rows for one
+      to five people each equal 250% of their guideline. For six, $43,150 x 2.5 = $107,875.
+  example: A six-person Illinois household with $107,875 of income and no SNAP or TANF is eligible under the 250% rule
+    and over the printed $104,875 limit.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/il/tollway/ipass_assist/eligibility/fpg_year_lag.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/il/tollway/ipass_assist/il_ipass_assist_income_eligible.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12169
+  state: ruled
+  note: Ruled 2026-12-18. PE-US applies the stated 250% rule to every household size, so six people get $107,875 (Case
+    20 in il_ipass_assist_income_eligible.yaml). The printed cell reads as an arithmetic slip in one row of the table.
 - id: us-il:joint-childless-eitc-dependency-skip
   program: income-tax
   years:
@@ -8689,6 +8934,36 @@ candidates:
     for the group agree and the older rule addresses AFDC-related cases. PolicyEngine follows S25 and the manual:
     Illinois''s student option is off. The state elects the 42 CFR 435.4 option through its state plan, and 120.312(d)
     was last amended in 1983 for AFDC cases with no grant.'
+- id: us-il:ccap-enrolled-limit-rounded-above-85-percent-smi
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: May an enrolled Illinois CCAP family have income up to the published whole-dollar limit when rounding puts that limit above 85% of SMI?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 9858n(4)(B), as amended by Pub. L. 113-186, section 10 (PDF page 30)
+    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=30
+  - kind: statute
+    citation: 42 U.S.C. 9858c(c)(2)(N)(i)(I), as added by Pub. L. 113-186, section 5 (PDF page 9)
+    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=9
+  - kind: regulation
+    citation: 23 Ill. Adm. Code 2060.230(c)(7), as amended effective November 30, 2026
+    url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02300R.html
+  - kind: regulation
+    citation: 23 Ill. Adm. Code 2060.235
+    url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02350R.html
+  readings:
+    statute: An eligible child's family income does not exceed 85% of SMI. A child in the program keeps the aid until the next review if the family's income "does not exceed 85 percent of the State median income". Neither provision rounds. For four in July 2026 that is $128,140 * 0.85 = $108,919 a year, or $9,076.58 a month.
+    other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
+  example: An enrolled family of four with two wages of $99,923.84 and $9,000.16 has $108,924 a year, or $9,077 a month, in July 2026. It passes the income test under the Illinois list and is $5 a year, or 42 cents a month, above the exact federal ceiling. With $1,800 a month of infant care in Cook County, the list gives it $820 a month, or $4,920 in 2026, and the exact ceiling gives it nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11598
+  state: unreviewed
 - id: us-ky:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -12006,6 +12281,30 @@ candidates:
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
+- id: us-me:529-subtraction-income-limit
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Can a filer with federal AGI of exactly the limit take the subtraction?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. § 5122(2)(YY)
+    url: https://legislature.maine.gov/statutes/36/title36sec5122.html
+  - kind: guidance
+    citation: NextGen 529 Maine State Tax Deduction
+    url: https://www.nextgenforme.com/maine-state-tax-deduction/
+  readings:
+    statute: The subtraction is denied only when federal AGI exceeds the limit, so a filer at exactly
+      $100,000 ($200,000 joint or head of household) qualifies.
+    other: The plan page requires earnings below those amounts, so the same filer does not qualify.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13113
+  state: unreviewed
 - id: us-me:childless-eitc-age-cap
   program: income-tax
   years:
@@ -12355,6 +12654,29 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
+- id: us-mi:reciprocal-public-pension-private-cap
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does a reciprocal state's public pension reduce the tier one private pension limit?
+  sources:
+  - kind: statute
+    citation: MCL 206.30(1)(f)(i), (ii), (iv) and (9)(a)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30
+  - kind: form
+    citation: Michigan 2025 Form 4884, Section A, lines 12 through 16
+    url: https://www.legislature.mi.gov/Publications/TaxpayerGuide.pdf#page=32
+  readings:
+    statute: Subparagraph (iv) reduces the limit for pensions under (i) but omits reciprocal pensions under (ii).
+    other: Line 13 subtracts all public benefits on line 12 from the remaining limit for private benefits.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mi/tax/income/deductions/retirement/tier_one/mi_retirement_benefits_deduction_tier_one_amount.py
+    prs: []
+  state: unreviewed
 - id: us-mi:fip-earned-income-disregard-cap
   program: tanf
   years:
@@ -13168,7 +13490,7 @@ candidates:
     In 2023, the Legislature moved the exclusion from paragraph (c)(3) to (d)(3), effective for tax years beginning after December 31, 2022.
     We confirmed every final M1SA from 2019 through 2026; no year in that range remained unreachable.
     The final 2026 M1SA moves gambling losses to line 26 and protects only lines 4, 13, and 22 in the line 28 worksheets.
-    The baseline excludes wagering_losses_deduction at mn_itemized_deductions.py lines 68 and 71; the Walz reform does so at mn_walz_hf1938.py lines 136 and 139.
+    The exempt_deds lists in mn_itemized_deductions.py and mn_walz_hf1938.py exclude wagering_losses_deduction from the limitation.
 - id: us-mn:amt-charitable-contribution-floor
   program: income-tax
   years:
@@ -13469,14 +13791,26 @@ candidates:
   - kind: manual
     citation: Missouri LIHEAP Policy and Procedure Manual (October 2025), Renter Household Payment
     url: https://dss.mo.gov/sites/mydss/files/media/pdf/2025/10/liheap-policy-procedure-manual.pdf#page=63
+  - kind: manual
+    citation: Missouri LIHEAP Policy and Procedure Manual (September 2026), Renter Household Payment
+    url: https://dss.mo.gov/sites/mydss/files/media/pdf/2026/09/liheap-policy-procedure-manual.pdf#page=87
+  - kind: plan
+    citation: Missouri FFY2022 LIHEAP State Plan, section 2.3 (8%)
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/MO_Plan_2022.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2023 LIHEAP State Plan, section 2.3 (16%)
+    url: https://liheapch.acf.gov/docs/2023/state-plans/MO_Plan_2023.pdf#page=8
   - kind: plan
     citation: Missouri FFY2026 LIHEAP State Plan, section 2.3
     url: https://liheapch.acf.gov/docs/2026/state-plans/MO_Plan_2026.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2027 LIHEAP State Plan (accepted), section 2.3
+    url: https://liheapch.acf.gov/docs/2027/state-plans/MO_Plan_2027.pdf#page=8
   readings:
     statute: The rule pays no more than 8% of annual rent, not to exceed the maximum Energy Assistance payment;
       RSMo 660.115.2 limits Utilicare renter payments to the lesser of 8% of annual rent or $100.
-    other: The manual and the FFY2024-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
-      the household's size, income and energy source.
+    other: The manual and the FFY2023-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
+      the household's size, income and energy source. The FFY2017-FFY2022 plans pay 8%.
   example: In FFY2026, a renter household paying $500 a month ($6,000 a year) with propane heat in the rent
     receives $480 (8%) under the rule, $495 (16% is $960, capped at propane) under the manual and $100 under the
     Utilicare limit.
@@ -13489,8 +13823,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10438
   state: ruled
   note: 'Ruled 2026-10-21: apply the rule''s 8% of annual rent, capped at the amount for the household''s fuel (the
-    manual''s reading of the maximum Energy Assistance payment). RSMo 660.115.2 is read as limited to payments
-    from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal LIHEAP funds.'
+    manual''s reading of the maximum Energy Assistance payment). Reviewed 2026-12-25 with the
+    FFY2023-FFY2027 plans and the September 2026 manual, and kept: section (13) sets the ceiling itself, and the
+    June 2025 copy of the rule shows no amendment after May 30, 2017, while section (14), which also prints income
+    ranges and a payment table, sets payments using metrics established by the division. RSMo 660.115.2 is read as limited to payments from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal
+    LIHEAP funds.'
 - id: us-mo:liheap-rule-income-ranges-and-payments
   program: liheap
   years:
@@ -14316,6 +14653,61 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11293
   state: unreviewed
   note: PE-US applies the federal limit, after its phase-down, to the real estate taxes that remain once state income tax is removed. The 2018 and 2022-2024 instructions carry the same $10,000 sentence without a line number, and the code before this pull request also limited real estate tax alone.
+- id: us-ms:medicaid-parent-additional-person-limit
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Above eight people, does Mississippi's monthly Medicaid income limit for parents and caretaker relatives rise
+    by $78 for each additional person, as the note under the state's income chart reads literally, or by $78 plus the
+    growth of the five-point disregard, as the approved state plan and 42 CFR 435.603(d)(4) read together?
+  sources:
+  - kind: statute
+    citation: 42 USC 1396a(e)(14)(I), Treatment of portion of modified adjusted gross income
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4), Application of modified adjusted gross income (MAGI)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2
+  - kind: plan
+    citation: 'Mississippi approved Medicaid state plan pages S14-1, AFDC Income Standards (TN 13-0019-MM1, approved 12/31/2013),
+      and S10-1, MAGI-Based Income Methodologies (TN 13-0021-MM3, approved 01/10/2014), effective 01/01/2014 #page 3,39'
+    url: https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=3
+  - kind: manual
+    citation: 'Mississippi DOM Eligibility Policy and Procedures Manual Appendix A-3, MAGI Income Limits, 2026 and 2019
+      tables #page 1,8'
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Appendix%20A-3%20MAGI%20Income%20Limits.%202014%20to%20present.pdf#page=1
+  - kind: guidance
+    citation: Mississippi DOM Income Limits for Medicaid & CHIP Programs, effective March 1, 2026
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility/MAGI%20Income%20Limits%202026.website%20version.pdf#page=1
+  readings:
+    statute: By $78 plus the growth of the disregard, about $102 a person in 2026. Section 1396a(e)(14)(I) takes the dollar
+      equivalent of 5 percentage points of the poverty line off income, and 42 CFR 435.603(d)(4) takes "5 percentage points
+      of the Federal poverty level for the applicable family size", as state plan page S10-1 does, so the disregard grows
+      with the household. State plan page S14-1 sets the standard before the disregard at $775 for eight people, with
+      an additional incremental amount of $78.
+    other: By $78 only. The chart says the disregard "is reflected in the amounts shown below". Its row for parents ends
+      at $1,007 for eight people, and the note under it says "For more than 8 members, add $78 for each additional person."
+      Added to $1,007, the $78 leaves the disregard at the amount for eight people.
+  example: In 2026 a single parent with 20 dependent children has a limit of $2,329 a month under the state plan and the
+    regulation ($775 + 13 x $78 + $540) and $2,021 under the chart's note ($1,007 + 13 x $78). At $2,200 a month the parent
+    is under the first limit and over the second.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/dom/medicaid/parent/ms_medicaid_parent_income_limit.py
+    - policyengine_us/parameters/gov/states/ms/dom/medicaid/parent/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12151
+  state: unreviewed
+  note: 'The state''s own manual reads the $78 as PolicyEngine does. For 2026, Appendix A-3 prints limits with the disregard
+    of $1,109, $1,211, $1,312 and $1,414 for sizes 9 to 12, where the chart''s note gives $1,085, $1,163, $1,241 and $1,319.
+    It lists the disregard to use for sizes 13 to 20, and its 2019 page adds the $78 "to the State Set Income Limit", the
+    column before the disregard. The chart''s own row rises by $101 or $102 a person through size eight. The amounts to
+    add under the chart''s five other tables leave out the five points too. Appendix A-3 prints no disregard above size
+    20, so PolicyEngine takes it from the poverty guideline there. The size-21 cases of ms_medicaid_parent_income_limit.yaml
+    pin this reading. The state''s charts for earlier
+    years were not read, but PolicyEngine applies this reading from 2017. Whether the Axiom corpus holds these texts was
+    not checked, and no captures were added, because the state''s site could not be reached.'
 - id: us-ms:liheap-110-percent-poverty-floor
   program: liheap
   years:
@@ -23888,6 +24280,45 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D. It names Cuban and Haitian entrants, Amerasians and citizens of the Freely Associated States as both qualified and eligible, and apart from them only permanent residents as qualified. It mentions battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
+- id: us-ut:qualified-exempt-equitable-adjustments
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Do Utah Code 59-10-115 equitable adjustments count toward the qualified taxpayer exemption?
+  sources:
+  - kind: statute
+    citation: Utah Code 59-10-104.1(1)(a) and (2), effective January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
+  - kind: statute
+    citation: Utah Code 59-10-103(1)(z)(i)(B)
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10_1800010118000101.pdf#page=4
+  - kind: statute
+    citation: Utah Code 59-10-115(2)
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S115_2016051020160510.pdf
+  - kind: worksheet
+    citation: 2026 draft TC-40 instructions dated December 22, 2026, line 19 worksheet step 1 and lines 3, 6 and 7
+    url: https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
+  readings:
+    statute: Section 59-10-104.1 limits modifications for the exemption to additions and subtractions required by
+      section 59-10-114. The definition of state taxable income separately includes section 59-10-115 adjustments.
+    other: Step 1 of the draft worksheet uses TC-40 line 7, which includes equitable adjustments reported in the
+      additions or subtractions on lines 3 and 6.
+  example: A single filer under age 65 with $16,100 in federal AGI and a $10,000 equitable addition qualifies under
+    the statute because modified AGI equals the $16,100 basic standard deduction. Using line 7 would compare $26,100
+    with $16,100 and deny the exemption.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/tax/income/ut_income_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11913
+  state: ruled
+  note: The December 22, 2026 draft keeps the October 20 draft's instruction to use line 7 in step 1.
+    The model applies section 59-10-115 adjustments to taxable income only. The exemption uses federal AGI
+    modified by section 59-10-114 additions and subtractions. An equitable addition also stays out of the
+    modified adjusted gross income that reduces the retirement, Social Security and child tax credits. Utah Code
+    59-10-1019(1)(e), 59-10-1042(1)(d) and 59-10-1047(1)(d) count only section 59-10-114 additions there.
 - id: us-ut:taxpayer-credit-income-tax-paid-and-reported
   program: income-tax
   years:
@@ -24226,6 +24657,38 @@ candidates:
   state: unreviewed
   note: PE-US follows the statute and the 2026 instructions; va_low_income_tax_credit_agi_eligible.py tests family_agi
     <= fpg, so a family exactly at the guideline qualifies.
+- id: us-va:ccsp-lump-sum-income
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Does Virginia's Child Care Subsidy Program leave every lump sum out of income, as its guidance manual says,
+    or only the lump sums its regulation names?
+  sources:
+  - kind: regulation
+    citation: 8 VAC 20-790-40(H)
+    url: https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/
+  - kind: manual
+    citation: Virginia Child Care Subsidy Program Guidance Manual (May 3, 2023) section 3.4 F(13)
+    url: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=60
+  readings:
+    statute: No statute is supplied; 8 VAC 20-790-40(H) "includes all earned and unearned income received by the family
+      except the following" and, among lump sums, lists "Lump sum child support arrears payments" and "Lump sum
+      insurance payments". Other lump sums count.
+    other: Manual section 3.4 F(13) leaves out "All lump sum payments".
+  example: A family with $24,000 of wages and $18,000 of railroad benefits, of which $6,000 is a retroactive lump sum
+    and $3,000 another lump sum, has $2,750 a month of countable income under the manual. Counting the whole $18,000
+    under the regulation, spread over the year, gives $3,500 a month.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/ccsp/income/countable_income/unearned_sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10764
+  state: open
+  note: The model follows the manual for railroad lump sums. Cases 10 and 11 of va_ccsp_countable_income.yaml pin that
+    reading. PolicyEngine has recorded no ruling. The first year is that of the manual's date and of the model's income
+    list. TheAxiomFoundation/rulespec-us#2142 quotes both texts.
 - id: us-va:snap-child-support-exclusion
   program: snap
   years:
@@ -24901,6 +25364,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10254
   state: unreviewed
   note: The earlier rule editions were not compared.
+- id: us-vt:reach-up-asset-limit-effective-date
+  program: tanf
+  years:
+    from: 2017
+    to: 2018
+    type: calendar
+  question: Did Vermont's $9,000 Reach Up asset limit begin in July 2017 or in May 2018?
+  sources:
+  - kind: statute
+    citation: Vermont Act 29 (2017), sections 2 and 4, physical pages 2–4
+    url: https://legislature.vermont.gov/Documents/2018/Docs/ACTS/ACT029/ACT029%20As%20Enacted.pdf#page=2
+  - kind: rulemaking
+    citation: Vermont Secretary of State rule notice 18P001, Summary and Economic Impact
+    url: https://secure.vermont.gov/SOS/rules/display.php?r=538
+  - kind: form
+    citation: Vermont FFY 2026 TANF Caseload Reduction Report, Resource Limit Increase, physical page 2
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/ACF-202-Overall-2026.pdf#page=2
+  readings:
+    statute: Act 29 raises the limit from $2,000 to $9,000 effective July 1, 2017.
+    other: The state's later federal caseload report gives May 8, 2018 as the implementation date for the same increase.
+  example: A family with $5,000 in countable assets qualifies from July 2017 under the Act, but only from May 2018
+    under the caseload report.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/reach_up/resources/limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11107
+  state: ruled
+  note: The statute governs the modeled cutoff. The 2018 rule notice agrees, because it says the department put the increase into operation on July 1, 2017. The case "Case 5, the asset limit rises in July 2017." checks a unit with $5,000 in countable cash before and after July 1. The primary text captures are in source_conflicts/sources/us-vt/.
 - id: us-vt:renter-credit-booklet-income-limit-errors
   program: renter-credit
   years:
@@ -25664,6 +26157,57 @@ candidates:
   note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
     conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
     the current federal cdcc_rate, as Schedule WI-2441 does.
+- id: us-wa:wccc-high-school-parent-copay-age
+  program: child-care-assistance
+  years:
+    from: 2021
+    type: calendar
+    note: Effective October 18, 2021, the date of the first rule text with an age limit.
+  question: Does the Working Connections Child Care copayment waiver for a parent attending high school end at age 21?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.814(1) and (3)(c)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814
+  - kind: regulation
+    citation: WAC 110-15-0075(5)(a)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: A parent of any age who is attending high school is eligible, and the department "may not require a copayment". Only equivalency training has the age limit of 21.
+    regulation: The department waives copayments for eligible consumers "age 21 years or younger who attend high school or are working towards completing a high school equivalency certificate".
+  example: In January 2026 a parent age 22 attends high school, has one child and earns $28,000. With an $800 monthly bill the statute pays $800. The rule charges the $65 copayment and pays $735.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/copay/wa_wccc_copay_waived.py
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/teen_parent_age_limit.yaml
+    prs: []
+  state: unreviewed
+- id: us-wa:wccc-snap-eligible-or-receiving
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective November 1, 2024.
+  question: Does a family that is eligible for SNAP but doesn't receive it meet the Working Connections Child Care income test?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.802(3)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.802
+  - kind: regulation
+    citation: WAC 110-15-0065(3) and 110-15-0075(3)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: The income test is met when the applicant is in an assistance unit "eligible for or receiving" federal or state food benefits.
+    regulation: Only "active recipients" of SNAP are income eligible.
+  example: In January 2026 a parent with one child earns $57,000, above the $56,839.70 application limit. If the family is eligible for SNAP and doesn't receive it, the statute finds the income test met and the rule doesn't.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/eligibility/wa_wccc_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11624
+  state: unreviewed
+  note: The model applies the statute to SNAP eligibility that is entered. It doesn't use the SNAP eligibility that it calculates, because that calculation deducts child care costs after this subsidy.
 - id: us-wa:rca-approved-full-time-education
   program: refugee-cash-assistance
   years:
@@ -35913,6 +36457,48 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12190
   state: ruled
   note: PolicyEngine uses the schedule's $806, the one published figure within the statutory range. The US DOL Significant Provisions of State UI Laws, July 2026, page 5, also lists $806. The FAQ gave $801 in Internet Archive captures of January 22, July 2 and November 2, 2026. DWS's Benefit Schedule computation page (https://jobs.utah.gov/UI/Employer/Public/Questions/TaxableWageBase.aspx, still showing 2007) derives the maximum weekly benefit, the monetary requirement and the taxable wage base from one average annual wage.
+- id: us-ut:qualified-exempt-senior-deduction
+  program: income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does the federal enhanced deduction for seniors increase Utah's qualified taxpayer exemption threshold
+    for 2025 through 2028?
+  sources:
+  - kind: statute
+    citation: Utah Code 59-10-104.1, text before January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_1800010118000101.pdf
+  - kind: statute
+    citation: Utah Code 59-10-104.1(1)(b), (1)(c) and (2), effective January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
+  - kind: statute
+    citation: 26 U.S.C. 151(d)(5)(A) and (C)
+    url: https://uscode.house.gov/us/usc/t26/s151/#d-5-A
+  - kind: worksheet
+    citation: 2025 TC-40 instructions, line 21 Qualified Exempt Taxpayer Worksheet, steps 2-5
+    url: https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=11
+  - kind: worksheet
+    citation: December 22, 2026 draft TC-40 instructions, line 19 Qualified Exempt Taxpayer Worksheet, steps 2-5
+    url: https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
+  readings:
+    statute: Utah refers to the total exemption amount allowed under section 151. Reading that term narrowly
+      gives zero under section 151(d)(5)(A), leaving only the basic standard deduction.
+    other: Section 151(d)(5)(C) also allows a senior deduction for 2025 through 2028. Both worksheets include it
+      on line 3 from federal Schedule 1-A, line 37 for 2025 and line 43 for 2026, and add it to the basic standard
+      deduction on line 4.
+  example: In 2026 a single 66-year-old with $22,100 in taxable pension income exceeds $16,100 alone but
+    qualifies at $16,100 + $6,000 = $22,100. At $22,101 the filer exceeds both thresholds.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ut/tax/income/ut_income_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11913
+  state: ruled
+  note: Utah's reference to section 151 permits both readings. The Tax Commission's worksheets resolve the
+    ambiguity by including the senior deduction. The additional amounts for age or blindness under section
+    63(f) remain excluded.
 - id: us-ut:ui-2026-benefit-schedule-misprint
   program: unemployment-insurance
   years:
@@ -38977,36 +39563,6 @@ candidates:
   example: At $13,071 in September 2026 the monthly screen follows the manual and rejects a family of ten even though Table B lists a $469.50 copay. The model does not determine renewal duration.
   pe_us:
     follows: statute
-    code:
-    - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11598
-  state: unreviewed
-- id: us-il:ccap-enrolled-limit-rounded-above-85-percent-smi
-  program: ccap
-  years:
-    from: 2025
-    type: calendar
-  question: May an enrolled Illinois CCAP family have income up to the published whole-dollar limit when rounding puts that limit above 85% of SMI?
-  sources:
-  - kind: statute
-    citation: 42 U.S.C. 9858n(4)(B), as amended by Pub. L. 113-186, section 10 (PDF page 30)
-    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=30
-  - kind: statute
-    citation: 42 U.S.C. 9858c(c)(2)(N)(i)(I), as added by Pub. L. 113-186, section 5 (PDF page 9)
-    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=9
-  - kind: regulation
-    citation: 23 Ill. Adm. Code 2060.230(c)(7), as amended effective November 30, 2026
-    url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02300R.html
-  - kind: regulation
-    citation: 23 Ill. Adm. Code 2060.235
-    url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02350R.html
-  readings:
-    statute: An eligible child's family income does not exceed 85% of SMI. A child in the program keeps the aid until the next review if the family's income "does not exceed 85 percent of the State median income". Neither provision rounds. For four in July 2026 that is $128,140 * 0.85 = $108,919 a year, or $9,076.58 a month.
-    other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
-  example: An enrolled family of four with two wages of $99,923.84 and $9,000.16 has $108,924 a year, or $9,077 a month, in July 2026. It passes the income test under the Illinois list and is $5 a year, or 42 cents a month, above the exact federal ceiling. With $1,800 a month of infant care in Cook County, the list gives it $820 a month, or $4,920 in 2026, and the exact ceiling gives it nothing.
-  pe_us:
-    follows: conflicting-source
     code:
     - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
     prs:

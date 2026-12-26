@@ -392,6 +392,8 @@ def test_historical_limits_bound_income_and_preserve_size_schedules(year, size, 
 @example(year=2024, size=3)
 @example(year=2026, size=3)
 @example(year=2025, size=3)
+@example(year=2026, size=21)
+@example(year=2025, size=22)
 @given(
     year=st.sampled_from((2015, 2017, 2018, 2019, 2020, 2021, 2024, 2025, 2026)),
     size=st.integers(min_value=1, max_value=24),
@@ -412,10 +414,20 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
     parameters = simulation.tax_benefit_system.parameters(f"{year}-01-01")
     national = parameters.gov.hhs.medicaid.eligibility.categories.parent.income_limit
     expected = np.array([national[state] for state, _, _, _ in cases])
-    if year in MS_MONTHLY and 1 <= size <= 20:
+    if year in MS_MONTHLY:
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional
-        expected[states.index("MS")] = MS_MONTHLY[year][size - 1] * 12 / guideline
+        if size <= 20:
+            monthly = MS_MONTHLY[year][size - 1]
+        else:
+            # Above the published table, State Plan S14-1 sets $775 a month for
+            # eight people plus $78 for each additional person. 42 CFR
+            # 435.603(d)(4) adds five percent of the guideline. The amounts in
+            # Appendix A-3 round the monthly guideline up to a whole dollar
+            # first, and then the five percent to the nearest dollar.
+            disregard = (ceil(guideline / 12) * 5 + 50) // 100
+            monthly = 775 + (size - 8) * 78 + disregard
+        expected[states.index("MS")] = monthly * 12 / guideline
     if year in MS_FPG and 1 <= size <= 4:
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional
