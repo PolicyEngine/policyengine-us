@@ -45,15 +45,25 @@ class me_ui_meets_requalifying_test(Variable):
             )
         )
 
+        earnings = whole_cents(person("me_ui_gross_weekly_earnings", period))
+        annual = whole_cents(person("me_ui_weekly_benefit_amount", period))
+
         def meets_requirement(tree, undated):
             ui = tree.gov.states.me.dol.unemployment_insurance
             p = ui.eligibility
-            amount = (
-                person("me_ui_weekly_benefit_amount", period)
-                if undated
-                else weekly_amount(person, period, ui.wba)
-            )
-            cents = whole_cents(amount)
+            cents = annual
+            if not undated:
+                claim = whole_cents(weekly_amount(person, period, ui.wba))
+                # Near exhaustion of the partial benefit, paying the
+                # annual rate can more than double the amount due.
+                disregard = whole_cents(
+                    parameters(
+                        period
+                    ).gov.states.me.dol.unemployment_insurance.partial.disregard
+                )
+                reduction = max_(earnings - disregard, 0)
+                due = np.floor(max_(claim - reduction, 0) / 100) * 100
+                cents = where(annual - claim > due, annual, claim)
             meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
             return (cents > 0) & meets_multiple
 
@@ -63,5 +73,4 @@ class me_ui_meets_requalifying_test(Variable):
             parameters,
             "2023-06-01",
             meets_requirement,
-            partial_earnings=whole_cents(person("me_ui_gross_weekly_earnings", period)),
         )

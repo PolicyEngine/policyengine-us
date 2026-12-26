@@ -158,10 +158,10 @@ class me_ui(Variable):
     January 1. Payment still uses this year's weekly rate, which can be
     too high. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
-    For a continuing claim with positive weekly earnings, the model keeps
-    a January 1 refusal even if the earlier threshold would allow payment.
-    After the earnings deduction, paying at the new rate can overpay by
-    more than the whole partial benefit due.
+    For a continuing partial claim the model keeps a January 1 refusal
+    if opening the claim at the annual rate would more than double the
+    regular weekly benefit due after the earnings deduction. This limits
+    payment error until the model can pay at the claim rate.
 
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and

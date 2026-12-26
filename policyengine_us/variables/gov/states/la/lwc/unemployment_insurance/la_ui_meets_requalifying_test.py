@@ -46,15 +46,29 @@ class la_ui_meets_requalifying_test(Variable):
         )
         high = whole_cents(person("la_ui_high_quarter_wages", period))
 
+        earnings = whole_cents(person("la_ui_gross_weekly_earnings", period))
+        annual = whole_cents(person("la_ui_weekly_benefit_amount", period))
+
         def meets_requirement(tree, undated):
             ui = tree.gov.states.la.lwc.unemployment_insurance
             p = ui.eligibility
-            amount = (
-                person("la_ui_weekly_benefit_amount", period)
-                if undated
-                else weekly_amount(person, period, ui.wba)
-            )
-            cents = whole_cents(amount)
+            cents = annual
+            if not undated:
+                claim = whole_cents(weekly_amount(person, period, ui.wba))
+                # A continuing claim may cover weeks before the August
+                # change. Use the smaller disregard to bound what is due.
+                disregard = min_(
+                    claim * ui.partial.disregard_rate,
+                    whole_cents(ui.partial.disregard_cap),
+                )
+                due = (
+                    np.floor(max_(claim - max_(earnings - disregard, 0), 0) / 100) * 100
+                )
+                due = where(earnings < claim, due, 0)
+                paid = whole_cents(person("la_ui_weekly_payable", period))
+                # Keep an annual denial if opening the claim would more
+                # than double the partial benefit.
+                cents = where((paid > 2 * due) & (annual > claim), annual, claim)
             meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
             meets_share = reaches_multiple(
                 wages, p.requalifying_high_quarter_share, high
@@ -67,5 +81,4 @@ class la_ui_meets_requalifying_test(Variable):
             parameters,
             "2025-01-01",
             meets_requirement,
-            partial_earnings=whole_cents(person("la_ui_gross_weekly_earnings", period)),
         )

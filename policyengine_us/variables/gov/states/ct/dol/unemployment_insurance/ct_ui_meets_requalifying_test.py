@@ -52,15 +52,25 @@ class ct_ui_meets_requalifying_test(Variable):
             )
         )
 
+        earnings = whole_cents(person("ct_ui_gross_weekly_earnings", period))
+        annual = whole_cents(person("ct_ui_weekly_benefit_amount", period))
+
         def meets_requirement(tree, undated):
             ui = tree.gov.states.ct.dol.unemployment_insurance
             p = ui.eligibility
-            amount = (
-                person("ct_ui_weekly_benefit_amount", period)
-                if undated
-                else weekly_amount(person, period, ui.wba)
-            )
-            cents = whole_cents(amount)
+            cents = annual
+            if not undated:
+                claim = whole_cents(weekly_amount(person, period, ui.wba))
+                # Near exhaustion of the partial benefit, paying the
+                # annual rate can more than double the amount due.
+                # Section 31-229 rounds earnings to dollars, then the
+                # two-thirds deduction up to a whole dollar.
+                dollars = np.floor((earnings + 50) / 100)
+                reduction = (
+                    np.ceil(np.round(ui.partial.reduction_rate * dollars, 2)) * 100
+                )
+                due = max_(claim - reduction, 0)
+                cents = where(annual - claim > due, annual, claim)
             meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
             return (wages >= whole_cents(p.requalifying_min_wages)) & meets_multiple
 
@@ -70,5 +80,4 @@ class ct_ui_meets_requalifying_test(Variable):
             parameters,
             "2020-10-04",
             meets_requirement,
-            partial_earnings=whole_cents(person("ct_ui_gross_weekly_earnings", period)),
         )
