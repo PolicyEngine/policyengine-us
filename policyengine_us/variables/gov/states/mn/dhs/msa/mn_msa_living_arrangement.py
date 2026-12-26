@@ -15,6 +15,7 @@ class MNMSALivingArrangement(Enum):
     NONE = "Not in a qualifying arrangement"
     COUPLE_LIVING_ALONE_PRE_1994 = "Pre-1994 MSA couple living alone"
     COUPLE_LIVING_WITH_OTHERS_PRE_1994 = "Pre-1994 MSA couple living with others"
+    UNSETTLED = "Arrangement not settled"
 
     @classmethod
     def is_couple(cls, arrangement):
@@ -48,6 +49,25 @@ def has_entry_up_to(person, period):
     return any(entry.start <= period.start for entry in entries)
 
 
+def unsettled_amounts(period, parameters):
+    """The amounts for somebody whose arrangement is UNSETTLED.
+
+    The state pays a separate household the standard for living alone and
+    everyone else in a shared home a lower one. Without an entry that tells
+    them apart, a higher standard would move the second group further from the
+    law and a lower one the first. The same goes for people without an entry
+    in a simulation where somebody else has one, because the formula for the
+    arrangement doesn't run for them. So the amounts stay as they were before
+    the increases from 2012 to 2023 and in 2027 were added: those of 2011
+    until 2023, and those of 2026 from 2027.
+    """
+    if period.start.year < 2024:
+        period = "2011-01-01"
+    elif period.start.year > 2026:
+        period = "2026-12-31"
+    return parameters(period).gov.states.mn.dhs.msa
+
+
 class mn_msa_living_arrangement(Variable):
     value_type = Enum
     entity = Person
@@ -56,10 +76,9 @@ class mn_msa_living_arrangement(Variable):
     defined_for = StateCode.MN
     possible_values = MNMSALivingArrangement
     # Without any entry, the formula reads the arrangement from the household.
-    # The default is for people without an entry in a simulation that has one:
-    # they count as living alone, which overstates the aid of those who live
-    # with others.
-    default_value = MNMSALivingArrangement.INDIVIDUAL_LIVING_ALONE
+    # The default is for people without an entry in a simulation that has one.
+    # The formula doesn't run for them, so their aid stays as it was.
+    default_value = MNMSALivingArrangement.UNSETTLED
     documentation = (
         "An entered arrangement counts from its month until the next entry. "
         "Without an entry for the month or an earlier one, spouses who live "
@@ -69,19 +88,32 @@ class mn_msa_living_arrangement(Variable):
         "with others if anybody except the spouse shares the household, their "
         "own minor children included, or if the federal SSI living "
         "arrangement is another person's household. Somebody in a Medicaid "
-        "facility does not count as sharing the household. "
+        "facility does not count as sharing the household. From 2019, SSI "
+        "recipients count as living alone while is_homeless is true. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
         "subject to an individual written lease or rental agreement', "
         "'Purchases, prepares, and eats meals separately from others in the "
         "household' and 'Has exclusive use of part of the residence' "
         "(Combined Manual 0020.21, Bulletin 17-69-01). That excludes "
-        "somebody in another person's household for SSI. The model does not "
-        "know these facts, so enter INDIVIDUAL_LIVING_ALONE for a separate "
-        "household. An entry for one person turns the formula off for "
+        "somebody in another person's household for SSI. The model reads "
+        "people in one SPM unit as eating together, so they live with "
+        "others. When only people of other SPM units share the home, "
+        "the arrangement is UNSETTLED until something settles it. "
+        "The aid then stays as it was before the model told shared homes "
+        "apart: each person, spouses included, counts as living alone, on the "
+        "amounts of 2011 until 2023 and of 2026 from 2027, and an SSI "
+        "recipient's other income still counts. The same goes for somebody in "
+        "a Medicaid facility whose SPM unit has such a home. To settle it, enter "
+        "INDIVIDUAL_LIVING_ALONE or COUPLE_LIVING_ALONE for a separate "
+        "household, enter INDIVIDUAL_LIVING_WITH_OTHERS or "
+        "COUPLE_LIVING_WITH_OTHERS for anyone else, or put people who eat "
+        "together into one SPM unit. "
+        "An entry for one person turns the formula off for "
         "everyone in the simulation from that month on. People without an "
-        "entry, married couples included, then count as individuals living "
-        "alone, so enter everyone's arrangement for the same months. "
+        "entry, married couples included, are UNSETTLED then and keep the "
+        "earlier amounts, so enter everyone's arrangement for the same "
+        "months. "
         "Set the same pre-1994 living arrangement for both spouses if they "
         "received MSA before January 1, 1994 and their eligibility has never "
         "been terminated for a full calendar month."
@@ -126,26 +158,62 @@ class mn_msa_living_arrangement(Variable):
         # but excluding spouse", and SSI's arrangement B, another person's
         # household. Whoever is in a Medicaid facility is not in the home.
         at_home = (~in_medicaid_facility).astype(int)
-        shares_home = person.household.sum(at_home) > _ssi_couple_total(
-            person, period.this_year, at_home
-        )
-        with_others = shares_home | (
+        self_and_spouse = _ssi_couple_total(person, period.this_year, at_home)
+        shares_home = person.household.sum(at_home) > self_and_spouse
+        if period.start.year >= 2019:
+            # Combined Manual 0020.21, since the issue of March 2019 at the
+            # latest: somebody who receives SSI's full rate "due to a
+            # presidential disaster declaration and/or being homeless" gets the
+            # standard for living alone. The model has no entry for a disaster.
+            receives_ssi = (
+                _ssi_couple_total(person, period.this_year, person("ssi", period)) > 0
+            )
+            homeless = person.household("is_homeless", period.this_year)
+            shares_home = shares_home & ~(homeless & receives_ssi)
+        in_anothers_home = (
             federal_arrangement
             == federal_arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
         )
+        with_others = shares_home | in_anothers_home
         couple_with_others = (
             _ssi_couple_total(person, period.this_year, with_others.astype(int)) > 0
         )
+        # Since January 2018 a separate household in a shared home counts as
+        # living alone: an individual written lease, separate meals and
+        # exclusive use of part of the residence (Bulletin 17-69-01). The
+        # entries rule it out for people who share an SPM unit, which the model
+        # reads as eating together, as in SNAP, and in SSI's arrangement B. For
+        # the groups of subd. 2 the lease makes no difference.
+        settled = (
+            in_anothers_home
+            | (person.spm_unit.sum(at_home) > self_and_spouse)
+            | person("mn_msa_housing_assistance_eligible", period)
+            | person("mn_msa_hcbs_waiver_eligible", period)
+            | person("mn_msa_housing_support_plan_approved", period)
+        )
+        settled = where(
+            both_qualify,
+            _ssi_couple_total(person, period.this_year, settled.astype(int)) > 0,
+            settled,
+        )
+        unsettled = (
+            shares_home & ~settled & ~in_medicaid_facility & (period.start.year >= 2018)
+        )
+        # The aid of a relative in a Medicaid facility waits for the same entry,
+        # so that a family's total doesn't move further from the law.
+        unsettled = unsettled | (in_medicaid_facility & person.spm_unit.any(unsettled))
         # mn_msa_payment_category applies the facility standard and the
         # exceptions of subd. 2.
         return select(
             [
+                unsettled,
                 in_medicaid_facility,
                 both_qualify & couple_with_others,
                 both_qualify,
                 with_others,
             ],
             [
+                MNMSALivingArrangement.UNSETTLED,
                 MNMSALivingArrangement.INDIVIDUAL_LIVING_ALONE,
                 MNMSALivingArrangement.COUPLE_LIVING_WITH_OTHERS,
                 MNMSALivingArrangement.COUPLE_LIVING_ALONE,

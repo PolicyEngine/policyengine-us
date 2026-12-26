@@ -14,6 +14,10 @@ metadata:
       href: https://www.revisor.mn.gov/statutes/cite/256D.44
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2026)
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2025)
+      href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-072688.pdf#page=636
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (04/2024)
+      href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-066306.pdf#page=17
     - title: MN DHS Combined Manual 0020.24 - Personal Needs Allowance (01/2026)
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=6
     - title: MN House Research Department - Minnesota Supplemental Aid (October 2024), MSA Assistance Standards table
@@ -51,8 +55,10 @@ metadata:
 #   individual          $622 + ($994 - $794) x 2/3 = $755.33
 #   couple              $858 + ($1,491 - $1,191) x 2/3 = $1,058
 #   couple, pre-1994  $1,121 + ($1,491 - $1,191) x 2/3 = $1,321
-# The 2024 list has whole dollars: $721, $1,007 and $1,270, each 33 cents less
-# than the same calculation gives.
+# DHS's own lists fit two thirds within a cent and aren't rounded to whole
+# dollars: $721.33 for one person and $1,007.34 for a couple in 2024, $737.33
+# and $1,030.67 in 2025. The 2024 amounts below are House Research's, which
+# drop the cents.
 #
 # 2012 to 2023. These amounts are worked out from SSI's rates, which stand in
 # the comments below, and not copied from a list:

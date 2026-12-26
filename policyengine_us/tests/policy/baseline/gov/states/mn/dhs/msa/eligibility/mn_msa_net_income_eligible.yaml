@@ -331,6 +331,121 @@
     # The $1,321 shared standard is below $1,471.
     mn_msa_net_income_eligible: [false, false]
 
+- name: Wages that leave exactly the standard for one person fail the net-income test
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        employment_income: {2026: 26_340}  # $2,195 a month.
+    marital_units:
+      unit:
+        members: [applicant]
+    tax_units:
+      unit:
+        members: [applicant]
+    spm_units:
+      unit:
+        members: [applicant]
+    households:
+      home:
+        members: [applicant]
+        state_code: {2026: MN}
+  output:
+    # ($2,195 - $20 - $65) / 2 = $1,055, equal to the standard for one person.
+    ssi: 0
+    mn_msa_gross_income_eligible: true
+    mn_msa_net_income_eligible: false
+    mn_msa_eligible_person: false
+    mn_msa: 0
+
+- name: Wages that leave exactly the standard for a couple living alone fail the net-income test
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 38_988}
+      second:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 0}
+    marital_units:
+      unit:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: {2026: MN}
+  output:
+    # $38,988 / 12 = $3,249. ($3,249 - $20 - $65) / 2 = $1,582, equal to the
+    # standard for a couple alone.
+    ssi: [0, 0]
+    mn_msa_gross_income_eligible: [true, true]
+    mn_msa_net_income_eligible: [false, false]
+    mn_msa_eligible_person: [false, false]
+    mn_msa: 0
+
+- name: Wages that leave exactly the standard for a couple living with others fail the net-income test
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 26_412}
+        ssi: 0
+      second:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 0}
+        ssi: 0
+    marital_units:
+      unit:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: {2026: MN}
+  output:
+    # $26,412 / 12 = $2,201. ($2,201 - $20 - $65) / 2 = $1,058, equal to the
+    # standard for a couple with others.
+    ssi: [0, 0]
+    mn_msa_gross_income_eligible: [true, true]
+    mn_msa_net_income_eligible: [false, false]
+    mn_msa_eligible_person: [false, false]
+    mn_msa: 0
+
 - name: Net income must be at least a cent below the standard, alone or with others
   # Minn. Stat. 256D.425 subd. 1 asks for net income "less than the standards"
   # of 256D.44. In January 2027 they are $1,090 for one person alone, $778.67

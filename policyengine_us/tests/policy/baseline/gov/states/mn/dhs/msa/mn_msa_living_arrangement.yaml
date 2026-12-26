@@ -473,6 +473,7 @@
     people:
       parent: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}  # $700 a month.
       minor: {age: 12}
+      # The tenant and the roommate eat together, so they are one SPM unit.
       tenant: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}
       roommate: {age: 40, employment_income: 36_000}
       # The other people of the household are not in the simulation.
@@ -487,12 +488,15 @@
       tenant: {members: [tenant]}
       roommate: {members: [roommate]}
       guest: {members: [guest]}
-    tax_units: &homes_with_others
+    tax_units:
       family: {members: [parent, minor]}
       tenant: {members: [tenant]}
       roommate: {members: [roommate]}
       guest: {members: [guest]}
-    spm_units: *homes_with_others
+    spm_units:
+      family: {members: [parent, minor]}
+      tenant_and_roommate: {members: [tenant, roommate]}
+      guest: {members: [guest]}
     households:
       family: {members: [parent, minor], state_code: MN}
       shared: {members: [tenant, roommate], state_code: MN}

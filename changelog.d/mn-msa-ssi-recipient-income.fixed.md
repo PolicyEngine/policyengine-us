@@ -1,0 +1,1 @@
+Minnesota Supplemental Aid counts the federal SSI rate less $20 as the income of somebody who gets SSI and no longer adds their other income, such as Social Security or a pension. In a Medicaid facility it counts the $30 rate alone. A recipient whose spouse doesn't qualify is measured against the rate for one person, also when SSI counts part of the spouse's income.

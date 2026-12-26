@@ -178,7 +178,7 @@
       couple_b: {age: {2026: 70, 2027: 71}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 745.50, 2027-01: 772}, mn_msa_living_arrangement: *couple}
       shared_couple_a: {age: {2026: 72, 2027: 73}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 497, 2027-01: 514.67}, ssi_federal_living_arrangement: *reduced, mn_msa_living_arrangement: *shared_couple}
       shared_couple_b: {age: {2026: 70, 2027: 71}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 497, 2027-01: 514.67}, ssi_federal_living_arrangement: *reduced, mn_msa_living_arrangement: *shared_couple}
-      facility: {age: {2026: 80, 2027: 81}, ssi: {2026-12: 30, 2027-01: 30}, ssi_federal_living_arrangement: {2026-12: MEDICAL_TREATMENT_FACILITY, 2027-01: MEDICAL_TREATMENT_FACILITY}}
+      facility: {age: {2026: 80, 2027: 81}, ssi: {2026-12: 30, 2027-01: 30}, ssi_federal_living_arrangement: {2026-12: MEDICAL_TREATMENT_FACILITY, 2027-01: MEDICAL_TREATMENT_FACILITY}, mn_msa_living_arrangement: {2026-12: MEDICAID_FACILITY, 2027-01: MEDICAID_FACILITY}}
     marital_units: &recipient_units
       alone: {members: [alone]}
       shared: {members: [shared]}
