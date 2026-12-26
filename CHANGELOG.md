@@ -1,3 +1,10 @@
+## [2.277.9] - 2026-12-26
+
+### Changed
+
+- Mark energy assistance in the District of Columbia, Illinois and Massachusetts partial, and list the rules the model leaves out.
+
+
 ## [2.277.8] - 2026-12-26
 
 ### Fixed
