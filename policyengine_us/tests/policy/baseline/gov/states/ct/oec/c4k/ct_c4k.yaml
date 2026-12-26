@@ -22,11 +22,10 @@
         state_code: CT
         county_str: NEW_LONDON_COUNTY_CT
   output:
-    # Monthly approved cost: 228 * 52 / 12 = 988
+    # Monthly approved cost: 228 * 4.3 = 980.40
     # Expenses at month: 20,000 / 12 = 1,666.67
-    # Capped: min(988, 1,666.67) = 988
-    # Subsidy: max(988 - 75, 0) = 913
-    ct_c4k: 913
+    # Subsidy: min(980.40, 1,666.67) - 75 = 905.40
+    ct_c4k: 905.40
 
 - name: Case 2, ineligible family, zero subsidy.
   period: 2025-01
@@ -71,9 +70,9 @@
         members: [person1, person2]
         state_code: CT
   output:
-    # Monthly approved: 300 * 52 / 12 = 1,300
+    # Monthly approved: 300 * 4.3 = 1,290
     # Expenses at month: 10,000 / 12 = 833.33
-    # Capped: min(1,300, 833.33) = 833.33
+    # Capped: min(1,290, 833.33) = 833.33
     # max(833.33 - 1,250, 0) = 0
     ct_c4k: 0
 
@@ -99,7 +98,7 @@
         members: [person1, person2]
         state_code: CT
   output:
-    # Monthly approved: 1,300; Expenses at month: 833.33
+    # Monthly approved: 1,290. Expenses at month: 833.33.
     # Capped: 833.33; max(833.33 - 833.33, 0) = 0
     ct_c4k: 0
 
@@ -147,9 +146,9 @@
         members: [person1, person2]
         state_code: CT
   output:
-    # Monthly approved: 300 * 52 / 12 = 1,300
+    # Monthly approved: 300 * 4.3 = 1,290
     # Expenses at month: 10,000 / 12 = 833.33
-    # Capped: min(1,300, 833.33) = 833.33
+    # Capped: min(1,290, 833.33) = 833.33
     # Subsidy: max(833.33 - 83.33, 0) = 750
     ct_c4k: 750
 
@@ -175,8 +174,68 @@
         members: [person1, person2]
         state_code: CT
   output:
-    # Monthly approved: 200 * 52 / 12 = 866.67
-    # Expenses at month: 50,000 / 12 = 4,166.67
-    # Capped: min(866.67, 4,166.67) = 866.67
-    # Subsidy: max(866.67 - 0, 0) = 866.67
-    ct_c4k: 866.67
+    # Monthly approved: 200 * 4.3 = 860
+    # The $4,166.67 monthly bill exceeds the approved cost and the fee is $0.
+    ct_c4k: 860
+
+- name: C1 December 2025 relative care with zero income
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 17}
+        is_parent: {2025: true}
+        is_in_k12_school: {2025: true}
+      child:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        ct_c4k_provider_type: RELATIVE
+        childcare_hours_per_week: {2025: 40}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 24_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: CT}
+        county_str: {2025: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k_meets_activity_test: true
+    ct_c4k_eligible: true
+    ct_c4k_family_fee: 0
+    ct_c4k_payment_rate: [0, 260]
+    # The monthly bill is $2,000 and the fee is $0. 260 * 4.3 = 1,118.00.
+    ct_c4k: 1_118.00
+
+- name: C2 January 2026 relative care with zero income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 17}
+        is_parent: {2026: true}
+        is_in_k12_school: {2026: true}
+      child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        ct_c4k_provider_type: RELATIVE
+        childcare_hours_per_week: {2026: 40}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k_meets_activity_test: true
+    ct_c4k_eligible: true
+    ct_c4k_family_fee: 0
+    ct_c4k_payment_rate: [0, 268]
+    # The monthly bill is $2,000 and the fee is $0. 268 * 4.3 = 1,152.40.
+    ct_c4k: 1_152.40
