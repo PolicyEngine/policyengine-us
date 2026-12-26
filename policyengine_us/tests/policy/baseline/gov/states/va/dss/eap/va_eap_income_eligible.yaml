@@ -199,3 +199,50 @@
     # member receives SSI.
     va_eap_countable_income: 34_202
     va_eap_income_eligible: true
+
+- name: October disability deduction puts two people around the fuel limit.
+  period: 2026
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 32_315.99
+        ssi: 0
+        is_ssi_disabled: true
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: true, 2026-11: false, 2026-12: false}
+      below_other: {age: 45, ssi: 0}
+      at:
+        age: 40
+        employment_income: 32_316
+        ssi: 0
+        is_ssi_disabled: true
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: true, 2026-11: false, 2026-12: false}
+      at_other: {age: 45, ssi: 0}
+      above:
+        age: 40
+        employment_income: 32_316.01
+        ssi: 0
+        is_ssi_disabled: true
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: true, 2026-11: false, 2026-12: false}
+      above_other: {age: 45, ssi: 0}
+    spm_units:
+      below: {members: [below, below_other]}
+      at: {members: [at, at_other]}
+      above: {members: [above, above_other]}
+    households:
+      below: {members: [below, below_other], state_code: VA}
+      at: {members: [at, at_other], state_code: VA}
+      above: {members: [above, above_other], state_code: VA}
+  output:
+    # B.6.a and B.6.c, one SSI recipient, so $32,316 - 12 x $50 =
+    # $31,716 (12 x $2,643) is the last eligible amount.
+    va_eap_income_eligible: [true, true, false]

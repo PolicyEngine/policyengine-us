@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
 
 
 class PellGrantEligibilityType(Enum):
@@ -14,20 +15,32 @@ class pell_grant_eligibility_type(Variable):
     entity = Person
     definition_period = YEAR
     label = "Maximum, minimum, or ineligible for Pell Grant"
+    documentation = (
+        "Eligibility uses the award year's tax data in place of the second "
+        "preceding tax year's unless pell_grant_uses_second_preceding_tax_year is true."
+    )
     reference = (
         "https://www.law.cornell.edu/uscode/text/20/1070a#a_2_A",
+        "https://www.law.cornell.edu/uscode/text/20/1070a#a_2_C",
         "https://www.law.cornell.edu/uscode/text/20/1087vv#b_5",
     )
 
     def formula(person, period, parameters):
-        agi = person.tax_unit("adjusted_gross_income", period)
-        if parameters(period).gov.ed.pell_grant.include_foreign_income:
-            # As in pell_grant_primary_income, count the magnitude of Form
-            # 2555 line 45. Income receiving a foreign tax credit is not isolated.
-            agi = agi + np.abs(
-                person.tax_unit("section_911_excluded_income", period)
-                - person.tax_unit("foreign_housing_deduction", period)
-            )
+        include_foreign_income = parameters(
+            period
+        ).gov.ed.pell_grant.include_foreign_income
+
+        def amount(year):
+            agi = person.tax_unit("adjusted_gross_income", year)
+            if include_foreign_income:
+                # Count Form 2555 line 45 in the same tax year as AGI.
+                agi = agi + np.abs(
+                    person.tax_unit("section_911_excluded_income", year)
+                    - person.tax_unit("foreign_housing_deduction", year)
+                )
+            return agi
+
+        agi = from_income_year(person, period, amount)
         # FPG from the prior-prior year.
         fpg = person.tax_unit("tax_unit_fpg", period.offset(-2, "year"))
         fpg_percent = agi / fpg

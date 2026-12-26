@@ -1,0 +1,14 @@
+description: Virginia TANF requires a dependent child who meets the secondary school exception to be younger than this age.
+
+values:
+  2003-01-01: 19
+
+metadata:
+  unit: year
+  period: year
+  label: Virginia TANF secondary student age limit
+  reference:
+    - title: Virginia Acts 2002 chapter 747, § 63.2-602(A)(1) and enactment 12
+      href: https://legacylis.virginia.gov/cgi-bin/legp604.exe?021+ful+CHAP0747
+    - title: Code of Virginia § 63.2-602(A)(1)
+      href: https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/
