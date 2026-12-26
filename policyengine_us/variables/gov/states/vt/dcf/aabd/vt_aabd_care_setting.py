@@ -5,14 +5,14 @@ class VTAABDCareSetting(Enum):
     RESIDENTIAL_CARE_LEVEL_III = (
         "Level III residential care home with assistive community care (code C)"
     )
-    RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING = (
-        "Level III residential care home with limited nursing, not enrolled in Medicaid"
-    )
     RESIDENTIAL_CARE_LEVEL_IV = (
         "Level IV residential care home or therapeutic community residence (code G)"
     )
     CUSTODIAL_CARE = "Custodial care family home (code H)"
     NONE = "No state-identified care setting"
+    RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING = (
+        "Level III residential care home with limited nursing, not enrolled in Medicaid"
+    )
 
 
 class vt_aabd_care_setting(Variable):

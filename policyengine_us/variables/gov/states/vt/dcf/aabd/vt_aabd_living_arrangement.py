@@ -10,15 +10,15 @@ class VTAABDLivingArrangement(Enum):
     RESIDENTIAL_CARE_LEVEL_III = (
         "Level III residential care with assistive community care (PNMI, code C)"
     )
-    RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING = (
-        "Level III residential care with limited nursing (state-administered)"
-    )
     RESIDENTIAL_CARE_LEVEL_IV = (
         "State-identified Level IV residential or therapeutic care"
     )
     CUSTODIAL_CARE = "Qualifying custodial family home"
     MEDICAID_INSTITUTION = "Title XIX medical institution"
     NONE = "No supplement"
+    RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING = (
+        "Level III residential care with limited nursing (state-administered)"
+    )
 
 
 class vt_aabd_living_arrangement(Variable):
