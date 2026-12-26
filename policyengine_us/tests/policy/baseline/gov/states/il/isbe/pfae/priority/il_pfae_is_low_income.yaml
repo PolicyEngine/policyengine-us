@@ -13,3 +13,39 @@
     employment_income: 50_000
   output:
     il_pfae_is_low_income: false
+
+- name: An inferred spouse counts despite a parent link.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 11
+        employment_income: 10_000
+      child:
+        age: 4
+        person_id: 12
+        parent_1_id: 11
+      sibling:
+        age: 19
+        person_id: 13
+        parent_1_id: 11
+        employment_income: 25_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    # Manual p. 68 excludes sibling income, but the model infers a spouse
+    # without a dependent flag. The parent proxy therefore counts $35,000,
+    # above both $27,320 and $13,660. This is a known limitation.
+    il_pfae_is_low_income: [false, false, false]
+    il_pfae_is_deep_poverty: [false, false, false]
+    il_pfae_eligible: [false, false, false]

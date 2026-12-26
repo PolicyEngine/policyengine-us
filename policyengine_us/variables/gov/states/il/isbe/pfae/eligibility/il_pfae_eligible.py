@@ -13,11 +13,8 @@ class il_pfae_eligible(Variable):
     defined_for = StateCode.IL
 
     def formula(person, period, parameters):
-        # PFAE eligibility requires:
-        # - Basic eligibility (age 3-5, income <= 400% FPL)
-        # - AND either:
-        #   - Any highest priority factor (direct enrollment), OR
-        #   - 2+ secondary priority factors
+        # Children who meet basic eligibility qualify with a highest priority
+        # factor or at least two secondary priority factors.
         basic_eligible = person("il_pfae_basic_eligible", period)
         has_highest_priority = person("il_pfae_has_highest_priority_factor", period)
         secondary_count = person("il_pfae_secondary_priority_factor_count", period)
