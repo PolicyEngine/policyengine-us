@@ -20,8 +20,13 @@ class ne_liheap_equipment_gain(Variable):
             "is_tax_unit_spouse", period
         )
         # Use nonfarm losses first because they cannot offset other income.
-        loss = max_(-person("self_employment_income", period), 0) + max_(
-            -person("sstb_self_employment_income", period), 0
+        # Assume the gain belongs to the business with the loss, partnerships
+        # and S corporations included.
+        loss = (
+            max_(-person("self_employment_income", period), 0)
+            + max_(-person("sstb_self_employment_income", period), 0)
+            + max_(-person("partnership_income", period), 0)
+            + max_(-person("s_corp_income", period), 0)
         )
         gain = tax_unit.sum(person("other_net_gain_person", period) * filer)
         return max_(gain - tax_unit.sum(loss * filer), 0)
