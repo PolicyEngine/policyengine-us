@@ -198,3 +198,80 @@
       2026-10: [65, 0]
     snap:
       2026-10: [55, 156]
+
+# Before July 4, 2025, energy assistance of more than $20 a year gave the heating
+# allowance to every household (Public Law 113-79, section 4006(a)). Public Law 119-21,
+# section 10103(a), limited it to a household with an elderly or disabled member. The
+# model applies the limit from August 2025, the first month that starts after that date.
+# One renter of 40: wages of 1,300 a month less 20% (260) and the standard deduction
+# (198, then 204) are 842, then 836. Rent is 600, and water and sewage are 50. The
+# maximum allotment is 291, then 292.
+#                                         utilities  shelter   net   30%   SNAP
+#   October 2023, energy assistance 100         452      631   211    64    227
+#   October 2023, energy assistance 20           50      229   613   184    107
+#   October 2023, energy assistance 20.01       452      631   211    64    227
+#   June 2025, energy assistance 100            378      560   276    83    209
+#   August 2025, energy assistance 100           50      232   604   182    110
+- name: Kentucky's heating allowance needs no older or disabled member in October 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    weekly_hours_worked_before_lsr: [40, 40, 40]
+    employment_income: [15_600, 15_600, 15_600]
+    rent: [7_200, 7_200, 7_200]
+    state_code: [KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    water_expense: [360, 360, 360]
+    sewage_expense: [240, 240, 240]
+    ky_liheap: [100, 20, 20.01]
+    ky_liheap_cooling: [0, 0, 0]
+  output:
+    snap_utility_allowance_type:
+      2023-10: [SUA, IUA, SUA]
+    snap_utility_allowance:
+      2023-10: [452, 0, 452]
+    snap_actual_utility_expense:
+      2023-10: [0, 50, 0]
+    snap_excess_shelter_expense_deduction:
+      2023-10: [631, 229, 631]
+    snap_net_income:
+      2023-10: [211, 613, 211]
+    snap:
+      2023-10: [227, 107, 227]
+
+- name: Kentucky's heating allowance needs an older or disabled member from August 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 15_600
+    rent: 7_200
+    state_code: KY
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    water_expense: 360
+    sewage_expense: 240
+    ky_liheap: 100
+    ky_liheap_cooling: 0
+  output:
+    snap_utility_allowance_type:
+      2025-06: SUA
+      2025-08: IUA
+    snap_utility_allowance:
+      2025-06: 378
+      2025-08: 0
+    snap_actual_utility_expense:
+      2025-06: 0
+      2025-08: 50
+    snap_excess_shelter_expense_deduction:
+      2025-06: 560
+      2025-08: 232
+    snap_net_income:
+      2025-06: 276
+      2025-08: 604
+    snap:
+      2025-06: 209
+      2025-08: 110

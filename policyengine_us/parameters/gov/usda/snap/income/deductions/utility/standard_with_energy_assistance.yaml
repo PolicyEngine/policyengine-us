@@ -1,7 +1,9 @@
-description: The following states give the Standard Utility Allowance to a household with an elderly or disabled member that gets more energy assistance than the threshold under the Supplemental Nutrition Assistance Program.
+description: The following states give the Standard Utility Allowance to a household that gets more energy assistance than the threshold under the Supplemental Nutrition Assistance Program.
 # 7 U.S.C. 2014(e)(6)(C)(iv)(I) asks this of every state with a heating and cooling
 # allowance. Only Kentucky has been checked. False means that the model doesn't read
 # energy assistance for the state's allowance, not that the state has no such rule.
+# heat_and_eat_requires_elderly_disabled.yaml holds the date from which the household
+# also needs an elderly or disabled member.
 AK:
   2010-01-01: false
 AL:
@@ -43,8 +45,8 @@ KY:
   # Starts with the model's other Kentucky utility rules (actual_expenses.yaml). The
   # regulation's text of June 24, 2021 already has this rule. The manual editions of May
   # 15, 2023 and October 1, 2024 gave the allowance to every household with such a
-  # payment, before the federal limit of July 4, 2025. The model asks for an elderly or
-  # disabled member in every year.
+  # payment, as federal law did before the limit of July 4, 2025 (Public Law 113-79,
+  # section 4006(a)).
   2021-10-01: true
 LA:
   2010-01-01: false

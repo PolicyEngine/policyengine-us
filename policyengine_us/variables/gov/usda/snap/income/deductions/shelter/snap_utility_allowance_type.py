@@ -67,18 +67,21 @@ class snap_utility_allowance_type(Variable):
         ):
             elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
             deemed_sua = always_sua & elderly_disabled
-        # Some states also give the standard allowance to a household with an elderly
-        # or disabled member and more energy assistance than a yearly threshold. The
-        # payments read here, for heating and for cooling, are Kentucky's.
+        # Some states also give the standard allowance to a household with more energy
+        # assistance than a yearly threshold. Since P.L. 119-21, this too needs an
+        # elderly or disabled member. The payments read here, for heating and for
+        # cooling, are Kentucky's.
         state = spm_unit.household("state_code", period)
         energy_assistance = add(
             spm_unit, period.this_year, ["ky_liheap", "ky_liheap_cooling"]
         )
-        assisted_sua = (
-            p.standard_with_energy_assistance[state].astype(bool)
-            & spm_unit("has_snap_elderly_disabled_member", period)
-            & (energy_assistance > p.energy_assistance_threshold)
+        assisted_sua = p.standard_with_energy_assistance[state].astype(bool) & (
+            energy_assistance > p.energy_assistance_threshold
         )
+        if p.heat_and_eat_requires_elderly_disabled:
+            assisted_sua = assisted_sua & spm_unit(
+                "has_snap_elderly_disabled_member", period
+            )
         sua_is_defined = p.standard.active[region].astype(bool)
         lua_is_defined = lua.active[region].astype(bool)
         # Under 7 CFR 273.9(d)(6)(iii)(A)(3), including telephone in the LUA
