@@ -1142,3 +1142,45 @@
         county: FRANKLIN_COUNTY_OH
   output:
     oh_liheap: [499, 285]
+
+# Two people at 100% of the guideline: $21,150. Once one member has the specific
+# input, a member with only the general one no longer counts.
+- name: Case 50, a specific input for one member disables the fallback for another.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 21_150
+        is_permanently_and_totally_disabled: false
+      second:
+        age: 36
+        is_disabled: true
+      third:
+        age: 35
+        employment_income: 21_150
+        is_permanently_and_totally_disabled: false
+      fourth:
+        age: 36
+        is_disabled: true
+        is_permanently_and_totally_disabled: true
+    spm_units:
+      first_unit:
+        members: [first, second]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      second_unit:
+        members: [third, fourth]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      first_home:
+        members: [first, second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      second_home:
+        members: [third, fourth]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [285, 499]

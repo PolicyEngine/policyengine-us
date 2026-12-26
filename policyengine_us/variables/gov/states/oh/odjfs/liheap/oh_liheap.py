@@ -30,6 +30,10 @@ class oh_liheap(Variable):
         # Sections E-1, E-2, E-2.10 and E-4: income, disability and heating facts.
         # PDF pages 5-6, 10-12
         "https://irp.cdn-website.com/aa88b0b1/files/uploaded/2022-24%20ATTACHMENT%202022-2023%20EAP%20Guidelines%20%281%29.pdf#page=5",
+        # 2026-2027 Guidelines, E-2.10: a member "classified as permanently
+        # and totally disabled"; page 47 defines it.
+        "https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=12",
+        "https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=47",
     )
 
     def formula(spm_unit, period, parameters):
