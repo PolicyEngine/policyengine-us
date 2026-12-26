@@ -28,7 +28,7 @@ class self_employment_tip_income(Variable):
         "whose own specified service business makes a profit can't count "
         "business tips, unless reported_qualified_business_tips gives the "
         "tips of the person's other businesses. In both cases, enter that "
-        "amount."
+        "amount and this input."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/224#c",

@@ -2322,6 +2322,186 @@
     # 2,100 × 22% = 462 more: 6,588.92.
     income_tax: 6_588.92
 
+- name: Without the split, an entry of zero keeps tips that a job may have paid.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    tip_income: 1_200
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # No business tips count, but no entry says that the 1,200 are business tips.
+    tip_income_deduction: 1_200
+
+- name: With the split, an employee's tips count next to an entry of zero.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    tip_income: 1_200
+    self_employment_tip_income: 0
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # 1,200 employee tips + min(0, 0) = 1,200.
+    tip_income_deduction: 1_200
+
+- name: With the split, an entry of zero takes away tips from a business that breaks even.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    tip_income: 1_200
+    self_employment_tip_income: 1_200
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # min(1,200, 0) = 0.
+    tip_income_deduction: 0
+
+- name: Without the split, an entry of zero keeps the model's own limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 900
+    tip_income: 1_200
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # min(1,200, 900 - (900 × 92.35% × 15.3% / 2)) = 836.42, as without the entry.
+    # If a job paid the tips, the law allows 1,200.
+    tip_income_deduction: 836.42
+
+- name: With the split, a job's tips count in full next to an own business.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 900
+    tip_income: 1_200
+    self_employment_tip_income: 0
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # 1,200 employee tips + min(0, 0) = 1,200.
+    tip_income_deduction: 1_200
+
+- name: Without the split, the reported amount isn't added to tips that wages can cover.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 12_000
+    s_corp_shareholder_medicare_wages: 10_000
+    health_insurance_premiums: 5_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    is_self_employed: true
+    farm_operations_income: 4_000
+    tip_income: 14_000
+    reported_qualified_business_tips: 3_717.41
+    state_code: TX
+  output:
+    # Wages can cover 12,000. The model's own limit is max(0, 4,000 - 282.59 - 5,000)
+    # = 0. The farm's 3,717.41 may be among the 12,000: max(12,000, 3,717.41).
+    # If the farm paid all 14,000, the law allows 3,717.41. The split settles that.
+    tip_income_deduction: 12_000
+
+- name: Without the reported amount, a partner's tips next to an S corporation loss don't count.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    s_corp_income: -1_000
+    partnership_self_employment_net_earnings: 6_000
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+    state_code: TX
+  output:
+    # max(0, -1,000) = 0. K-1 earnings aren't added to a separate S corporation loss.
+    tip_income_deduction: 0
+
+- name: Reported tips count a partner's tips as the Form 1040 instructions do.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    s_corp_income: -1_000
+    partnership_self_employment_net_earnings: 6_000
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+    reported_qualified_business_tips: 3_000
+    state_code: TX
+  output:
+    # min(3,000, 6,000 - (6,000 × 92.35% × 15.3% / 2)) = 3,000. Treasury allows 0 if the
+    # payer's statement went to the partnership (91 FR 19035).
+    tip_income_deduction: 3_000
+
+- name: An entry of zero leaves out a partner's tips as Treasury reads the law.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    s_corp_income: -1_000
+    partnership_income: 6_000
+    partnership_self_employment_net_earnings: 6_000
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # Without the entry, the partnership's 6,000 cover all 3,000.
+    tip_income_deduction: 0
+
+- name: Tips from two employers count while the IRS relief lasts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 85_000
+    sstb_self_employment_income: 1_200
+    tip_income: 25_000
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # 1,000 from a restaurant and 24,000 from a specified service business. In listed
+    # occupations, the IRS counts both for now (Notice 2025-69, pages 15 and 16).
+    tip_income_deduction: 25_000
+    # AGI 86,200 - 84.78 = 86,115.22, less 15,750, 25,000 of tips and 20% × 1,115.22
+    # = 45,142.18. Tax: 1,192.50 + 12% × 33,217.18 = 5,178.56.
+    income_tax: 5_178.56
+
+- name: Only the tips of one of two employers count once the others are left out.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 85_000
+    sstb_self_employment_income: 1_200
+    tip_income: 1_000
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # Once the relief ends, 26 U.S.C. 224(d)(2)(B) allows only the restaurant's 1,000.
+    tip_income_deduction: 1_000
+    # 69,142.18 of taxable income: 5,578.50 + 22% × 20,667.18 = 10,125.28.
+    income_tax: 10_125.28
+
 # 26 U.S.C. 224(e): the person who received the tips needs a Social Security
 # number as section 24(h)(7) defines it: issued to a citizen or to a noncitizen
 # the law allows to work. Each filer is single with $10,000 of tips.

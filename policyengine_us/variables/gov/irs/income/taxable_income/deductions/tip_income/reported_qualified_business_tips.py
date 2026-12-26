@@ -26,8 +26,15 @@ class reported_qualified_business_tips(Variable):
         "the partnership paid the tips, enter them up to its own net income. "
         "Enter zero when a business with a loss paid all the tips and another "
         "business made a profit. "
-        "When entered, this amount replaces the model's own limit. It can't "
-        "exceed the business tips, so enter self_employment_tip_income too. "
+        "Treasury says that a partner can't deduct tips when the payer's "
+        "statement goes to the partnership. The Form 1040 instructions limit "
+        "tips to partnership income instead. Leave such tips out to follow "
+        "Treasury. "
+        "Enter self_employment_tip_income too. This amount then replaces the "
+        "model's own limit, but it can't exceed the business tips. Without "
+        "that input, the model can't tell whether a job paid the other tips. "
+        "This amount can then raise the tips that count, but not lower them, "
+        "so an entry of zero changes nothing. "
         "A negative value means the amount is unknown."
     )
     reference = (
@@ -35,4 +42,6 @@ class reported_qualified_business_tips(Variable):
         "https://www.ecfr.gov/current/title-26/section-1.224-1#p-1.224-1(e)",
         # Multiple Trades or Businesses Worksheet, column (j) and line 2.
         "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=105",
+        # 91 FR 19035: tips on a statement that goes to a partnership.
+        "https://www.federalregister.gov/documents/2026/04/13/2026-07104/occupations-that-customarily-and-regularly-received-tips-definition-of-qualified-tips",
     )

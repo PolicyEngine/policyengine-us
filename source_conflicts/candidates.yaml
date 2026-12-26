@@ -29639,7 +29639,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13056
   state: open
   note: The model counts tips up to partnership and S corporation income, as the instructions do. The tips input doesn't
-    say who got the payer's statement. A partner who enters no tips gets no deduction.
+    say who got the payer's statement. A partner who enters no tips gets no deduction. Neither does one who enters all
+    tips in self_employment_tip_income and zero in reported_qualified_business_tips.
 
 - id: us:qbi-minimum-deduction-rental-material-participation
   program: income-tax

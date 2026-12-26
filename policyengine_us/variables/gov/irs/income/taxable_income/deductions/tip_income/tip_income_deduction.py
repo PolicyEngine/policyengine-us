@@ -30,14 +30,18 @@ def limit_self_employment_tips(person, period, tips):
         ],
     )
     # Section 224(c) tests each business alone, but these inputs don't say which
-    # business paid the tips, so several businesses share one limit. An entered
-    # reported_qualified_business_tips replaces it.
+    # business paid the tips, so several businesses share one limit. With the
+    # split, an entered reported_qualified_business_tips replaces it.
     after_limits = person("reported_qualified_business_tips", period)
-    net_income = where(after_limits >= 0, after_limits, max_(0, profit - deductions))
+    reported = person("self_employment_tip_income", period)
+    net_income = where(
+        (after_limits >= 0) & (reported >= 0),
+        after_limits,
+        max_(0, profit - deductions),
+    )
 
     # With no reported split, assign as much as possible to wages first.
-    has_business = (after_limits >= 0) | person("is_self_employed", period)
-    has_business |= np.any(
+    has_business = person("is_self_employed", period) | np.any(
         [
             amount != 0
             for amount in (
@@ -53,13 +57,15 @@ def limit_self_employment_tips(person, period, tips):
         axis=0,
     )
     wages = max_(0, person("employment_income", period))
-    reported = person("self_employment_tip_income", period)
     business_tips = where(
         reported >= 0,
         min_(reported, tips),
         where(has_business, max_(0, tips - wages), 0),
     )
-    return tips - max_(0, business_tips - net_income)
+    limited_tips = tips - max_(0, business_tips - net_income)
+    # Without the split, the entry shows how many business tips count, but not
+    # whether a job paid the others. So it can raise the result, not lower it.
+    return max_(limited_tips, min_(after_limits, tips))
 
 
 def qualified_tips(person, period):
