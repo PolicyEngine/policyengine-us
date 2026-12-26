@@ -14,24 +14,44 @@ class ar_liheap_utility_bills_covered(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        electricity = spm_unit("pre_subsidy_electricity_expense", period)
-        # Section 4.8.2 (page 55) tests the full bill covered by the subsidy.
-        # Count tenant-paid utilities in cents, excluding telephone service
-        # and avoiding a second count of the primary heating bill.
-        bills = np.rint(electricity.astype(np.float64) * 100)
+        def bill_cents(source):
+            return np.rint(spm_unit(source, period).astype(np.float64) * 100)
+
+        # Calculated electricity nets subsidies out of the gross bill. Only
+        # an explicit input can add a charge without following subsidy formulas.
+        electricity = bill_cents("pre_subsidy_electricity_expense")
+        if period in spm_unit.simulation._get_set_input_periods("electricity_expense"):
+            electricity = max_(electricity, bill_cents("electricity_expense"))
+
+        # Section 4.8.2 compares the allowance with the full utility bill.
+        # Match heating_expense to its underlying bill before adding any excess.
+        fuel = spm_unit("heating_type", period)
+        types = fuel.possible_values
+        electric = (fuel == types.ELECTRICITY) | (fuel == types.SOLAR)
+        primary = where(electric, electricity, 0)
+        bills = electricity.copy()
+        for kind, source in (
+            (types.NATURAL_GAS, "gas_expense"),
+            (types.PROPANE, "bottled_gas_expense"),
+            (types.FUEL_OIL, "fuel_oil_expense"),
+            (types.WOOD, "wood_expense"),
+            (types.COAL, "coal_expense"),
+            (types.OTHER, "other_heating_fuel_expense"),
+        ):
+            amount = bill_cents(source)
+            bills += amount
+            matches = fuel == kind
+            if kind == types.FUEL_OIL:
+                matches = matches | (fuel == types.KEROSENE)
+            primary = where(matches, amount, primary)
+        bills += max_(bill_cents("heating_expense") - primary, 0)
         for source in (
-            "gas_expense",
-            "bottled_gas_expense",
-            "fuel_oil_expense",
-            "wood_expense",
-            "coal_expense",
-            "other_heating_fuel_expense",
             "cooking_fuel_expense",
             "water_expense",
             "sewage_expense",
             "trash_expense",
         ):
-            bills += np.rint(spm_unit(source, period).astype(np.float64) * 100)
+            bills += bill_cents(source)
         # Count each unit once, even when it has several members.
         first_member = spm_unit.members_position == 0
         total = spm_unit.household.sum(spm_unit.project(bills) * first_member)

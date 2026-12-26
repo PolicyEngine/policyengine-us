@@ -784,3 +784,68 @@
     ar_liheap_subsidy_cannot_apply_to_electric_bill: true
   output:
     ar_liheap: 266
+
+- name: Case 31, a directly entered heating bill exceeds the allowance.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    heating_expense: 900
+    hud_utility_allowance: 100
+  output:
+    ar_liheap: 339
+
+- name: Case 32, an entered electric bill leaves an uncovered balance.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    gas_expense: 900
+    electricity_expense: 1_500
+    hud_utility_allowance: 1_000
+  output:
+    ar_liheap: 339
+
+- name: Case 33, both seasons count a heating bill entered separately.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    heating_expense: 900
+    pre_subsidy_electricity_expense: 1_500
+    has_cooling_expense: true
+    hud_utility_allowance: 2_000
+  output:
+    ar_liheap: 339
+    ar_liheap_cooling: 266
+
+- name: Case 34, the gas charge already included in heating counts once.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    heating_expense: 900
+    gas_expense: 600
+    hud_utility_allowance: 900
+  output:
+    ar_liheap: 0
