@@ -75,3 +75,37 @@
       unit: {members: [parent, child], state_code: {2026: DC}}
   output:
     dc_tanf: 108
+
+- name: Savings at the standard limit qualify despite an excluded disabled sibling on SSI
+  # $3000.00 equals the $3,000 limit for the two paid members.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, weekly_hours_worked: {2026: 30}, bank_account_assets: {2026: 3000.00}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      sibling: {age: {2026: 6}, is_disabled: {2026: true}, receives_ssi: true, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child, sibling], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      unit: {members: [parent, child, sibling], state_code: {2026: DC}}
+  output:
+    dc_tanf: 629
+
+- name: Savings one cent above the standard limit fail despite an excluded disabled sibling on SSI
+  # $3000.01 exceeds the $3,000 limit for the two paid members.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, weekly_hours_worked: {2026: 30}, bank_account_assets: {2026: 3000.01}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      sibling: {age: {2026: 6}, is_disabled: {2026: true}, receives_ssi: true, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child, sibling], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      unit: {members: [parent, child, sibling], state_code: {2026: DC}}
+  output:
+    dc_tanf: 0
