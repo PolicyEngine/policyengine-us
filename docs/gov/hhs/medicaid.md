@@ -71,6 +71,8 @@ To prevent reforms that shift already-enrolled individuals between legal eligibi
 6. `ADULT_PARENT_OR_PREGNANT`: pregnant adults, parents (`is_parent`), or co-resident demographic adult caretakers of a minor under age 19 in the same tax unit and household who has no co-resident linked parent.
 7. `ADULT_OTHER`: all other adults ages 19 to 64.
 
+`medicaid_non_ltss_cost_group` holds groups 3 to 7: the group a person would have without LTSS. `medicaid_cost_group` puts groups 1 and 2 over it. Washington's Apple Health Expansion doesn't cover LTSS, so `wa_apple_health_cost_if_enrolled` prices its adults by `medicaid_non_ltss_cost_group`.
+
 ### State per-enrollee anchors, LTSS, and non-LTSS Medicare dual wraparound
 
 Parameters under `policyengine_us/parameters/calibration/gov/hhs/medicaid/per_enrollee/` anchor $B_{s, \text{cell}(i)}(t)$ to primary administrative data:
