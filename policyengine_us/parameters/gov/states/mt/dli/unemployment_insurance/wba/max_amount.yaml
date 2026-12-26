@@ -1,0 +1,47 @@
+description: Montana limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2201(3)(b)(i): under contribution Schedule I the maximum "is
+  # 67.5% of the average weekly wage" (66.5% under Schedule II or higher) and
+  # applies to claims "filed to establish a benefit year commencing on or
+  # after July 1 of the same year". 39-51-2201(1) rounds the weekly benefit
+  # amount down to a whole dollar, and the amount may not be "more than the
+  # maximum". Each value is the highest whole dollar at or below 67.5% of the
+  # average weekly wage. A YEAR run reads the value in force on January 1, so
+  # a July value applies from the next calendar year (see mt_ui).
+  # Candidate: us-mt:ui-weekly-benefit-limits-rounding
+  # 2023-07-01: Schedule I for 2023 (DLI UI Quick Facts); 67.5% x $1,034.49
+  # (SFY 2024 average weekly wage) = $698.28 -> $698, as DLI publishes.
+  2023-07-01: 698
+  # 2024-07-01: Schedule I for 2024 (DLI UI Quick Facts); 67.5% x $1,084.49
+  # (SFY 2025 average weekly wage) = $732.03 -> $732, matching the U.S.
+  # Department of Labor's January 2025 Significant Provisions (page 3).
+  2024-07-01: 732
+  # 2025-07-01: Schedule I for 2025 (DLI 2025 rate flyer); 67.5% x $1,136.67
+  # (SFY 2026 average weekly wage) = $767.25 -> $767, as DLI publishes.
+  2025-07-01: 767
+  # 2026-07-01: Schedule I for 2026 (DLI 2026 rate flyer); 67.5% x $1,192.06
+  # (SFY 2027 average weekly wage) = $804.6405 -> $804. DLI's benefits estimator uses $805.
+  2026-07-01: 804
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Montana UI maximum weekly benefit amount
+  reference:
+    - title: MCA 39-51-2201(1) and (3)
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+    - title: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance Benefits
+      href: https://lmi.mt.gov/qcewWkWage
+    - title: Montana DLI, UI Quick Facts, 10-year review
+      href: https://uid.dli.mt.gov/_docs/news/quick-facts-10yr.pdf#page=1
+    - title: Montana DLI, UI Quick Facts, 2-year review
+      href: https://uid.dli.mt.gov/_docs/news/quick-facts-2yr.pdf#page=1
+    - title: Montana DLI, Unemployment Insurance Contribution Taxable Wage Base & Rates for 2025 (archived)
+      href: https://web.archive.org/web/20250304203430/https://uid.dli.mt.gov/_docs/contributions-bureau/rate-insert.pdf#page=1
+    - title: Montana DLI, Unemployment Insurance Contribution Taxable Wage Base & Rates for 2026
+      href: https://uid.dli.mt.gov/_docs/contributions-bureau/Rate-Explanation.pdf#page=1
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, January 2025
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf#page=3
+    - title: Montana DLI, Benefits Estimator calculator script
+      href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js

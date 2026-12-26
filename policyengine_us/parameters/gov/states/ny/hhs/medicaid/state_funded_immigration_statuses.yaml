@@ -1,9 +1,7 @@
-description: New York covers these immigration statuses under the Medicaid program with state funds.
-# Undocumented residents follow the parameters under
-# gov.hhs.medicaid.eligibility, not this list. The Department of Health's
-# 2014 client notice also counts Temporary Protected Status holders as
-# PRUCOL. The list does not hold them: their coverage dates have not been
-# sourced.
+description: New York covers these immigration statuses under the Medicaid program with state funds, subject to Essential Plan diversion.
+# See state_funded_senior_immigration_statuses for the route for seniors
+# with TPS or lawful permanent residence. Undocumented residents follow
+# the parameters under gov.hhs.medicaid.eligibility.
 values:
   # New York treats Deferred Action for Childhood Arrivals recipients as
   # permanently residing under color of law (PRUCOL) and gives them
@@ -13,9 +11,8 @@ values:
   # the PRUCOL statuses.
   # The Essential Plan was due to take recipients aged 19 to 64 with income
   # up to 250% of the poverty level from August 1, 2024.
-  # daca_in_essential_plan holds those ages, and
-  # is_ny_medicaid_immigration_status_eligible takes every recipient at
-  # those ages out of this route.
+  # The annual test reads daca_in_essential_plan on January 1, so it
+  # excludes recipients aged 19 to 64 only in model years 2025 and 2026.
   2015-01-01:
     - DACA
 

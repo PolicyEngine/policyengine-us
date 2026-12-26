@@ -20,7 +20,7 @@ class unrecaptured_section_1250_gain(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(6)(A)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_6_A",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-6-A",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), Unrecaptured Section 1250 Gain Worksheet—Line 19",

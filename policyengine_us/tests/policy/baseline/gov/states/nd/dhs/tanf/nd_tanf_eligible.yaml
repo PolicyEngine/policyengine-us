@@ -150,3 +150,73 @@
   output:
     # Both parent (LPR) and child (citizen) meet immigration requirements
     nd_tanf_eligible: true
+
+- name: A caretaker qualifies when the only child receives SSI.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, ssi: 100}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    nd_tanf_standard_of_need: 523
+    nd_tanf_eligible: true
+    nd_tanf: 523
+
+- name: A caretaker doesn't qualify when both children receive SSI.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child1: {age: {2026: 8}, ssi: 100}
+      child2: {age: {2026: 6}, ssi: 100}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: ND}}
+  output:
+    nd_tanf_eligible: false
+    nd_tanf: 0
+
+- name: A caretaker doesn't qualify when the only child is 18 and receives SSI.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, tax_unit_role_input: {2026: HEAD}}
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        tax_unit_role_input: {2026: DEPENDENT}
+        ssi: 100
+    tax_units:
+      tax: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    nd_tanf_eligible: false
+    nd_tanf: 0
+
+- name: A unit where everybody receives SSI gets nothing.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, ssi: 100}
+      child: {age: {2026: 8}, ssi: 100}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # Nobody is left, so the standard is $0.
+    nd_tanf_standard_of_need: 0
+    nd_tanf_eligible: false
+    nd_tanf: 0
+
+- name: A child on SSI doesn't meet the immigration test for the caretaker.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, ssi: 100}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    nd_tanf_eligible: false
+    nd_tanf: 0

@@ -6,11 +6,38 @@ brackets:
     amount:
       2026-01-01: 0
   - threshold:
-      2026-01-01: 1_000
-      2027-01-01: 1_030
+      values:
+        2026-01-01: 1_000
+        2027-01-01: 1_030
+      metadata:
+        uprating:
+          # 26 U.S.C. 199A(i): the $1,000 plus its 1(f)(3) cost-of-living
+          # increase with calendar year 2025 as the base year, rounded to the
+          # nearest $5. The index's 2026 value covers calendar year 2025.
+          parameter: gov.irs.uprating
+          base:
+            period: 2026
+            value: 1_000
+            floor: true
+          rounding:
+            type: nearest
+            interval: 5
     amount:
-      2026-01-01: 400
-      2027-01-01: 415
+      values:
+        2026-01-01: 400
+        2027-01-01: 415
+      metadata:
+        uprating:
+          # 26 U.S.C. 199A(i): the same formula from $400. On the model's index
+          # it gives $410 for 2027, where the IRS published $415.
+          parameter: gov.irs.uprating
+          base:
+            period: 2026
+            value: 400
+            floor: true
+          rounding:
+            type: nearest
+            interval: 5
 
 metadata:
   type: single_amount
@@ -23,3 +50,5 @@ metadata:
       href: https://www.congress.gov/bill/119th-congress/house-bill/1/text
     - title: 2027 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=17
+    - title: 26 U.S. Code § 199A(i)
+      href: https://uscode.house.gov/us/usc/t26/s199A/#i

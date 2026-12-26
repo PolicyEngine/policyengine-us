@@ -1,4 +1,4 @@
-description: Rate at which earnings are credited under the refundable credit conversion reform's earnings credit. Applied to each worker's earnings up to the per-worker cap. "Earnings" follows the EITC convention of wages plus self-employment income.
+description: Rate at which earnings are credited under the refundable credit conversion reform's earnings credit. Applied to each worker's earnings up to the per-worker cap. "Earnings" are wages plus nonfarm business, farm and partnership self-employment earnings, before the deduction for half of self-employment tax and before pre-tax deferrals.
 metadata:
   unit: /1
   period: year

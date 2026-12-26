@@ -28,9 +28,11 @@
     pays_aca_premium: [false]
     is_aca_ptc_eligible: [false]
     aca_ptc: 0
-    basic_health_program: 4_001.53
-    household_health_benefits: 4_001.53
-    healthcare_benefit_value: 4_001.53
+    # At 191% of the poverty line the 2026 applicable percentage is
+    # 6.1662%, rounded to 6.17% (26 CFR 1.36B-3(g)(1)).
+    basic_health_program: 4_000.50
+    household_health_benefits: 4_000.50
+    healthcare_benefit_value: 4_000.50
 
 - name: Case 2, New York family-tier BHP reference premium does not require ACA premiums.
   period: 2026-01
@@ -337,3 +339,561 @@
     basic_health_program_tax_unit_enrolled: [true]
     is_aca_ptc_eligible: [false]
     basic_health_program: 0
+
+# The federal payment follows the premium tax credit (42 U.S.C.
+# 18051(d)(3)(A)(i)). From 2027 only citizens and the "eligible aliens" of 26
+# U.S.C. 36B(e)(2)(B) bring one, but every lawfully present person can still
+# enroll (CMS bulletin of September 25, 2026, page 2). Cases 13 to 16 are at
+# 150% of the poverty line in Minnesota, where the age factor at 40 is 1.436:
+# a premium of 12 x $400 x 1.436 = $6,892.80 a year, times the 1.188 premium
+# adjustment = $8,188.6464 a person.
+
+- name: Case 13, in 2026 every lawfully present enrollee brings the federal payment.
+  # 1.5 x $15,650 = $23,475; 4.19% of it is $983.6025. ($8,188.6464 -
+  # $983.6025) x 0.9454 x 0.95 = $6,471.07.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: TPS
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: REFUGEE
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 23_475
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 23_475
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 23_475
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 23_475
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household2:
+        members: [person2]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household3:
+        members: [person3]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household4:
+        members: [person4]
+        state_code: MN
+        slcsp_age_0: 4_800
+  output:
+    basic_health_program_enrolled: [true, true, true, true]
+    basic_health_program: [6_471.07, 6_471.07, 6_471.07, 6_471.07]
+
+- name: Case 14, in 2027 an enrollee outside the eligible alien groups brings no federal payment.
+  # 1.5 x $15,960 = $23,940; 4.30% of it is $1,029.42. ($8,188.6464 -
+  # $1,029.42) x 0.9377 x 0.95 = $6,377.55. 0.9377 is the 2027 income
+  # reconciliation factor (same bulletin, page 3).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: TPS
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: REFUGEE
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 23_940
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household2:
+        members: [person2]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household3:
+        members: [person3]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household4:
+        members: [person4]
+        state_code: MN
+        slcsp_age_0: 4_800
+  output:
+    basic_health_program_enrolled: [true, true, true, true]
+    basic_health_program: [6_377.55, 6_377.55, 0, 0]
+
+- name: Case 15, in 2026 both spouses count in the federal payment.
+  # 1.5 x $21,150 = $31,725; 4.19% of it is $1,329.2775. (2 x $8,188.6464 -
+  # $1,329.2775) x 0.9454 x 0.95 = $13,515.07.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: TPS
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 31_725
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+        slcsp_age_0: 4_800
+  output:
+    basic_health_program_enrolled: [true, true]
+    basic_health_program_federal_payment_eligible: [true, true]
+    basic_health_program: 13_515.07
+
+- name: Case 16, in 2027 only the permanent resident spouse counts in the federal payment.
+  # 1.5 x $21,640 = $32,460; 4.30% of it is $1,395.78. ($8,188.6464 -
+  # $1,395.78) x 0.9377 x 0.95 = $6,051.19.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: TPS
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 32_460
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+        slcsp_age_0: 4_800
+  output:
+    basic_health_program_enrolled: [true, true]
+    basic_health_program_federal_payment_eligible: [true, false]
+    basic_health_program: 6_051.19
+
+- name: Case 17, in 2027 a New York couple with one TPS holder maps to the ONE_ADULT tier.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        monthly_age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        basic_health_program_enrolled: true
+        is_tax_unit_head: true
+      person2:
+        age: 38
+        monthly_age: 38
+        immigration_status: TPS
+        basic_health_program_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code_str: NY
+        state_fips: 36
+        slcsp_age_0: 760
+  output:
+    basic_health_program_family_tier_category: ONE_ADULT
+    basic_health_program_family_tier_multiplier: 1
+    basic_health_program_reference_premium: 760
+
+- name: Case 18, in 2027 a New York couple with two TPS holders has no reference premium.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        monthly_age: 40
+        immigration_status: TPS
+        basic_health_program_enrolled: true
+        is_tax_unit_head: true
+      person2:
+        age: 38
+        monthly_age: 38
+        immigration_status: TPS
+        basic_health_program_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code_str: NY
+        state_fips: 36
+        slcsp_age_0: 760
+  output:
+    basic_health_program_family_tier_category: INDIVIDUAL_AGE_RATED
+    basic_health_program_family_tier_multiplier: 0
+    basic_health_program_reference_premium: 0
+
+- name: Case 19, in 2027 a TPS holder adds no extra-adult amount to a New York tax unit.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        monthly_age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        basic_health_program_enrolled: true
+        is_tax_unit_head: true
+      person2:
+        age: 38
+        monthly_age: 38
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        basic_health_program_enrolled: true
+      person3:
+        age: 36
+        monthly_age: 36
+        immigration_status: TPS
+        basic_health_program_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code_str: NY
+        state_fips: 36
+        slcsp_age_0: 760
+  output:
+    # Two adults count: 2 x $760.
+    basic_health_program_family_tier_category: TWO_ADULTS
+    basic_health_program_family_tier_multiplier: 2
+    basic_health_program_reference_premium: 1_520
+
+- name: Case 20, in 2027 a New York dependent child who is a TPS holder doesn't count.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        monthly_age: 50
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        basic_health_program_enrolled: true
+        is_tax_unit_head: true
+      person2:
+        age: 22
+        monthly_age: 22
+        immigration_status: TPS
+        basic_health_program_enrolled: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code_str: NY
+        state_fips: 36
+        slcsp_age_0: 760
+  output:
+    basic_health_program_family_tier_dependent_child: [false, false]
+    basic_health_program_family_tier_category: ONE_ADULT
+    basic_health_program_family_tier_multiplier: 1
+    basic_health_program_reference_premium: 760
+
+- name: Case 21, in 2027 a TPS holder brings no New York age-29 factor.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        monthly_age: 50
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        basic_health_program_enrolled: true
+        is_tax_unit_head: true
+      person2:
+        age: 27
+        monthly_age: 27
+        immigration_status: TPS
+        basic_health_program_enrolled: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code_str: NY
+        state_fips: 36
+        slcsp_age_0: 760
+  output:
+    basic_health_program_ny_age_29_dependent_child: [false, false]
+    basic_health_program_family_tier_category: ONE_ADULT
+    basic_health_program_family_tier_multiplier: 1
+    basic_health_program_reference_premium: 760
+
+- name: Case 22, in 2027 the last three statuses to lose the credit bring no federal payment.
+  # 26 U.S.C. 36B(e)(2)(B) keeps the credit for Compact residents and ends it
+  # for conditional entrants, T status and battered noncitizens. The amount is
+  # that of Case 14: ($8,188.6464 - $1,029.42) x 0.9377 x 0.95 = $6,377.55.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: COFA_RESIDENT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 23_940
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household2:
+        members: [person2]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household3:
+        members: [person3]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household4:
+        members: [person4]
+        state_code: MN
+        slcsp_age_0: 4_800
+  output:
+    basic_health_program_enrolled: [true, true, true, true]
+    basic_health_program: [6_377.55, 0, 0, 0]

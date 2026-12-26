@@ -1,6 +1,5 @@
 from policyengine_us.model_api import USD
 
-
 DEFAULT_DOLLAR_INPUT_UPRATING = (
     "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 )
@@ -111,6 +110,59 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # EAEDC uses verified equity balances and approved facility rates.
+    "ma_eaedc_reported_non_home_equity",
+    "ma_eaedc_rest_home_daily_rate",
+    # Mississippi TANF compares a reported equity balance with a fixed limit.
+    "ms_tanf_reported_real_estate_equity",
+    # 42 U.S.C. § 1396r-5(c)(1)(A): the institutionalization resource snapshot
+    # is legally fixed at the start of continuous institutionalization and must
+    # not be uprated by AGI across calendar years.
+    "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+    # 8.281.500.15(B) NMAC: an established New Mexico CSRA persists across
+    # calendar-year boundaries without AGI uprating absent a qualifying revision.
+    "nm_medicaid_ltss_prior_csra_award",
+    "nm_medicaid_ltss_prior_csra_award_precision_residual",
+    # ORC 4141.01(R)(1): "the average weekly wage determined for the previous
+    # benefit year" is a fact about a past claim.
+    "oh_ui_prior_average_weekly_wage",
+    # Keep each Oklahoma CCS certification at its reported nominal amount.
+    "ok_ccs_certified_assets",
+    # A claimant's unemployment insurance history: the weekly benefit amount set
+    # for the prior benefit year and the wages earned since it began are facts,
+    # e.g. Ala. Code § 25-4-77(a)(6), "the weekly benefit amount established for
+    # the individual in the preceding benefit year". No index may move them.
+    "ca_ui_high_quarter_wages_in_prior_benefit_year",
+    "unemployment_insurance_insured_wages_since_prior_benefit_year",
+    "unemployment_insurance_prior_weekly_benefit_amount",
+    "unemployment_insurance_wages_since_prior_benefit_year",
+    # Former RCW 84.36.381(6): the assessor's frozen valuation of a residence.
+    # Only an improvement or a new valuation changes it.
+    "wa_pte_assessor_approved_value",
+}
+
+# An uprater scales an earlier dated input into later periods. Without an
+# uprater or calculate_output, Core carries the latest input forward.
+NO_DEFAULT_UPRATING_DATED_FLOWS = {
+    # Missouri deducts each recovery in the month the board withholds it.
+    "railroad_benefits_overpayment_withheld",
+    # Railroad lump sums belong to the period entered.
+    "railroad_benefits_retroactive_lump_sum",
+    "railroad_benefits_nonretroactive_lump_sum",
+    "railroad_benefits_lump_sum_received",
+    # DC CCSP deducts nonrecurrent payments in the year entered.
+    "dc_ccsp_nonrecurrent_railroad_benefits",
+}
+
+
+# Data-year amounts are flows stated for one past year, so no index may move
+# them when a file is extended or a later year is calculated.
+DATA_YEAR_AMOUNTS = {
+    # The data-year projection reads this as paid in its stated year.
+    "social_security_retirement_data_year_reported",
+    # The income reported for one Washington property tax assessment year.
+    "wa_pte_reported_combined_disposable_income",
 }
 
 
@@ -126,6 +178,8 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in NO_DEFAULT_UPRATING_DATED_FLOWS
+            and variable.name not in DATA_YEAR_AMOUNTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
         )

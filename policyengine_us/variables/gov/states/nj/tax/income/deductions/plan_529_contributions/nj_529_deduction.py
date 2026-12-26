@@ -8,8 +8,10 @@ class nj_529_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.njleg.state.nj.us/bill-search/2020/A5535",
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        # P.L.2021, c.128, § 3 (N.J.S.A. 54A:3-12), NJBEST contributions
+        "https://pub.njleg.state.nj.us/Bills/2020/PL21/128_.HTM",
+        # 2026 NJ-1040 instructions, line 37a
+        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=26",
     )
     defined_for = StateCode.NJ
 

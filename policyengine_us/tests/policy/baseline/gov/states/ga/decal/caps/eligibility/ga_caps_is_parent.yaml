@@ -1,0 +1,219 @@
+# GA CAPS parent of a child in the family unit (CAPS Policy Manual, Definitions, "Parent";
+# CAPS/00-5, 5.3.2 and Multi-Generational Households).
+# A child's parent_1_id and parent_2_id name the parents. Without ids, the parent is a
+# person who reports a child of their own and is on the tax return that carries the child.
+# The other spouse on a return that a parent files is a parent by marriage. Where no one
+# in the SPM unit reports a child, the filer and spouse on the child's return stand in.
+# A child in DFCS custody (5.4.1) makes no one in the family a parent.
+
+- name: Case 1, when no one reports a child, the filer on the child's return stands in.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 3
+      person3:
+        age: 55
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The 30-year-old files with the child. The grandmother files alone, so she isn't
+    # a parent (CAPS/00-5, Multi-Generational Households, B).
+    ga_caps_is_parent: [true, false, false]
+
+- name: Case 2, a grandmother whose own child is an adult and who files alone is not a parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 50
+        own_children_in_household: 1
+      person2:
+        age: 25
+        own_children_in_household: 1
+      person3:
+        age: 2
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The grandmother's return carries none of the family's children. Her daughter
+    # reports a child and files with the 2-year-old.
+    ga_caps_is_parent: [false, true, false]
+
+- name: Case 3, without parent ids, neither the mother nor the aunt who claims her children is a parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        own_children_in_household: 2
+      person2:
+        age: 19
+      person3:
+        age: 2
+      person4:
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    # The aunt reports no child of her own, and the mother's report keeps the aunt
+    # from standing in. Documented limit: only the children's parent ids identify a
+    # mother who files apart from them (Case 4).
+    ga_caps_is_parent: [false, false, false, false]
+
+- name: Case 4, the children's parent ids identify a mother who files apart from them.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        person_id: 1
+        own_children_in_household: 2
+      person2:
+        age: 19
+        person_id: 2
+      person3:
+        age: 2
+        person_id: 3
+        parent_1_id: 1
+      person4:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    # Each child's parent_1_id names the mother, so she is their parent whoever
+    # claims them. The aunt still isn't.
+    ga_caps_is_parent: [true, false, false, false]
+
+- name: Case 5, the husband on a mother's return is a parent by marriage.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        person_id: 1
+      person2:
+        age: 32
+        person_id: 2
+      person3:
+        age: 3
+        person_id: 3
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The child's parent_1_id names the mother alone. Her husband shares her return,
+    # and the Definitions count a parent by marriage.
+    ga_caps_is_parent: [true, true, false]
+
+- name: Case 6, a foster parent who claims a child in DFCS custody is not a parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 5
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # CAPS/00-5, 5.4.1: the State is the parent of a child in DFCS custody, and the
+    # foster parent is not.
+    ga_caps_is_parent: [false, false]
+
+- name: Case 7, a grandmother who claims a minor mother and her baby is not a parent by marriage.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+      person2:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+      person3:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The baby's parent_1_id names the 17-year-old, a dependent on the grandmother's
+    # return. Only a parent who is the filer or spouse makes the other one a parent by
+    # marriage, and the grandmother's own child is not one of the family's children.
+    ga_caps_is_parent: [false, true, false]

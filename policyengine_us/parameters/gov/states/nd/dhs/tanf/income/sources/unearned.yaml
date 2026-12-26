@@ -5,7 +5,7 @@ values:
     - veterans_benefits
     - survivor_benefits
     - rental_income
-    - child_support_received
+    - nd_tanf_child_support_received
     - alimony_income
     - financial_assistance
     # Section 400-19-55-25 excludes ordinary investment interest/dividends.
