@@ -29,3 +29,23 @@
     ak_ui_max_weeks: [22, 0, 0]
     ak_ui_maximum_benefit_amount: [9_570, 0, 0]
     ak_ui: [3_915, 0, 0]
+# Two repeat claims with the same entries. The first began on January 3, 2027: after a
+# waiting week the law pays 7 x $136 = $952. The second began on March 1, 2026. It was
+# used up by July 11, 2026, after 18 weeks x $136 = $2,448, so the law pays nothing in
+# 2027. No entry says how much a claim has already paid, so the model gives both $952.
+# $12,500 -> $136, and 12,500 / 7,500 = 1.67 -> 18 weeks. 8 x $370 = $2,960 <= $5,000.
+- name: 8 weeks in 2027, a new repeat claim and a repeat claim used up in 2026
+  period: 2027
+  input:
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000]
+    weeks_unemployed: [8, 8]
+  output:
+    ak_ui_meets_requalifying_test: [true, true]
+    ak_ui_weekly_benefit_amount: [136, 136]
+    ak_ui_max_weeks: [18, 18]
+    ak_ui: [952, 952]
