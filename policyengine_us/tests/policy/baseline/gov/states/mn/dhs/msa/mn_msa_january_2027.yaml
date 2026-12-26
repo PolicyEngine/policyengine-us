@@ -1,0 +1,229 @@
+# Minn. Stat. 256D.44 subd. 1 raises the standards by the SSI cost-of-living
+# increase. In January 2027 SSI rises from $994 to $1,029 for one person ($35)
+# and from $1,491 to $1,544 for a couple ($53). A standard for people living
+# with others rises by two thirds of that.
+#
+# In the first eight cases, "below", "at" and "above" are households whose
+# Social Security, less the $20 disregard, is $1 below, at and $1 above the
+# January 2027 standard. Resources of $5,000 keep them out of SSI and within
+# the $10,000 limit. All are above the 2026 standard.
+
+- name: One person alone in December 2026 has too much Social Security for the $1,055 standard
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: &one_alone
+    people:
+      # $1,109, $1,110 and $1,111 a month.
+      below: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 13_308, 2027: 13_308}, mn_msa_living_arrangement: &alone {2026-12: INDIVIDUAL_LIVING_ALONE, 2027-01: INDIVIDUAL_LIVING_ALONE}}
+      at: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 13_320, 2027: 13_320}, mn_msa_living_arrangement: *alone}
+      above: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 13_332, 2027: 13_332}, mn_msa_living_arrangement: *alone}
+    marital_units: &single_marital_units
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    tax_units: *single_marital_units
+    spm_units: *single_marital_units
+    households: &single_households
+      below: {members: [below], state_code: {2026: MN, 2027: MN}}
+      at: {members: [at], state_code: {2026: MN, 2027: MN}}
+      above: {members: [above], state_code: {2026: MN, 2027: MN}}
+  output:
+    # $1,109 - $20 = $1,089, above $1,055.
+    mn_msa_assistance_standard: [1_055, 1_055, 1_055]
+    mn_msa_eligible_person: [false, false, false]
+    mn_msa: [0, 0, 0]
+
+- name: One person alone in January 2027 is measured against the $1,090 standard
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: *one_alone
+  output:
+    # $1,055 + $35 = $1,090.
+    # Below: $1,090 - ($1,109 - $20) = $1. At: $1,090 - ($1,110 - $20) = $0.
+    mn_msa_assistance_standard: [1_090, 1_090, 1_090]
+    mn_msa: [1, 0, 0]
+    people:
+      below: {mn_msa_eligible_person: true}
+      above: {mn_msa_eligible_person: false}
+
+- name: One person living with others in December 2026 has too much Social Security for the $755.33 standard
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: &one_shared
+    people:
+      # $797.67, $798.67 and $799.67 a month.
+      below: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 9_572.04, 2027: 9_572.04}, mn_msa_living_arrangement: &shared {2026-12: INDIVIDUAL_LIVING_WITH_OTHERS, 2027-01: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      at: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 9_584.04, 2027: 9_584.04}, mn_msa_living_arrangement: *shared}
+      above: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 9_596.04, 2027: 9_596.04}, mn_msa_living_arrangement: *shared}
+    marital_units: *single_marital_units
+    tax_units: *single_marital_units
+    spm_units: *single_marital_units
+    households: *single_households
+  output:
+    # $797.67 - $20 = $777.67, above $755.33.
+    mn_msa_assistance_standard: [755.33, 755.33, 755.33]
+    mn_msa_eligible_person: [false, false, false]
+    mn_msa: [0, 0, 0]
+
+- name: One person living with others in January 2027 is measured against the $778.67 standard
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: *one_shared
+  output:
+    # $35 x 2/3 = $23 1/3, and $755 1/3 + $23 1/3 = $778.67.
+    # Below: $778.67 - ($797.67 - $20) = $1. At: $778.67 - ($798.67 - $20) = $0.
+    mn_msa_assistance_standard: [778.67, 778.67, 778.67]
+    mn_msa: [1, 0, 0]
+    people:
+      below: {mn_msa_eligible_person: true}
+      above: {mn_msa_eligible_person: false}
+
+- name: A couple alone in December 2026 has too much Social Security for the $1,582 standard
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: &couple_alone
+    people:
+      # One spouse has $1,000 a month and the other $654, $655 or $656.
+      below_a: {age: {2026: 72, 2027: 73}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 12_000, 2027: 12_000}, mn_msa_living_arrangement: &couple {2026-12: COUPLE_LIVING_ALONE, 2027-01: COUPLE_LIVING_ALONE}}
+      below_b: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 7_848, 2027: 7_848}, mn_msa_living_arrangement: *couple}
+      at_a: {age: {2026: 72, 2027: 73}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 12_000, 2027: 12_000}, mn_msa_living_arrangement: *couple}
+      at_b: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 7_860, 2027: 7_860}, mn_msa_living_arrangement: *couple}
+      above_a: {age: {2026: 72, 2027: 73}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 12_000, 2027: 12_000}, mn_msa_living_arrangement: *couple}
+      above_b: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 7_872, 2027: 7_872}, mn_msa_living_arrangement: *couple}
+    marital_units: &couple_marital_units
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+    tax_units: *couple_marital_units
+    spm_units: *couple_marital_units
+    households: &couple_households
+      below: {members: [below_a, below_b], state_code: {2026: MN, 2027: MN}}
+      at: {members: [at_a, at_b], state_code: {2026: MN, 2027: MN}}
+      above: {members: [above_a, above_b], state_code: {2026: MN, 2027: MN}}
+  output:
+    # $1,654 - $20 = $1,634, above $1,582.
+    mn_msa_assistance_standard: [1_582, 1_582, 1_582, 1_582, 1_582, 1_582]
+    mn_msa_eligible_person: [false, false, false, false, false, false]
+    mn_msa: [0, 0, 0]
+
+- name: A couple alone in January 2027 is measured against the $1,635 standard
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: *couple_alone
+  output:
+    # $1,582 + $53 = $1,635.
+    # Below: $1,635 - ($1,654 - $20) = $1. At: $1,635 - ($1,655 - $20) = $0.
+    mn_msa_assistance_standard: [1_635, 1_635, 1_635, 1_635, 1_635, 1_635]
+    mn_msa: [1, 0, 0]
+    people:
+      below_a: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
+      below_b: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
+      above_a: {mn_msa_eligible_person: false}
+      above_b: {mn_msa_eligible_person: false}
+
+- name: A couple living with others in December 2026 has too much Social Security for the $1,058 standard
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: &couple_shared
+    people:
+      # One spouse has $700 a month and the other $412.33, $413.33 or $414.33.
+      below_a: {age: {2026: 72, 2027: 73}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 8_400, 2027: 8_400}, mn_msa_living_arrangement: &shared_couple {2026-12: COUPLE_LIVING_WITH_OTHERS, 2027-01: COUPLE_LIVING_WITH_OTHERS}}
+      below_b: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 4_947.96, 2027: 4_947.96}, mn_msa_living_arrangement: *shared_couple}
+      at_a: {age: {2026: 72, 2027: 73}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 8_400, 2027: 8_400}, mn_msa_living_arrangement: *shared_couple}
+      at_b: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 4_959.96, 2027: 4_959.96}, mn_msa_living_arrangement: *shared_couple}
+      above_a: {age: {2026: 72, 2027: 73}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 8_400, 2027: 8_400}, mn_msa_living_arrangement: *shared_couple}
+      above_b: {age: {2026: 70, 2027: 71}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 4_971.96, 2027: 4_971.96}, mn_msa_living_arrangement: *shared_couple}
+    marital_units: *couple_marital_units
+    tax_units: *couple_marital_units
+    spm_units: *couple_marital_units
+    households: *couple_households
+  output:
+    # $1,112.33 - $20 = $1,092.33, above $1,058.
+    mn_msa_assistance_standard: [1_058, 1_058, 1_058, 1_058, 1_058, 1_058]
+    mn_msa_eligible_person: [false, false, false, false, false, false]
+    mn_msa: [0, 0, 0]
+
+- name: A couple living with others in January 2027 is measured against the $1,093.33 standard
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: *couple_shared
+  output:
+    # $53 x 2/3 = $35.33, and $1,058 + $35.33 = $1,093.33.
+    # Below: $1,093.33 - ($1,112.33 - $20) = $1. At: $1,093.33 - ($1,113.33 - $20) = $0.
+    mn_msa_assistance_standard: [1_093.33, 1_093.33, 1_093.33, 1_093.33, 1_093.33, 1_093.33]
+    mn_msa: [1, 0, 0]
+    people:
+      below_a: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
+      below_b: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
+      above_a: {mn_msa_eligible_person: false}
+      above_b: {mn_msa_eligible_person: false}
+
+- name: When SSI rises in January 2027, recipients at home keep their supplement and a facility resident gets $5 more
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alone: {age: {2026: 70, 2027: 71}, ssi: {2026-12: 994, 2027-01: 1_029}, mn_msa_living_arrangement: *alone}
+      # Living in another person's household, where SSI is a third lower.
+      shared: {age: {2026: 70, 2027: 71}, ssi: {2026-12: 662.67, 2027-01: 686}, ssi_federal_living_arrangement: &reduced {2026-12: ANOTHER_PERSONS_HOUSEHOLD, 2027-01: ANOTHER_PERSONS_HOUSEHOLD}, mn_msa_living_arrangement: *shared}
+      couple_a: {age: {2026: 72, 2027: 73}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 745.50, 2027-01: 772}, mn_msa_living_arrangement: *couple}
+      couple_b: {age: {2026: 70, 2027: 71}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 745.50, 2027-01: 772}, mn_msa_living_arrangement: *couple}
+      shared_couple_a: {age: {2026: 72, 2027: 73}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 497, 2027-01: 514.67}, ssi_federal_living_arrangement: *reduced, mn_msa_living_arrangement: *shared_couple}
+      shared_couple_b: {age: {2026: 70, 2027: 71}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 497, 2027-01: 514.67}, ssi_federal_living_arrangement: *reduced, mn_msa_living_arrangement: *shared_couple}
+      facility: {age: {2026: 80, 2027: 81}, ssi: {2026-12: 30, 2027-01: 30}, ssi_federal_living_arrangement: {2026-12: MEDICAL_TREATMENT_FACILITY, 2027-01: MEDICAL_TREATMENT_FACILITY}}
+    marital_units: &recipient_units
+      alone: {members: [alone]}
+      shared: {members: [shared]}
+      couple: {members: [couple_a, couple_b]}
+      shared_couple: {members: [shared_couple_a, shared_couple_b]}
+      facility: {members: [facility]}
+    tax_units: *recipient_units
+    spm_units: *recipient_units
+    households:
+      alone: {members: [alone], state_code: {2026: MN, 2027: MN}}
+      shared: {members: [shared], state_code: {2026: MN, 2027: MN}}
+      couple: {members: [couple_a, couple_b], state_code: {2026: MN, 2027: MN}}
+      shared_couple: {members: [shared_couple_a, shared_couple_b], state_code: {2026: MN, 2027: MN}}
+      facility: {members: [facility], state_code: {2026: MN, 2027: MN}}
+  output:
+    # The facility standard is the personal needs allowance. DHS lists $137 for
+    # 2027: $132 raised by the 3.6 percent increase is $136.75.
+    mn_msa_assistance_standard:
+      2026-12: [1_055, 755.33, 1_582, 1_582, 1_058, 1_058, 132]
+      2027-01: [1_090, 778.67, 1_635, 1_635, 1_093.33, 1_093.33, 137]
+    # January 2027:
+    # Alone: $1,090 - ($1,029 - $20) = $81.
+    # With others: $778.67 - ($1,029 x 2/3 - $20) = $778.67 - $666 = $112.67.
+    # Couple: $1,635 - ($1,544 - $20) = $111.
+    # Couple with others: $1,093.33 - ($1,544 x 2/3 - $20) = $1,093.33 - $1,009.33 = $84.
+    # Facility, without the $20 disregard: $137 - $30 = $107.
+    mn_msa:
+      2026-12: [81, 112.67, 111, 84, 102]
+      2027-01: [81, 112.67, 111, 84, 107]
+
+- name: Pre-1994 couples keep the same supplement when SSI rises in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &pre_1994_alone {age: {2026: 72, 2027: 73}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 745.50, 2027-01: 772}, mn_msa_living_arrangement: {2026-12: COUPLE_LIVING_ALONE_PRE_1994, 2027-01: COUPLE_LIVING_ALONE_PRE_1994}}
+      b: *pre_1994_alone
+      c: &pre_1994_shared {age: {2026: 72, 2027: 73}, ssi_claim_is_joint: {2026: true, 2027: true}, ssi: {2026-12: 497, 2027-01: 514.67}, ssi_federal_living_arrangement: *reduced, mn_msa_living_arrangement: {2026-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994, 2027-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994}}
+      d: *pre_1994_shared
+    marital_units: &pre_1994_units
+      alone: {members: [a, b]}
+      shared: {members: [c, d]}
+    tax_units: *pre_1994_units
+    spm_units: *pre_1994_units
+    households:
+      alone: {members: [a, b], state_code: {2026: MN, 2027: MN}}
+      shared: {members: [c, d], state_code: {2026: MN, 2027: MN}}
+  output:
+    # $1,597 + $53 = $1,650. $1,321 + $53 x 2/3 = $1,356.33.
+    mn_msa_assistance_standard:
+      2026-12: [1_597, 1_597, 1_321, 1_321]
+      2027-01: [1_650, 1_650, 1_356.33, 1_356.33]
+    # $1,650 - ($1,544 - $20) = $126. $1,356.33 - ($1,544 x 2/3 - $20) = $347.
+    mn_msa:
+      2026-12: [126, 347]
+      2027-01: [126, 347]

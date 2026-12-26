@@ -1,0 +1,1 @@
+Raised Minnesota Supplemental Aid's assistance standards for January 2027 by the SSI cost-of-living increase (for example, from $1,582 to $1,635 a month for a couple living alone), the personal needs allowance to $137 and the representative payee fee to $59.
