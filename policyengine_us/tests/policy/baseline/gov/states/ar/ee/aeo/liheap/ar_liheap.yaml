@@ -734,3 +734,22 @@
   output:
     ar_liheap: 0
     ar_liheap_cooling: 0
+
+# FFY2026 Appendix B, page 145. The tenant pays a separate propane vendor.
+- name: Case 28, subsidized gas heat in rent leaves a separately billed propane burden.
+  period: 2027
+  input:
+    state_code: [AR, AR]
+    age: [45, 45]
+    immigration_status: [CITIZEN, CITIZEN]
+    ssi: [0, 0]
+    ar_tea: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    rent: [6_000, 6_000]
+    heat_expense_included_in_rent: [true, true]
+    receives_housing_assistance: [true, true]
+    bottled_gas_expense: [600, 600]
+    hud_utility_allowance: [0, 600]
+    ar_liheap_requested_secondary_heating_type: [PROPANE, PROPANE]
+  output:
+    ar_liheap: [437, 0]

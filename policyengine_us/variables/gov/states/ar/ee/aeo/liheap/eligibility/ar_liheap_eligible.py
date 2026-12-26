@@ -13,7 +13,7 @@ class ar_liheap_eligible(Variable):
     reference = (
         "https://liheapch.acf.gov/docs/2026/state-plans/AR_Plan_2026.pdf#page=5",
         # Manual sections 4.8.1-4.8.2 and 6.1.
-        # PDF pages 54-56, 73
+        # PDF pages 54-56, 73, 145
         "https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=54",
         # FFY 2025 manual, PDF pages 63, 78
         "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=63",
@@ -34,28 +34,15 @@ class ar_liheap_eligible(Variable):
         # a verified excess charge. The general responsibility flag cannot
         # substitute for this surcharge. Unsubsidized rent needs no extra bill.
         rent_responsibility = ~subsidized | (expense > 0)
-        # The default flag only checks the primary fuel. A bill for the
-        # requested secondary heater also establishes direct responsibility
-        # unless the household explicitly supplied the flag for this year.
-        if period not in spm_unit.simulation._get_set_input_periods(
-            "has_heating_expense"
-        ):
-            secondary = spm_unit("ar_liheap_requested_secondary_heating_type", period)
-            fuels = secondary.possible_values
-            for kind, bill in (
-                (fuels.ELECTRICITY, "pre_subsidy_electricity_expense"),
-                (fuels.NATURAL_GAS, "gas_expense"),
-                (fuels.PROPANE, "bottled_gas_expense"),
-                (fuels.FUEL_OIL, "fuel_oil_expense"),
-                (fuels.KEROSENE, "fuel_oil_expense"),
-                (fuels.WOOD, "wood_expense"),
-                (fuels.COAL, "coal_expense"),
-                (fuels.OTHER, "other_heating_fuel_expense"),
-            ):
-                has_expense = has_expense | (
-                    (secondary == kind) & (spm_unit(bill, period) > 0)
-                )
-        heating_responsibility = where(heat_in_rent, rent_responsibility, has_expense)
+        # Appendix B (page 145) recognizes a separately billed source even
+        # when the landlord supplies the primary heat. Only an explicit denial
+        # overrides that bill, since the default flag checks primary heat alone.
+        secondary_bill = spm_unit("ar_liheap_has_secondary_heating_bill", period)
+        if period in spm_unit.simulation._get_set_input_periods("has_heating_expense"):
+            secondary_bill = secondary_bill & has_expense
+        heating_responsibility = (
+            where(heat_in_rent, rent_responsibility, has_expense) | secondary_bill
+        )
         covered = spm_unit("ar_liheap_utility_bills_covered", period)
         restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_heating_bill", period)
         return (
