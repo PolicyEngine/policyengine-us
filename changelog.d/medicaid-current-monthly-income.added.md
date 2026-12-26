@@ -1,1 +1,1 @@
-Allow reported current monthly household income in MAGI Medicaid and CHIP eligibility tests, with a taxable-year income check below the poverty line.
+Allow each applicant to report current monthly household income for MAGI Medicaid and CHIP eligibility. For dependents claimed elsewhere, apply the below-poverty exception only when the claiming return is available and its income qualifies.
