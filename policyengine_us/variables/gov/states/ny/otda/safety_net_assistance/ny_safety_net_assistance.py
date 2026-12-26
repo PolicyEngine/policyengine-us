@@ -20,7 +20,9 @@ class ny_safety_net_assistance(Variable):
         "Record a parent's or caretaker relative's receipt separately with "
         "ny_safety_net_assistance_received for CCAP categorical routes. "
         "For SNAP, enter the regular countable payment after any vendor or "
-        "lump-sum exclusions. SNAP treats that amount as unearned income."
+        "lump-sum exclusions. SNAP treats that amount as unearned income. "
+        "Household benefits count the same amount, so do not enter it "
+        "again as general_assistance."
     )
     reference = (
         "https://ocfs.ny.gov/programs/childcare/regulations/404-Eligibility.pdf#page=10",
