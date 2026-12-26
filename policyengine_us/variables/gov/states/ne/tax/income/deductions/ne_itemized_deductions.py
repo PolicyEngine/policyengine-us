@@ -39,7 +39,7 @@ class ne_itemized_deductions(Variable):
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_taxes = tax_unit("state_and_local_sales_tax", period)
-        property_taxes = add(
+        property_taxes = tax_unit_non_dep_add(
             tax_unit,
             period,
             ["real_estate_taxes", "personal_property_tax_deduction"],

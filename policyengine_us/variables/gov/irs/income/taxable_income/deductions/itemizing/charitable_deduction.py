@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.charitable_deduction_for_non_itemizers import (
+    charitable_deduction_eligible_members,
+)
 
 
 def compute_charitable_deduction(
@@ -148,9 +151,14 @@ def charitable_deduction_before_floor_given_contribution_base(
     #   (B) Cash & non-cash ordinary to non-50% limit orgs: 30% AGI (reduced by 50% gifts)
     #   (C) Capital gain property to 50% limit orgs: 30% AGI (reduced by ordinary 50% gifts)
     #   (D) Capital gain property to non-50% limit orgs: 20% AGI (taken into account last)
+    if eligible_members is None:
+        # Match the nondependents counted in AGI and SALT even when a
+        # supplied filing status is separate. Preserve the lone-filer fallback.
+        eligible_members = charitable_deduction_eligible_members(
+            tax_unit, period, require_eligible_head=True
+        ) | ~tax_unit.members("is_tax_unit_dependent", period)
+
     def contributions(variable):
-        if eligible_members is None:
-            return add(tax_unit, period, [variable])
         return tax_unit.sum(
             where(eligible_members, tax_unit.members(variable, period), 0)
         )

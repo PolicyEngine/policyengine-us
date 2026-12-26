@@ -578,9 +578,9 @@
         members: [head, child]
         state_code: OR
   output:
-    # The federal reduction is calculated first: 2/37 x min($27,500, $20,000)
-    # = $1,081.08 for the whole unit's $17,500 interest + $10,000 of gifts.
-    itemized_taxable_income_deductions_reduction: 1_081.08
+    # The filer's gift after the floor is $4,303 - $3,303 = $1,000.
+    # Section 68 reduces $17,500 + $1,000 by 2/37, or $1,000.
+    itemized_taxable_income_deductions_reduction: 1_000
     # Oregon still applies the supplied share to the filer's $18,500:
     # $18,500 x 0.96 = $17,760.
     or_itemized_deductions: 17_760

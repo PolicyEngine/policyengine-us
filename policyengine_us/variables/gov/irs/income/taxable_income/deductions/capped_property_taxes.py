@@ -15,6 +15,6 @@ class capped_property_taxes(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        property_taxes = add(tax_unit, period, ["real_estate_taxes"])
+        property_taxes = tax_unit_non_dep_add(tax_unit, period, ["real_estate_taxes"])
         cap = tax_unit("salt_cap", period)
         return min_(property_taxes, cap)
