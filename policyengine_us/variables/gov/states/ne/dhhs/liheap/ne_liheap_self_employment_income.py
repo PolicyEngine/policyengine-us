@@ -9,6 +9,7 @@ class ne_liheap_self_employment_income(Variable):
     label = "Nebraska LIHEAP self-employment income before any farm loss"
     defined_for = StateCode.NE
     reference = (
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(i)",
         # 475 NAC 3-002.02(A)(ii) (page 28) and 3-002.04(B) (pages 37-38),
         # text in effect from July 28, 2026.
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=28",
@@ -30,8 +31,22 @@ class ne_liheap_self_employment_income(Variable):
         income = 0
         for source in p.earned_income_sources:
             # Every earned source but wages is self-employment.
-            if source != "employment_income":
-                income = income + max_(person(source, period), 0)
+            if source == "employment_income":
+                continue
+            amount = person(source, period)
+            if source == "other_net_gain_person":
+                # 7 CFR 273.11(a)(2)(i) includes gains before deducting
+                # costs. Assume the gain belongs to the losing business.
+                # Split unused costs like the gain, across filers only.
+                filer = person("is_tax_unit_head", period) | person(
+                    "is_tax_unit_spouse", period
+                )
+                loss = max_(-person("self_employment_income", period), 0) + max_(
+                    -person("sstb_self_employment_income", period), 0
+                )
+                total_loss = person.tax_unit.sum(loss * filer)
+                amount = amount - total_loss / max_(person.tax_unit.sum(filer), 1)
+            income = income + max_(amount, 0)
         countable = person("snap_countable_earner", period.first_month)
         share = person("ne_liheap_income_share", period)
         return spm_unit.sum(income * countable * share)

@@ -191,3 +191,31 @@
     ne_liheap_earned_income: [3_060, 2_200, 0]
     ne_liheap: [400, 400, 400]
     ne_liheap_cooling: [525, 525, 525]
+
+# 7 CFR 273.11(a)(2)(i). The last gain is split between spouses before
+# the calculation, but the full $8,000 loss belongs to just one of them.
+- name: Case 10, equipment gains cover operating losses before the zero floor.
+  period: 2027
+  input:
+    people:
+      p1: {age: 70, social_security_retirement: 14_000, self_employment_income: -5_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p2: {age: 45, social_security_disability: 12_000, self_employment_income: -8_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p3: {age: 70, social_security_retirement: 20_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p4: {age: 69, sstb_self_employment_income: -8_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    tax_units:
+      t1: {members: [p1], other_net_gain: 10_000}
+      t2: {members: [p2], other_net_gain: 9_500}
+      t3: {members: [p3, p4], other_net_gain: 10_000}
+    spm_units:
+      s1: {members: [p1], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+      s2: {members: [p2], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+      s3: {members: [p3, p4], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+    households:
+      h1: {members: [p1], state_code: NE}
+      h2: {members: [p2], state_code: NE}
+      h3: {members: [p3, p4], state_code: NE}
+  output:
+    ne_liheap_earned_income: [5_000, 1_500, 2_000]
+    ne_liheap_gross_income: [19_000, 13_500, 22_000]
+    ne_liheap: [400, 550, 550]
+    ne_liheap_cooling: [525, 0, 595]
