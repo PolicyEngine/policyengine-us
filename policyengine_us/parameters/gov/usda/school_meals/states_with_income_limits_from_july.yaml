@@ -3,8 +3,13 @@ description: In these states, the model applies each year's school meal income l
 # through June 30, in every state and every year (42 U.S.C. 1758(b)(1)(A)). In a
 # state that is not listed, the model applies the limits that start in July to
 # the whole calendar year.
+# Georgia's list starts in 2025, the first year in which the model has its copay
+# coverage. Before that, the meal rates and the pandemic waiver also change
+# within the year, and the model follows neither. Changing the limits alone would
+# move some families further from the lawful amount.
 values:
-  0000-01-01:
+  0000-01-01: []
+  2025-01-01:
     - GA
 
 metadata:

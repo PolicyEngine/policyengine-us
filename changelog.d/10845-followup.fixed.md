@@ -1,1 +1,1 @@
-Counted Georgia's new school meal income limits from July, as federal law does, instead of January, so a family between two years' limits gets the new year's meals only from July through December.
+Counted Georgia's new school meal income limits from July, as federal law does, instead of January, from 2025, so a family between two years' limits gets the new year's meals only from July through December. Family income for school meals now adds up to the cent in every state.

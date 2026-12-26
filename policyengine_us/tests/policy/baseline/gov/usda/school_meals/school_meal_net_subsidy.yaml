@@ -779,7 +779,7 @@
     school_meal_net_subsidy: [1_679.40, 2_239.20]
 
 # The federal limits change in July whether or not Georgia pays the copays, so
-# January through June use the limits of the year before in every year. For two
+# January through June use the limits of the year before, from 2025. For two
 # people, 130% and 185% of the guideline are:
 #   $25,636 and $36,482 for SY 2023-24 (88 FR 8399);
 #   $26,572 and $37,814 for SY 2024-25 (89 FR 12813);
@@ -1030,7 +1030,60 @@
     # Free all year, and only from July.
     school_meal_net_subsidy: [1_175.40, 587.70]
 
-- name: Georgia families between two years' limits in 2024.
+- name: A Georgia family between two years' limits in 2020 keeps the new limit all year.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1_1: {age: 66, employment_income: 31_453}
+      child1_1: {age: 9}
+    spm_units:
+      spm_unit1:
+        members: [parent1_1, child1_1]
+        tanf: 0
+        snap: 0
+    households:
+      household1:
+        members: [parent1_1, child1_1]
+        state_code: GA
+  output:
+    # Two people: $31,284 for SY 2019-20 and $31,894 for SY 2020-21. In January
+    # 2020, reduced-price meals are worth 1.54 + 3.01 - 0.31 - 0.32 = 3.92 a day.
+    school_meal_net_subsidy: 705.60
+
+- name: Georgia families between two years' limits in 2023 keep the new limits all year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1_1: {age: 38, employment_income: 25_000}
+      child1_1: {age: 9}
+      parent2_1: {age: 38, employment_income: 35_000}
+      child2_1: {age: 9}
+    spm_units:
+      spm_unit1:
+        members: [parent1_1, child1_1]
+        tanf: 0
+        snap: 0
+      spm_unit2:
+        members: [parent2_1, child2_1]
+        tanf: 0
+        snap: 0
+    households:
+      household1:
+        members: [parent1_1, child1_1]
+        state_code: GA
+      household2:
+        members: [parent2_1, child2_1]
+        state_code: GA
+  output:
+    # Two people: $23,803 and $33,874 for SY 2022-23, $25,636 and $36,482 for
+    # SY 2023-24. The list starts in 2025. In January 2023, free meals are worth
+    # 2.11 + 3.93 - 0.35 - 0.37 = 5.32 a day and reduced-price meals 4.62.
+    # 180 * 5.32 = 957.60 and 180 * 4.62 = 831.60.
+    school_meal_net_subsidy: [957.60, 831.60]
+
+- name: Georgia families between two years' limits in 2024 keep the new limits all year.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -1086,8 +1139,8 @@
     # The model reads Georgia's copay coverage on January 1, so 2024 has none.
     # In January 2024, free meals are worth 2.28 + 4.25 - 0.38 - 0.40 = 5.75 a
     # day and reduced-price meals 1.98 + 3.85 - 0.38 - 0.40 = 5.05.
-    # $26,000: 90 * 5.05 + 90 * 5.75 = 972.00. $37,000: 90 * 5.05 = 454.50.
-    school_meal_net_subsidy: [1_035, 972, 909, 454.50, 0]
+    # The list starts in 2025, so 180 * 5.75 = 1,035 and 180 * 5.05 = 909.
+    school_meal_net_subsidy: [1_035, 1_035, 909, 909, 0]
 
 - name: Georgia families between two years' limits in 2027.
   period: 2027
