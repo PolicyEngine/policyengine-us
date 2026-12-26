@@ -31,6 +31,4 @@ class nj_wfnj_gross_income_eligible(Variable):
             limit.amount[max_(capped_size, 1)] + limit.additional_person * additional
         )
         gross_income = spm_unit("nj_wfnj_gross_income", period)
-        # Income parts that add up to the limit can be stored a step above it.
-        storage_steps = 4 * np.spacing(max_allowable.astype(np.float32))
-        return (size > 0) & (gross_income - max_allowable <= storage_steps)
+        return (size > 0) & (gross_income <= max_allowable)

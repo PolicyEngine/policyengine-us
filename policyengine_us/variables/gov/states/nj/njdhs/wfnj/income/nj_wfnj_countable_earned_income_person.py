@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    yearly,
+)
 
 
 class nj_wfnj_countable_earned_income_person(Variable):
@@ -8,11 +11,16 @@ class nj_wfnj_countable_earned_income_person(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.NJ
-    reference = "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-8"
+    reference = (
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-8",
+        # N.J.A.C. 10:90-3.8(b) and 10:90-3.19(a)7
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=95",
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=127",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj.income
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = yearly(person("tanf_gross_earned_income", period))
         month = period.start.month
 
         # Calendar month proxy for enrollment months .
@@ -24,11 +32,31 @@ class nj_wfnj_countable_earned_income_person(Variable):
         full_time_rate = p.earned_income_disregard.calc(month)
         # N.J.A.C. 10:90-3.8(b): under 20 hours a week, the 50% rate applies
         # after the first month. Earnings without hours keep the higher rate.
-        hours = person("weekly_hours_worked", period.this_year)
-        part_time = (hours > 0) & (hours < p.part_time_disregard.hours)
+        # For the self-employed, (b)1 divides their profit by the federal
+        # minimum wage. Reported hours can include that work, so beside wages
+        # the 50% rate applies only if both together stay under the limit.
+        year = period.this_year
+        business = person("self_employment_income_before_lsr", year)
+        sstb = person("sstb_self_employment_income_before_lsr", year)
+        profit = np.round(business.astype(np.float64), 2) + np.round(
+            sstb.astype(np.float64), 2
+        )
+        only_self_employed = (profit > 0) & (
+            person("employment_income_before_lsr", year) <= 0
+        )
+        reported_hours = person("weekly_hours_worked", year)
+        minimum_wage = parameters(period).gov.dol.minimum_wage
+        hours = where(only_self_employed, 0, reported_hours) + max_(profit, 0) / (
+            WEEKS_IN_YEAR * minimum_wage
+        )
+        # Six decimals of an hour tell yearly profits a cent apart.
+        part_time = (only_self_employed | (reported_hours > 0)) & (
+            np.round(hours, 6) < p.part_time_disregard.hours
+        )
         disregard_rate = where(
             part_time,
             min_(full_time_rate, where(month == 1, 1, p.part_time_disregard.rate)),
             full_time_rate,
         )
-        return gross_earned * (1 - disregard_rate)
+        exempt = person("nj_wfnj_exempt_student_earner", period)
+        return where(exempt, 0, gross_earned * (1 - disregard_rate)) / MONTHS_IN_YEAR

@@ -1,0 +1,1 @@
+Count New Jersey WFNJ self-employment hours from profit, exempt the earnings of secondary school students, count other income of parents and spouses on SSI, take off child and spousal support that a member pays, and exempt veterans' children from the five-year wait whoever claims them.
