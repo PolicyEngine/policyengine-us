@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
     _monthly_exact_f64,
-    get_wa_lacks_deduction,
+    get_wa_missing_deduction,
     get_wa_support_and_care_deduction,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_countable_earned_income import (
@@ -70,9 +70,17 @@ def get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income):
 
     Dropping cents and amounts below $10 is right only if nothing more comes off
     the income. SFA dropped them before TANF and RCA did, so it always does.
+
+    A grant below $10 is nothing if even the whole missing deduction can't bring
+    it to $10. If it can, the entries leave open whether the deduction is due:
+    care costs come off only before approval. Then the family keeps the grant
+    that it had before support paid came off.
     """
-    return where(
-        get_wa_lacks_deduction(spm_unit, period, parameters),
-        get_wa_unrounded_grant(spm_unit, period, countable_income),
-        get_wa_issued_grant(spm_unit, period, parameters, countable_income),
+    grant = get_wa_unrounded_grant(spm_unit, period, countable_income)
+    issued = get_wa_issued_grant(spm_unit, period, parameters, countable_income)
+    is_missing, missing, from_support = get_wa_missing_deduction(
+        spm_unit, period, parameters
     )
+    most = get_wa_issued_grant(spm_unit, period, parameters, countable_income - missing)
+    below_minimum = where(most > 0, max_(grant - from_support, 0), 0)
+    return where(is_missing, where(issued > 0, grant, below_minimum), issued)

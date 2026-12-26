@@ -474,3 +474,27 @@
   output:
     # WAC 388-450-0105(4): $570 - (($1,100 - $500) / 2 - $100) = $370.
     wa_sfa: 370
+
+- name: Care costs don't bring an SFA grant below $10 to a payment
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      child: {<<: *child, pre_subsidy_childcare_expenses: {2026: 24}}
+      other_parent: {<<: *parent, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      other_child: {<<: *child, pre_subsidy_childcare_expenses: {2026: 60}}
+      parent_at_10: {<<: *parent, employment_income_before_lsr: {2026: 19_680}, child_support_expense: {2026: 120}}
+      child_at_10: {<<: *child, pre_subsidy_childcare_expenses: {2026: 24}}
+    spm_units:
+      family: {members: [parent, child]}
+      other: {members: [other_parent, other_child]}
+      at_10: {members: [parent_at_10, child_at_10]}
+    households:
+      family: {members: [parent, child], state_code: {2026: WA}}
+      other: {members: [other_parent, other_child], state_code: {2026: WA}}
+      at_10: {members: [parent_at_10, child_at_10], state_code: {2026: WA}}
+  output:
+    # As for TANF: $570 - (($1,646 - $500) / 2 - $10) = $7 with $2 or $5 of care
+    # costs, and $10 with $1,640 of wages.
+    wa_sfa: [0, 0, 10]

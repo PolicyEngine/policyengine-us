@@ -355,3 +355,33 @@
     # less $100: $450 - $340.50 = $109.50, paid as $109. For the couple, $200 -
     # $120 - $50 = $30: $420.
     wa_rca: [109, 420]
+
+- name: Care costs don't bring an RCA grant below $10 to a payment
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      works: {<<: *refugee, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      gets_care: {<<: *spouse, pre_subsidy_childcare_expenses: {2026: 24}}
+      other_works: {<<: *refugee, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      other_gets_care: {<<: *spouse, pre_subsidy_childcare_expenses: {2026: 60}}
+      works_at_10: {<<: *refugee, employment_income_before_lsr: {2026: 19_680}, child_support_expense: {2026: 120}}
+      gets_care_at_10: {<<: *spouse, pre_subsidy_childcare_expenses: {2026: 24}}
+    marital_units:
+      couple: {members: [works, gets_care]}
+      other: {members: [other_works, other_gets_care]}
+      at_10: {members: [works_at_10, gets_care_at_10]}
+    spm_units:
+      couple: {members: [works, gets_care]}
+      other: {members: [other_works, other_gets_care]}
+      at_10: {members: [works_at_10, gets_care_at_10]}
+    households:
+      couple: {members: [works, gets_care], state_code: {2026: WA}}
+      other: {members: [other_works, other_gets_care], state_code: {2026: WA}}
+      at_10: {members: [works_at_10, gets_care_at_10], state_code: {2026: WA}}
+  output:
+    # Two refugees, one of them cared for by somebody else (WAC 388-450-0170(4)).
+    # $570 - (($1,646 - $500) / 2 - $10) = $7, and at most $9 with $2 of care costs.
+    # With $5 it would be $12 before approval and nothing with aid. Without the
+    # support deduction $1,646 is above the gross limit. $1,640 leaves $10.
+    wa_rca: [0, 0, 10]

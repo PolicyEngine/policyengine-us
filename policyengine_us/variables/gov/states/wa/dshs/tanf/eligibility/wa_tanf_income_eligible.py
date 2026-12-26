@@ -88,16 +88,8 @@ def _support_and_care_costs(spm_unit, period):
     return support, where(spm_unit("is_tanf_enrolled", period), 0, care)
 
 
-def _support_comes_off(spm_unit, period, parameters):
-    """Whether the model takes support paid off this family's income.
-
-    The model puts everybody in the home into one unit. Where the rules have a
-    smaller unit, or leave out income that the model counts, a deduction could
-    move a right grant away from the rules. So support comes off only where the
-    unit is one adult or a married couple with their children, nobody gets SSI,
-    everybody has a status for TANF or SFA, and nobody has a loss on other
-    income, such as rent.
-    """
+def _unit_is_clear(spm_unit, period, parameters):
+    """Whether the unit is one adult or a married couple with their children."""
     person = spm_unit.members
     is_adult = ~_is_child_in_unit(person, period, parameters)
     adults = spm_unit.sum(is_adult)
@@ -109,6 +101,20 @@ def _support_comes_off(spm_unit, period, parameters):
     ) & ~spm_unit.any(~is_adult)
     spouses = spm_unit.sum(is_adult & is_spouse)
     couple = (adults == 2) & (spouses == 2) & ~only_pregnant_woman
+    return (adults == 1) | couple
+
+
+def _support_comes_off(spm_unit, period, parameters):
+    """Whether the model takes support paid off this family's income.
+
+    The model puts everybody in the home into one unit. Where the rules have a
+    smaller unit, or leave out income that the model counts, a deduction could
+    move a right grant away from the rules. So support comes off only where the
+    unit is one adult or a married couple with their children, nobody gets SSI,
+    everybody has a status for TANF or SFA, and nobody has a loss on other
+    income, such as rent.
+    """
+    person = spm_unit.members
     # SSI that the model only works out also leaves open who is in the unit.
     on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
     has_status = person("wa_tanf_immigration_status_eligible", period) | person(
@@ -117,7 +123,8 @@ def _support_comes_off(spm_unit, period, parameters):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     losses = sum(_monthly_exact_f64(person, source, period) < 0 for source in sources)
     left_open = on_ssi | ~has_status | (losses > 0)
-    return ((adults == 1) | couple) & ~spm_unit.any(left_open)
+    unit_is_clear = _unit_is_clear(spm_unit, period, parameters)
+    return unit_is_clear & ~spm_unit.any(left_open)
 
 
 def _keeps_losses(spm_unit, period, parameters):
@@ -133,18 +140,31 @@ def _keeps_losses(spm_unit, period, parameters):
     return pays & ~_support_comes_off(spm_unit, period, parameters)
 
 
-def get_wa_lacks_deduction(spm_unit, period, parameters):
-    """Whether support paid or care costs should come off, but don't.
+def get_wa_missing_deduction(spm_unit, period, parameters):
+    """The support paid and care costs that the model hasn't taken off the income.
 
-    TANF and RCA then keep cents and amounts below $10. The deduction could add
-    dollars to such a grant.
+    Returns three things: whether the family pays for care or pays support that
+    doesn't come off, the most that could still come off, and by how much the
+    support that did come off lowered the income beyond a business loss.
     """
     support, care = _support_and_care_costs(spm_unit, period)
     pays = (support > 0) | (care > 0)
     if not np.any(pays):
-        return pays
+        return pays, 0, 0
     comes_off = _support_comes_off(spm_unit, period, parameters)
-    return (care > 0) | ((support > 0) & ~comes_off)
+    support_off, care_off, from_losses = _support_and_care_off(
+        spm_unit, period, parameters
+    )
+    # With another adult in the home, the rules may have a smaller unit and a
+    # higher grant. Next to support paid, a grant below $10 stays there.
+    unit_is_open = (support > 0) & ~_unit_is_clear(spm_unit, period, parameters)
+    minimum_payment = parameters(period).gov.states.wa.dshs.sfa.minimum_payment
+    return (
+        (care > 0) | ((support > 0) & ~comes_off),
+        where(comes_off, care - care_off, support + care)
+        + where(unit_is_open, minimum_payment, 0),
+        max_(support_off + care_off - from_losses, 0),
+    )
 
 
 def _support_off_gross_earnings(spm_unit, period, parameters):
@@ -168,22 +188,21 @@ def _support_off_gross_earnings(spm_unit, period, parameters):
     )
 
 
-def get_wa_support_and_care_deduction(spm_unit, period, parameters):
-    """What support paid and care costs take off the family's countable income.
+def _support_and_care_off(spm_unit, period, parameters):
+    """What support paid, care costs and a business loss each take off the income.
 
     Support comes off the income of the adults (WAC 388-450-0105(4)). A child's
     own income and support that the family receives count in full against the
     payment standard (WAC 388-450-0162(2)(a)).
 
-    Care costs come off only as far as a business loss lowered the income before,
-    beyond the support. The loss itself no longer counts. If nothing else is
-    wrong, the grant is never further from the rules than with the loss, before and
-    after approval.
+    WAC 388-450-0170(4) takes care costs off before approval. The model doesn't
+    do that in full: they come off only as far as a business loss lowered the
+    income before, beyond the support. The loss itself no longer counts.
     """
     support, care = _support_and_care_costs(spm_unit, period)
-    pays = (support > 0) | (care > 0)
-    if not np.any(pays):
-        return support
+    if not np.any((support > 0) | (care > 0)):
+        nothing = np.zeros_like(support)
+        return nothing, nothing, nothing
     person = spm_unit.members
     is_adult = ~_is_child_in_unit(person, period, parameters)
 
@@ -204,7 +223,15 @@ def get_wa_support_and_care_deduction(spm_unit, period, parameters):
     )
     care_off = min_(care, max_(from_losses - support_off, 0))
     comes_off = _support_comes_off(spm_unit, period, parameters)
-    return where(comes_off, support_off + care_off, 0)
+    return tuple(
+        where(comes_off, amount, 0) for amount in (support_off, care_off, from_losses)
+    )
+
+
+def get_wa_support_and_care_deduction(spm_unit, period, parameters):
+    """What support paid and care costs take off the family's countable income."""
+    support_off, care_off, _ = _support_and_care_off(spm_unit, period, parameters)
+    return support_off + care_off
 
 
 def _person_gross_earned_f64(person, period, parameters, keep_losses=None):

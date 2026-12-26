@@ -1064,6 +1064,100 @@
     # count, and WAC 388-412-0005(5) pays nothing below $10.
     wa_tanf: [9.5, 0]
 
+- name: Support paid opens the gross limit, and care costs can't bring the grant to $10
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_with_1640: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_680}, child_support_expense: {2026: 120}}
+      child_with_1640: {<<: *child, pre_subsidy_childcare_expenses: {2026: 24}}
+      parent_with_1646: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      child_with_1646: {<<: *child, pre_subsidy_childcare_expenses: {2026: 24}}
+      parent_last_cent: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_799.88}, child_support_expense: {2026: 120}}
+      child_last_cent: {<<: *child, pre_subsidy_childcare_expenses: {2026: 24}}
+      parent_enrolled: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      child_enrolled: {<<: *child, pre_subsidy_childcare_expenses: {2026: 24}}
+    spm_units:
+      with_1640: {members: [parent_with_1640, child_with_1640]}
+      with_1646: {members: [parent_with_1646, child_with_1646]}
+      last_cent: {members: [parent_last_cent, child_last_cent]}
+      enrolled: {members: [parent_enrolled, child_enrolled], is_tanf_enrolled: true}
+    households:
+      with_1640: {members: [parent_with_1640, child_with_1640], state_code: {2026: WA}}
+      with_1646: {members: [parent_with_1646, child_with_1646], state_code: {2026: WA}}
+      last_cent: {members: [parent_last_cent, child_last_cent], state_code: {2026: WA}}
+      enrolled: {members: [parent_enrolled, child_enrolled], state_code: {2026: WA}}
+  output:
+    # $10 of support takes the wages below the gross limit of $1,640. ($1,646 -
+    # $500) / 2 = $573, less $10 is $563: $570 - $563 = $7, and at most $9 with
+    # the $2 of care costs. WAC 388-412-0005(5) pays nothing below $10. $1,649.99
+    # leaves $5.005 and at most $7.005. $1,640 leaves $570 - $560 = $10.
+    wa_tanf: [10, 0, 0, 0]
+
+- name: Care costs could bring the grant to $10, but only before approval
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_over_limit: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      child_over_limit: {<<: *child, pre_subsidy_childcare_expenses: {2026: 60}}
+      parent_under_limit: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_560}, child_support_expense: {2026: 24}}
+      child_under_limit: {<<: *child, pre_subsidy_childcare_expenses: {2026: 60}}
+      parent_under_limit_with_aid: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_560}, child_support_expense: {2026: 24}}
+      child_under_limit_with_aid: {<<: *child, pre_subsidy_childcare_expenses: {2026: 60}}
+    spm_units:
+      over_limit: {members: [parent_over_limit, child_over_limit]}
+      under_limit: {members: [parent_under_limit, child_under_limit]}
+      under_limit_with_aid: {members: [parent_under_limit_with_aid, child_under_limit_with_aid], is_tanf_enrolled: true}
+    households:
+      over_limit: {members: [parent_over_limit, child_over_limit], state_code: {2026: WA}}
+      under_limit: {members: [parent_under_limit, child_under_limit], state_code: {2026: WA}}
+      under_limit_with_aid: {members: [parent_under_limit_with_aid, child_under_limit_with_aid], state_code: {2026: WA}}
+  output:
+    # With $5 of care costs the first family would get $7 + $5 = $12 before
+    # approval, and nothing with aid. It keeps what it had without the support
+    # deduction: nothing, because $1,646 is above the gross limit. For $1,630 that
+    # is $570 - $565 = $5. The $2 of support make it $7, and $12 before approval.
+    # Once is_tanf_enrolled is entered, nothing below $10 is paid.
+    wa_tanf: [0, 5, 0]
+
+- name: Care costs of 25 cents or support of $1 don't bring a grant to $10
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_few_care_costs: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_452}, child_support_expense: {2026: 0}}
+      child_few_care_costs: {<<: *child, pre_subsidy_childcare_expenses: {2026: 3}}
+      parent: {<<: *citizen_parent, employment_income_before_lsr: {2026: 22_716}, child_support_expense: {2026: 0}}
+      child: *child
+      partner: {<<: *paying_partner, child_support_expense: {2026: 3}}
+      on_ssi: {<<: *parent_on_ssi, bank_account_assets: {2026: 1_900}}
+      second: {<<: *citizen_parent, employment_income_before_lsr: {2026: 22_824}, child_support_expense: {2026: 12}, bank_account_assets: {2026: 11_000}}
+      their_child: *child
+    marital_units:
+      couple: {members: [on_ssi, second]}
+      parent_few_care_costs: {members: [parent_few_care_costs]}
+      child_few_care_costs: {members: [child_few_care_costs]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+      partner: {members: [partner]}
+      their_child: {members: [their_child]}
+    spm_units:
+      few_care_costs: {members: [parent_few_care_costs, child_few_care_costs]}
+      partner_pays: {members: [parent, child, partner]}
+      next_to_ssi: {members: [on_ssi, second, their_child]}
+    households:
+      few_care_costs: {members: [parent_few_care_costs, child_few_care_costs], state_code: {2026: WA}}
+      partner_pays: {members: [parent, child, partner], state_code: {2026: WA}}
+      next_to_ssi: {members: [on_ssi, second, their_child], state_code: {2026: WA}}
+  output:
+    # $570 - $560.50 = $9.50, and 25 cents more is still below $10.
+    # Next to a parent on SSI: ($1,902 - $500) / 2 = $701, less $136 is $565, and
+    # $570 - $565 = $5, or $6 with the $1 of support.
+    # With an unmarried partner, who may not be in the unit, $706 - ($1,893 -
+    # $500) / 2 = $9.50 stays.
+    wa_tanf: [0, 9.5, 0]
+
 - name: Support that a parent pays, with an only child of 18 in school full time or part time
   period: 2026-11
   absolute_error_margin: 0.01
@@ -1084,6 +1178,64 @@
     # for the student counts: $570 - $500 = $70. The model assumes full-time
     # school. A part-time student of 18 is no child here (WAC 388-404-0005(1)(b)).
     wa_tanf: [70, 0]
+
+- name: A parent who pays support, with an only child of 18 whose attendance isn't entered
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_full_time: {<<: *citizen_parent, employment_income_before_lsr: {2026: 20_400}}
+      student_full_time: {<<: *child, age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      parent_part_time: {<<: *citizen_parent, employment_income_before_lsr: {2026: 20_400}}
+      student_part_time: {<<: *child, age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      parent_part_time_entered: {<<: *citizen_parent, employment_income_before_lsr: {2026: 20_400}}
+      student_part_time_entered: {<<: *child, age: {2026: 18}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}}
+    spm_units:
+      full_time: {members: [parent_full_time, student_full_time]}
+      part_time: {members: [parent_part_time, student_part_time]}
+      part_time_entered: {members: [parent_part_time_entered, student_part_time_entered]}
+    households:
+      full_time: {members: [parent_full_time, student_full_time], state_code: {2026: WA}}
+      part_time: {members: [parent_part_time, student_part_time], state_code: {2026: WA}}
+      part_time_entered: {members: [parent_part_time_entered, student_part_time_entered], state_code: {2026: WA}}
+  output:
+    # $1,700 of wages less $100 of support is below the gross limit of $1,640:
+    # $570 - (($1,700 - $500) / 2 - $100) = $70 for a full-time student. A
+    # part-time student of 18 is no child here (WAC 388-404-0005(1)(b)), so by law
+    # the second family gets nothing. Without wa_tanf_attends_school_part_time the
+    # model can't tell it from the first one.
+    wa_tanf: [70, 70, 0]
+
+- name: A parent who pays support, with a student of 18 whose attendance isn't entered and a child of 8
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_full_time: {<<: *citizen_parent, employment_income_before_lsr: {2026: 23_520}, child_support_expense: {2026: 2_508}}
+      student_full_time: {<<: *child, age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      child_full_time: *child
+      parent_part_time: {<<: *citizen_parent, employment_income_before_lsr: {2026: 23_520}, child_support_expense: {2026: 2_508}}
+      student_part_time: {<<: *child, age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      child_part_time: *child
+      parent_part_time_entered: {<<: *citizen_parent, employment_income_before_lsr: {2026: 23_520}, child_support_expense: {2026: 2_508}}
+      student_part_time_entered: {<<: *child, age: {2026: 18}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}}
+      child_part_time_entered: *child
+    spm_units:
+      full_time: {members: [parent_full_time, student_full_time, child_full_time]}
+      part_time: {members: [parent_part_time, student_part_time, child_part_time]}
+      part_time_entered: {members: [parent_part_time_entered, student_part_time_entered, child_part_time_entered]}
+    households:
+      full_time: {members: [parent_full_time, student_full_time, child_full_time], state_code: {2026: WA}}
+      part_time: {members: [parent_part_time, student_part_time, child_part_time], state_code: {2026: WA}}
+      part_time_entered: {members: [parent_part_time_entered, student_part_time_entered, child_part_time_entered], state_code: {2026: WA}}
+  output:
+    # $1,960 of wages less $209 of support is below the gross limit of $1,912 for
+    # three people: $706 - (($1,960 - $500) / 2 - $209) = $185 for a full-time
+    # student. A part-time student isn't in the unit (WAC 388-404-0005(1)(b)). The
+    # limit for two people is $1,640, so by law the second family gets nothing.
+    # Only wa_tanf_attends_school_part_time tells the model. The student is then
+    # another adult, and the support doesn't come off.
+    wa_tanf: [185, 185, 0]
 
 - name: Support that a child of 17 pays doesn't come off the mother's income
   period: 2026-11
@@ -1174,3 +1326,19 @@
     # (WAC 388-450-0162(2)(a)). Without both entries the deduction of $570 - $450 =
     # $120 comes off the support: $450 - ($300 - $120) = $270.
     wa_tanf: [270, 270, 270, 150]
+
+- name: The deduction for a parent on SSI holds from January 2015
+  period: 2015-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2015: 40}, immigration_status: {2015: CITIZEN}, is_disabled: {2015: true}, receives_ssi: true, ssi: 533, pension_income: {2015: 2_400}}
+      child: {age: {2015: 8}, immigration_status: {2015: CITIZEN}, is_tax_unit_dependent: {2015: true}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2015: WA}}
+  output:
+    # The model carries the standards of January 2016 back: $420 for two people
+    # and $332 for the child. $332 - ($200 - ($420 - $332)) = $220.
+    wa_tanf: {2015-01: 220, 2015-12: 220}
