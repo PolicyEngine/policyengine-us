@@ -32,7 +32,9 @@ class ms_tanf_is_family_member(Variable):
         "pregnant adult. The ids can name a stepparent, who isn't a legal parent. "
         "The manual leaves a stepparent out and counts only income above the "
         "stepparent's own need. The model doesn't do that: a stepparent and all "
-        "of the stepparent's income count like a parent's."
+        "of the stepparent's income count like a parent's. If the ids leave open "
+        "who the parents are, ms_tanf_case_is_unsettled is true, and every relative "
+        "with an eligible status is in the case."
     )
     definition_period = MONTH
     defined_for = StateCode.MS

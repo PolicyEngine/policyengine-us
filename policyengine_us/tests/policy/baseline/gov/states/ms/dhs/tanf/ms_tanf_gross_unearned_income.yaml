@@ -104,7 +104,7 @@
     # floor(0.60 * ($339 - $300)) = $23.
     ms_tanf: 23
 
-- name: Child support paid to a mother of 17 on SSI counts for her baby.
+- name: Child support on a mother of 17 on SSI keeps her in the case with her baby.
   period: 2026-01
   input:
     people:
@@ -117,11 +117,12 @@
     households:
       home: {members: [mother, baby], state_code: MS}
   output:
-    # The support is the baby's: $5,760 / 12 = $480, above the $339 need for one.
+    # The support can be the mother's or the baby's, so both are in the case:
+    # $5,760 / 12 = $480, above the $460 need for two.
     ms_tanf_gross_unearned_income: [480, 0]
     ms_tanf: 0
 
-- name: Child support counts for the baby when a mother of 17 reports SSI without an amount.
+- name: Child support keeps a mother of 17 in the case when she reports SSI without an amount.
   period: 2026-01
   input:
     people:
@@ -134,7 +135,7 @@
     households:
       home: {members: [mother, baby], state_code: MS}
   output:
-    # $5,760 / 12 = $480, above the $339 need for one.
+    # $5,760 / 12 = $480, above the $460 need for two.
     ms_tanf_gross_unearned_income: [480, 0]
     ms_tanf: 0
 
@@ -155,7 +156,7 @@
     ms_tanf_gross_unearned_income: [0, 480]
     ms_tanf: 0
 
-- name: Child support below the need standard lowers the grant for the baby of a mother of 17 on SSI.
+- name: Child support below the need standard leaves a grant for a mother of 17 on SSI and her baby.
   period: 2026-01
   input:
     people:
@@ -168,11 +169,11 @@
     households:
       home: {members: [mother, baby], state_code: MS}
   output:
-    # $1,200 / 12 = $100, and floor(0.60 * ($339 - $100)) = $143.
+    # $1,200 / 12 = $100, and floor(0.60 * ($460 - $100)) = $216.
     ms_tanf_gross_unearned_income: [100, 0]
-    ms_tanf: 143
+    ms_tanf: 216
 
-- name: Child support for two children is split equally when one of them is on SSI.
+- name: Child support on an undocumented parent keeps a child on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -192,10 +193,11 @@
     households:
       home: {members: [parent, older, younger], state_code: MS}
   output:
-    # $4,320 / 12 = $360, and half is for the child in the case: $180.
-    # floor(0.60 * ($339 - $180)) = $95.
-    ms_tanf_gross_unearned_income: [180, 0, 0]
-    ms_tanf: 95
+    # The support can be for either child, so both are in the case. $4,320 / 12 = $360,
+    # and two-thirds of an undocumented parent's income count: $240.
+    # floor(0.60 * ($460 - $240)) = $132.
+    ms_tanf_gross_unearned_income: [240, 0, 0]
+    ms_tanf: 132
 
 - name: Child support entered on each child counts only for the child in the case.
   period: 2026-01
@@ -223,7 +225,7 @@
     ms_tanf_gross_unearned_income: [0, 120, 0]
     ms_tanf: 131
 
-- name: The equal part of a child on SSI doesn't count when the parent is in the case.
+- name: Child support on a parent in the case keeps a child on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -243,12 +245,12 @@
     households:
       home: {members: [parent, older, younger], state_code: MS}
   output:
-    # $4,320 / 12 = $360, and half is for the child on SSI, so $180 counts.
-    # floor(0.60 * ($460 - $180)) = $168.
-    ms_tanf_gross_unearned_income: [180, 0, 0]
-    ms_tanf: 168
+    # $4,320 / 12 = $360 can be for either child, so everybody counts:
+    # floor(0.60 * ($581 - $360)) = $132.
+    ms_tanf_gross_unearned_income: [360, 0, 0]
+    ms_tanf: 132
 
-- name: The equal parts of two children on SSI don't count when the parent is in the case.
+- name: Child support on a parent in the case keeps two children on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -275,9 +277,9 @@
     households:
       home: {members: [parent, oldest, middle, youngest], state_code: MS}
   output:
-    # $360 / 3 = $120 counts, and floor(0.60 * ($460 - $120)) = $204.
-    ms_tanf_gross_unearned_income: [120, 0, 0, 0]
-    ms_tanf: 204
+    # Everybody counts: floor(0.60 * ($702 - $360)) = $205.
+    ms_tanf_gross_unearned_income: [360, 0, 0, 0]
+    ms_tanf: 205
 
 - name: Child support entered on each child counts in part when the parent is in the case.
   period: 2026-01
@@ -305,7 +307,7 @@
     ms_tanf_gross_unearned_income: [0, 120, 0]
     ms_tanf: 204
 
-- name: A daughter of 17 in the case counts as a child, and child support entered on her counts in full.
+- name: Child support on a parent or on a mother of 17 keeps a younger child on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -337,12 +339,11 @@
       home: {members: [parent, daughter, younger], state_code: MS}
       other_home: {members: [grandmother, mother, baby], state_code: MS}
   output:
-    # Home 1: the daughter is one of two children, so half of the $360 counts, and
-    # floor(0.60 * ($460 - $180)) = $168.
-    # Home 2: the support can be for the daughter or for her baby on SSI. All $360
-    # counts, and floor(0.60 * ($460 - $360)) = $60.
-    ms_tanf_gross_unearned_income: [180, 0, 0, 0, 360, 0]
-    ms_tanf: [168, 60]
+    # Home 1: the $360 can be for the daughter or for the child on SSI.
+    # Home 2: it can be for the daughter or for her baby on SSI.
+    # Everybody counts in both: floor(0.60 * ($581 - $360)) = $132.
+    ms_tanf_gross_unearned_income: [360, 0, 0, 0, 360, 0]
+    ms_tanf: [132, 132]
 
 - name: Child support counts in full when the parent in the case has no child on SSI.
   period: 2026-01
@@ -376,7 +377,7 @@
     ms_tanf_gross_unearned_income: [300, 0, 300, 0, 0, 0]
     ms_tanf: [96, 168]
 
-- name: A child of 18 on SSI has an equal part when the child's ids name the parent in the case.
+- name: Child support on a parent keeps a child of 18 on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -396,12 +397,12 @@
     households:
       home: {members: [parent, older, younger], state_code: MS}
   output:
-    # $4,320 / 12 = $360, and half is for the child on SSI, so $180 counts.
-    # floor(0.60 * ($460 - $180)) = $168.
-    ms_tanf_gross_unearned_income: [180, 0, 0]
-    ms_tanf: 168
+    # $4,320 / 12 = $360 can be for either child, so everybody counts:
+    # floor(0.60 * ($581 - $360)) = $132.
+    ms_tanf_gross_unearned_income: [360, 0, 0]
+    ms_tanf: 132
 
-- name: A child of 19 on SSI has an equal part when the child's ids name an undocumented parent.
+- name: Child support on an undocumented parent keeps a child of 19 on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -421,12 +422,11 @@
     households:
       home: {members: [parent, older, younger], state_code: MS}
   output:
-    # Half of the $360 is for the child in the case: $180.
-    # floor(0.60 * ($339 - $180)) = $95.
-    ms_tanf_gross_unearned_income: [180, 0, 0]
-    ms_tanf: 95
+    # Two-thirds of the $360 count, and floor(0.60 * ($460 - $240)) = $132.
+    ms_tanf_gross_unearned_income: [240, 0, 0]
+    ms_tanf: 132
 
-- name: The equal part of a child on SSI stays out after the month of the eighteenth birthday.
+- name: Child support on a parent keeps a child on SSI in the case before and after the eighteenth birthday.
   period: 2026
   input:
     people:
@@ -447,8 +447,8 @@
     households:
       home: {members: [parent, older, younger], state_code: MS}
   output:
-    # floor(0.60 * ($460 - $180)) = $168 in both months.
-    ms_tanf: {2026-06: 168, 2026-07: 168}
+    # floor(0.60 * ($581 - $360)) = $132 in both months.
+    ms_tanf: {2026-06: 132, 2026-07: 132}
 
 - name: Child support counts in full when the ids of a child of 19 on SSI name only the stepfather.
   period: 2026-01
@@ -475,7 +475,7 @@
     ms_tanf_gross_unearned_income: [300, 0, 0, 0]
     ms_tanf: 168
 
-- name: Child support paid to a grandmother is for the baby when the mother of 17 is on SSI.
+- name: Child support paid to a grandmother keeps her daughter of 17 on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -514,13 +514,13 @@
       home: {members: [grandmother, mother, baby], state_code: MS}
       other_home: {members: [other_grandmother, other_mother, older_baby, younger_baby], state_code: MS}
   output:
-    # Home 1: $3,600 / 12 = $300, and floor(0.60 * ($460 - $300)) = $96.
-    # Home 2: half is for the baby on SSI, so $150 counts, and
-    # floor(0.60 * ($460 - $150)) = $186.
-    ms_tanf_gross_unearned_income: [300, 0, 0, 150, 0, 0, 0]
-    ms_tanf: [96, 186]
+    # The $300 can be for the daughter of 17 or for her babies, so everybody counts.
+    # Home 1: floor(0.60 * ($581 - $300)) = $168.
+    # Home 2: floor(0.60 * ($702 - $300)) = $241.
+    ms_tanf_gross_unearned_income: [300, 0, 0, 300, 0, 0, 0]
+    ms_tanf: [168, 241]
 
-- name: A mother of 19 on SSI has no equal part when her baby is in the case.
+- name: Child support paid to a grandmother keeps her daughter of 19 on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -541,12 +541,12 @@
     households:
       home: {members: [grandmother, mother, son, baby], state_code: MS}
   output:
-    # The grandmother, her son and the baby are in the case, and all $360 counts:
-    # floor(0.60 * ($581 - $360)) = $132.
+    # The $360 can be for the daughter of 19, too, so everybody counts:
+    # floor(0.60 * ($702 - $360)) = $205.
     ms_tanf_gross_unearned_income: [360, 0, 0, 0]
-    ms_tanf: 132
+    ms_tanf: 205
 
-- name: Child support isn't split with a son of 30 on SSI.
+- name: Child support on a parent keeps a son of 30 on SSI in the case.
   period: 2026-01
   input:
     people:
@@ -566,12 +566,13 @@
     households:
       home: {members: [parent, child, son], state_code: MS}
   output:
-    # $6,840 / 12 = $570, above the $460 need for two.
+    # The son is a child of the parent, too, so everybody counts. $6,840 / 12 = $570
+    # is below the $581 need for three, but 0.60 * ($581 - $570) = $6.60 is below $10.
     ms_tanf_gross_unearned_income: [570, 0, 0]
-    ms_tanf_income_eligible: false
+    ms_tanf_income_eligible: true
     ms_tanf: 0
 
-- name: Child support is split with a son of 20 on SSI, and not with a son of 21.
+- name: Child support on a parent keeps a son on SSI in the case at 20 and at 21.
   period: 2026-01
   input:
     people:
@@ -603,12 +604,11 @@
       home: {members: [parent, child, son], state_code: MS}
       other_home: {members: [other_parent, other_child, other_son], state_code: MS}
   output:
-    # Home 1: half of the $360 is for the son, and floor(0.60 * ($460 - $180)) = $168.
-    # Home 2: all $360 is for the child, and floor(0.60 * ($460 - $360)) = $60.
-    ms_tanf_gross_unearned_income: [180, 0, 0, 360, 0, 0]
-    ms_tanf: [168, 60]
+    # Everybody counts in both homes: floor(0.60 * ($581 - $360)) = $132.
+    ms_tanf_gross_unearned_income: [360, 0, 0, 360, 0, 0]
+    ms_tanf: [132, 132]
 
-- name: A son on SSI has an equal part of the child support through the month of the twenty-first birthday.
+- name: Child support on a parent keeps a son on SSI in the case before and after the twenty-first birthday.
   period: 2026
   input:
     people:
@@ -629,9 +629,8 @@
     households:
       home: {members: [parent, child, son], state_code: MS}
   output:
-    # June: floor(0.60 * ($460 - $180)) = $168.
-    # July: floor(0.60 * ($460 - $360)) = $60.
-    ms_tanf: {2026-06: 168, 2026-07: 60}
+    # floor(0.60 * ($581 - $360)) = $132 in both months.
+    ms_tanf: {2026-06: 132, 2026-07: 132}
 
 - name: Child support entered on each child counts for the child of 8 when the order also covers a child of 5 on SSI.
   period: 2026-01
@@ -683,7 +682,7 @@
     ms_tanf_gross_unearned_income: [0, 570, 0]
     ms_tanf: 0
 
-- name: Child support paid to a grandmother outside the case counts for her grandchild.
+- name: Child support paid to a grandmother brings her and her daughter on SSI into the case.
   period: 2026-01
   input:
     people:
@@ -715,12 +714,13 @@
       home: {members: [grandmother, mother, baby], state_code: MS}
       other_home: {members: [other_grandmother, other_mother, other_baby], state_code: MS}
   output:
-    # Only the baby is in the case. Home 1: $4,800 / 12 = $400, above the $339 need.
-    # Home 2: $3,600 / 12 = $300, and floor(0.60 * ($339 - $300)) = $23.
+    # The support can be for the daughter on SSI or for the baby, so everybody counts.
+    # Home 1: floor(0.60 * ($581 - $400)) = $108.
+    # Home 2: floor(0.60 * ($581 - $300)) = $168.
     ms_tanf_gross_unearned_income: [400, 0, 0, 300, 0, 0]
-    ms_tanf: [0, 23]
+    ms_tanf: [108, 168]
 
-- name: Child support paid to a grandmother still counts after her daughter on SSI turns 18.
+- name: Child support paid to a grandmother brings her into the case before and after her daughter on SSI turns 18.
   period: 2026
   input:
     people:
@@ -741,11 +741,10 @@
     households:
       home: {members: [grandmother, mother, baby], state_code: MS}
   output:
-    # June: the grandmother and the baby, floor(0.60 * ($460 - $300)) = $96.
-    # July: only the baby, floor(0.60 * ($339 - $300)) = $23.
-    ms_tanf: {2026-06: 96, 2026-07: 23}
+    # floor(0.60 * ($581 - $300)) = $168 in both months.
+    ms_tanf: {2026-06: 168, 2026-07: 168}
 
-- name: The son of a grandmother outside the case has an equal part of her child support until he is 21.
+- name: Child support paid to a grandmother brings her grown son into the case at 19 and at 21.
   period: 2026-01
   input:
     people:
@@ -767,13 +766,12 @@
       home: {members: [grandmother, mother, baby, son], state_code: MS}
       other_home: {members: [other_grandmother, other_mother, other_baby, other_son], state_code: MS}
   output:
-    # The mother and the baby are in the case. Home 1: half of the $300 is for the
-    # son of 19, and floor(0.60 * ($460 - $150)) = $186.
-    # Home 2: floor(0.60 * ($460 - $300)) = $96.
-    ms_tanf_gross_unearned_income: [150, 0, 0, 0, 300, 0, 0, 0]
-    ms_tanf: [186, 96]
+    # The $300 can be for the son or for the grandchild, so everybody counts:
+    # floor(0.60 * ($702 - $300)) = $241.
+    ms_tanf_gross_unearned_income: [300, 0, 0, 0, 300, 0, 0, 0]
+    ms_tanf: [241, 241]
 
-- name: Child support paid to a grandmother is split between her daughter of 19 and a baby on SSI.
+- name: Child support paid to a grandmother brings her and a baby on SSI into the case.
   period: 2026-01
   input:
     people:
@@ -793,10 +791,10 @@
     households:
       home: {members: [grandmother, mother, baby], state_code: MS}
   output:
-    # Only the mother is in the case. The $300 can be for her or for the baby, so
-    # half counts: floor(0.60 * ($339 - $150)) = $113.
-    ms_tanf_gross_unearned_income: [150, 0, 0]
-    ms_tanf: 113
+    # The $300 can be for the daughter or for the baby, so everybody counts:
+    # floor(0.60 * ($581 - $300)) = $168.
+    ms_tanf_gross_unearned_income: [300, 0, 0]
+    ms_tanf: 168
 
 - name: Child support of a mother of 19 is entered on her baby, and her own as financial assistance.
   period: 2026-01
@@ -831,7 +829,7 @@
     ms_tanf_gross_unearned_income: [0, 0, 0, 0, 600, 0]
     ms_tanf: [200, 0]
 
-- name: Child support entered on a grown child or on a sister of 19 is their own.
+- name: Child support entered on a grown child whose ids name the parent is their own.
   period: 2026-01
   input:
     people:
@@ -847,7 +845,7 @@
         child_support_received: 2_400
       other_parent: {age: 45, person_id: 4}
       other_child: {age: 9, person_id: 5, parent_1_id: 4, is_tax_unit_dependent: true}
-      sister: {age: 19, person_id: 6, is_tax_unit_dependent: true, child_support_received: 2_400}
+      sister: {age: 19, person_id: 6, parent_1_id: 4, is_tax_unit_dependent: true, child_support_received: 2_400}
     tax_units:
       return: {members: [parent, child, son]}
       other_return: {members: [other_parent, other_child, sister]}
@@ -862,7 +860,7 @@
     ms_tanf_gross_unearned_income: [0, 0, 0, 0, 0, 0]
     ms_tanf: [236, 236]
 
-- name: Child support counts in full on a mother of 17 in the case, and not at all on her baby on SSI.
+- name: Child support on a mother of 17 keeps her baby on SSI in the case until it is entered on the baby.
   period: 2026-01
   input:
     people:
@@ -895,12 +893,14 @@
       home: {members: [grandmother, mother, baby], state_code: MS}
       other_home: {members: [other_grandmother, other_mother, other_baby], state_code: MS}
   output:
-    # Home 1: $4,800 / 12 = $400 counts, and floor(0.60 * ($460 - $400)) = $36.
-    # Home 2: none counts, and 0.60 * $460 = $276 is above the $236 maximum for two.
+    # Home 1: the $400 can be for the daughter or for her baby, so everybody counts:
+    # floor(0.60 * ($581 - $400)) = $108.
+    # Home 2: it is for the baby on SSI, so none counts. 0.60 * $460 = $276 is above
+    # the $236 maximum for two.
     ms_tanf_gross_unearned_income: [0, 400, 0, 0, 0, 0]
-    ms_tanf: [36, 236]
+    ms_tanf: [108, 236]
 
-- name: Child support of a daughter on SSI counts as her baby's, unless it is left out.
+- name: Child support that can be for a daughter on SSI keeps her in the case.
   period: 2026-01
   input:
     people:
@@ -969,11 +969,12 @@
       home_4: {members: [home_4_grandmother, home_4_mother, home_4_baby], state_code: MS}
       home_5: {members: [home_5_grandmother, home_5_mother, home_5_baby], state_code: MS}
   output:
-    # Only the baby is in the case. Homes 1 to 4: floor(0.60 * ($339 - $247)) = $55.
-    # That is right if the support is for the baby. If it is for the daughter, it
-    # doesn't count by law, because she is on SSI. Leave it out then, as in home 5:
+    # Homes 1 to 4: the $247 can be for the daughter or for the baby, so everybody
+    # counts: floor(0.60 * ($581 - $247)) = $200. If it is for the baby, enter it on
+    # the baby. If it is for the daughter, leave it out, because she is on SSI.
+    # Home 5: without support, only the baby is in the case:
     # min(floor(0.60 * $339), $200) = $200.
-    ms_tanf: [55, 55, 55, 55, 200]
+    ms_tanf: [200, 200, 200, 200, 200]
 
 - name: Child support of an undocumented mother under 21 counts in part, as her own, and in full on her baby.
   period: 2026-01
@@ -1013,13 +1014,14 @@
       home_3: {members: [home_3_mother, home_3_baby], state_code: MS}
       home_4: {members: [home_4_mother, home_4_baby], state_code: MS}
   output:
-    # Homes 1 and 2: half of the $240 counts: floor(0.60 * ($339 - $120)) = $131.
+    # Homes 1 and 2: it can be her own, so half of the $240 counts, like her other
+    # income: floor(0.60 * ($339 - $120)) = $131.
     # Home 3: it is the baby's: floor(0.60 * ($339 - $240)) = $59.
     # Home 4: from 21 on, it can't be her own.
     ms_tanf_gross_unearned_income: [120, 0, 120, 0, 0, 240, 240, 0]
     ms_tanf: [131, 131, 59, 59]
 
-- name: Child support of a grown son on SSI counts only if he is entered as a parent.
+- name: Child support of a grown son on SSI is for his child if he is entered as a parent.
   period: 2026-01
   input:
     people:
@@ -1055,13 +1057,15 @@
       home_1: {members: [home_1_grandmother, home_1_child, home_1_son], state_code: MS}
       home_2: {members: [home_2_grandmother, home_2_child, home_2_son], state_code: MS}
   output:
-    # The grandmother and the child are in the case, and $290 - $90 = $200 counts.
-    # Home 1: floor(0.60 * ($460 - $200)) = $156.
-    # Home 2: the $120 is for the son's child: floor(0.60 * ($460 - $320)) = $84.
-    ms_tanf_gross_unearned_income: [0, 0, 0, 0, 0, 120]
+    # $290 - $90 = $200 of the grandmother's wages counts.
+    # Home 1: the $120 can be the son's own or for the child, so everybody counts:
+    # floor(0.60 * ($581 - $200 - $120)) = $156.
+    # Home 2: it is for the son's child, and he is out of the case:
+    # floor(0.60 * ($460 - $200 - $120)) = $84.
+    ms_tanf_gross_unearned_income: [0, 0, 120, 0, 0, 120]
     ms_tanf: [156, 84]
 
-- name: A minor who lives alone with a much younger child is the parent without an id.
+- name: A minor who lives alone with a much younger child can be the parent without an id.
   period: 2026-01
   input:
     people:
@@ -1089,7 +1093,8 @@
       home_1: {members: [home_1_teen, home_1_child], state_code: MS}
       home_2: {members: [home_2_teen, home_2_child], state_code: MS}
   output:
-    # Home 1: 12 years apart. The $540 is for the child, above the $339 need for one.
+    # Home 1: 12 years apart. The $540 can be the minor's own or for the child, so both
+    # count, and it is above the $460 need for two.
     # Home 2: 11 years apart, too close for a parent. The $540 is the minor's own.
     ms_tanf_gross_unearned_income: [540, 0, 0, 0]
     ms_tanf: [0, 200]

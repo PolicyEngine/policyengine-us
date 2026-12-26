@@ -83,3 +83,85 @@
   output:
     # $4,080 / 12 - $90 = $250, and floor(0.60 * ($460 - $250)) = $126.
     ms_tanf: 126
+
+- name: Twins who turn 18 in January qualify the family that month only if they are in high school.
+  period: 2026
+  input:
+    people:
+      home_1_parent: {age: 44, person_id: 1}
+      home_1_twin:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        social_security_birth_month: 1
+      home_1_other_twin:
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        social_security_birth_month: 1
+      home_2_parent: {age: 44, person_id: 4}
+      home_2_twin:
+        age: 18
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        social_security_birth_month: 1
+        is_in_secondary_school: true
+        is_full_time_student: true
+      home_2_other_twin:
+        age: 18
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        social_security_birth_month: 1
+        is_in_secondary_school: true
+        is_full_time_student: true
+      home_3_parent: {age: 44, person_id: 7}
+      home_3_twin:
+        age: 18
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        social_security_birth_month: 1
+      home_3_other_twin:
+        age: 18
+        person_id: 9
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        social_security_birth_month: 1
+      home_3_child: {age: 8, person_id: 10, parent_1_id: 7, is_tax_unit_dependent: true}
+      home_4_parent: {age: 44, person_id: 11}
+      home_4_twin:
+        age: 18
+        person_id: 12
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+        social_security_birth_month: 2
+      home_4_other_twin:
+        age: 18
+        person_id: 13
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+        social_security_birth_month: 2
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_twin, home_1_other_twin]}
+      home_2_return: {members: [home_2_parent, home_2_twin, home_2_other_twin]}
+      home_3_return: {members: [home_3_parent, home_3_twin, home_3_other_twin, home_3_child]}
+      home_4_return: {members: [home_4_parent, home_4_twin, home_4_other_twin]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_twin, home_1_other_twin], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_twin, home_2_other_twin], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_twin, home_3_other_twin, home_3_child], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_parent, home_4_twin, home_4_other_twin], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_twin, home_1_other_twin], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_twin, home_2_other_twin], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_twin, home_3_other_twin, home_3_child], state_code: MS}
+      home_4: {members: [home_4_parent, home_4_twin, home_4_other_twin], state_code: MS}
+  output:
+    # The twins can be 18 from January 1, and no entry shows the day.
+    # Home 3: the child of 8 qualifies the family, and the twins count through January.
+    # Home 4: a birthday in February. Three people get $260 through that month.
+    ms_tanf: {2026-01: [0, 260, 284, 260], 2026-02: [0, 0, 236, 260], 2026-03: [0, 0, 236, 0]}

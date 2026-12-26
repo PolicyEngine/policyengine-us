@@ -22,6 +22,13 @@ class ms_tanf_is_assistance_unit_member(Variable):
     )
 
     def formula(person, period, parameters):
+        # The model works out these grants from 2015 on. Before that, limits that the
+        # newer formula reads have no value.
+        year = period.this_year
+        related = person("is_related_to_head_or_spouse", year)
+        return related & person("is_citizen_or_legal_immigrant", year)
+
+    def formula_2015(person, period, parameters):
         year = period.this_year
         counts = where(
             person.spm_unit("ms_tanf_case_is_unsettled", period),
