@@ -39403,15 +39403,18 @@ candidates:
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
 - id: us-il:hbwd-hbis-earned-exemption-order
-  program: hbwd-hbis
+  program: aabd-cash-hbwd-hbis
   years:
     from: 2025
     type: calendar
     note: The December 2025 examples illustrate the question. The start of the divergence is unverified.
-  question: Does the gross earnings calculation in the MANG ruling also govern the order of the flat and earned exemptions for HBWD and HBIS?
+  question: Do sections 113.120(b) and 120.362(b) require AABD Cash, HBWD and HBIS to calculate the earnings exemption before the flat disregard?
   sources:
   - kind: regulation
-    citation: 89 Ill. Adm. Code 120.362(b)(1) and 120.510(i)
+    citation: 89 Ill. Adm. Code 113.120(b)
+    url: https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=08900113
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.362(b) and 120.510(i)
     url: https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=08900120
   - kind: manual
     citation: Illinois DHS PM 08-02-03, earned income deductions
@@ -39419,7 +39422,7 @@ candidates:
   readings:
     regulation: Calculate the earnings exemption on gross wages, then subtract the available flat exemption and ordinary expenses.
     other: Deduct the flat exemption before calculating the earnings exemption, then deduct ordinary expenses.
-  example: With $85 wages, $10 ordinary expenses and no other income, the gross basis gives $85 - $50 - $25 - $10 = $0. Applying $25 first gives $85 - $25 - $40 - $10 = $10.
+  example: With $85 wages, $10 job expenses and no other income, a nonblind worker has $85 - ($20 + half of $60) - $25 - $10 = $0 countable under the regulation. The manual gives $85 - $25 - ($20 + half of $40) - $10 = $10.
   pe_us:
     follows: conflicting-source
     code:
@@ -39430,7 +39433,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11459
     - https://github.com/PolicyEngine/policyengine-us/pull/10631
   state: unreviewed
-  note: The MANG ruling and both quoted texts appear at https://github.com/PolicyEngine/policyengine-us/pull/10631#issuecomment-6855055391. The HBWD and HBIS calculations retain their existing flat-first order pending review of the scope of that ruling.
+  note: All three programs follow the regulation. Both sections specify gross earned income. AABD Cash and HBIS use the blind schedule for blind clients. Section 120.510(i) imports only 120.362(b)(1) for HBWD. See https://github.com/PolicyEngine/policyengine-us/pull/10631#issuecomment-6855055391 for the medical program discussion.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:

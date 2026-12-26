@@ -1,1 +1,1 @@
-Corrected Illinois AABD Cash disregard allocation and deduction order and separated the HBWD and HBIS medical income calculations from AABD Cash.
+Corrected how Illinois AABD Cash, HBWD and HBIS apply the earnings exemption and a single $25 disregard. HBWD now counts unearned receipts separately from losses and uses any remaining disregard for eligibility while keeping gross unearned income for premiums.
