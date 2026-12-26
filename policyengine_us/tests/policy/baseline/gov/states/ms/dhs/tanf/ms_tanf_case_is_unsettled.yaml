@@ -1751,7 +1751,7 @@
   output:
     # The father earns $754 in 99.7 hours, and the mother's business leaves $100 for 113 hours.
     # By law, the grant is $0 if she earned more in the 24 months before the application, and $16
-    # if he did (page 228 of the PDF). No entry shows that.
+    # if he did (page 228 of the PDF). The model doesn't read the pay of those months.
     # Home 1: a son of 18 earns $900, and his $810 counts with the $664 and the $10.
     # Home 2: floor(0.60 * ($702 - $674)) = $16.
     ms_tanf_case_is_unsettled: [true, true]

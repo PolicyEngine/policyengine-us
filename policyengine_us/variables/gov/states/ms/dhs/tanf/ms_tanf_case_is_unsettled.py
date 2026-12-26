@@ -122,10 +122,11 @@ def work_is_open(person, period, parameters):
 
     It doesn't test the hours of two parents who count without the ids. If the ids
     bring in one of them, the test is about the main earner of the 24 months before
-    the application, and no entry shows who that is. So the case is open if only one
-    of the two has 100 hours or more. It is open, too, if the parent who earns more
-    now has no hours. If that is the one who joins, this matters only next to another
-    child: from 100 hours on, that child's case doesn't have this parent's income.
+    the application, and the model doesn't read the pay of those months. So the case
+    is open if only one of the two has 100 hours or more. It is open, too, if the
+    parent who earns more now has no hours. If that is the one who joins, this matters
+    only next to another child: from 100 hours on, that child's case doesn't have this
+    parent's income.
     If both have 100 hours or more and neither has earnings, the hours can come from
     an earlier job, or from a business at a loss.
     """
@@ -213,8 +214,9 @@ class ms_tanf_case_is_unsettled(Variable):
         "the ids, because the model doesn't test their hours of work. If one of them "
         "is marked as not related, the case is open while one of them has 100 hours "
         "a month or more and the other doesn't. The test is about the parent who "
-        "earned more in the 24 months before the application, and no entry shows "
-        "that. The case is open, too, while the parent who counts without the ids "
+        "earned more in the 24 months before the application. The model doesn't read "
+        "the pay of those months, and employment_income_last_year covers only one "
+        "year. The case is open, too, while the parent who counts without the ids "
         "works, earns at least as much as the other one and has no "
         "weekly_hours_worked, or while both have 100 hours or more and neither has "
         "earnings. It is also open while the parent who joins earns at least as "

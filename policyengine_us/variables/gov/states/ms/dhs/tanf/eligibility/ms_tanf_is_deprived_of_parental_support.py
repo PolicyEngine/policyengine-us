@@ -61,12 +61,12 @@ class ms_tanf_is_deprived_of_parental_support(Variable):
         "works 100 hours a month or more. Hours come from weekly_hours_worked. "
         "Earnings are wages and business profits, and a business loss doesn't lower "
         "them. By law, the main earner is the parent who earned more in the 24 months "
-        "before the application, and no entry shows that. So the model reads this "
-        "only when the ids bring in a parent who is marked as not related, and both "
-        "parents work 100 hours or more or both work less. Then a child for whom it "
-        "is false leaves the case if another child still qualifies, and otherwise "
-        "the family isn't eligible. For any other two parents who can both work, "
-        "ms_tanf_case_is_unsettled is true."
+        "before the application. The model doesn't read the pay of those months. So it "
+        "uses this only when the ids bring in a parent who is marked as not related, "
+        "and both parents work 100 hours or more or both work less. Then a child for "
+        "whom it is false leaves the case if another child still qualifies, and "
+        "otherwise the family isn't eligible. For any other two parents whom the ids "
+        "name and who can both work, ms_tanf_case_is_unsettled is true."
     )
     definition_period = MONTH
     defined_for = StateCode.MS

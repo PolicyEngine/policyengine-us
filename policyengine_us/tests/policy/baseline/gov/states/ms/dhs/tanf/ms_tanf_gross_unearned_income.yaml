@@ -471,6 +471,35 @@
     households:
       home: {members: [mother, stepfather, son, stepson], state_code: MS}
   output:
+    # The son's ids name only his mother, and the ids of a child of 19 don't show that the
+    # stepfather isn't the son's father. So the case is open, and all four count, also the stepson
+    # on SSI: $3,600 / 12 = $300, and floor(0.60 * ($702 - $300)) = $241.
+    ms_tanf_gross_unearned_income: [300, 0, 0, 0]
+    ms_tanf: 241
+
+- name: Child support on a mother counts in full next to a stepfather when her son's ids say that his father lives elsewhere.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 40, person_id: 1, is_tax_unit_head: true, child_support_received: 3_600}
+      stepfather: {age: 42, person_id: 2, is_tax_unit_spouse: true}
+      # Nobody here has the person_id 5.
+      son: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 5, is_tax_unit_dependent: true}
+      stepson:
+        age: 19
+        person_id: 4
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      return: {members: [mother, stepfather, son, stepson]}
+    spm_units:
+      unit: {members: [mother, stepfather, son, stepson], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, stepfather, son, stepson], state_code: MS}
+  output:
+    # The case is settled: the mother, the son and the stepfather, who counts like a parent.
     # $3,600 / 12 = $300, and floor(0.60 * ($581 - $300)) = $168.
     ms_tanf_gross_unearned_income: [300, 0, 0, 0]
     ms_tanf: 168
@@ -1018,7 +1047,7 @@
     # income: floor(0.60 * ($339 - $120)) = $131.
     # Home 3: it is the baby's: floor(0.60 * ($339 - $240)) = $59.
     # Home 4: from 21 on, it ordinarily can't be her own. A child support judgment can say
-    # otherwise, and no entry shows that.
+    # otherwise, and the model has no entry for that.
     ms_tanf_gross_unearned_income: [120, 0, 120, 0, 0, 240, 240, 0]
     ms_tanf: [131, 131, 59, 59]
 

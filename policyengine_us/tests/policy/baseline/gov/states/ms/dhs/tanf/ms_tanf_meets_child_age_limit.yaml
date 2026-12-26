@@ -161,7 +161,8 @@
       home_3: {members: [home_3_parent, home_3_twin, home_3_other_twin, home_3_child], state_code: MS}
       home_4: {members: [home_4_parent, home_4_twin, home_4_other_twin], state_code: MS}
   output:
-    # The twins can be 18 from January 1, and no entry shows the day.
+    # The twins can be 18 from January 1. The model reads the month of birth, not the exact date
+    # in ss_calculator_birth_date.
     # Home 3: the child of 8 qualifies the family, and the twins count through January.
     # Home 4: a birthday in February. Three people get $260 through that month.
     ms_tanf: {2026-01: [0, 260, 284, 260], 2026-02: [0, 0, 236, 260], 2026-03: [0, 0, 236, 0]}
