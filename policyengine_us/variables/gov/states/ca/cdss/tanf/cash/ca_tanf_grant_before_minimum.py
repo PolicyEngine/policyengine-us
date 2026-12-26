@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
+    is_set_directly,
     monthly_maximum_payment,
 )
 
@@ -34,18 +35,15 @@ class ca_tanf_grant_before_minimum(Variable):
         year = period.this_year
         # MPP 44-315.32 takes the MAP of the payment month, and an increase
         # reaches every family in the month it takes effect (ACL 26-66). The
-        # yearly variable is twelve times January's MAP. Any other amount was
-        # entered directly, so it applies evenly to each month.
-        yearly_maximum = spm_unit("ca_tanf_maximum_payment", year)
-        january_maximum = monthly_maximum_payment(
-            spm_unit, year.first_month, parameters
-        )
-        entered_directly = np.abs(yearly_maximum - january_maximum * MONTHS_IN_YEAR) > 1
-        maximum_payment = where(
-            entered_directly,
-            yearly_maximum / MONTHS_IN_YEAR,
-            monthly_maximum_payment(spm_unit, period, parameters),
-        )
+        # yearly variable is twelve times January's MAP, so add what the MAP has
+        # risen since January. An entered amount applies evenly to each month.
+        maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
+        if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
+            january_maximum = monthly_maximum_payment(
+                spm_unit, year.first_month, parameters
+            )
+            month_maximum = monthly_maximum_payment(spm_unit, period, parameters)
+            maximum_payment = maximum_payment + month_maximum - january_maximum
         pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
         # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
         countable_income = drop_cents(

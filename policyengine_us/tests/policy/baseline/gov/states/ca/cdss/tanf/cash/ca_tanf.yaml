@@ -328,7 +328,7 @@
         # Countable income = ($75,696 / 12 - $600) × 50% = $2,854.
         # ($2,876 - $2,854) × 5/11 = $10 per month through September.
         # ($2,928 - $2,854) × 5/11 = $33.64 from October.
-        # $10 × 9 + $33.64 × 3 = $190.91.
+        # $10 × 9 + $370 / 11 × 3 = $190.91.
         ca_tanf: 190.91
         ca_calworks_receives_aid: true
 
@@ -478,6 +478,9 @@
     ca_tanf_grant_before_minimum:
       2026-09: [6, 7, 9, 8]
       2026-10: [23, 28, 34, 32]
+    ca_tanf_payable_grant:
+      2026-09: [0, 0, 0, 0]
+      2026-10: [23, 28, 34, 32]
     ca_tanf: [69, 84, 102, 96]
     ca_calworks_receives_aid: [true, true, true, true]
 
@@ -587,3 +590,71 @@
     ca_calworks_child_care_eligible: [true, false]
     ca_capp_eligible:
       2025-01: [false, true]
+
+- name: An entered maximum applies evenly to each month, however close it is to January's.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_dollar_below: {age: 35, employment_income: 29_280}
+      child_dollar_below: {age: 8}
+      parent_cent_below: {age: 35, employment_income: 29_280}
+      child_cent_below: {age: 8}
+      parent_same: {age: 35, employment_income: 29_280}
+      child_same: {age: 8}
+      parent_cent_above: {age: 35, employment_income: 29_280}
+      child_cent_above: {age: 8}
+      parent_dollar_above: {age: 35, employment_income: 29_280}
+      child_dollar_above: {age: 8}
+    spm_units:
+      dollar_below: {members: [parent_dollar_below, child_dollar_below], is_tanf_enrolled: true, ca_tanf_maximum_payment: 11_159}
+      cent_below: {members: [parent_cent_below, child_cent_below], is_tanf_enrolled: true, ca_tanf_maximum_payment: 11_159.99}
+      same: {members: [parent_same, child_same], is_tanf_enrolled: true, ca_tanf_maximum_payment: 11_160}
+      cent_above: {members: [parent_cent_above, child_cent_above], is_tanf_enrolled: true, ca_tanf_maximum_payment: 11_160.01}
+      dollar_above: {members: [parent_dollar_above, child_dollar_above], is_tanf_enrolled: true, ca_tanf_maximum_payment: 11_161}
+    households:
+      dollar_below: {members: [parent_dollar_below, child_dollar_below], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      cent_below: {members: [parent_cent_below, child_cent_below], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      same: {members: [parent_same, child_same], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      cent_above: {members: [parent_cent_above, child_cent_above], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      dollar_above: {members: [parent_dollar_above, child_dollar_above], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Twelve times January's MAP for two is $930 x 12 = $11,160. The countable
+    # income is ($2,440 - $600) x 50% = $920.
+    # $11,159 / 12 - $920 = $9.92 and $11,159.99 / 12 - $920 = $9.9992, withheld.
+    # $11,160 / 12 - $920 = $10 a month, also from October.
+    # $11,160.01 - $11,040 = $120.01. $11,161 - $11,040 = $121.
+    ca_tanf: [0, 0, 120, 120.01, 121]
+
+- name: An entered total of earnings counts, however close it is to the family's wages.
+  period: 2025
+  input:
+    people:
+      parent_dollar_lower: {age: 35, employment_income: 29_304}
+      child_dollar_lower: {age: 8}
+      parent_cent_lower: {age: 35, employment_income: 29_304}
+      child_cent_lower: {age: 8}
+      parent_same: {age: 35, employment_income: 29_304}
+      child_same: {age: 8}
+      parent_cent_higher: {age: 35, employment_income: 29_303.99}
+      child_cent_higher: {age: 8}
+      parent_dollar_higher: {age: 35, employment_income: 29_303}
+      child_dollar_higher: {age: 8}
+    spm_units:
+      dollar_lower: {members: [parent_dollar_lower, child_dollar_lower], is_tanf_enrolled: true, ca_tanf_earned_income: 29_303}
+      cent_lower: {members: [parent_cent_lower, child_cent_lower], is_tanf_enrolled: true, ca_tanf_earned_income: 29_303.99}
+      same: {members: [parent_same, child_same], is_tanf_enrolled: true, ca_tanf_earned_income: 29_304}
+      cent_higher: {members: [parent_cent_higher, child_cent_higher], is_tanf_enrolled: true, ca_tanf_earned_income: 29_304}
+      dollar_higher: {members: [parent_dollar_higher, child_dollar_higher], is_tanf_enrolled: true, ca_tanf_earned_income: 29_304}
+    households:
+      dollar_lower: {members: [parent_dollar_lower, child_dollar_lower], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      cent_lower: {members: [parent_cent_lower, child_cent_lower], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      same: {members: [parent_same, child_same], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      cent_higher: {members: [parent_cent_higher, child_cent_higher], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      dollar_higher: {members: [parent_dollar_higher, child_dollar_higher], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The MAP for two is $930 a month in all of 2025.
+    # ($29,303 / 12 - $600) x 50% = $920.96 and ($29,303.99 / 12 - $600) x 50% =
+    # $920.9996 round down to $920, which leaves $10 x 12 = $120.
+    # ($29,304 / 12 - $600) x 50% = $921 leaves $9 a month, which is withheld.
+    ca_tanf: [120, 120, 0, 0, 0]

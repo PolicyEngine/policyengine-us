@@ -1,14 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
+    is_set_directly,
+)
 
 
-def yearly_income(spm_unit, period, sources, total):
+def yearly_income(spm_unit, period, sources, total, *parts):
     """The assistance unit's income for the year, to the cent.
 
     One cent can decide a whole dollar of the grant, and adding in single
     precision can lose it. So each member's amounts are rounded to the cent and
     added in double precision. ``total`` is the variable that holds the family's
-    total. It differs by more than $1 only if someone entered it directly.
+    total, and ``parts`` are the variables that it adds. If someone entered one of
+    them, the total counts as it is.
     """
+    if any(is_set_directly(spm_unit, period, name) for name in (total, *parts)):
+        return np.round(spm_unit(total, period).astype(float), 2)
     person = spm_unit.members
     # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is excluded
     # from the AU (MPP 82-832.1(d)), is not counted.
@@ -16,10 +22,7 @@ def yearly_income(spm_unit, period, sources, total):
     amounts = sum(
         np.round(add(person, period, [source]).astype(float), 2) for source in sources
     )
-    income = spm_unit.sum(amounts * is_member)
-    held = spm_unit(total, period).astype(float)
-    entered_directly = np.abs(held - income) > 1
-    return np.round(where(entered_directly, held, income), 2)
+    return np.round(spm_unit.sum(amounts * is_member), 2)
 
 
 class ca_tanf_countable_income_recipient(Variable):
@@ -34,7 +37,11 @@ class ca_tanf_countable_income_recipient(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.cash.income
         earned = yearly_income(
-            spm_unit, period, p.sources.earned, "ca_tanf_earned_income"
+            spm_unit,
+            period,
+            p.sources.earned,
+            "ca_tanf_earned_income",
+            "ca_tanf_earned_income_person",
         )
         db_unearned = yearly_income(
             spm_unit, period, p.sources.db_unearned, "ca_tanf_db_unearned_income"
