@@ -1237,3 +1237,71 @@
     # is in the other unit: $489 - $0 = $489. The housemate's child can be his
     # son: 2 < 5 pays $0.
     va_tanf: [489, 0, 0, 0]
+
+# Without marital units the model pairs the oldest adults on a return, who can
+# be a parent and an adult child, or siblings. 8 USC § 1613(b)(2)(C) exempts
+# the child of the person who served, not a grandchild or a niece, so an
+# entered marital unit has to show the named parent's spouse.
+
+- name: Veteran grandfather of a child who names her mother gives no exemption when marital units are left out
+  period: 2026-01
+  input:
+    people:
+      grandfather: {person_id: 11, age: 60, is_veteran: true}
+      daughter: {person_id: 12, age: 30}
+      grandchild: {person_id: 13, parent_1_id: 12, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    households:
+      home: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The mother did not serve: 2 < 5 years pays $0.
+    va_tanf: 0
+
+- name: Veteran uncle of a child who names her mother gives no exemption when marital units are left out
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 34}
+      uncle: {person_id: 12, age: 36, is_veteran: true}
+      child: {person_id: 13, parent_1_id: 11, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    households:
+      home: {members: [mother, uncle, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The mother did not serve: 2 < 5 years pays $0.
+    va_tanf: 0
+
+- name: Entered marital units exempt the child of a mother's veteran husband, not of her veteran father or brother
+  period: 2026-01
+  input:
+    people:
+      grandfather: {person_id: 11, age: 60, is_veteran: true}
+      daughter: {person_id: 12, age: 30}
+      grandchild: {person_id: 13, parent_1_id: 12, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      sister: {person_id: 21, age: 34}
+      uncle: {person_id: 22, age: 36, is_veteran: true}
+      niece: {person_id: 23, parent_1_id: 21, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      wife: {person_id: 31, age: 34}
+      husband: {person_id: 32, age: 36, is_veteran: true}
+      child: {person_id: 33, parent_1_id: 31, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &three_homes_on_one_return_each
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [sister, uncle, niece]}
+      home_3: {members: [wife, husband, child]}
+    families: *three_homes_on_one_return_each
+    spm_units: *three_homes_on_one_return_each
+    marital_units:
+      person_1: {members: [grandfather]}
+      person_2: {members: [daughter]}
+      person_3: {members: [grandchild]}
+      person_4: {members: [sister]}
+      person_5: {members: [uncle]}
+      person_6: {members: [niece]}
+      couple: {members: [wife, husband]}
+      person_7: {members: [child]}
+    households:
+      home_1: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [sister, uncle, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [wife, husband, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Homes 1 and 2: 2 < 5 years pays $0. Home 3: service waives the
+    # remaining 5 - 2 = 3 years. Group III pays three people $587 - $0 = $587.
+    va_tanf: [0, 0, 587]

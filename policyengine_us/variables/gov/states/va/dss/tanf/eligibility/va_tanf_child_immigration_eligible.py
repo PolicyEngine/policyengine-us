@@ -18,10 +18,13 @@ class va_tanf_child_immigration_eligible(Variable):
     documentation = (
         "Uses annual immigration status and years since US entry. When a parent "
         "link is blank, a parent in the same SPM unit stands in for the child's "
-        "parent. So does the spouse of the parent the child names, a parent "
-        "elsewhere in the home whose child can't be anyone in the parent's own "
-        "SPM unit, and a tax unit head or spouse for a related dependent who "
-        "names no parent at home or who lives in another home. Zero "
+        "parent. So does the spouse of a parent whom the child names and lives "
+        "with, a parent elsewhere in the home whose child can't be anyone in "
+        "the parent's own SPM unit, and a tax unit head or spouse for a related "
+        "dependent who names no parent at home or who lives in another home. "
+        "For the spouse of a named parent, enter the couple's marital unit, "
+        "under a name that no person has. Without it the model can't tell a "
+        "couple from a parent and an adult child, or from siblings. Zero "
         "own_children_in_household counts as no information, whether entered "
         "or not. When a veteran or service member is another relative, enter "
         "both parent links, with a number nobody else in the simulation has "
@@ -176,14 +179,16 @@ def _open_link_parent_served(person, year, served):
     at_home = person.household.sum(child_elsewhere) > child_elsewhere
     # A head or spouse stands in for the parent of a related dependent, unless
     # the links account for every child that person reports. Beside a parent
-    # the child names at home, only that parent's spouse does: anyone else can
-    # be the named parent's own parent or sibling. A filer who claims a child
+    # the child names at home, only that parent's spouse does, and an entered
+    # marital unit has to show the couple: anyone else can be the named
+    # parent's own parent or sibling. A filer who claims a child
     # in another home can be the noncustodial parent (26 USC 152(e)).
     filer = served & person("is_tax_unit_head_or_spouse", year)
     stand_in = filer & ~(person("is_parent", year) & ~unlinked)
     named = np.maximum(*co_resident_parent_indices(person, year))
-    couple = person.marital_unit.nb_persons() == 2
-    named_spouse = (named >= 0) & (couple & person.marital_unit.any(stand_in))[named]
+    couple = _entered_couple(person, year)
+    spouse_stands_in = couple & person.marital_unit.any(stand_in & couple)
+    named_spouse = (named >= 0) & spouse_stands_in[named]
     home = person.household.reference_entity.members_entity_id
     claimed = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.tax_unit):
@@ -194,3 +199,21 @@ def _open_link_parent_served(person, year, served):
         "is_related_to_head_or_spouse", year
     )
     return open_link & (in_unit | at_home | named_spouse | (dependent & claimed))
+
+
+def _entered_couple(person, year):
+    # When a household leaves out marital units, tools/marital_units.py pairs
+    # the oldest adults on a return, who can be a parent and an adult child or
+    # siblings, and names every unit after a member. is_ssi_married counts
+    # that pair too, so the names have to tell it from an entered couple.
+    # Datasets number their units and always supply them.
+    unit = person.marital_unit.reference_entity
+    names = np.asarray(person.ids)
+    built = names.dtype.kind == "U" and np.all(
+        person.marital_unit.any(np.asarray(unit.ids)[unit.members_entity_id] == names)
+    )
+    return (
+        person("is_ssi_married", year)
+        & (person.marital_unit.nb_persons() == 2)
+        & (not built)
+    )
