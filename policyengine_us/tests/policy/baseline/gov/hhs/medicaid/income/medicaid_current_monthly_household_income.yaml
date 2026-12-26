@@ -279,3 +279,67 @@
       p3c2: {members: [p3c2]}
   output:
     is_parent_for_medicaid: [true, false, false, true, false, false, false, false, false]
+
+# Under 42 CFR 435.603(i) and 26 CFR 1.36B-1(e), compare the claiming
+# family's income with $27,320 for three, even when the student lives away.
+- name: Ohio students use the claiming return for the taxable-year exception
+  period: 2026
+  input:
+    people:
+      a: {age: 48, employment_income: 150_000}
+      b: {age: 47}
+      baseline: {age: 20, is_full_time_student: true, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+      c: {age: 48, employment_income: 150_000}
+      d: {age: 47}
+      high: {age: 20, is_full_time_student: true, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 3, medicaid_current_monthly_household_income: 12_500}
+      e: {age: 48, employment_income: 20_000}
+      f: {age: 47}
+      low: {age: 20, is_full_time_student: true, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 5, medicaid_current_monthly_household_income: 4_000}
+      unknown: {age: 20, is_full_time_student: true, employment_income: 6_000, claimed_as_dependent_on_another_return: true, medicaid_current_monthly_household_income: 12_500}
+    tax_units:
+      t1: {members: [a, b], tax_unit_id: 1}
+      t2: {members: [baseline], tax_unit_id: 2}
+      t3: {members: [c, d], tax_unit_id: 3}
+      t4: {members: [high], tax_unit_id: 4}
+      t5: {members: [e, f], tax_unit_id: 5}
+      t6: {members: [low], tax_unit_id: 6}
+      t7: {members: [unknown], tax_unit_id: 7}
+    households:
+      h1: {members: [a, b], state_code: OH}
+      h2: {members: [baseline], state_code: OH}
+      h3: {members: [c, d], state_code: OH}
+      h4: {members: [high], state_code: OH}
+      h5: {members: [e, f], state_code: OH}
+      h6: {members: [low], state_code: OH}
+      h7: {members: [unknown], state_code: OH}
+    families:
+      g1: {members: [a, b]}
+      g2: {members: [baseline]}
+      g3: {members: [c, d]}
+      g4: {members: [high]}
+      g5: {members: [e, f]}
+      g6: {members: [low]}
+      g7: {members: [unknown]}
+    marital_units:
+      g1: {members: [a, b]}
+      g2: {members: [baseline]}
+      g3: {members: [c, d]}
+      g4: {members: [high]}
+      g5: {members: [e, f]}
+      g6: {members: [low]}
+      g7: {members: [unknown]}
+    spm_units:
+      g1: {members: [a, b]}
+      g2: {members: [baseline]}
+      g3: {members: [c, d]}
+      g4: {members: [high]}
+      g5: {members: [e, f]}
+      g6: {members: [low]}
+      g7: {members: [unknown]}
+  output:
+    people:
+      baseline: {is_adult_for_medicaid: false, medicaid: 0}
+      high: {is_adult_for_medicaid: false, medicaid: 0}
+      low: {is_adult_for_medicaid: true, medicaid: 9_799.74}
+      unknown: {is_adult_for_medicaid: false, medicaid: 0}
+  absolute_error_margin: 0.01
