@@ -713,24 +713,180 @@
       parent_a: {age: {2026: 40}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
       left_school_a: {age: {2026: 18}}
       child_a: {age: {2026: 4}}
-      parent_b: {age: {2026: 40}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
-      adult_b: {age: {2026: 18}}
-      child_b: {age: {2026: 3}}
+      grandmother_b: {age: {2026: 40}, person_id: {2026: 1}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
+      mother_b: {age: {2026: 18}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child_b: {age: {2026: 3}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
       parent_c: {age: {2026: 40}, own_children_in_household: {2026: 2}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
       left_school_c: {age: {2026: 18}}
       child_c: {age: {2026: 3}}
+      parent_d: {age: {2026: 40}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
+      adult_d: {age: {2026: 18}}
+      child_d: {age: {2026: 3}}
     spm_units:
       unit_a: {members: [parent_a, left_school_a, child_a], is_tanf_enrolled: {2026-09: true}}
-      unit_b: {members: [parent_b, adult_b, child_b], is_tanf_enrolled: {2026-09: true}}
+      unit_b: {members: [grandmother_b, mother_b, child_b], is_tanf_enrolled: {2026-09: true}}
       unit_c: {members: [parent_c, left_school_c, child_c], is_tanf_enrolled: {2026-09: true}}
+      unit_d: {members: [parent_d, adult_d, child_d], is_tanf_enrolled: {2026-09: true}}
     households:
       home_a: {members: [parent_a, left_school_a, child_a], state_code: {2026: DE}}
-      home_b: {members: [parent_b, adult_b, child_b], state_code: {2026: DE}}
+      home_b: {members: [grandmother_b, mother_b, child_b], state_code: {2026: DE}}
       home_c: {members: [parent_c, left_school_c, child_c], state_code: {2026: DE}}
+      home_d: {members: [parent_d, adult_d, child_d], state_code: {2026: DE}}
   output:
     # September earnings of $90 make October month 1 of the disregard:
     # ($2,151 - $90 - $30) * 2/3 = $1,354, above $1,353 for two people.
-    # Second family: the child of 3 could be the child of the one of 18, so three
-    # people count: ($1,708 - $1,354) / 2 = $177.
-    de_tanf_assistance_unit_size: [2, 3, 2]
-    de_tanf: [0, 177, 0]
+    # Second family: the parent ids show the child's mother, so three people count:
+    # ($1,708 - $1,354) / 2 = $177.
+    # Fourth family: the child of 3 could be the child of the one of 18. No entry
+    # shows it, so the months run on. Month 5: $2,151 - $90 - $30 = $2,031, above
+    # $1,708 for three people.
+    de_tanf_assistance_unit_size: [2, 3, 2, 3]
+    de_tanf: [0, 177, 0, 0]
+
+- name: Case 19, somebody whose place is open beside a child of 18 who left school.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, employment_income_before_lsr: {2026: 5_400}}
+      child_a: {age: {2026: 10}}
+      left_school_a: {age: {2026: 18}, employment_income_before_lsr: {2026: 12_000}}
+      grown_a: {age: {2026: 19}}
+      parent_b: {age: {2026: 40}, employment_income_before_lsr: {2026: 5_400}, own_children_in_household: {2026: 3}}
+      child_b: {age: {2026: 10}}
+      left_school_b: {age: {2026: 18}, employment_income_before_lsr: {2026: 12_000}}
+      grown_b: {age: {2026: 19}}
+      parent_c: {age: {2026: 40}, employment_income_before_lsr: {2026: 5_400}}
+      child_c: {age: {2026: 10}}
+      left_school_c: {age: {2026: 18}, employment_income_before_lsr: {2026: 12_000}}
+      partner_c: {age: {2026: 28}}
+      parent_d: {age: {2026: 40}, employment_income_before_lsr: {2026: 5_400}, person_id: {2026: 1}}
+      child_d: {age: {2026: 10}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      left_school_d: {age: {2026: 18}, employment_income_before_lsr: {2026: 12_000}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      other_parent_d: {age: {2026: 28}, person_id: {2026: 2}}
+    tax_units:
+      tax_a1: {members: [parent_a, child_a, left_school_a]}
+      tax_a2: {members: [grown_a]}
+      tax_b1: {members: [parent_b, child_b, left_school_b]}
+      tax_b2: {members: [grown_b]}
+      tax_c1: {members: [parent_c, child_c, left_school_c]}
+      tax_c2: {members: [partner_c]}
+      tax_d1: {members: [parent_d, child_d, left_school_d]}
+      tax_d2: {members: [other_parent_d]}
+    marital_units:
+      marital_a1: {members: [parent_a]}
+      marital_a2: {members: [child_a]}
+      marital_a3: {members: [left_school_a]}
+      marital_a4: {members: [grown_a]}
+      marital_b1: {members: [parent_b]}
+      marital_b2: {members: [child_b]}
+      marital_b3: {members: [left_school_b]}
+      marital_b4: {members: [grown_b]}
+      marital_c1: {members: [parent_c]}
+      marital_c2: {members: [child_c]}
+      marital_c3: {members: [left_school_c]}
+      marital_c4: {members: [partner_c]}
+      marital_d1: {members: [parent_d]}
+      marital_d2: {members: [child_d]}
+      marital_d3: {members: [left_school_d]}
+      marital_d4: {members: [other_parent_d]}
+    spm_units:
+      unit_a: {members: [parent_a, child_a, left_school_a, grown_a]}
+      unit_b: {members: [parent_b, child_b, left_school_b, grown_b]}
+      unit_c: {members: [parent_c, child_c, left_school_c, partner_c]}
+      unit_d: {members: [parent_d, child_d, left_school_d, other_parent_d]}
+    households:
+      home_a: {members: [parent_a, child_a, left_school_a, grown_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b, left_school_b, grown_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, child_c, left_school_c, partner_c], state_code: {2026: DE}}
+      home_d: {members: [parent_d, child_d, left_school_d, other_parent_d], state_code: {2026: DE}}
+  output:
+    # The parent earns $450 and the child of 18 earns $1,000. The other adult has an own
+    # tax return and no income.
+    # First and third family: no entry shows who the other adult is, so everybody counts.
+    # ($450 - $90) + ($1,000 - $90) = $1,270, above $488 for four people.
+    # Second family: a child of 19. DSSM 3028.1 leaves out both grown children:
+    # $360 is above $324 for two people.
+    # Fourth family: the child's other parent is in the unit. $360 is below $405 for three
+    # people, and ($1,708 - $220) / 2 is above the $405 payment standard.
+    de_tanf_unit_is_unsettled: [true, false, true, false]
+    de_tanf_assistance_unit_size: [4, 2, 4, 3]
+    de_tanf: [0, 0, 0, 405]
+
+- name: Case 20, two adults and an only child on SSI.
+  period: 2026-10
+  input:
+    people:
+      grandparent_a: {age: {2026: 55}, employment_income_before_lsr: {2026: 25_320}, person_id: {2026: 1}}
+      parent_a: {age: {2026: 28}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child_a: {age: {2026: 5}, ssi: {2026-10: 700}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      grandparent_b: {age: {2026: 55}, person_id: {2026: 4}}
+      parent_b: {age: {2026: 28}, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      child_b: {age: {2026: 5}, ssi: {2026-10: 700}, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    spm_units:
+      unit_a: {members: [grandparent_a, parent_a, child_a], receives_tanf: {2026-09: true}}
+      unit_b: {members: [grandparent_b, parent_b, child_b], receives_tanf: {2026-09: true}}
+    households:
+      home_a: {members: [grandparent_a, parent_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [grandparent_b, parent_b, child_b], state_code: {2026: DE}}
+  output:
+    # DSSM 3028.2(6) gives TANF to one caretaker, which would be $241 for the parent.
+    # First family: with the grandparent's wages everybody counts.
+    # ($2,110 - $90 - $30) * 2/3 = $1,326.67, and ($1,708 - $1,326.67) / 2 = $190.
+    # Second family, without income: the child is left out. $324 for two adults.
+    de_tanf_unit_is_unsettled: [true, true]
+    de_tanf_assistance_unit_size: [3, 2]
+    de_tanf: [190, 324]
+
+- name: Case 21, entering who is in the unit when an aunt lives in the home.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_025}
+        de_tanf_earned_income_disregard_month: {2026-09: 4}
+        de_tanf_is_assistance_unit_member: {2026-09: true, 2026-10: true}
+      aunt: {age: {2026: 38}, de_tanf_is_assistance_unit_member: {2026-09: false, 2026-10: false}}
+      child: {age: {2026: 9}, de_tanf_is_assistance_unit_member: {2026-09: true, 2026-10: true}}
+    spm_units:
+      family:
+        members: [parent, aunt, child]
+        is_tanf_enrolled: {2026-09: true}
+        de_tanf_unit_is_unsettled: {2026-10: false}
+    households:
+      home: {members: [parent, aunt, child], state_code: {2026: DE}}
+  output:
+    # No entry of a relationship shows that somebody isn't the child's parent. With the
+    # unit entered, October is month 1: ($2,025 - $90 - $30) * 2/3 = $1,270. Two people:
+    # ($1,353 - $1,270) / 2 = $41.50, paid as $41.
+    de_tanf_assistance_unit_size: 2
+    de_tanf: 41
+
+- name: Case 22, parent ids that show an aunt isn't a child's parent.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, employment_income_before_lsr: {2026: 5_400}, person_id: {2026: 1}}
+      aunt_a: {age: {2026: 38}, person_id: {2026: 2}}
+      child_a: {age: {2026: 10}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      left_school_a: {age: {2026: 18}, employment_income_before_lsr: {2026: 12_000}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+    tax_units:
+      tax_a1: {members: [parent_a, child_a, left_school_a]}
+      tax_a2: {members: [aunt_a]}
+    marital_units:
+      marital_a1: {members: [parent_a]}
+      marital_a2: {members: [aunt_a]}
+      marital_a3: {members: [child_a]}
+      marital_a4: {members: [left_school_a]}
+    spm_units:
+      unit_a: {members: [parent_a, aunt_a, child_a, left_school_a]}
+    households:
+      home_a: {members: [parent_a, aunt_a, child_a, left_school_a], state_code: {2026: DE}}
+  output:
+    # The two parent ids of each child name the parent and somebody who lives elsewhere.
+    # So the aunt isn't a parent. A smaller unit without the one of 18 would still count
+    # her, and $360 is below $405 for three people. So everybody counts:
+    # ($450 - $90) + ($1,000 - $90) = $1,270, above $488 for four people.
+    # For the parent and the child alone, $360 is above $324. That is $0 too.
+    de_tanf_assistance_unit_size: 4
+    de_tanf: 0

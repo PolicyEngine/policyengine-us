@@ -1010,3 +1010,208 @@
     # The two children are 14 years apart, so the one of 18 isn't taken for the
     # small child's parent. The unit is two people, as in case 26.
     de_tanf: {2027: 648}
+
+- name: Case 28, the same year when somebody's place in the unit is open.
+  period: 2027
+  input:
+    people:
+      parent_a:
+        age: 40
+        tanf_gross_earned_income:
+          2027-01: 90
+          2027-02: 2_151
+          2027-03: 2_151
+          2027-04: 2_151
+          2027-05: 90
+          2027-06: 2_151
+          2027-07: 2_151
+          2027-08: 2_151
+          2027-09: 2_151
+          2027-10: 3_000
+          2027-11: 3_000
+          2027-12: 3_000
+        de_tanf_earned_income_disregard_month: {2027-01: 4}
+      adult_a: {age: 18}
+      child_a: {age: 3}
+      parent_b:
+        age: 40
+        own_children_in_household: 2
+        tanf_gross_earned_income:
+          2027-01: 90
+          2027-02: 2_151
+          2027-03: 2_151
+          2027-04: 2_151
+          2027-05: 90
+          2027-06: 2_151
+          2027-07: 2_151
+          2027-08: 2_151
+          2027-09: 2_151
+          2027-10: 3_000
+          2027-11: 3_000
+          2027-12: 3_000
+        de_tanf_earned_income_disregard_month: {2027-01: 4}
+      left_school_b: {age: 18}
+      child_b: {age: 3}
+      grandmother_c:
+        age: 40
+        person_id: 1
+        tanf_gross_earned_income:
+          2027-01: 90
+          2027-02: 2_151
+          2027-03: 2_151
+          2027-04: 2_151
+          2027-05: 90
+          2027-06: 2_151
+          2027-07: 2_151
+          2027-08: 2_151
+          2027-09: 2_151
+          2027-10: 3_000
+          2027-11: 3_000
+          2027-12: 3_000
+        de_tanf_earned_income_disregard_month: {2027-01: 4}
+      mother_c: {age: 18, person_id: 2, parent_1_id: 1}
+      child_c: {age: 3, person_id: 3, parent_1_id: 2}
+      parent_d:
+        age: 40
+        tanf_gross_earned_income:
+          2027-01: 90
+          2027-02: 2_151
+          2027-03: 2_151
+          2027-04: 2_151
+          2027-05: 90
+          2027-06: 2_151
+          2027-07: 2_151
+          2027-08: 2_151
+          2027-09: 2_151
+          2027-10: 3_000
+          2027-11: 3_000
+          2027-12: 3_000
+        de_tanf_earned_income_disregard_month: {2027-01: 4}
+      adult_d: {age: 38}
+      child_d: {age: 10}
+      parent_e:
+        age: 40
+        own_children_in_household: 1
+        tanf_gross_earned_income:
+          2027-01: 90
+          2027-02: 2_151
+          2027-03: 2_151
+          2027-04: 2_151
+          2027-05: 90
+          2027-06: 2_151
+          2027-07: 2_151
+          2027-08: 2_151
+          2027-09: 2_151
+          2027-10: 3_000
+          2027-11: 3_000
+          2027-12: 3_000
+        de_tanf_earned_income_disregard_month: {2027-01: 4}
+      other_parent_e: {age: 38, own_children_in_household: 1}
+      child_e: {age: 10}
+    spm_units:
+      unit_a:
+        members: [parent_a, adult_a, child_a]
+        is_tanf_enrolled:
+          2027-01: true
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: true
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+      unit_b:
+        members: [parent_b, left_school_b, child_b]
+        is_tanf_enrolled:
+          2027-01: true
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: true
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+      unit_c:
+        members: [grandmother_c, mother_c, child_c]
+        is_tanf_enrolled:
+          2027-01: true
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: true
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+      unit_d:
+        members: [parent_d, adult_d, child_d]
+        is_tanf_enrolled:
+          2027-01: true
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: true
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+      unit_e:
+        members: [parent_e, other_parent_e, child_e]
+        is_tanf_enrolled:
+          2027-01: true
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: true
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+    households:
+      home_a: {members: [parent_a, adult_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, left_school_b, child_b], state_code: DE}
+      home_c: {members: [grandmother_c, mother_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, adult_d, child_d], state_code: DE}
+      home_e: {members: [parent_e, other_parent_e, child_e], state_code: DE}
+  output:
+    # Without an entry, the one of 18 or 38 can be the small child's parent or not. So
+    # the months of the disregard run on, and three people count. January and May:
+    # 2 * $405 = $810. The other months until September: $2,031 is above $1,708.
+    # Second family: the parent of both. Two people, as in case 26: $648.
+    # Third and fifth family: a parent of the child, so three people and new months.
+    # ($1,708 - $1,354) / 2 = $177 for seven months: $810 + $1,239 = $2,049.
+    de_tanf: {2027: [810, 648, 2_049, 810, 2_049]}
+
+- name: Case 29, two earners, one of whom enters wages for a single month.
+  period: 2026-10
+  input:
+    people:
+      first_a: {age: {2026: 40}, employment_income_before_lsr: {2026: 18_000}, de_tanf_earned_income_disregard_month: {2026-07: 2}, own_children_in_household: {2026: 1}}
+      second_a: {age: {2026: 38}, tanf_gross_earned_income: {2026-09: 75}, own_children_in_household: {2026: 1}}
+      child_a: {age: {2026: 6}}
+    spm_units:
+      unit_a: {members: [first_a, second_a, child_a], is_tanf_enrolled: true}
+    households:
+      home_a: {members: [first_a, second_a, child_a], state_code: {2026: DE}}
+  output:
+    # The first parent's September wages read as zero (PolicyEngine/policyengine-core#810).
+    # The months run on. Month 5: $1,500 - $90 - $30 = $1,380. ($1,708 - $1,380) / 2 = $164.
+    de_tanf_countable_income: 1_380
+    de_tanf: 164

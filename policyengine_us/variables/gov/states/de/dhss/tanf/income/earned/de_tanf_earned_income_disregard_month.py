@@ -18,10 +18,12 @@ class de_tanf_earned_income_disregard_month(Variable):
         "months without TANF, so enter 1 then. When one household enters a "
         "month, others in the same run read zero for that month. A month with "
         "earnings of $90 or less doesn't count as one of the first 4 months, and "
-        "the 4 months start again. If TANF ends before the fourth month, enter 1 "
-        "when it returns. Earnings that one household enters for a month also "
-        "read as zero for the others, so enter every household's earnings for "
-        "that month."
+        "the 4 months start again. That needs entries that settle who is in the "
+        "assistance unit (see de_tanf_unit_is_unsettled). A month without "
+        "earnings doesn't start them again, because earnings that one household "
+        "enters for a month read as zero for the others. After a month without "
+        "work, enter 1 for the next month with earnings. Do the same if TANF "
+        "ended before the fourth month and returns."
     )
 
     def formula(person, period, parameters):
@@ -34,8 +36,12 @@ class de_tanf_earned_income_disregard_month(Variable):
         # is eligible for four additional months.
         p = parameters(last_month).gov.states.de.dhss.tanf.income.deductions
         earnings = person("de_tanf_gross_earned_income", last_month)
-        # Round the gap, because amounts are stored in single precision.
-        low_earnings = np.round(earnings - p.work_expense, 3) <= 0
+        # Zero can also mean that another household entered its earnings for that
+        # month. Round the gap, because amounts are stored in single precision.
+        low_earnings = (earnings > 0) & (np.round(earnings - p.work_expense, 3) <= 0)
         first_phase = previous <= p.earned_income_disregard.percentage_months
-        counted = where(low_earnings & first_phase, 0, previous)
+        # When a place in the unit is open, the new months could raise the grant
+        # above the manual's amount.
+        unsettled = person.spm_unit("de_tanf_unit_is_unsettled", period)
+        counted = where(low_earnings & first_phase & ~unsettled, 0, previous)
         return where(previous > 0, counted + 1, 0)

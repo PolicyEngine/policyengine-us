@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class de_tanf_dependent_care_deduction(Variable):
@@ -12,6 +13,12 @@ class de_tanf_dependent_care_deduction(Variable):
         "https://help.workworldapp.com/wwwebhelp/de_earned_income_disregards_tanf_and_ga.htm",
     )
     defined_for = StateCode.DE
+    documentation = (
+        "The care of a person outside the assistance unit isn't deducted. Enter "
+        "pre_subsidy_childcare_expenses for each child to show whose care a cost "
+        "is for. Without that entry, the family's whole cost counts, up to the "
+        "maximum for the members."
+    )
 
     def formula(spm_unit, period, parameters):
         # Per DSSM 4004.2(4): Dependent care as paid up to $200/month per
@@ -35,6 +42,20 @@ class de_tanf_dependent_care_deduction(Variable):
 
         # Cap at actual care expenses.
         childcare_expenses = spm_unit("childcare_expenses", period)
-        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
+        year = period.this_year
+        if has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", year
+        ):
+            # A cost entered for each child shows whose care it is. When the unit
+            # leaves somebody out, use each member's own cost and maximum.
+            # Without that entry, the family's whole cost counts.
+            cost = person("pre_subsidy_childcare_expenses", year)
+            total_cost = spm_unit.sum(cost)
+            share = cost / spm_unit.project(where(total_cost > 0, total_cost, 1))
+            own_cost = spm_unit.project(childcare_expenses) * share
+            members_cost = spm_unit.sum(min_(own_cost, max_per_person * care_recipient))
+            leaves_out = spm_unit.any(~is_member) & (total_cost > 0)
+            childcare_expenses = where(leaves_out, members_cost, childcare_expenses)
+        adult_care_expenses = spm_unit.sum(person("care_expenses", period) * is_member)
 
         return min_(childcare_expenses + adult_care_expenses, total_max)

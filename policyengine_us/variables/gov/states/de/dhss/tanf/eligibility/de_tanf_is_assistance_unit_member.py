@@ -83,6 +83,91 @@ def family_ties(person, period, age):
     return may_be_parent & ~counted_as_child, shown_as_child, paired_with_parent
 
 
+def unit_places(person, period, parameters):
+    """Who is outside the assistance unit, and whose place the entries leave open.
+
+    The first result is who is left out: a person on SSI and a grown child.
+
+    The second is whose place is open. An adult's place is open when the family
+    has another adult and nothing shows this one as a parent of somebody in the
+    home, as the spouse of somebody less than 12 years older or younger, or as a
+    woman whose baby is due. The person can be the child's other parent or
+    somebody whom DSSM 3028.1 leaves out, such as a partner, an aunt or a grown
+    child. When the only child gets SSI, every adult's place is open, because the
+    unit is one caretaker (DSSM 3028.2(6)).
+
+    The third is which open places can turn the result around when there is
+    income. Without a child in the unit, it is every adult's. Beside a grown child
+    who is left out, it is that of a person of 19 or older whose parent could be in
+    the family, and that of an adult who isn't a parent because every child has
+    two parent ids that name others.
+    """
+    year = period.this_year
+    unit = person.spm_unit
+    # DSSM 3028.1: a member must be "otherwise eligible", and SSI recipients
+    # aren't. Reported receipt counts too, for people whose SSI the model
+    # puts at zero.
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    # DSSM 3028.1 includes siblings under 18. DSSM 3027.1 adds a full-time
+    # student of 18 who will graduate before 19.
+    limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    age = person("age_in_month", period)
+    student = person("is_in_secondary_school", year) & person(
+        "de_tanf_meets_student_rule", period
+    )
+    is_18 = (age >= limit.non_student) & (age < limit.student)
+    # The rule is the same for older children. A person of 19 or older can
+    # also be a partner or another relative, so the entries must show that
+    # they are a child of the family.
+    may_be_parent, shown_as_child, paired_with_parent = family_ties(person, period, age)
+    is_older_child = (age >= limit.student) & shown_as_child
+    # DSSM 3028.1 and 3028.2 include the child's parents, a parent's spouse
+    # and a woman whose baby is due.
+    is_parent = person("is_parent", year)
+    is_married = person.marital_unit.nb_persons() == 2
+    p = parameters(period).gov.states.de.dhss.tanf.eligibility
+    due_soon = person("is_pregnant", year) & (
+        person("current_pregnancy_month", period) >= p.pregnancy_month
+    )
+    stays = is_parent | (is_married & ~paired_with_parent) | due_soon
+    # Without somebody old enough to be the parent, the 18-year-old can be
+    # the other parent of a young couple, or the caretaker relative (DSSM
+    # 3028.2).
+    has_older_relative = unit.max(age) - age >= PARENT_AGE_GAP
+    # A grown child can also be the parent of a small child. DSSM 3028.1
+    # then puts them in the unit and budgets their income.
+    grown_child = (
+        ((is_18 & ~student) | is_older_child)
+        & ~stays
+        & has_older_relative
+        & ~may_be_parent
+    )
+    left_out = receives_ssi | grown_child
+
+    is_adult = (age >= limit.non_student) & ~student
+    has_another_adult = unit.sum(is_adult & ~grown_child) > 1
+    has_child = unit.any(~is_adult & ~receives_ssi)
+    couple = person.marital_unit
+    is_spouse = is_married & (couple.max(age) - couple.min(age) < PARENT_AGE_GAP)
+    settled = (is_parent | is_spouse | due_soon) & has_child
+    is_open = is_adult & ~left_out & has_another_adult & ~settled
+    beside_grown_child = unit.any(grown_child & ~receives_ssi)
+    could_be_grown_child = (age >= limit.student) & has_older_relative
+    has_both_ids = (person("parent_1_id", year) != 0) & (
+        person("parent_2_id", year) != 0
+    )
+    is_no_parent = ~unit.any(~is_adult & ~has_both_ids)
+    may_mislead = is_open & (
+        ~has_child | ((could_be_grown_child | is_no_parent) & beside_grown_child)
+    )
+    return left_out, is_open, may_mislead
+
+
+def has_tanf_income(person, period):
+    earned = person("tanf_gross_earned_income", period)
+    return earned + person("tanf_gross_unearned_income", period) > 0
+
+
 class de_tanf_is_assistance_unit_member(Variable):
     value_type = bool
     entity = Person
@@ -104,7 +189,9 @@ class de_tanf_is_assistance_unit_member(Variable):
         "parent id, or an own_children_in_household of the parent. Everybody "
         "else in the family counts as a member, for example a partner, a "
         "grandparent or an aunt. Enter is_unmarried_partner_of_household_head "
-        "for a partner on the same tax return."
+        "for a partner on the same tax return. When the entries leave a place in "
+        "the unit open (see de_tanf_unit_is_unsettled), everybody in the family "
+        "can count, also a person on SSI and a grown child."
     )
     definition_period = MONTH
     default_value = True
@@ -118,41 +205,16 @@ class de_tanf_is_assistance_unit_member(Variable):
     # The first modeled grant is for October 2011. Before that month, everybody
     # counts as a member, so that a run for 2011 can read the earlier months.
     def formula_2011_10(person, period, parameters):
-        # DSSM 3028.1: a member must be "otherwise eligible", and SSI recipients
-        # aren't. Reported receipt counts too, for people whose SSI the model
-        # puts at zero.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # DSSM 3028.1 includes siblings under 18. DSSM 3027.1 adds a full-time
-        # student of 18 who will graduate before 19.
-        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("age_in_month", period)
-        student = person("is_in_secondary_school", period.this_year) & person(
-            "de_tanf_meets_student_rule", period
+        left_out, is_open, may_mislead = unit_places(person, period, parameters)
+        unit = person.spm_unit
+        # Without income of these people, a smaller unit can only bring the grant
+        # closer to the manual's amount. With it, the result can also be farther
+        # away than when everybody counts. So everybody counts until an entry
+        # settles the open place.
+        has_income = has_tanf_income(person, period) & (left_out | may_mislead)
+        # The months of the disregard don't start again in this family either.
+        has_month = person("de_tanf_earned_income_disregard_month", period) > 0
+        everybody_counts = (unit.any(may_mislead) & unit.any(has_income)) | (
+            unit.any(is_open) & unit.any(has_month)
         )
-        is_18 = (age >= limit.non_student) & (age < limit.student)
-        # The rule is the same for older children. A person of 19 or older can
-        # also be a partner or another relative, so the entries must show that
-        # they are a child of the family.
-        may_be_parent, shown_as_child, paired_with_parent = family_ties(
-            person, period, age
-        )
-        is_older_child = (age >= limit.student) & shown_as_child
-        # DSSM 3028.1 and 3028.2 include the child's parents, a parent's spouse
-        # and a woman whose baby is due.
-        parent_or_spouse = person("is_parent", period.this_year) | (
-            (person.marital_unit.nb_persons() == 2) & ~paired_with_parent
-        )
-        p = parameters(period).gov.states.de.dhss.tanf.eligibility
-        due_soon = person("is_pregnant", period.this_year) & (
-            person("current_pregnancy_month", period) >= p.pregnancy_month
-        )
-        grown_child = (
-            ((is_18 & ~student) | is_older_child) & ~parent_or_spouse & ~due_soon
-        )
-        # Without somebody old enough to be the parent, the 18-year-old can be
-        # the other parent of a young couple, or the caretaker relative (DSSM
-        # 3028.2).
-        has_older_relative = person.spm_unit.max(age) - age >= PARENT_AGE_GAP
-        # A grown child can also be the parent of a small child. DSSM 3028.1
-        # then puts them in the unit and budgets their income.
-        return ~receives_ssi & ~(grown_child & has_older_relative & ~may_be_parent)
+        return ~left_out | everybody_counts

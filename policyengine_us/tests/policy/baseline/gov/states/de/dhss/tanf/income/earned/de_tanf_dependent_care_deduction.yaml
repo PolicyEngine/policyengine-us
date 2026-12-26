@@ -277,3 +277,40 @@
     # ($1,353 - $920 + $175) / 2 = $304.
     de_tanf_dependent_care_deduction: [0, 175]
     de_tanf: [39, 304]
+
+- name: Case 14, a cost entered for each person shows whose care it is.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, employment_income_before_lsr: {2026: 6_000}}
+      child_a: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026-10: 700}, pre_subsidy_childcare_expenses: {2026: 2_100}}
+      sister_a: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, pre_subsidy_childcare_expenses: {2026: 0}}
+      parent_b: {age: {2026: 40}, employment_income_before_lsr: {2026: 6_000}}
+      child_b: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026-10: 700}, pre_subsidy_childcare_expenses: {2026: 0}}
+      sister_b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, pre_subsidy_childcare_expenses: {2026: 2_100}}
+      parent_c: {age: {2026: 40}, employment_income_before_lsr: {2026: 8_040}}
+      child_c: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026-10: 700}, pre_subsidy_childcare_expenses: {2026: 0}}
+      sister_c: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, pre_subsidy_childcare_expenses: {2026: 0}}
+      brother_c: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, pre_subsidy_childcare_expenses: {2026: 2_580}}
+      parent_d: {age: {2026: 40}, employment_income_before_lsr: {2026: 6_000}, own_children_in_household: {2026: 1}}
+      grandparent_d: {age: {2026: 66}, ssi: {2026-10: 700}, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}}
+      child_d: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a, sister_a], childcare_expenses: {2026: 2_100}}
+      unit_b: {members: [parent_b, child_b, sister_b], childcare_expenses: {2026: 2_100}}
+      unit_c: {members: [parent_c, child_c, sister_c, brother_c], childcare_expenses: {2026: 2_580}}
+      unit_d: {members: [parent_d, grandparent_d, child_d]}
+    households:
+      home_a: {members: [parent_a, child_a, sister_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b, sister_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, child_c, sister_c, brother_c], state_code: {2026: DE}}
+      home_d: {members: [parent_d, grandparent_d, child_d], state_code: {2026: DE}}
+  output:
+    # DSSM 4004.2(4): the person must be "receiving TANF", with up to $175 "per dependent
+    # child" of two or older. The child of 10 and the grandparent get SSI.
+    # First family: the care is for the child of 10. $500 - $90 = $410, above $324 for two.
+    # Second family: it is for the sister. $410 - $175 = $235.
+    # Third family: $215 for the brother, so $175. $670 - $90 - $175 = $405, not below $405.
+    # Fourth family: the care is for the grandparent. $410 is above $324 for two people.
+    de_tanf_dependent_care_deduction: [0, 175, 175, 0]
+    de_tanf: [0, 324, 0, 0]
