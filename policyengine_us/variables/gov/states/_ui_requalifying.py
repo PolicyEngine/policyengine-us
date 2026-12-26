@@ -8,15 +8,18 @@ from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_st
 )
 
 
-def meets_at_start(person, period, parameters, earliest, test, by_filing_day=False):
+def meets_at_start(
+    person, period, parameters, earliest, test, last_filing_day=0, maximum=None
+):
     """Return ``test`` with the amounts of the day each claim's benefit year began.
 
     An undated claim keeps the ordinary variable, including any override.
 
-    Set ``by_filing_day`` where the law takes the amounts of the day the claim is
-    filed. The benefit year begins on the Sunday of that week, so any day of the
-    week can be the filing day. If the first and the last give different results,
-    the inputs can't tell them apart, and the claim keeps the January 1 result.
+    Where the law takes the amounts of the day the claim is filed, pass
+    ``last_filing_day``, the number of days after the start on which a claim can
+    still be filed, and ``maximum``, the name of the state's maximum in the
+    parameter tree. The inputs don't show the filing day. If the possible filing
+    days give different results, the claim keeps the January 1 result.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     if np.ndim(days) != 1:
@@ -36,9 +39,17 @@ def meets_at_start(person, period, parameters, earliest, test, by_filing_day=Fal
 
     dated = meets_on(dates)
     keeps_january = days == 0
-    if by_filing_day:
-        end_of_week = meets_on(dates + np.timedelta64(6, "D"))
-        keeps_january = keeps_january | (dated != end_of_week)
+    if last_filing_day:
+        last = dates + np.timedelta64(last_filing_day, "D")
+        keeps_january = keeps_january | (dated != meets_on(last))
+        # A maximum can also change, and change back, between the two ends.
+        tree = person.simulation.tax_benefit_system.parameters
+        for value in tree.get_child(maximum).values_list:
+            begins = np.datetime64(value.instant_str, "D")
+            between = (dates < begins) & (begins < last)
+            if between.any():
+                on_change = meets_on(np.where(between, begins, dates))
+                keeps_january = keeps_january | (dated != on_change)
     if not keeps_january.any():
         return dated
     return np.where(keeps_january, test(parameters(period), True), dated)

@@ -81,5 +81,14 @@ class la_ui_meets_requalifying_test(Variable):
             parameters,
             "2025-01-01",
             meets_requirement,
-            by_filing_day=True,
+            # With good cause for filing late, the claim still counts from "the
+            # calendar week in which the individual becomes unemployed", if he
+            # registers "within a period of seven days after such first day" or
+            # "by mail within 14 days after the commencement of such
+            # unemployment" (La. Admin. Code tit. 40, pt. IV, § 325(B)(2)).
+            # Fourteen days after that week's Saturday are 20 after the start.
+            # The rule also allows the next day with itinerant service. It sets
+            # no limit for that day, so it is not covered here.
+            last_filing_day=20,
+            maximum="gov.states.la.lwc.unemployment_insurance.wba.max_amount",
         )
