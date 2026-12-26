@@ -95,6 +95,8 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
         ({"mt_ui_high_quarter_wages": 13_999}, False),
         ({"mt_ui_second_high_quarter_wages": 12_999}, False),
         ({"mt_ui_base_period_wages": 39_999}, False),
+        # Only eight weeks start from November 8 to December 31.
+        ({"weeks_unemployed": 9}, False),
     ],
 )
 def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
@@ -108,6 +110,7 @@ def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
         "mt_ui_high_quarter_wages": 14_000,
         "mt_ui_second_high_quarter_wages": 13_000,
         "mt_ui_base_period_wages": 40_000,
+        "weeks_unemployed": 8,
     }
     inputs = {2027: this_year, 2026: {**this_year, **last_years_input}}
     days = {2027: [-54, -54, -54], 2026: [0, 312, -53]}
