@@ -53,3 +53,88 @@
         # Payment standard: $241. $241 - $231 = $10, which meets the minimum.
         # A total of $231.01 would leave $9.99 and pay nothing.
         fl_tca: 10
+
+- name: Child support that a parent on SSI receives counts for the child
+  period: 2026-04
+  input:
+    people:
+      parent_a: &ssi_parent {age: {2026: 32}, ssi: 400, child_support_received: {2026: 3_600}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &child_aged_8 {age: {2026: 8}}
+      parent_b:
+        <<: *ssi_parent
+        child_support_received: {2026: 1_200}
+        pension_income: {2026: 1_200}
+      child_b: *child_aged_8
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+  output:
+    # DCF 1820.0700: support "is considered as the income of the child for whom
+    # the payment is intended". The parent's needs and pension stay out (DCF
+    # 2220.0409), so the child is alone in the group, at $180.
+    # a: $3,600 / 12 = $300 is above $180. b: $180 - $1,200 / 12 = $80.
+    fl_tca_monthly_unearned_income: [300, 0, 100, 0]
+    fl_tca: [0, 80]
+
+- name: Only the parts of the children in the filing unit count
+  period: 2026-04
+  input:
+    people:
+      parent_a: &ssi_parent_of_two {age: {2026: 40}, ssi: 400, child_support_received: {2026: 3_600}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &younger_child {age: {2026: 8}}
+      ssi_brother: {age: {2026: 15}, ssi: 400}
+      parent_b:
+        <<: *ssi_parent_of_two
+        child_support_received: {2026: 1_200}
+      child_b: *younger_child
+      student: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+    tax_units:
+      a: {members: [parent_a, child_a, ssi_brother]}
+      b: {members: [parent_b, child_b, student]}
+    spm_units:
+      a: {members: [parent_a, child_a, ssi_brother]}
+      b: {members: [parent_b, child_b, student]}
+    households:
+      a: {members: [parent_a, child_a, ssi_brother], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b, student], state_code: {2026: FL}}
+  output:
+    # The entry doesn't say which child the support is for, so each child has an
+    # equal part (DCF 1820.0112). A child on SSI and a student of 19 are outside
+    # the unit, and so are their parts. The child of 8 is alone in the group.
+    # a: $180 - $300 / 2 = $30. b: $180 - $100 / 2 = $130.
+    fl_tca: [30, 130]
+
+- name: Child support entered on a child or on a parent without SSI
+  period: 2026-04
+  input:
+    people:
+      ssi_parent: {age: {2026: 32}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      child_with_support: {age: {2026: 8}, child_support_received: {2026: 1_200}}
+      parent_b: {age: {2026: 32}, child_support_received: {2026: 1_200}, pre_subsidy_rent: {2026: 9_600}}
+      child_b: {age: {2026: 8}}
+      parent_c: {age: {2026: 32}, pre_subsidy_rent: {2026: 9_600}}
+      child_c: {age: {2026: 8}}
+      ssi_child_with_support: {age: {2026: 15}, ssi: 400, child_support_received: {2026: 1_200}}
+    tax_units:
+      a: {members: [ssi_parent, child_with_support]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c, ssi_child_with_support]}
+    spm_units:
+      a: {members: [ssi_parent, child_with_support]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c, ssi_child_with_support]}
+    households:
+      a: {members: [ssi_parent, child_with_support], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, ssi_child_with_support], state_code: {2026: FL}}
+  output:
+    # a: the child alone, $180 - $100 = $80. b: parent and child, $241 - $100 =
+    # $141. c: the support is the income of the child on SSI, who is outside the
+    # unit, so the parent and the child of 8 get $241.
+    fl_tca: [80, 141, 241]
