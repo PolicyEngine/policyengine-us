@@ -30,24 +30,32 @@ class mo_ssp_resource_eligible(Variable):
             living_arrangement != categories.NONE
         )
 
-        # The couple limit applies to property of either spouse when the
-        # claimant is married and living with the spouse (§ 1035.005.00).
-        # RSMo 208.010.1 also treats spouses separated to obtain medical or
-        # nursing care as living together, retaining the declared marriage.
-        personal_resources = person("ssi_countable_resources", period.this_year)
-        married = state_is_married(person, period.this_year)
-        countable_resources = where(
-            married,
-            state_couple_total(person, period.this_year, personal_resources),
-            personal_resources,
+        p = parameters(period).gov.states.mo.dss.ssp.eligibility.resource_limit
+        individual_limit = where(is_sab, p.sab.individual, p.snc.individual)
+        couple_limit = where(is_sab, p.sab.couple, p.snc.couple)
+        return ~(is_sab | is_snc) | meets_mo_ssp_resource_limit(
+            person, period, individual_limit, couple_limit
         )
 
-        p = parameters(period).gov.states.mo.dss.ssp.eligibility.resource_limit
-        sab_limit = where(married, p.sab.couple, p.sab.individual)
-        snc_limit = where(married, p.snc.couple, p.snc.individual)
-        resource_limit = where(is_sab, sab_limit, snc_limit)
-        # RSMo 208.010.2(7) allows resources "not to exceed" the limit, so a
-        # claimant exactly at the limit passes. Inputs are stored as float32,
-        # so compare whole cents.
-        resources = np.round(countable_resources.astype(np.float64), 2)
-        return ~(is_sab | is_snc) | (resources <= resource_limit)
+
+def meets_mo_ssp_resource_limit(person, period, individual_limit, couple_limit):
+    # The couple limit applies to property of either spouse when the
+    # claimant is married and living with the spouse (§ 1035.005.00).
+    # RSMo 208.010.1 also treats spouses separated to obtain medical or
+    # nursing care as living together, retaining the declared marriage.
+    personal_resources = person("ssi_countable_resources", period.this_year)
+    # Recover each person's cents before pooling, including at a couple limit.
+    personal_resources = np.rint(personal_resources.astype(np.float64) * 100)
+    married = state_is_married(person, period.this_year)
+    home = person.household.reference_entity.members_entity_id
+    apart = person.marital_unit.min(home) != person.marital_unit.max(home)
+    nonmedical = person("mo_ssp_separated_for_nonmedical_reasons", period)
+    married = married & ~(apart & person.marital_unit.any(nonmedical))
+    countable_resources = where(
+        married,
+        state_couple_total(person, period.this_year, personal_resources),
+        personal_resources,
+    )
+    # RSMo 208.010.2(7) allows resources "not to exceed" the limit.
+    limit = where(married, couple_limit, individual_limit)
+    return countable_resources <= np.floor(limit.astype(np.float64) * 100)

@@ -1,0 +1,152 @@
+- name: Unemployment brings income exactly to the charge
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 0
+    social_security: {2026: 8400}
+    total_unemployment_compensation: {2026: 3600}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1000
+  output:
+    mo_snc_countable_income: 1000
+    mo_ssp: 0
+
+- name: A one-cent shortfall preserves the allowance
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 0
+    social_security: {2026: 8400}
+    total_unemployment_compensation: {2026: 3599.88}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1000
+  output:
+    mo_snc_countable_income: 999.99
+    mo_ssp: 50
+
+- name: A $120 shortfall plus the $50 allowance
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 0
+    social_security: {2026: 8400}
+    total_unemployment_compensation: {2026: 2160}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1000
+  output:
+    mo_snc_countable_income: 880
+    mo_ssp: 170
+
+- name: A repayment cannot reduce gross Social Security
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 0
+    social_security: {2026: 12000}
+    total_unemployment_compensation: {2026: -1200}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1000
+  output:
+    mo_snc_countable_income: 1000
+    mo_ssp: 0
+
+- name: Reporting July alone leaves the annual amount spread over twelve months
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 0
+    social_security: {2026: 0}
+    total_unemployment_compensation: {2026: 3600}
+    is_receiving_unemployment_compensation: true
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1000
+  output:
+    mo_snc_countable_income: 300
+    mo_ssp: 206
+
+- name: Only a complete calendar concentrates benefits in July
+  period: 2026
+  input:
+    people:
+      scheduled:
+        <<: &resident
+          age: 75
+          ssi: {2026-01: 0, 2026-07: 0}
+          social_security: 10800
+          total_unemployment_compensation: 1200
+          mo_ssp_living_arrangement: {2026-01: RCF_LEVEL_I, 2026-07: RCF_LEVEL_I}
+          mo_snc_facility_base_charge: {2026-01: 1000, 2026-07: 1000}
+        is_receiving_unemployment_compensation:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: true
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      unscheduled: *resident
+    households:
+      first: {members: [scheduled], state_code: MO}
+      second: {members: [unscheduled], state_code: MO}
+  output:
+    mo_snc_countable_income:
+      2026-01: [900, 1000]
+      2026-07: [2100, 1000]
+    mo_ssp:
+      2026-01: [150, 0]
+      2026-07: [0, 0]
+
+- name: Two reported months still leave $1,200 spread evenly for each resident
+  period: 2026
+  input:
+    people:
+      partial:
+        <<: &claimant
+          age: 75
+          ssi: {2026-01: 0, 2026-07: 0, 2026-09: 0}
+          total_unemployment_compensation: 1200
+          mo_ssp_living_arrangement: {2026-01: RCF_LEVEL_I, 2026-07: RCF_LEVEL_I, 2026-09: RCF_LEVEL_I}
+          mo_snc_facility_base_charge: {2026-01: 1000, 2026-07: 1000, 2026-09: 1000}
+        is_receiving_unemployment_compensation: {2026-07: true, 2026-09: true}
+      unreported: *claimant
+    households:
+      first: {members: [partial], state_code: MO}
+      second: {members: [unreported], state_code: MO}
+  output:
+    mo_snc_countable_income:
+      2026-01: [100, 100]
+      2026-07: [100, 100]
+      2026-09: [100, 100]
+    mo_ssp:
+      2026-07: [206, 206]
+
+- name: Only the spouse receiving unemployment reaches the charge
+  period: 2026-07
+  input:
+    people:
+      first: &spouse
+        age: {2026: 75}
+        ssi: 0
+        social_security: {2026: 10800}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1000
+      second:
+        <<: *spouse
+        total_unemployment_compensation: {2026: 1212}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: MO}}
+  output:
+    mo_snc_countable_income: [900, 1001]
+    mo_ssp: [150, 0]

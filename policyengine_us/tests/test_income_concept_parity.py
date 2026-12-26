@@ -517,7 +517,7 @@ RULED_READS = {
     "la_oss": {"ssi"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
-    "mo_ssp": {"ssi"},
+    "mo_ssp": {"social_security", "ssi", "total_unemployment_compensation"},
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
     "pa_ssp": {"ssi"},
