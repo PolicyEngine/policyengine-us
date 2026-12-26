@@ -1,0 +1,1 @@
+Oklahoma's State Supplemental Payment uses the published 2027 standard of $1,585 a month for a person with an ineligible spouse, instead of a projected $1,587. Payments fall by up to $24 a year for people whose combined income is above $1,545 a month.
