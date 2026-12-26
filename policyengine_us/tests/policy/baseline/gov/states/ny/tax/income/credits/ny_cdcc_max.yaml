@@ -1,0 +1,18 @@
+- name: 2021 IT-216 Worksheet 1 limits the benefits deducted for two children
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 41500, dependent_care_employer_benefits: 10500}
+      first: {age: 5, is_tax_unit_dependent: true}
+      second: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [parent, first, second]
+        dependent_care_assistance_qualified_expenses: 20000
+        tax_unit_childcare_expenses: 20000
+    households:
+      household: {members: [parent, first, second], state_code: NY}
+  output:
+    dependent_care_assistance_exclusion: 10500
+    # Line 11 limits the exclusion to 5,000. min(20,000, 6,000) - 5,000.
+    ny_cdcc_max: 1000

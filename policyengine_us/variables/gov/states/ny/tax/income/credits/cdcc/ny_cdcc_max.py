@@ -10,6 +10,7 @@ class ny_cdcc_max(Variable):
     defined_for = StateCode.NY
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/606",  # (c)
+        "https://www.tax.ny.gov/pdf/2021/inc/it216i_2021.pdf#page=5",
         "https://www.tax.ny.gov/pdf/2022/inc/it216i_2022.pdf#page=4",
     )
 
@@ -27,6 +28,8 @@ class ny_cdcc_max(Variable):
         # New York cap and the expenses, each less the excluded employer
         # dependent care benefits (line 13). If zero or less, no credit.
         exclusion = tax_unit("dependent_care_assistance_exclusion", period)
+        # 2021 IT-216 Worksheet 1, line 11 uses New York's exclusion limit.
+        exclusion = exclusion - tax_unit("ny_dependent_care_addback", period)
         line_5 = max_(min_(cdcc_expenses, ny_cap) - exclusion, 0)
         lower_earnings = tax_unit("min_head_spouse_earned", period)
         return min_(line_5, lower_earnings)
