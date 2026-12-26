@@ -351,7 +351,7 @@
       home: {members: *special_circumstances_members, state_code: AZ}
   output:
     # $116,592 / 12 = $9,716 (level 6). Only 6 x 20 days are authorized.
-    # Six shares of $108,000 / 12 / 10 = $900 exceed the $5,040 ceiling.
+    # $108,000 / 12 x 120/160 = $6,750 exceeds the $5,040 ceiling.
     # Copay = 120 x $1.50 = $180. Benefit = 120 x $42 - $180 = $4,860.
     az_ccap_income_eligible: true
     az_ccap: 4_860
@@ -440,8 +440,6 @@
         employment_income: 36_000
         weekly_hours_worked_before_lsr: 40
       foster2:
-        # The infant alone incurs $18,000 / 12 = $1,500, above $1,283.
-        pre_subsidy_childcare_expenses: 18_000
         age: 0
         is_in_foster_care: true
         childcare_attending_days_per_month: 20
@@ -526,8 +524,6 @@
         weekly_hours_worked_before_lsr: 0
         is_disabled: false
       foster_infant:
-        # The infant alone incurs $18,000 / 12 = $1,500, above $1,283.
-        pre_subsidy_childcare_expenses: 18_000
         age: 0
         is_in_foster_care: true
         childcare_attending_days_per_month: 20
@@ -587,8 +583,9 @@
         az_ccap_copay: 0
     households: *special_circumstances_home
   output:
-    # $48,000 / 12 / 10 x 6 authorized children = $2,400.
-    az_ccap: 2_400
+    # Eight children attend 20 days each, including the 13-year-old.
+    # $48,000 / 12 x 120 authorized days / 160 days = $3,000.
+    az_ccap: 3_000
 
 - name: Known assisted invoices are preserved when one bill is unitemized.
   period: 2026-01
@@ -723,3 +720,114 @@
   output:
     # $42 x 20 = $840. Annual bills divided by 12 give $839.99, $840 and $840.01.
     az_ccap: [839.99, 840, 840]
+
+- name: A brother of 8 without care takes no share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      child: *center_age_3
+      sibling: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 10_080
+    households:
+      home: {members: [parent, child, sibling], state_code: AZ}
+  output:
+    # $840 - $10 = $830.
+    az_ccap: 830
+
+- name: A brother of 15 without care takes no share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      child: *center_age_3
+      sibling: {age: 15}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 10_080
+    households:
+      home: {members: [parent, child, sibling], state_code: AZ}
+  output:
+    # $840 - $10 = $830.
+    az_ccap: 830
+
+- name: A teen parent without care takes no share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *working_parent, age: 17}
+      child: {<<: *center_age_3, age: 1}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: [parent, child], state_code: AZ}
+  output:
+    # $500 - $10 = $490.
+    az_ccap: 490
+
+- name: A brother of 13 in care retains his uncovered share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      child: *center_age_3
+      sibling: {<<: *center_age_3, age: 13}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 10_080
+    households:
+      home: {members: [parent, child, sibling], state_code: AZ}
+  output:
+    # $840 x 20/40 - $10 = $410.
+    az_ccap: 410
+
+- name: A foster infant attends twice as often as the uncovered child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *working_parent, employment_income: 48_000}
+      child: {<<: *center_age_3, age: 0, is_in_foster_care: true}
+      sibling: {<<: *center_age_4, childcare_attending_days_per_month: 10}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      home: {members: [parent, child, sibling], state_code: AZ}
+  output:
+    # min($2,000 x 20/30, $64.15 x 20) = $1,283.
+    az_ccap: 1_283
+
+- name: A family bill in another unit does not cap an itemized charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *working_parent
+      b: {<<: *center_age_3, pre_subsidy_childcare_expenses: 10_080}
+      c: *working_parent
+      d: *center_age_3
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d], spm_unit_pre_subsidy_childcare_expenses: 10_080}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: AZ}
+      second: {members: [c, d], state_code: AZ}
+  output:
+    # Each unit pays $10,080 / 12 - $10 = $830.
+    az_ccap: [830, 830]
