@@ -15,10 +15,10 @@
         social_security_retirement: 12_408
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
       child:
         age: 10
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -75,22 +75,22 @@
       spouse:
         age: 40
         employment_income: 14_400
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
       child1:
         age: 4
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
       child2:
         age: 6
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
       child3:
         age: 8
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
       child4:
         age: 10
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
       child5:
         age: 12
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -150,7 +150,7 @@
         social_security_retirement: 12_641.88
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -175,7 +175,7 @@
         social_security_retirement: 12_642
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -200,7 +200,7 @@
         social_security_retirement: 12_642.12
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -225,7 +225,7 @@
         social_security_retirement: 12_173.88
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -250,7 +250,7 @@
         social_security_retirement: 12_174
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -275,7 +275,7 @@
         social_security_retirement: 12_174.12
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -301,7 +301,7 @@
       spouse:
         age: 40
         employment_income: 10_800.12
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -328,7 +328,7 @@
       spouse:
         age: 40
         employment_income: 10_800.12
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -355,7 +355,7 @@
       spouse:
         age: 40
         employment_income: 10_800.12
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -381,7 +381,7 @@
         social_security_retirement: 12_828
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -613,11 +613,10 @@
       spouse:
         age: 66
         social_security_retirement: 6_000
-        ssi_receives_public_income_maintenance: true
-        ok_ssp_is_excluded: true
+        ok_ssp_included_in_tanf_benefit: true
       child:
         age: 10
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -645,14 +644,13 @@
       claimant:
         age: 66
         social_security_retirement: 12_408
-        ssi_receives_public_income_maintenance: true
-        ok_ssp_is_excluded: true
+        ok_ssp_included_in_tanf_benefit: true
       spouse:
         age: 40
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
       child:
         age: 10
-        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
         members: [claimant, spouse]
@@ -668,3 +666,55 @@
   output:
     # OAC 340:15-1-5(d): no one may be in both an SSP and a TANF benefit.
     ok_ssp: [0, 0, 0]
+
+- name: Case 25, both spouses receive SNAP alone and the spouse earns 0 a month.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+        ssi_receives_public_income_maintenance: true
+      spouse:
+        age: 40
+        employment_income: 0
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 1_532 - (1_034 - 20) exceeds the monthly maximum of 40.
+    ok_ssp: [480, 0]
+
+- name: Case 26, both spouses receive SNAP alone and the spouse earns 1200 a month.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+        ssi_receives_public_income_maintenance: true
+      spouse:
+        age: 40
+        employment_income: 14_400
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 1_034 - 20 + (1_200 - 65) / 2 = 1_581.50, above 1_532.
+    ok_ssp: [0, 0]

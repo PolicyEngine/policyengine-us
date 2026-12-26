@@ -20,11 +20,8 @@ class ok_ssp(Variable):
         "https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html",
     )
     documentation = (
-        "Set ssi_receives_public_income_maintenance for an ineligible spouse "
-        "who is included in a TANF benefit. Oklahoma then ignores the spouse's "
-        "income and uses the standard for an individual. For a recipient or an "
-        "aged, blind or disabled spouse who is included in one, set "
-        "ok_ssp_is_excluded too; no one may be in both benefits."
+        "When an ineligible spouse's needs are included in a TANF benefit, "
+        "Oklahoma ignores that spouse's income and uses the individual standard."
     )
     defined_for = "ok_ssp_eligible"
 
@@ -63,7 +60,7 @@ class ok_ssp(Variable):
         # NOTE: (c)(5)(B)(ii) also leaves out the part of a spouse's income
         # used for the children's TANF when the spouse is not in the grant,
         # as does OAC 317:35-5-42(l)(3). That part is not modeled, so all of the spouse's income counts.
-        in_tanf = person("ssi_receives_public_income_maintenance", period.this_year)
+        in_tanf = person("ok_ssp_included_in_tanf_benefit", period.this_year)
         ineligible_spouse = ineligible_spouse & ~in_tanf[np.maximum(spouse, 0)]
         own = person("ok_ssp_own_countable_income", period)
         combined = person("ok_ssp_countable_income", period)

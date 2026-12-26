@@ -14,14 +14,11 @@ class ok_ssp_eligible(Variable):
         in_facility = person("ssi_lives_in_medical_treatment_facility", period) | (
             arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
         )
-        # NOTE: OAC 340:15-1-5(d) bars a person whose needs are in a TANF
-        # case. Calculated TANF is not tested here, to avoid a TANF/SSP cycle;
-        # the TANF unit leaves out SSP recipients instead. Reported receipt
-        # (ssi_receives_public_income_maintenance) is not tested either: it
-        # also covers SSI and SNAP, which do not bar SSP. Set
-        # ok_ssp_is_excluded for a person in a TANF case.
+        # OAC 340:15-1-5(d) and 340:15-1-4(8) bar inclusion in both benefits.
+        # Use reported inclusion because calculated TANF depends on SSP.
         return (
             person("is_ssi_eligible", period)
+            & ~person("ok_ssp_included_in_tanf_benefit", period.this_year)
             & ~in_facility
             & ~person("is_incarcerated", period)
             & ~person("ok_ssp_is_excluded", period)
