@@ -194,7 +194,9 @@ def filing_group_links(person, period):
     # entered number places a person.
     pregnant = person("is_pregnant", year) & (spouse < 0)
     unclear = (unclear | (child & ~placed) | pregnant) & (entered < 0)
-    together = unit.any(unclear)
+    # With no child count, parent id or number for anyone, nothing tells whether
+    # a second adult is the other parent, so everyone stays in one group.
+    together = unit.any(unclear) | ~unit("or_erdc_family_entered", period)
     join([(member, together) for member in group_member_indices(unit)])
     return links, together
 
@@ -205,7 +207,10 @@ class or_erdc_filing_group_id(Variable):
     definition_period = MONTH
     label = "Oregon ERDC filing group number within the SPM unit"
     documentation = (
-        "Numbers the families that apply separately. A child is grouped with "
+        "Numbers the families that apply separately. When nobody in the SPM unit "
+        "has a child count, a parent id or an entered group number, everyone is "
+        "one group and the tax filers are the caretakers. Enter own children or "
+        "parent ids to separate families. A child is then grouped with "
         "the head of the return that lists the child, the parents whom "
         "parent_1_id and parent_2_id name, a parent known from "
         "own_children_in_household, and these people's spouses. Any other "
@@ -266,12 +271,15 @@ class or_erdc_filing_group_unclear(Variable):
     label = "Oregon ERDC entries don't show who belongs to the filing group"
     documentation = (
         "True when or_erdc_filing_group_id keeps everyone in the SPM unit "
-        "together because a child count has more than one reading, a child "
-        "has no parent shown at home, or a pregnancy has no spouse entered. "
-        "Only tax filers are caretakers then. If several of them live there, all "
-        "have a disability and none gets cash assistance, care is only paid when "
-        "each child in paid care is on the return of a filer who works, no other "
-        "parent at home is free, and the income is below the limit for two. Enter "
+        "together because nobody has a child count, a parent id or a group "
+        "number, a child count has more than one reading, a child has no parent "
+        "shown at home, or a pregnancy has no spouse entered. The tax filers are "
+        "the caretakers then, and care is paid by their work hours. If several "
+        "of them live there and all have a disability, those hours are zero. "
+        "Care is then only paid when a child count or parent id is entered, "
+        "nobody gets cash assistance, each child in paid care is on the return "
+        "of a filer who works, no other parent at home is free, and the income "
+        "of everyone who could be a caretaker is below the limit for two. Enter "
         "parent ids to show who belongs together."
     )
     defined_for = StateCode.OR

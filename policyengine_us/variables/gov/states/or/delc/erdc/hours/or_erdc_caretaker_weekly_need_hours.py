@@ -48,8 +48,11 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         filer_hours = lowest_able_hours(filer)
 
         # The same guide also counts class hours (p. 435) and study time
-        # (p. 438). They aren't entries, but full time and part time have a
-        # fewest number of hours. These count for a tax filer who works. When
+        # (p. 438). It adds study time to the need before the need is rounded up
+        # to 20 or 40 hours. OAR 414-175-0023(5)(a)(D) adds it to the 20 or 40
+        # hours, and we follow the guide. Class hours aren't entries, but full
+        # time and part time have a fewest number of hours. These count for a tax
+        # filer who works. When
         # somebody works, they also count for a part-time student who isn't a
         # filer or has a disability. A filer without a disability who studies
         # and reports no work hours still has none.
@@ -91,9 +94,19 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         without_students = lowest_hours(
             weekly_hours, hours_known & ~school_counts, np.inf
         )
+        # A part-time student has fewer than 12 class hours, so there is also a
+        # highest number of hours that she can have.
+        most_part_time = lowest_hours(
+            work_hours + p.hours.school.part_time_most,
+            hours_known & school_counts & part_time,
+            np.inf,
+        )
         own_hours = where(
             spm_unit.any(hours_known & school_counts),
-            min_(max_(filer_hours, own_hours), without_students),
+            min_(
+                max_(filer_hours, own_hours),
+                min_(without_students, most_part_time),
+            ),
             own_hours,
         )
         # When a caretaker studies and none in the group has known hours, the
@@ -110,20 +123,30 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         group_hours = where(no_known_hours, max_(own_hours, stand_in), own_hours)
 
         # Where the entries can't tell who belongs to the group, the work hours of
-        # the caretakers who file count. When all of several have a disability,
-        # these are zero. Then the need is only certain, however the entries are
-        # read, when each child in paid care is on the return of a caretaker who
-        # works, no other parent at home is free to provide care, and the income
-        # is below the limit for two, the lowest that a new applicant can face.
+        # all tax filers count, those of a student of 18 included. When all of
+        # several have a disability, these are zero. Then the need is only
+        # certain, however the entries are read, when each child in paid care is
+        # on the return of a caretaker who works, no other parent at home is free
+        # to provide care, and the income is below the limit for two, the lowest
+        # that a new applicant can face. The income is the highest of any reading:
+        # the earnings of a parent who doesn't file count too, and nobody's loss
+        # lowers it.
         filing = filer & is_caretaker
+        member = person("or_erdc_filing_group_member", period)
+        parent = member & person("is_parent", year)
+        income = p.income.countable_income
+        earned = add(person, period, income.earned_sources)
+        counted = person("or_erdc_countable_earned_income", period)
+        other_income = add(person, period, income.sources) - counted
+        highest_income = spm_unit.sum(
+            member * max_(other_income + earned * (is_caretaker | parent), 0)
+        )
         units = unit.reference_entity.members_entity_id
         paid_care = person("or_erdc_eligible_child", period) & (
             person("pre_subsidy_childcare_expenses", period) > 0
         )
         own_filer_works = person.tax_unit.max(where(filing & works, units, -1)) == units
-        free_parent = person("is_parent", year) & ~(
-            filer | unable_to_care | works | full_time | part_time
-        )
+        free_parent = parent & ~(filer | unable_to_care | works | full_time | part_time)
         month = period.start.month
         update_month = p.income.limit_update_month or month
         months_since_update = (month - update_month) % MONTHS_IN_YEAR
@@ -132,15 +155,18 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         monthly_fpg = fpg(2, state_group, limit_date, parameters) / MONTHS_IN_YEAR
         lowest_limit = np.ceil(monthly_fpg * p.income.fpl_rate.initial)
         need_shown = (
-            ~spm_unit.any(filing & ~unable_to_care)
+            spm_unit("or_erdc_family_entered", period)
+            & ~spm_unit.any(filing & ~unable_to_care)
             & ~spm_unit.any((paid_care & ~own_filer_works) | free_parent)
-            & (spm_unit("or_erdc_countable_income", period) < lowest_limit)
+            & (highest_income < lowest_limit)
             & ~spm_unit("or_erdc_categorically_eligible", period)
         )
-        unclear_hours = where(
-            need_shown,
-            lowest_hours(work_hours, filing & works),
-            lowest_able_hours(filing),
+        # A parent who works but doesn't file then counts beside the caretakers,
+        # with her fewest school hours when she studies.
+        other_parent = parent & ~filer
+        shown_hours = lowest_hours(
+            work_hours + other_parent * school_hours, (filing | other_parent) & works
         )
+        unclear_hours = where(need_shown, shown_hours, lowest_able_hours(filing))
         unclear = spm_unit("or_erdc_filing_group_unclear", period)
         return where(unclear & spm_unit.any(filing), unclear_hours, group_hours)

@@ -23,8 +23,8 @@ class or_erdc_caretaker(Variable):
         is_parent = person("is_parent", year)
         numbered = person("or_erdc_filing_group_override", period) > 0
         # An adult dependent who is only expecting a child isn't a caretaker.
-        # Where the entries can't tell whose child a count refers to, only
-        # tax filers are caretakers.
+        # Where the entries can't tell whose child a count refers to, the tax
+        # filers are the caretakers. That includes a student of 18 who files.
         unclear = unit("or_erdc_filing_group_unclear", period)
         adult = member & ~child
         shown = adult & (filer | numbered | (is_parent & ~unclear))
@@ -39,4 +39,9 @@ class or_erdc_caretaker(Variable):
         first, second = co_resident_parent_indices(person, year)
         beside_adult = parent & filer & (first < 0) & (second < 0)
         young = where(unit.any(adult), beside_adult, parent | filer)
-        return adult | (member & child & young)
+        nothing_entered = ~unit("or_erdc_family_entered", period)
+        return where(
+            unclear & (unit.any(filer) | nothing_entered),
+            member & (filer | (adult & numbered)),
+            adult | (member & child & young),
+        )

@@ -4,6 +4,9 @@ description: Oregon counts at least this many weekly hours of class and study ti
 # University. A credit is at least one hour of class a week, and the worker
 # guide adds 5 hours of study time to fewer than 12 class hours: 9 + 5 = 14.
 values:
+  # The rule took effect on this day. The state describes its change of March
+  # 2025 as one about distance learning, so the study hours are taken to start
+  # with the rule.
   2023-07-01: 14
 
 metadata:
@@ -11,6 +14,12 @@ metadata:
   period: week
   label: Oregon ERDC full-time college student fewest weekly school hours
   reference:
+    - title: OAR 414-175-0023(5)(a)(D), study hours, in the Early Learning Council packet of February 25, 2026
+      href: https://www.oregon.gov/delc/Documents/Early%20Learning%20Council%20Meeting%20Packet%2002.25.26.pdf#page=81
+    - title: OAR 414-175-0023, history note (adopted effective July 1, 2023)
+      href: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-414-175-0023
+    - title: DELC rulemaking page (the change of March 1, 2025 is about distance learning)
+      href: https://www.oregon.gov/delc/about-us/Pages/rule-making.aspx
     - title: Oregon OPEN worker guide (DE 2818), Study time
       href: https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=438
     - title: Portland State University, Enrollment status
