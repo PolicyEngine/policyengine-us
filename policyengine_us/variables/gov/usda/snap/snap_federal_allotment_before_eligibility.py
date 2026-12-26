@@ -9,12 +9,14 @@ class snap_federal_allotment_before_eligibility(Variable):
     documentation = (
         "Calculated federal SNAP allotment, including the federal minimum for "
         "one- and two-person units, before any state supplement and before "
-        "eligibility screening."
+        "eligibility screening. For a Minnesota family on MFIP, the food part of "
+        "its MFIP grant."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.10#e_2_ii",
         "https://www.govinfo.gov/content/pkg/CFR-2017-title7-vol4/pdf/CFR-2017-title7-vol4-sec273-10.pdf#page=8",
         "https://www.govinfo.gov/content/pkg/FR-2017-01-06/pdf/2016-30663.pdf#page=30",
+        "https://www.revisor.mn.gov/statutes/cite/142G.26#stat.142G.26.3",
     )
     unit = USD
 
@@ -28,4 +30,10 @@ class snap_federal_allotment_before_eligibility(Variable):
             spm_unit("snap_unit_size", period) > p.min_allotment.maximum_household_size
         )
         uplift = larger_unit & np.isin(allotment, p.low_allotment_uplift)
-        return allotment + uplift
+        allotment = allotment + uplift
+        # Minn. Stat. 142G.26, subd. 3: nobody gets both SNAP and MFIP's food
+        # portion for a month. A family with MFIP cash gets the food portion. One
+        # whose income leaves only food from MFIP gets the larger of the two.
+        mfip_food = spm_unit("mn_mfip_food_assistance", period)
+        gets_mfip_cash = (mfip_food > 0) & (spm_unit("mn_mfip", period) > 0)
+        return where(gets_mfip_cash, mfip_food, max_(allotment, mfip_food))

@@ -30620,6 +30620,32 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11368
   state: open
+- id: us-mn:mfip-family-wage-level-whole-dollars
+  program: mfip
+  years:
+    from: 2026
+    type: calendar
+    note: Compared for the standards effective October 1, 2026.
+  question: Is the MFIP family wage level exactly 110 percent of the transitional standard, or that amount in whole dollars?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes section 142G.17, subdivision 7
+    url: https://www.revisor.mn.gov/statutes/cite/142G.17#stat.142G.17.7
+  - kind: manual
+    citation: Minnesota Combined Manual 0020.09, MFIP assistance standards, issue date 10/2026
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_002009
+  readings:
+    statute: The family wage level "is 110 percent of the transitional standard", which is $1,939.30 for four people.
+    other: The manual's table gives whole dollars, $1,939 for four people and $1,260 for two.
+  example: In October 2026 a parent and three children with $900 in monthly wages get $668.80 in cash under the statute's amount and $668.50 under the table's.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/mn_mfip_family_wage_level.py
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/eligibility/mn_mfip_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13014
+  state: unreviewed
 - id: us-wi:school-property-credit-lookup-tables
   program: school-property-tax-credit
   years:

@@ -1,10 +1,10 @@
 description: Minnesota places households whose only income comes from these sources at the lowest income level under the Energy Assistance Program.
 values:
   2025-10-01:
-    # MFIP is part of tanf. The Diversionary Work Program has no input. The
-    # lowest income level is read as an income percentile of zero for the pay
-    # share; the income limit still applies.
-    - tanf
+    # The Diversionary Work Program has no input. The lowest income level is
+    # read as an income percentile of zero for the pay share; the income limit
+    # still applies.
+    - mn_eap_mfip_cash
     - general_assistance
     - ssi
 metadata:
