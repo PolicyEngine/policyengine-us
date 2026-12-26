@@ -5,8 +5,9 @@ description: The Department of Agriculture requires an elderly or disabled SNAP 
 # affected model month. Individual certification/recertification dates and
 # state administrative implementation dates are not modeled here.
 # On a data file without any heating or cooling input, this limit is switched
-# off (snap_utility_allowance_type). Changing this value there gives exactly
-# $0, which is not an estimate of the limit's effect.
+# off (snap_utility_allowance_type), unless a household's rent and bills rule
+# out a heating or cooling cost of its own. For all others, changing this value
+# there gives exactly $0, which is not an estimate of the limit's effect.
 values:
   0000-01-01: false
   2025-07-04: true
