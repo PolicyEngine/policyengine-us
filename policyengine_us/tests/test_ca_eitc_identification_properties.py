@@ -10,6 +10,9 @@ filing a joint return, have a valid SSN or federal ITIN?" (2020 FTB 3514
 instructions and 2024 FTB 3514 booklet, Step 1). The 2019 instructions ask both
 for a Social Security number that allows them to work.
 
+FTB doesn't take an ITIN that has expired or been revoked. The model has no
+input for that, so every ITIN here is a valid one.
+
 NUMBERS lists the kinds of number the model tells apart. For every pair of them
 that a filer and spouse can hold, every kind that a child can hold, and
 households drawn by Hypothesis:
@@ -20,10 +23,10 @@ households drawn by Hypothesis:
    ITIN, and then get the CalEITC they would get with numbers valid for work.
 3. A filer who loses their number gets no CalEITC, so the loss never raises it.
 
-Children's numbers set the child count and never decide whether the filers
-pass. The filers are 35 and have only wages, below the income limit, so nothing
-but their numbers can make them ineligible. Everyone has a has_tin entry, which
-keeps Core from filling in its default, true.
+The same rule decides which children count. A child who doesn't count never stops
+the filers from passing. The filers are 35 and have only wages, below the income
+limit, so nothing but their numbers can make them ineligible. Everyone has a
+has_tin entry, which keeps Core from filling in its default, true.
 """
 
 import numpy as np
@@ -51,6 +54,7 @@ VALID_FOR_WORK = {"citizen_ssn", "green_card_ssn", "work_permit_ssn"}
 VARIANTS = ("as_drawn", "valid_for_work", "head_lost", "spouse_lost")
 OUTPUTS = (
     "ca_eitc",
+    "ca_eitc_child_count",
     "ca_eitc_eligible",
     "filer_meets_eitc_identification_requirements",
 )
@@ -160,13 +164,18 @@ def test_filer_and_spouse_need_an_accepted_number(year, households):
     federal = results["filer_meets_eitc_identification_requirements"]
 
     # Worked out from the numbers entered, not from the model.
+    accepted = VALID_FOR_WORK if year < 2020 else set(NUMBERS) - {"none"}
     held = [set(_filer_numbers(drawn, "as_drawn")) for drawn in households]
     all_valid_for_work = np.array([numbers <= VALID_FOR_WORK for numbers in held])
-    all_have_one = np.array(["none" not in numbers for numbers in held])
-    passes = all_valid_for_work if year < 2020 else all_have_one
+    passes = np.array([numbers <= accepted for numbers in held])
+    children = [
+        sum(child in accepted for child in drawn["children"]) for drawn in households
+    ]
 
     np.testing.assert_array_equal(federal["as_drawn"], all_valid_for_work)
     np.testing.assert_array_equal(eligible["as_drawn"], passes)
+    for variant in VARIANTS:
+        np.testing.assert_array_equal(results["ca_eitc_child_count"][variant], children)
     # Everyone has wages, so a filer who passes gets a credit.
     assert eligible["valid_for_work"].all()
     assert (credit["valid_for_work"] > 0).all()
