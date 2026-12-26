@@ -1,0 +1,1 @@
+Correct Florida Temporary Cash Assistance: a child counts through the month of the 18th or 19th birthday, the earnings of married students and of pregnant students who are 19 or live alone count, SSI recipients and older brothers or sisters of 19 in high school are left out of the family, and a child who lives alone doesn't qualify.

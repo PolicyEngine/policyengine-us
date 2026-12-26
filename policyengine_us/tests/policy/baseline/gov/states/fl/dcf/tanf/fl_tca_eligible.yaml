@@ -308,7 +308,8 @@
       b: {members: [undocumented_applicant, citizen_parent], state_code: {2026: FL}}
   output:
     # One person at tier I gets $180, not the $241 for two. The second
-    # applicant fails the citizenship rule, so nobody is in that group.
+    # applicant fails the citizenship rule, so nobody qualifies there. The size
+    # is then the whole SPM unit's, and nothing is paid on it.
     fl_tca_eligible: [true, false]
     fl_tca: [180, 0]
     fl_tca_assistance_group_size: [1, 2]
@@ -363,6 +364,78 @@
   output:
     fl_tca_eligible: [false, true, false]
     fl_tca: [0, 241, 0]
+
+- name: A child or student who lives alone has no parent or relative to live with
+  period: 2026-04
+  input:
+    people:
+      alone: &lone_student
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        pre_subsidy_rent: {2026: 12_000}
+      alone_month_two:
+        <<: *lone_student
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 2
+      alone_aged_16: {age: {2026: 16}, pre_subsidy_rent: {2026: 12_000}}
+      parent: {age: {2026: 40}}
+      with_parent: *lone_student
+    tax_units:
+      a: {members: [alone]}
+      b: {members: [alone_month_two]}
+      c: {members: [alone_aged_16]}
+      d: {members: [parent, with_parent]}
+    spm_units:
+      a: {members: [alone]}
+      b: {members: [alone_month_two]}
+      c: {members: [alone_aged_16]}
+      d: {members: [parent, with_parent]}
+    households:
+      a: {members: [alone], state_code: {2026: FL}}
+      b: {members: [alone_month_two], state_code: {2026: FL}}
+      c: {members: [alone_aged_16], state_code: {2026: FL}}
+      d: {members: [parent, with_parent], state_code: {2026: FL}}
+  output:
+    # Section 414.095(2)(a)4: "A minor child must reside with a parent or
+    # parents, with a relative caretaker" or, as a teen parent with a child, in
+    # an approved setting. Month two is before month nine.
+    fl_tca: [0, 0, 0, 241]
+
+- name: A citizen outside the group does not qualify the person who is left
+  period: 2026-04
+  input:
+    people:
+      undocumented_parent: &undocumented_renter {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, pre_subsidy_rent: {2026: 12_000}}
+      ssi_child_a: &ssi_child {age: {2026: 8}, receives_ssi: true}
+      ssi_parent: {age: {2026: 32}, receives_ssi: true, pre_subsidy_rent: {2026: 12_000}}
+      undocumented_child: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}}
+      parent_c: &citizen_renter {age: {2026: 32}, pre_subsidy_rent: {2026: 12_000}}
+      ssi_child_c: *ssi_child
+      parent_d: *citizen_renter
+      child_d: {age: {2026: 8}}
+    tax_units:
+      a: {members: [undocumented_parent, ssi_child_a]}
+      b: {members: [ssi_parent, undocumented_child]}
+      c: {members: [parent_c, ssi_child_c]}
+      d: {members: [parent_d, child_d]}
+    spm_units:
+      a: {members: [undocumented_parent, ssi_child_a]}
+      b: {members: [ssi_parent, undocumented_child]}
+      c: {members: [parent_c, ssi_child_c]}
+      d: {members: [parent_d, child_d]}
+    households:
+      a: {members: [undocumented_parent, ssi_child_a], state_code: {2026: FL}}
+      b: {members: [ssi_parent, undocumented_child], state_code: {2026: FL}}
+      c: {members: [parent_c, ssi_child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d], state_code: {2026: FL}}
+  output:
+    # Section 414.095(2)(a)1: "An applicant must be a United States citizen, or a
+    # qualified noncitizen". An SSI recipient is outside the group (rule
+    # 65A-4.208(5)(a), F.A.C.). In a and b the person who is left is neither, so
+    # nobody can get the grant. In c the parent is a citizen: $180 for one.
+    # In d nobody receives SSI: $241 for two.
+    fl_tca: [0, 0, 180, 241]
 
 - name: The Florida school input reaches the age test
   period: 2026-04

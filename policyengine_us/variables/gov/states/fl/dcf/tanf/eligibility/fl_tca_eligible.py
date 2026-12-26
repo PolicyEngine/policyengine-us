@@ -13,16 +13,22 @@ class fl_tca_eligible(Variable):
     defined_for = StateCode.FL
 
     def formula(spm_unit, period, parameters):
-        # A minor child, or a pregnancy far enough along (section 414.095(5)).
+        # A minor child who lives with somebody (section 414.095(2)(a)4), or a
+        # pregnancy far enough along (section 414.095(5)). Somebody must also be
+        # left to pay for: the only child may receive SSI, but not everybody.
         members = spm_unit.members
-        demographic_eligible = spm_unit.any(
+        in_unit = members("fl_tca_is_in_filing_unit", period)
+        lives_with_somebody = spm_unit("spm_unit_size", period.this_year) > 1
+        has_child = lives_with_somebody & spm_unit.any(
             members("fl_tca_minor_child", period)
-            | members("fl_tca_pregnancy_eligible", period)
         )
+        pregnant = spm_unit.any(members("fl_tca_pregnancy_eligible", period) & in_unit)
+        demographic_eligible = (has_child & spm_unit.any(in_unit)) | pregnant
 
-        # Use federal immigration eligibility (at least one citizen or qualified immigrant)
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        # Use federal immigration eligibility (at least one citizen or qualified
+        # immigrant among the people who are left)
+        immigration_eligible = spm_unit.any(
+            members("is_citizen_or_legal_immigrant", period.this_year) & in_unit
         )
 
         # Must pass both income tests

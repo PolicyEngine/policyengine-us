@@ -1,0 +1,74 @@
+# The rent of $12,000 a year is $1,000 a month. Tier I pays $180 for one person,
+# $241 for two and $303 for three (Appendix A-5).
+
+- name: A student of 19 is outside the group of a parent and a younger sister
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_of_siblings {age: {2026: 43}, pre_subsidy_rent: {2026: 12_000}}
+      sister_a: &sister_of_siblings {age: {2026: 7}}
+      aged_19: &student_of_siblings
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_600}
+        survivor_benefits: {2026: 1_200}
+      parent_b: *parent_of_siblings
+      sister_b: *sister_of_siblings
+      aged_18:
+        <<: *student_of_siblings
+        age: {2026: 18}
+    tax_units:
+      a: {members: [parent_a, sister_a, aged_19]}
+      b: {members: [parent_b, sister_b, aged_18]}
+    spm_units:
+      a: {members: [parent_a, sister_a, aged_19]}
+      b: {members: [parent_b, sister_b, aged_18]}
+    households:
+      a: {members: [parent_a, sister_a, aged_19], state_code: {2026: FL}}
+      b: {members: [parent_b, sister_b, aged_18], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.208(2)(c) includes "minor siblings". At 19 the student isn't
+    # one, so neither the student's needs nor income count: $241 - $0 = $241.
+    # At 18 the student is one. The wages don't count, but the benefits of
+    # $1,200 / 12 = $100 do: $303 - $100 = $203.
+    fl_tca_assistance_group_size: [2, 3]
+    fl_tca: [241, 203]
+
+- name: An SSI recipient is outside the group
+  period: 2026-04
+  input:
+    people:
+      ssi_parent: {age: {2026: 32}, ssi: 400, employment_income_before_lsr: {2026: 3_000}, pre_subsidy_rent: {2026: 12_000}}
+      child_a: &child_aged_8 {age: {2026: 8}}
+      parent_b: &working_parent {age: {2026: 32}, employment_income_before_lsr: {2026: 3_000}, pre_subsidy_rent: {2026: 12_000}}
+      child_b: *child_aged_8
+      parent_c: *working_parent
+      ssi_child: {age: {2026: 8}, receives_ssi: true}
+      ssi_parent_d: {age: {2026: 32}, ssi: 400, pre_subsidy_rent: {2026: 12_000}}
+      ssi_child_d: {age: {2026: 8}, ssi: 400}
+    tax_units:
+      a: {members: [ssi_parent, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, ssi_child]}
+      d: {members: [ssi_parent_d, ssi_child_d]}
+    spm_units:
+      a: {members: [ssi_parent, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, ssi_child]}
+      d: {members: [ssi_parent_d, ssi_child_d]}
+    households:
+      a: {members: [ssi_parent, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, ssi_child], state_code: {2026: FL}}
+      d: {members: [ssi_parent_d, ssi_child_d], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.208(5)(a) keeps SSI recipients out. DCF 2220.0409 leaves out
+    # their needs and income, and lets a parent qualify when the only child
+    # receives SSI.
+    # Wages are $3,000 / 12 = $250. Less $200, half of the other $50 counts: $25.
+    # a: the child alone, $180 - $0 = $180.
+    # b: parent and child, $241 - $25 = $216.
+    # c: the parent alone, $250 - $90 = $160 is below $180, so $180 - $25 = $155.
+    # d: nobody is left.
+    fl_tca: [180, 216, 155, 0]
