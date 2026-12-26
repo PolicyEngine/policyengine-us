@@ -12,16 +12,21 @@ def family_heads(person, year):
     tax_id = tax.reference_entity.members_entity_id
     marriage = person.marital_unit
     married_across_units = marriage.min(tax_id) != marriage.max(tax_id)
-    child = person("is_child", year)
+    minor = person("is_child", year)
+    # Section 01(10)(c): use secondary school attendance at 18 as a
+    # proxy for full-time study with expected completion before age 19.
+    child = minor | (
+        (person("age", year) == 18) & person("is_in_secondary_school", year)
+    )
     # Section 63(6) also requires no children in common living at home.
     first, second = co_resident_parent_indices(person, year)
-    shared = child & (first >= 0) & (second >= 0) & (tax_id[first] != tax_id[second])
+    shared = minor & (first >= 0) & (second >= 0) & (tax_id[first] != tax_id[second])
     parent = np.zeros(person.count, dtype=bool)
     parent[first[shared]] = True
     parent[second[shared]] = True
     return (
         person("is_tax_unit_head", year)
-        & ~child
+        & ~minor
         & tax.any(child)
         & (tax.min(unit) == tax.max(unit))
         & ~tax.any(married_across_units | parent)
@@ -52,8 +57,9 @@ class nd_tanf_family_resources_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.ND
     reference = (
-        # N.D.A.C. 75-02-01.2-21, -22, -37, -40 and -63(6), PDF pages 17-19, 29-31, 42
-        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=17",
+        # N.D.A.C. 75-02-01.2-01(10)(c), -21, -22, -37, -40 and -63(6)
+        # PDF pages 4, 17-19, 29-31, 42
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=4",
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_05_10.htm",
     )
 

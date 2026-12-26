@@ -526,3 +526,37 @@
         household_other_real_estate_equity: {"2026": 2000}
   output:
     nd_tanf: 0
+
+- name: A sister whose only child is 18 and in secondary school shares the lot.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 1175
