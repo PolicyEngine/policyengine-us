@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
 
 
 class pell_grant_dependent_available_income(Variable):
@@ -29,6 +30,10 @@ class pell_grant_dependent_available_income(Variable):
         p = parameters(period).gov.ed.pell_grant
         if not p.uses_sai:
             return 0
-        agi = person("dependent_adjusted_gross_income", period)
-        untaxed_income = add(person, period, p.sai.income.untaxed_income_sources)
-        return agi + untaxed_income
+
+        def amount(year):
+            agi = person("dependent_adjusted_gross_income", year)
+            untaxed_income = add(person, year, p.sai.income.untaxed_income_sources)
+            return agi + untaxed_income
+
+        return from_income_year(person, period, amount)

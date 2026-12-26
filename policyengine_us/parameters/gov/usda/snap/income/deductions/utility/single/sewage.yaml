@@ -30,6 +30,36 @@ metadata:
     href: https://snapqcdata.net/sites/default/files/2022-12/FY%202020%20SNAP%20QC%20Technical%20Documentation.pdf#page=175
   - title: FY 2021 SNAP QC Technical Documentation, Table F.7
     href: https://snapqcdata.net/sites/default/files/2024-05/FY%202021%20Tech%20Doc.pdf#page=138
+  - title: Alaska SNAP Manual, Addendum 4 (utility standards effective October 1, 2026)
+    href: http://dpaweb.hss.state.ak.us/manuals/fs/addenda/addendum_4.htm
+  - title: Code of Colorado Regulations, 10 CCR 2506-1, 4.407.31(C)(3) (effective October 1, 2026)
+    href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12742&fileName=10%20CCR%202506-1#page=182
+  - title: DC DHS ESA SNAP Policy Manual, Table 25.3.e (effective October 1, 2026)
+    href: https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=376
+  - title: "Illinois DHS MR #26.26 (utility standards effective with October 2026 issuances)"
+    href: https://www.dhs.state.il.us/page.aspx?item=180098
+  - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards as of October 1, 2026)
+    href: https://secure.in.gov/fssa/dfr/files/3000.pdf#page=6
+  - title: Michigan MDHHS Reference Table 255, RFB 2026-008 (effective October 1, 2026)
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/255.pdf#page=1
+  - title: Montana SNAP 602-4, Shelter Deductions (effective October 1, 2026)
+    href: https://dphhs.mt.gov/assets/hcsd/snapmanual/SNAP602.4.pdf#page=8
+  - title: North Dakota SNAP Release 26.7 (effective October 1, 2026)
+    href: https://www.nd.gov/dhs/policymanuals/SNAP/Content/Policy%20Update%20Documentation/2026/SNAP%20Release%2026.7%20Effective%2010.1.2026.pdf#page=4
+  - title: Nebraska DHHS SNAP Monthly Deductions (effective October 1, 2026)
+    href: https://dhhs.ne.gov/Guidance%20Docs/SNAP%20Monthly%20Deductions.pdf
+  - title: Ohio ODJFS Food Assistance Change Transmittal 112 (effective October 1, 2026)
+    href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2026/FACT_112_October_1_2026_Mass_Change.pdf#page=2
+  - title: Oregon ODHS Transmittal OEP-PT-26-033 (effective October 1, 2026)
+    href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26033.pdf#page=3
+  - title: Pennsylvania SNAP Handbook, Chapter 560, Appendix A (effective October 1, 2026)
+    href: http://services.dpw.state.pa.us/oimpolicymanuals/snap/560_Income_Deductions/560_Appendix_A.htm
+  - title: South Dakota DSS SNAP Policy and Procedure Manual, 10410 (in the October 2026 and December 2026 editions)
+    href: https://dss.sd.gov/docs/economicassistance/snap/snapmanual.pdf#page=197
+  - title: Wisconsin DHS Operations Memo 26-32 (effective October 1, 2026)
+    href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-32.pdf#page=3
+  - title: West Virginia Income Maintenance Manual, Chapter 4, Appendix B (effective October 1, 2026)
+    href: https://bfa.wv.gov/media/40020/download?inline#page=403
 AK_C:
   2010-01-01: 0
   2017-10-01: 43
@@ -41,6 +71,7 @@ AK_C:
   2023-10-01: 59
   2024-10-01: 59
   2025-10-01: 61
+  2026-10-01: 63
 AK_N:
   2010-01-01: 0
   2017-10-01: 60
@@ -52,6 +83,7 @@ AK_N:
   2023-10-01: 44
   2024-10-01: 44
   2025-10-01: 45
+  2026-10-01: 47
 AK_NW:
   2010-01-01: 0
   2017-10-01: 58
@@ -63,6 +95,7 @@ AK_NW:
   2023-10-01: 49
   2024-10-01: 47
   2025-10-01: 48
+  2026-10-01: 50
 AK_SC:
   2010-01-01: 0
   2017-10-01: 47
@@ -74,6 +107,7 @@ AK_SC:
   2023-10-01: 63
   2024-10-01: 63
   2025-10-01: 65
+  2026-10-01: 67
 AK_SE:
   2010-01-01: 0
   2017-10-01: 66
@@ -85,6 +119,7 @@ AK_SE:
   2023-10-01: 78
   2024-10-01: 79
   2025-10-01: 81
+  2026-10-01: 84
 AK_SW:
   2010-01-01: 0
   2017-10-01: 79
@@ -96,6 +131,7 @@ AK_SW:
   2023-10-01: 52
   2024-10-01: 53
   2025-10-01: 54
+  2026-10-01: 56
 AL:
   2010-01-01: 0
   2018-10-01: 0
@@ -137,6 +173,7 @@ CO:
   2023-10-01: 67
   2024-10-01: 69
   2025-10-01: 71
+  2026-10-01: 73
 CT:
   2010-01-01: 0
   2018-10-01: 0
@@ -154,6 +191,7 @@ DC:
   2023-10-01: 84
   2024-10-01: 88
   2025-10-01: 90
+  2026-10-01: 93
 DE:
   2010-01-01: 0
   2017-10-01: 78
@@ -223,6 +261,7 @@ IL:
   2023-10-01: 62
   2024-10-01: 76
   2025-10-01: 78
+  2026-10-01: 80
 IN:
   # Indiana SUA is effective May 1, not the federal fiscal year.
   # Starting FY2026 (10/1/2025), Indiana aligned with the federal cycle.
@@ -234,6 +273,7 @@ IN:
   2022-05-01: 59
   2023-05-01: 60
   2025-10-01: 62
+  2026-10-01: 65
 KS:
   2010-01-01: 0
   2018-10-01: 0
@@ -283,6 +323,7 @@ MI:
   2023-10-01: 109
   2024-10-01: 115
   2025-10-01: 119
+  2026-10-01: 123
 MN:
   2010-01-01: 0
   2018-10-01: 0
@@ -317,6 +358,7 @@ MT:
   2023-10-01: 105
   2024-10-01: 113
   2025-10-01: 116
+  2026-10-01: 121
 NC:
   2010-01-01: 0
   2018-10-01: 0
@@ -334,6 +376,7 @@ ND:
   2023-10-01: 118
   2024-10-01: 123
   2025-10-01: 126
+  2026-10-01: 130
 NE:
   2010-01-01: 0
   2017-10-01: 50
@@ -345,6 +388,7 @@ NE:
   2023-10-01: 60
   2024-10-01: 62
   2025-10-01: 63
+  2026-10-01: 65
 NH:
   2010-01-01: 0
   2018-10-01: 0
@@ -412,6 +456,7 @@ OH:
   2023-10-01: 102
   2024-10-01: 105
   2025-10-01: 108
+  2026-10-01: 112
 OK:
   2010-01-01: 0
   2018-10-01: 0
@@ -428,6 +473,7 @@ OR:
   2023-10-01: 59
   2024-10-01: 63
   2025-10-01: 65
+  2026-10-01: 67
 PA:
   2010-01-01: 0
   2017-10-01: 56
@@ -439,6 +485,7 @@ PA:
   2023-10-01: 70
   2024-10-01: 72
   2025-10-01: 128
+  2026-10-01: 132
 RI:
   2010-01-01: 0
   2018-10-01: 0
@@ -462,6 +509,7 @@ SD:
   2023-10-01: 103
   2024-10-01: 106
   2025-10-01: 109
+  2026-10-01: 113
 TN:
   2010-01-01: 0
   2018-10-01: 0
@@ -519,6 +567,7 @@ WI:
   # WI DHS Ops Memo 26-22: new FNS-approved SUA values; Ops Memo 26-30
   # sets the effective date to 2026-05-01.
   2026-05-01: 112
+  2026-10-01: 120
 WV:
   2010-01-01: 0
   2017-10-01: 74
@@ -530,6 +579,7 @@ WV:
   2023-10-01: 79
   2024-10-01: 86
   2025-10-01: 88
+  2026-10-01: 91
 WY:
   2010-01-01: 0
   2018-10-01: 0

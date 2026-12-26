@@ -1,0 +1,35 @@
+Source: https://apps.legislature.ky.gov/law/kar/titles/921/003/035/
+Section 5, opening sentence and subsection (4), and the history note, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 35f4f2731bd993cbc067368042e56c22216bdb53990f5646daf4b2c9d4d323c9
+
+Section 5.
+
+Certification Process for Specific Households. Pursuant to 7 C.F.R. 273.11, certain households have circumstances that are substantially different from other households and therefore shall require special or additional certification procedures.
+
+(4)
+
+A household with a member ineligible due to failure to provide a Social Security number, delinquency in payment of court-ordered child support through the Department of Income Support, Child Support Enforcement Program in accordance with 921 KAR 3:027, Section 3(11), or ineligible immigrant status shall be processed as established in this subsection.
+
+(a)
+
+All resources of an ineligible member shall be considered available to the remaining household members.
+
+(b)
+
+A pro rata share, as established in 7 C.F.R. 273.11(c)(2)(ii), of the ineligible member's income shall be attributed to remaining household members.
+
+(c)
+
+The twenty (20) percent earned income deduction shall be applied to the pro rata share of earnings.
+
+(d)
+
+The ineligible member's share of dependent care and shelter expenses shall not be counted.
+
+(e)
+
+The ineligible member shall not be included as established in subsection (3)(c) of this section.
+
+HISTORY: (6 Ky.R. 171; eff. 10-3-1979; 8 Ky.R. 82; 192; eff. 9-2-1981; 540; eff. 2-1-1982; 950; eff. 4-7-1982; 9 Ky.R. 279; eff. 9-8-1982; 1067; eff. 4-6-1983; 1256; eff. 6-1-1983; 10 Ky.R. 183; eff. 8-3-1983; 969; eff. 3-2-1984; 11 Ky.R. 89; eff. 8-7-1984; 1340; eff. 4-9-1985; 12 Ky.R. 1789; eff. 6-10-1986; 17 Ky.R. 1867; eff. 12-18-1990; 18 Ky.R. 893; eff. 10-16-1991; 2047; eff. 2-7-1992; 19 Ky.R. 317; eff. 8-28-1992; 21 Ky.R. 647; eff. 9-21-1994; 2825; eff. 6-21-1995; Recodified from 904 KAR 3:035, 10-30-1998; Am. 25 Ky.R. 2216; eff. 5-19-1999; 30 Ky.R. 126; 636; eff. 8-20-2003; TAm eff. 10-27-2004; TAm eff. 1-27-2006; 33 Ky.R. 254; 800; eff. 9-20-2006; 35 Ky.R. 1934; 2074; eff. 3-11-2009; 37 Ky.R. 1918; 2427; eff. 5-6-2011; 38 Ky.R. 1804; eff. 6-20-2012; 41 Ky.R. 205; 1074; eff. 11-19-2014; 42 Ky.R. 614; eff. 11-18-2015; 42 Ky.R. 2841; 43 Ky.R. 42; 218; eff. 8-17-2016; 45 Ky.R. 202, 1680; eff. 12-12-2018; TAm eff. 6-24-2021; 47 Ky.R. 591, 1416, 1594, 2401; eff. 7-21-2021.)
+
+Technical Amendment: 6/24/2021

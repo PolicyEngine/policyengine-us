@@ -348,3 +348,251 @@
     # of withholding or estimated payments, even if no return was required.
     eitc_demographic_eligible: false
     basic_standard_deduction: 2_450
+
+- name: 2025 student who is her mother's qualifying child gets no EITC with a child of her own
+  period: 2025
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 10_000
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # IRC 32(c)(1)(B) overrides (A)(i). Without it: 34% x $10,000 = $3,400, below
+    # the $4,328 maximum and the $23,350 phaseout start (Rev. Proc. 2024-40, p. 9).
+    eitc_demographic_eligible: false
+    eitc: 0
+
+- name: 2025 claimed 30-year-old parent keeps the EITC because she fails the qualifying child age test
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 5_000
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Not a student or disabled, so not a qualifying child (IRC 152(c)(3)). The
+    # dependent bar in IRC 32(c)(1)(A)(ii)(III) covers only filers without a
+    # qualifying child. 34% x $5,000 = $1,700.
+    eitc_demographic_eligible: true
+    eitc: 1_700
+
+- name: 2025 Publication 596 Rule 10 example, 22-year-old student who is her mother's qualifying child
+  period: 2025
+  input:
+    people:
+      student:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 5_700
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # Pub. 596 (2025) PDF p.16. Without the bar: 34% x $5,700 = $1,938.
+    eitc_demographic_eligible: false
+    eitc: 0
+
+- name: 2025 Publication 596 Rule 10 example, the mother meets the filing exception
+  period: 2025
+  input:
+    people:
+      student:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 5_700
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # Pub. 596 (2025) PDF p.16: a mother who needn't file, and files only for a
+    # refund of withheld tax, has no qualifying child here. 34% x $5,700 = $1,938.
+    eitc_demographic_eligible: true
+    eitc: 1_938
+
+- name: 2025 claimed student who does not live with the claimant keeps the EITC
+  period: 2025
+  input:
+    people:
+      student:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 5_700
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: false
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # Fails the residency test in IRC 152(c)(1)(B). 34% x $5,700 = $1,938.
+    eitc_demographic_eligible: true
+    eitc: 1_938
+
+- name: 2025 joint filers with a child keep the EITC when one spouse is claimed and lives with the claimant
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 10_000
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      spouse:
+        age: 20
+        is_tax_unit_spouse: true
+        is_full_time_student: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    # A person who files a joint return is not a qualifying child (IRC
+    # 152(c)(1)(E)). 34% x $10,000 = $3,400.
+    eitc_demographic_eligible: true
+    eitc: 3_400
+
+- name: 2025 disabled childless filer entered as a parent's qualifying child gets no EITC
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 26
+        is_tax_unit_head: true
+        employment_income: 5_000
+        is_permanently_and_totally_disabled: true
+        is_qualifying_child_of_another_taxpayer: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    # Pub. 596 (2025) PDF p.18, Rule 13 example: the filer pays more than half of
+    # their own support, so nobody can claim them, but the support test does not
+    # count here (IRC 32(c)(3)(A)). Without the bar: 7.65% x $5,000 = $382.50.
+    eitc_demographic_eligible: false
+    eitc: 0
+
+- name: 2025 qualifying child bar applies to each tax unit separately
+  period: 2025
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 10_000
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      student_child:
+        age: 5
+        is_tax_unit_dependent: true
+      parent:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 5_000
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      parent_child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      student_unit:
+        members: [student, student_child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+      parent_unit:
+        members: [parent, parent_child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      student_household:
+        members: [student, student_child]
+        state_code: TX
+      parent_household:
+        members: [parent, parent_child]
+        state_code: TX
+  output:
+    # The first and second cases above in one run.
+    eitc_demographic_eligible: [false, true]
+    eitc: [0, 1_700]

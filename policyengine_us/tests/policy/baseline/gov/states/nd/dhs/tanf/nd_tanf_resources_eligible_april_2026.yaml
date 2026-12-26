@@ -414,3 +414,25 @@
     # $15,001 + $0 > $15,000.
     nd_tanf_countable_real_estate_equity: 0
     nd_tanf_resources_eligible: false
+
+- name: An SSI child and the child's assets stay out of the asset test.
+  period: 2026-04
+  input:
+    people:
+      at_limit: {age: {2026: 50}, bank_account_assets: {2026: 9_000}}
+      child1: {age: {2026: 8}, ssi: 100, bank_account_assets: {2026: 16_000}}
+      over_limit: {age: {2026: 50}, bank_account_assets: {2026: 9_001}}
+      child2: {age: {2026: 8}, ssi: 100}
+    spm_units:
+      first: {members: [at_limit, child1]}
+      second: {members: [over_limit, child2]}
+    tax_units:
+      first_return: {members: [at_limit, child1]}
+      second_return: {members: [over_limit, child2]}
+    households:
+      first_home: {members: [at_limit, child1], state_code: {2026: ND}}
+      second_home: {members: [over_limit, child2], state_code: {2026: ND}}
+  output:
+    # One person is left in each unit, so the limit is $9,000, not $15,000.
+    nd_tanf_resources_eligible: [true, false]
+    nd_tanf: [523, 0]
