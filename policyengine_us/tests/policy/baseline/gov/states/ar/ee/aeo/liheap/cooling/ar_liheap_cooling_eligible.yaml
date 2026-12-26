@@ -147,7 +147,7 @@
 # Manual section 4.8.2: a household in subsidized housing that receives a utility bill and is
 # not reimbursed may be eligible. Case 2's first worker (MCI 1_525, a cooling cost and an
 # electric bill) also receives housing assistance and still gets the FY2026 1510-1569 cell, 77
-# for 1&2: the subsidy exclusion applies only to the utilities-in-rent route.
+# for 1&2: there is no reimbursement for the bill.
 - name: Case 7, a subsidized household with its own electric bill receives the summer grant.
   period: 2026
   absolute_error_margin: 0.01
@@ -182,11 +182,10 @@
 #    although the allowance is above the electric bill alone.
 # 2. An allowance of 2_399.99 leaves a cent uncovered: a burden, so 77.
 # 3-4. An allowance of 2_400 or 2_400.01 covers every bill. The household has a burden only if the
-#    allowance cannot be applied to the electric bill. No input says so, and the model assumes a
-#    burden: 77.
+#    allowance cannot be applied to the electric bill. Neither reports that restriction, so both get 0.
 # 5. The first household in public housing: 77.
 # 6-7. An electric bill of a cent is a bill and pays 77. With none, summer pays nothing.
-- name: Case 8, a utility allowance does not take the summer grant from a subsidized household with an electric bill.
+- name: Case 8, an applicable allowance must leave some part of the total utility bills unpaid.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -203,8 +202,26 @@
     receives_housing_assistance: [true, true, true, true, false, true, true]
     is_in_public_housing: [false, false, false, false, true, false, false]
   output:
-    ar_liheap_cooling_eligible: [true, true, true, true, true, true, false]
-    ar_liheap_cooling: [77, 77, 77, 77, 77, 77, 0]
+    ar_liheap_cooling_eligible: [true, true, false, false, true, true, false]
+    ar_liheap_cooling: [77, 77, 0, 0, 77, 77, 0]
+
+- name: Case 8a, an allowance that cannot pay the electric bill leaves a burden under section 4.8.2.
+  period: 2026
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    employment_income: 22_880
+    ssi: 0
+    ar_tea: 0
+    receives_housing_assistance: true
+    gas_expense: 900
+    pre_subsidy_electricity_expense: 1_500
+    hud_utility_allowance: 2_400
+    ar_liheap_subsidy_cannot_apply_to_electric_bill: true
+  output:
+    ar_liheap_cooling_eligible: true
+    ar_liheap_cooling: 77
 
 # FY2027 size two: the chart prints a monthly limit of $3,217 (x12 = 38_604), and the manual
 # rounds monthly countable income to the nearest dollar (FFY 2026 page 49). Two earners' wages add up to

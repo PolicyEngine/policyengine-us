@@ -32,18 +32,8 @@ class ar_liheap_cooling_eligible(Variable):
         income_limit = spm_unit("ar_liheap_income_limit", period)
         # Plan item 3.3 (page 13) and manual section 4.8.1 (page 54) find an
         # energy burden in a utility bill the household receives, and summer
-        # pays electric benefits only, so the household's own electric bill is
-        # enough. No Arkansas text asks for a cooling cost, so
-        # has_cooling_expense is not read.
-        # A household in subsidized housing whose bill a stipend or allowance
-        # reimburses shows a burden when the subsidy "does not cover the entire
-        # utility bill or cannot be applied toward the utility expense eligible
-        # for a LIHEAP benefit" (section 4.8.2, page 55). No input says which
-        # bills a subsidy can be applied to, so hud_utility_allowance cannot
-        # decide the test and is not read: a subsidized household with its own
-        # electric bill is assumed to show a burden, even where the subsidy
-        # covers every bill and the manual would deny it (figure 8, page 56).
-        pays_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
+        # pays electric benefits only. No separate cooling cost is required.
+        electricity = spm_unit("pre_subsidy_electricity_expense", period)
         # Plan item 3.3 also makes unsubsidized renters with utilities included
         # in the rent eligible.
         subsidized = spm_unit.household("is_in_public_housing", period) | spm_unit(
@@ -52,5 +42,26 @@ class ar_liheap_cooling_eligible(Variable):
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
         )
-        responsible = pays_electric_bill | (utilities_in_rent & ~subsidized)
+        # Section 4.8.2 (page 55) tests the full bill covered by the subsidy.
+        # Count tenant-paid utilities in cents, excluding telephone service
+        # and avoiding a second count of the primary heating bill.
+        bills = np.rint(electricity.astype(np.float64) * 100)
+        for source in (
+            "gas_expense",
+            "bottled_gas_expense",
+            "fuel_oil_expense",
+            "wood_expense",
+            "coal_expense",
+            "other_heating_fuel_expense",
+            "cooking_fuel_expense",
+            "water_expense",
+            "sewage_expense",
+            "trash_expense",
+        ):
+            bills += np.rint(spm_unit(source, period).astype(np.float64) * 100)
+        allowance = spm_unit.household("hud_utility_allowance", period)
+        uncovered = bills > np.rint(allowance.astype(np.float64) * 100)
+        restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_electric_bill", period)
+        direct = (electricity > 0) & (~subsidized | uncovered | restricted)
+        responsible = direct | (utilities_in_rent & ~subsidized)
         return (size > 0) & (income <= income_limit) & responsible
