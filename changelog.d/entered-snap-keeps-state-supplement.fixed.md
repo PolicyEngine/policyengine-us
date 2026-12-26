@@ -1,1 +1,0 @@
-Under a reform that starts Medicaid's work rules early in a state whose supplement requires Medicaid, a household that enters its January SNAP gets the supplement that its ordinary Medicaid enrollment allows.
