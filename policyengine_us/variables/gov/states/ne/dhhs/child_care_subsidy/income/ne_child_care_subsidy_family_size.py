@@ -8,9 +8,10 @@ class ne_child_care_subsidy_family_size(Variable):
     label = "Nebraska Child Care Subsidy family size"
     documentation = (
         "The SPM unit represents one subsidy applicant family. If parent IDs "
-        "identify one separate minor-parent family within that unit, its minor "
+        "identify one separate minor-parent family within that unit, its "
         "parents and their children set the size for the income and fee limits. "
-        "Supply separate SPM units when applying for multiple subsidy families "
+        "A covered bill outside that family keeps the whole unit together. "
+        "Supply separate SPM units for multiple subsidy families "
         "or when their relationships are unknown. Verified unborn children "
         "count only in the family of the person expecting them."
     )

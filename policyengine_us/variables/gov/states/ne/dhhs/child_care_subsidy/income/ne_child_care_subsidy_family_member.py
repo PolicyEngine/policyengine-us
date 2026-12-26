@@ -40,9 +40,12 @@ class ne_child_care_subsidy_family_member(Variable):
         minor_parents = spm_unit.sum(minor_parent)
         common_child = spm_unit.any(through_first & through_second)
         separate_family = (minor_parents == 1) | ((minor_parents == 2) & common_child)
-        return (
-            ~spm_unit.project(separate_family)
-            | minor_parent
-            | through_first
-            | through_second
-        )
+        if not np.any(separate_family):
+            return person.filled_array(True)
+
+        family = minor_parent | through_first | through_second
+        # One award covers all payable bills in this unit. Keep a common
+        # income test and fee if a child outside this family also has a bill.
+        charge = person("ne_child_care_subsidy_covered_charge", period)
+        outside_bill = spm_unit.any(~family & (charge > 0))
+        return family | spm_unit.project(~separate_family | outside_bill)

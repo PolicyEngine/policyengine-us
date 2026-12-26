@@ -1813,3 +1813,54 @@
     # $500 - 7% of $3,000.
     ne_child_care_subsidy_income_eligible: [true, true]
     ne_child_care_subsidy: [290, 0]
+
+- name: An outside covered bill keeps the whole family above the income limit.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 120000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      sibling: {age: {2024: 4}, parent_1_id: {2024: 1}, pre_subsidy_childcare_expenses: {2024: 12000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby, sibling]}
+    households:
+      home: {members: [grandparent, parent, baby, sibling], state_code: {2024: NE}}
+  output:
+    # $10,000 exceeds the four-person limit.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0
+
+- name: A shared income test leaves both bills fee free.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 24000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      sibling: {age: {2024: 4}, parent_1_id: {2024: 1}, pre_subsidy_childcare_expenses: {2024: 12000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby, sibling]}
+    households:
+      home: {members: [grandparent, parent, baby, sibling], state_code: {2024: NE}}
+  output:
+    # $2,000 is below the fee threshold for four.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 1500
+
+- name: An outside covered bill keeps the 18-year-old and grandparent in one test.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 12000}}
+      parent: {age: {2024: 18}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 42000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      sibling: {age: {2024: 4}, parent_1_id: {2024: 1}, pre_subsidy_childcare_expenses: {2024: 12000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby, sibling]}
+    households:
+      home: {members: [grandparent, parent, baby, sibling], state_code: {2024: NE}}
+  output:
+    # $1,500 - 7% of $4,500.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 1185
