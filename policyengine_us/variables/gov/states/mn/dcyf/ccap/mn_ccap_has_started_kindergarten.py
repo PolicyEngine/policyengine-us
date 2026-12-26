@@ -7,8 +7,9 @@ class mn_ccap_has_started_kindergarten(Variable):
     definition_period = MONTH
     label = "Minnesota CCAP child has started kindergarten"
     documentation = (
-        "Supply monthly status for early or delayed entry. By default assume "
-        "the child starts kindergarten in September of the year they are five."
+        "Whole ages assume kindergarten from age five. For a five-year-old "
+        "who has not started, enter false for that month or supply a fractional "
+        "January age to apply the September entry rule."
     )
     defined_for = StateCode.MN
     reference = "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf#page=327"
@@ -25,4 +26,4 @@ class mn_ccap_has_started_kindergarten(Variable):
         age_at_entry = (
             age + (period.start.month - 1 - months_since_entry) / MONTHS_IN_YEAR
         )
-        return age_at_entry >= entry_age
+        return where(age == np.floor(age), age >= entry_age, age_at_entry >= entry_age)

@@ -49,7 +49,6 @@
     people:
       person1:
         age: 5
-        mn_ccap_has_started_kindergarten: true  # Case 4 specifies kindergarten.
         mn_ccap_provider_type: FAMILY_CHILD_CARE
     households:
       household:
