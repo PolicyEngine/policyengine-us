@@ -125,6 +125,10 @@ class wy_lieap_countable_income(Variable):
                 return sum(cents(part) for part in parts)
             return np.rint(person(source, period).astype(np.float64) * 100)
 
+        def annual_cents(monthly_threshold):
+            # Whole cents below the threshold, without binary noise.
+            return np.floor(np.round(monthly_threshold * MONTHS_IN_YEAR * 100, 4))
+
         # Supplied net business income approximates allowable expenses.
         # Separate business and rental losses cannot offset positive sources.
         earned = 0
@@ -145,8 +149,11 @@ class wy_lieap_countable_income(Variable):
             if source == "strike_benefits":
                 # Rule 8(a)(ii)(D) exempts gifts of $30 or less in the month
                 # of payment. The annual inputs don't give the month, so
-                # strike benefits identified as gifts are never counted.
-                amount -= min_(amount, max_(cents("tax_exempt_strike_benefits"), 0))
+                # strike benefits identified as gifts are exempt up to the
+                # most that can be exempt in a year, twelve such months.
+                identified = max_(cents("tax_exempt_strike_benefits"), 0)
+                exempt = min_(identified, annual_cents(p.gift_monthly_threshold))
+                amount -= min_(amount, exempt)
             unearned = unearned + amount
         # Rules 8(a)(ii)(U) exempt "Medicare deducted from SSA", and plan section
         # 1.9 counts Social Security excluding the Medicare deduction.
@@ -154,10 +161,6 @@ class wy_lieap_countable_income(Variable):
         # excludes the share a Medicare Savings Program pays.
         premium = cents("medicare_part_b_premium")
         social_security = max_(cents("social_security") - premium, 0)
-
-        def annual_cents(monthly_threshold):
-            # Whole cents below the threshold, without binary noise.
-            return np.floor(np.round(monthly_threshold * MONTHS_IN_YEAR * 100, 4))
 
         # These are thresholds, not deductions. Annualization assumes
         # constant monthly receipts; interest and gifts are assessed separately.

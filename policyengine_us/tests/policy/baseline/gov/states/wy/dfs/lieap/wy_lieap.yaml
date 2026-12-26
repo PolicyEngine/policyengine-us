@@ -2740,7 +2740,7 @@
 # inputs don't give the month, so identified strike gifts are never counted.
 # The penultimate unit retains $200 of ordinary strike pay. The final unit
 # caps the identified gift at $240, leaving no ordinary strike pay.
-- name: Case 170, strike benefits identified as gifts are not counted.
+- name: Case 170, strike benefits identified as gifts are exempt up to $360 a year.
   period: 2027
   absolute_error_margin: 0.001
   input:
@@ -2755,7 +2755,7 @@
     heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
     bottled_gas_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
   output:
-    wy_lieap_countable_income: [14_600, 14_600, 14_600, 14_600, 14_600, 14_800, 14_600]
+    wy_lieap_countable_income: [14_600, 14_600, 14_600.01, 14_600, 14_600, 14_800, 14_600]
     wy_lieap: [1_102.80, 1_102.80, 1_102.80, 1_102.80, 1_102.80, 1_011.65, 1_102.80]
 
 # Table 1, wood (page 148). The 10% row starts at 86% of $79,992 = $68,793.12.
@@ -2958,3 +2958,23 @@
     heating_expense: [3_000, 3_000, 3_000]
   output:
     wy_lieap: [882, 826.75, 826.75]
+
+# Rule 8(a)(ii)(D) exempts at most $30 in a month, so $360 in a year. Of $1,200 of strike
+# gifts at least $840 counts: 35,700 + 840 = 36,540, over the $35,858 limit. $518 leaves
+# the household exactly at the limit, and one more cent puts it over.
+- name: Case 179, strike gifts above the most that can be exempt count.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY, WY, WY]
+    age: [43, 43, 43, 43]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [35_700, 35_700, 35_700, 35_700]
+    strike_benefits: [360, 518, 518.01, 1_200]
+    tax_exempt_strike_benefits: [360, 518, 518.01, 1_200]
+    ssi: [0, 0, 0, 0]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL]
+    heating_expense: [4_000, 4_000, 4_000, 4_000]
+  output:
+    wy_lieap_countable_income: [35_700, 35_858, 35_858.01, 36_540]
+    wy_lieap: [281.80, 281.80, 0, 0]
