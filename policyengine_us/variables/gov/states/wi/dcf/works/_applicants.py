@@ -113,11 +113,15 @@ def arp_applicants(person, period, placement, custodial, qualified):
     year = period.this_year
     married = (person.marital_unit.nb_persons() > 1) | person("is_separated", year)
     # A reported married filing status can identify a spouse who lives elsewhere.
-    status = person.tax_unit("filing_status", year)
-    married |= person("is_tax_unit_head_or_spouse", year) & (
-        (status == status.possible_values.JOINT)
-        | (status == status.possible_values.SEPARATE)
-    )
+    # Computing it requires federal exemptions missing in early W-2 years.
+    sim = person.simulation
+    status = sim.get_holder("filing_status").get_array(year, sim.branch_name)
+    if status is not None:
+        status = person.tax_unit("filing_status", year)
+        married |= person("is_tax_unit_head_or_spouse", year) & (
+            (status == status.possible_values.JOINT)
+            | (status == status.possible_values.SEPARATE)
+        )
     return (
         person("is_pregnant", period)
         & (
