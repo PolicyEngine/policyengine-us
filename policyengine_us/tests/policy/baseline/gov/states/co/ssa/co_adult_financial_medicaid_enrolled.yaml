@@ -64,3 +64,31 @@
     # 9 CCR 2503-5 3.534(A): (416.67 - 65) / 2 = 175.835 is deemed from the
     # spouse, and 1,032 - 175.835 = 856.165 is paid without its cents.
     co_oap: {2026-08: [0, 856, 0]}
+
+- name: Case 3, a spouse who falls short of Medicaid's work requirement keeps Medicaid in 2027.
+  # The spouse earns $416.67 a month, under the $580 that meets the
+  # requirement, and the couple gets no SNAP. Colorado ends or denies no
+  # coverage for this reason from January through June 2027, and no later
+  # application or renewal is entered.
+  # https://www.healthfirstcolorado.gov/are-work-requirements-still-starting-january-1-2027-i-heard-there-was-a-delay/
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 5_000
+    tax_units: &couple_2027
+      couple: {members: [client, spouse]}
+    families: *couple_2027
+    marital_units: *couple_2027
+    spm_units:
+      couple: {members: [client, spouse], takes_up_snap_if_eligible: false}
+    households:
+      couple: {members: [client, spouse], state_code: CO}
+  output:
+    # 9 CCR 2503-5 3.534(C): nothing is deemed from a spouse on Medicaid, so
+    # the client gets the full grant, 1,032 x 12 = 12,384.
+    co_oap: [12_384, 0]
