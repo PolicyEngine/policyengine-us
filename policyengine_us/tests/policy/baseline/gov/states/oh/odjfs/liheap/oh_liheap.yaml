@@ -805,3 +805,22 @@
     oh_liheap_household_size: 2
     oh_liheap_eligible: true
     oh_liheap: 345
+
+# FY2026 PAYMENTS with Discount, Table 2A. Oil at 50% and coal at 100%:
+# 294.5 x 1.75 x 0.25 = 128.84375 and 285 x 0.6 x 1.75 x 0.25 = 74.8125.
+# Propane, northern oil and untargeted oil keep the central offset.
+- name: Case 33, only central targeted oil and coal groups use the PIPP targeted share.
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH, OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, ASHTABULA_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [60, 60, 60, 60, 59, 60, 60]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    is_tax_unit_dependent: [false, false, false, false, false, false, false]
+    ssi: [0, 0, 0, 0, 0, 0, 0]
+    employment_income: [7_825, 15_650, 7_825, 7_825, 7_825, 7_825, 15_650]
+    heating_type: [FUEL_OIL, COAL, PROPANE, FUEL_OIL, FUEL_OIL, KEROSENE, WOOD]
+    heating_expense: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    oh_pipp_plus_enrolled: [true, true, true, true, true, true, true]
+  output:
+    oh_liheap: [129, 75, 295, 325, 74, 129, 75]

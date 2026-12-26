@@ -1,0 +1,18 @@
+description: Ohio pays targeted central-region PIPP Plus households a share of their targeted award for these heating fuels under the Home Energy Assistance Program.
+values:
+  2021-01-01:
+    - FUEL_OIL
+    - KEROSENE
+    - COAL
+    - WOOD
+metadata:
+  unit: list
+  period: year
+  label: Ohio HEAP central targeted PIPP Plus fuels
+  reference:
+    - title: Ohio 2021 FINAL HEAP Benefit Matrix, Table 2A
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=12
+    - title: Ohio 2023 FINAL LIHEAP Benefit Matrix, Table 2A
+      href: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=12
+    - title: Ohio FY2026 LIHEAP Benefit Matrix workbook, PAYMENTS with Discount, targeted oil/kerosene and coal/wood columns
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx

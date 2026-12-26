@@ -5,7 +5,7 @@ description: Ohio reduces the payment by this share of the central-region, non-t
 # This matches every printed PIPP cell in Tables 2B and 2C and the central
 # non-targeted and targeted gas/electric and propane columns of Table 2A within
 # $1. The central targeted oil/kerosene and coal/wood columns of Table 2A print
-# 25% of the targeted award instead; they are not followed.
+# 25% of the targeted award instead (see targeted_rate and targeted_fuels).
 # The FY2026 workbook repeats the rate, the regional tables' method and the
 # Table 2A exception for central targeted oil/kerosene and coal/wood.
 # The 2021 Table 2A PIPP headers read "PIPP Discount 50%", but their cells use 75%.
