@@ -67,3 +67,353 @@
         state_code: TX
   output:
     snap_unearned_income: 1_000
+
+- name: SNAP counts Refugee Cash Assistance for a Washington Cuban-Haitian entrant.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: WA}
+  output:
+    # The $450 payment standard minus $0 countable income gives $450 RCA.
+    wa_rca: 450
+    # $450 RCA plus $0 other unearned income gives $450.
+    snap_unearned_income: 450
+
+- name: SNAP counts no Refugee Cash Assistance when nobody in the unit is eligible for SNAP.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 8_400}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: WA}
+  output:
+    # Wages are $8,400 / 12 = $700 monthly. RCA counts ($700 - $500) / 2 = $100.
+    # The $450 payment standard minus $100 gives $350 RCA.
+    wa_rca: 350
+    # A refugee is not eligible for SNAP in November 2026 (Pub. L. 119-21,
+    # section 10108), and nobody else is in the unit. WAC 388-450-0140 counts
+    # the grant toward eligible members only, so nothing counts.
+    snap_unit_size: 0
+    snap_unearned_income: 0
+
+- name: SNAP prorates RCA paid solely to an ineligible Washington refugee.
+  period: 2026-11
+  input:
+    people:
+      recipient:
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+      other:
+        age: {2026: 42}
+        immigration_status: {2026: CITIZEN}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit:
+        members: [recipient, other]
+        wa_rca: 450
+    households:
+      home:
+        members: [recipient, other]
+        state_code: {2026: WA}
+  output:
+    is_snap_immigration_status_eligible: [false, true]
+    snap_income_counted_share: [0.5, 1]
+    # One of two SNAP household members is eligible. Count $450 × 1/2 = $225.
+    snap_unearned_income: 225
+    snap_gross_test_income: 225
+
+- name: SNAP counts one RCA grant for two eligible Washington adults.
+  period: 2026-11
+  input:
+    people:
+      adult1:
+        age: {2026: 40}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+      adult2:
+        age: {2026: 42}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit:
+        members: [adult1, adult2]
+    households:
+      home:
+        members: [adult1, adult2]
+        state_code: {2026: WA}
+  output:
+    # One two-person grant is $570 - $0 countable income. Both shares count.
+    wa_rca: 570
+    snap_unearned_income: 570
+    snap_gross_test_income: 570
+
+- name: SNAP counts the reduced RCA grant of a working Washington Cuban-Haitian entrant.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 30}
+    immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+    years_since_us_entry: {2026: 0}
+    employment_income_before_lsr: {2026: 8_400}
+    weekly_snap_work_program_hours: {2026: 20}
+    state_code: {2026: WA}
+  output:
+    # $450 - ($700 - $500) / 2 = $350.
+    wa_rca: 350
+    snap_unearned_income: 350
+
+- name: SNAP counts no RCA after the four months of a June 2025 Washington entrant.
+  period: 2025-12
+  input:
+    state_code: {2025: WA}
+    age: {2025: 40}
+    immigration_status: {2025: CUBAN_HAITIAN_ENTRANT}
+    orr_eligibility_date: 2025-06-15
+    weekly_snap_work_program_hours: {2025: 20}
+  output:
+    wa_rca: 0
+    snap_unearned_income: 0
+    snap_gross_test_income: 0
+
+- name: A college student who can't get RCA is given no part of a refugee's RCA grant.
+  period: 2026-11
+  input:
+    people:
+      recipient:
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+      student:
+        age: {2026: 52}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        is_full_time_college_student: {2026: true}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit: {members: [recipient, student], wa_rca: 450}
+    households:
+      home: {members: [recipient, student], state_code: {2026: WA}}
+  output:
+    snap_income_counted_share: [0.5, 1]
+    # All $450 is the refugee's, and one of two members is eligible for SNAP.
+    snap_unearned_income: 225
+    snap_gross_test_income: 225
+
+- name: An entered RCA grant belongs to the refugee when the entry date is left out.
+  period: 2026-11
+  input:
+    people:
+      recipient:
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        weekly_snap_work_program_hours: {2026: 20}
+      citizen:
+        age: {2026: 42}
+        immigration_status: {2026: CITIZEN}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit: {members: [recipient, citizen], wa_rca: 450}
+    households:
+      home: {members: [recipient, citizen], state_code: {2026: WA}}
+  output:
+    snap_unearned_income: 225
+    snap_gross_test_income: 225
+
+- name: SNAP counts an RCA grant that an entrant and a refugee share by each one's part.
+  period: 2026-11
+  input:
+    people:
+      entrant:
+        age: {2026: 40}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+      refugee:
+        age: {2026: 42}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit: {members: [entrant, refugee], wa_rca: 570}
+    households:
+      home: {members: [entrant, refugee], state_code: {2026: WA}}
+  output:
+    snap_income_counted_share: [1, 0.5]
+    # $285 + $285 / 2 = $427.50.
+    snap_unearned_income: 427.50
+    snap_gross_test_income: 427.50
+- name: An entered unearned income loses its cents once, beside a household that enters nothing
+  # Illinois drops cents. The cents of the alimony and assistance aren't part of
+  # the entered amount. The entry leaves the second household at the default of zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: 40, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: 40}
+      a_second: {age: 40, alimony_income: {2026: 1_209.60}, financial_assistance: {2026: 609.60}, snap_unearned_income_person: 100.10, weekly_hours_worked_before_lsr: 40} # 100.80 and 50.80 a month
+      a_child: {age: 8, is_tax_unit_dependent: true}
+      b_first: {age: 40, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: 40}
+      b_second: {age: 40, alimony_income: {2026: 1_209.60}, financial_assistance: {2026: 609.60}, weekly_hours_worked_before_lsr: 40} # 100.80 and 50.80 a month
+      b_child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      entered:
+        members: [a_first, a_second, a_child]
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+      second_household:
+        members: [b_first, b_second, b_child]
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      entered:
+        members: [a_first, a_second, a_child]
+      second_household:
+        members: [b_first, b_second, b_child]
+    households:
+      entered:
+        members: [a_first, a_second, a_child]
+        state_code: IL
+      second_household:
+        members: [b_first, b_second, b_child]
+        state_code: IL
+  output:
+    snap_unearned_income: [100, 0]
+    # 1,000 + 100 - 200 - 209 = 691, and 30% rounds up to 208. 785 - 208.
+    # 1,000 - 200 - 209 = 591, and 30% rounds up to 178. 785 - 178.
+    snap: [577, 607]
+
+# Only the child is eligible, so a third of each adult's income counts in the next
+# three cases (7 CFR 273.11(c)(2)(ii)). Illinois drops cents. SNAP is 298 less 30%
+# of net income, rounded up.
+- name: An entered unearned income a cent over its sources rounds once, though only a third counts
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: UNDOCUMENTED, alimony_income: {2026: 7_386}, financial_assistance: {2026: 7_374}, snap_unearned_income_person: 1_230.01, weekly_hours_worked_before_lsr: 40} # 615.50 and 614.50 a month
+      second: {age: 40, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units: &unit_with_eligible_child
+      spm_unit:
+        members: [first, second, child]
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: &tax_unit_with_eligible_child
+      tax_unit:
+        members: [first, second, child]
+    households: &illinois_household_with_eligible_child
+      household:
+        members: [first, second, child]
+        state_code: IL
+  output:
+    # 1,230.01 / 3 = 410.003
+    snap_unearned_income: 410
+    # 410 - 209 = 201, and 30% rounds up to 61. 298 - 61.
+    snap: 237
+
+- name: The same entered unearned income counts the same without its sources
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 1_230.01, weekly_hours_worked_before_lsr: 40}
+      second: {age: 40, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units: *unit_with_eligible_child
+    tax_units: *tax_unit_with_eligible_child
+    households: *illinois_household_with_eligible_child
+  output:
+    snap_unearned_income: 410
+    snap: 237
+
+- name: An entered unearned income equal to its sources keeps their rounding
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: UNDOCUMENTED, alimony_income: {2026: 7_386}, financial_assistance: {2026: 7_374}, snap_unearned_income_person: 1_230, weekly_hours_worked_before_lsr: 40} # 615.50 and 614.50 a month
+      second: {age: 40, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units: *unit_with_eligible_child
+    tax_units: *tax_unit_with_eligible_child
+    households: *illinois_household_with_eligible_child
+  output:
+    # 615.50 / 3 = 205.17 and 614.50 / 3 = 204.83, so 205 + 204
+    snap_unearned_income: 409
+    # 409 - 209 = 200, and 30% is 60. 298 - 60.
+    snap: 238
+
+# The same Illinois household six times in one run, with other entered amounts.
+# The cents of the third drop, also just under a dollar: 1,229.99 / 3 = 409.996667.
+- name: A third of an entered income drops its cents, however close it is to the next dollar
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 1_229.98, weekly_hours_worked_before_lsr: 40}
+      a_second: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 0, weekly_hours_worked_before_lsr: 40}
+      a_child: {age: 8, is_tax_unit_dependent: true, snap_unearned_income_person: 0}
+      b_first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 1_229.99, weekly_hours_worked_before_lsr: 40}
+      b_second: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 0, weekly_hours_worked_before_lsr: 40}
+      b_child: {age: 8, is_tax_unit_dependent: true, snap_unearned_income_person: 0}
+      c_first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 1_230, weekly_hours_worked_before_lsr: 40}
+      c_second: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 0, weekly_hours_worked_before_lsr: 40}
+      c_child: {age: 8, is_tax_unit_dependent: true, snap_unearned_income_person: 0}
+      d_first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 1_231, weekly_hours_worked_before_lsr: 40}
+      d_second: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 0, weekly_hours_worked_before_lsr: 40}
+      d_child: {age: 8, is_tax_unit_dependent: true, snap_unearned_income_person: 0}
+      e_first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 12_299.99, weekly_hours_worked_before_lsr: 40}
+      e_second: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 0, weekly_hours_worked_before_lsr: 40}
+      e_child: {age: 8, is_tax_unit_dependent: true, snap_unearned_income_person: 0}
+      f_first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 12_300, weekly_hours_worked_before_lsr: 40}
+      f_second: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 0, weekly_hours_worked_before_lsr: 40}
+      f_child: {age: 8, is_tax_unit_dependent: true, snap_unearned_income_person: 0}
+    spm_units:
+      a_unit: {members: [a_first, a_second, a_child], housing_cost: 0, snap_utility_allowance: 0, tanf: 0}
+      b_unit: {members: [b_first, b_second, b_child], housing_cost: 0, snap_utility_allowance: 0, tanf: 0}
+      c_unit: {members: [c_first, c_second, c_child], housing_cost: 0, snap_utility_allowance: 0, tanf: 0}
+      d_unit: {members: [d_first, d_second, d_child], housing_cost: 0, snap_utility_allowance: 0, tanf: 0}
+      e_unit: {members: [e_first, e_second, e_child], housing_cost: 0, snap_utility_allowance: 0, tanf: 0}
+      f_unit: {members: [f_first, f_second, f_child], housing_cost: 0, snap_utility_allowance: 0, tanf: 0}
+    tax_units:
+      a_tax_unit: {members: [a_first, a_second, a_child]}
+      b_tax_unit: {members: [b_first, b_second, b_child]}
+      c_tax_unit: {members: [c_first, c_second, c_child]}
+      d_tax_unit: {members: [d_first, d_second, d_child]}
+      e_tax_unit: {members: [e_first, e_second, e_child]}
+      f_tax_unit: {members: [f_first, f_second, f_child]}
+    households:
+      a_household: {members: [a_first, a_second, a_child], state_code: IL}
+      b_household: {members: [b_first, b_second, b_child], state_code: IL}
+      c_household: {members: [c_first, c_second, c_child], state_code: IL}
+      d_household: {members: [d_first, d_second, d_child], state_code: IL}
+      e_household: {members: [e_first, e_second, e_child], state_code: IL}
+      f_household: {members: [f_first, f_second, f_child], state_code: IL}
+  output:
+    # 12,299.99 / 3 = 4,099.996667 and 12,300 / 3 = 4,100
+    snap_unearned_income: [409, 409, 410, 410, 4_099, 4_100]
+    # 409 leaves 298 - 60 and 410 leaves 298 - 61. The last two are over the limits.
+    snap: [238, 238, 237, 237, 0, 0]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.fip.income._budget import (
+    storage_error,
+)
 
 
 class mi_fip_income_eligible(Variable):
@@ -18,14 +21,23 @@ class mi_fip_income_eligible(Variable):
         # Deficit Test and, at application, the Qualifying Deficit Test.
         p = parameters(period).gov.states.mi.mdhhs.fip
         enrolled = spm_unit("is_tanf_enrolled", period)
-        payment_standard = spm_unit("mi_fip_payment_standard", period)
+        payment_standard = spm_unit("mi_fip_payment_standard", period).astype(
+            np.float64
+        )
+        # Allow for the error of stored amounts, and round nothing up to a
+        # minimum: a deficit of $9.995833 isn't $10.
+        error = storage_error(payment_standard)
 
         # New applicants: Use Qualifying Deficit Test (BEM 520 Section C)
         # - Uses 20% deduction rate
+        # - BEM 518: the deficit must be at least $1
         countable_income_for_eligibility = spm_unit(
             "mi_fip_countable_income_for_eligibility", period
         )
-        passes_qualifying_test = countable_income_for_eligibility < payment_standard
+        qualifying_deficit = payment_standard - countable_income_for_eligibility
+        passes_qualifying_test = (qualifying_deficit > error) & (
+            qualifying_deficit >= p.minimum_qualifying_deficit - error
+        )
 
         # All groups: Issuance Deficit Test (BEM 520 Section D)
         # - Uses 50% deduction rate (more generous)
@@ -34,7 +46,7 @@ class mi_fip_income_eligible(Variable):
             "mi_fip_countable_income_for_benefit", period
         )
         issuance_deficit = payment_standard - countable_income_for_benefit
-        passes_issuance_test = issuance_deficit >= p.minimum_payment
+        passes_issuance_test = issuance_deficit >= p.minimum_payment - error
 
         # Applicants must pass both tests; enrolled recipients only the
         # Issuance Deficit Test.

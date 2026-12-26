@@ -1,0 +1,15 @@
+description: Missouri deducts one-third of remaining earned income for this number of consecutive months under the Temporary Assistance for Needy Families program.
+
+values:
+  # The disregard predates TANF; the start date marks the beginning of
+  # the modeled Missouri TANF period, aligned with the 1999-10-01 start
+  # of the two-thirds disregard (RSMo 208.040.5(1)).
+  1999-10-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: Missouri TANF one-third disregard maximum months
+  reference:
+    - title: Missouri DSS Manual 0210.015.30.10
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-10/

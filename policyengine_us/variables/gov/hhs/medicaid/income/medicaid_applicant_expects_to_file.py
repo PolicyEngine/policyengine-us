@@ -1,0 +1,27 @@
+from policyengine_us.model_api import *
+
+
+class medicaid_applicant_expects_to_file(Variable):
+    value_type = bool
+    entity = TaxUnit
+    definition_period = YEAR
+    default_value = False
+    label = (
+        "Expects to file a federal tax return, as told to Medicaid or the Marketplace"
+    )
+    documentation = (
+        "Enter true for a tax unit that isn't required to file but told Medicaid "
+        "or the Marketplace that it will, for example to get advance payments "
+        "of the premium tax credit, which require that attestation (45 CFR "
+        "155.310(d)(2)(ii)(A)). Its members then get the tax-filer household "
+        "rules of 42 CFR 435.603(f)(1) and (f)(2). It changes only Medicaid "
+        "and CHIP household rules: it doesn't make the unit file or give it "
+        "any credit. False, the default, means that nothing was entered: the "
+        "model then treats the unit as expecting to file only if tax_unit_is_filer "
+        "is true, and a unit that would file only for the premium tax credit "
+        "gets the non-filer rules."
+    )
+    reference = (
+        "https://www.ecfr.gov/current/title-45/section-155.310#p-155.310(d)(2)(ii)(A)",
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)",
+    )

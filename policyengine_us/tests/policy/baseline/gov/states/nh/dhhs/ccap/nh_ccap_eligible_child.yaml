@@ -182,3 +182,35 @@
         state_code: NH
   output:
     nh_ccap_eligible_child: false
+
+- name: An explicit missing provider link prevents child eligibility
+  period: 2026-07
+  input:
+    state_code: {2026: NH}
+    age: {2026: 4}
+    is_tax_unit_dependent: {2026: true}
+    immigration_status: CITIZEN
+    nh_ccap_enrollment_status: UNLINKED
+    nh_ccap_income_eligible: true
+    nh_ccap_activity_eligible: true
+    is_ccdf_asset_eligible: {2026: true}
+  output:
+    # He-C 6910.07(b)(4) requires a link, leaving zero eligible children.
+    nh_ccap_eligible_child: false
+    nh_ccap_eligible: false
+
+- name: A missing link excludes only the unlinked child from May 2024
+  period: 2024-04
+  input:
+    state_code: {2024: [NH, NH]}
+    age: {2024: [4, 4]}
+    is_tax_unit_dependent: {2024: [true, true]}
+    immigration_status: [CITIZEN, CITIZEN]
+    nh_ccap_enrollment_status:
+      2024-04: [UNLINKED, LINKED]
+      2024-05: [UNLINKED, LINKED]
+  output:
+    # He-C 6910.07(b)(4) removes one of two children at the May opening.
+    nh_ccap_eligible_child:
+      2024-04: [true, true]
+      2024-05: [false, true]
