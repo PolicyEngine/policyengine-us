@@ -38,3 +38,87 @@
     salt: 10_000.01
     capped_property_taxes: 10_000
     salt_deduction: 10_000
+
+- name: A dependent’s property tax cannot use the filer’s remaining SALT cap
+  period: 2024
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, real_estate_taxes: 9_999.99}
+      child_a: {age: 9, real_estate_taxes: 5_000}
+      b: {age: 40, employment_income: 100_000, real_estate_taxes: 10_000}
+      child_b: {age: 9, real_estate_taxes: 0.01}
+      c: {age: 40, employment_income: 100_000, real_estate_taxes: 10_000.01}
+      child_c: {age: 9, real_estate_taxes: 5_000}
+    tax_units:
+      below: {members: [a, child_a], state_and_local_sales_or_income_tax: 0}
+      at: {members: [b, child_b], state_and_local_sales_or_income_tax: 0}
+      above: {members: [c, child_c], state_and_local_sales_or_income_tax: 0}
+    households:
+      first: {members: [a, child_a]}
+      second: {members: [b, child_b]}
+      third: {members: [c, child_c]}
+  output:
+    # 2024 Schedule A lines 5b through 5e cap only the filer's own taxes.
+    salt: [9_999.99, 10_000, 10_000.01]
+    capped_property_taxes: [9_999.99, 10_000, 10_000]
+    salt_deduction: [9_999.99, 10_000, 10_000]
+
+- name: Nebraska removes income tax with dependent property tax of 3_499.99
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000, real_estate_taxes: 1_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, real_estate_taxes: 3_499.99}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_withheld_income_tax: 5_000, state_and_local_sales_tax: 1_500}
+    households:
+      home: {members: [head, spouse, dependent], state_name: NE}
+  output:
+    # Neb. Rev. Stat. 77-2716.01(4) removes $5,000 from $36,000.
+    salt_deduction: 6_000
+    ne_itemized_deductions: 31_000
+    ne_income_tax: 5_043.083
+
+- name: Nebraska removes income tax with dependent property tax of 3_500
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000, real_estate_taxes: 1_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, real_estate_taxes: 3_500}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_withheld_income_tax: 5_000, state_and_local_sales_tax: 1_500}
+    households:
+      home: {members: [head, spouse, dependent], state_name: NE}
+  output:
+    # Neb. Rev. Stat. 77-2716.01(4) removes $5,000 from $36,000.
+    salt_deduction: 6_000
+    ne_itemized_deductions: 31_000
+    ne_income_tax: 5_043.083
+
+- name: Nebraska removes income tax with dependent property tax of 3_500.01
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000, real_estate_taxes: 1_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, real_estate_taxes: 3_500.01}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_withheld_income_tax: 5_000, state_and_local_sales_tax: 1_500}
+    households:
+      home: {members: [head, spouse, dependent], state_name: NE}
+  output:
+    # Neb. Rev. Stat. 77-2716.01(4) removes $5,000 from $36,000.
+    salt_deduction: 6_000
+    ne_itemized_deductions: 31_000
+    ne_income_tax: 5_043.083
