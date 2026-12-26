@@ -14,6 +14,7 @@ class md_paa_imputed_federal_ssi(Variable):
     reference = (
         "https://regs.maryland.gov/us/md/exec/comar/07.03.07.03",
         "https://regs.maryland.gov/us/md/exec/comar/07.03.07.09",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapXVI-partA-sec1382c.htm",
         "https://www.law.cornell.edu/uscode/text/42/1382#e_1_A",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
@@ -68,8 +69,16 @@ class md_paa_imputed_federal_ssi(Variable):
             where(deeming, min_(couple_ssi, individual_ssi), individual_ssi), 0
         )
         reports_ssi = person("receives_ssi", period)
+        # A qualifying railroad annuity can establish PAA eligibility before
+        # the recipient meets SSI's age, blindness, or disability test.
+        meets_ssi_category = (
+            person("is_ssi_aged_blind_disabled", period.this_year)
+            | (person("social_security_disability", period) > 0)
+            | (person("ssi", period) > 0)
+            | reports_ssi
+        )
         return select(
-            [meets_ssi_immigration_test, reports_ssi],
+            [meets_ssi_immigration_test & meets_ssi_category, reports_ssi],
             [imputed_ssi, reported_ssi],
             default=0,
         )

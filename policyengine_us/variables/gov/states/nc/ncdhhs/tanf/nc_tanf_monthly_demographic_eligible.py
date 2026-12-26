@@ -22,4 +22,4 @@ class nc_tanf_monthly_demographic_eligible(Variable):
 
         household_size = spm_unit("nc_tanf_household_size", period)
 
-        return spm_unit.any(is_child) & (household_size > 0)
+        return (spm_unit.nb_persons() > 1) & spm_unit.any(is_child) & (household_size > 0)

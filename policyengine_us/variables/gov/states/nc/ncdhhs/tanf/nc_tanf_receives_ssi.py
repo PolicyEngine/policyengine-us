@@ -9,4 +9,4 @@ class nc_tanf_receives_ssi(Variable):
     defined_for = StateCode.NC
 
     def formula(person, period, parameters):
-        return (person("ssi", period) > 0) | person("receives_ssi", period)
+        return person("nc_tanf_ssi_recipient", period.this_year)

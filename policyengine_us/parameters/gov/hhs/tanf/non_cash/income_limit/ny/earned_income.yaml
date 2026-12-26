@@ -1,12 +1,21 @@
 description: Gross income limit as a percent of the poverty line for New York households with earned income seeking TANF non-cash benefit used for SNAP BBCE.
 
 values:
-  2015-10-01: 1.5
+  # 07-ADM-09 (effective January 1, 2008) set one 130% limit for every
+  # household without an elderly or disabled member, with or without earned
+  # income. 16-ADM-06 confirms the 130% limit still applied before its change.
+  2015-10-01: 1.3
+  # 16-ADM-06 Sections IV and VIII: 150% for households with earned income
+  # budgeted for SNAP, from July 1, 2016. Households with an elderly or
+  # disabled member or with dependent care expenses keep their 200% limit.
+  2016-07-01: 1.5
 
 metadata:
   unit: /1
   period: year
   label: New York SNAP BBCE earned income gross income limit
   reference:
-    - title: SNAP Screener SNAP Eligibility Parameters
-      href: https://www.snapscreener.com/?p=table
+    - title: "NY OTDA 16-ADM-06, Expansion of Categorical Eligibility for SNAP Households with Earned Income #page 1,3-4,7"
+      href: https://otda.ny.gov/policy/directives/2016/ADM/16-ADM-06.pdf#page=1
+    - title: NY OTDA 07-ADM-09, Categorical Eligibility for Food Stamps
+      href: https://otda.ny.gov/policy/directives/2007/ADM/07-ADM-09.pdf#page=2

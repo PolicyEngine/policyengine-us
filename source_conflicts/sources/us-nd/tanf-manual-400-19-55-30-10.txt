@@ -1,0 +1,6 @@
+Source: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_30_10.htm
+Retrieved: 2026-12-01
+Source SHA-256: 8234deccee1c56f4aab822f8445e20eea006dbdf362f1bed853386b99020bc34
+Extraction: Excerpt from Child Care, TANF Policy Manual 400-19-55-30-10.
+
+Any child care expenses that exceed the allowable CCAP maximums can neither be paid through CCAP nor allowed as an income deduction.

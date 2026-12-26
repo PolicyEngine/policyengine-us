@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ssa._medicaid_applications import (
+    before_first_application,
+)
 from policyengine_us.variables.gov.states.co.ssa.oap._spouses import (
     co_oap_couple_total,
 )
@@ -56,5 +59,7 @@ class co_oap_deeming_exempt(Variable):
         needs_medicaid = candidate & ~exempt
         if not needs_medicaid.any():
             return exempt
-        medicaid = person("co_adult_financial_medicaid_enrolled", year)
+        medicaid = person(
+            "co_adult_financial_medicaid_enrolled", year
+        ) & ~before_first_application(person, period, parameters)
         return exempt | (needs_medicaid & medicaid)

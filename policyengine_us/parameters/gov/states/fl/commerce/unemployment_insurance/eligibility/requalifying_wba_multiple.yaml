@@ -1,0 +1,16 @@
+description: Florida requires a claimant paid in an earlier benefit year to earn at least this multiple of the new weekly benefit amount, for work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # The 1997 statute already had this multiple. July 1, 1996 is where the
+  # program's other eligibility parameters start.
+  1996-07-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Florida UI requalifying pay multiple of the new weekly benefit amount
+  reference:
+    - title: Fla. Stat. § 443.091(2)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/443.091
+    - title: 1997 Fla. Stat. § 443.091(2)
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_Mode=Display_Statute&Search_String=&StatuteYear=1997&URL=Ch0443/Sec091.htm
