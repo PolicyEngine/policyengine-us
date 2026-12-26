@@ -378,3 +378,107 @@
   output:
     # One caretaker and one child: $739 - ($292 - $100) = $547 and $739 - $292 = $447.
     nd_tanf: [547, 447]
+
+- name: A stepparent's support isn't deducted when parent ids show who the parent is.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 34}, person_id: {2026: 1}}
+      stepfather:
+        age: {2026: 36}
+        person_id: {2026: 2}
+        employment_income_before_lsr: {2026: 24_000}
+        child_support_expense: {2026: 4_800}
+      child: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+    households:
+      home: {members: [mother, stepfather, child], state_code: {2026: ND}}
+  output:
+    # Wages: ($2,000 - $540) * 50% = $730. $962 - $730 = $232, without the $400
+    # that he pays (400-19-55-30-05). The model counts him as a second caretaker.
+    # By law he isn't one, and his income counts after $540, $523 for his own needs
+    # and the $400: $739 - $537 = $202.
+    nd_tanf: 232
+
+- name: A grown child's support isn't deducted from the grant of the parent's household.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {2026: 45}
+        person_id: {2026: 1}
+        employment_income_before_lsr: {2026: 12_000}
+      child: {age: {2026: 10}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      son:
+        age: {2026: 22}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        employment_income_before_lsr: {2026: 7_200}
+        child_support_expense: {2026: 2_400}
+    spm_units:
+      family: {members: [mother, child, son]}
+    tax_units:
+      mothers_return: {members: [mother, child]}
+      sons_return: {members: [son]}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: ($1,000 - $270) * 50% = $365 and ($600 - $180) * 50% = $210.
+    # $962 - ($365 + $210) = $387, without the $200 that the son pays. The model
+    # counts him as a second caretaker. By law he isn't in the household
+    # (400-19-45-05): $739 - $365 = $374.
+    nd_tanf: 387
+
+- name: Married parents deduct the father's support when the child's ids name both.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 34}, person_id: {2026: 1}}
+      father:
+        age: {2026: 36}
+        person_id: {2026: 2}
+        employment_income_before_lsr: {2026: 24_000}
+        child_support_expense: {2026: 4_800}
+      child:
+        age: {2026: 7}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    households:
+      home: {members: [mother, father, child], state_code: {2026: ND}}
+  output:
+    # Wages: ($2,000 - $540) * 50% = $730. $962 - ($730 - $400) = $632.
+    nd_tanf: 632
+
+- name: A grandmother who raises the child alone deducts the support that she pays.
+  period: 2026-04
+  input:
+    people:
+      grandmother:
+        age: {2026: 58}
+        person_id: {2026: 1}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_200}
+      # The id names a parent who lives elsewhere.
+      child: {age: {2026: 7}, person_id: {2026: 2}, parent_1_id: {2026: 9}}
+    households:
+      home: {members: [grandmother, child], state_code: {2026: ND}}
+  output:
+    # Wages: ($800 - $216) * 50% = $292. $739 - ($292 - $100) = $547.
+    nd_tanf: 547
+
+- name: Without parent ids a stepparent's support is deducted.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 34}}
+      stepfather:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 24_000}
+        child_support_expense: {2026: 4_800}
+      child: {age: {2026: 7}}
+    households:
+      home: {members: [mother, stepfather, child], state_code: {2026: ND}}
+  output:
+    # The model can't tell him from the child's father, who may deduct support:
+    # $962 - ($730 - $400) = $632. With the child's parent id it gives $232.
+    nd_tanf: 632

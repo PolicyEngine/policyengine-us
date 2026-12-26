@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+)
 
 
 # Amounts are stored in single precision, so an exact dollar can land a few
@@ -7,13 +11,41 @@ MAX_STORAGE_STEPS = 4
 MAX_STORAGE_ERROR = 0.005
 
 
+def _is_stepparent_or_grown_child(person, period):
+    # Stepparents may not deduct support here (400-19-55-30-05), and a parent's
+    # grown child isn't in the household (400-19-45-05). Only parent ids show
+    # either, so without ids everybody may deduct.
+    year = period.this_year
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    is_child = qualifies & ~is_caretaker
+    # Pregnancy qualifies a caretaker of any age.
+    grown = ~qualifies | (is_caretaker & person("is_pregnant", period))
+    first, second = co_resident_parent_indices(person, year)
+    lives_with_parent = (first >= 0) | (second >= 0)
+    unlinked_child = is_child & ~lives_with_parent
+    is_parent_of_child = linked_child_count(person, year, is_child) > 0
+    # Every child's ids name a parent in the home, and none names this person.
+    others_are_parents = person.spm_unit.any(is_child) & ~person.spm_unit.any(
+        unlinked_child
+    )
+    separate_grown_child = (
+        lives_with_parent
+        & person("is_tax_unit_head_or_spouse", year)
+        & ~person("is_parent", year)
+        & ~person.tax_unit.any(unlinked_child)
+    )
+    return grown & ~is_parent_of_child & (others_are_parents | separate_grown_child)
+
+
 def _support_paid(spm_unit, period):
     # Child or spousal support that a household member pays lowers the income
     # used for the grant, not for the income test (400-19-110-20, step 6).
     person = spm_unit.members
     paid = add(person, period, ["child_support_expense", "alimony_expense"])
     ssi = person("nd_tanf_receives_ssi", period)
-    return spm_unit.sum(where(ssi, 0, max_(paid, 0)))
+    left_out = ssi | _is_stepparent_or_grown_child(person, period)
+    return spm_unit.sum(where(left_out, 0, max_(paid, 0)))
 
 
 def _payment(spm_unit, period, parameters, child_care=0):
