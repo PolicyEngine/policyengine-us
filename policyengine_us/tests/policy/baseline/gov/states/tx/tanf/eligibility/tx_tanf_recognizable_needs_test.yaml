@@ -9,16 +9,17 @@
     # Recognizable needs = 650 * 0.25 = 162.5
     # Income (100) < recognizable needs (162.5) → Pass
 
-- name: Case 2, income equals recognizable needs fails.
+- name: Case 2, income equals recognizable needs passes.
   period: 2025-01
   input:
     tx_tanf_countable_income: 162.5
     tx_tanf_budgetary_needs: 650
     state_code: TX
   output:
-    tx_tanf_recognizable_needs_test: false
+    tx_tanf_recognizable_needs_test: true
     # Recognizable needs = 650 * 0.25 = 162.5
-    # Income (162.5) ≥ recognizable needs (162.5) → Fail
+    # § 372.408(a)(2) passes income "equal to or less than" it.
+    # Income (162.5) = recognizable needs (162.5) → Pass
 
 - name: Case 3, income exceeds recognizable needs fails.
   period: 2025-01
@@ -365,3 +366,77 @@
     # With $2,641.21, the first is 10.010083 and the total is above $330.
     tx_tanf_recognizable_needs_test: [true, false]
     tx_regular_tanf: [350, 0]
+
+- name: Income may equal a quarter of the budgetary needs, for recipients and applicants.
+  period: 2026-09
+  input:
+    people:
+      # A quarter of the $256 for one child is $64, and so is the October chart amount.
+      a_parent: &below {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 5_963.88}}
+      a_child: &child_of_eight {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      b_parent: &at {<<: *below, employment_income: {2026: 5_964}}
+      b_child: *child_of_eight
+      c_parent: &above {<<: *below, employment_income: {2026: 5_964.12}}
+      c_child: *child_of_eight
+      d_parent: *below
+      d_child: *child_of_eight
+      e_parent: *at
+      e_child: *child_of_eight
+      f_parent: *above
+      f_child: *child_of_eight
+      # A quarter of the $650 for a parent and a child is $162.50.
+      g_parent: &interest_at {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 1_950}}
+      g_child: *child_of_eight
+      h_parent: &interest_above {<<: *interest_at, interest_income: {2026: 1_950.01}}
+      h_child: *child_of_eight
+      i_parent: *interest_at
+      i_child: *child_of_eight
+      j_parent: *interest_above
+      j_child: *child_of_eight
+    tax_units:
+      a: {members: &pair_a [a_parent, a_child]}
+      b: {members: &pair_b [b_parent, b_child]}
+      c: {members: &pair_c [c_parent, c_child]}
+      d: {members: &pair_d [d_parent, d_child]}
+      e: {members: &pair_e [e_parent, e_child]}
+      f: {members: &pair_f [f_parent, f_child]}
+      g: {members: &pair_g [g_parent, g_child]}
+      h: {members: &pair_h [h_parent, h_child]}
+      i: {members: &pair_i [i_parent, i_child]}
+      j: {members: &pair_j [j_parent, j_child]}
+    spm_units:
+      a: {members: *pair_a, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      b: {members: *pair_b, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      c: {members: *pair_c, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      d: {members: *pair_d}
+      e: {members: *pair_e}
+      f: {members: *pair_f}
+      g: {members: *pair_g, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      h: {members: *pair_h, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      i: {members: *pair_i}
+      j: {members: *pair_j}
+    households:
+      a: {members: *pair_a, state_code: {2026: TX}}
+      b: {members: *pair_b, state_code: {2026: TX}}
+      c: {members: *pair_c, state_code: {2026: TX}}
+      d: {members: *pair_d, state_code: {2026: TX}}
+      e: {members: *pair_e, state_code: {2026: TX}}
+      f: {members: *pair_f, state_code: {2026: TX}}
+      g: {members: *pair_g, state_code: {2026: TX}}
+      h: {members: *pair_h, state_code: {2026: TX}}
+      i: {members: *pair_i, state_code: {2026: TX}}
+      j: {members: *pair_j, state_code: {2026: TX}}
+  output:
+    # § 372.402 passes income "at or below" the limits, for a household that applies or
+    # receives TANF. In a to c and in d to f, monthly wages are $496.99, $497.00 and
+    # $497.01. 497 - 120 - 313 = 64. The first three and g and h receive TANF.
+    # In October a recipient's limit for a parent and a child is the chart's $163, so h
+    # passes. An applicant's limit stays at $162.50.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [true, true, false, true, true, false, true, false, true, false]
+      2026-10: [true, true, false, true, true, false, true, true, true, false]
+    # The largest grants are $130 and $331 in September, $132 and $336 in October. A
+    # recipient's income is rounded down to the dollar.
+    tx_regular_tanf:
+      2026-09: [67, 66, 0, 66.01, 66, 0, 169, 0, 168.5, 0]
+      2026-10: [69, 68, 0, 68.01, 68, 0, 174, 174, 173.5, 0]

@@ -22,7 +22,9 @@ class tx_tanf_recognizable_needs_test(Variable):
 
         recognizable_needs = budgetary_needs * p.recognizable_needs.rate
 
-        return countable_income < recognizable_needs
+        # § 372.402 and § 372.408(a)(2), in force since September 1, 2009: countable
+        # income of recipients and applicants may equal the recognizable needs amount.
+        return countable_income <= recognizable_needs
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.tanf.needs_standard.recognizable_needs
@@ -44,5 +46,5 @@ class tx_tanf_recognizable_needs_test(Variable):
         recipient_passes = countable_income <= recognizable_needs
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
-        applicant_passes = countable_income < budgetary_needs * p.rate
+        applicant_passes = countable_income <= budgetary_needs * p.rate
         return where(is_continuing_recipient, recipient_passes, applicant_passes)

@@ -23579,10 +23579,10 @@ candidates:
 - id: us-tx:tanf-recognizable-needs-equality
   program: tanf
   years:
-    from: 2027
+    from: 2010
     type: federal-fiscal
-  question: Does a Texas TANF recipient family whose countable income equals the recognizable needs amount pass the
-    recognizable needs test?
+  question: Does a family that applies for or receives Texas TANF and whose countable income equals the recognizable
+    needs amount pass the recognizable needs test?
   sources:
   - kind: regulation
     citation: 1 Tex. Admin. Code § 372.408(a)(2), effective September 1, 2009
@@ -23612,13 +23612,16 @@ candidates:
     - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11337
+    - https://github.com/PolicyEngine/policyengine-us/pull/13207
   state: ruled
   note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality
-    does. The entry starts in federal fiscal year 2027 because the model applies the published chart to recipients from
-    October 1, 2026. New applicants keep the earlier comparison, which this entry does not cover. The case "Recipient
-    income may equal the recognizable needs amount but not exceed it by a cent" in tx_tanf_recognizable_needs_test.yaml
-    pins the reading. Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load
-    as text. The sources'' text is not captured under source_conflicts/sources yet.'
+    does. The entry starts in federal fiscal year 2010 because both sections took effect on September 1, 2009 and the
+    form dates from January 2008. The model applies the published chart to recipients from October 1, 2026, and a quarter
+    of the budgetary needs to applicants and to earlier months. The cases "Recipient income may equal the recognizable
+    needs amount but not exceed it by a cent" and "Income may equal a quarter of the budgetary needs, for recipients and
+    applicants" in tx_tanf_recognizable_needs_test.yaml pin the reading. Chapter 31 of the Human Resources Code was not
+    read for this entry, because its page did not load as text. The sources'' text is not captured under
+    source_conflicts/sources yet.'
 - id: us-tx:tanf-applied-income-noncitizen-dependents
   program: tanf
   years:

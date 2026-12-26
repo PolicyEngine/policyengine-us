@@ -484,3 +484,144 @@
     # their own, with 336. The model has one group per home, so the 90% deduction stays:
     # 477 for two parents and two children, less (1,000 - 120) * 0.1 = 88.
     tx_regular_tanf: [389, 389]
+
+- name: The needs of a child on SSI come off the father's income, whichever parent claims the child.
+  period: 2026
+  input:
+    people:
+      a_father: &father_on_900 {<<: *immigrant_father, person_id: {2026: 161}, employment_income: {2026: 10_800}, child_support_expense: {2026: 624}}
+      a_mother: {<<: *citizen_mother, person_id: {2026: 162}}
+      a_child: {<<: *citizen_child, person_id: {2026: 163}, parent_1_id: {2026: 161}, parent_2_id: {2026: 162}}
+      a_ssi_child: &child_on_ssi {<<: *citizen_child, receives_ssi: true, person_id: {2026: 164}, parent_1_id: {2026: 161}, parent_2_id: {2026: 162}}
+      b_father: {<<: *father_on_900, person_id: {2026: 165}}
+      b_mother: {<<: *citizen_mother, person_id: {2026: 166}}
+      b_child: {<<: *citizen_child, person_id: {2026: 167}, parent_1_id: {2026: 165}, parent_2_id: {2026: 166}}
+      b_ssi_child: {<<: *child_on_ssi, person_id: {2026: 168}, parent_1_id: {2026: 165}, parent_2_id: {2026: 166}}
+      c_father: {<<: *father_on_900, person_id: {2026: 171}, employment_income: {2026: 10_080}, child_support_expense: {2026: 0}}
+      c_mother: {<<: *citizen_mother, person_id: {2026: 172}}
+      c_child: {<<: *citizen_child, person_id: {2026: 173}, parent_1_id: {2026: 171}, parent_2_id: {2026: 172}}
+      c_ssi_child: {<<: *child_on_ssi, person_id: {2026: 174}, parent_1_id: {2026: 171}, parent_2_id: {2026: 172}}
+      d_father: {<<: *father_on_900, person_id: {2026: 175}, employment_income: {2026: 10_080}, child_support_expense: {2026: 0}}
+      d_mother: {<<: *citizen_mother, person_id: {2026: 176}}
+      d_child: {<<: *citizen_child, person_id: {2026: 177}, parent_1_id: {2026: 175}, parent_2_id: {2026: 176}}
+      d_ssi_child: {<<: *child_on_ssi, person_id: {2026: 178}, parent_1_id: {2026: 175}, parent_2_id: {2026: 176}}
+    tax_units:
+      a: {members: [a_father]}
+      a_mother: {members: [a_mother, a_child, a_ssi_child]}
+      b: {members: [b_father, b_ssi_child]}
+      b_mother: {members: [b_mother, b_child]}
+      c: {members: [c_father]}
+      c_mother: {members: [c_mother, c_child, c_ssi_child]}
+      d: {members: [d_father, d_ssi_child]}
+      d_mother: {members: [d_mother, d_child]}
+    spm_units:
+      a: {members: &couple_a [a_father, a_mother, a_child, a_ssi_child], is_tanf_enrolled: true}
+      b: {members: &couple_b [b_father, b_mother, b_child, b_ssi_child], is_tanf_enrolled: true}
+      c: {members: &couple_c [c_father, c_mother, c_child, c_ssi_child], is_tanf_enrolled: true}
+      d: {members: &couple_d [d_father, d_mother, d_child, d_ssi_child], is_tanf_enrolled: true}
+    households:
+      a: {members: *couple_a, state_code: {2026: TX}}
+      b: {members: *couple_b, state_code: {2026: TX}}
+      c: {members: *couple_c, state_code: {2026: TX}}
+      d: {members: *couple_d, state_code: {2026: TX}}
+  output:
+    # The ids name both parents. The needs of the father and the child on SSI are $650.
+    # a and b: 900 - 120 - 52 - 650 = 78. c and d: 840 - 120 - 650 = 70.
+    # The largest grant for the mother and the other child is $331 until September and
+    # $336 from October. 9 * 253 + 3 * 258 = 3,051 and 9 * 261 + 3 * 266 = 3,147.
+    tx_regular_tanf:
+      2026-09: [253, 253, 261, 261]
+      2026-10: [258, 258, 266, 266]
+      2026: [3_051, 3_051, 3_147, 3_147]
+
+- name: The needs of a spouse or partner's child on another return come off if the entries allow it.
+  period: 2026-10
+  input:
+    people:
+      # A married couple without parent ids. The wife claims both children.
+      a_husband: {<<: *immigrant_father, employment_income: {2026: 10_080}}
+      a_wife: *citizen_mother
+      a_child: *citizen_child
+      a_ssi_child: {<<: *citizen_child, receives_ssi: true}
+      # The wife receives SSI.
+      b_husband: {<<: *immigrant_father, employment_income: {2026: 7_800}}
+      b_wife: {<<: *citizen_mother, receives_ssi: true}
+      b_child: *citizen_child
+      # Unmarried parents of one child. The other child has no ids.
+      c_father: {<<: *immigrant_father, person_id: {2026: 181}, employment_income: {2026: 10_080}}
+      c_mother: {<<: *citizen_mother, person_id: {2026: 182}}
+      c_child: {<<: *citizen_child, person_id: {2026: 183}, parent_1_id: {2026: 181}, parent_2_id: {2026: 182}}
+      c_ssi_child: {<<: *citizen_child, receives_ssi: true, person_id: {2026: 184}}
+      # The ids of the child on SSI name another father.
+      d_father: {<<: *immigrant_father, person_id: {2026: 185}}
+      d_mother: {<<: *citizen_mother, person_id: {2026: 186}}
+      d_child: {<<: *citizen_child, person_id: {2026: 187}, parent_1_id: {2026: 185}, parent_2_id: {2026: 186}}
+      d_ssi_child: {<<: *citizen_child, receives_ssi: true, person_id: {2026: 188}, parent_1_id: {2026: 186}, parent_2_id: {2026: 199}}
+      # The ids name only the father of the first child, whom the mother claims.
+      e_father: {<<: *immigrant_father, person_id: {2026: 191}, employment_income: {2026: 10_080}}
+      e_mother: {<<: *citizen_mother, person_id: {2026: 192}}
+      e_child: {<<: *citizen_child, person_id: {2026: 193}, parent_1_id: {2026: 191}}
+      e_ssi_child: {<<: *citizen_child, receives_ssi: true, person_id: {2026: 194}}
+      # The ids of the child on SSI name only the mother.
+      f_father: {<<: *immigrant_father, person_id: {2026: 195}}
+      f_mother: {<<: *citizen_mother, person_id: {2026: 196}}
+      f_child: {<<: *citizen_child, person_id: {2026: 197}, parent_1_id: {2026: 195}, parent_2_id: {2026: 196}}
+      f_ssi_child: {<<: *citizen_child, receives_ssi: true, person_id: {2026: 198}, parent_1_id: {2026: 196}}
+    tax_units:
+      a: {members: [a_husband]}
+      a_wife: {members: [a_wife, a_child, a_ssi_child]}
+      b: {members: [b_husband]}
+      b_wife: {members: [b_wife, b_child]}
+      c: {members: [c_father]}
+      c_mother: {members: [c_mother, c_child, c_ssi_child]}
+      d: {members: [d_father]}
+      d_mother: {members: [d_mother, d_child, d_ssi_child]}
+      e: {members: [e_father]}
+      e_mother: {members: [e_mother, e_child, e_ssi_child]}
+      f: {members: [f_father]}
+      f_mother: {members: [f_mother, f_child, f_ssi_child]}
+    marital_units:
+      a: {members: [a_husband, a_wife]}
+      a_child: {members: [a_child]}
+      a_ssi_child: {members: [a_ssi_child]}
+      b: {members: [b_husband, b_wife]}
+      b_child: {members: [b_child]}
+      c_father: {members: [c_father]}
+      c_mother: {members: [c_mother]}
+      c_child: {members: [c_child]}
+      c_ssi_child: {members: [c_ssi_child]}
+      d_father: {members: [d_father]}
+      d_mother: {members: [d_mother]}
+      d_child: {members: [d_child]}
+      d_ssi_child: {members: [d_ssi_child]}
+      e_father: {members: [e_father]}
+      e_mother: {members: [e_mother]}
+      e_child: {members: [e_child]}
+      e_ssi_child: {members: [e_ssi_child]}
+      f_father: {members: [f_father]}
+      f_mother: {members: [f_mother]}
+      f_child: {members: [f_child]}
+      f_ssi_child: {members: [f_ssi_child]}
+    spm_units:
+      a: {members: &home_a [a_husband, a_wife, a_child, a_ssi_child], is_tanf_enrolled: true}
+      b: {members: &home_b [b_husband, b_wife, b_child], is_tanf_enrolled: true}
+      c: {members: &home_c [c_father, c_mother, c_child, c_ssi_child], is_tanf_enrolled: true}
+      d: {members: &home_d [d_father, d_mother, d_child, d_ssi_child], is_tanf_enrolled: true}
+      e: {members: &two_returns_e [e_father, e_mother, e_child, e_ssi_child], is_tanf_enrolled: true}
+      f: {members: &two_returns_f [f_father, f_mother, f_child, f_ssi_child], is_tanf_enrolled: true}
+    households:
+      a: {members: *home_a, state_code: {2026: TX}}
+      b: {members: *home_b, state_code: {2026: TX}}
+      c: {members: *home_c, state_code: {2026: TX}}
+      d: {members: *home_d, state_code: {2026: TX}}
+      e: {members: *two_returns_e, state_code: {2026: TX}}
+      f: {members: *two_returns_f, state_code: {2026: TX}}
+  output:
+    # a: 840 - 120 - 650 = 70, as on a joint return.
+    # b: the needs of two adults are $498. 650 - 120 - 498 = 32.
+    # c and e: the child on SSI may be the father's too, so its needs come off: 70.
+    # d: the child on SSI is not the father's. 500 - 120 - 313 = 67.
+    # f: no id shows the child on SSI to be the father's, but one names the mother: 67.
+    tx_tanf_applied_income: [70, 0, 0, 0, 32, 0, 0, 70, 0, 0, 0, 67, 0, 0, 0, 70, 0, 0, 0, 67, 0, 0, 0]
+    # a, c and e: 336 - 70 = 266. b: 132 - 32 = 100 for the child alone. d, f: 336 - 67 = 269.
+    tx_regular_tanf: [266, 100, 266, 269, 266, 269]

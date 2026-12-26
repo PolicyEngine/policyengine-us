@@ -19,8 +19,9 @@ class tx_regular_tanf(Variable):
         p = parameters(period).gov.states.tx.tanf
 
         # A-1341.1 subtracts "adjusted gross income, rounded down to the nearest
-        # dollar". For a new applicant, countable income still holds the test's
-        # one-third disregard, not adjusted gross income, so it keeps its cents.
+        # dollar". For a new applicant, countable income is what the applicant test
+        # leaves after the model's 33% disregard, not adjusted gross income, so it keeps
+        # its cents.
         is_continuing_recipient = spm_unit("tx_tanf_is_continuing_recipient", period)
         countable_income = where(
             is_continuing_recipient, np.floor(countable_income), countable_income
