@@ -143,10 +143,10 @@ class wy_lieap_countable_income(Variable):
         for source in p.unearned_sources:
             amount = max_(cents(source), 0)
             if source == "strike_benefits":
-                # Rule 8(a)(ii)(D) applies to all gifts to this person.
-                gift = min_(amount, max_(cents("tax_exempt_strike_benefits"), 0))
-                gifts += gift
-                amount -= gift
+                # Rule 8(a)(ii)(D) exempts gifts of $30 or less in the month
+                # of payment. The annual inputs don't give the month, so
+                # strike benefits identified as gifts are never counted.
+                amount -= min_(amount, max_(cents("tax_exempt_strike_benefits"), 0))
             unearned = unearned + amount
         # Rules 8(a)(ii)(U) exempt "Medicare deducted from SSA", and plan section
         # 1.9 counts Social Security excluding the Medicare deduction.
@@ -154,16 +154,21 @@ class wy_lieap_countable_income(Variable):
         # excludes the share a Medicare Savings Program pays.
         premium = cents("medicare_part_b_premium")
         social_security = max_(cents("social_security") - premium, 0)
+
+        def annual_cents(monthly_threshold):
+            # Whole cents below the threshold, without binary noise.
+            return np.floor(np.round(monthly_threshold * MONTHS_IN_YEAR * 100, 4))
+
         # These are thresholds, not deductions. Annualization assumes
         # constant monthly receipts; interest and gifts are assessed separately.
         interest = max_(cents("interest_income"), 0)
         countable_interest = where(
-            interest > np.floor(p.interest_monthly_threshold * MONTHS_IN_YEAR * 100),
+            interest > annual_cents(p.interest_monthly_threshold),
             interest,
             0,
         )
         countable_gifts = where(
-            gifts > np.floor(p.gift_monthly_threshold * MONTHS_IN_YEAR * 100), gifts, 0
+            gifts > annual_cents(p.gift_monthly_threshold), gifts, 0
         )
         guideline = spm_unit("wy_lieap_fpg", period)
         # Modeling assumption: total VA income, one exclusion per SPM unit.

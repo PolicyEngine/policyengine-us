@@ -35,8 +35,8 @@ values:
     - strike_benefits
 
 # Ordinary strike pay counts from October 2026 under the FY2027 plan
-# (section 1.9, page 6). The FY2026 plan left it unchecked. Identified
-# gifts follow rule 8(a)(ii)(D) together with the person's other gifts.
+# (section 1.9, page 6). The FY2026 plan left it unchecked. Strike benefits
+# identified as gifts are left out: rule 8(a)(ii)(D) goes by the month.
 # TANF and child support received are excluded under the FY2026 plan.
 # Adopted section 8(a)(ii)(L) excludes lump sums despite the plan's checked
 # lump-sum box. Refunds, tax credits, balances and settlements are not added.

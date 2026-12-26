@@ -2736,10 +2736,11 @@
   output:
     wy_lieap: 1_011.65
 
-# Rule 8(a)(ii)(D) exempts up to $30 monthly, annualized here to $360.
+# Rule 8(a)(ii)(D) exempts gifts up to $30 in the month of payment. Annual
+# inputs don't give the month, so identified strike gifts are never counted.
 # The penultimate unit retains $200 of ordinary strike pay. The final unit
 # caps the identified gift at $240, leaving no ordinary strike pay.
-- name: Case 170, identified strike gifts share the annual gift exemption.
+- name: Case 170, strike benefits identified as gifts are not counted.
   period: 2027
   absolute_error_margin: 0.001
   input:
@@ -2754,8 +2755,8 @@
     heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
     bottled_gas_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
   output:
-    wy_lieap_countable_income: [14_600, 14_600, 14_960.01, 14_600, 14_960.01, 14_800, 14_600]
-    wy_lieap: [1_102.80, 1_102.80, 1_011.65, 1_102.80, 1_011.65, 1_011.65, 1_102.80]
+    wy_lieap_countable_income: [14_600, 14_600, 14_600, 14_600, 14_600, 14_800, 14_600]
+    wy_lieap: [1_102.80, 1_102.80, 1_102.80, 1_102.80, 1_102.80, 1_011.65, 1_102.80]
 
 # Table 1, wood (page 148). The 10% row starts at 86% of $79,992 = $68,793.12.
 - name: Case 171, separate pension amounts reach the 86 percent wood row.
@@ -2921,3 +2922,39 @@
     military_retirement_pay_survivors: [0, 1_793.05]
   output:
     wy_lieap_countable_income: [68_793.12, 68_793.12]
+
+# $60 a month from January to July counts under rule 8(a)(ii)(D). Strike gifts
+# of $30 a month from August to December don't. $7,420 is under 21% of $35,858.
+- name: Case 177, strike gifts and other gifts in different months.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    age: 37
+    immigration_status: CITIZEN
+    employment_income: 7_000
+    financial_assistance: 420
+    strike_benefits: 150
+    tax_exempt_strike_benefits: 150
+    ssi: 0
+    heating_type: WOOD
+    heating_expense: 3_000
+  output:
+    wy_lieap_countable_income: 7_420
+    wy_lieap: 882
+
+# 21.5% of $35,858 is $7,709.47.
+- name: Case 178, a reform can start a payment row between whole percentages.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    gov.states.wy.dfs.lieap.payment.entitlement_fraction[1].threshold: 0.215
+    state_code: [WY, WY, WY]
+    age: [37, 37, 37]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [7_709.46, 7_709.47, 7_800]
+    ssi: [0, 0, 0]
+    heating_type: [WOOD, WOOD, WOOD]
+    heating_expense: [3_000, 3_000, 3_000]
+  output:
+    wy_lieap: [882, 826.75, 826.75]

@@ -54,13 +54,13 @@ class wy_lieap(Variable):
         # Table 1 prints rows "0 - .20", ".21- .25", ... ".86 - .99" and
         # "1.00 +", so each listed ratio starts its row. Income below the
         # ceiling at a row's start stays in the preceding, higher-paying row.
-        # Recover cents after Core stores the total. Table 1 uses whole
-        # percentages, so round a fractional-cent row start upward.
+        # Recover cents after Core stores the total. Round a row start that
+        # falls between two cents upward, without binary noise in the product.
         income_cents = np.rint(income.astype(np.float64) * 100)
         limit_cents = np.rint(max_(limit, 1).astype(np.float64) * 100)
         scale = p.entitlement_fraction
         ceilings = [
-            np.ceil(limit_cents * round(threshold * 100) / 100)
+            np.ceil(np.round(limit_cents * round(float(threshold), 6), 4))
             for threshold in scale.thresholds[1:]
         ]
         fraction = select(
