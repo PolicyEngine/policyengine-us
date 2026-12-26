@@ -140,7 +140,7 @@
     # $5,000 x (50000 / 50000.01171875 - 1) using stored debt.
     wi_itemized_deduction_credit_excess_mortgage_interest: -0.0011718747
 
-- name: Wisconsin counts second home interest before 2026 regardless of location
+- name: Wisconsin excludes out-of-state second home purchase interest in 2025
   period: 2025
   input:
     state_code: WI
@@ -148,8 +148,8 @@
     second_home_is_out_of_state: true
     second_residence_mortgage_interest: 5_000
   output:
-    # No adjustment before 2026, $5,000 x 5%.
-    wi_itemized_deduction_credit_potential: 250
+    # All interest is attributed to purchase debt when balances are unknown.
+    wi_itemized_deduction_credit_potential: 0
 
 - name: Wisconsin excludes out-of-state second homes before applying the mortgage and section 68 limits
   period: 2026
@@ -187,7 +187,7 @@
     wi_itemized_deduction_credit_section_68_reduction: [0, 36_000]
     wi_itemized_deduction_credit_potential: [0, 450]
 
-- name: Out-of-state debt and points do not use up Wisconsin limits
+- name: Both homes share the Wisconsin equity limit including out-of-state non-acquisition debt
   period: 2026
   input:
     state_code: WI
@@ -199,5 +199,53 @@
     second_residence_mortgage_interest: 8_000
     second_residence_mortgage_points: 500
   output:
-    # Only the first $5,000 remains, fully eligible at $100,000 x 5% interest.
+    # No purchase debt. $13,500 x $100,000 / $300,000 x 5%.
+    wi_itemized_deduction_credit_potential: 225
+
+- name: Wisconsin uses supplied federal interest when payments are missing
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    deductible_mortgage_interest: 5_000
+    first_home_non_acquisition_debt: 50_000
+  output:
+    # The entire loan qualifies, so $5,000 x 5%.
     wi_itemized_deduction_credit_potential: 250
+
+- name: Wisconsin allows non-acquisition interest secured by an out-of-state second home
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    second_home_is_out_of_state: true
+    second_home_non_acquisition_debt: 50_000
+    second_residence_mortgage_interest: 3_000
+  output:
+    # No purchase debt, so $3,000 x 5%.
+    wi_itemized_deduction_credit_potential: 150
+
+- name: Wisconsin applies both debt limits before excluding out-of-state purchase interest
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_mortgage_balance: 600_000
+    second_home_mortgage_balance: 600_000
+    second_home_is_out_of_state: true
+    home_mortgage_interest: 30_000
+    second_residence_mortgage_interest: 30_000
+  output:
+    # $60,000 x 1,100,000 / 1,200,000 x 1/2 x 5%.
+    wi_itemized_deduction_credit_potential: 1_375
+
+- name: Wisconsin treats excess acquisition debt as home equity debt without another loan
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_mortgage_balance: 1_100_000
+    home_mortgage_interest: 66_000
+  output:
+    # The $100,000 excess qualifies as equity debt, so $66,000 x 5%.
+    wi_itemized_deduction_credit_potential: 3_300

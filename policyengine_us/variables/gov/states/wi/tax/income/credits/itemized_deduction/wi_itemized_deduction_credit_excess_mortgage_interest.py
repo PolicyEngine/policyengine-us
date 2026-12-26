@@ -2,9 +2,26 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_mortgage_interest_deduction import (
     _ny_qualified_loan_limit,
 )
-from policyengine_us.variables.household.expense.tax_unit.mortgage_interest_structure import (
-    mortgage_interest_within_caps,
-)
+
+
+def _outside_purchase_share(tax_unit, period, paid, second_paid):
+    outside = tax_unit("second_home_is_out_of_state", period)
+    purchase = tax_unit("second_home_mortgage_balance", period).astype(float)
+    debt = purchase + tax_unit("second_home_non_acquisition_debt", period)
+    purchase_share = np.divide(purchase, debt, out=np.ones_like(debt), where=debt > 0)
+    second_share = np.divide(second_paid, paid, out=np.zeros_like(paid), where=paid > 0)
+    return where(outside, second_share * purchase_share, 0)
+
+
+def _payments(tax_unit, period):
+    def total(name):
+        return tax_unit.sum(np.round(tax_unit.members(name, period).astype(float), 2))
+
+    primary = total("home_mortgage_interest") + total("home_mortgage_points")
+    second = total("second_residence_mortgage_interest") + total(
+        "second_residence_mortgage_points"
+    )
+    return primary + second, second
 
 
 class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
@@ -13,9 +30,9 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
     label = "Wisconsin mortgage interest adjustment for the itemized deduction credit"
     documentation = (
         "Wisconsin mortgage interest and points less the federal deduction. "
-        "From 2026, Wisconsin applies section 163(h)(3) without subparagraph "
-        "(F), including qualifying home equity debt and excluding interest "
-        "on second homes outside Wisconsin."
+        "Exclude purchase or refinancing interest on out-of-state second "
+        "homes. From 2026, apply section 163(h)(3) without subparagraph "
+        "(F), including qualifying home equity debt."
     )
     unit = USD
     definition_period = YEAR
@@ -23,27 +40,27 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
     reference = (
         "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-inst.pdf#page=16",
         "https://www.revenue.wi.gov/Documents/2026-Fall-Tax-Update-Practitioners.pdf#page=7",
-        "https://www.law.cornell.edu/uscode/text/26/163#h_3_C",
+        "https://www.irs.gov/irb/2010-44_IRB#RR-2010-25",
+        "https://www.revenue.wi.gov/TaxForms2021/2021-Form1-Inst.pdf#page=16",
+        "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=16",
         # Item 7: section 163(h)(3), excluding subparagraph (F).
         "https://www.revenue.wi.gov/WisconsinTaxBulletin/234-07-31-WTB.pdf#page=3",
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/5",
     )
 
+    def formula(tax_unit, period, parameters):
+        federal_interest = add(tax_unit, period, ["deductible_mortgage_interest"])
+        paid, second_paid = _payments(tax_unit, period)
+        return -federal_interest * _outside_purchase_share(
+            tax_unit, period, paid, second_paid
+        )
+
     def formula_2026(tax_unit, period, parameters):
         federal_interest = add(tax_unit, period, ["deductible_mortgage_interest"])
         simulation = tax_unit.simulation
         holder = simulation.get_holder("deductible_mortgage_interest")
-        wisconsin_interest = mortgage_interest_within_caps(
-            tax_unit, period, parameters, exclude_post_tcja_cap=True
-        )
-        federal_unit_interest = tax_unit(
-            "deductible_mortgage_interest_tax_unit", period
-        )
-        # Preserve the acquisition-only calculation and supplied deductions.
-        adjustment = max_(0, wisconsin_interest - federal_unit_interest)
-        if not holder.is_derived(period, simulation.branch_name):
-            adjustment = np.zeros_like(federal_interest)
-
+        supplied = not holder.is_derived(period, simulation.branch_name)
+        paid, second_paid = _payments(tax_unit, period)
         outside = tax_unit("second_home_is_out_of_state", period)
         equity = [
             tax_unit("first_home_non_acquisition_debt", period).astype(float),
@@ -53,9 +70,6 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
             tax_unit("first_home_mortgage_balance", period).astype(float),
             tax_unit("second_home_mortgage_balance", period).astype(float),
         ]
-        # Remove the second loan before sharing either limit between homes.
-        balances[1] = where(outside, 0, balances[1])
-        equity[1] = where(outside, 0, equity[1])
         years = [
             tax_unit("first_home_mortgage_origination_year", period),
             tax_unit("second_home_mortgage_origination_year", period),
@@ -70,11 +84,7 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
             for balance, year in zip(balances, years)
         ]
         status = tax_unit("filing_status", period)
-        # New York preserves the same IRC 163(h)(3)(C) limit and measures
-        # the remaining equity on each residence separately.
-        limits = parameters(
-            period
-        ).gov.states.ny.tax.income.deductions.itemized.interest
+        limits = parameters(period).gov.states.wi.tax.income.credits.itemized_deduction
         qualified = _ny_qualified_loan_limit(
             grandfathered,
             [balance - old for balance, old in zip(balances, grandfathered)],
@@ -82,23 +92,15 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
             equity,
             values,
             p.pre_tcja_cap[status],
-            where(sum(equity) > 0, limits.home_equity_debt_limit[status], 0),
+            limits.home_equity_debt_limit[status],
         )
         debt = sum(balances) + sum(equity)
         share = np.divide(qualified, debt, out=np.ones_like(debt), where=debt > 0)
-        paid = add(
-            tax_unit,
-            period,
-            [
-                "home_mortgage_interest_tax_unit",
-                "home_mortgage_points",
-                "second_residence_mortgage_points",
-            ],
-        )
-        primary = add(
-            tax_unit, period, ["home_mortgage_interest", "home_mortgage_points"]
-        )
-        eligible = where(outside, primary, paid) * share
-        return where(
-            outside | (sum(equity) > 0), eligible - federal_interest, adjustment
-        )
+        # With no payment breakdown, a supplied deduction has no
+        # identifiable out-of-state portion.
+        allowed = where(paid > 0, paid, federal_interest) * share
+        excluded = _outside_purchase_share(tax_unit, period, paid, second_paid)
+        adjustment = allowed * (1 - excluded) - federal_interest
+        if supplied:
+            return where(outside | (sum(equity) > 0), adjustment, 0)
+        return adjustment
