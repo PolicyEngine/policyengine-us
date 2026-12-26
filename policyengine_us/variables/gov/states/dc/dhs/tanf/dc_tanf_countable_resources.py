@@ -13,6 +13,8 @@ class dc_tanf_countable_resources(Variable):
     quantity_type = STOCK
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)",
+        # An SSI recipient's assets are never considered for the others.
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=242",
         "https://dhs.dc.gov/service/temporary-cash-assistance-needy-families-tanf",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/service_content/attachments/DC%20TANF%20State%20Plan_Oct-2023.pdf#page=40",
     )
@@ -20,15 +22,19 @@ class dc_tanf_countable_resources(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        # Only the TANF unit's members count, so leave out the savings of
-        # children who get only General Assistance for Children.
+        # Only the TANF unit's members count, so leave out the savings of people
+        # who get SSI and of children who get only General Assistance for
+        # Children.
         person = spm_unit.members
+        member = person("dc_tanf_is_assistance_unit_member", period)
         savings = dc_cash_assets(person, period)
-        total = spm_unit.sum(savings)
+        unit_savings = spm_unit.sum(savings * member)
         year = period.this_year
         if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
-            # A total entered for the SPM unit replaces its members' savings.
+            # A total entered for the SPM unit replaces the members' savings,
+            # less the accounts that the other people list as their own.
             # Core gives units without an entry a zero, so zero is a blank.
             entered = spm_unit("spm_unit_cash_assets", year).astype(np.float64)
-            total = where(entered == 0, total, np.round(entered, 2))
-        return total - spm_unit.sum(savings * person("dc_gac_eligible_child", period))
+            rest = np.round(entered, 2) - spm_unit.sum(savings * ~member)
+            unit_savings = where(entered == 0, unit_savings, rest)
+        return unit_savings

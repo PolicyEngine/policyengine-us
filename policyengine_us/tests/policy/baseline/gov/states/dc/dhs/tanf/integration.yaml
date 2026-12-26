@@ -190,3 +190,233 @@
     # (1_000 - 160) * (1 - 2/3) = 280 a month; the GAC child's income is then removed.
     dc_tanf_countable_income: 280 * 12
     dc_tanf: (629 - 280) * 12  # 4_188
+
+- name: Case 8, a parent on SSI brings the child neither the higher savings limit nor a second person's payment.
+  period: 2025
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, bank_account_assets: 1_000}
+      child: {age: 8, is_tax_unit_dependent: true, bank_account_assets: 3_500}
+      unrelated_child:
+        age: 10
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        bank_account_assets: 129_000.02
+      parent_2: {age: 65, ssi: 9_600, bank_account_assets: 1_750}
+      child_2: {age: 8, is_tax_unit_dependent: true, bank_account_assets: 2_750.01}
+      unrelated_child_2:
+        age: 10
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        bank_account_assets: 262_144
+    spm_units:
+      unit: {members: [parent, child, unrelated_child]}
+      unit_2: {members: [parent_2, child_2, unrelated_child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child, unrelated_child]}
+      tax_unit_2: {members: [parent_2, child_2, unrelated_child_2]}
+    households:
+      home: {members: [parent, child, unrelated_child], state_code: DC}
+      home_2: {members: [parent_2, child_2, unrelated_child_2], state_code: DC}
+  output:
+    # The first child's $3,500 is over the $3,000 limit. The second child's
+    # $2,750.01 is under it and pays the one-person amount:
+    # 490 * 9 + 504 * 3 = 4_410 + 1_512 = 5_922
+    dc_tanf: [0, 5_922]
+
+- name: Case 9, child support counts in 2024 whether the parent on SSI or the child has it.
+  period: 2024
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, child_support_received: 3_600}
+      child: {age: 8, is_tax_unit_dependent: true}
+      parent_2: {age: 65, ssi: 9_600}
+      child_2: {age: 8, is_tax_unit_dependent: true, child_support_received: 3_600}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [parent_2, child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: DC}
+  output:
+    # $300 a month less the $150 disregard leaves $150.
+    # (450 - 150) * 9 + (490 - 150) * 3 = 2_700 + 1_020 = 3_720
+    dc_tanf: [3_720, 3_720]
+
+- name: Case 10, the same families in 2025.
+  period: 2025
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, child_support_received: 3_600}
+      child: {age: 8, is_tax_unit_dependent: true}
+      parent_2: {age: 65, ssi: 9_600}
+      child_2: {age: 8, is_tax_unit_dependent: true, child_support_received: 3_600}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [parent_2, child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: DC}
+  output:
+    # All child support is disregarded from October 2025.
+    # (490 - 150) * 9 + 504 * 3 = 3_060 + 1_512 = 4_572
+    dc_tanf: [4_572, 4_572]
+
+- name: Case 11, the same families in 2026.
+  period: 2026
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, child_support_received: 3_600}
+      child: {age: 8, is_tax_unit_dependent: true}
+      parent_2: {age: 65, ssi: 9_600}
+      child_2: {age: 8, is_tax_unit_dependent: true, child_support_received: 3_600}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [parent_2, child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: DC}
+  output:
+    dc_tanf: [6_048, 6_048]  # 504 * 12
+
+- name: Case 12, support of a parent on SSI is split when one of two children gets SSI.
+  period: 2025-09
+  input:
+    people:
+      parent: {age: {2025: 65}, ssi: {2025: 9_600}, child_support_received: {2025: 6_000}}
+      child: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      child_on_ssi: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9_600}}
+      parent_2: {age: {2025: 65}, ssi: {2025: 9_600}, child_support_received: {2025: 6_000}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      child_3: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+    spm_units:
+      unit: {members: [parent, child, child_on_ssi]}
+      unit_2: {members: [parent_2, child_2, child_3]}
+    tax_units:
+      tax_unit: {members: [parent, child, child_on_ssi]}
+      tax_unit_2: {members: [parent_2, child_2, child_3]}
+    households:
+      home: {members: [parent, child, child_on_ssi], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2, child_3], state_code: {2025: DC}}
+  output:
+    # Half of $500 is the share of the child in the unit: $250 - $150 = $100.
+    # Without a child on SSI all of it counts: $500 - $150 = $350.
+    dc_tanf_countable_unearned_income: [100, 350]
+    dc_tanf: [390, 262]  # 490 - 100 and 612 - 350
+
+- name: Case 13, the wages and benefits of a parent on SSI do not count, and a child on SSI qualifies the caretaker.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 65}
+        ssi: {2026: 3_600}
+        employment_income: {2026: 8_400}
+        veterans_benefits: {2026: 1_200}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent: {age: {2026: 62}}
+      grandchild_on_ssi: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9_600}}
+      parent_on_ssi: {age: {2026: 65}, ssi: {2026: 9_600}}
+      child_on_ssi: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9_600}}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [grandparent, grandchild_on_ssi]}
+      unit_3: {members: [parent_on_ssi, child_on_ssi]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [grandparent, grandchild_on_ssi]}
+      tax_unit_3: {members: [parent_on_ssi, child_on_ssi]}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+      home_2: {members: [grandparent, grandchild_on_ssi], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi, child_on_ssi], state_code: {2026: DC}}
+  output:
+    # One person is in each of the first two units: $504 - $0 = $504. Nobody is
+    # in the third.
+    dc_tanf_assistance_unit_size: [1, 1, 0]
+    dc_tanf_countable_income: [0, 0, 0]
+    dc_tanf_eligible: [true, true, false]
+    dc_tanf: [504, 504, 0]
+
+- name: Case 14, the pregnancy of a woman on SSI does not bring her husband a TANF grant.
+  period: 2026-10
+  input:
+    people:
+      woman_on_ssi:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        is_disabled: {2026: true}
+        ssi: {2026: 9_600}
+      husband: {age: {2026: 62}}
+      woman: {age: {2026: 30}, is_pregnant: {2026: true}, is_full_time_college_student: {2026: true}}
+    marital_units:
+      couple: {members: [woman_on_ssi, husband]}
+      single: {members: [woman]}
+    spm_units:
+      unit: {members: [woman_on_ssi, husband], dc_tanf_meets_work_requirements: {2026-10: true}}
+      unit_2: {members: [woman], dc_tanf_meets_work_requirements: {2026-10: true}}
+    tax_units:
+      tax_unit: {members: [woman_on_ssi, husband]}
+      tax_unit_2: {members: [woman]}
+    households:
+      home: {members: [woman_on_ssi, husband], state_code: {2026: DC}}
+      home_2: {members: [woman], state_code: {2026: DC}}
+  output:
+    dc_tanf: [0, 504]
+
+- name: Case 15, an unrelated child's wages do not count for the caretaker's TANF.
+  period: 2026-10
+  input:
+    people:
+      caretaker: {age: {2026: 61}}
+      grandchild: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      unrelated_student:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 6_000}
+    spm_units:
+      unit: {members: [caretaker, grandchild, unrelated_student]}
+    tax_units:
+      tax_unit: {members: [caretaker, grandchild, unrelated_student]}
+    households:
+      home: {members: [caretaker, grandchild, unrelated_student], state_code: {2026: DC}}
+  output:
+    # D.C. Code 4-205.05a(e) disregards a full-time student's earnings for GAC.
+    dc_tanf_countable_income: 0
+    dc_tanf: 629
+    dc_gac: 504
+
+- name: Case 16, an unrelated pregnant 18-year-old does not make a TANF unit for a caretaker on SSI.
+  period: 2026-10
+  input:
+    people:
+      caretaker: {age: {2026: 65}, ssi: {2026: 9_600}, bank_account_assets: {2026: 5_000}}
+      unrelated_18:
+        age: {2026: 18}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+    spm_units:
+      unit:
+        members: [caretaker, unrelated_18]
+        dc_tanf_meets_work_requirements: {2026-10: true}
+    tax_units:
+      tax_unit: {members: [caretaker, unrelated_18]}
+    households:
+      home: {members: [caretaker, unrelated_18], state_code: {2026: DC}}
+  output:
+    # Neither the caretaker nor a relative is in the unit.
+    dc_tanf_eligible: false
+    dc_tanf: 0

@@ -11,6 +11,7 @@ class dc_tanf_demographic_eligible_person(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.63",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(a)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(d)",
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
     )
     defined_for = StateCode.DC
 
@@ -22,10 +23,11 @@ class dc_tanf_demographic_eligible_person(Variable):
             "dc_tanf_immigration_status_eligible_person", period
         )
 
-        # A child who gets only General Assistance for Children isn't in the TANF
-        # unit, so that child's pregnancy doesn't qualify the caretaker.
-        gac_only = person("dc_gac_eligible_child", period)
+        # A pregnancy qualifies the family only if the pregnant person is in the
+        # TANF unit. A related child who gets SSI isn't, but still qualifies the
+        # caretaker (ESA Policy Manual, PDF page 101).
+        member = person("dc_tanf_is_assistance_unit_member", period)
 
         return (pap_eligible_child & related_to_head_or_spouse) | (
-            pregnant & immigration_status_eligible & ~gac_only
+            pregnant & immigration_status_eligible & member
         )

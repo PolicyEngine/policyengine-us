@@ -58,7 +58,9 @@
         age: {2026: 17}
         is_pregnant: {2026: true}
         is_tax_unit_dependent: {2026: true}
-      # Too old for General Assistance for Children, so in the TANF unit.
+      # Too old for General Assistance for Children. That doesn't put her in this
+      # caretaker's unit: D.C. Code 4-205.15 includes only the child's relatives.
+      # The model still counts her.
       unrelated_18:
         age: {2026: 18}
         is_pregnant: {2026: true}

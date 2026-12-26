@@ -1,1 +1,1 @@
-Stop paying D.C. TANF or POWER to a caretaker because of an unrelated child's pregnancy, and keep every cent of the TANF unit's own savings in the asset test.
+Leave people who receive SSI, with their own income and savings, out of the D.C. TANF assistance unit (D.C. Code § 4-205.15(e)(1)), so the payment is for one person fewer for each of them. Stop paying D.C. TANF or POWER to a caretaker because of an unrelated child's pregnancy, stop counting an unrelated child's wages for the caretaker's TANF, and test savings listed account by account to the cent at the TANF limit.

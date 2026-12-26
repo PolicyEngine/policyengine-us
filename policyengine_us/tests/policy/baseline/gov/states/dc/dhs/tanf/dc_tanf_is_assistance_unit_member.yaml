@@ -1,0 +1,38 @@
+- name: People who get SSI and unrelated children are not in the TANF unit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 65}, ssi: {2026: 9_600}}
+      # Reported receipt counts even if the payment is $0.
+      other_parent: {age: {2026: 40}, ssi: {2026: 0}, receives_ssi: {2026-10: true}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      child_on_ssi:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        ssi: {2026: 9_600}
+      unrelated_child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+      unrelated_child_on_ssi:
+        age: {2026: 11}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        ssi: {2026: 9_600}
+    spm_units:
+      unit:
+        members: [parent, other_parent, child, child_on_ssi, unrelated_child, unrelated_child_on_ssi]
+    tax_units:
+      unit:
+        members: [parent, other_parent, child, child_on_ssi, unrelated_child, unrelated_child_on_ssi]
+    households:
+      home:
+        members: [parent, other_parent, child, child_on_ssi, unrelated_child, unrelated_child_on_ssi]
+        state_code: {2026: DC}
+  output:
+    # D.C. Code 4-205.15(e)(1) excludes "an individual who receives SSI benefits".
+    dc_tanf_is_assistance_unit_member: [false, false, true, false, false, false]
+    # 6 people - 2 unrelated children - 3 others on SSI = 1. The unrelated child
+    # on SSI is taken off once.
+    dc_tanf_assistance_unit_size: 1
+    dc_tanf_standard_payment: 504

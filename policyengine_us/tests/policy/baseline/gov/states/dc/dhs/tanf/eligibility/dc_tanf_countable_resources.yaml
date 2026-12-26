@@ -48,3 +48,37 @@
     # The entered total less the unrelated child's own: $9,000 - $1,000 = $8,000.
     # The second unit entered no total, so the parent's $3,001 counts.
     dc_tanf_countable_resources: [8_000, 3_001]
+
+- name: The savings of a parent on SSI do not count
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 65}, ssi: {2026: 9_600}, bank_account_assets: {2026: 1_750}}
+      child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        bank_account_assets: {2026: 2_750.01}
+    spm_units:
+      unit: {members: [parent, child]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_resources: 2_750.01
+
+- name: A total entered for the unit counts, less what a parent on SSI owns
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 65}, ssi: {2026: 9_600}, bank_account_assets: {2026: 2_500}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: {2026: 5_000}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    # $5,000 - $2,500 = $2,500.
+    dc_tanf_countable_resources: 2_500
