@@ -2,6 +2,11 @@ description: Missouri limits individual resources to this amount under the Suppl
 values:
   2011-01-01: 2_000
   2018-07-01: 3_000
+  2019-07-01: 4_000
+  2020-07-01: 5_000
+  2021-07-01: 5_035
+  2022-07-01: 5_301.85
+  2023-07-01: 5_726
   2024-07-01: 5_909.25
   2025-07-01: 6_068.8
   2026-07-01: 6_220.5
@@ -12,6 +17,16 @@ metadata:
   reference:
     - title: RSMo § 208.010(2)(7) — July 2018 resource limits
       href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+    - title: MO DSS IM-94 (2019) — SAB resource limit from July 2019
+      href: https://web.archive.org/web/2020id_/https://dssmanuals.mo.gov/2019/06/11/im-94/
+    - title: MO DSS MHABD Appendix K (07/2020), SAB row — SAB resource limit from July 2020
+      href: https://web.archive.org/web/20200813154518id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf
+    - title: MO DSS MHABD Appendix K (02/2022), SAB row — SAB resource limit from July 2021
+      href: https://web.archive.org/web/20220302002657id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf
+    - title: MO DSS MHABD Appendix J (07/2022), page 2 — SAB resource limit from July 2022
+      href: https://web.archive.org/web/20220802064906id_/https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=2
+    - title: MO DMH Behavioral Health Policy and Procedure Manual § 8.3 — SAB resource limit from July 2023
+      href: https://dmh.mo.gov/sites/g/files/zuston541/files/media/pdf/2026/04/DBH%20Policy%20Procedure%20Manual%204.28.26.pdf#page=43
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 — Missouri
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
     - title: MO DSS Supplemental Aid to the Blind Manual § 0405.050.00 — Real or Personal Property

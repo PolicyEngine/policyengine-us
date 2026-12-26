@@ -1,0 +1,52 @@
+- name: July 2020 SAB includes exactly $5,000 for a single applicant
+  period: 2020-07
+  input:
+    state_code: {2020: MO}
+    age: {2020: 50}
+    is_blind: {2020: true}
+    mo_ssp_living_arrangement: SAB
+    ssi: 0
+    ssi_countable_resources: {2020: 5000}
+  output:
+    mo_sab_eligible: true
+    mo_ssp: 750
+
+- name: July 2020 SAB excludes a single applicant one cent over $5,000
+  period: 2020-07
+  input:
+    state_code: {2020: MO}
+    age: {2020: 50}
+    is_blind: {2020: true}
+    mo_ssp_living_arrangement: SAB
+    ssi: 0
+    ssi_countable_resources: {2020: 5000.01}
+  output:
+    mo_sab_eligible: false
+    mo_ssp: 0
+
+- name: July 2022 SAB pools spouses' resources up to and including $10,603.70
+  period: 2022-07
+  input:
+    people:
+      at: &applicant
+        age: {2022: 50}
+        is_blind: {2022: true}
+        mo_ssp_living_arrangement: SAB
+        ssi: 0
+        ssi_countable_resources: {2022: 5301.85}
+      spouse:
+        age: {2022: 49}
+        ssi_countable_resources: {2022: 5301.85}
+      above: *applicant
+      partner:
+        age: {2022: 49}
+        ssi_countable_resources: {2022: 5301.86}
+    marital_units:
+      first: {members: [at, spouse]}
+      second: {members: [above, partner]}
+    households:
+      first: {members: [at, spouse], state_code: {2022: MO}}
+      second: {members: [above, partner], state_code: {2022: MO}}
+  output:
+    mo_sab_eligible: [true, false, false, false]
+    mo_ssp: [750, 0, 0, 0]
