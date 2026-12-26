@@ -71,12 +71,12 @@
   period: 2026-10
   input:
     people:
-      first: {age: 35, person_id: 1, employment_income_before_lsr: 18000}
-      second: {age: 33, person_id: 2}
-      child: {age: 8, parent_1_id: 1, parent_2_id: 2}
-      third: {age: 35, employment_income_before_lsr: 18000}
-      fourth: {age: 33}
-      other_child: {age: 8}
+      first: {age: {"2026": 35}, person_id: {"2026": 1}, employment_income_before_lsr: {"2026": 18000}}
+      second: {age: {"2026": 33}, person_id: {"2026": 2}}
+      child: {age: {"2026": 8}, parent_1_id: {"2026": 1}, parent_2_id: {"2026": 2}}
+      third: {age: {"2026": 35}, employment_income_before_lsr: {"2026": 18000}}
+      fourth: {age: {"2026": 33}}
+      other_child: {age: {"2026": 8}}
     tax_units:
       linked: {members: [first, second, child]}
       unlinked: {members: [third, fourth, other_child]}
@@ -84,8 +84,8 @@
       linked: {members: [first, second, child]}
       unlinked: {members: [third, fourth, other_child]}
     households:
-      linked: {members: [first, second, child], state_code: WY}
-      unlinked: {members: [third, fourth, other_child], state_code: WY}
+      linked: {members: [first, second, child], state_code: {"2026": WY}}
+      unlinked: {members: [third, fourth, other_child], state_code: {"2026": WY}}
   output:
     # Each family counts $1,500 - $1,200 and receives $939 - $300.
     wy_power_has_qualifying_married_couple: [true, true]

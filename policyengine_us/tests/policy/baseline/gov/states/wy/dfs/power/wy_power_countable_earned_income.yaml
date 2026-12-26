@@ -428,10 +428,10 @@
   period: 2026-10
   input:
     people:
-      parent: {age: 35, employment_income_before_lsr: 8400}
-      student: {age: 16, employment_income_before_lsr: 7200}
+      parent: {age: {"2026": 35}, employment_income_before_lsr: {"2026": 8400}}
+      student: {age: {"2026": 16}, employment_income_before_lsr: {"2026": 7200}}
     households:
-      home: {members: [parent, student], state_code: WY}
+      home: {members: [parent, student], state_code: {"2026": WY}}
   output:
     # $700 - $600 = $100. The grant is $882 - $100 = $782.
     wy_power_student_earnings_exempt: [false, true]
@@ -442,15 +442,15 @@
   period: 2026-10
   input:
     people:
-      parent: {age: 35, monthly_age: {"2026-10": 35, "2026-11": 35}, employment_income_before_lsr: 8400}
+      parent: {age: {"2026": 35}, monthly_age: {"2026-10": 35, "2026-11": 35}, employment_income_before_lsr: {"2026": 8400}}
       student:
-        age: 17
+        age: {"2026": 17}
         monthly_age: {"2026-10": 17, "2026-11": 18}
-        is_in_k12_school: false
-        is_full_time_college_student: true
-        employment_income_before_lsr: 7200
+        is_in_k12_school: {"2026": false}
+        is_full_time_college_student: {"2026": true}
+        employment_income_before_lsr: {"2026": 7200}
     households:
-      home: {members: [parent, student], state_code: WY}
+      home: {members: [parent, student], state_code: {"2026": WY}}
   output:
     # At 18 the wages enter gross earnings even if a worker disregard applies.
     wy_power_student_earnings_exempt: {"2026-10": [false, true], "2026-11": [false, false]}

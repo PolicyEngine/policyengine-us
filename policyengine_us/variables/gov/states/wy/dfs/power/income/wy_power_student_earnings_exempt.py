@@ -18,7 +18,10 @@ class wy_power_student_earnings_exempt(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         age = person("monthly_age", period)
-        lives_with_adult = person.spm_unit.any(age >= 18)
+        # A monthly age supplied only for the student zeroes other members'
+        # monthly ages. Use their annual age to identify adult caretakers.
+        caretaker_age = where(age == 0, person("age", year), age)
+        lives_with_adult = person.spm_unit.any(caretaker_age >= 18)
         return (
             (age < 18)
             & person("is_full_time_student", year)
