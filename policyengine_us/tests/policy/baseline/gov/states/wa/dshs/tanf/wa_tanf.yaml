@@ -264,3 +264,179 @@
   output:
     # ($1,200 - $500) / 2 = $350.
     wa_tanf_countable_earned_income: 350
+
+- name: With a parent on SSI, the grant is for the student of 19 and the child
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent_on_ssi
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+        is_disabled: {2026: true}
+        receives_ssi: true
+        ssi: 994
+      student: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}}
+      child: {<<: *child, age: {2026: 7}}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-408-0020(1)(d) keeps somebody who gets SSI out of the unit. The
+    # student's $772 doesn't count, so the grant is the standard for two people.
+    wa_tanf_assistance_unit_size: 2
+    wa_tanf: 570
+
+- name: Higher wages of the student of 19 don't change that grant
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_on_ssi
+      student: {<<: *older_student, employment_income_before_lsr: {2026: 10_800}}
+      child: {<<: *child, age: {2026: 7}}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    wa_tanf: 570
+
+- name: A parent with one child leaves the unit in the month when SSI starts
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent_on_ssi
+        receives_ssi: {2026-11: false, 2026-12: true}
+        ssi: {2026-11: 0, 2026-12: 994}
+      child: *child
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # The standard for two people, and for the child alone.
+    wa_tanf: {2026-11: 570, 2026-12: 450}
+
+- name: The second parent's wages count after the deduction for the parent on SSI
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_on_ssi
+      second_parent: &second_parent
+        age: {2026: 38}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 12_000}
+      child: *child
+    marital_units: &parents
+      couple: {members: [parent, second_parent]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [parent, second_parent, child]}
+    households:
+      home: {members: [parent, second_parent, child], state_code: {2026: WA}}
+  output:
+    # ($1,000 - $500) / 2 = $250. WAC 388-408-0020(2)(a) counts the parent on SSI
+    # for income deductions, and WAC 388-450-0130(3) takes off the difference
+    # between the standards for three and for two: $706 - $570 = $136.
+    # $570 - ($250 - $136) = $456.
+    wa_tanf: 456
+
+- name: The gross earned income limit counts the parent on SSI
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_on_ssi
+      second_parent: {<<: *second_parent, employment_income_before_lsr: {2026: 21_600}}
+      child: *child
+    marital_units: *parents
+    spm_units:
+      family: {members: [parent, second_parent, child]}
+    households:
+      home: {members: [parent, second_parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0165(1)(a) counts people who would be in the unit but can't get
+    # TANF. $1,800 is below $1,912 for three people, and above $1,640 for two.
+    # ($1,800 - $500) / 2 - $136 = $514, and $570 - $514 = $56.
+    wa_tanf: 56
+
+- name: A child on SSI stays out of the unit of a parent and a sibling
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 40}, immigration_status: {2026: CITIZEN}}
+      child_on_ssi: {<<: *child, is_disabled: {2026: true}, ssi: 994}
+      sibling: {<<: *child, age: {2026: 5}}
+    spm_units:
+      family: {members: [parent, child_on_ssi, sibling]}
+    households:
+      home: {members: [parent, child_on_ssi, sibling], state_code: {2026: WA}}
+  output:
+    # Three people less one on SSI: the standard for two.
+    wa_tanf_assistance_unit_size: 2
+    wa_tanf: 570
+
+- name: A unit without anybody left gets no grant
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_on_ssi
+      child: {<<: *child, is_disabled: {2026: true}, receives_ssi: true, ssi: 994}
+      single_adult: *parent_on_ssi
+    spm_units:
+      family: {members: [parent, child]}
+      single_adult: {members: [single_adult]}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+      other_home: {members: [single_adult], state_code: {2026: WA}}
+  output:
+    wa_tanf_assistance_unit_size: [0, 0]
+    wa_tanf_payment_standard: [0, 0]
+    wa_tanf: [0, 0]
+
+- name: Social Security of a parent on SSI still counts for the child
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent_on_ssi, ssi: 714, social_security: {2026: 3_600}}
+      child: *child
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-408-0020(2)(b)(i): a parent is financially responsible for the child.
+    # $300 less the deduction of $570 - $450 = $120 is $180. $450 - $180 = $270.
+    wa_tanf: 270
+
+- name: The income of a daughter of 22 on SSI doesn't count for the mother and the child
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: {2026: 45}, immigration_status: {2026: CITIZEN}}
+      daughter:
+        <<: *parent_on_ssi
+        age: {2026: 22}
+        is_tax_unit_dependent: {2026: true}
+        ssi: 400
+        social_security: {2026: 3_600}
+        employment_income_before_lsr: {2026: 8_400}
+      child: *child
+    spm_units:
+      family: {members: [mother, daughter, child]}
+    households:
+      home: {members: [mother, daughter, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-408-0020(2)(b) counts income only of a parent, a spouse, a caretaker
+    # relative or a child. The grant is the standard for two people.
+    wa_tanf_countable_income: 0
+    wa_tanf: 570

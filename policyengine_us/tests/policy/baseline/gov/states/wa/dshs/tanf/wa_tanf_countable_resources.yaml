@@ -26,3 +26,33 @@
     household_vehicles_value: 12_000
   output:
     wa_tanf_countable_resources: 1_000
+
+- name: Washington leaves out the savings of somebody on SSI.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi: {age: 40, receives_ssi: {2026-01: true}, bank_account_assets: 1_900}
+      second_parent: {age: 38, bank_account_assets: 11_000}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent_on_ssi, second_parent, child]}
+    households:
+      home: {members: [parent_on_ssi, second_parent, child], state_code: WA}
+  output:
+    # WAC 388-470-0045(2)(l). Together they have $12,900, above the $12,000 limit.
+    wa_tanf_countable_resources: 11_000
+    wa_tanf_resources_eligible: true
+
+- name: Cash entered only for the whole family counts in full next to somebody on SSI.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi: {age: 40, receives_ssi: {2026-01: true}}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent_on_ssi, child], spm_unit_cash_assets: 12_900}
+    households:
+      home: {members: [parent_on_ssi, child], state_code: WA}
+  output:
+    wa_tanf_countable_resources: 12_900
+    wa_tanf_resources_eligible: false

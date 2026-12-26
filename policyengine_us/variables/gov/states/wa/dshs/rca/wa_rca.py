@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_ssi_income_deduction,
+)
 from policyengine_us.variables.gov.states.wa.dshs.wa_cash_grant_helpers import (
     get_wa_countable_income,
     get_wa_issued_grant,
@@ -29,7 +32,11 @@ def _countable_income(spm_unit, period, parameters):
         standard[clip(size, 1, p.maximum_family_size)]
         - standard[clip(recipients, 1, p.maximum_family_size)]
     )
-    return max_(countable_income, others_share)
+    # wa_tanf_payment_standard leaves out everybody with SSI. others_share already
+    # takes off the people who don't get RCA, so add that difference back.
+    return max_(countable_income, others_share) - get_wa_ssi_income_deduction(
+        spm_unit, period, parameters
+    )
 
 
 class wa_rca(Variable):

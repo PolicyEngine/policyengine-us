@@ -433,3 +433,29 @@
   output:
     # $0.24 more in the year is $0.02 a month and $0.01 countable: $9.99.
     wa_sfa: 0
+
+- name: With a parent on SSI, SFA is for the student of 19 alone
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+        is_disabled: {2026: true}
+        receives_ssi: true
+        ssi: 994
+      student:
+        age: {2026: 19}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 9_264}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # WAC 388-408-0020(1)(d) covers SFA too. The student's wages don't count.
+    wa_sfa: 450

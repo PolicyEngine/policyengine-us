@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_ssi_income_left_out,
+)
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
     _monthly_exact_f64,
 )
@@ -27,8 +30,10 @@ def get_wa_countable_income(
     exact = get_wa_countable_earned_income(
         spm_unit, period, parameters, person(earnings_exempt, period)
     )
+    left_out = get_wa_ssi_income_left_out(person, period, parameters)
     for source in parameters(period).gov.hhs.tanf.cash.income.sources.unearned:
-        exact = exact + spm_unit.sum(_monthly_exact_f64(person, source, period))
+        amount = _monthly_exact_f64(person, source, period)
+        exact = exact + spm_unit.sum(where(left_out, 0, amount))
     # A difference of half a cent or more means that a part of the income was
     # entered or reformed. Then the stored amount stands.
     return max_(where(np.abs(exact - stored) < 0.005, exact, stored), 0)

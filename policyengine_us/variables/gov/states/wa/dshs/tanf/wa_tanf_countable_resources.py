@@ -15,7 +15,21 @@ class wa_tanf_countable_resources(Variable):
     defined_for = StateCode.WA
 
     def formula(spm_unit, period, parameters):
-        cash_assets = spm_unit("spm_unit_cash_assets", period.this_year)
+        # WAC 388-470-0045(2)(l) leaves out the resources of somebody on SSI.
+        # This variable is yearly, so SSI in any month counts. Cash entered only
+        # for the whole family has no owner and counts in full.
+        person = spm_unit.members
+        on_ssi = any_month(person, period.this_year, ["receives_ssi", "ssi"])
+        own_cash = add(
+            person,
+            period.this_year,
+            ["bank_account_assets", "stock_assets", "bond_assets"],
+        )
+        cash_assets = max_(
+            spm_unit("spm_unit_cash_assets", period.this_year)
+            - spm_unit.sum(where(on_ssi, own_cash, 0)),
+            0,
+        )
         vehicle_count = spm_unit.household("household_vehicles_owned", period.this_year)
         vehicle_value = spm_unit.household("household_vehicles_value", period.this_year)
 

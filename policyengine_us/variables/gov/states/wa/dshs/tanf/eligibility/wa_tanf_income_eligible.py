@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_ssi_income_deduction,
+    get_wa_ssi_income_left_out,
+)
 
 
 def _input_month_match_counts(simulation, variable, period, values):
@@ -99,11 +103,16 @@ def _wa_cash_income_eligible(
     # An entered total can be a loss, which doesn't offset another person's
     # earnings (WAC 388-450-0085(4)).
     member_earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
+    earnings_exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
+        person, period, parameters
+    )
     gross_earned = np.round(
-        spm_unit.sum(where(student_earnings_exempt, 0.0, member_earnings)),
+        spm_unit.sum(where(earnings_exempt, 0.0, member_earnings)),
         9,
     )
     p = parameters(period).gov.states.wa.dshs.tanf
+    # The family for this limit includes people who would be in the unit but
+    # can't get TANF, like a parent on SSI (WAC 388-450-0165(1)(a)).
     size = spm_unit("spm_unit_size", period.this_year)
     size_capped = min_(size, p.maximum_family_size)
     gross_earned_eligible = gross_earned < p.income.limit[size_capped].astype(
@@ -111,7 +120,8 @@ def _wa_cash_income_eligible(
     )
 
     payment_standard = spm_unit("wa_tanf_payment_standard", period)
-    countable_eligible = countable_income < payment_standard
+    ssi_deduction = get_wa_ssi_income_deduction(spm_unit, period, parameters)
+    countable_eligible = countable_income < payment_standard + ssi_deduction
 
     return gross_earned_eligible & countable_eligible
 
@@ -126,6 +136,8 @@ class wa_tanf_income_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0162",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0170",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0085",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0165",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
     )
     defined_for = StateCode.WA
 

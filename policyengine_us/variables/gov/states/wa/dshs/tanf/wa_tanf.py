@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_ssi_income_deduction,
+)
 from policyengine_us.variables.gov.states.wa.dshs.wa_cash_grant_helpers import (
     get_wa_countable_income,
     get_wa_issued_grant,
@@ -7,13 +10,15 @@ from policyengine_us.variables.gov.states.wa.dshs.wa_cash_grant_helpers import (
 
 
 def _countable_income(spm_unit, period, parameters):
-    return get_wa_countable_income(
+    income = get_wa_countable_income(
         spm_unit,
         period,
         parameters,
         "wa_tanf_countable_income",
         "wa_tanf_student_earnings_exempt",
     )
+    ssi_deduction = get_wa_ssi_income_deduction(spm_unit, period, parameters)
+    return max_(income - ssi_deduction, 0)
 
 
 class wa_tanf(Variable):
@@ -25,6 +30,8 @@ class wa_tanf(Variable):
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-478-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0165",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0130",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-412-0005",
         "https://lawfilesext.leg.wa.gov/law/wsr/1998/18/98-16-044.htm",
     )
