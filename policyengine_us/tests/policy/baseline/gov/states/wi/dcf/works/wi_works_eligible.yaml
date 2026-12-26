@@ -635,3 +635,39 @@
   output:
     # The student is expected to finish before 19. Only the parent qualifies.
     wi_works: [653, 0]
+
+- name: TPS parent with a citizen child in February 2026
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 32}, immigration_status: {2026: TPS}}
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+    households:
+      home: {members: [parent, child], state_code: {2026: WI}}
+  output:
+    # DCF 101.09(2)(c)14 covers the parent. Zero hours pays 100% of CSJ.
+    wi_works: 653
+
+- name: COFA_RESIDENT parent with a citizen child in February 2024
+  period: 2024-02
+  input:
+    people:
+      parent: {age: {2024: 32}, immigration_status: {2024: COFA_RESIDENT}}
+      child: {age: {2024: 5}, immigration_status: {2024: CITIZEN}}
+    households:
+      home: {members: [parent, child], state_code: {2024: WI}}
+  output:
+    # DCF 101.09(2)(c)14 covers the parent. Zero hours pays 100% of CSJ.
+    wi_works: 653
+
+- name: UNDOCUMENTED parent with a citizen child in February 2026
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+    households:
+      home: {members: [parent, child], state_code: {2026: WI}}
+  output:
+    # The child cannot qualify on behalf of an ineligible applicant.
+    wi_works: 0

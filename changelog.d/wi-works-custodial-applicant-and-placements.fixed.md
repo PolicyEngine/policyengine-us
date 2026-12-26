@@ -1,1 +1,1 @@
-Corrected Wisconsin Works applicant eligibility, the infant and at-risk pregnancy grants, and the selection of whose hours determine Community Service Job payments.
+Corrected Wisconsin Works applicant eligibility for families in multi-household calculations and for residents authorized to work by status, the infant and at-risk pregnancy grants, and the selection of whose hours determine Community Service Job payments.

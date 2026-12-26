@@ -36498,3 +36498,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-wi:works-work-authorized-residents
+  program: wisconsin-works
+  years:
+    from: 2023
+    type: calendar
+  question: Does a lawfully residing applicant authorized to work qualify when the desk guide omits that status?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 49.145(2)(c)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145
+  - kind: regulation
+    citation: Wis. Admin. Code DCF 101.09(2)(c)14
+    url: https://docs.legis.wisconsin.gov/code/admin_code/dcf/101_199/101/09/2/c
+  - kind: guidance
+    citation: Wisconsin DCF, Noncitizen Eligibility Documentation, June 2023
+    url: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/Noncitizen_Eligibility_Documentation.pdf
+  readings:
+    statute: Section 49.145(2)(c) delegates the definition to the department by rule. Item 14 includes “An alien who is lawfully residing in the United States and authorized to work by the immigration and naturalization service.”
+    other: The June 2023 guide says “if their immigration status is one of those listed below” and omits both item 14 and Temporary Protected Status.
+  example: In February 2026 a jobless parent with Temporary Protected Status and a five-year-old citizen child receives $653 under the rule and $0 under the guide.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dcf/works/wi_works_immigration_status_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11568
+  state: unreviewed
