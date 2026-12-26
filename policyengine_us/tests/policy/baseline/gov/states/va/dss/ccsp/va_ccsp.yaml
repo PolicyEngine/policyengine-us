@@ -544,3 +544,69 @@
   output:
     # Only the second child qualifies for 20 × $30 less the $5 copay.
     va_ccsp: [0, 595]
+
+- name: Loudoun school-age full-day center care uses the county rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 24_000
+        immigration_status: CITIZEN
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        va_ccsp_provider_type: CENTER
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: LOUDOUN_COUNTY_VA
+  output:
+    # 20 × $49 = $980, less the $100 income-capped copay.
+    va_ccsp: 880
+
+- name: Alexandria preschool full-day center care uses the lower city rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 0
+        immigration_status: CITIZEN
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        va_ccsp_provider_type: CENTER
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ALEXANDRIA_CITY_VA
+  output:
+    # 20 × $58 = $1,160, below the $1,200 bill with no copay.
+    va_ccsp: 1_160
