@@ -1,0 +1,12 @@
+description: New Hampshire disregards this share of the weekly benefit amount from weekly earnings under the Unemployment Insurance program.
+values:
+  2007-07-01: 0.3
+metadata:
+  unit: /1
+  period: year
+  label: New Hampshire UI weekly earnings disregard rate
+  reference:
+    - title: New Hampshire Revised Statutes Annotated § 282-A:14
+      href: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-14.htm
+    - title: "U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2007 #page 3"
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2000-2009/July2007.pdf#page=3

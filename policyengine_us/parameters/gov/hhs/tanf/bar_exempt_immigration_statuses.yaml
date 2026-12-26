@@ -49,9 +49,9 @@ metadata:
   label: TANF five-year bar exempt immigration statuses
   reference:
     - title: 8 USC 1613(b)(1) - Exceptions to five-year limited eligibility
-      href: https://www.law.cornell.edu/uscode/text/8/1613
+      href: https://uscode.house.gov/us/usc/t8/s1613/
     - title: 8 USC 1641(b)(4) - "Qualified alien" includes aliens paroled into the United States under INA 212(d)(5) for at least one year
-      href: https://www.law.cornell.edu/uscode/text/8/1641
+      href: https://uscode.house.gov/us/usc/t8/s1641/
     - title: P.L. 117-43 § 2502(b)(1) (135 Stat. 377) — Afghan humanitarian parolee benefit eligibility
       href: https://www.congress.gov/117/plaws/publ43/PLAW-117publ43.pdf#page=35
     - title: P.L. 117-128 § 401 — Additional Ukraine Supplemental Appropriations Act, 2022 (Ukrainian humanitarian parolees treated as refugees for federal benefits)

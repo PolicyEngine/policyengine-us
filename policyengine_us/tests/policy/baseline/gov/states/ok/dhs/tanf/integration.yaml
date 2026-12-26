@@ -158,7 +158,7 @@
     ok_tanf_eligible: false
     ok_tanf: 0
 
-- name: Scenario 5 - Family just below income threshold, eligible but no benefit
+- name: Scenario 5 - Family passes the gross test but fails the applicant net test
   # Gross income just under 185% limit, but countable exceeds payment standard
   period: 2024-01
   absolute_error_margin: 0.5
@@ -188,16 +188,16 @@
     # Family size: 3
     # Monthly gross income: $1,190
     # Max gross income limit (185% of $645): $1,193
-    # Just under limit, eligible
+    # Just under the limit, so gross income passes.
     # Work expense: $120 (<30 hrs)
     # After work expense: $1,190 - $120 = $1,070
     # 50% disregard: $1,070 * 0.50 = $535
     # Countable earned income: $535
     # Payment standard: $292
-    # Benefit: max($292 - $535, 0) = $0 (eligible but no payment)
+    # $535 is above $292, so the applicant is ineligible and receives $0.
     is_person_demographic_tanf_eligible: [false, true, true]
-    ok_tanf_income_eligible: true
-    ok_tanf_eligible: true
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
     ok_tanf_countable_income: 535
     ok_tanf: 0
 
@@ -235,9 +235,9 @@
     # Countable earned: $140
     # Countable income: $140 + $100 = $240
     # Payment standard (family of 2): $225
-    # Benefit: max($225 - $240, 0) = $0 (eligible but no payment)
+    # $240 is above $225, so the applicant is ineligible and receives $0.
     is_person_demographic_tanf_eligible: [false, true]
-    ok_tanf_eligible: true
+    ok_tanf_eligible: false
     ok_tanf_countable_income: 240
     ok_tanf_payment_standard: 225
     ok_tanf: 0

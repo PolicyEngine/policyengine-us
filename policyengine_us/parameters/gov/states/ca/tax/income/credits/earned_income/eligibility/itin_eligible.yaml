@@ -1,4 +1,4 @@
-description: California accepts an individual taxpayer identification number, or a social security number not valid for work, for a CalEITC and young child tax credit qualifying child if this is true.
+description: California accepts an individual taxpayer identification number, or a social security number not valid for work, from CalEITC and young child tax credit filers and their qualifying children if this is true.
 values:
   2015-01-01: false
   # R&TC 17052(p), added by AB 1876, applies to taxable years beginning on or
@@ -7,7 +7,7 @@ values:
 metadata:
   unit: bool
   period: year
-  label: California EITC ITIN eligibility for qualifying children
+  label: California EITC ITIN eligibility for filers and qualifying children
   reference:
     - title: California Revenue and Taxation Code § 17052(p)
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052.

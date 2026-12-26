@@ -43,6 +43,9 @@ from policyengine_us.variables.gov.ssa.ssi.uncapped_ssi import uncapped_ssi
 from policyengine_us.variables.gov.ssa.ssi.uncapped_ssi_without_spousal_deeming import (
     uncapped_ssi_without_spousal_deeming,
 )
+from policyengine_us.variables.household.demographic.person.immigration_status import (
+    ImmigrationStatus,
+)
 
 YEARS = (2023, 2024, 2025)
 STATES = ("CA", "CO", "FL", "IN", "KY", "LA", "MO", "MT", "NY", "OK")
@@ -463,6 +466,8 @@ def test_pmv_reads_income_month_food_and_payment_month_shelter(
             value = food if period == support else False
         else:
             values = {
+                # One person, so no spouse shares the support.
+                "ssi_couple_computation_applies": False,
                 "ssi_receives_outside_shelter_support": shelter,
                 "ssi_receives_shelter_from_others_in_household": False,
             }
@@ -511,6 +516,10 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
     zero = np.zeros(3)
     values = {
         "ssi_couple_computation_applies": np.array([False, True, False]),
+        # Each row stands alone: the couple's row is its own spouse's.
+        "ssi_co_resident_spouse_index": np.array([-1, 1, -1]),
+        "immigration_status": ImmigrationStatus.encode(np.array(["CITIZEN"] * 3)),
+        "is_ssi_qualified_noncitizen": zero.astype(bool),
         "is_ssi_spousal_deeming_applies_monthly": np.array([False, False, True]),
         "ssi_federal_living_arrangement": SSIFederalLivingArrangement.OWN_HOUSEHOLD,
         "ssi_receives_food_from_others": np.ones(3, dtype=bool),
@@ -520,6 +529,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_shelter_support_value": zero,
         "ssi_marital_earned_income": zero,
         "ssi_blind_or_disabled_working_student_exclusion": zero,
+        "ssi_blind_or_disabled_working_student_exclusion_monthly": zero,
         "ssi_marital_unearned_income": zero,
         "ssi_earned_income": zero,
         "ssi_unearned_income": zero,
@@ -532,6 +542,8 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
     def person(name, period):
         return values[name]
 
+    # No one here has a student exclusion, so a couple's total is each row's zero.
+    person.marital_unit = SimpleNamespace(sum=lambda values: values)
     # Direct formula calls supply monthly values and no annual overrides.
     # Keep the normal annual-input check with an empty input receipt store.
     person.simulation = SimpleNamespace(

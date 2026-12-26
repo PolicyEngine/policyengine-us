@@ -14,8 +14,12 @@ class al_federal_income_tax_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # Alabama Administrative Code r. 810-3-15-.20(1)(d)2.
-        "https://www.revenue.alabama.gov/wp-content/uploads/2021/12/810-3-15-.20.pdf#page=2",
+        # Ala. Admin. Code r. 810-3-15-.20(1)(b) and (1)(d)2, PDF pages 1-2
+        "https://admincode.alaleg.gov/api/rule/810-3-15-.20#page=1",
+        # 2025 Alabama Form 40 booklet, Federal Income Tax Deduction Worksheet
+        "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=31",
+        # PDF pages 1-2
+        "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf#page=1",
         # 2021 Alabama Form 40 booklet, Federal Income Tax Deduction Worksheet
         "https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40abk.pdf#page=20",
         # Act 2022-37 (HB 231), section 1.
@@ -26,17 +30,27 @@ class al_federal_income_tax_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.al.tax.income.deductions.federal_tax
-        # `income_tax_before_refundable_credits` is the federal income tax after
-        # non-refundable credits plus the net investment income tax, i.e. Part I
-        # line 3 (2021 Form 1040 line 22 plus Form 8960 net investment income
-        # tax) of the worksheet.
-        federal_tax = tax_unit("income_tax_before_refundable_credits", period)
+        # Worksheet line 3 adds Form 8960 net investment income tax to
+        # Form 1040 line 22. Schedule 2 Part II carries payroll tax on unreported
+        # tips (Form 4137) and wages (Form 8919), and the early-withdrawal tax, to
+        # line 23, so exclude them. Alabama's rule also names the tip and
+        # withdrawal taxes (r. 810-3-15-.20(1)(b)3 and 5).
+        federal_tax = max_(
+            tax_unit("income_tax_before_refundable_credits", period)
+            - add(
+                tax_unit,
+                period,
+                ["unreported_payroll_tax", "qualified_retirement_penalty"],
+            ),
+            0,
+        )
 
         # The regulation subtracts all federal payment credits, including net
         # PTC and section 1341 relief. Non-refundable credits already reduced
         # federal_tax, so the AOC entry includes only its refundable portion.
         # The regulation's current text (amended 2010) governs every modeled
-        # year, so the same list applies from 2015.
+        # year. From 2022 the list reads the federal total of refundable
+        # credits, so credits that reforms add count too.
         part_i = max_(federal_tax - add(tax_unit, period, p.credits), 0)
 
         # Part II (Act 2022-37) applies only to tax year 2021, the one year the
@@ -49,15 +63,16 @@ class al_federal_income_tax_deduction(Variable):
             return part_i
 
         # Part II (worksheet lines 1-14, per Act 2022-37): recompute the CTC,
-        # CDCC, and EITC as if the IRC in effect on 2020-12-31 applied, then
-        # take the greater deduction. ARPA (2021) expanded and made these
-        # credits refundable, which otherwise shrinks the deduction; the
-        # recompute lets Alabama filers keep the pre-ARPA (larger) deduction.
+        # CDCC, and EITC under the Code in effect on December 31, 2020, then
+        # take the greater deduction. The Act requires that Code's 2021
+        # indexed EITC amounts in place of worksheet line 8b's 2020 tables.
+        # The recomputation preserves the larger deduction when ARPA's
+        # expanded credits would otherwise reduce it.
         ctc = tax_unit("ctc", period)
         refundable_ctc = tax_unit("refundable_ctc", period)
         # Non-refundable CTC (line 1b) and CDCC (line 1c) that `federal_tax`
         # already netted out, added back (lines 1b/1c) so they can be replaced
-        # by the recomputed 2020 amounts below. In 2021 the CDCC is fully
+        # by the recomputed amounts below. In 2021 the CDCC is fully
         # refundable, so its non-refundable portion is zero.
         actual_non_refundable_ctc = ctc - refundable_ctc
         cdcc_is_refundable = "cdcc" in parameters(period).gov.irs.credits.refundable

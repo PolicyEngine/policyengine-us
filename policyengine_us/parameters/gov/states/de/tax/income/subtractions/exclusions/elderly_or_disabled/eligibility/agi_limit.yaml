@@ -1,4 +1,4 @@
-description: Delaware limits its elderly and disabled exclusion to filers with adjusted gross income below this amount, based on filing status.
+description: Delaware limits the elderly or disabled income exclusion to filers whose Delaware adjusted gross income before exclusions, combined on joint returns, is at or below this amount for their filing status.
 JOINT:
   2021-01-01: 20_000
 HEAD_OF_HOUSEHOLD:

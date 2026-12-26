@@ -1,30 +1,36 @@
-description: Minnesota provides this reduced dependent care credit amount, based on the number of qualifying children.
+description: Through 2025, Minnesota uses this amount as the base of the dependent care credit cap, by number of qualifying individuals.
 metadata:
   period: year
   type: single_amount
   threshold_unit: child
-  amount_unit: /1
+  amount_unit: currency-USD
   label: Minnesota CDCC reduced base amount
   reference:
-  - title: 2021 Schedule M1CD, Child and Dependent Care Credit, Line 6
+  - title: 2021 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf#page=6
-  - title: 2022 Schedule M1CD, Child and Dependent Care Credit, Line 6
+  - title: 2022 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf#page=6
-  - title: 2023 Schedule M1CD, Child and Dependent Care Credit, Line 6
+  - title: 2023 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1cd-23.pdf#page=6
-  - title: 2024 Schedule M1CD, Child and Dependent Care Credit, Line 6
+  - title: 2024 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1cd-24.pdf#page=6
-  - title: 2025 Schedule M1CD, Child and Dependent Care Credit, Line 8
+  - title: 2025 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf#page=6
-  - title: Minnesota Statutes 290.067 DEPENDENT CARE CREDIT. Subd. 1.Amount of credit. (h)
-    href: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1
+  - title: 2025 Minnesota Statutes 290.067, subdivision 1(h)
+    href: https://www.revisor.mn.gov/statutes/2025/cite/290.067#stat.290.067.1
+  - title: Laws of Minnesota 2026, chapter 128, article 1, section 26
+    href: https://www.revisor.mn.gov/laws/2026/0/128/#laws.1.26.0
 
 brackets:
   - threshold:
-      2021-01-01: 0
+      2021-01-01: 1
+      2026-01-01: null
     amount:
       2021-01-01: 600
+      2026-01-01: null
   - threshold:
       2021-01-01: 2
+      2026-01-01: null
     amount:
       2021-01-01: 1_200
+      2026-01-01: null

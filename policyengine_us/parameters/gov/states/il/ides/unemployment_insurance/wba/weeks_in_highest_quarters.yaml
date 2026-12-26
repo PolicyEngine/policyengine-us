@@ -1,0 +1,14 @@
+description: Illinois divides wages from the two highest-wage base period quarters by this number of weeks to determine the prior average weekly wage under the Unemployment Insurance program.
+
+values:
+  2004-01-04: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Illinois UI weeks in the two highest quarters
+  reference:
+    - title: 820 ILCS 405/401(I)(B)(2)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html
+    - title: IDES 2026 Table of Weekly Benefit Amounts
+      href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=1
