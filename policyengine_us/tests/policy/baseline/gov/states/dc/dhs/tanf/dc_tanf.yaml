@@ -27,3 +27,51 @@
     dc_tanf_countable_income: 110
   output:
     dc_tanf: 0
+
+- name: Calculated SSI leaves the disabled parent's excess wages available to the child
+  # $1,500 - $90 - $504 = $906 deemed, above $504.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, weekly_hours_worked: {2026: 30}, is_disabled: {2026: true}, meets_ssi_disability_criteria: {2026: true}, employment_income: {2026: 18000}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf: 0
+
+- name: Reported SSI leaves excess wages available without an explicit parent link
+  # $1,500 - $90 - $504 = $906 deemed, above $504.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, weekly_hours_worked: {2026: 30}, receives_ssi: true, employment_income: {2026: 18000}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf: 0
+
+- name: Social Security above the SSI parent's allowance reduces the child grant
+  # $900 - $504 = $396 deemed, leaving $108.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, weekly_hours_worked: {2026: 30}, receives_ssi: true, social_security: {2026: 10800}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf: 108
