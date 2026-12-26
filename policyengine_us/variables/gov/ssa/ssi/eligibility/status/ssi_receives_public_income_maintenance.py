@@ -8,7 +8,10 @@ class ssi_receives_public_income_maintenance(Variable):
     documentation = (
         "Whether this person receives one of the public income-maintenance "
         "payments listed in 20 CFR 416.1142(a), such as TANF, need-based "
-        "State or local assistance, or, from September 30, 2024, SNAP. SSI "
+        "State or local assistance, or, from September 30, 2024, SNAP. "
+        "For the ineligible spouse of an Oklahoma State Supplemental Payment "
+        "recipient, enter it only when the spouse is included in a TANF "
+        "benefit. SSI "
         "makes no ineligible-child allocation for a child who receives them "
         "(416.1163(b)). A child in a TANF grant held down by a family cap "
         "is not treated as receiving TANF (POMS SI 01320.410). This input "
@@ -22,4 +25,5 @@ class ssi_receives_public_income_maintenance(Variable):
         "https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(b)",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320141",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320410",
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-5",
     )

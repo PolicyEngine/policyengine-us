@@ -1,0 +1,1 @@
+Oklahoma State Supplemental Payments now leave out the income of an ineligible spouse who is reported in a TANF benefit and use the individual standard. The 2027 standard for a person with an ineligible spouse is the published $1,585.

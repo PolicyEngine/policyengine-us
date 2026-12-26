@@ -1,0 +1,670 @@
+# OAC 340:15-1-5(c)(4)(B)(ii) and (c)(5)(B)(i): an ineligible spouse included in a
+# TANF benefit has no income counted, and the individual standard applies.
+# OKDHS Appendix C-1, Schedule VIII.A: the standards for an individual and for an
+# individual with an ineligible spouse are 1_034 and 1_532 in 2026, and 1_069 and
+# 1_585 in 2027. The maximum is 40 a month. Each monthly source rounds to a whole
+# dollar first (OAC 317:35-5-42(i)). Amounts below are yearly unless the case names a month.
+
+- name: Case 1, a spouse and child in a TANF benefit put the claimant on the individual standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+      child:
+        age: 10
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    # 12_408 / 12 = 1_034; 1_034 - 20 = 1_014, above the 994 SSI rate, so no SSI.
+    # 1_034 - 1_014 = 20 a month.
+    ok_ssp: [240, 0, 0]
+
+- name: Case 2, the same family without TANF uses the ineligible spouse standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 40
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    # 1_532 - 1_014 = 518, above the 40 maximum.
+    ok_ssp: [480, 0, 0]
+
+- name: Case 3, a working spouse's wages are left out when the spouse is in a TANF benefit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 40
+        employment_income: 14_400
+        ssi_receives_public_income_maintenance: true
+      child1:
+        age: 4
+        ssi_receives_public_income_maintenance: true
+      child2:
+        age: 6
+        ssi_receives_public_income_maintenance: true
+      child3:
+        age: 8
+        ssi_receives_public_income_maintenance: true
+      child4:
+        age: 10
+        ssi_receives_public_income_maintenance: true
+      child5:
+        age: 12
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child1_unit:
+        members: [child1]
+      child2_unit:
+        members: [child2]
+      child3_unit:
+        members: [child3]
+      child4_unit:
+        members: [child4]
+      child5_unit:
+        members: [child5]
+    families:
+      family:
+        members: [claimant, spouse, child1, child2, child3, child4, child5]
+    households:
+      home:
+        members: [claimant, spouse, child1, child2, child3, child4, child5]
+        state_code: OK
+  output:
+    # The spouse's 1_200 of wages is ignored: 1_034 - 1_014 = 20 a month.
+    ok_ssp: [240, 0, 0, 0, 0, 0, 0]
+
+- name: Case 4, a working spouse's wages count when no one is in a TANF benefit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 40
+        employment_income: 14_400
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 1_014 + (1_200 - 65) / 2 = 1_581.50, not below 1_532.
+    ok_ssp: [0, 0]
+
+- name: Case 5, spouse in TANF, Social Security a cent a month below the individual income limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_641.88
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 12_641.88 / 12 is 1_053.49 and rounds to 1_053: 1_034 - 1_033 = 1 a month.
+    ok_ssp: [12, 0]
+
+- name: Case 6, spouse in TANF, Social Security at the individual income limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_642
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 12_642 / 12 is 1_053.50 and rounds to 1_054: 1_034 - 1_034 = 0.
+    ok_ssp: [0, 0]
+
+- name: Case 7, spouse in TANF, Social Security a cent a month above the individual income limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_642.12
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 12_642.12 / 12 is 1_053.51 and rounds to 1_054: 1_034 - 1_034 = 0.
+    ok_ssp: [0, 0]
+
+- name: Case 8, spouse in TANF, Social Security a cent a month below the point where the maximum ends.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_173.88
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 12_173.88 / 12 is 1_014.49 and rounds to 1_014: 1_034 - 994 = 40 a month.
+    ok_ssp: [480, 0]
+
+- name: Case 9, spouse in TANF, Social Security at the point where the maximum ends.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_174
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 12_174 / 12 is 1_014.50 and rounds to 1_015: 1_034 - 995 = 39 a month.
+    ok_ssp: [468, 0]
+
+- name: Case 10, spouse in TANF, Social Security a cent a month above the point where the maximum ends.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_174.12
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 12_174.12 / 12 is 1_014.51 and rounds to 1_015: 1_034 - 995 = 39 a month.
+    ok_ssp: [468, 0]
+
+- name: Case 11, two earners with the spouse in TANF, claimant's wages a cent a month below the limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 25_829.88
+      spouse:
+        age: 40
+        employment_income: 10_800.12
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # The spouse's 10_800.12 of wages is ignored.
+    # 25_829.88 / 12 is 2_152.49 and rounds to 2_152: 1_034 - (2_152 - 85) / 2 = 0.50 a month.
+    ok_ssp: [6, 0]
+
+- name: Case 12, two earners with the spouse in TANF, claimant's wages at the limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 25_830
+      spouse:
+        age: 40
+        employment_income: 10_800.12
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # The spouse's 10_800.12 of wages is ignored.
+    # 25_830 / 12 is 2_152.50 and rounds to 2_153: 1_034 - (2_153 - 85) / 2 = 0.
+    ok_ssp: [0, 0]
+
+- name: Case 13, two earners with the spouse in TANF, claimant's wages a cent a month above the limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 25_830.12
+      spouse:
+        age: 40
+        employment_income: 10_800.12
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # The spouse's 10_800.12 of wages is ignored.
+    # 25_830.12 / 12 is 2_152.51 and rounds to 2_153: 1_034 - (2_153 - 85) / 2 = 0.
+    ok_ssp: [0, 0]
+
+- name: Case 14, spouse in TANF in 2027.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_828
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 12_828 / 12 - 20 = 1_049, above the 1_029 SSI rate, so no SSI.
+    # 1_069 - 1_049 = 20 a month.
+    ok_ssp: [240, 0]
+
+- name: Case 15, the published 2027 ineligible spouse standard sets a partial payment.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+      spouse:
+        age: 63
+        social_security_retirement: 18_960
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 18_960 / 12 - 20 = 1_560, above the 1_544 couple SSI rate, so no SSI.
+    # 1_585 - 1_560 = 25 a month. The projected 1_587 paid 27.
+    ok_ssp: [300, 0]
+
+- name: Case 16, 2027 couple income a cent a month below the point where the maximum ends.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+      spouse:
+        age: 63
+        social_security_retirement: 18_785.88
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 18_785.88 / 12 is 1_565.49 and rounds to 1_565: 1_585 - 1_545 = 40 a month.
+    ok_ssp: [480, 0]
+
+- name: Case 17, 2027 couple income at the point where the maximum ends.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+      spouse:
+        age: 63
+        social_security_retirement: 18_786
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 18_786 / 12 is 1_565.50 and rounds to 1_566: 1_585 - 1_546 = 39 a month.
+    ok_ssp: [468, 0]
+
+- name: Case 18, 2027 couple income a cent a month above the point where the maximum ends.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+      spouse:
+        age: 63
+        social_security_retirement: 18_786.12
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 18_786.12 / 12 is 1_565.51 and rounds to 1_566: 1_585 - 1_546 = 39 a month.
+    ok_ssp: [468, 0]
+
+- name: Case 19, two earners in 2027 with wages a cent a month below the ineligible spouse limit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 14_405.88
+      spouse:
+        age: 63
+        employment_income: 24_653.88
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # The claimant's 14_405.88 / 12 is 1_200.49 and rounds to 1_200.
+    # The spouse's 24_653.88 / 12 is 2_054.49 and rounds to
+    # 2_054: (1_200 + 2_054 - 85) / 2 = 1_584.50; 1_585 - 1_584.50 = 0.50 a month.
+    ok_ssp: [6, 0]
+
+- name: Case 20, two earners in 2027 with wages at the ineligible spouse limit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 14_405.88
+      spouse:
+        age: 63
+        employment_income: 24_654
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # The claimant's 14_405.88 / 12 is 1_200.49 and rounds to 1_200.
+    # The spouse's 24_654 / 12 is 2_054.50 and rounds to
+    # 2_055: (1_200 + 2_055 - 85) / 2 = 1_585; 1_585 - 1_585 = 0.
+    ok_ssp: [0, 0]
+
+- name: Case 21, two earners in 2027 with wages a cent a month above the ineligible spouse limit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 14_405.88
+      spouse:
+        age: 63
+        employment_income: 24_654.12
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # The claimant's 14_405.88 / 12 is 1_200.49 and rounds to 1_200.
+    # The spouse's 24_654.12 / 12 is 2_054.51 and rounds to
+    # 2_055: (1_200 + 2_055 - 85) / 2 = 1_585; 1_585 - 1_585 = 0.
+    ok_ssp: [0, 0]
+
+- name: Case 22, an eligible couple reported as receiving SSI keeps the supplement.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        ssi_receives_public_income_maintenance: true
+      spouse:
+        age: 66
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    # 20 CFR 416.1142(a)(2) lists SSI, so the input is true for both. Only TANF bars the
+    # supplement (OAC 340:15-1-5(d)). SSI is the 1_491 couple rate: 1_571 - 1_491 = 80,
+    # 40 a month each.
+    ok_ssp: [480, 480]
+
+- name: Case 23, an aged spouse in a TANF benefit gets no supplement and has no income counted.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 66
+        social_security_retirement: 6_000
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_is_excluded: true
+      child:
+        age: 10
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    # OAC 340:15-1-5(d) bars the spouse, so the claimant has an ineligible spouse in a
+    # TANF benefit (OAC 317:35-5-42(k)(1)). The spouse's 500 is ignored:
+    # 1_034 - (1_034 - 20) = 20 a month.
+    ok_ssp_eligible: [true, false, false]
+    ok_ssp: [20, 0, 0]
+
+- name: Case 24, a claimant in a TANF benefit gets no supplement.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_is_excluded: true
+      spouse:
+        age: 40
+        ssi_receives_public_income_maintenance: true
+      child:
+        age: 10
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    # OAC 340:15-1-5(d): no one may be in both an SSP and a TANF benefit.
+    ok_ssp: [0, 0, 0]

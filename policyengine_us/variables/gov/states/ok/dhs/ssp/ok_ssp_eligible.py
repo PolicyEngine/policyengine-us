@@ -15,8 +15,11 @@ class ok_ssp_eligible(Variable):
             arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
         )
         # NOTE: OAC 340:15-1-5(d) bars a person whose needs are in a TANF
-        # case, and (c)(4)-(5) change the spouse income test when the spouse
-        # or children are in one. Neither is modeled, to avoid a TANF/SSP cycle.
+        # case. Calculated TANF is not tested here, to avoid a TANF/SSP cycle;
+        # the TANF unit leaves out SSP recipients instead. Reported receipt
+        # (ssi_receives_public_income_maintenance) is not tested either: it
+        # also covers SSI and SNAP, which do not bar SSP. Set
+        # ok_ssp_is_excluded for a person in a TANF case.
         return (
             person("is_ssi_eligible", period)
             & ~in_facility
