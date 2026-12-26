@@ -402,14 +402,14 @@
   period: 2026-07
   input: &ok_family
     people:
-      parent: {age: 34, bank_account_assets: 900}
-      child: {age: 5}
+      parent: {age: {2026: 34}, bank_account_assets: {2026: 900}}
+      child: {age: {2023: 5, 2026: 5, 2027: 5}}
     tax_units:
       tax_unit: {members: [parent, child]}
     spm_units:
-      case: {members: [parent, child], is_tanf_enrolled: false}
+      case: {members: [parent, child], is_tanf_enrolled: {2023-06: false, 2023-07: false, 2026-07: false, 2027-01: false}}
     households:
-      home: {members: [parent, child], state_code: OK}
+      home: {members: [parent, child], state_code: {2023: OK, 2026: OK, 2027: OK}}
   output: &ok_full_grant
     ok_tanf_resources_eligible: true
     ok_tanf: 225
@@ -419,8 +419,8 @@
   input: &ok_savings
     <<: *ok_family
     people:
-      parent: {age: 34, bank_account_assets: 1_250}
-      child: {age: 5}
+      parent: {age: &ok_parent_age {2023: 34, 2026: 34, 2027: 34}, bank_account_assets: {2023: 1_250, 2026: 1_250, 2027: 1_250}}
+      child: {age: {2023: 5, 2026: 5, 2027: 5}}
   output: *ok_full_grant
 
 - name: June 2023 retains the former modeled limit
@@ -445,8 +445,8 @@
   input:
     <<: *ok_family
     people:
-      parent: {age: 34}
-      child: {age: 5}
+      parent: {age: *ok_parent_age}
+      child: {age: {2026: 5}}
     axes:
       - - name: bank_account_assets
           period: 2026
@@ -462,8 +462,8 @@
   input:
     <<: *ok_family
     people:
-      parent: {age: 34}
-      child: {age: 5}
+      parent: {age: *ok_parent_age}
+      child: {age: {2026: 5}}
     axes:
       - - name: household_vehicles_equity
           period: 2026
@@ -489,13 +489,13 @@
   input:
     <<: *ok_family
     people:
-      parent: {age: 34, receives_ssi: true}
-      child: {age: 5}
+      parent: {age: *ok_parent_age, receives_ssi: true}
+      child: {age: {2026: 5}}
     households:
       home:
         members: [parent, child]
-        state_code: OK
-        household_vehicles_equity: 20_000
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 20_000}
   output:
     ok_tanf_countable_vehicle_equity: 0
     ok_tanf_resources_eligible: true
