@@ -11,7 +11,10 @@ class mo_snc_countable_income(Variable):
     documentation = (
         "Approximates Supplemental Nursing Care countable income from modeled "
         "cash income sources; Missouri-specific exclusions, overhead expenses, "
-        "and supported employment disregards are not modeled."
+        "and supported employment disregards are not modeled. Allocate annual "
+        "unemployment benefits among reported receipt months only when all "
+        "twelve months are supplied and at least one indicates receipt. "
+        "Otherwise spread benefits evenly across the year."
     )
     reference = (
         "https://dssmanuals.mo.gov/supplemental-nursing-care/0610-000-00/0610-005-00/",
@@ -37,22 +40,21 @@ def annual_snc_income_cents(person, period):
     )
     # A direct unemployment repayment cannot reduce other gross receipts.
     benefits = max_(cents(person("total_unemployment_compensation", year)), 0)
-    # Share the annual amount among explicitly reported months for each
-    # claimant. SNAP's inferred receipt months are not reported payments.
     simulation = person.simulation
     holder = simulation.get_holder("is_receiving_unemployment_compensation")
     count = np.zeros_like(income)
     received = np.zeros_like(income, dtype=bool)
     supplied = set(holder.get_input_periods(simulation.branch_name))
     # Read every month so a later branch input invalidates the cached
-    # annual fallback. Only reported months contribute to the allocation.
-    for month in year.get_subperiods(MONTH):
+    # annual fallback. Inferred receipt months are not reported payments.
+    months = year.get_subperiods(MONTH)
+    complete = supplied.issuperset(months)
+    for month in months:
         flag = person("is_receiving_unemployment_compensation", month)
-        if month in supplied:
+        if complete:
             count += flag
             if month == period:
                 received = flag
-    # Without a schedule, spread the amount evenly across the year.
     scheduled = where(received, benefits * 12 / max_(count, 1), 0)
     return income + where(count > 0, scheduled, benefits)
 
