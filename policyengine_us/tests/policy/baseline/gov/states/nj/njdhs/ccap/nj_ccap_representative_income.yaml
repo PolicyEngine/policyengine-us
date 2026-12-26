@@ -41,3 +41,34 @@
     nj_ccap_reported_representative_income: 0
   output:
     nj_ccap_representative_income: 0
+
+- name: Only a documented zero baseline excludes a temporary increase.
+  period: 2026-04
+  input:
+    people:
+      student: {age: {2026: 32}, is_full_time_student: {2026: true}, immigration_status: {2026: CITIZEN}}
+      infant: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      other: {age: {2026: 32}, is_full_time_student: {2026: true}}
+      dependent: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      first: {members: [student, infant]}
+      second: {members: [other, dependent]}
+    households:
+      first: {members: [student, infant], state_code: {2026: NJ}}
+      second: {members: [other, dependent], state_code: {2026: NJ}}
+    spm_units:
+      first:
+        members: [student, infant]
+        nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}
+        nj_ccap_countable_income: {2026-03: 0, 2026-04: 8000, 2026-05: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+      second:
+        members: [other, dependent]
+        nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}
+        nj_ccap_countable_income: {2026-04: 8000, 2026-05: 0}
+  output:
+    # Plan p. 26: March and May both document $0 for the first family.
+    # 12000 / 12 - 0 = 1000. Without March, 8000 * 12 > 88516.
+    nj_ccap_representative_income: [0, 8000]
+    nj_ccap_income_eligible: [true, false]
+    nj_ccap: [1000, 0]
