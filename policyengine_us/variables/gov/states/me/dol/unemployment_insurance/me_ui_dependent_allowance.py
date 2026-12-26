@@ -1,7 +1,39 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    both_start_days_entered,
+    filers,
+    parent_id_links,
+)
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    benefit_year_start_dates,
+)
 
 
 class me_ui_dependent_allowance(Variable):
+    documentation = """
+    26 M.R.S. § 1191(6) pays the allowance for an "unemancipated child of the
+    individual". Rules 12-172, ch. 8, § 1(A) counts a natural-born child, an
+    adopted child and a stepchild, the child of the claimant's spouse. A tax
+    dependent doesn't count when the parent ids show that neither the head nor
+    the spouse is a parent, such as a grandchild, a brother or sister, a niece
+    or a nephew. A dependent without that information counts. The law also
+    counts a child in the claimant's custody while a petition to adopt the
+    child is pending: give that child the claimant's id as a parent.
+
+    The allowance rose from $10 to $25 a child, and its cap from 50 to 75
+    percent of the weekly benefit amount, on October 18, 2021 (P.L. 2021,
+    c. 456, § 16). A claim's weeks run from
+    unemployment_insurance_benefit_year_start_day, or from January 1 if that
+    is blank or in an earlier year. A 2021 claim that ends before October 18
+    gets the earlier terms, and one that starts from then on the later terms.
+    No source we found says which terms apply to a claim open on that day. The
+    model gives it, and the claim of the other filer, the later terms, and
+    then passes no allowance from the head to the spouse.
+
+    Not modeled: until October 18, 2021, no allowance was due for a week in
+    which the claimant's spouse was employed full time and helped support the
+    children.
+    """
     value_type = float
     entity = Person
     label = "Maine UI weekly dependent allowance"
@@ -12,25 +44,14 @@ class me_ui_dependent_allowance(Variable):
         "https://www.legislature.maine.gov/statutes/26/title26sec1191.html",
         "https://www.legislature.maine.gov/statutes/26/title26sec1043.html",
         "https://www.legislature.maine.gov/statutes/39-A/title39-Asec102.html",
+        "https://lldc.mainelegislature.org/Open/Laws/1989/1989_PL_c363.pdf#page=4",
+        "https://lldc.mainelegislature.org/Open/Laws/2021/2021_PL_c456.pdf#page=7",
         "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/172c008-2024-045%20%28AMD%29.doc",
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.me.dol.unemployment_insurance
         tax_unit = person.tax_unit
-        # A parent claims benefits when monetarily eligible, unemployed past
-        # the waiting week, and earning less than the WBA plus the excess
-        # earnings cap. The test reads inputs, not me_ui_weekly_payable,
-        # which depends on this variable.
-        wba = person("me_ui_weekly_benefit_amount", period)
-        eligible = person("me_ui_monetarily_eligible", period)
-        weeks = person("weeks_unemployed", period)
-        earnings = person("me_ui_gross_weekly_earnings", period)
-        claiming = (
-            eligible
-            & (weeks > p.waiting_weeks)
-            & (earnings < wba + p.partial.excess_earnings_cap)
-        )
+        claiming = claims_benefits(person, period, parameters)
         # Only one parent may claim a child for a week. The head gets the
         # allowance when claiming; otherwise a claiming spouse does. When both
         # claim, the rule picks the parent who filed first, which the model
@@ -41,20 +62,88 @@ class me_ui_dependent_allowance(Variable):
         claimant = where(head_claiming, head, spouse & claiming)
         return where(
             claimant,
-            child_allowance(person, period, p),
+            child_allowance(person, period, parameters),
             0,
         )
 
 
-def child_allowance(person, period, p):
+def claims_benefits(person, period, parameters):
+    """Whether each person is paid for at least one week.
+
+    A parent claims benefits when monetarily eligible, unemployed past the
+    waiting week, and earning less than the WBA plus the excess earnings cap.
+    The test reads inputs, not me_ui_weekly_payable, which depends on the
+    allowance.
+    """
+    p = parameters(period).gov.states.me.dol.unemployment_insurance
+    wba = person("me_ui_weekly_benefit_amount", period)
+    eligible = person("me_ui_monetarily_eligible", period)
+    weeks = person("weeks_unemployed", period)
+    earnings = person("me_ui_gross_weekly_earnings", period)
+    return (
+        eligible
+        & (weeks > p.waiting_weeks)
+        & (earnings < wba + p.partial.excess_earnings_cap)
+    )
+
+
+def allowance_change_date(person, period):
+    """Return the day in the period on which the amount changes, or None."""
+    tree = person.simulation.tax_benefit_system.parameters
+    amount = tree.get_child(
+        "gov.states.me.dol.unemployment_insurance.dependents.amount"
+    )
+    for value in amount.values_list:
+        if str(period.start) < value.instant_str <= str(period.stop):
+            return value.instant_str
+    return None
+
+
+def claims_and_change(person, period, parameters, change):
+    """Return whether each claim ends before the amount changes, and whether
+    the law's terms for the tax unit's claims are unsettled.
+    """
+    day = np.datetime64(change, "D")
+    days = person("unemployment_insurance_benefit_year_start_day", period)
+    start = benefit_year_start_dates(days, period)
+    length = np.ceil(max_(person("weeks_unemployed", period), 0) * 7)
+    before = start + length.astype(int).astype("timedelta64[D]") <= day
+    after = start >= day
+    tax_unit = person.tax_unit
+    claimant = filers(person, period) & claims_benefits(person, period, parameters)
+    # One filer's claim ends before the change and the other's starts after
+    # it. Without both start days, the weeks they share are unknown.
+    apart = tax_unit.any(claimant & before) & tax_unit.any(claimant & after)
+    unsettled = tax_unit.any(claimant & ~before & ~after) | (
+        apart & ~both_start_days_entered(person, period)
+    )
+    return before, unsettled
+
+
+def allowance_terms_unsettled(person, period, parameters):
+    change = allowance_change_date(person, period)
+    if change is None:
+        return np.zeros(person.count, dtype=bool)
+    return claims_and_change(person, period, parameters, change)[1]
+
+
+def child_allowance(person, period, parameters):
     tax_unit = person.tax_unit
     wba = person("me_ui_weekly_benefit_amount", period)
     age = person("age", period)
     dependent = person("is_tax_unit_dependent", period)
     student = person("is_full_time_student", period)
-    qualifying = dependent & (
-        (age < p.dependents.child_age_limit)
-        | (student & (age < p.dependents.student_age_limit))
-    )
-    count = tax_unit.sum(qualifying)
-    return min_(count * p.dependents.amount, wba * p.dependents.wba_cap)
+    p = parameters(period).gov.states.me.dol.unemployment_insurance.dependents
+    age_eligible = (age < p.child_age_limit) | (student & (age < p.student_age_limit))
+    _, names_others = parent_id_links(person, period)
+    count = tax_unit.sum(dependent & age_eligible & ~names_others)
+
+    def allowance(p):
+        return min_(count * p.amount, wba * p.wba_cap)
+
+    change = allowance_change_date(person, period)
+    if change is None:
+        return allowance(p)
+    before, unsettled = claims_and_change(person, period, parameters, change)
+    later = parameters(change).gov.states.me.dol.unemployment_insurance.dependents
+    return where(before & ~unsettled, allowance(p), allowance(later))

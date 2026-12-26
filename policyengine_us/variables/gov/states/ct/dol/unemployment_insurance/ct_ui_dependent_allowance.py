@@ -64,12 +64,18 @@ class ct_ui_dependent_allowance(Variable):
     long-term disability. CT DOL's benefits guide also requires the spouse
     to be "unemployed"; the regulation does not, and the model does not
     apply that condition.
+    When both spouses receive benefits, a disabled or pregnant one still counts
+    in the weeks in which only the other is paid (ct_ui). One who qualifies only
+    by zero employment income does not: a person who collects benefits has
+    worked, and no input says whether that work ended more than three months
+    before the claimant's benefit year.
 
     A person receives benefits when monetarily eligible, unemployed for at
     least one week (weeks_unemployed) and owed a payable weekly benefit
-    (ct_ui_weekly_payable). When both spouses receive benefits, neither counts
-    the other. This weekly amount gives shared children to the head during
-    overlap. The annual benefit adds them to the spouse's later payments.
+    (ct_ui_weekly_payable). When both spouses receive benefits, this weekly
+    amount counts neither for the other and gives shared children to the head.
+    The annual benefit adds the allowances for weeks in which only one of them
+    is paid.
     A spouse who is monetarily
     eligible but claims no benefits can still be the claimant's nonworking
     spouse.
@@ -86,9 +92,8 @@ class ct_ui_dependent_allowance(Variable):
     so a child counts only for the head or spouse of the tax unit that claims
     it, and a claimant who supports a child but is a dependent in someone
     else's tax unit gets no child allowance; § 31-234 applies the
-    both-spouses rule weekly. For the nonworking spouse, the model still
-    applies the rule for the whole year whenever both spouses collect, even in
-    different weeks. The model assumes the claims start together
+    both-spouses rule weekly. The model takes the claims to start together
+    unless both filers enter unemployment_insurance_benefit_year_start_day,
     and assigns shared children during overlap to the head instead of
     the spouse who is their main support, except a child whose
     ct_ui_in_loco_parentis_claimant_id names the spouse (CT DOL's claimant

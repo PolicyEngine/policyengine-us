@@ -5,9 +5,10 @@ from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 class ct_ui_paid_weeks(Variable):
     documentation = """
     Weeks with regular Connecticut UI payments, including the last payment
-    that exhausts the balance. For shared children the model assumes both
-    claims start together and the head claims first. The spouse gets the
-    allowance for paid weeks beyond the head's. Less overlap can entitle
+    that exhausts the balance. The head claims shared children first, and the
+    spouse gets the allowance for paid weeks in which the head isn't paid.
+    Unless both filers enter unemployment_insurance_benefit_year_start_day,
+    the model takes both claims to start together. Less overlap can entitle
     the family to more weeks of allowances.
     """
 

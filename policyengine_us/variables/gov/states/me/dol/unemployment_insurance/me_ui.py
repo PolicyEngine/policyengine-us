@@ -1,8 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
-    spouse_weeks_after_head,
+    weeks_without_other_filer,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
+    allowance_terms_unsettled,
     child_allowance,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_payable import (
@@ -17,8 +18,10 @@ class me_ui(Variable):
     The maximum benefit amount caps regular benefits only; dependents'
     benefits are paid on top for each week a regular benefit is paid.
 
-    The head claims shared children first. With simultaneous starts the
-    spouse can claim them for paid weeks after the head's last payment.
+    The head claims shared children first. The spouse claims them in paid
+    weeks in which the head isn't paid. The model works those weeks out from
+    both filers' unemployment_insurance_benefit_year_start_day. If either is
+    blank, it takes both claims to start together.
 
     Later benefit years. "[A]n individual may not receive benefits in a
     benefit year unless, subsequent to the beginning of the next preceding
@@ -166,9 +169,10 @@ class me_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    Only the requalification test uses that date. Zero or a blank keeps
-    January 1. Payment still uses this year's weekly rate, which can be
-    too high. Enter only the remaining weeks in weeks_unemployed, including
+    The requalification test uses that date, and the children's allowance
+    uses it for the weeks in which only one filer is paid and for the terms in
+    2021 (see me_ui_dependent_allowance). Zero or a blank keeps January 1.
+    Payment still uses this year's weekly rate, which can be too high. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
     For a continuing partial claim the model keeps a January 1 refusal
     if opening the claim at the annual rate would more than double the
@@ -194,10 +198,9 @@ class me_ui(Variable):
     Not modeled: alternate and extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based
     on school wages between terms; offsets; prorating for days available; the
-    dependents' allowance for incapacitated adult children; the rule's limit
-    of the allowance to the claimant's natural-born, adopted and step-children
-    (tax-unit dependents stand in for them, and the model has no
-    relationship-to-claimant input); which parent filed first when both
+    dependents' allowance for incapacitated adult children; a dependent who
+    is not the claimant's natural-born, adopted or stepchild, unless the parent
+    ids show it (me_ui_dependent_allowance); which parent filed first when both
     parents claim; Extended Benefits,
     training extensions, and work sharing.
 
@@ -251,9 +254,14 @@ class me_ui(Variable):
         dependents_paid = payable - regular
         mba = person("me_ui_maximum_benefit_amount", period)
         paid_weeks = person("me_ui_paid_weeks", period)
-        later_weeks = spouse_weeks_after_head(person, period, paid_weeks)
+        spouse = person("is_tax_unit_spouse", period)
+        later_weeks = where(
+            spouse & ~allowance_terms_unsettled(person, period, parameters),
+            weeks_without_other_filer(person, period, paid_weeks),
+            0,
+        )
         # Round the spouse's reduced benefit together with the allowance.
-        allowance = child_allowance(person, period, p)
+        allowance = child_allowance(person, period, parameters)
         later_payable = weekly_with_allowance(person, period, p.partial, allowance)
         return (
             min_(regular * paid_weeks, mba)

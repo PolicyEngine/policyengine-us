@@ -1,10 +1,88 @@
-"""Allocation of shared children's allowances between UI claimants."""
+"""Allocation of dependents' allowances between UI claimants."""
 
-from policyengine_us.model_api import max_, where
+import numpy as np
+
+from policyengine_us.model_api import max_, min_, where
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    benefit_year_start_dates,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+    tax_unit_parent_indices,
+)
 
 
-def spouse_weeks_after_head(person, period, paid_weeks):
-    head = person("is_tax_unit_head", period)
-    spouse = person("is_tax_unit_spouse", period)
-    head_weeks = person.tax_unit.max(head * paid_weeks)
-    return where(spouse, max_(paid_weeks - head_weeks, 0), 0)
+def filers(person, period):
+    return person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
+
+
+def both_start_days_entered(person, period):
+    """Whether no filer in the tax unit left the benefit year start day blank."""
+    blank = person("unemployment_insurance_benefit_year_start_day", period) == 0
+    return person.tax_unit.sum(filers(person, period) & blank) == 0
+
+
+def weeks_without_other_filer(person, period, paid_weeks):
+    """Return each filer's paid weeks in which the other filer isn't paid.
+
+    If both filers entered a start day, their paid weeks run from those days,
+    or from the period's first day for a claim that began before it.
+    Otherwise both claims are taken to start together, which gives the fewest
+    such weeks.
+    """
+    tax_unit = person.tax_unit
+    filer = filers(person, period)
+    paid_weeks = where(filer, paid_weeks, 0)
+    days = person("unemployment_insurance_benefit_year_start_day", period)
+    dated = both_start_days_entered(person, period)
+    elapsed = benefit_year_start_dates(days, period) - np.datetime64(period.start.date)
+    begins = where(filer & dated, elapsed.astype(int) / 7, 0)
+    ends = begins + paid_weeks
+    other_begins = tax_unit.sum(begins) - begins
+    other_ends = tax_unit.sum(ends) - ends
+    overlap = max_(min_(ends, other_ends) - max_(begins, other_begins), 0)
+    # Benefits are paid by the week, so a week shared in part is shared.
+    overlap = where(dated, np.ceil(np.round(overlap, 4)), overlap)
+    return max_(paid_weeks - overlap, 0)
+
+
+def parent_id_links(person, period):
+    """Return whether each person's parent ids name a filer of their tax unit,
+    and whether the ids show other parents.
+
+    Parent ids name natural, adoptive and step parents, and 0 means unknown, so
+    an id that names the head or spouse marks a child or stepchild of the couple.
+    """
+    head_or_spouse = filers(person, period)
+    first, second = tax_unit_parent_indices(person, period)
+    names_filer = np.where(first >= 0, head_or_spouse[first], False) | np.where(
+        second >= 0, head_or_spouse[second], False
+    )
+    # Two different ids that name neither filer identify both parents. A
+    # second id that repeats the first names no second parent.
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    both_parents_known = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    # A person who carries a parent id of the head or spouse shares that
+    # parent, wherever the parent lives, so is a filer's sibling or
+    # half-sibling.
+    shares_filer_parent = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.tax_unit):
+        safe = np.maximum(member, 0)
+        filer = (member >= 0) & head_or_spouse[safe]
+        for own_id in (parent_1, parent_2):
+            shares_filer_parent |= (
+                filer
+                & (own_id != 0)
+                & ((own_id == parent_1[safe]) | (own_id == parent_2[safe]))
+            )
+    # An id that names a tax-unit member other than the head or spouse places
+    # the person's parent in the unit: a filer's child makes it the filers'
+    # grandchild, a filer's sibling a niece or nephew.
+    names_nonfiler_member = np.where(
+        first >= 0, ~head_or_spouse[first], False
+    ) | np.where(second >= 0, ~head_or_spouse[second], False)
+    names_others = ~names_filer & (
+        both_parents_known | shares_filer_parent | names_nonfiler_member
+    )
+    return names_filer, names_others
