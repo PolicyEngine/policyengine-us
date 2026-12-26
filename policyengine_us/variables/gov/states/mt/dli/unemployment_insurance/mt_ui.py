@@ -218,6 +218,9 @@ class mt_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
       was made, and do not mark the claim's own benefit year as an earlier one.
+      Within one claim, that pay can't be lower this year than last year. If it
+      is lower, with both amounts above zero and last year's start day blank, the
+      model takes last year for another claim.
     - Enter mt_ui_high_quarter_wages, mt_ui_second_high_quarter_wages and
       mt_ui_base_period_wages again for the new year, all three. Unlike the
       claim history, they grow with incomes when carried over, which can raise

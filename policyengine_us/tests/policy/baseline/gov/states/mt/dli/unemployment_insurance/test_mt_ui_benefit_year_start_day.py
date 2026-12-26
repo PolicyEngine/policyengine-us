@@ -95,6 +95,15 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
         ({"mt_ui_high_quarter_wages": 13_999}, False),
         ({"mt_ui_second_high_quarter_wages": 12_999}, False),
         ({"mt_ui_base_period_wages": 39_999}, False),
+        # Pay since the earlier paid year can't be lower this year within one claim.
+        (
+            {"unemployment_insurance_insured_wages_since_prior_benefit_year": 30_001},
+            False,
+        ),
+        (
+            {"unemployment_insurance_insured_wages_since_prior_benefit_year": 29_999},
+            True,
+        ),
         # Only eight weeks start from November 8 to December 31.
         ({"weeks_unemployed": 9}, False),
     ],
@@ -107,6 +116,7 @@ def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
     start_day = "unemployment_insurance_benefit_year_start_day"
     this_year = {
         "unemployment_insurance_received_in_prior_benefit_year": True,
+        "unemployment_insurance_insured_wages_since_prior_benefit_year": 30_000,
         "mt_ui_high_quarter_wages": 14_000,
         "mt_ui_second_high_quarter_wages": 13_000,
         "mt_ui_base_period_wages": 40_000,

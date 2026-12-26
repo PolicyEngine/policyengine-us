@@ -27,13 +27,16 @@ class ks_ui_benefits_already_paid(Variable):
     describes no claim. Last year's day reads as January 1 if it is blank. Then
     that year's inputs describe the same claim only if two things hold. These are
     the same in both years: ks_ui_high_quarter_wages, ks_ui_base_period_wages,
-    ks_ui_quarters_with_wages and the claim history. And weeks_unemployed gives
-    last year no more weeks than there are from the claim's first day to January 1,
-    rounded up. More weeks belong to an older claim. If both hold, the model works
-    last year's benefit out with the amounts of the claim's own first day. A
-    payment entered in ks_ui without last year's wages also counts, if this year's
-    inputs give no earlier benefit year. If the year before is not entered either,
-    or describes another claim, it is zero, and ks_ui says what the claim gets.
+    ks_ui_quarters_with_wages and the claim history. That includes
+    unemployment_insurance_insured_wages_since_prior_benefit_year: if it is lower
+    this year than last year, last year describes an older claim. And
+    weeks_unemployed gives last year no more weeks than there are from the claim's
+    first day to January 1, rounded up. More weeks belong to an older claim. If
+    both hold, the model works last year's benefit out with the amounts of the
+    claim's own first day. A payment entered in ks_ui without last year's wages
+    also counts, if this year's inputs give no earlier benefit year. If the year
+    before is not entered either, or describes another claim, it is zero, and
+    ks_ui says what the claim gets.
     """
 
     value_type = float

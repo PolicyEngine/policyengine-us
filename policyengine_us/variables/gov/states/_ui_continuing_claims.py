@@ -54,13 +54,19 @@ def fits_one_claim(person, period, claim_inputs, longest_benefit_year_days):
     An earlier benefit year that paid can't be new this year (see has_new_history). The
     benefit year's first day sets the base period (K.S.A. 44-703(b), MCA 39-51-201(2)),
     so one claim has the same base period wages in both years. ``claim_inputs`` names a
-    state's inputs that stay the same for one claim. Last year can't have more weeks out
-    of work than there are from the claim's first day to January 1, rounded up.
+    state's inputs that stay the same for one claim. The insured wages since an earlier
+    benefit year are a running total, so they can't be lower this year within one claim.
+    A zero can be a blank, so only two positive amounts show that. Last year can't have
+    more weeks out of work than there are from the claim's first day to January 1,
+    rounded up.
     """
     last_year = period.last_year
     fits = ~has_new_history(person, period)
     for name in claim_inputs:
         fits = fits & (person(name, period) == person(name, last_year))
+    pay_since = "unemployment_insurance_insured_wages_since_prior_benefit_year"
+    pay = person(pay_since, period)
+    fits = fits & ((pay <= 0) | (pay >= person(pay_since, last_year)))
     days = person("unemployment_insurance_benefit_year_start_day", period)
     first_days = claim_start_dates(days, period, longest_benefit_year_days)
     january_1 = np.datetime64(period.start.date, "D")

@@ -7,7 +7,7 @@
 # ks_ui_benefits_already_paid_reported. If none is entered, it is the model's own Kansas
 # benefit for the year before, if that year's inputs describe the same claim. A blank start
 # day last year reads as January 1. Then the claim is the same only if the wages and the claim
-# history are the same in both years (Cases 9 and 17), and last year's weeks_unemployed fit
+# history are the same in both years (Cases 9, 17 and 18), and last year's weeks_unemployed fit
 # between the claim's first day and January 1 (Case 16). If it is, last year gets the limits of
 # the claim's own first day (Cases 10 and 11). With neither an amount nor that year's weeks, nothing
 # shows the waiting week or what is left, and claims with the same entries can get
@@ -968,3 +968,44 @@
     ks_ui_benefits_already_paid: [1_190, 0, 0]
     ks_ui_waiting_weeks: [0, 1, 1]
     ks_ui: [5_950, 5_355, 5_355]
+
+- name: Case 18, a blank start day last year and pay since the earlier benefit year that falls.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 32_500, 2027: 32_500}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 60_000, 2027: 30_000}
+        weeks_unemployed: {2026: 17, 2027: 17}
+        unemployment_insurance_benefit_year_start_day: {2027: -180}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 32_500, 2027: 32_500}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 30_000, 2027: 30_000}
+        weeks_unemployed: {2026: 17, 2027: 17}
+        unemployment_insurance_benefit_year_start_day: {2027: -180}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # Two claims of Sunday, July 5, 2026, 180 days before January 1, 2027, with the wages of the
+    # last claims in Case 16: 663 a week, for at most 16 weeks, 10,608. 180 / 7 is 25.7, so the 17
+    # weeks of 2026 fit. Both came after a paid benefit year.
+    # The insured wages since that year can't be lower in 2027 within one claim. The first has
+    # 60,000 for 2026 and 30,000 for 2027. So 2026 describes the claim of July 6, 2025, and
+    # doesn't use up the new one. It gets what a blank start day gives, 16 x 663 = 10,608, which is
+    # right if the waiting week is in 2027.
+    # The second has 30,000 for both years, which fits one claim. It paid 16 x 663 = 10,608 in
+    # 2026, and nothing is left.
+    ks_ui_benefits_already_paid: [0, 10_608]
+    ks_ui_waiting_weeks: [1, 0]
+    ks_ui: [10_608, 0]
