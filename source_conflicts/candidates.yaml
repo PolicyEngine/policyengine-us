@@ -2627,6 +2627,77 @@ candidates:
     gives $20, and the plan''s $3 caps it. Which reading applies is not settled. Below 101% the state plan waives the
     emergency copayment when the child is admitted to the hospital and section 320.1 doesn''t, so an admitted child owes
     nothing; the model has no admission input and charges the emergency copayment on every visit.'
+- id: us-co:chp-plus-mco-copays-below-rule-schedule
+  program: chip
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Colorado CHP+ member owe the full statewide copayment when the member's managed care plan
+    charges less?
+  sources:
+  - kind: statute
+    citation: C.R.S. 25.5-8-107(1)(c), 2025 title 25.5, PDF page 456
+    url: https://olls.info/crs/crs2025-title-25.5.pdf#page=456
+  - kind: regulation
+    citation: 10 CCR 2505-3 section 320.1, pages 22 to 25
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12687&fileName=10%20CCR%202505-3#page=22
+  - kind: guidance
+    citation: HCPF Denver Health CHP+ contract 23-176731A5, Exhibit B-4 section 11.10.1, PDF page 80
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=80
+  - kind: guidance
+    citation: HCPF Denver Health CHP+ contract 23-176731A5, Exhibit H, Covered Services and Copayments, PDF page 168
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=168
+  - kind: guidance
+    citation: HCPF responses to Joint Budget Committee questions for FY 2026-27, question 103, page 109
+    url: https://web.archive.org/web/20260822054659id_/https://hcpf.colorado.gov/sites/hcpf/files/FY26-27%20HCPF%20JBC%20Hearing%20Question%20Responses-B.pdf#page=109
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, October 2021, Spanish
+    url: https://web.archive.org/web/20240627021414id_/https://www.denverhealthmedicalplan.org/sites/default/files/2021-10/CHP%2B%20Member%20Handbook_2021_SPA_v2_508_10-29-21.pdf
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, February 2024, PDF page 38
+    url: https://web.archive.org/web/20240715084140id_/https://www.denverhealthmedicalplan.org/sites/default/files/2024-02/CHP%2B%20Member%20Handbook_2024_Eng_Final_508_2-28-24.pdf#page=38
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, June 2025 revision, PDF page 39
+    url: https://web.archive.org/web/20260104082103id_/https://www.denverhealthmedicalplan.org/sites/default/files/resources/document/CHP%2B%20Member%20Handbook_2024_Eng_508_6-25-25.pdf#page=39
+  - kind: guidance
+    citation: Kaiser Permanente CHP+ Evidence of Coverage, July 2024, page 16
+    url: https://web.archive.org/web/20240630144028id_/https://healthy.kaiserpermanente.org/content/dam/kporg/final/documents/health-plan-documents/coverage-information/chp-plus-eoc-co-en.pdf#page=16
+  - kind: guidance
+    citation: Rocky Mountain Health Plans CHP+ Member Handbook, August 2023, pages 18 to 20
+    url: https://web.archive.org/web/20240216173549id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=18
+  - kind: guidance
+    citation: Rocky Mountain Health Plans CHP+ Member Handbook, January 2025, pages 21 and 22
+    url: https://web.archive.org/web/20260424070803id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=21
+  - kind: guidance
+    citation: Rocky Mountain Health Plans Care Provider Manual, April 2026, PDF page 66
+    url: https://www.uhcprovider.com/content/dam/provider/docs/public/admin-guides/comm-plan/CO-RMHP-Care-Provider-Manual.pdf#page=66
+  readings:
+    statute: The department must design and implement a structure of copayments due to providers of managed
+      health-care plans. The statute does not set the amounts.
+    regulation: Section 320.1 says the listed copayments "shall be due for enrollees at the time of service".
+      Read as fixed charges, the full amounts apply regardless of plan.
+    other: Section 11.10.1 authorizes the contractor to charge up to the amounts in Exhibit H. HCPF reports that
+      the plans "each have their own copay structure" and that Denver Health and Kaiser collect no copays.
+      The member documents give the amounts the plans charge, including zero.
+  example: In 2024 a Denver Health child at 175% of the poverty line has $300 in each of nine services. Fixed
+    charges of $30 ER, $20 urgent care, $15 ambulance, $20 inpatient, four times $5 and a $6.50 mean prescription
+    copay total $111.50, leaving $2,588.50 of savings. Denver Health charges $0, leaving $2,700.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/managed_care_limit.yaml
+    - policyengine_us/variables/gov/states/co/hcpf/chp/co_chp.py
+    - policyengine_us/tests/policy/baseline/gov/states/co/hcpf/chp/co_chp.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12144
+  state: ruled
+  note: HCPF's reading fits the statutory delegation. The statewide schedule supplies the default and ceiling.
+    Use a lower amount only when the member's plan is specified. For Rocky Mountain's no-copay level the member
+    handbooks give $0 for emergency care, which controls over the provider manual's $3. Cases 21 through 25 in
+    co_chp.yaml, "Rocky Mountain inpatient and ER copays in 2025" and "Different CHP+ medical plans and copay
+    levels in one calculation" cover the lower charges, fallback and ceiling. The income bands are a separate
+    question in us-co:chp-plus-copay-income-bands. Section 320.1(C) starts the $5 office and $30 ER band at
+    151% of poverty, Exhibit H at 157%. The annual calculation uses 157% in 2023 and 156% from 2024.
 - id: us-co:claim-of-right-subtraction-practice
   program: income-tax
   years:
