@@ -12,8 +12,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # Somebody at least this much younger could be a person's child.
 # Not parameterized because this is an imputation rather than a policy rule.
 MIN_YEARS_OLDER = 12
-# Two adults further apart in age may be a parent and a grown child.
-MAX_YEARS_BETWEEN_SPOUSES = 15
 
 
 def yearly(amount, parts_of_a_cent=1):
@@ -27,15 +25,21 @@ def yearly(amount, parts_of_a_cent=1):
     return np.round(amount.astype(np.float64) * MONTHS_IN_YEAR * parts) / parts
 
 
-def close_in_age(person, year):
-    """Whether the ages in a marital unit are close enough for a couple.
+def known_couple(person, year):
+    """Whether the two people in a marital unit can't be a parent and a child.
 
     Without entered marital units, the model pairs the two oldest adults of a tax
-    unit, who can be a grandparent and a parent.
+    unit, who can be a grandparent and a parent. So the two are less than 12 years
+    apart in age, or a child's ids name both.
     """
     age = person("age", year)
     marital = person.marital_unit
-    return marital.max(age) - marital.min(age) <= MAX_YEARS_BETWEEN_SPOUSES
+    close = marital.max(age) - marital.min(age) < MIN_YEARS_OLDER
+    couple = marital.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    both = (first >= 0) & (second >= 0) & (couple[first] == couple[second])
+    rows = np.arange(person.count)
+    return close | np.isin(rows, first[both]) | np.isin(rows, second[both])
 
 
 def presumed_parents(person, year):
@@ -68,13 +72,14 @@ def parents_by_count(person, period):
     without_ids = ~has_parent_ids(person, year)
     child = person("nj_wfnj_dependent_child", period)
     couple = person.marital_unit.reference_entity.members_entity_id
+    spouses = known_couple(person, year)
     could_be_theirs = linked_child_count(person, year)
     for other in household_member_indices(person):
         could_be_theirs = could_be_theirs + (
             (other >= 0)
             & without_ids[other]
             & (age - age[other] >= MIN_YEARS_OLDER)
-            & (couple != couple[other])
+            & ~(spouses & (couple == couple[other]))
         )
     oldest_child = person.spm_unit.max(np.where(child & without_ids, age, 0))
     own_children = person("own_children_in_household", year)
@@ -101,7 +106,7 @@ def deeming_pairs(person, period):
 
     Many SSI recipients live with children who aren't theirs. So their income
     counts only where ``nj_wfnj_family_settled`` is true. An exception is the
-    spouse of a pregnant woman without a child at home, at most 15 years apart
+    spouse of a pregnant woman without a child at home, less than 12 years apart
     in age: she isn't eligible for TANF by the state plan.
     """
     year = period.this_year
@@ -134,7 +139,7 @@ def deeming_pairs(person, period):
     childless_pregnancy = (
         marital.any(person("is_pregnant", period))
         & ~marital.any(person.spm_unit.any(dependent))
-        & close_in_age(person, year)
+        & known_couple(person, year)
     )
     spouse = (
         (ineligible | parent_on_ssi | (on_ssi & childless_pregnancy))

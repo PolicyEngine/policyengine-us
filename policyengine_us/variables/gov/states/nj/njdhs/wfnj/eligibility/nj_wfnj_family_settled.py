@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
-    close_in_age,
     hours_from_profit,
+    known_couple,
     parents_by_count,
     yearly_profit,
 )
@@ -32,13 +32,18 @@ class nj_wfnj_family_settled(Variable):
     - Who the family is. The SPM unit is one or two parents and their children.
       The children's parent ids name them, or own_children_in_household of a
       parent covers everybody in the home who has no ids and is at least 12
-      years younger, apart from the spouse. Ids can also name a stepparent, so
-      each of a married couple needs the count. Without these entries, one adult
-      or a couple with children is enough if neither gets SSI and the rules can
-      only raise the grant.
+      years younger, apart from the spouse. Spouses at least 12 years apart
+      also need a child whose ids name both. Ids can also name a stepparent, so
+      each of a married couple needs the count, without stepchildren. Without
+      these entries, one adult or a couple with children is enough if neither
+      gets SSI and the rules can only raise the grant.
     - The weekly hours of every earner in the months when they matter.
-    - The school of a child of 10 or older who earns money and isn't out of
-      school: is_in_secondary_school or nj_wfnj_is_middle_school_student.
+    - The school of a child of 10 or older who earns money:
+      is_in_secondary_school or nj_wfnj_is_middle_school_student.
+      is_in_k12_school shows a school leaver only if it is false for everybody in
+      the unit: entered for one child, it is false for all people without an entry.
+
+    Where other facts show all this, enter true for the months.
     """
     # N.J.A.C. 10:90-2.7(a)1, 10:90-3.8(b) and 10:90-3.19(a)7
     reference = (
@@ -88,7 +93,7 @@ class nj_wfnj_family_settled(Variable):
         one_couple = spm_unit.max(where(child, -1, couple)) == spm_unit.min(
             where(child, np.inf, couple)
         )
-        close = ~spm_unit.any(~child & ~close_in_age(person, year))
+        no_parent_and_child = ~spm_unit.any(~child & ~known_couple(person, year))
         all_or_none = ~(
             spm_unit.any(child & with_ids) & spm_unit.any(child & ~with_ids)
         )
@@ -96,7 +101,7 @@ class nj_wfnj_family_settled(Variable):
             one_home
             & all_or_none
             & spm_unit.any(child)
-            & ((adults == 1) | ((adults == 2) & one_couple & close))
+            & ((adults == 1) | ((adults == 2) & one_couple & no_parent_and_child))
             & ~spm_unit.any(~child & on_ssi)
         )
 
@@ -135,7 +140,7 @@ class nj_wfnj_family_settled(Variable):
             child
             & earns
             & ~exempt
-            & person("is_in_k12_school", year)
+            & person.spm_unit.any(person("is_in_k12_school", year))
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
         return (may_lower | may_raise) & ~spm_unit.any(hours_unknown | school_unknown)

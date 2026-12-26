@@ -516,8 +516,8 @@
       c: {age: 40, receives_ssi: true, social_security: 3_600, own_children_in_household: 2}
       c1: {age: 17}
       c2: {age: 0}
-      # Spouses, one of them 54 years older than the child.
-      d: {age: 62, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      # Spouses, one of them 53 years older than the child.
+      d: {age: 61, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       d1: {age: 50, own_children_in_household: 1}
       d2: {age: 8}
       # Two families in one home. The child's id names the parent.
@@ -693,11 +693,11 @@
     # The parent and the child, without the son's income.
     nj_wfnj: 425
 
-- name: Without marital units, adults 15 years apart are a couple
+- name: Without marital units, adults 11 years apart are a couple
   period: 2026-01
   input:
     people:
-      a: {age: 55, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      a: {age: 51, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       a1: {age: 40, own_children_in_household: 1}
       a2: {age: 8}
     tax_units:
@@ -1810,20 +1810,21 @@
       # over a limit.
       2026-07: [0, 14, 0, 0, 0, 0, 0, 105.5, 0]
 
-- name: Support paid comes off for a couple at most 15 years apart
+- name: Support paid comes off for a couple less than 12 years apart
   period: 2026-01
   input:
     people:
       a: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
-      a_spouse: {age: 55}
+      a_spouse: {age: 51}
       a1: {age: 8}
       # Further apart, they may be a parent and a grown child.
       b: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
-      b_spouse: {age: 56}
+      b_spouse: {age: 52}
       b1: {age: 8}
-      c: {age: 40, pension_income: 3_600, child_support_expense: 1_440, own_children_in_household: 1}
-      c_spouse: {age: 56, own_children_in_household: 1}
-      c1: {age: 8}
+      # The child's ids name both.
+      c: {age: 40, person_id: 1, pension_income: 3_600, child_support_expense: 1_440}
+      c_spouse: {age: 56, person_id: 2}
+      c1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
     marital_units:
       a: {members: [a, a_spouse]}
       a1: {members: [a1]}
@@ -1907,6 +1908,150 @@
   output:
     nj_wfnj_eligible_unit_size: [1, 1, 3, 2, 3]
     nj_wfnj: [214, 214, 559, 425, 559]
+
+- name: Without marital units, a grandmother's count of her daughter doesn't settle who the parent is
+  period: 2026-01
+  input:
+    people:
+      # The model pairs the two women, because no marital units are entered.
+      a: {age: 64, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      a1: {age: 35, own_children_in_household: 1}
+      a2: {age: 9}
+      # A father of 52 and a mother of 40 look the same.
+      b: {age: 52, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      b1: {age: 40, own_children_in_household: 1}
+      b2: {age: 8}
+      # The child's ids show that they are the parents.
+      c: {age: 56, person_id: 1, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      c1: {age: 40, person_id: 2, own_children_in_household: 1}
+      c2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      # The child's id names the mother.
+      d: {age: 64, person_id: 1, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      d1: {age: 35, person_id: 2, own_children_in_household: 1}
+      d2: {age: 9, person_id: 3, parent_1_id: 2}
+      # The grandmother pays support. $900 of wages is over the $839 limit.
+      e: {age: 64, child_support_expense: 1_524, own_children_in_household: 1}
+      e1: {age: 35, employment_income_before_lsr: 10_800, own_children_in_household: 1}
+      e2: {age: 9}
+      # A mother of 34, her daughter of 19 and the daughter's baby.
+      f: {age: 34, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      f1: {age: 19, own_children_in_household: 1}
+      f2: {age: 1}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+      e: {members: [e, e1, e2], state_code: NJ}
+      f: {members: [f, f1, f2], state_code: NJ}
+  output:
+    nj_wfnj_deemed_income: [0, 0, 300, 0, 0, 0]
+    # Two people get up to $425. 425 - 300 = 125.
+    nj_wfnj: [425, 425, 125, 425, 0, 425]
+
+- name: An entry on school for one child doesn't settle it for another one
+  period: 2026-01
+  input:
+    people:
+      # The entry for the older child makes is_in_k12_school false for the younger.
+      # The pay can be a pupil's or a school leaver's.
+      a: {age: 45, receives_ssi: true, pension_income: 1_200, own_children_in_household: 2}
+      a1: {age: 17, is_in_k12_school: true}
+      a2: {age: 16, employment_income_before_lsr: 6_720, weekly_hours_worked_before_lsr: 12}
+      b: {age: 45, receives_ssi: true, pension_income: 1_200, own_children_in_household: 2}
+      b1: {age: 17, is_in_k12_school: true}
+      b2: {age: 16, is_in_secondary_school: true, employment_income_before_lsr: 6_720, weekly_hours_worked_before_lsr: 12}
+      # Nobody here is in school.
+      c: {age: 45, receives_ssi: true, pension_income: 1_200, own_children_in_household: 2}
+      c1: {age: 17, is_in_k12_school: false}
+      c2: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 6_720, weekly_hours_worked_before_lsr: 12}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+  output:
+    # 425 as long as the school isn't settled; 425 - 100; $560 + $100 is over $638.
+    nj_wfnj: [425, 325, 0]
+
+- name: A child of 10 who earns money leaves the support open until the school is settled
+  period: 2026
+  input:
+    people:
+      # Middle or elementary school. Nothing is entered.
+      a: {age: 34, pension_income: 3_600, child_support_expense: 1_440}
+      a1: {age: 10, employment_income_before_lsr: 1_200, weekly_hours_worked_before_lsr: 2}
+      # Younger children are in elementary school.
+      b: {age: 34, pension_income: 3_600, child_support_expense: 1_440}
+      b1: {age: 9, employment_income_before_lsr: 1_200, weekly_hours_worked_before_lsr: 2}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # 425 - 300 - 100 x 50% = 75; 425 - (300 - 120) - 50 = 195.
+    nj_wfnj: {2026-07: [75, 195]}
+
+- name: A family can be entered as settled
+  period: 2026
+  input:
+    people:
+      # A child of 10 in elementary school.
+      a: {age: 34, pension_income: 3_600, child_support_expense: 1_440}
+      a1: {age: 10, employment_income_before_lsr: 1_200, weekly_hours_worked_before_lsr: 2}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1], is_tanf_enrolled: {2026-07: true}, nj_wfnj_family_settled: {2026-07: true}}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    # 425 - (300 - 120) - 100 x 50% = 195.
+    nj_wfnj: {2026-07: 195}
 
 - name: Entries that leave a child or the support open keep the grant
   period: 2026
