@@ -1,0 +1,1 @@
+Fixed Montana unemployment insurance to use the minimum and maximum weekly benefit and the average annual wage in force when the claimant's benefit year began, so a claim that continues past January 1 keeps its weekly amount and its waiting week.

@@ -21,16 +21,18 @@
 # earlier year that began on Sunday, March 3, 2024, and a new claim for the week of
 # Sunday, March 2, 2025. Cases 29 and 52 are one year later: a job lost on Friday,
 # February 27, 2026, an earlier year that began on Sunday, March 1, 2026, and a new
-# claim for the week of Sunday, February 28, 2027. Cases 30 to 33 and 37 use 2027 and
-# check only how entered values carry over. They enter 10 weeks to do that, though the
-# benefit year has only 8 weeks left in 2027. Cases 34 and 50 are two years earlier: a
+# claim for the week of Sunday, February 28, 2027. Cases 28 and 31 follow a claim into the
+# next year and enter the day its benefit year began. Cases 30, 32, 33 and 37 use 2027
+# and check only how entered values carry over. They leave that day blank, so the model
+# runs them as claims that begin in 2027. Cases 34 and 50 are two years earlier: a
 # job lost on Friday, March 3, 2023, an earlier year that began on Sunday, March 5,
 # 2023, and a new claim for the week of Sunday, March 3, 2024, except where Case 50 says
 # otherwise.
 #
 # The weekly benefit amount is the greater of 1% of base period wages and 1.9% of the
 # two highest quarters, rounded down and held between $228 and $767 in a 2026 run ($207
-# and $698 in 2024, $217 and $732 in 2025, $239 and $804 in 2027). One week is the
+# and $698 in 2024, $217 and $732 in 2025, $239 and $804 in 2027), unless a case enters
+# the day the benefit year began. One week is the
 # unpaid waiting week, so 10 weeks out of work pay 9 weeks. A week with earnings of 2 x
 # the weekly amount or more pays nothing, and some cases enter such weeks to check it.
 # In other weeks half of the earnings above a quarter of the weekly amount come off,
@@ -864,7 +866,7 @@
     mt_ui_weekly_benefit_amount: [732, 732]
     mt_ui: [6_588, 0]
 
-- name: Case 28, the first claim in Case 27 is tested in 2026 on the July 2025 maximum.
+- name: Case 28, the claims in Case 27 keep the July 2024 maximum in 2026.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -873,21 +875,41 @@
         mt_ui_high_quarter_wages: 22_000
         mt_ui_second_high_quarter_wages: 20_000
         mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -305
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+      person2:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -305
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_391.99
+      person3:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
         weeks_unemployed: 8
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
     households:
       household:
-        members: [person1]
+        members: [person1, person2, person3]
         state_code: MT
   output:
-    # The claim's benefit year ends on Saturday, February 28, 2026, so it has 8 weeks in
-    # 2026. The claim's own maximum is 732, so 4,392 is enough by law. The model uses
-    # 767 and needs 4,602, a limit that mt_ui describes.
-    mt_ui_meets_requalifying_test: false
-    mt_ui_monetarily_eligible: false
-    mt_ui_weekly_benefit_amount: 767
-    mt_ui: 0
+    # The benefit year began on Sunday, March 2, 2025, 305 days before January 1, 2026,
+    # and runs through February 28, 2026. MCA 39-51-2201(3) applies the July 2025 maximum
+    # to a "benefit year commencing on or after July 1", so this claim keeps 732, and
+    # 6 x 732 = 4,392 is enough. 44,000 is 2 x 22,000, which gives 16 weeks. The claim
+    # was paid 9 in 2025, after its waiting week, so 7 are left: 7 x 732 = 5,124. The
+    # third person leaves the day blank, so the model runs a claim that begins in 2026,
+    # with the July 2025 maximum of 767: 6 x 767 = 4,602, more than 4,392.
+    mt_ui_meets_requalifying_test: [true, false, false]
+    mt_ui_monetarily_eligible: [true, false, false]
+    mt_ui_weekly_benefit_amount: [732, 732, 767]
+    mt_ui: [5_124, 0, 0]
 
 - name: Case 29, a claim filed in 2027, one cent short and with enough pay.
   period: 2027
@@ -961,22 +983,34 @@
         mt_ui_high_quarter_wages: {2026: 6_500, 2027: 6_500}
         mt_ui_second_high_quarter_wages: {2026: 4_000, 2027: 4_000}
         mt_ui_base_period_wages: {2026: 11_000, 2027: 11_000}
+        weeks_unemployed: {2026: 10, 2027: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: 60, 2027: -306}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_368}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 6_500, 2027: 6_500}
+        mt_ui_second_high_quarter_wages: {2026: 4_000, 2027: 4_000}
+        mt_ui_base_period_wages: {2026: 11_000, 2027: 11_000}
         weeks_unemployed: {2026: 10, 2027: 10}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_368}
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: {2026: MT, 2027: MT}
   output:
-    # This checks only how entered values carry over. The 1,368 is enough in 2026 (Case
-    # 7). In 2027 the minimum is 239 and the model needs 1,434, a limit that mt_ui
-    # describes.
-    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_368
-    mt_ui_weekly_benefit_amount: 239
-    mt_ui_meets_requalifying_test: false
-    mt_ui_monetarily_eligible: false
-    mt_ui: 0
+    # The 1,368 is enough in 2026 (Case 7). The first person's benefit year began on
+    # Sunday, March 1, 2026, 306 days before January 1, 2027. It keeps the July 2025
+    # minimum of 228 (MCA 39-51-2201(3)), so 6 x 228 = 1,368 is still enough. 11,000 is
+    # 1.69 x 6,500, which gives 12 weeks. The claim was paid 9 in 2026, after its waiting
+    # week, so 3 are left: 3 x 228 = 684. The second person leaves the day blank, so the
+    # model runs a claim that begins in 2027, with the July 2026 minimum of 239: 6 x 239 =
+    # 1,434, more than 1,368.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1_368, 1_368]
+    mt_ui_weekly_benefit_amount: [228, 239]
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_monetarily_eligible: [true, false]
+    mt_ui: [684, 0]
 
 - name: Case 32, base period wages left to grow into 2027 raise the 3/13 amount.
   period: 2027
