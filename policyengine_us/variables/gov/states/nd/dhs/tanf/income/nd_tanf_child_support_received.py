@@ -8,7 +8,9 @@ class nd_tanf_child_support_received(Variable):
     documentation = (
         "Child support for the month. It is the income of the child it is for, so "
         "enter each child's support for that child. An amount entered for a "
-        "caretaker counts unless every child in the home receives SSI. Enter "
+        "caretaker counts unless every child in the home receives SSI. So enter "
+        "support for a child on SSI for that child, and support for a child who "
+        "lives elsewhere in nd_tanf_excluded_child_support as well. Enter "
         "actual receipts when known. Otherwise it is the monthly share of annual "
         "child support. "
         "An entry for one person sets everybody without an "

@@ -8,7 +8,8 @@ class nd_tanf_excluded_child_support(Variable):
     documentation = (
         "Part of the person's child support for the month that a child support "
         "agency disbursed, that is assigned to the Child Support Division, or "
-        "that was used for a child outside the household. Count each dollar once, "
+        "that was used for a child outside the household, such as a grown child who "
+        "isn't at school. Count each dollar once, "
         "even if more than one reason applies. The model takes support as paid "
         "directly to the family unless it is entered here. Before April 2026, "
         "support received before the case was authorized counted even if an agency "
