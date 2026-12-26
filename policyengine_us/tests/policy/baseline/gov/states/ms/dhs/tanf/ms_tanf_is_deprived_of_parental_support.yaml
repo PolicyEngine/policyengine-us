@@ -1,0 +1,264 @@
+- name: A grown daughter's wages leave the case, and her father's full-time work then ends the grant.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 36, person_id: 1}
+      home_1_father:
+        age: 53
+        person_id: 2
+        employment_income_before_lsr: 2_532
+        weekly_hours_worked_before_lsr: 24
+      home_1_daughter:
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_1_teen: {age: 16, person_id: 4, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_child: {age: 6, person_id: 5, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_2_mother: {age: 36, person_id: 6}
+      home_2_father:
+        age: 53
+        person_id: 7
+        employment_income_before_lsr: 2_532
+        weekly_hours_worked_before_lsr: 23
+      home_2_daughter:
+        age: 18
+        person_id: 8
+        parent_1_id: 6
+        parent_2_id: 7
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_2_teen: {age: 16, person_id: 9, parent_1_id: 6, parent_2_id: 7, is_tax_unit_dependent: true}
+      home_2_child: {age: 6, person_id: 10, parent_1_id: 6, parent_2_id: 7, is_tax_unit_dependent: true}
+      home_3_mother: {age: 36, person_id: 11}
+      home_3_father:
+        age: 53
+        person_id: 12
+        employment_income_before_lsr: 2_532
+        weekly_hours_worked_before_lsr: 24
+        is_disabled: true
+      home_3_daughter:
+        age: 18
+        person_id: 13
+        parent_1_id: 11
+        parent_2_id: 12
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_3_teen: {age: 16, person_id: 14, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true}
+      home_3_child: {age: 6, person_id: 15, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true}
+      home_4_mother: {age: 36, person_id: 16}
+      home_4_father:
+        age: 53
+        person_id: 17
+        employment_income_before_lsr: 0
+        weekly_hours_worked_before_lsr: 40
+      home_4_daughter:
+        age: 18
+        person_id: 18
+        parent_1_id: 16
+        parent_2_id: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_4_teen: {age: 16, person_id: 19, parent_1_id: 16, parent_2_id: 17, is_tax_unit_dependent: true}
+      home_4_child: {age: 6, person_id: 20, parent_1_id: 16, parent_2_id: 17, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_father]}
+      home_1_marital_2: {members: [home_1_daughter]}
+      home_1_marital_3: {members: [home_1_teen]}
+      home_1_marital_4: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother, home_2_father]}
+      home_2_marital_2: {members: [home_2_daughter]}
+      home_2_marital_3: {members: [home_2_teen]}
+      home_2_marital_4: {members: [home_2_child]}
+      home_3_marital_1: {members: [home_3_mother, home_3_father]}
+      home_3_marital_2: {members: [home_3_daughter]}
+      home_3_marital_3: {members: [home_3_teen]}
+      home_3_marital_4: {members: [home_3_child]}
+      home_4_marital_1: {members: [home_4_mother, home_4_father]}
+      home_4_marital_2: {members: [home_4_daughter]}
+      home_4_marital_3: {members: [home_4_teen]}
+      home_4_marital_4: {members: [home_4_child]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_teen, home_1_child]}
+      home_2_return: {members: [home_2_mother, home_2_father, home_2_daughter, home_2_teen, home_2_child]}
+      home_3_return: {members: [home_3_mother, home_3_father, home_3_daughter, home_3_teen, home_3_child]}
+      home_4_return: {members: [home_4_mother, home_4_father, home_4_daughter, home_4_teen, home_4_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_teen, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_daughter, home_2_teen, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_daughter, home_3_teen, home_3_child], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_father, home_4_daughter, home_4_teen, home_4_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_teen, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_daughter, home_2_teen, home_2_child], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_daughter, home_3_teen, home_3_child], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_father, home_4_daughter, home_4_teen, home_4_child], state_code: MS}
+  output:
+    # The daughter of 18 isn't in the case. Of the father's $211, $121 counts.
+    # Home 1: both parents can work, and he works 24 * 52 / 12 = 104 hours a month.
+    # Home 2: 23 * 52 / 12 = 99.7 hours, below 100: min(floor(0.60 * ($702 - $121)), $284).
+    # Home 3: he works 104 hours but is disabled, so the hours don't matter.
+    # Home 4: he has no wages in the month, so his usual 40 hours a week don't count.
+    ms_tanf_countable_income: [121, 121, 121, 0]
+    ms_tanf_eligible: [false, true, true, true]
+    ms_tanf: [0, 284, 284, 284]
+
+- name: The hours of two parents on SSI for age count, because age alone doesn't show that they can't work.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 67, person_id: 1, ssi: 700}
+      home_1_father:
+        age: 72
+        person_id: 2
+        ssi: 700
+        employment_income_before_lsr: 10_800
+        weekly_hours_worked_before_lsr: 40
+      home_1_child: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_2_mother: {age: 67, person_id: 4, ssi: 700}
+      home_2_father:
+        age: 72
+        person_id: 5
+        ssi: 700
+        employment_income_before_lsr: 10_800
+        weekly_hours_worked_before_lsr: 20
+      home_2_child: {age: 10, person_id: 6, parent_1_id: 4, parent_2_id: 5, is_tax_unit_dependent: true}
+      home_3_mother: {age: 67, person_id: 7, ssi: 700}
+      home_3_father:
+        age: 60
+        person_id: 8
+        ssi: 700
+        employment_income_before_lsr: 10_800
+        weekly_hours_worked_before_lsr: 40
+      home_3_child: {age: 10, person_id: 9, parent_1_id: 7, parent_2_id: 8, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_father]}
+      home_1_marital_2: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother, home_2_father]}
+      home_2_marital_2: {members: [home_2_child]}
+      home_3_marital_1: {members: [home_3_mother, home_3_father]}
+      home_3_marital_2: {members: [home_3_child]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_father, home_1_child]}
+      home_2_return: {members: [home_2_mother, home_2_father, home_2_child]}
+      home_3_return: {members: [home_3_mother, home_3_father, home_3_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_child], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_child], state_code: MS}
+  output:
+    # Only the child is in the case: min(floor(0.60 * $339), $200) = $200.
+    # Home 1: the father works 40 * 52 / 12 = 173 hours a month.
+    # Home 2: 87 hours.
+    # Home 3: SSI at 60 is for a disability.
+    ms_tanf_is_deprived_of_parental_support: [true, true, false, true, true, true, true, true, true]
+    ms_tanf: [0, 200, 200]
+
+- name: A pregnant daughter of 22 doesn't qualify a family that her mother on SSI has left.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother:
+        age: 48
+        person_id: 1
+        is_disabled: true
+        ssi: 700
+        employment_income_before_lsr: 12_000
+      home_1_father: {age: 47, person_id: 2}
+      home_1_daughter:
+        age: 22
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        is_pregnant: true
+      home_2_mother: {age: 48, person_id: 4}
+      home_2_father: {age: 47, person_id: 5}
+      home_2_daughter:
+        age: 22
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        is_pregnant: true
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_father]}
+      home_1_marital_2: {members: [home_1_daughter]}
+      home_2_marital_1: {members: [home_2_mother, home_2_father]}
+      home_2_marital_2: {members: [home_2_daughter]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_father, home_1_daughter]}
+      home_2_return: {members: [home_2_mother, home_2_father, home_2_daughter]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_daughter], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_daughter], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_daughter], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_daughter], state_code: MS}
+  output:
+    # No child under 18 lives here.
+    # Home 1: the mother's $1,000 of wages no longer counts.
+    # Home 2: nobody has left. The model pays the three of them, although the manual
+    # has no rule for pregnancy: min(floor(0.60 * $581), $260) = $260.
+    ms_tanf_eligible: [false, true]
+    ms_tanf: [0, 260]
+
+- name: A stepfather's full-time work doesn't end the grant when the child's ids name only the mother.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 36, person_id: 1}
+      home_1_husband:
+        age: 40
+        person_id: 2
+        employment_income_before_lsr: 2_532
+        weekly_hours_worked_before_lsr: 24
+      home_1_daughter:
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_1_child: {age: 6, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_mother: {age: 36, person_id: 5}
+      home_2_husband:
+        age: 40
+        person_id: 6
+        employment_income_before_lsr: 2_532
+        weekly_hours_worked_before_lsr: 24
+      home_2_daughter:
+        age: 18
+        person_id: 7
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_2_child: {age: 6, person_id: 8, parent_1_id: 5, parent_2_id: 6, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_husband]}
+      home_1_marital_2: {members: [home_1_daughter]}
+      home_1_marital_3: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother, home_2_husband]}
+      home_2_marital_2: {members: [home_2_daughter]}
+      home_2_marital_3: {members: [home_2_child]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_husband, home_1_daughter, home_1_child]}
+      home_2_return: {members: [home_2_mother, home_2_husband, home_2_daughter, home_2_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_husband, home_1_daughter, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_husband, home_2_daughter, home_2_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_husband, home_1_daughter, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_husband, home_2_daughter, home_2_child], state_code: MS}
+  output:
+    # The husband works 24 * 52 / 12 = 104 hours a month.
+    # Home 1: he isn't the child's parent. Of his $211, $121 counts, and
+    # min(floor(0.60 * ($581 - $121)), $260) = $260.
+    # Home 2: the ids name him as a parent, and both parents can work.
+    ms_tanf_is_deprived_of_parental_support: [true, true, true, true, true, true, true, false]
+    ms_tanf: [260, 0]

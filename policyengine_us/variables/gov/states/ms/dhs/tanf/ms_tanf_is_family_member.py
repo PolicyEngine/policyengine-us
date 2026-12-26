@@ -1,0 +1,80 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+    unlinked_parent,
+)
+
+# An adult less than this many years older than a child can't be the parent. This
+# infers a relationship from the ages and isn't law. The model's Missouri TANF
+# rules use the same gap.
+MINIMUM_YEARS_OLDER_THAN_CHILD = 12
+
+
+class ms_tanf_is_family_member(Variable):
+    value_type = bool
+    entity = Person
+    label = "Mississippi TANF family member"
+    documentation = (
+        "Whether the person belongs to the TANF family, before SSI and "
+        "immigration status leave anyone out: the children under 18, their "
+        "parents and, with no parent in the home, a caretaker relative. A person "
+        "whom a child's parent_1_id or parent_2_id names belongs, related to the "
+        "head or not, so name both parents if both live in the home. If every "
+        "child's ids name a parent in the home, other adults don't belong. "
+        "Otherwise every relative of the head or spouse belongs, except an adult "
+        "tax dependent who is less than 12 years older than each child without a "
+        "named parent in the home. Such an adult can't be the parent. The model "
+        "infers this from the ages; it isn't law. The adult belongs when no other "
+        "adult relative is in the home, like a sister who raises a child. Three "
+        "adults always belong if they are relatives: a named parent's spouse, an "
+        "adult with own_children_in_household whom no child's ids name, and a "
+        "pregnant adult. The ids can name a stepparent, who isn't a legal parent. "
+        "The manual leaves a stepparent out and counts only income above the "
+        "stepparent's own need. The model doesn't do that: a stepparent and all "
+        "of the stepparent's income count like a parent's."
+    )
+    definition_period = MONTH
+    defined_for = StateCode.MS
+    reference = (
+        # PDF pages 152, 192-193
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=192",
+        # Stepparents: PDF pages 263, 474-476
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=263",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=474",
+    )
+
+    def formula(person, period, parameters):
+        year = period.this_year
+        related = person("is_related_to_head_or_spouse", year)
+        child = related & person("ms_tanf_meets_child_age_limit", period)
+        named_parent = linked_child_count(person, year, child) > 0
+        spouse = person("ssi_co_resident_spouse_index", year)
+        parents_spouse = (spouse >= 0) & named_parent[spouse]
+        # The eligibility test counts a pregnant adult, so she stays in. The
+        # manual has no rule for her.
+        may_belong = (
+            child
+            | named_parent
+            | parents_spouse
+            | unlinked_parent(person, year)
+            | person("is_pregnant", year)
+        )
+        # An adult dependent can be the parent of a child whose ids don't name
+        # one here, unless the two are too close in age.
+        first, second = co_resident_parent_indices(person, year)
+        unnamed_child = child & (first < 0) & (second < 0)
+        age = person("age", year)
+        youngest = person.spm_unit.min(where(unnamed_child, age, np.inf))
+        too_young = person("is_tax_unit_dependent", year) & (
+            age - youngest < MINIMUM_YEARS_OLDER_THAN_CHILD
+        )
+        # Without another adult relative, that adult raises the child.
+        another_adult = person.spm_unit.any(related & ~child & ~too_young)
+        every_parent_named = ~person.spm_unit.any(unnamed_child)
+        other_adult = (
+            person.spm_unit.any(child)
+            & ~may_belong
+            & (every_parent_named | (too_young & another_adult))
+        )
+        return named_parent | (related & ~other_adult)

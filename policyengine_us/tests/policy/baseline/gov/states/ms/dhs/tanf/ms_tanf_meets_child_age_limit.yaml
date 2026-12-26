@@ -1,0 +1,85 @@
+- name: A family whose only child is 18 and in high school gets nothing.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 4_080}
+      student: &student
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      other_parent: {age: 40}
+      other_student: *student
+    tax_units:
+      return: {members: [parent, student]}
+      other_return: {members: [other_parent, other_student]}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+      other_unit: {members: [other_parent, other_student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+      other_home: {members: [other_parent, other_student], state_code: MS}
+  output:
+    ms_tanf_meets_child_age_limit: [false, false, false, false]
+    ms_tanf_eligible: [false, false]
+    ms_tanf: [0, 0]
+
+- name: A child stays in the case through the month of the eighteenth birthday.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 18
+        social_security_birth_month: 6
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      return: {members: [parent, student]}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+  output:
+    # min(floor(0.60 * $460), $236) = $236 through June.
+    ms_tanf: {2026-01: 236, 2026-06: 236, 2026-07: 0}
+
+- name: Monthly ages end the case after the eighteenth birthday.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child:
+        age: 17
+        monthly_age: {2026-02: 17, 2026-03: 18, 2026-04: 18}
+        social_security_birth_month: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    ms_tanf: {2026-02: 236, 2026-03: 236, 2026-04: 0}
+
+- name: A child of 17 in high school qualifies the family.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 4_080}
+      student:
+        age: 17
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      return: {members: [parent, student]}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+  output:
+    # $4,080 / 12 - $90 = $250, and floor(0.60 * ($460 - $250)) = $126.
+    ms_tanf: 126
