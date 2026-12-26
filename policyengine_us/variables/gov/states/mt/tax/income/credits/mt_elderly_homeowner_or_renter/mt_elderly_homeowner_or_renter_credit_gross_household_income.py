@@ -82,9 +82,12 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # so the business and capital losses deducted in computing federal
         # AGI are added back (2023 Elderly Homeowner/Renter Credit Schedule,
         # line 9: "The gross household income cannot be reduced by any
-        # losses."). The return's losses are added once, to the head.
+        # losses."). The return's losses are added once, to the head. When a
+        # reform repeals the loss deduction, federal AGI holds no loss.
         head = person("is_tax_unit_head", period)
-        losses = head * person.tax_unit("loss_ald", period)
+        losses = 0
+        if above_the_line(parameters, period, ["loss_ald"]):
+            losses = head * person.tax_unit("loss_ald", period)
         # Foreign earned income and housing amounts excluded under IRC 911
         # are nontaxable income (§ 15-30-2337(9)(a)); Schedule 2EC line 1
         # takes wages from Form 1040 line 1z, before Schedule 1 line 8d

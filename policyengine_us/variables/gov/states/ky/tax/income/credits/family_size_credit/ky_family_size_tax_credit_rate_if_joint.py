@@ -14,4 +14,5 @@ class ky_family_size_tax_credit_rate_if_joint(Variable):
         income = tax_unit("ky_modified_agi_if_joint", period)
         threshold = tax_unit("ky_family_size_tax_credit_threshold", period)
         p = parameters(period).gov.states.ky.tax.income.credits.family_size
-        return p.rate.calc(income / threshold, right=True)
+        ratio = income.astype(np.float64) / threshold
+        return p.rate.calc(ratio, right=True)

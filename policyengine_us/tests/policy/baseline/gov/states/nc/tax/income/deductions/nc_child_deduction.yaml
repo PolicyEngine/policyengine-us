@@ -334,3 +334,31 @@
         state_code: NC
   output:
     nc_child_deduction: 3000
+
+- name: NC child deduction counts the child of a filer with a green card in 2025
+  # IRC 24(h)(7)(B)(i) takes a number issued to a noncitizen the law allows to
+  # work, so the federal credit is allowed and G.S. 105-153.5(a1) follows it.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 25_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NC
+  output:
+    ctc_qualifying_children: 1
+    # $3,000 per child with federal AGI up to $30,000 as head of household.
+    nc_child_deduction: 3_000

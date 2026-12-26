@@ -36,15 +36,10 @@ class me_dependent_exemption_credit_amount_person(Variable):
         # a joint return, each spouse) an SSN or ITIN (IRC 24(e); Schedule
         # 8812 instructions). A child whose filer has no valid SSN still
         # counts through the credit for other dependents (IRC 24(h)(4)(C),
-        # 24(h)(7)). A return on which a filer can be claimed as a dependent
-        # has no dependents (IRC 152(b)(1)). ctc_individual_maximum applies that
-        # test already, but a reform of the federal credit can drop it, and
-        # Maine reads the Code as of December 31, 2025 (36 MRSA 111(1-A)).
-        section_24_amount = person("ctc_individual_maximum", period)
-        filer_is_dependent = person.tax_unit(
-            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-        )
-        counts = (section_24_amount > 0) & ~filer_is_dependent
+        # 24(h)(7)). me_section_24_dependent tests who qualifies, not the
+        # federal dollar amounts, because Maine reads the Code as of December
+        # 31, 2025 (36 MRSA 111(1-A)).
+        counts = person("me_section_24_dependent", period)
         p = parameters(period).gov.states.me.tax.income.credits.dependent_exemption
         age = person("age", period)
         multiplier = p.multiplier.calc(age)

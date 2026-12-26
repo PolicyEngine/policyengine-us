@@ -383,20 +383,28 @@ ABOVE_THE_LINE_INPUTS = (
     "us_bonds_for_higher_ed",
 )
 
+# The parts of loss_ald, the deduction for business and capital losses. They
+# still measure the losses after a reform repeals the deduction.
+LOSS_ALD_PARTS = (
+    "limited_business_loss",
+    "capital_losses_allowed_against_gains",
+    "limited_capital_loss",
+)
+
 
 def without_repealed_deductions(parameters, period, amounts):
     """
     `amounts` without any above-the-line deduction that a reform has repealed.
 
     For a list of amounts added back to federal adjusted gross income. The
-    income behind a repealed deduction is already in it.
+    income behind a repealed deduction is already in it. The parts of loss_ald
+    go when loss_ald is off the list.
     """
     current = parameters(period).gov.irs.ald.deductions
-    return [
-        amount
-        for amount in amounts
-        if amount not in ABOVE_THE_LINE_INPUTS or amount in current
-    ]
+    repealed = [name for name in ABOVE_THE_LINE_INPUTS if name not in current]
+    if "loss_ald" not in current:
+        repealed.extend(LOSS_ALD_PARTS)
+    return [amount for amount in amounts if amount not in repealed]
 
 
 def tax_unit_non_dep_add(tax_unit, period, variables, include_dependents=()):

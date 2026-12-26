@@ -188,6 +188,45 @@
     used_aca_ptc: 7_000
     cbo_household_federal_taxes: -7_000
 
+# Two people with $2,000 of other federal income tax and a $1,000 premium tax
+# credit. The first got $1,300 in advance and repays $300 with the return
+# (26 U.S.C. 36B(f)(2)); the second got $1,000 in advance. Both end the year
+# having paid $2,000 less $1,000.
+- name: Repaying excess advance premium tax credit leaves CBO federal taxes net of the credit allowed
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 0
+    income_tax_before_surtax: 2_000
+    income_tax_refundable_credits: 0
+    cbo_corporate_income_tax: 0
+    cbo_excise_tax: 0
+    used_aca_ptc: 1_000
+    excess_advance_ptc_repayment: 300
+  output:
+    # $2,000 + $300.
+    income_tax: 2_300
+    # $2,300 less advance payments of $1,300: the $1,000 credit allowed and
+    # the $300 above it.
+    cbo_household_federal_taxes: 1_000
+
+- name: CBO federal taxes without a repayment subtract the credit alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 0
+    income_tax_before_surtax: 2_000
+    income_tax_refundable_credits: 0
+    cbo_corporate_income_tax: 0
+    cbo_excise_tax: 0
+    used_aca_ptc: 1_000
+  output:
+    income_tax: 2_000
+    # $2,000 - $1,000.
+    cbo_household_federal_taxes: 1_000
+
 - name: CBO market income adds retirement income and private transfers but not veterans' benefits or educational assistance
   period: 2026
   input:

@@ -54,10 +54,15 @@ def _at_least(left, left_factor, right, right_factor):
 
 
 class nv_ui_monetarily_eligible(Variable):
-    """Nevada UI monetary eligibility under NRS 612.375(1)(d): within the base
-    period the person has been paid wages (1) equal to or exceeding 1 1/2
-    times the high quarter wages, or (2) in each of at least three of the four
-    base period quarters.
+    documentation = """
+    Nevada UI monetary eligibility under NRS 612.375(1). Under paragraph (d),
+    within the base period the person has been paid wages (1) equal to or
+    exceeding 1 1/2 times the high quarter wages, or (2) in each of at least
+    three of the four base period quarters. A claimant paid benefits in an
+    earlier benefit year must also meet the closing text's test of pay earned
+    since that year began (nv_ui_meets_requalifying_test). Failing only that
+    test bars payment; it does not mean that the claimant has no new benefit
+    year or weekly benefit amount under the statute (see nv_ui).
 
     The high quarter is the base period quarter "in which the person's total
     wages were highest", so a person with base period wages has positive high
@@ -65,8 +70,8 @@ class nv_ui_monetarily_eligible(Variable):
     (high quarter wages of zero, or above base period wages) are treated as
     incomplete and fail both routes. NRS 612.375 sets no high quarter dollar
     minimum, so claimants with valid high quarter wages below $400 who pass
-    either monetary test receive a $16 weekly benefit amount under
-    NRS 612.340(1).
+    either route, and the later-year test if it applies, receive a $16 weekly
+    benefit amount under NRS 612.340(1).
 
     Wages are compared in whole cents. Enter each wage total directly in
     dollars and cents: a total summed in float32 before it is entered can be
@@ -90,7 +95,11 @@ class nv_ui_monetarily_eligible(Variable):
     label = "Monetarily eligible for Nevada Unemployment Insurance"
     definition_period = YEAR
     defined_for = StateCode.NV
-    reference = "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375"
+    reference = (
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec030",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nv.detr.unemployment_insurance.eligibility
@@ -99,7 +108,6 @@ class nv_ui_monetarily_eligible(Variable):
         quarters_with_wages = person("nv_ui_quarters_with_wages", period)
         # "has within his or her base period been paid wages from employers";
         # the highest quarter is positive and part of the base period total.
-        # Candidate: us-nv:ui-high-quarter-minimum
         # Compare whole cents as an exact integer cross-product: a float32
         # product can miss the line by a fraction of a cent ($15,000.06
         # against 1.5 x $10,000.04). Each wage is the range of cents float32
@@ -113,4 +121,8 @@ class nv_ui_monetarily_eligible(Variable):
             base_high, multiple.denominator, high_low, multiple.numerator
         )
         meets_quarters_test = quarters_with_wages >= p.quarters_with_wages
-        return has_valid_wages & (meets_multiple_test | meets_quarters_test)
+        return (
+            has_valid_wages
+            & (meets_multiple_test | meets_quarters_test)
+            & person("nv_ui_meets_requalifying_test", period)
+        )

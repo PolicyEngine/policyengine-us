@@ -2,27 +2,185 @@ from policyengine_us.model_api import *
 
 
 class me_ui(Variable):
-    """Annual Maine regular Unemployment Insurance benefit.
+    documentation = """
+    Annual Maine regular Unemployment Insurance benefit.
 
     The maximum benefit amount caps regular benefits only; dependents'
     benefits are paid on top for each week a regular benefit is paid.
 
-    Not modeled: alternate and extended base periods; the requalification
-    earnings test (prior-benefit-year status is unavailable); nonmonetary
-    eligibility and disqualifications; seasonal-employer limits; denials of
-    benefits based on school wages between terms; offsets; prorating for days
-    available; the dependents' allowance for incapacitated adult children;
-    the rule's limit of the allowance to the claimant's natural-born, adopted
-    and step-children (tax-unit dependents stand in for them, and the model
-    has no relationship-to-claimant input); which parent filed first when
-    both parents claim; the week-by-week shift of the allowance to the other
-    parent when spells of unequal length overlap (the head keeps it for the
-    year if claiming at all, otherwise a claiming spouse gets it); Extended
-    Benefits, training extensions, and work sharing.
+    Later benefit years. "[A]n individual may not receive benefits in a
+    benefit year unless, subsequent to the beginning of the next preceding
+    benefit year during which that individual received benefits, that
+    individual performed services and earned remuneration for such services in
+    an amount equal to or greater than 8 times that individual's weekly
+    benefit amount in employment by an employer in the benefit year being
+    established" (26 M.R.S. § 1192-A(2)(F)). Enter that history in
+    unemployment_insurance_received_in_prior_benefit_year and
+    unemployment_insurance_insured_wages_since_prior_benefit_year. The
+    defaults describe a first claim. A claimant marked as paid whose pay is
+    left at zero gets no benefits. A claimant who falls short gets no benefits
+    either, though failing this test does not change
+    me_ui_weekly_benefit_amount: as the model reads § 1043(5) and (24), the
+    test is not part of what sets up a benefit year.
+    - Which earlier year: the last one that paid benefits under Maine's law, a
+      combined-wage claim that Maine paid included (20 C.F.R. § 616.8(a)). If
+      the most recent year paid nothing but an older one did, look past it:
+      mark unemployment_insurance_received_in_prior_benefit_year true and
+      count pay from the start of the year that paid. That is how the model
+      reads "the next preceding benefit year during which that individual
+      received benefits"; we found no source that confirms it. The state's
+      2010 and 2015 guides count from "the beginning of the first benefit
+      year", which fits a claimant with only one earlier year; for one with
+      more, the model follows the statute. One partial payment is enough. So
+      is a year that paid only work-sharing benefits, as the model reads
+      § 1043(4), which defines benefits as money payable under the chapter. A
+      year that paid nothing, or in which the claimant served only the unpaid
+      waiting week, does not trigger the test. A claim withdrawn before it
+      paid anything counts as never filed (§ 1194(13)). Not settled: a year
+      under another state's law, though § 1043(4) points to leaving it out,
+      and a year whose benefits were later repaid.
+    - Weekly benefit amount: the new claim's, which the model computes. The
+      last words of the rule say which amount to use, not when the work must
+      be done. In 1971 the rule read "8 times his weekly benefit amount in the
+      benefit year being established" (P.L. 1971, c. 538, § 24), and a 1985
+      act put "in employment by an employer" in the middle of that phrase
+      (P.L. 1985, c. 348, § 5). The amount leaves out the dependents'
+      allowance, which § 1191(6) pays "in addition". If the state later
+      corrects the wages behind it, enter the corrected base-period wages; the
+      law does not say which figure to use, so that is the model's choice.
+      Maine does not use unemployment_insurance_prior_weekly_benefit_amount.
+    - Pay to count: gross pay for covered work done since that year began,
+      which means "employment" (§ 1043(11)) by an "employer" (§ 1043(9)). The
+      rule says "earned", so include pay that is not yet paid. Include
+      part-time pay earned while drawing benefits. Include tips, commissions
+      and bonuses for that work: the rule does not define remuneration, but
+      § 1043(19) names them in defining wages. That year normally began on the
+      Sunday of the week its claim was filed (Rules 12-172, ch. 3, § 1(G), and
+      both guides). For a claim filed by mail, it can be the Sunday of the
+      week before the week of the postmark, if the claimant last worked in
+      that earlier week (§ 1(G)(3) of the same rule). Governments and
+      nonprofits that reimburse the fund instead of paying contributions are
+      employers too (§§ 1043(9) and 1221(10)). The state's 2010 guide asks for
+      an employer "that pays unemployment taxes"; the model follows the
+      statute.
+    - Pay to leave out: pay for work done before that year began;
+      self-employment income, unless § 1043(11)(E) treats the work as
+      employment; and pay for other work that § 1043(11) keeps out of
+      employment, such as railroad work, State National Guard service, and
+      work done in another state that its law covers (on a combined-wage claim
+      that Maine pays, this is not settled; see below). The Law Court did not
+      count general assistance that a city tied to library work (427 A.2d 961,
+      1981). The city set the aid first and worked out the hours from it, the
+      aid would have continued if the claimant became disabled, and the work
+      could not displace city employees, so the claimant had earned continued
+      eligibility for aid and not pay.
+    - Payments that § 1043(19)(B) and (D) leave out of wages: the rule says
+      "remuneration", not "wages", so whether those lists apply to this test
+      is not settled. Leaving the payments out is the model's choice. They
+      are: under an employer's plan, medical or hospital expenses for sickness
+      or accident disability, death benefits, and workers' compensation for
+      sickness or accident disability, other than the payments that paragraph
+      F names (see the next point); payments for sickness or accident
+      disability, or for related medical or hospital expenses, made more than
+      six calendar months after the last month worked for that employer; the
+      employee's share of federal payroll tax that an employer pays, without
+      deducting it, for work in the employer's private home or farm work;
+      payments, other than vacation or sick pay, made after the month the
+      claimant turns 62 for a period without work, when no later work is
+      expected in return; a nominal fee or stipend to a volunteer whose
+      service § 1043(11)(F)(35) keeps out of employment; and payments that are
+      not wages under 26 U.S.C. § 3306(b)(5) and (r). Section 1043(19)(E)
+      counts some payments anyway, such as those subject to the federal
+      unemployment tax.
+    - Not settled: severance, vacation, sick and holiday pay, pay in lieu of
+      notice, and back pay for time not worked. Section 1043(19) names
+      "severance or terminal pay" as wages, but this rule asks for pay for
+      services performed. Final wages for work already done since that year
+      began do count. Also not settled: the workers' compensation and
+      occupational disease payments that paragraph F itself treats as "wages
+      for insured work" (39-A M.R.S. §§ 608 and 609, and §§ 54, 55, 188 and
+      189 of former Title 39), because this rule asks for pay for services;
+      another state's covered work, where the claim is a combined-wage claim
+      that Maine pays; and pay in the base period of an unpaid year in between
+      that was set up on an alternate base period (§ 1043(3-A)). The model
+      counts whatever is entered.
+    - Federal civilian and military work: § 1043(11)(F) keeps it out of
+      employment, except work for federal instrumentalities that Congress lets
+      states tax. Count that work when it is otherwise covered. A claim based
+      on federal service assigned to Maine is paid on the terms that would
+      apply if Maine's law had covered that service (5 U.S.C. §§ 8502(b) and
+      8521(b)). The model reads that to count assigned service here; we found
+      no Maine source that says so. For qualifying military service
+      (§ 8521(a)(1)), enter the pay and allowances in the federal schedule
+      that § 8521(a)(2) describes, not actual pay or basic pay alone.
+      Use the pay grade at the latest discharge or release, and the schedule
+      that applied when the first claim for the new benefit year was filed.
+    - Work after the new claim is filed: the rule sets no end date and bars
+      only receiving benefits, so the model's choice is to count later work.
+      Section 1194(2) has the state apply paragraph F to the first claim of a
+      benefit year, which can be read as a one-time test. In the 1981 case
+      above the court weighed work done after the claim, but nobody argued
+      timing, and we found no source on what the state does. If later work is
+      what meets the test, count in weeks_unemployed only the weeks from then
+      on, the unpaid waiting week included: a week is a waiting week only if
+      the claimant was otherwise eligible for benefits for it
+      (§ 1192-A(2)(E)(3)). Whether the earlier weeks become payable is not
+      settled; leaving them out is the model's choice.
+    - The claim-history inputs carry over: a later year without its own values
+      keeps the last ones entered, in the same dollars. For a claim that
+      continues past January 1, keep describing the same earlier benefit year,
+      add to the total any pay earned after the entry was made, and do not
+      mark the claim's own benefit year as an earlier one. Enter its original
+      me_ui_high_quarter_wages, me_ui_second_high_quarter_wages and
+      me_ui_base_period_wages again too: unlike the pay since the earlier
+      year, they grow with incomes when carried over, which can raise the
+      weekly benefit amount and so the test. Also enter the new year's own
+      weeks_unemployed, which otherwise keeps the last number entered, and
+      me_ui_gross_weekly_earnings, which grows with incomes when carried over,
+      so enter it even if it has not changed. The result still will not match a
+      continuing claim: in each calendar year the model charges a new waiting
+      week and gives a new maximum benefit, whatever the claim has already
+      used, and it applies the new year's base-period minimums and maximum
+      weekly benefit amount.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
+    - For a different claim, enter that claim's own history: if the claim you
+      described before this one paid benefits, that claim's benefit year is
+      now the earlier one. Enter every history input again, with false or zero
+      for one that does not apply: each keeps the last value entered. Set the
+      history inputs to false and zero only if no earlier year paid benefits
+      under Maine's law.
 
-    Microsimulation limitation: the quarterly/base-period wage and weekly
-    earnings inputs default to zero and are not imputed, so this program is
-    inert in dataset runs unless users supply them.
+    Claims filed June 1 to December 31. The law fixes the base-period wage
+    minimums and the maximum weekly benefit amount when a claim is filed, and
+    new amounts start each June 1 (§§ 1191(2) and 1192-A(2)(F)). The model
+    uses the amounts in effect on January 1 for the whole calendar year, so it
+    applies the previous June's amounts to a claim filed on or after June 1.
+    In 2026 it uses $7,193.04, $2,397.68 and $623, where a claim filed from
+    June 1, 2026 has $7,494.72, $2,498.24 and $649. For a claimant at the
+    maximum it asks for 8 x $623 = $4,984 of pay since the earlier year began,
+    where the law asks for up to 8 x $649 = $5,192. A claim filed January 1 to
+    May 31 that continues into the next calendar year moves to the new
+    amounts, though the law keeps the old ones: a claim filed at the $623
+    maximum in early 2026 is tested at up to $5,192 in 2027.
+
+    Not modeled: alternate and extended base periods; nonmonetary eligibility
+    and disqualifications; seasonal-employer limits; denials of benefits based
+    on school wages between terms; offsets; prorating for days available; the
+    dependents' allowance for incapacitated adult children; the rule's limit
+    of the allowance to the claimant's natural-born, adopted and step-children
+    (tax-unit dependents stand in for them, and the model has no
+    relationship-to-claimant input); which parent filed first when both
+    parents claim; the week-by-week shift of the allowance to the other parent
+    when spells of unequal length overlap (the head keeps it for the year if
+    claiming at all, otherwise a claiming spouse gets it); Extended Benefits,
+    training extensions, and work sharing.
+
+    Microsimulation limitation: the quarterly/base-period wage, weekly
+    earnings and claim-history inputs default to zero or false and are not
+    imputed, so this program is inert in dataset runs unless users supply
+    them.
     """
 
     value_type = float
@@ -35,6 +193,31 @@ class me_ui(Variable):
         "https://www.legislature.maine.gov/statutes/26/title26sec1191.html",
         "https://www.legislature.maine.gov/statutes/26/title26sec1192-A.html",
         "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/172c008-2024-045%20%28AMD%29.doc",
+        # The test for a later benefit year
+        "https://www.mainelegislature.org/legis/Statutes/26/title26sec1192-A.pdf#page=3",
+        # Benefits and benefit year; employer; employment; wages; insured worker
+        "https://www.mainelegislature.org/legis/Statutes/26/title26sec1043.pdf#page=2",
+        "https://www.mainelegislature.org/legis/Statutes/26/title26sec1043.pdf#page=4",
+        "https://www.mainelegislature.org/legis/Statutes/26/title26sec1043.pdf#page=6",
+        "https://www.mainelegislature.org/legis/Statutes/26/title26sec1043.pdf#page=15",
+        "https://www.mainelegislature.org/legis/Statutes/26/title26sec1043.pdf#page=18",
+        "https://www.mainelegislature.org/legis/statutes/26/title26sec1194.pdf#page=1",
+        "https://www.mainelegislature.org/legis/statutes/26/title26sec1194.pdf#page=5",
+        "https://www.mainelegislature.org/legis/Statutes/26/title26sec1221.pdf#page=13",
+        "https://www.mainelegislature.org/legis/Statutes/39-A/title39-Asec608.pdf",
+        "https://www.mainelegislature.org/legis/Statutes/39-A/title39-Asec609.pdf",
+        "https://lldc.mainelegislature.org/Open/Laws/1971/1971_PL_c538.pdf#page=12",
+        "https://lldc.mainelegislature.org/Open/Laws/1985/1985_PL_c348.pdf#page=9",
+        # Rules 12-172, chapter 3
+        "https://www.law.cornell.edu/regulations/maine/department-12/division-172",
+        # 427 A.2d 961 (Me. 1981)
+        "https://static.case.law/a2d/427/cases/0961-01.json",
+        # The state's 2010 and 2015 guides
+        "https://lldc.mainelegislature.org/Open/Rpts/hd7096_u6w52_2010.pdf#page=12",
+        "https://lldc.mainelegislature.org/Open/Rpts/kf3615_z99m264_2015.pdf#page=10",
+        "https://www.law.cornell.edu/cfr/text/20/616.8",
+        "https://www.law.cornell.edu/uscode/text/5/8502",
+        "https://www.law.cornell.edu/uscode/text/5/8521",
     )
 
     def formula(person, period, parameters):

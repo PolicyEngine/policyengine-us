@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class nv_ui_quarters_with_wages(Variable):
-    """Number of the four base period quarters in which employers paid the
+    documentation = """
+    Number of the four base period quarters in which employers paid the
     person wages, used in the alternative monetary eligibility test of
     NRS 612.375(1)(d)(2).
 
@@ -14,6 +15,11 @@ class nv_ui_quarters_with_wages(Variable):
     immediately preceding the benefit year. The model does not choose the
     base period itself, and it does not apply the alternate base period of
     NRS 612.025(2).
+
+    On a claim based on federal civilian or qualifying military service,
+    include the federal wages assigned to Nevada, which count as if Nevada law
+    covered them (5 U.S.C. §§ 8502(b) and 8521; nv_ui says which military
+    amount to enter). Leave out railroad wages (NRS 612.335(1)).
 
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input rather than a computed value; populate it through test
@@ -29,5 +35,8 @@ class nv_ui_quarters_with_wages(Variable):
     defined_for = StateCode.NV
     reference = (
         "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec025",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec335",
         "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375",
+        "https://www.law.cornell.edu/uscode/text/5/8502",
+        "https://www.law.cornell.edu/uscode/text/5/8521",
     )

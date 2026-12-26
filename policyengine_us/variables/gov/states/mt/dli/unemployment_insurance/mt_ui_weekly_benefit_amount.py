@@ -7,11 +7,14 @@ from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact i
 
 
 class mt_ui_weekly_benefit_amount(Variable):
-    """Montana weekly benefit amount under MCA 39-51-2201. Returns zero when
-    the quarterly wage inputs cannot all describe one base period (see the
-    formula), so no benefit is paid on an impossible wage record. The minimum
-    and maximum read on January 1 are the amounts set the previous July 1
-    (see mt_ui for who that affects).
+    documentation = """
+    Montana weekly benefit amount under MCA 39-51-2201, for a claimant who
+    meets the base-period wage tests. Failing only the 39-51-2107 test for a
+    later benefit year, which multiplies this amount, does not change it; mt_ui
+    is then zero. Returns zero when the quarterly wage inputs cannot all describe
+    one base period (see mt_ui_second_high_quarter_wages), so no benefit is
+    paid on an impossible wage record. The minimum and maximum read on January
+    1 are the amounts set the previous July 1 (see mt_ui for who that affects).
     """
 
     value_type = float
@@ -19,11 +22,12 @@ class mt_ui_weekly_benefit_amount(Variable):
     label = "Montana UI weekly benefit amount"
     unit = USD
     definition_period = YEAR
-    defined_for = "mt_ui_monetarily_eligible"
+    defined_for = "mt_ui_meets_base_period_test"
     reference = (
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html",
         "https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js",
         "https://leg.mt.gov/content/Committees/Administration/audit/2021-22/Meetings/June-2022/DOLI%20power%20point.pdf#page=20",
+        "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html",
     )
 
     def formula(person, period, parameters):
@@ -33,7 +37,6 @@ class mt_ui_weekly_benefit_amount(Variable):
         # does not say which computation governs; DLI's benefits estimator
         # and its 2022 presentation to the Legislative Audit Committee take
         # the greater of the two, so this does too.
-        # Candidate: us-mt:ui-weekly-benefit-amount-greater-computation
         p = parameters(period).gov.states.mt.dli.unemployment_insurance.wba
         base_period_wages = person("mt_ui_base_period_wages", period)
         high_quarter_wages = person("mt_ui_high_quarter_wages", period)
@@ -49,7 +52,6 @@ class mt_ui_weekly_benefit_amount(Variable):
         )
         bpw_rate = decimal_fraction(p.bpw_rate)
         two_high_quarters_rate = decimal_fraction(p.two_high_quarters_rate)
-        # Candidate: us-mt:ui-weekly-benefit-amount-rounding
         # Integer floor division rounds each computation down to the nearest
         # lower full dollar; the greater of the floors is the floor of the
         # greater.

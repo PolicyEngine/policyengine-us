@@ -45,3 +45,29 @@
     state_code: CA
   output:
     is_lifeline_income_eligible: true
+
+- name: Incomes with cents that add to exactly 135% FPG - eligible
+  period: 2025
+  input:
+    age: 40
+    employment_income: 20_745.96
+    taxable_interest_income: 45.30
+    dividend_income: 336.24
+    state_code: CA
+  output:
+    # 20,745.96 + 45.30 + 336.24 = 21,127.50. The 2025 guideline for one person is
+    # $15,650, and 135% of it is $21,127.50.
+    is_lifeline_income_eligible: true
+
+- name: Incomes with cents that add to a cent above 135% FPG - not eligible
+  period: 2025
+  input:
+    age: 40
+    employment_income: 20_745.96
+    taxable_interest_income: 45.30
+    dividend_income: 336.25
+    state_code: CA
+  output:
+    # 20,745.96 + 45.30 + 336.25 = 21,127.51. The 2025 guideline for one person is
+    # $15,650, and 135% of it is $21,127.50.
+    is_lifeline_income_eligible: false

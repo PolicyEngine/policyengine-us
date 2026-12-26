@@ -499,3 +499,367 @@
     itemized_medical_expenses: [2_200, 2_200]
     # 25% of 2,200 for joint AGI not over 30,000.
     nm_medical_care_expense_deduction: [550, 550]
+
+# Expenses the federal itemized deduction already took. 2023 PIT-1
+# instructions, line 16: "For purposes of the medical care expense deduction,
+# you may claim only unreimbursed and uncompensated medical expenses not
+# included in your itemized deduction amount on federal Schedule A." The
+# federal deduction takes expenses above 7.5% of AGI (10% through 2016), so a
+# federal itemizer keeps the expenses up to that floor.
+- name: A federal itemizer keeps only the expenses under the federal floor
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 45
+        employment_income: 30_000
+        other_medical_expenses: 20_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: NM
+  output:
+    # Floor: 7.5% of 30,000 = 2,250. The federal deduction is
+    # 20,000 - 2,250 = 17,750, more than the 13,850 standard deduction.
+    tax_unit_itemizes: true
+    medical_expense_deduction: 17_750
+    # 15% (AGI over 15,000 but not over 35,000) of the 2,250 left.
+    # Counting all 20,000 gave 3,000.
+    nm_medical_care_expense_deduction: 337.50
+
+- name: A filer who takes the federal standard deduction keeps every expense
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 45
+        employment_income: 30_000
+        other_medical_expenses: 10_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: NM
+  output:
+    # Itemizing would deduct 10,000 - 2,250 = 7,750, less than 13,850.
+    tax_unit_itemizes: false
+    # 15% of 10,000.
+    nm_medical_care_expense_deduction: 1_500
+
+- name: A federal itemizer whose expenses are under the floor keeps them all
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 45
+        employment_income: 30_000
+        other_medical_expenses: 2_000
+        charitable_cash_donations: 16_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: NM
+  output:
+    # The 16,000 gift, under 60% of AGI (18,000), beats the 13,850 standard
+    # deduction. 2,000 of expenses is under the 2,250 floor.
+    tax_unit_itemizes: true
+    medical_expense_deduction: 0
+    # 15% of 2,000.
+    nm_medical_care_expense_deduction: 300
+
+- name: Single itemizers above the floor at the edges of the rate bands
+  # Single rates: 25% up to 15,000, 15% up to 35,000, 10% above.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        other_medical_expenses: 10_000
+      b:
+        age: 45
+        other_medical_expenses: 10_000
+      c:
+        age: 45
+        other_medical_expenses: 10_000
+      d:
+        age: 45
+        other_medical_expenses: 10_000
+    tax_units:
+      a_unit:
+        members: [a]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 15_000
+      b_unit:
+        members: [b]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 15_001
+      c_unit:
+        members: [c]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 35_000
+      d_unit:
+        members: [d]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 35_001
+    households:
+      a_household:
+        members: [a]
+        state_code: NM
+      b_household:
+        members: [b]
+        state_code: NM
+      c_household:
+        members: [c]
+        state_code: NM
+      d_household:
+        members: [d]
+        state_code: NM
+  output:
+    # Expenses under the floor, 7.5% of AGI, times the rate:
+    # 1,125 * 25%, 1,125.075 * 15%, 2,625 * 15%, 2,625.075 * 10%.
+    nm_medical_care_expense_deduction: [281.25, 168.76, 393.75, 262.51]
+
+- name: Single filers with the standard deduction at the edges of the rate bands
+  # Single rates: 25% up to 15,000, 15% up to 35,000, 10% above.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        other_medical_expenses: 10_000
+      b:
+        age: 45
+        other_medical_expenses: 10_000
+      c:
+        age: 45
+        other_medical_expenses: 10_000
+      d:
+        age: 45
+        other_medical_expenses: 10_000
+    tax_units:
+      a_unit:
+        members: [a]
+        filing_status: SINGLE
+        tax_unit_itemizes: false
+        adjusted_gross_income: 15_000
+      b_unit:
+        members: [b]
+        filing_status: SINGLE
+        tax_unit_itemizes: false
+        adjusted_gross_income: 15_001
+      c_unit:
+        members: [c]
+        filing_status: SINGLE
+        tax_unit_itemizes: false
+        adjusted_gross_income: 35_000
+      d_unit:
+        members: [d]
+        filing_status: SINGLE
+        tax_unit_itemizes: false
+        adjusted_gross_income: 35_001
+    households:
+      a_household:
+        members: [a]
+        state_code: NM
+      b_household:
+        members: [b]
+        state_code: NM
+      c_household:
+        members: [c]
+        state_code: NM
+      d_household:
+        members: [d]
+        state_code: NM
+  output:
+    # All 10,000 times 25%, 15%, 15% and 10%.
+    nm_medical_care_expense_deduction: [2_500, 1_500, 1_500, 1_000]
+
+- name: Single itemizers below the floor at the edges of the rate bands
+  # Single rates: 25% up to 15,000, 15% up to 35,000, 10% above.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        other_medical_expenses: 1_000
+      b:
+        age: 45
+        other_medical_expenses: 1_000
+      c:
+        age: 45
+        other_medical_expenses: 1_000
+      d:
+        age: 45
+        other_medical_expenses: 1_000
+    tax_units:
+      a_unit:
+        members: [a]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 15_000
+      b_unit:
+        members: [b]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 15_001
+      c_unit:
+        members: [c]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 35_000
+      d_unit:
+        members: [d]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 35_001
+    households:
+      a_household:
+        members: [a]
+        state_code: NM
+      b_household:
+        members: [b]
+        state_code: NM
+      c_household:
+        members: [c]
+        state_code: NM
+      d_household:
+        members: [d]
+        state_code: NM
+  output:
+    # The lowest floor is 7.5% of 15,000 = 1,125, so all 1,000 counts:
+    # 25%, 15%, 15% and 10% of it.
+    nm_medical_care_expense_deduction: [250, 150, 150, 100]
+
+- name: Joint itemizers above the floor at the edges of the rate bands
+  # Joint rates: 25% up to 30,000, 15% up to 70,000, 10% above.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        other_medical_expenses: 10_000
+      b:
+        age: 45
+        other_medical_expenses: 10_000
+      c:
+        age: 45
+        other_medical_expenses: 10_000
+      d:
+        age: 45
+        other_medical_expenses: 10_000
+    tax_units:
+      a_unit:
+        members: [a]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        adjusted_gross_income: 30_000
+      b_unit:
+        members: [b]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        adjusted_gross_income: 30_001
+      c_unit:
+        members: [c]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        adjusted_gross_income: 70_000
+      d_unit:
+        members: [d]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        adjusted_gross_income: 70_001
+    households:
+      a_household:
+        members: [a]
+        state_code: NM
+      b_household:
+        members: [b]
+        state_code: NM
+      c_household:
+        members: [c]
+        state_code: NM
+      d_household:
+        members: [d]
+        state_code: NM
+  output:
+    # Expenses under the floor, 7.5% of AGI, times the rate:
+    # 2,250 * 25%, 2,250.075 * 15%, 5,250 * 15%, 5,250.075 * 10%.
+    nm_medical_care_expense_deduction: [562.50, 337.51, 787.50, 525.01]
+
+- name: The federal floor was 10% of AGI through 2016
+  # The model reads the federal floor for the year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        other_medical_expenses: 5_000
+    tax_units:
+      a_unit:
+        members: [a]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 20_000
+    households:
+      a_household:
+        members: [a]
+        state_code: NM
+  output:
+    # 10% of 20,000 = 2,000 is under the floor. 15% of 2,000.
+    nm_medical_care_expense_deduction: [300]
+
+- name: An itemizer with almost no income keeps almost nothing
+  # The federal deduction takes all but $1,000 * 7.5% = $75 of the expenses.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        other_medical_expenses: 5_000
+    tax_units:
+      a_unit:
+        members: [a]
+        filing_status: SINGLE
+        tax_unit_itemizes: true
+        adjusted_gross_income: 1_000
+    households:
+      a_household:
+        members: [a]
+        state_code: NM
+  output:
+    # 25% of 75. Counting all 5,000 gave 1,250.
+    nm_medical_care_expense_deduction: [18.75]
+
+- name: A supplied federal deduction above the expenses on record gives zero
+  period: 2023
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    tax_unit_itemizes: true
+    itemized_medical_expenses: 0
+    medical_expense_deduction: 20_000
+  output:
+    # max(0, 0 - 20,000) = 0, not 15% of -20,000.
+    nm_medical_care_expense_deduction: 0

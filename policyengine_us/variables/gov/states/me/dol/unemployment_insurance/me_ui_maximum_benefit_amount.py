@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class me_ui_maximum_benefit_amount(Variable):
-    """Maine UI maximum regular benefit amount for a benefit year.
+    documentation = """
+    Maine UI maximum regular benefit amount for a benefit year.
 
     Dependents' benefits are paid on top of this cap for each week a regular
     benefit is paid, so me_ui adds them separately.

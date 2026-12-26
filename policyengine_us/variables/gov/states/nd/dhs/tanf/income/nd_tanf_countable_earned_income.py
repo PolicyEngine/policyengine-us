@@ -9,8 +9,13 @@ class nd_tanf_countable_earned_income(Variable):
     definition_period = MONTH
     reference = (
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_20.htm",
-        "https://www.law.cornell.edu/regulations/north-dakota/N-D-A-C-75-02-1.2-51",
+        # N.D.A.C. 75-02-01.2-40 and -51, PDF pages 31, 36-37
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=31",
     )
     defined_for = StateCode.ND
 
-    adds = ["nd_tanf_countable_earned_income_person"]
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        earnings = person("nd_tanf_countable_earned_income_person", period)
+        ssi = person("nd_tanf_receives_ssi", period)
+        return spm_unit.sum(where(ssi, 0, earnings))

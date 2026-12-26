@@ -16,11 +16,21 @@ metadata:
   # $53,526. Cross-checked against MedPAC-MACPAC Data Book (December 2025)
   # Exhibits 18 and 29 (enrollment-weighted CY 2022 HCBS full-benefit duals:
   # $38,327 excluding Medicare premiums; FFS HCBS $51,012 / MMC HCBS $32,150).
-  # Projected backward (2013-2022) and forward (2024-2100) in
-  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  # FY 2024: MACPAC MACStats (Dec 2026), the same exhibits (file pages 65, 51
+  # and 66), sha256
+  # 2db25da7c34da597a6c43f0a88e5e67f00b20911e4032fb2a2a5392db30289a4.
+  # The same user group is 4.0% of 98,655.96k enrollees and 24.0% of
+  # $888,616.55M: ($888,616.55M * 0.240) / (98,655.96k * 0.040) =
+  # $54,043.36, rounded to $54,043.
+  # Projected backward from FY 2023 (2013-2022) and forward from FY 2024
+  # (2025-2100) in uprating_extensions.py via unwinding-bridged CMS NHE
+  # medical-cost growth.
   - title: "EXHIBIT 20. Distribution of Medicaid Enrollment and Benefit Spending by Users and Non-Users of Long-Term Services and Supports, FY 2023 | MACPAC #page 51,65-66"
     href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=51
+  - title: "EXHIBIT 20. Distribution of Medicaid Enrollment and Benefit Spending by Users and Non-Users of Long-Term Services and Supports, FY 2024 | MACPAC #page 51,65-66"
+    href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=51
   - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025) | MedPAC and MACPAC #page 43,64"
     href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=43
 values:
   2023-01-01: 53_526
+  2024-01-01: 54_043

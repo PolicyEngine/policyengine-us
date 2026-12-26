@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class in_ui_monetarily_eligible(Variable):
@@ -19,11 +23,18 @@ class in_ui_monetarily_eligible(Variable):
         prior_base_period_overlap_wages = person(
             "in_ui_prior_base_period_overlap_wages", period
         )
-        new_wage_credits = base_period_wages - prior_base_period_overlap_wages
+        new_wage_credit_cents = whole_cents(base_period_wages) - whole_cents(
+            prior_base_period_overlap_wages
+        )
+        meets_high_quarter_multiplier = reaches_multiple(
+            new_wage_credit_cents,
+            p.high_quarter_wage_multiplier,
+            whole_cents(high_quarter_wages),
+        )
         meets_base_period_tests = (
             (base_period_wages >= p.min_base_period_wages)
             & (last_two_quarters_wages >= p.min_last_two_quarters_wages)
-            & (new_wage_credits >= p.high_quarter_wage_multiplier * high_quarter_wages)
+            & meets_high_quarter_multiplier
         )
 
         received_prior_benefits = person(

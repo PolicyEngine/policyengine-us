@@ -165,5 +165,5 @@
     # and no IRC 129 exclusion, and all 2,000 is taxable (Form 2441 line 26,
     # Form 1040 line 1e): 28,000 + 2,000 = 30,000.
     taxable_dependent_care_benefits: [0, 2_000]
-    dependent_adjusted_gross_income: [0, 28_000]
+    dependent_adjusted_gross_income: [0, 30_000]
     income_driven_repayment_dependent_adjusted_gross_income: [0, 30_000]

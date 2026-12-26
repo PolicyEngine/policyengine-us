@@ -1,0 +1,43 @@
+- name: A reported income in one family leaves the other family's earnings intact.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 90_000}
+      child:
+        age: {2026: 1}
+        childcare_hours_per_week: {2026: 35}
+        nj_ccap_eligible_child: true
+        nj_ccap_time_category: FULL_TIME
+      reporter:
+        age: {2026: 30}
+      dependent:
+        age: {2026: 1}
+    spm_units:
+      applicant:
+        members: [parent, child]
+      reporting_family:
+        members: [reporter, dependent]
+        nj_ccap_reported_representative_income: 3_000
+    households:
+      first:
+        members: [parent, child]
+        state_code: {2026: NJ}
+      second:
+        members: [reporter, dependent]
+        state_code: {2026: NJ}
+  output:
+    nj_ccap_income_eligible: [false, true]
+    nj_ccap_representative_income: [7_500, 3_000]
+    nj_ccap_copay: [375, 0]
+
+- name: A zero report overrides earnings even during continuous enrollment.
+  period: 2026-04
+  input:
+    state_code: {2026: NJ}
+    nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}
+    nj_ccap_countable_income: {2026-03: 5000, 2026-04: 7500, 2026-05: 5000}
+    nj_ccap_reported_representative_income: 0
+  output:
+    nj_ccap_representative_income: 0

@@ -121,8 +121,8 @@
         msp_eligible: true
         # SSI recipient -> categorically Medicaid-eligible (TX is a 1634 state).
         # Community non-LTSS Medicare dual wraparound (42 U.S.C. 1396a(a)(25)):
-        # 2026 NHE-uprated Medicare premiums + TX-scaled acute wraparound = 7,169.51.
-        medicaid: 7_169.51
+        # 2026 NHE-uprated Medicare premiums + TX-scaled acute wraparound = 7,165.05.
+        medicaid: 7_165.05
         is_medicaid_eligible: true
         chip: 0.0
         # Medicare/Medicaid coverage: not PTC-eligible.
@@ -184,8 +184,8 @@
         msp: 0.0
         msp_eligible: false
         # SSI recipient -> categorically Medicaid-eligible (TX 1634 state);
-        # 2026 TX DISABLED non-institutional anchor ($29,953.97 x 0.89 x 1.18889012) = 31,694.66.
-        medicaid: 31_694.66
+        # 2026 TX DISABLED non-institutional anchor ($33,308.39 x 0.89 x 1.12020279) = 33,207.81.
+        medicaid: 33_207.81
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
@@ -285,8 +285,8 @@
         msp: 0.0
         msp_eligible: false
         # Children at 75.1% FPL are below the TX child Medicaid limits: eligible.
-        # Dollar value = 2026 NHE-uprated TX CHILD anchor ($4,298.71 x 1.18889012) = 5,110.69 per child.
-        medicaid: 5_110.69
+        # Dollar value = 2026 NHE-uprated TX CHILD anchor ($4,894.28 x 1.12020279) = 5,482.59 per child.
+        medicaid: 5_482.59
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
@@ -296,7 +296,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        medicaid: 5_110.69
+        medicaid: 5_482.59
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false

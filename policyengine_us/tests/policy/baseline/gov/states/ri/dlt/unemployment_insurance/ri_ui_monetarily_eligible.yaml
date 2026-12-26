@@ -377,7 +377,7 @@
         state_code: RI
   output:
     # B = 4 x $41,666.67 = $166,666.68 >= $19,200. Float32 stores B as
-    # $166,666.6875, which reads as $166,666.69. The check allows the $0.01 gap.
+    # $166,666.6875, exactly 4 x the stored H of $41,666.671875.
     # WBA = floor(3.85% x $41,666.67) = $1,604, capped at $745.
     # UI = min(25 x $745, 26 x $745, 33% x $166,666.68) = $18,625.
     ri_ui_monetarily_eligible: true

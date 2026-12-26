@@ -1,28 +1,37 @@
 from policyengine_us.model_api import *
 
 
+def meets_dc_resource_limit(spm_unit, period, parameters, members, resources):
+    """Test an assistance unit's resources against SNAP's limit for its members."""
+    usda = parameters(period).gov.usda
+    limit = usda.snap.asset_test.limit
+    person = spm_unit.members
+    elderly_or_disabled = (
+        person("age_in_month", period) >= usda.elderly_age_threshold
+    ) | person("is_disabled", period)
+    resource_limit = where(
+        spm_unit.any(members & elderly_or_disabled),
+        limit.elderly_disabled,
+        limit.standard,
+    )
+    # Float32 sums can differ from the whole-cent total.
+    return np.round(resources.astype(np.float64), 2) <= resource_limit
+
+
 class dc_tanf_resources_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Eligible for DC Temporary Assistance for Needy Families (TANF) due to resources"
     definition_period = MONTH
-    reference = "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/service_content/attachments/DC%20TANF%20State%20Plan_Oct-2023.pdf#page=40"
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)",
+        "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(b)",
+    )
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.dc.dhs.tanf.resource_limit
-        person = spm_unit.members
-        # Check if the household has at least one elderly member.
-        has_elderly = spm_unit.any(
-            person("age_in_month", period) >= p.higher.age_threshold
-        )
-        # Check if the household has at least one disabled member.
-        has_disabled = spm_unit.any(person("is_disabled", period))
-        # Look up resource limit by the condition.
-        resource_limit = where(
-            has_elderly | has_disabled,
-            p.higher.amount,
-            p.lower.amount,
-        )
-        countable_resources = spm_unit("dc_tanf_countable_resources", period)
-        return countable_resources <= resource_limit
+        # Children who get only General Assistance for Children are not in the
+        # TANF unit.
+        members = ~spm_unit.members("dc_gac_eligible_child", period)
+        resources = spm_unit("dc_tanf_countable_resources", period)
+        return meets_dc_resource_limit(spm_unit, period, parameters, members, resources)
