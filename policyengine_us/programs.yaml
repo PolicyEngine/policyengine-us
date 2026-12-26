@@ -1455,8 +1455,8 @@ programs:
         full_name: Rhode Island Low Income Home Energy Assistance Program
         variable: ri_liheap
         parameter_prefix: gov.states.ri.dhs.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating, including heat-in-rent grants and the utility enhancement ($350; $400 in FY2027), which Block Island and Clear River electric accounts do not receive. Earlier years and FY2027 grants reuse FY2026 amounts as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027, and crisis and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating, including heat-in-rent grants and the utility enhancement ($350 in FY2026, $400 in FY2027), which Block Island and Clear River electric accounts do not receive. Earlier years reuse the FY2026 amounts, and FY2028 and later years reuse the FY2027 amounts, as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027. The yearly $20.01 payment to SNAP households in subsidized housing with heat in the rent, crisis and weatherization are out of scope.
       - state: DC
         status: partial
         name: DC LIHEAP
