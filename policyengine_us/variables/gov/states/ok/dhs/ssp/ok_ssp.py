@@ -53,10 +53,11 @@ class ok_ssp(Variable):
             & ~eligible[np.maximum(spouse, 0)]
             & ~apart[np.maximum(spouse, 0)]
         )
-        # OAC 340:15-1-5(c)(4)(B)(ii) and (c)(5)(B)(i): when the ineligible
-        # spouse is included in a TANF benefit, OKDHS "does not consider the
-        # spouse's income" and uses the standard for an individual. Reported
-        # receipt is read because calculated TANF depends on SSP.
+        # OAC 340:15-1-5(c)(4)(B)(ii): OKDHS "does not consider the spouse's
+        # income" and uses the individual standard when the spouse is in TANF.
+        # Under (c)(5)(B)(i), the spouse's and children's income counts for
+        # TANF and none is deemed to the recipient. Calculated TANF depends
+        # on SSP, so use reported inclusion.
         # NOTE: (c)(5)(B)(ii) also leaves out the part of a spouse's income
         # used for the children's TANF when the spouse is not in the grant,
         # as does OAC 317:35-5-42(l)(3). That part is not modeled, so all of the spouse's income counts.

@@ -8,9 +8,11 @@ class ok_ssp_included_in_tanf_benefit(Variable):
     definition_period = YEAR
     default_value = False
     documentation = (
-        "Report inclusion for each person whose needs are in the TANF benefit. "
+        "Model-calculated TANF does not trigger this rule. Enter "
+        "ok_ssp_included_in_tanf_benefit for each person in the grant. "
         "That person cannot receive Oklahoma SSP. An eligible spouse uses "
-        "the individual standard without counting this person's income."
+        "the individual standard without counting this person's income. "
+        "A child in the grant receives no child allocation."
     )
     reference = (
         # OAC 340:15-1-5(c)(4)(B)(ii), (c)(5)(B)(i) and (d).
