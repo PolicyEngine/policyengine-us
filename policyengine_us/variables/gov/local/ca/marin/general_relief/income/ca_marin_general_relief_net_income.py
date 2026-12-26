@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 
 
 class ca_marin_general_relief_net_income(Variable):
@@ -19,10 +22,9 @@ class ca_marin_general_relief_net_income(Variable):
         # Section 4.6.1 counts both spouses. Section II.I counts income
         # received in this month. Only a supplied annual CAPI payment
         # should be spread over the year, never a cached calculated total.
-        simulation = spm_unit.simulation
-        capi_holder = simulation.get_holder("ca_capi")
-        if period.this_year in capi_holder.get_input_periods(simulation.branch_name):
-            capi = spm_unit("ca_capi", period)
+        supplied = annual_input(spm_unit, period, "ca_capi")
+        if supplied is not None:
+            capi = supplied / MONTHS_IN_YEAR
         else:
             eligible = spm_unit("ca_capi_eligible", period.this_year)
             capi = where(eligible, add(spm_unit, period, ["ca_capi_person"]), 0)

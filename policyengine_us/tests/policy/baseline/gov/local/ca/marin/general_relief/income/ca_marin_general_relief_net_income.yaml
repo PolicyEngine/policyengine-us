@@ -145,3 +145,15 @@
       2026-01: 0.01  # 636 - (335.99 + 300)
       2026-02: 0  # 636 - (336 + 300)
       2026-03: 0  # max(636 - (336.01 + 300), 0)
+
+- name: Abolishing CAPI restores the full single grant
+  period: 2026-01
+  input:
+    gov.abolitions.ca_capi: true
+    state_code: CA
+    in_marin: true
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 39
+  output:
+    ca_marin_general_relief: 387
