@@ -1,3 +1,10 @@
+## [2.284.5] - 2026-12-26
+
+### Fixed
+
+- Restored the check of Montana TANF's required work hours for January 2008 through June 2009, which stopped with an error unless the eligible children were entered.
+
+
 ## [2.284.4] - 2026-12-26
 
 ### Fixed
