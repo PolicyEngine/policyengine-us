@@ -1,4 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
+    ssi_living_arrangement_amount,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -10,6 +19,28 @@ def _ky_ssp_homes(category):
     return (category == types.PCH) | (category == types.FCH)
 
 
+def _ky_ssp_in_care(category):
+    return _ky_ssp_homes(category) | (category == category.possible_values.CIS)
+
+
+def _ky_ssp_spouse_row(person, period):
+    return np.maximum(_ssi_spouse_index(person, period.this_year), 0)
+
+
+def _ky_ssp_month_before(person, period):
+    """The category of the month before, and whether an entry shows it."""
+    before = period.last_month
+    earlier = person("ky_ssp_category", before)
+    entered = has_input_for_period(person.simulation, "ky_ssp_category", before)
+    # An entry for one household gives everyone else in the run NONE
+    # (https://github.com/PolicyEngine/policyengine-core/issues/810). So for a
+    # December and several households, NONE for both spouses may be no entry at all.
+    shown = earlier != earlier.possible_values.NONE
+    either = shown | shown[_ky_ssp_spouse_row(person, period)]
+    trusted = person.household.count == 1 or period.start.month > 1
+    return earlier, either | (entered and trusted)
+
+
 def _ky_ssp_first_month(person, period):
     """Whether MS 2400 counts half of the couple's income for a spouse this month,
     because the separate budgets start in the next one.
@@ -17,8 +48,7 @@ def _ky_ssp_first_month(person, period):
     The category of the month before shows it. For a January, that takes an entry
     for December. Without one, the person was there before.
     """
-    before = period.last_month
-    earlier = person("ky_ssp_category", before)
+    earlier, known = _ky_ssp_month_before(person, period)
     category = person("ky_ssp_category", period)
     types = category.possible_values
     spouse = _ssi_spouse_index(person, period.this_year)
@@ -36,24 +66,130 @@ def _ky_ssp_first_month(person, period):
         where(home, ~(home_before | home_before[partner]), cis & ~cis_before),
     )
     if period.start.month == 1:
-        entered = has_input_for_period(person.simulation, "ky_ssp_category", before)
-        # An entry for one household gives everyone else in the run NONE
-        # (https://github.com/PolicyEngine/policyengine-core/issues/810). So with
-        # several households, NONE for both spouses may be no entry at all.
-        shown = earlier != types.NONE
-        one_household = person.household.count == 1
-        first = first & entered & (shown | shown[partner] | one_household)
+        first = first & known
     return first & (spouse >= 0)
 
 
-def _ky_ssp_own_budget(person, period):
+def _ky_ssp_share_household(category, partner):
+    # 20 CFR 416.1132(a): "An institution is not a household and a household
+    # cannot exist within an institution." An institution serves four or more
+    # people (20 CFR 416.201), a family care home two or three (MS 1800 B).
+    home = _ky_ssp_homes(category)
+    family_home = category == category.possible_values.FCH
+    return ~(home | home[partner]) | (family_home & family_home[partner])
+
+
+def _ky_ssp_federal_ssi(person, period, parameters):
+    """Federal SSI to deduct, and which couples keep one budget.
+
+    The model's SSI treats two spouses in one household entry as a couple. Under 20
+    CFR 416.1801(c), an eligible spouse "was living in the same household" on the
+    first day of the month. Without one, each spouse gets the benefit for one person.
+
+    A couple keeps one budget if the entries leave the month before or its SSI open,
+    or if only one of two caretaker spouses takes up SSI. Each spouse then has half of
+    the couple's income and of both standards, less the SSI that the model pays.
+    """
+    ssi = person("ssi", period).astype(float)
+    category = person("ky_ssp_category", period)
+    if not np.any(category != category.possible_values.NONE):
+        return ssi, np.zeros(person.count, dtype=bool)
+    partner = _ky_ssp_spouse_row(person, period)
+    couple = person("ssi_couple_computation_applies", period)
+    earlier, known = _ky_ssp_month_before(person, period)
+    in_care = _ky_ssp_in_care(category)
+    # From February on, nothing entered for the month before can be a gap in the
+    # entries or the first month.
+    pooled = couple & ~known & (period.start.month > 1) & (in_care | in_care[partner])
+
+    p = parameters(period).gov.ssa.ssi
+    given = monthly_input(person, period, "ssi")
+    entered = has_input_for_period(person.simulation, "ssi", period)
+    if p.abolish_ssi or (given is not None and not entered):
+        return ssi, pooled
+
+    def benefit(rate, earned, unearned):
+        rate = ssi_living_arrangement_amount(person, period, parameters, rate)
+        return rate - _apply_ssi_exclusions_monthly(
+            earned, unearned, parameters, period
+        )
+
+    earned = max_(
+        person("ssi_earned_income", period)
+        - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+        0,
+    )
+    own_unearned = person("ssi_unearned_income", period)
+    unearned = (
+        own_unearned
+        + person("ssi_unearned_income_deemed_from_ineligible_parent_monthly", period)
+        + person("ssi_in_kind_support_and_maintenance_monthly", period) / 2
+    )
+    alone = benefit(p.amount.individual, earned, unearned)
+    # Someone who doesn't take up SSI is an ineligible spouse. 20 CFR 416.1163(d)
+    # and (e)(2) deem their income, without in-kind support (416.1161(a)(11)).
+    beside_ineligible = where(
+        (earned + own_unearned)[partner] > p.amount.couple - p.amount.individual,
+        min_(
+            alone,
+            benefit(
+                p.amount.couple,
+                earned + earned[partner],
+                unearned + own_unearned[partner],
+            ),
+        ),
+        alone,
+    )
+    receives = person("is_ssi_eligible", period) & person(
+        "takes_up_ssi_if_eligible", period.this_year
+    )
+    together = where(
+        known | (period.start.month > 1),
+        _ky_ssp_share_household(earlier, partner),
+        _ky_ssp_share_household(category, partner),
+    )
+    lawful = select(
+        [~receives, ~together, ~receives[partner]],
+        [0, max_(alone, 0), max_(beside_ineligible, 0)],
+        default=person("ssi_if_takes_up", period),
+    )
+    if entered:
+        # An entered amount stands. But a zero may be no entry at all, because an
+        # entry for one person gives everyone else in the run zero
+        # (https://github.com/PolicyEngine/policyengine-core/issues/810). It leaves
+        # the payment open for someone who could have SSI, except at home beside a
+        # spouse with an own budget. In the same care arrangement the zero counts.
+        unclear = couple & (ssi == 0) & (lawful > 0)
+        own_budget = in_care & ~_ky_ssp_first_month(person, period)
+        at_home = category == category.possible_values.NONE
+        unclear = unclear & ~(at_home & own_budget[partner])
+        same_care = in_care & (category == category[partner])
+        return ssi, pooled | ((unclear | unclear[partner]) & ~same_care)
+    # Two caretaker spouses who live together pool the SSI that the model pays, also
+    # when only one of them takes it up.
+    caretaker = category == category.possible_values.CARETAKER
+    pooled = pooled | (
+        couple
+        & together
+        & (caretaker & caretaker[partner])
+        & (receives != receives[partner])
+        & ((ssi + ssi[partner]) != (lawful + lawful[partner]))
+    )
+    # If the model pays a couple more than that, the larger amount counts. Together
+    # with it, the payment then comes to the standard.
+    deducted = where(receives & receives[partner], max_(ssi, lawful), lawful)
+    return where(couple & ~pooled, deducted, ssi), pooled
+
+
+def _ky_ssp_own_budget(person, period, parameters):
     # MS 2400 C-E and G count a spouse's own income in a PCH, an FCH or CIS
     # after the first month. MS 2400 A combines the income of a caretaker couple.
-    category = person("ky_ssp_category", period)
+    _, pooled = _ky_ssp_federal_ssi(person, period, parameters)
     return (
         person("ssi_couple_computation_applies", period)
-        & (_ky_ssp_homes(category) | (category == category.possible_values.CIS))
+        & _ky_ssp_in_care(person("ky_ssp_category", period))
         & ~_ky_ssp_first_month(person, period)
+        & ~pooled
     )
 
 
@@ -73,7 +209,7 @@ class ky_ssp_countable_income(Variable):
         "integration counts their own income after the first month. Other "
         "spouses who are both aged, blind or disabled each count half of the "
         "couple's income. The category of the month before shows which month "
-        "is the first. For a January, enter the category for December too."
+        "is the first, so enter that too, also the December before a January."
     )
     unit = USD
     definition_period = MONTH
@@ -96,7 +232,7 @@ class ky_ssp_countable_income(Variable):
         # Mirror ssi_countable_income but skip the $20 general exclusion per
         # §8(8). The $65 earned exclusion and 50% earned share still apply.
         both_eligible = person("ssi_couple_computation_applies", period)
-        own_budget = _ky_ssp_own_budget(person, period)
+        own_budget = _ky_ssp_own_budget(person, period, parameters)
         earned = max_(
             where(
                 own_budget,

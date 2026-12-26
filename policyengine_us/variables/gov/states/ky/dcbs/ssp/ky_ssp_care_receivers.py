@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.ky.dcbs.ssp.ky_ssp_countable_income import (
+    _ky_ssp_federal_ssi,
+)
 
 
 class KYSSPCareReceivers(Enum):
@@ -16,7 +19,9 @@ class ky_ssp_care_receivers(Variable):
     documentation = (
         "Both spouses receive care when each has the caretaker category. For a "
         "couple in which one spouse receives care, enter that category for "
-        "that spouse only."
+        "that spouse only. If SSI is entered as zero for a spouse who could "
+        "have it, or if only one takes it up, this stays at one until it is "
+        "entered."
     )
     definition_period = MONTH
     defined_for = StateCode.KY
@@ -33,4 +38,5 @@ class ky_ssp_care_receivers(Variable):
         caretaker = category == category.possible_values.CARETAKER
         spouse = _ssi_spouse_index(person, period.this_year)
         both = caretaker & (spouse >= 0) & caretaker[np.maximum(spouse, 0)]
-        return where(both, KYSSPCareReceivers.BOTH, KYSSPCareReceivers.ONE)
+        _, pooled = _ky_ssp_federal_ssi(person, period, parameters)
+        return where(both & ~pooled, KYSSPCareReceivers.BOTH, KYSSPCareReceivers.ONE)
