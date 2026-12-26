@@ -8,34 +8,45 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # A modeling choice, not a rule: someone at least this many years older could
 # be a person's parent. It only helps to tell whose child a count refers to.
 PARENT_AGE_GAP = 15
+# Also a modeling choice: a dependent at least this many years older than a
+# child is taken for a grandparent, such as the filer's mother.
+GRANDPARENT_AGE_GAP = 60
 
 
-def own_child_links(person, year, child, tax_head, partner):
-    """List (row, applies) pairs that join a person to a possible own child.
+def spread_lowest(values, links):
+    """Give everyone in a linked family the family's lowest value."""
+    values = values.copy()
+    while True:
+        previous = values.copy()
+        for left, right in links:
+            np.minimum.at(values, left, values[right])
+            np.minimum.at(values, right, values[left])
+        if np.array_equal(previous, values):
+            return values
 
-    own_children_in_household says how many children a person lives with, not
-    which ones. ``tax_head`` and ``partner`` are the rows of the head of each
-    person's return and of each person's spouse, or -1 outside the SPM unit.
 
-    These people fill the count first: children whose ids name the person,
-    dependents whom the person or a spouse lists on a return, and a young
-    parent who applies for her own child, when the person is old enough to be
-    her parent. A dependent's own child is then looked for on the same return.
-    A person with a count left over is joined to every younger child whose
-    second parent isn't known, so families stay together when the entries
-    can't tell which child it is.
+def own_child_links(person, year, child, included, tax_head, partner, family):
+    """Find the children that own_children_in_household can refer to.
+
+    The input says how many children a person lives with, not which ones.
+    ``tax_head`` and ``partner`` are the rows of the head of each person's
+    return and of each person's spouse, or -1 outside the SPM unit. ``family``
+    is one number for people whom returns, ids and marriages link.
+
+    Return (row, applies) pairs that join a person to own children, and the
+    people whose count has more than one reading.
     """
     rows = np.arange(person.count)
+    members = list(group_member_indices(person.spm_unit))
     age = person("age", year)
     filer = person("is_tax_unit_head_or_spouse", year)
+    count = person("own_children_in_household", year)
     first, second = co_resident_parent_indices(person, year)
     linked = (first >= 0) | (second >= 0)
     known = where(first >= 0, first, where(second >= 0, second, tax_head))
     one_id_open = (person("parent_1_id", year) == 0) | (
         person("parent_2_id", year) == 0
     )
-    # Both parents are also known when the one known parent has a spouse.
-    parent_missing = one_id_open & ~((known >= 0) & (partner[known] >= 0))
     # OAR 414-175-0015(2)(e): a minor parent may apply for her own child. A
     # young parent who isn't on an adult's return is taken to do so.
     young_parent = child & (
@@ -45,52 +56,147 @@ def own_child_links(person, year, child, tax_head, partner):
 
     def could_be_own(member):
         named = (first[member] == rows) | (second[member] == rows)
-        return (member >= 0) & one_id_open[member] & ~named
+        return (member >= 0) & one_id_open[member] & ~named & (age[member] < age)
 
-    def fills_count(member):
-        head = tax_head[member]
-        listed = (
-            ~filer[member]
-            & (age[member] < age)
-            & (head >= 0)
-            & ((head == rows) | (head == partner))
+    def old_enough(member):
+        return age - age[member] >= PARENT_AGE_GAP
+
+    def on_return_with(member):
+        same_return = (tax_head >= 0) & (tax_head[member] == tax_head)
+        return same_return & ~filer[member]
+
+    # These people fill a count first, beside the children whose ids name the
+    # person: dependents on the return that the person files, and a young
+    # parent who applies for her own child.
+    fills = [
+        could_be_own(member)
+        & old_enough(member)
+        & ((filer & on_return_with(member)) | applies_alone[member])
+        for member in members
+    ]
+    left = count - linked_child_count(person, year) - sum(fills)
+
+    # A married couple are both parents of a child they list, or whose id
+    # names one of them, when their counts cover the children they list.
+    covers = (count > 0) & (left >= 0)
+    mate = where(known >= 0, partner[known], -1)
+    parents_shown = (mate >= 0) & (linked | covers[known]) & covers[mate]
+    # They can also be the child's grandparents, when someone with a count
+    # left over is young enough to be the child of both.
+    for member in members:
+        applies = (
+            (left > 0)
+            & could_be_own(member)
+            & ~linked[member]
+            & (age[known[member]] - age >= PARENT_AGE_GAP)
+            & (age[mate[member]] - age >= PARENT_AGE_GAP)
         )
-        own_applicant = applies_alone[member] & (age - age[member] >= PARENT_AGE_GAP)
-        return could_be_own(member) & (listed | own_applicant)
+        parents_shown[member[applies]] = False
 
-    def on_same_return(member):
-        return (
-            could_be_own(member)
-            & ~filer
-            & ~filer[member]
-            & (tax_head >= 0)
-            & (tax_head[member] == tax_head)
-            & (age - age[member] >= PARENT_AGE_GAP)
-        )
-
-    left = person("own_children_in_household", year) - linked_child_count(person, year)
-    for member in group_member_indices(person.spm_unit):
-        left = left - fills_count(member)
-    left_elsewhere = left
-    for member in group_member_indices(person.spm_unit):
-        left_elsewhere = left_elsewhere - on_same_return(member)
-
-    links = []
-    for member in group_member_indices(person.spm_unit):
-        # When ids name one parent, an adult old enough to be that parent's
-        # own parent isn't taken for the child's other parent.
-        grandparent = linked[member] & (age - age[known[member]] >= PARENT_AGE_GAP)
-        may_be_parent = (
-            could_be_own(member)
+    # Sort the other people whom the rest of the count can mean.
+    open_children, closed_children, nearby, grown = [], [], [], []
+    for member, fill in zip(members, fills):
+        possible = could_be_own(member) & ~fill & included[member]
+        elsewhere = family[member] != family
+        grown.append(possible & ~child[member] & old_enough(member) & elsewhere)
+        possible = (
+            possible
             & child[member]
-            & parent_missing[member]
-            & (age[member] < age)
-            & ~fills_count(member)
-            & ~grandparent
+            & (filer | (age - age[member] < GRANDPARENT_AGE_GAP))
         )
-        missing = where(on_same_return(member), left, left_elsewhere) > 0
-        links.append((member, may_be_parent & missing))
-    return links
+        closed = parents_shown[member] & elsewhere
+        closed_children.append(possible & closed)
+        open_children.append(possible & ~closed)
+        nearby.append(
+            possible & ~closed & old_enough(member) & ~filer & on_return_with(member)
+        )
+    # Look for a dependent's own child on the same return first.
+    more = left > sum(nearby)
+    open_children = [
+        applies & (near | more) for applies, near in zip(open_children, nearby)
+    ]
+    elsewhere = np.zeros(person.count, dtype=bool)
+    lowest = np.full(person.count, person.count)
+    highest = np.full(person.count, -1)
+    for member, applies in zip(members, open_children):
+        elsewhere = elsewhere | (applies & (family[member] != family))
+        lowest = where(applies, np.minimum(lowest, family[member]), lowest)
+        highest = where(applies, np.maximum(highest, family[member]), highest)
+    # The count can only mean children when no adult can be the person's child.
+    # Then it is certain that they belong together when the count covers all of
+    # the children, or when all of them are in one family.
+    certain = (sum(grown) == 0) & ((sum(open_children) <= left) | (lowest == highest))
+    # A couple's own child only comes in question when nobody else explains it.
+    unexplained = left > sum(open_children) + sum(grown)
+    unclear = (left > 0) & (
+        (elsewhere & ~certain) | (unexplained & (sum(closed_children) > 0))
+    )
+    links = [
+        (member, applies & (left > 0) & certain)
+        for member, applies in zip(members, open_children)
+    ]
+    return links, unclear
+
+
+def filing_group_links(person, period):
+    """Link the people of each family, and show where the entries are unclear.
+
+    Return (rows, rows) pairs, and whether each person's SPM unit is kept
+    together because the entries can't tell who belongs to the filing group.
+    """
+    year = period.this_year
+    unit = person.spm_unit
+    entered = person("or_erdc_filing_group_override", period)
+    child = person("or_erdc_filing_group_child", period)
+    rows = np.arange(person.count)
+    units = unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    # OAR 414-175-0015(2)-(3). The head of the return that lists a child
+    # is taken for its caretaker, beside the parents whom ids name.
+    # Marital units link spouses even across returns. Other children
+    # follow the same links.
+    head = person("is_tax_unit_head", year)
+    tax_head = person.tax_unit.max(where(head, rows, -1)).astype(int)
+    tax_head = where((tax_head >= 0) & (units == units[tax_head]), tax_head, -1)
+    couple = person.marital_unit.nb_persons() == 2
+    spouse = person.marital_unit.sum(rows).astype(int) - rows
+    spouse = where(couple, spouse, -1)
+    spouse = where((spouse >= 0) & (units == units[spouse]), spouse, -1)
+    links = []
+    placed = np.zeros(person.count, dtype=bool)
+
+    def join(pairs):
+        for target, applies in pairs:
+            valid = (
+                applies
+                & (target >= 0)
+                & (units == units[target])
+                & (entered != 0)
+                & (entered[target] != 0)
+                & (target != rows)
+            )
+            links.append((rows[valid], target[valid]))
+            placed[rows[valid]] = True
+            placed[target[valid]] = True
+
+    join([(tax_head, child), (first, child), (second, child), (spouse, couple)])
+    # OAR 414-175-0015(2)(d)(C) adds any parent of a child in the group.
+    # Assumption: a second adult with no parent id, spouse or own child
+    # count entered isn't a parent, and stays outside the group.
+    family = spread_lowest(rows, links)
+    own_children, unclear = own_child_links(
+        person, year, child, entered != 0, tax_head, spouse, family
+    )
+    join(own_children)
+    # A child may be on the return of someone outside the unit, and an
+    # unborn child's other parent, whom OAR 414-175-0015(2)(d)(D) adds,
+    # isn't an input. Nothing then tells who belongs with them either. An
+    # entered number places a person.
+    pregnant = person("is_pregnant", year) & (spouse < 0)
+    unclear = (unclear | (child & ~placed) | pregnant) & (entered < 0)
+    together = unit.any(unclear)
+    join([(member, together) for member in group_member_indices(unit)])
+    return links, together
 
 
 class or_erdc_filing_group_id(Variable):
@@ -107,10 +213,18 @@ class or_erdc_filing_group_id(Variable):
         "one who might be the child's other parent, until own children or "
         "parent ids are entered. A young parent who heads the return that "
         "lists her child applies for herself, unless an id names her own "
-        "parent at home. When the entries show a parent but not whose, leave "
-        "a child without anyone at home, or show a pregnancy without a "
-        "spouse, the people who could belong together are grouped together. "
-        "Enter parent ids or or_erdc_filing_group_override to separate them."
+        "parent at home. A child count means the children on the person's own "
+        "return first. A married couple are taken for both parents when their "
+        "counts cover the children they list. A dependent at least 60 years "
+        "older than a child is taken for a grandparent. When a child count "
+        "still has more than one reading, a child has no parent shown at "
+        "home, or a pregnancy has no spouse entered, everyone in the SPM unit "
+        "is one group and the tax filers are the caretakers. For example, an "
+        "id names a mother of 30, and an adult of 46 with a child count can "
+        "be the father or a grandfather. Or a mother of 30 lists her child, "
+        "and the count of a woman of 55 can mean the mother or the child. So "
+        "a grandmother with a child count is often in the group. Enter parent "
+        "ids or or_erdc_filing_group_override to separate them."
     )
     defined_for = StateCode.OR
     reference = (
@@ -118,76 +232,18 @@ class or_erdc_filing_group_id(Variable):
     )
 
     def formula(person, period, parameters):
-        year = period.this_year
         unit = person.spm_unit
         entered = person("or_erdc_filing_group_override", period)
-        child = person("or_erdc_filing_group_child", period)
         care = person("or_erdc_eligible_child", period) & (entered != 0)
         billed = care & (person("pre_subsidy_childcare_expenses", period) > 0)
         # Without reported charges, use potential applicants for the
         # stand-alone income and copay tests.
         applicant = where(unit.any(billed), billed, care)
         rows = np.arange(person.count)
-        units = unit.reference_entity.members_entity_id
-        first, second = co_resident_parent_indices(person, year)
-        # OAR 414-175-0015(2)-(3). The head of the return that lists a child
-        # is taken for its caretaker, beside the parents whom ids name.
-        # Marital units link spouses even across returns. Other children
-        # follow the same links.
-        head = person("is_tax_unit_head", year)
-        tax_head = person.tax_unit.max(where(head, rows, -1)).astype(int)
-        tax_head = where((tax_head >= 0) & (units == units[tax_head]), tax_head, -1)
-        couple = person.marital_unit.nb_persons() == 2
-        spouse = person.marital_unit.sum(rows).astype(int) - rows
-        spouse = where(couple, spouse, -1)
-        spouse = where((spouse >= 0) & (units == units[spouse]), spouse, -1)
-        links = []
-        placed = np.zeros(person.count, dtype=bool)
-
-        def join(pairs):
-            for target, applies in pairs:
-                valid = (
-                    applies
-                    & (target >= 0)
-                    & (units == units[target])
-                    & (entered != 0)
-                    & (entered[target] != 0)
-                    & (target != rows)
-                )
-                links.append((rows[valid], target[valid]))
-                placed[rows[valid]] = True
-                placed[target[valid]] = True
-
-        join([(tax_head, child), (first, child), (second, child), (spouse, couple)])
-        # OAR 414-175-0015(2)(d)(C) adds any parent of a child in the group.
-        # Assumption: a second adult with no parent id, spouse or own child
-        # count entered isn't a parent, and stays outside the group.
-        join(own_child_links(person, year, child, tax_head, spouse))
-        # A child may be on the return of someone outside the unit, and an
-        # unborn child's other parent, whom OAR 414-175-0015(2)(d)(D) adds,
-        # isn't an input. Nothing then tells who belongs with them, so keep
-        # them with every tax filer at home.
-        pregnant = person("is_pregnant", year) & (spouse < 0)
-        unplaced = (child & ~placed) | pregnant
-        filer = person("is_tax_unit_head_or_spouse", year)
-        at_home = where(unit.any(filer), filer, ~child)
-        join(
-            [
-                (member, unplaced & at_home[member])
-                for member in group_member_indices(unit)
-            ]
-        )
-
+        links, _ = filing_group_links(person, period)
         # Propagate the first applying child's row through each connected
         # family. A child shared by two parents joins their groups.
-        group = where(applicant, rows, person.count)
-        while True:
-            previous = group.copy()
-            for left, right in links:
-                np.minimum.at(group, left, group[right])
-                np.minimum.at(group, right, group[left])
-            if np.array_equal(previous, group):
-                break
+        group = spread_lowest(where(applicant, rows, person.count), links)
         # Rank distinct applications locally so other homes cannot affect
         # either the inferred numbers or an explicit membership input.
         rank = np.zeros(person.count, dtype=int)
@@ -201,3 +257,24 @@ class or_erdc_filing_group_id(Variable):
             remaining = remaining & ~selected
         inferred = where(unit.any(care), rank, 1)
         return where(entered >= 0, entered, inferred)
+
+
+class or_erdc_filing_group_unclear(Variable):
+    value_type = bool
+    entity = SPMUnit
+    definition_period = MONTH
+    label = "Oregon ERDC entries don't show who belongs to the filing group"
+    documentation = (
+        "True when or_erdc_filing_group_id keeps everyone in the SPM unit "
+        "together because a child count has more than one reading, a child "
+        "has no parent shown at home, or a pregnancy has no spouse entered. "
+        "Only tax filers are caretakers then."
+    )
+    defined_for = StateCode.OR
+    reference = (
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0015"
+    )
+
+    def formula(spm_unit, period, parameters):
+        _, together = filing_group_links(spm_unit.members, period)
+        return spm_unit.any(together)

@@ -10,7 +10,7 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
     defined_for = StateCode.OR
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0023",
-        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=428",
+        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=435",
     )
 
     def formula(spm_unit, period, parameters):
@@ -20,29 +20,36 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         # care need. We proxy that need with work hours before labor supply
         # responses (avoiding a circular dependency); education, training, and
         # study hours are not separately tracked. For two-caretaker units the
-        # OPEN worker guide (p. 428) counts only hours when both caretakers'
+        # OPEN worker guide (p. 435) counts only hours when both caretakers'
         # work or school schedules overlap; we do not track schedules, so we
         # use the lowest caretaker's hours, the maximum possible overlap.
         # Set this variable directly when actual overlapping hours are known.
         weekly_hours = person("weekly_hours_worked_before_lsr", period.this_year)
+        # A parent who isn't a tax filer, such as an adult student on her
+        # mother's return, may report no work hours. The same guide also counts
+        # class hours (p. 435) and study time (p. 438), and they aren't
+        # tracked. So a parent who isn't a filer and studies, or reports no
+        # hours, doesn't lower the need. The activity test still decides
+        # whether she is available to provide care.
+        year = period.this_year
+        filer = person("is_tax_unit_head_or_spouse", year)
+        student = (
+            person("is_full_time_college_student", year)
+            | person("is_part_time_college_student", year)
+            | person("is_in_secondary_school", year)
+        )
+        hours_known = is_caretaker & (filer | ((weekly_hours > 0) & ~student))
+        unit = person.spm_unit
+        counted_caretaker = where(unit.any(hours_known), hours_known, is_caretaker)
         # OAR 414-175-0023(1)(b)(A) excuses a second caretaker who is unable to
         # provide adequate care (proxied by disability, mirroring
         # or_erdc_activity_eligible); drop them from the overlap minimum so a
         # non-working excused caretaker does not collapse the need to zero. The
         # excuse is only for a second caretaker, so a lone disabled caretaker is
         # still counted.
-        caretaker_count = spm_unit.sum(is_caretaker)
-        multiple_caretakers = spm_unit.project(caretaker_count > 1)
-        unable_to_care = person("is_disabled", period.this_year)
-        # A parent who isn't a tax filer, such as an adult student on her
-        # mother's return, may report no work hours. School hours aren't
-        # tracked, so leave her out of the minimum too. The activity test
-        # still decides whether she is available to provide care.
-        filer = person("is_tax_unit_head_or_spouse", period.this_year)
-        hours_unknown = ~filer & (weekly_hours == 0)
-        counted_caretaker = is_caretaker & ~(
-            multiple_caretakers & (unable_to_care | hours_unknown)
-        )
+        multiple_caretakers = unit.sum(counted_caretaker) > 1
+        unable_to_care = person("is_disabled", year)
+        counted_caretaker = counted_caretaker & ~(multiple_caretakers & unable_to_care)
         # Non-caretakers and caretakers left out get infinity so they never lower
         # the need; if every caretaker is left out, fall back to zero.
         has_counted_caretaker = spm_unit.sum(counted_caretaker) > 0

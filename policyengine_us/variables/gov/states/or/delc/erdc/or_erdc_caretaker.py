@@ -23,8 +23,11 @@ class or_erdc_caretaker(Variable):
         is_parent = person("is_parent", year)
         numbered = person("or_erdc_filing_group_override", period) > 0
         # An adult dependent who is only expecting a child isn't a caretaker.
+        # Where the entries can't tell whose child a count refers to, only
+        # tax filers are caretakers.
+        unclear = unit("or_erdc_filing_group_unclear", period)
         adult = member & ~child
-        shown = adult & (filer | is_parent | numbered)
+        shown = adult & (filer | numbered | (is_parent & ~unclear))
         adult = where(unit.any(shown), shown, adult)
         # OAR 414-175-0015(2)(e): a minor parent may apply as the caretaker of
         # her own child. An 18-year-old student is treated alike, since a
