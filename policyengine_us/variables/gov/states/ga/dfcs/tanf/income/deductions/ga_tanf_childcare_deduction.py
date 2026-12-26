@@ -23,7 +23,9 @@ class ga_tanf_childcare_deduction(Variable):
         dependent = person("is_tax_unit_dependent", period)
         # PAMMS 1615 also covers "the care of an incapacitated individual
         # in the home" at the $175 tier for individuals age two or above.
-        incapacitated_adult = person("is_adult", period.this_year) & person(
+        adult = person("is_adult", period.this_year)
+        minor = dependent & ~adult
+        incapacitated_adult = adult & person(
             "is_incapable_of_self_care", period.this_year
         )
         age = person("age_in_month", period)
@@ -39,13 +41,12 @@ class ga_tanf_childcare_deduction(Variable):
         # and "$175 monthly for each individual age two or above"
         # PAMMS 1605: Childcare is an earned income deduction applied
         # in order after work expense
-        # The family reports one child care bill, but each incapacitated
-        # adult has a separate bill and cannot share a limit (PAMMS 1615).
-        child_limit = spm_unit.sum(
-            p.childcare.calc(limit_age) * (dependent & ~incapacitated_adult)
+        # Apply each person's limit first. Only the unused part of a
+        # child's limit remains available for the family child care bill.
+        limit = p.childcare.calc(limit_age)
+        own_bill = truncate_monthly_amount(person("care_expenses", period))
+        own_care = min_(own_bill, limit) * (minor | incapacitated_adult)
+        child_room = spm_unit.sum(
+            limit * (dependent & ~incapacitated_adult) - own_care * minor
         )
-        adult_expenses = truncate_monthly_amount(person("care_expenses", period))
-        adult_deduction = spm_unit.sum(
-            min_(adult_expenses, p.childcare.calc(age)) * incapacitated_adult
-        )
-        return min_(childcare_expenses, child_limit) + adult_deduction
+        return min_(childcare_expenses, child_room) + spm_unit.sum(own_care)

@@ -486,3 +486,37 @@
     # PAMMS 1615: min(annual bill / 12, 175) at 174.99, 175 and 175.01.
     # Mixed: min(250, 175) + min(50, 175) + min(100, 175) = 325.
     ga_tanf_childcare_deduction: [174.99, 175, 175, 325]
+
+- name: A dependent teenager's own care bill counts up to the child's limit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7_800}
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    # PAMMS 1615 and Appendix A: 356 - (650 - 250 - min(250, 175)) = 131.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 131
+
+- name: A dependent adult's care bill requires incapacity even with a child at home.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7_800}
+      grandparent: {age: 72, is_tax_unit_dependent: true, care_expenses: 3_000}
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, grandparent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, grandparent, child], state_code: GA}
+  output:
+    # PAMMS 1615: only care for an incapacitated adult qualifies.
+    ga_tanf_childcare_deduction: 0
