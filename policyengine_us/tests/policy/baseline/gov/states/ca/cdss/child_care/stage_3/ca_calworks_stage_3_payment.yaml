@@ -26,7 +26,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Child (person2) receives payment based on RMR ceiling
     # RMR for 3-year-old at child care center, full-time monthly: ~1,253

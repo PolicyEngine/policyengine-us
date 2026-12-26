@@ -26,7 +26,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Currently receiving TANF = Stage 1 eligible
     ca_calworks_child_care_eligible: true
@@ -67,7 +66,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Former TANF within 24 months = Stage 2 eligible
     ca_calworks_child_care_eligible: false
@@ -111,7 +109,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Former TANF beyond 24 months = Stage 3 eligible
     ca_calworks_child_care_eligible: false
@@ -154,7 +151,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Never received CalWORKs = CAPP eligible
     ca_calworks_child_care_eligible: false
@@ -198,7 +194,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_stage_2_eligible: true
     # Stage 2 payment (child only): RMR ceiling ~1,253
@@ -238,7 +233,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Income above 85% SMI = not eligible for any program
     ca_child_care_income_eligible: false
@@ -283,7 +277,6 @@
       household:
         members: [person1, person2, person3]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_stage_2_eligible: true
     # Payments for two children (RMR ceilings)
@@ -325,7 +318,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Testing with YEAR period
     ca_calworks_stage_2_eligible: true
@@ -348,7 +340,6 @@
     households:
       household:
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Low income qualifies for TANF -> Stage 1 child care, not CAPP
     ca_tanf_eligible: true
@@ -392,7 +383,6 @@
       household:
         members: [person1, person2]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Testing with YEAR period, 25 months since exit = Stage 3
     ca_calworks_stage_2_eligible: false
@@ -416,7 +406,6 @@
     households:
       household:
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Low income qualifies for TANF -> Stage 1 child care, not CAPP
     ca_tanf_eligible: true

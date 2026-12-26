@@ -7,7 +7,6 @@
     ca_calworks_child_care_full_time: false
     ca_calworks_child_care_child_age_eligible: true
     state_code: CA
-    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 16.28
 
@@ -20,7 +19,6 @@
     ca_calworks_child_care_full_time: true
     ca_calworks_child_care_child_age_eligible: true
     state_code: CA
-    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 214.55
 
@@ -33,7 +31,6 @@
     ca_calworks_child_care_full_time: true
     ca_calworks_child_care_child_age_eligible: true
     state_code: CA
-    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 460.09
 
@@ -46,7 +43,6 @@
     ca_calworks_child_care_full_time: true
     ca_calworks_child_care_child_age_eligible: false
     state_code: CA
-    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 0
 
@@ -156,7 +152,7 @@
     # 1,122.20 * 0.7 = 785.54 and 752.59 * 0.7 = 526.81.
     ca_calworks_child_care_payment_standard: [785.54, 526.81]
 
-- name: Case 9, a household without a county reads Alameda County, California's first county.
+- name: Case 9, a household without a county reads Los Angeles County.
   period: 2026-01
   input:
     people:
@@ -171,8 +167,8 @@
         members: [child]
         state_code: CA
   output:
-    # Alameda, January 1, 2022, Child Care Centers, School Age.
-    ca_calworks_child_care_payment_standard: 301.25
+    # Los Angeles, January 1, 2022, Child Care Centers, School Age.
+    ca_calworks_child_care_payment_standard: 277.15
 
 - name: Case 10, an unknown county reads Los Angeles County.
   period: 2026-01
@@ -216,3 +212,44 @@
   output:
     # Marin, January 1, 2022, TrustLined/Relative, 2 through 5 Years.
     ca_calworks_child_care_payment_standard: [0, 12.42]
+
+- name: Case 12, an entered Alameda County differs from no county beside it.
+  period: 2026-01
+  input:
+    age: [7, 7]
+    ca_calworks_child_care_provider_category: [CHILD_CARE_CENTER, CHILD_CARE_CENTER]
+    ca_calworks_child_care_time_category: [WEEKLY, WEEKLY]
+    ca_calworks_child_care_full_time: [true, true]
+    ca_calworks_child_care_child_age_eligible: [true, true]
+    state_code: [CA, CA]
+    county: [ALAMEDA_COUNTY_CA, UNKNOWN]
+  output:
+    # January 1, 2022, Child Care Centers, School Age: Alameda, Los Angeles.
+    ca_calworks_child_care_payment_standard: [301.25, 277.15]
+
+- name: Case 13, a FIPS code counts as an entered county and a blank or invalid one doesn't.
+  period: 2026-01
+  input:
+    age: [7, 7, 7]
+    ca_calworks_child_care_provider_category: [CHILD_CARE_CENTER, CHILD_CARE_CENTER, CHILD_CARE_CENTER]
+    ca_calworks_child_care_time_category: [WEEKLY, WEEKLY, WEEKLY]
+    ca_calworks_child_care_full_time: [true, true, true]
+    ca_calworks_child_care_child_age_eligible: [true, true, true]
+    state_code: [CA, CA, CA]
+    county_fips: ["06001", "", "06999"]
+  output:
+    # Alameda, then Los Angeles twice.
+    ca_calworks_child_care_payment_standard: [301.25, 277.15, 277.15]
+
+- name: Case 14, a county string counts as an entered county and a blank one doesn't.
+  period: 2026-01
+  input:
+    age: [7, 7]
+    ca_calworks_child_care_provider_category: [CHILD_CARE_CENTER, CHILD_CARE_CENTER]
+    ca_calworks_child_care_time_category: [WEEKLY, WEEKLY]
+    ca_calworks_child_care_full_time: [true, true]
+    ca_calworks_child_care_child_age_eligible: [true, true]
+    state_code: [CA, CA]
+    county_str: [ALAMEDA_COUNTY_CA, ""]
+  output:
+    ca_calworks_child_care_payment_standard: [301.25, 277.15]

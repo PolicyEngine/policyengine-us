@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.geography.county_helpers import county_str_by_fips
 
 
@@ -40,6 +41,29 @@ def household_county_str(household, period):
     state = household("state_code", period).decode_to_str().astype(str)
     in_state = np.char.endswith(name, np.char.add("_", state))
     return where(blank & in_state, name, county)
+
+
+def entered_county_str(household, period):
+    """household_county_str, with UNKNOWN for a household given no county.
+
+    The county formula places a household with no county in its state's
+    alphabetically first county. Use this where that county's amounts would
+    be a poor guess. A household has a county if its county, its county_str
+    or a valid county_fips is an input.
+    """
+    simulation = household.simulation
+    fips = household("county_fips", period).astype(str)
+    entered = np.isin(fips, county_str_by_fips().index.to_numpy(dtype=str))
+    county_supplied = has_input_for_period(simulation, "county", period)
+    if simulation.is_over_dataset:
+        holder = simulation.get_holder("county")
+        county_supplied |= bool(holder.get_input_periods(simulation.branch_name))
+    if county_supplied:
+        entered |= household("county", period).decode_to_str() != "UNKNOWN"
+    if has_input_for_period(simulation, "county_str", period):
+        county = np.asarray(household("county_str", period)).astype(str)
+        entered |= (county != "") & (county != "UNKNOWN")
+    return where(entered, household_county_str(household, period), "UNKNOWN")
 
 
 class county_str(Variable):

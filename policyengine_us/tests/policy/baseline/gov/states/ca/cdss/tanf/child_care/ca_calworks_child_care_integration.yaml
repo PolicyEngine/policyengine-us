@@ -94,7 +94,6 @@
       household:
         members: [parent, child]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     # Part-time weekly child care center ceiling of 227.58 for a
     # three-year-old, times 52 / 12 weeks per month = 986.18, below the
@@ -120,7 +119,6 @@
       household:
         members: [parent, child]
         state_code: CA
-        county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care: 0
 

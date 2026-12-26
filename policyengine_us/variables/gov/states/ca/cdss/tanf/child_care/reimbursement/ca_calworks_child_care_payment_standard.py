@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
 from policyengine_us.variables.household.demographic.geographic.county.county_str import (
-    household_county_str,
+    entered_county_str,
 )
 
 
@@ -12,9 +12,8 @@ class ca_calworks_child_care_payment_standard(Variable):
     documentation = (
         "California sets Regional Market Rate ceilings by the county where care "
         "is provided. The model has no provider location, so this variable reads "
-        "the household's county instead. Without a county or county FIPS input, "
-        "the county variable gives the state's alphabetically first county, "
-        "Alameda. An UNKNOWN county reads Los Angeles County's ceilings."
+        "the household's county instead. A household with no county entered reads "
+        "Los Angeles County's ceilings, as one with an UNKNOWN county does."
     )
     unit = USD
     definition_period = MONTH
@@ -31,7 +30,7 @@ class ca_calworks_child_care_payment_standard(Variable):
         age = person("age", period.this_year)
         # defined_for doesn't stop the lookup from running for households in
         # other states, and the tables list California's 58 counties only.
-        county = household_county_str(person.household, period.this_year)
+        county = entered_county_str(person.household, period.this_year)
         in_california = county_has_state_suffix(county, "CA")
         county = np.where(in_california, county, "LOS_ANGELES_COUNTY_CA")
 
