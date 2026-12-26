@@ -12,10 +12,11 @@ class ms_tanf_is_deprived_of_parental_support(Variable):
         "False only for a child whose parent_1_id and parent_2_id name two parents "
         "in the home who can both work, when the parent with the higher wages works "
         "100 hours a month or more. Hours come from weekly_hours_worked, so parents "
-        "without an entry count as working fewer. A stepparent isn't a legal parent, "
-        "so name only the legal parent if one of the two is a stepparent. The model "
-        "reads this only for a family that a relative has left, such as a grown "
-        "child, because it doesn't test the hours of other parents."
+        "without an entry count as working fewer, and so do parents without wages in "
+        "the month. A stepparent isn't a legal parent, so name only the legal parent "
+        "if one of the two is a stepparent. The model reads this only for a family "
+        "that a relative has left, such as a grown child, because it doesn't test the "
+        "hours of other parents."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
@@ -41,7 +42,12 @@ class ms_tanf_is_deprived_of_parental_support(Variable):
             )
         )
         wages = person("tanf_gross_earned_income", period)
-        hours = person("weekly_hours_worked", year) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        # Usual hours can come from an earlier job, so they count only for a parent
+        # with wages in the month.
+        usual_hours = (
+            person("weekly_hours_worked", year) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        )
+        hours = where(wages > 0, usual_hours, 0)
         main_earner_hours = select(
             [wages[first] > wages[second], wages[second] > wages[first]],
             [hours[first], hours[second]],
