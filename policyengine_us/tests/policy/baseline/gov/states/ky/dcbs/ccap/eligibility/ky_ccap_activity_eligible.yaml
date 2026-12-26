@@ -1,8 +1,7 @@
 # KY CCAP activity eligibility (Section 4(1)): single parent >= 20 hrs/wk;
 # couple combined >= 40 hrs/wk with lesser worker >= 5 hrs/wk; or Kentucky
 # Works enrollment (is_tanf_enrolled) as a categorical bypass.
-# weekly_hours_worked_before_lsr default is 40, so the "not working" cases
-# set it explicitly to a low value.
+# Missing weekly_hours_worked_before_lsr defaults to zero.
 
 - name: Case 1, single parent working 20 hours is activity-eligible.
   period: 2025-01
@@ -287,3 +286,364 @@
         state_code: KY
   output:
     ky_ccap_activity_eligible: true
+
+- name: Case 12, verified funded work establishes the activity requirement for a tax-dependent parent.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: {2022: 44, 2023: 45}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
+      person2:
+        age: {2022: 21, 2023: 22}
+        is_full_time_student: {2022: true, 2023: true}
+        employment_income: {2022: 57_600, 2023: 57_600}
+        weekly_hours_worked_before_lsr: {2022: 0, 2023: 30}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: true, 2023-07: true}
+      person3:
+        age: {2022: 3, 2023: 4}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ky_ccap_child_care_worker_income_exclusion:
+          # A pre-effective claim cannot establish eligibility.
+          2022-09: true
+          2023-07: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2022: KY, 2023: KY}
+  output:
+    people:
+      person3:
+        ky_ccap_eligible_child: {2022-09: true, 2023-07: true}
+    # $57,600 / 12 = $4,800 exceeds $4,623 in both months. September is
+    # before October 24, 2022. In July 2023, 30 hours meets the 20-hour
+    # minimum, and verified funded work excludes all $4,800.
+    ky_ccap_countable_income: {2022-09: 4_800, 2023-07: 4_800}
+    ky_ccap_income_eligible: {2022-09: false, 2023-07: true}
+    ky_ccap_activity_eligible: {2022-09: false, 2023-07: true}
+    ky_ccap_eligible: {2022-09: false, 2023-07: true}
+
+- name: Case 13, a dependent applicant's hours qualify without a funded worker override.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: false}
+      person2:
+        age: 22
+        is_full_time_student: true
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: true}
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    people:
+      person2:
+        is_tax_unit_dependent: true
+    # Only the applicant works. Her 30 hours exceed 20 and $48,000 / 12 = $4,000.
+    ky_ccap_countable_income: {2023-07: 4_000}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 14, a minor parent's wages count and verified funded work qualifies from October.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+      person2:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        own_children_in_household: 1
+        employment_income: 57_600
+        # No reported hours. The certification supplies Section 4(1) compliance.
+      person3:
+        age: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ky_ccap_child_care_worker_income_exclusion: {2022-09: true, 2022-10: true}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The teen earns $57,600 / 12 = $4,800. Exclude the grandparent's $2,000.
+    # A determination from October 24 excludes the $4,800 for eligibility only.
+    ky_ccap_countable_income: {2022-09: 4_800, 2022-10: 4_800}
+    ky_ccap_income_eligible: {2022-09: false, 2022-10: true}
+    ky_ccap_activity_eligible: {2022-09: false, 2022-10: true}
+    ky_ccap_eligible: {2022-09: false, 2022-10: true}
+
+- name: Case 15, a dependent who turns 18 and doesn't work does not end the parent's help.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 18
+        tax_unit_role_input: DEPENDENT
+        weekly_hours_worked_before_lsr: 0
+      person3:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # Section 4(1)(a) asks 20 hours of the parent, who works 40. An 18-year-old
+    # sibling isn't a responsible adult (Section 1(28)).
+    # $24,000 / 12 = $2,000 a month: a copayment of $4 a day for three people.
+    # $41 a day x 20 days = $820, less $4 x 20 = $80, is $740.
+    ky_ccap_countable_income: 2_000
+    ky_ccap_activity_eligible: true
+    ky_ccap: 740
+
+- name: Case 16, families with a dependent of 17 and of 18 get the same help.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        weekly_hours_worked_before_lsr: 0
+      person3:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      person4:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      person5:
+        age: 18
+        tax_unit_role_input: DEPENDENT
+        weekly_hours_worked_before_lsr: 0
+      person6:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+      spm_unit2:
+        members: [person4, person5, person6]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      household2:
+        members: [person4, person5, person6]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # Each family is as in Case 15: $820 - $80 = $740.
+    ky_ccap_activity_eligible: [true, true]
+    ky_ccap: [740, 740]
+
+- name: Case 17, a married couple's 20-year-old student is not asked for work hours.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 44
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 20
+      person3:
+        age: 20
+        is_full_time_student: true
+        weekly_hours_worked_before_lsr: 0
+      person4:
+        age: 4
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # The couple works 40 + 20 = 60 hours, with at least 5 each.
+    # $48,000 / 12 = $4,000 a month: a copayment of $10 a day for four people.
+    # $820 - $10 x 20 = $620.
+    ky_ccap_countable_income: 4_000
+    ky_ccap_activity_eligible: true
+    ky_ccap: 620
+
+- name: Case 18, a retired grandparent claimed by a married couple is not asked for work hours.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 34
+        tax_unit_role_input: SPOUSE
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 20
+      person3:
+        age: 72
+        tax_unit_role_input: DEPENDENT
+        weekly_hours_worked_before_lsr: 0
+      person4:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # A grandparent beside the parents isn't a responsible adult (Section 1(28)).
+    # The amounts are as in Case 17: $820 - $200 = $620.
+    ky_ccap_countable_income: 4_000
+    ky_ccap_activity_eligible: true
+    ky_ccap: 620
+
+- name: Case 19, an adult dependent's hours count when the head is reported as no caregiver.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        tax_unit_role_input: HEAD
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: false}
+      person2:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+      person3:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The dependent is the only adult left who can be the caregiver.
+    # $48,000 / 12 = $4,000, below $4,623, and 30 hours exceed 20.
+    ky_ccap_countable_income: {2023-07: 4_000}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
