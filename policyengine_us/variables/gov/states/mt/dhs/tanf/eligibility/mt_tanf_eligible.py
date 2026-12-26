@@ -15,8 +15,9 @@ class mt_tanf_eligible(Variable):
         "because paid hours alone cannot establish noncompliance. "
         "The paid-hours test stays where the entries don't show who is in the "
         "case and the grant could be more than twice the lawful one. This "
-        "concerns a home with another adult besides the child's parents, and a "
-        "pregnant woman without a child. Enter parent_1_id and parent_2_id, "
+        "concerns a home with another adult besides the child's parents, a "
+        "couple who could be the child's relatives, and a pregnant woman "
+        "without an eligible child. Enter parent_1_id and parent_2_id, "
         "own_children_in_household or current_pregnancy_month to settle it."
     )
     reference = (

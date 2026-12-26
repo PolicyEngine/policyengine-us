@@ -18,5 +18,6 @@ class mt_tanf_payment_eligible_parent(Variable):
 
     def formula(person, period, parameters):
         eligible_requirements = person("mt_tanf_payment_eligible_requirements", period)
-        parent = is_tanf_parent(person, period) & ~outside_case(person, period)
+        outside = outside_case(person, period, parameters)
+        parent = is_tanf_parent(person, period) & ~outside
         return parent & eligible_requirements
