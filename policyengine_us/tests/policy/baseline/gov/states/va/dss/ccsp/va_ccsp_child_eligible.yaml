@@ -184,3 +184,49 @@
         state_code: MD
   output:
     va_ccsp_child_eligible: [false, false]
+
+- name: Ordinary continuation ends on the fourteenth birthday.
+  period: 2024-01
+  input:
+    people:
+      continuing: &child
+        age: 13.99
+        va_ccsp_child_aged_out_during_certification: true
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+      expired:
+        <<: *child
+        age: 14
+      new_application:
+        <<: *child
+        va_ccsp_child_aged_out_during_certification: false
+    households:
+      h:
+        members: [continuing, expired, new_application]
+        state_code: VA
+  output:
+    # Section 40(L) retains age 13 only if under 13 at determination.
+    va_ccsp_child_eligible: [true, false, false]
+
+- name: Special needs continuation lasts through age 18 during certification.
+  period: 2026-01
+  input:
+    people:
+      new_application: &applicant
+        age: 18
+        is_disabled: true
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+      continuing: &continuing
+        <<: *applicant
+        va_ccsp_child_aged_out_during_certification: true
+      expired:
+        <<: *continuing
+        age: 19
+    households:
+      h:
+        members: [new_application, continuing, expired]
+        state_code: VA
+  output:
+    # Guidance manual p. 79 retains a previously eligible child who turns 18.
+    va_ccsp_child_eligible: [false, true, false]

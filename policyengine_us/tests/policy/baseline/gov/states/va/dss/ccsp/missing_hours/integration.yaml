@@ -1,4 +1,4 @@
-# Accomack center school-age full day $30; part day $30 * 0.7 = $21.
+# The Accomack center school-age part-day rate is $21.
 # 23 billable days: $21 * 23 - $60 copay = $423.
 - name: Positive daily hours determine full-day care while zero retains the fallback.
   period: 2024-01

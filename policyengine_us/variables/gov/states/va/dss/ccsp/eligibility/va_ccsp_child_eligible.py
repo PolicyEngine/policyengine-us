@@ -9,6 +9,7 @@ class va_ccsp_child_eligible(Variable):
     defined_for = StateCode.VA
     reference = (
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section20/",
+        "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/",
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=52",
     )
 
@@ -20,7 +21,8 @@ class va_ccsp_child_eligible(Variable):
         # supervision shares the incapacity ceiling.
         court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(is_disabled | court_supervision, p.disabled_child, p.child)
-        age_eligible = age < age_limit
+        aged_out = person("va_ccsp_child_aged_out_during_certification", period)
+        age_eligible = (age < age_limit) | (aged_out & (age < age_limit + 1))
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
