@@ -3,10 +3,10 @@ from policyengine_us.variables.gov.simulation.behavioral_response_measurements i
     PRE_RESPONSE_INPUTS,
 )
 
-# Hours and pay are stored in single precision. Up to 64 hours a week at $7.25,
-# that shifts a year of pay by less than a quarter of a cent, so pay at exactly
-# the minimum wage passes and pay half a cent below it fails.
-WAGE_FLOOR_TOLERANCE = 0.0025
+
+def half_storage_step(amount):
+    """The most that storing an amount in 32 bits can move it."""
+    return np.spacing(np.abs(amount).astype(np.float32)).astype(float) / 2
 
 
 def amount_before_response(person, variable, response, year):
@@ -67,6 +67,14 @@ class la_ccap_activity_eligible(Variable):
             "weekly_hours_worked_behavioural_response",
             year,
         )
+        # Hours and pay are stored in 32 bits. Allow the most that this can
+        # move them, so that pay at exactly the minimum wage passes: half a
+        # storage step of the hours, at the minimum wage for the year, plus
+        # half a step of each source of pay. Half a step is at most 1/2^24 of
+        # an amount, and 168 hours a week at $7.25 pay 168 x 52 x $7.25 =
+        # $63,336 a year. So for pay near the minimum, the allowance is at most
+        # 2 x $63,336 / 2^24 = $0.0076, under a cent for any hours up to 168.
+        allowance = half_storage_step(usual_hours) * weeks * gov.dol.minimum_wage
         annual_pay = 0
         for source in p.income.wage_sources + p.income.self_employment_sources:
             if source in PRE_RESPONSE_INPUTS:
@@ -78,11 +86,13 @@ class la_ccap_activity_eligible(Variable):
             # A loss counts as no pay, so it does not reduce the pay from
             # other work. Hours are not split by source, so the hours spent
             # in the losing business still raise the minimum.
-            annual_pay = annual_pay + max_(pay, 0)
+            pay = max_(pay, 0)
+            annual_pay = annual_pay + pay
+            allowance = allowance + half_storage_step(pay)
         # Neither side is rounded: weekly hours can be a long decimal, as in
         # 160 hours a month, and rate x hours can have a fraction of a cent.
         minimum_pay = usual_hours * weeks * gov.dol.minimum_wage
-        meets_wage_floor = annual_pay >= minimum_pay - WAGE_FLOOR_TOLERANCE
+        meets_wage_floor = annual_pay >= minimum_pay - allowance
         estimated_hours = where(meets_wage_floor, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
         meets_work_requirement = countable_hours >= spm_unit.project(required_hours)
