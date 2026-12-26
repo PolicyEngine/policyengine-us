@@ -162,8 +162,7 @@ def has_child_with_one_parent_id(person, period, p):
 
     The other own children they may have are the ones whose ids name them and,
     among people at least p.parent_child_age_difference years younger, the
-    ones without ids and the adults with one id whom a minor's id names. That
-    keeps out a grandparent whose own child is the child's parent. It also
+    ones without ids and the adults with one id. That keeps out a grandparent whose own child is the child's parent. It also
     keeps out a second parent who is that much older than the child's linked
     parent, because the entries are the same.
     """
@@ -173,13 +172,11 @@ def has_child_with_one_parent_id(person, period, p):
     # A minor with one id is a child to match, even if she is a parent herself.
     # The first count has everybody whose id names the person.
     named_parent = np.maximum(*co_resident_parent_indices(person, period))
-    # An adult whose one id names nobody in the home can be anybody's own child.
-    adult_child = (
-        has_one_parent_id(person, year)
-        & ~minor
-        & ((linked_child_count(person, year, minor) > 0) | (named_parent < 0))
+    # One id doesn't say who the other parent is, so an adult with one id can be
+    # the own child of anybody who is old enough.
+    possible_child = ~has_parent_ids(person, year) | (
+        has_one_parent_id(person, year) & ~minor
     )
-    possible_child = ~has_parent_ids(person, year) | adult_child
     others = linked_child_count(person, year)
     for member in household_member_indices(person):
         others = others + (
@@ -253,14 +250,15 @@ def parent_or_stepparent(person, period, p):
         & ~parents_live_elsewhere(person, period)
     )
     # Ids can show that an adult on the return is another filer's child. If they
-    # report no child and are less than age_limit years older than the youngest
-    # one, they are a grown sibling.
+    # report no child and are less than p.parent_child_age_difference years older
+    # than the youngest one, they are a grown sibling. Otherwise they may be a
+    # young parent.
     age = person("age_in_month", period)
     youngest = person.tax_unit.min(np.where(presumed_children, age, np.inf))
     grown_sibling = (
         linked_to_filer(person, period, filer)
         & ~person("is_parent", year)
-        & (age - youngest < age_limit)
+        & (age - youngest < p.parent_child_age_difference)
     )
     parent = (
         is_parent_of_any(person, year, child)
