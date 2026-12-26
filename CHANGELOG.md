@@ -1,3 +1,76 @@
+## [2.278.4] - 2026-12-26
+
+### Fixed
+
+- Count SSI in-kind shelter and food support once for an eligible couple, whichever spouse it is entered for.
+- Count California and New Hampshire TANF grants withheld below the payment minimum for SNAP, WIC and Head Start eligibility.
+- Use October SSI receipt for Virginia fuel assistance and June SSI receipt for cooling assistance when determining disability and income eligibility.
+- Use the inflation-adjusted 2021 pre-ARPA earned income credit amounts when Alabama recomputes its federal income tax deduction for 2021.
+- Include the federal senior deduction in Utah's income tax exemption threshold for 2025 through 2028. From 2026, use modified AGI for the exemption and count equitable adjustments only in Utah taxable income. Enter equitable adjustments in the new `ut_equitable_adjustment`, not in `ut_other_additions` or `ut_other_subtractions`.
+- Pay Maine TANF at the amounts for October 2025 (a family of three goes from $895 to $917 a month) and October 2026 ($943), and correct some amounts between October 2017 and September 2020.
+
+
+## [2.278.3] - 2026-12-26
+
+### Fixed
+
+- Apply New York, Louisiana, Kansas and Arizona pension exclusions according to the share of public pension income paid by another state.
+
+
+## [2.278.2] - 2026-12-26
+
+### Fixed
+
+- Exclude earnings of Minnesota MFIP parents under 20 enrolled in school at least half time from August 2016.
+
+
+## [2.278.1] - 2026-12-26
+
+### Fixed
+
+- Correct Minnesota’s 2018 property tax deduction, its 2019 and 2020 standard and itemized deduction thresholds, and the treatment of mortgage insurance and investment interest under the HF1938 repeal.
+
+
+## [2.278.0] - 2026-12-26
+
+### Added
+
+- Calculate the assessed value exempt from Washington’s remaining regular property tax levies for 2024–2026 collections. Use the prior assessment year’s reported income and the assessor’s frozen valuation for qualifying senior owners, people retired due to disability and veterans with qualifying VA compensation, including joint owners and an owner whom someone else claims as a dependent. Both figures count only for the collection years they are entered for.
+
+
+## [2.277.11] - 2026-12-26
+
+### Fixed
+
+- Exclude tax-exempt interest from Georgia's retirement income exclusion.
+- Michigan now applies the combined SSI and state supplement income cutoff for adult foster care and homes for the aged and rounds federally administered state supplements to cents.
+
+
+## [2.277.10] - 2026-12-26
+
+### Fixed
+
+- Correct Idaho CHIP's monthly premiums per child to charge $10 above 133% and $15 above 150% of the federal poverty guideline in every year from 2015.
+
+
+## [2.277.9] - 2026-12-26
+
+### Changed
+
+- Mark energy assistance in the District of Columbia, Illinois and Massachusetts partial, and list the rules the model leaves out.
+
+
+## [2.277.8] - 2026-12-26
+
+### Fixed
+
+- Use federal spousal deeming, cent rounding, and the minimum payment for Hawaii Optional State Supplementation. End income eligibility at the combined federal and state benefit ceiling.
+- Apply Vermont Reach Up's $2,000 asset limit before July 2017 and remove the asset test from July 2026.
+- Fixed Vermont child care assistance rates for children whose care is entered by days and daily hours when another child has weekly hours entered.
+- Use plan-specific copay schedules to calculate Colorado CHP+ medical expense savings.
+- Use each child's age in the month of care to change Pennsylvania Child Care Works reimbursement groups at 13, 25, and 37 months.
+
+
 ## [2.277.7] - 2026-12-26
 
 ### Fixed

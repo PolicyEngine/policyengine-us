@@ -1458,12 +1458,12 @@ programs:
         verified_years: "2026"
         notes: FY2026 regular heating, including heat-in-rent grants and the utility enhancement ($350; $400 in FY2027), which Block Island and Clear River electric accounts do not receive. Earlier years and FY2027 grants reuse FY2026 amounts as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027, and crisis and weatherization are out of scope.
       - state: DC
-        status: complete
+        status: partial
         name: DC LIHEAP
         full_name: DC Low Income Home Energy Assistance Program
         variable: dc_liheap_payment
         parameter_prefix: gov.states.dc.doee.liheap
-        notes: One-time Regular benefit from the DOEE matrix; it also covers cooling-only households, paying the Electric row capped at the electricity bill.
+        notes: One-time Regular benefit from the DOEE matrix; it also covers cooling-only households, paying the Electric row capped at the electricity bill. Not modeled - the requirement that a renter with utilities in the rent be directly responsible for an energy account, the citizen or qualified-alien test, and a cooling-only household's eligibility on its electricity bill alone (has_cooling_expense must be set). Crisis, weatherization and equipment assistance are out of scope.
       - state: DE
         status: partial
         name: Delaware LIHEAP
@@ -1481,12 +1481,12 @@ programs:
         verified_years: "2026-2027"
         notes: FY2026-FY2027 eligibility for the flat summer electric benefit, for LIHEAP households that buy their heating or pass the income test with a cooling cost, with a member 60 or older, under 6, disabled or with a chronic breathing condition; no award is computed because the State divides available funds equally, and de_liheap_cooling_max returns only the plan's published maximum for the whole cooling component. The State may extend the benefit to every applicant when funds allow, and no FY2026 or FY2027 decision was found; air conditioners, crisis and weatherization are out of scope.
       - state: MA
-        status: complete
+        status: partial
         name: Massachusetts LIHEAP
         full_name: Massachusetts Low Income Home Energy Assistance Program
         variable: ma_liheap
         parameter_prefix: gov.states.ma.doer.liheap
-        notes: Massachusetts offers no cooling assistance.
+        notes: Massachusetts offers no cooling assistance. Not modeled - the lower benefit for renters in Low Income Housing Tax Credit buildings, and the citizen or qualified-alien test with its proration. Crisis, weatherization and equipment assistance are out of scope.
       - state: FL
         status: partial
         name: Florida LIHEAP
@@ -1495,12 +1495,12 @@ programs:
         parameter_prefix: gov.states.fl.commerce.liheap
         notes: Regular Home Energy benefit for FY2025-FY2026, covering heating and also households that pay their own electricity bill for cooling; FY2026 limits use 60% of state median income for every size, departing from contract wording for large households and from the printed size-13 row. Crisis, weatherization and equipment assistance are out of scope.
       - state: IL
-        status: complete
+        status: partial
         name: Illinois LIHEAP
         full_name: Illinois Low Income Home Energy Assistance Program
         variable: il_liheap
         parameter_prefix: gov.states.il.dceo.liheap
-        notes: Regular heating plus the winter crisis amount; the national liheap total counts only the regular heating payment. Illinois has no regular cooling payment, and cooling help comes only through crisis equipment repair and weatherization, which are out of scope.
+        notes: Regular heating plus the winter crisis amount; the national liheap total counts only the regular heating payment. Illinois has no regular cooling payment, and cooling help comes only through crisis equipment repair and weatherization, which are out of scope. The FY2026 income limit is too high for households of eight or more, because it takes the higher of 60% of state median income and 200% of poverty. Not modeled - the rule that only renters who are not an energy provider's customer get the cash payment, and the route for subsidized tenants whose rent is 30% of income or less.
       - state: IA
         status: partial
         name: Iowa LIHEAP
