@@ -19,6 +19,7 @@ class az_tanf_income_eligible(Variable):
         needy_family_test = countable_income <= fpg_rate * fpg
 
         # Test 2: Payment standard test (income <= payment standard)
-        payment_standard_test = countable_income <= payment_standard
+        payment_income = spm_unit("az_tanf_payment_countable_income", period)
+        payment_standard_test = payment_income <= payment_standard
 
         return needy_family_test & payment_standard_test
