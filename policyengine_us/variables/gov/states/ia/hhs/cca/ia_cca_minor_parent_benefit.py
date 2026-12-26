@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application i
     is_within_fpg_limit,
     minor_parent_family,
     needs_aid,
+    parents_meet_need,
     yearly_income,
 )
 from policyengine_us.variables.gov.states.ia.hhs.cca.copay.ia_cca_exit_fee_level import (
@@ -53,7 +54,8 @@ class ia_cca_minor_parent_benefit(Variable):
 
         # Each parent of the child in care needs full-time school or enough
         # hours of work: fewer if the family includes a special needs child
-        # (IAC 441-170.2(2)"d"(2)).
+        # (IAC 441-170.2(2)"d"(2)). Where the Code asks for more, the household
+        # doesn't get here (hours_are_open).
         activity = p.activity_requirements
         includes_special_needs = spm_unit.any(
             in_family & person("ia_cca_eligible_child", period) & is_disabled
@@ -63,12 +65,8 @@ class ia_cca_minor_parent_benefit(Variable):
             activity.weekly_hours_special_needs,
             activity.weekly_hours,
         )
-        meets_need = person("is_full_time_student", year) | (
-            person("weekly_hours_worked_before_lsr", year)
-            >= spm_unit.project(min_hours)
-        )
-        activity_eligible = ~spm_unit.any(is_parent & ~meets_need) | spm_unit(
-            "meets_ccdf_activity_test", year
+        activity_eligible = parents_meet_need(
+            spm_unit, period, is_parent, spm_unit.project(min_hours)
         )
 
         # The 85% median income cap is above these limits for families of this

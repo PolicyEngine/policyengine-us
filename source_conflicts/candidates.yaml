@@ -39756,3 +39756,32 @@ candidates:
     prs: []
   state: unreviewed
   note: The model applies the percentages without rounding. The difference is less than one dollar a month at the initial limit for basic care.
+- id: us-ia:cca-work-hours-with-special-needs-child
+  program: child-care-assistance
+  years:
+    from: 2027
+    type: calendar
+  question: How many hours must a parent work for a child in basic care if another child in the family has special needs?
+  sources:
+  - kind: statute
+    citation: Iowa Code 237A.13(1)"c", 2027 Code
+    url: https://www.legis.iowa.gov/docs/code/237A.13.pdf
+  - kind: regulation
+    citation: IAC 441-170.2(2)"d"(2), effective January 1, 2027, page 5
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=5
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, pages 27 and 33 (PDF pages 32 and 38), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=32
+  readings:
+    statute: The parent works "a minimum of thirty-two hours per week or an average of thirty-two hours per week during the month if the child requires basic care, or twenty-eight hours per week or an average of twenty-eight hours per week during the month if the child is a special needs child". So the hours depend on the child in care. Example 7 on page 27 of the manual reads it that way.
+    regulation: The parent is "employed an average of 32 or more hours per week (28 hours per week if the family includes a special needs child) during the month". So 28 hours are enough for every child in that family. Page 33 of the manual says the same.
+  example: In January 2027 a teen parent works 30 hours a week and earns $1,000 a month. Her baby is in basic care for $600 a month and her disabled child is at home. Under the statute she gets nothing. Under the regulation she gets $600.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_minor_parent_is_known.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_activity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13274
+  state: unreviewed
+  note: The adults' application follows the regulation. If the two sources differ for a minor parent's own application, the model keeps one application for the whole household, as it did before that application was added.
