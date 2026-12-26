@@ -28,7 +28,8 @@ class de_tanf_dependent_care_deduction(Variable):
         age = person("age_in_month", period)
 
         # Calculate maximum deduction per care recipient based on age
-        care_recipient = is_dependent | incapacitated_adult
+        is_member = person("de_tanf_is_assistance_unit_member", period)
+        care_recipient = (is_dependent | incapacitated_adult) & is_member
         max_per_person = p.dependent_care.calc(age)
         total_max = spm_unit.sum(max_per_person * care_recipient)
 
