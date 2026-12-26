@@ -17,14 +17,13 @@ def annual_countable_income(spm_unit, period, parameters):
     )
     # Pool annual sources before prorating. Dividing each member's
     # float32 wages first can push an exact limit into the next step.
-    earned = sum(
-        np.round(person(source, year).astype(np.float64), 2)
-        for source in p.earned_sources
-    )
-    unearned = sum(
-        np.round(person(source, year).astype(np.float64), 2) for source in p.sources
-    )
-    return spm_unit.sum(unearned + where(dependent_student, 0, earned))
+    earned = np.zeros(person.count, dtype=np.float64)
+    for source in p.earned_sources:
+        earned += np.round(person(source, year).astype(np.float64), 2)
+    annual = where(dependent_student, 0, earned)
+    for source in p.sources:
+        annual += np.round(person(source, year).astype(np.float64), 2)
+    return spm_unit.sum(annual)
 
 
 class nh_ccap_countable_income(Variable):
