@@ -32,9 +32,13 @@ class ms_tanf_eligible(Variable):
         # two parents who can both work have to pass the test of their hours. The
         # model doesn't test the hours of parents who count without the ids.
         parent_joined = person.spm_unit.any(family_member & ~related)
-        child = person("ms_tanf_meets_child_age_limit", period) & (
-            ~parent_joined | person("ms_tanf_is_deprived_of_parental_support", period)
+        under_18 = person("ms_tanf_meets_child_age_limit", period)
+        claim_ended = (
+            under_18
+            & parent_joined
+            & ~person("ms_tanf_is_deprived_of_parental_support", period)
         )
+        child = under_18 & ~claim_ended
         federal_test = person("is_person_demographic_tanf_eligible", period)
         # A child with a birthday in January can be 18 from the first of the year.
         # No entry shows the day, so in January the federal test decides, too.
@@ -51,7 +55,10 @@ class ms_tanf_eligible(Variable):
         somebody_left = person.spm_unit.any(
             related & person("is_citizen_or_legal_immigrant", year) & ~in_unit
         )
-        qualifies = where(somebody_left, child, qualifies)
+        # The same holds when the hours of two parents end the claim of their
+        # children. If another child still qualified, those children aren't members.
+        parents_work = person.spm_unit.any(family_member & claim_ended)
+        qualifies = where(somebody_left | parents_work, child, qualifies)
         # A child on SSI is out of the unit but still qualifies its caretaker.
         ssi_child = child & family_member & person("ms_tanf_receives_ssi", period)
         # In a case that the entries leave open, the federal test decides.

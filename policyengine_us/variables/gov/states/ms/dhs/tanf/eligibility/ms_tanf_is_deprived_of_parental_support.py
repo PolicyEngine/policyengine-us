@@ -34,6 +34,44 @@ def monthly_hours_worked(person, period):
     return weekly_hours * WEEKS_IN_YEAR / MONTHS_IN_YEAR
 
 
+def able_parents_work_full_time(person, period, parameters, one, other):
+    """Whether two parents can both work and the main earner does so full time.
+
+    ``one`` and ``other`` are the rows of the two parents, and -1 is nobody. The main
+    earner is the parent with the higher earnings. If they earn the same, it is the
+    one with fewer hours.
+    """
+    limit = parameters(period).gov.states.ms.dhs.tanf.unemployed_parent_hours
+    able = can_work(person, period, parameters)
+    earnings = earnings_before_losses(person, period, parameters)
+    hours = monthly_hours_worked(person, period)
+    main_earner_hours = select(
+        [earnings[one] > earnings[other], earnings[other] > earnings[one]],
+        [hours[one], hours[other]],
+        default=min_(hours[one], hours[other]),
+    )
+    return (
+        (one >= 0)
+        & (other >= 0)
+        & able[one]
+        & able[other]
+        & is_at_most(limit, main_earner_hours)
+    )
+
+
+def has_another_child(person, period, children):
+    """Whether a unit has a child under 18 besides ``children`` and their own children."""
+    first, second = co_resident_parent_indices(person, period.this_year)
+    another = (
+        person("is_related_to_head_or_spouse", period.this_year)
+        & person("ms_tanf_meets_child_age_limit", period)
+        & ~children
+        & ~((first >= 0) & children[first])
+        & ~((second >= 0) & children[second])
+    )
+    return person.spm_unit.any(another)
+
+
 class ms_tanf_is_deprived_of_parental_support(Variable):
     value_type = bool
     entity = Person
@@ -44,7 +82,9 @@ class ms_tanf_is_deprived_of_parental_support(Variable):
         "works 100 hours a month or more. Hours come from weekly_hours_worked. "
         "Earnings are wages and business profits, and a business loss doesn't lower "
         "them. The model reads this only when the ids bring in a parent who is "
-        "marked as not related. It doesn't test the hours of other parents: "
+        "marked as not related. Then a child for whom it is false leaves the case if "
+        "another child still qualifies, and otherwise the family isn't eligible. "
+        "The model doesn't test the hours of other parents: "
         "ms_tanf_case_is_unsettled is true for them."
     )
     definition_period = MONTH
@@ -57,18 +97,5 @@ class ms_tanf_is_deprived_of_parental_support(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        limit = parameters(period).gov.states.ms.dhs.tanf.unemployed_parent_hours
         first, second = co_resident_parent_indices(person, year)
-        able = can_work(person, period, parameters)
-        earnings = earnings_before_losses(person, period, parameters)
-        hours = monthly_hours_worked(person, period)
-        main_earner_hours = select(
-            [earnings[first] > earnings[second], earnings[second] > earnings[first]],
-            [hours[first], hours[second]],
-            default=min_(hours[first], hours[second]),
-        )
-        two_parents_who_can_work = (
-            (first >= 0) & (second >= 0) & able[first] & able[second]
-        )
-        works_full_time = is_at_most(limit, main_earner_hours)
-        return ~(two_parents_who_can_work & works_full_time)
+        return ~able_parents_work_full_time(person, period, parameters, first, second)

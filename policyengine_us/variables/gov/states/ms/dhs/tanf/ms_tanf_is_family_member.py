@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf.eligibility.ms_tanf_is_deprived_of_parental_support import (
+    has_another_child,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -32,7 +35,12 @@ class ms_tanf_is_family_member(Variable):
         "pregnant adult. The ids can name a stepparent, who isn't a legal parent. "
         "The manual leaves a stepparent out and counts only income above the "
         "stepparent's own need. The model doesn't do that: a stepparent and all "
-        "of the stepparent's income count like a parent's. If the ids leave open "
+        "of the stepparent's income count like a parent's. If the ids bring in a "
+        "parent who is marked as not related, and the hours of work end the claim "
+        "of the couple's children, those children don't belong while another child "
+        "still qualifies. The manual then makes a case of the other child and that "
+        "child's own parent. The parent without another child here doesn't belong "
+        "either. If the ids leave open "
         "who the parents are, ms_tanf_case_is_unsettled is true, and every relative "
         "with an eligible status is in the case."
     )
@@ -41,6 +49,8 @@ class ms_tanf_is_family_member(Variable):
     reference = (
         # PDF pages 152, 192-193
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=192",
+        # Children of both parents next to one parent's own child: PDF page 457
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=457",
         # Stepparents: PDF pages 263, 474-476
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=263",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=474",
@@ -49,7 +59,21 @@ class ms_tanf_is_family_member(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         related = person("is_related_to_head_or_spouse", year)
-        child = related & person("ms_tanf_meets_child_age_limit", period)
+        first, second = co_resident_parent_indices(person, year)
+        under_18 = related & person("ms_tanf_meets_child_age_limit", period)
+        # The ids can bring in a parent who is marked as not related. The hours of
+        # work can then end the claim of the two parents' children. If another child
+        # still qualifies, the case is that child's.
+        parent_joins = ((first >= 0) & ~related[first]) | (
+            (second >= 0) & ~related[second]
+        )
+        claim_ended = (
+            under_18
+            & parent_joins
+            & ~person("ms_tanf_is_deprived_of_parental_support", period)
+        )
+        left_out = claim_ended & has_another_child(person, period, claim_ended)
+        child = under_18 & ~left_out
         named_parent = linked_child_count(person, year, child) > 0
         spouse = person("ssi_co_resident_spouse_index", year)
         parents_spouse = (spouse >= 0) & named_parent[spouse]
@@ -64,7 +88,6 @@ class ms_tanf_is_family_member(Variable):
         )
         # An adult dependent can be the parent of a child whose ids don't name
         # one here, unless the two are too close in age.
-        first, second = co_resident_parent_indices(person, year)
         unnamed_child = child & (first < 0) & (second < 0)
         age = person("age", year)
         youngest = person.spm_unit.min(where(unnamed_child, age, np.inf))
@@ -72,11 +95,11 @@ class ms_tanf_is_family_member(Variable):
             age - youngest < MINIMUM_YEARS_OLDER_THAN_CHILD
         )
         # Without another adult relative, that adult raises the child.
-        another_adult = person.spm_unit.any(related & ~child & ~too_young)
+        another_adult = person.spm_unit.any(related & ~under_18 & ~too_young)
         every_parent_named = ~person.spm_unit.any(unnamed_child)
         other_adult = (
             person.spm_unit.any(child)
             & ~may_belong
             & (every_parent_named | (too_young & another_adult))
         )
-        return named_parent | (related & ~other_adult)
+        return named_parent | (related & ~other_adult & ~left_out)

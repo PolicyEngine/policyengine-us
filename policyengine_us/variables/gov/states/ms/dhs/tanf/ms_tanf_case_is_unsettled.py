@@ -10,8 +10,10 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
     is_at_most,
 )
 from policyengine_us.variables.gov.states.ms.dhs.tanf.eligibility.ms_tanf_is_deprived_of_parental_support import (
+    able_parents_work_full_time,
     can_work,
     earnings_before_losses,
+    has_another_child,
     monthly_hours_worked,
 )
 from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_is_family_member import (
@@ -49,8 +51,25 @@ def child_support_is_open(person, period, parameters):
     )
 
 
-def parents_are_open(person, period):
-    """A child whose entries don't show which adults here are the parents."""
+def has_hours_without_earnings(person, period, parameters, one, other):
+    """Whether neither of two people has earnings and one has 100 hours or more."""
+    limit = parameters(period).gov.states.ms.dhs.tanf.unemployed_parent_hours
+    earnings = earnings_before_losses(person, period, parameters)
+    works_full_time = is_at_most(limit, monthly_hours_worked(person, period))
+    return (
+        (earnings[one] == 0)
+        & (earnings[other] == 0)
+        & (works_full_time[one] | works_full_time[other])
+    )
+
+
+def parents_are_open(person, period, parameters):
+    """A child whose entries don't show which adults here are the parents.
+
+    Without ids, a couple, or two relatives close in age, are taken as the parents.
+    The model doesn't test their hours of work. So the case is open, too, if both can
+    work and the main earner has 100 hours or more.
+    """
     year = period.this_year
     age = person("age", year)
     related = person("is_related_to_head_or_spouse", year)
@@ -100,13 +119,21 @@ def parents_are_open(person, period):
         (spouse[one] == two)
         | (related[one] & related[two] & (years_apart < MINIMUM_YEARS_OLDER_THAN_CHILD))
     )
+    able = can_work(person, period, parameters)
+    hours_are_open = able_parents_work_full_time(
+        person, period, parameters, one, two
+    ) | (
+        able[one]
+        & able[two]
+        & has_hours_without_earnings(person, period, parameters, one, two)
+    )
     is_open = np.zeros(person.count, dtype=bool)
     is_open[child] = where(
         has_first_id[child] | has_second_id[child],
         (named >= 0)
         & (has_first_id[child] != has_second_id[child])
         & can_be_second_parent,
-        (candidates > 1) & ~are_two_parents,
+        (candidates > 1) & ~(are_two_parents & ~hours_are_open),
     )
     return is_open
 
@@ -115,9 +142,11 @@ def work_is_open(person, period, parameters):
     """A child of two parents who can work and whose hours the model can't test.
 
     It doesn't test the hours of two parents who count without the ids. If the ids
-    bring in one of them, the test needs the hours of the main earner. It also needs
-    earnings: hours of 100 or more without any can come from an earlier job, or from
-    a business at a loss.
+    bring in one of them, the test needs the hours of the main earner. If the main
+    earner is the one who joins and has no hours, the case is open only next to
+    another child: from 100 hours on, that child's case doesn't have this parent's
+    income. The test also needs earnings: hours of 100 or more without any can come
+    from an earlier job, or from a business at a loss.
     """
     year = period.this_year
     related = person("is_related_to_head_or_spouse", year)
@@ -127,27 +156,25 @@ def work_is_open(person, period, parameters):
     has_work = sum(person(source, period) != 0 for source in sources) > 0
     earnings = earnings_before_losses(person, period, parameters)
     hours = monthly_hours_worked(person, period)
-    limit = parameters(period).gov.states.ms.dhs.tanf.unemployed_parent_hours
-    no_hours = related & has_work & (hours == 0)
-    works_full_time = is_at_most(limit, hours)
-    hours_are_open = (
-        (no_hours[first] & (earnings[first] >= earnings[second]))
-        | (no_hours[second] & (earnings[second] >= earnings[first]))
-        | (
-            (earnings[first] == 0)
-            & (earnings[second] == 0)
-            & (works_full_time[first] | works_full_time[second])
-        )
-    )
-    return (
+    has_two_able_parents = (
         related
         & person("ms_tanf_meets_child_age_limit", period)
         & (first >= 0)
         & (second >= 0)
         & able[first]
         & able[second]
-        & ((related[first] & related[second]) | hours_are_open)
     )
+    no_hours = (
+        has_work
+        & (hours == 0)
+        & (related | has_another_child(person, period, has_two_able_parents))
+    )
+    hours_are_open = (
+        (no_hours[first] & (earnings[first] >= earnings[second]))
+        | (no_hours[second] & (earnings[second] >= earnings[first]))
+        | has_hours_without_earnings(person, period, parameters, first, second)
+    )
+    return has_two_able_parents & ((related[first] & related[second]) | hours_are_open)
 
 
 def is_one_of_two_sets(person, period):
@@ -199,9 +226,15 @@ class ms_tanf_case_is_unsettled(Variable):
         "ids. If the second parent lives elsewhere, enter an id that nobody here "
         "has. (3) The ids name two parents who can both work and who count without "
         "the ids, because the model doesn't test their hours of work. If one of them "
-        "is marked as not related, the case is open only while the other one works, "
+        "is marked as not related, the case is open while the other one works, "
         "earns at least as much and has no weekly_hours_worked, or while neither has "
-        "earnings and one has 100 hours a month or more. (4) Two sets of children "
+        "earnings and one has 100 hours a month or more. It is open, too, while the "
+        "parent who joins earns at least as much, has no hours entered, and another "
+        "child would still qualify the family. A couple, or two relatives "
+        "less than 12 years apart, can be the parents of a child without ids. If "
+        "both can work, the case is open while the one with the higher earnings has "
+        "100 hours a month or more, or neither has earnings and one has these hours. "
+        "Without an entry for the hours, the case isn't open. (4) Two sets of children "
         "have different parents here, because the model makes one case of them and "
         "the manual makes two."
     )
@@ -218,7 +251,7 @@ class ms_tanf_case_is_unsettled(Variable):
         person = spm_unit.members
         return spm_unit.any(
             child_support_is_open(person, period, parameters)
-            | parents_are_open(person, period)
+            | parents_are_open(person, period, parameters)
             | work_is_open(person, period, parameters)
             | is_one_of_two_sets(person, period)
         )
