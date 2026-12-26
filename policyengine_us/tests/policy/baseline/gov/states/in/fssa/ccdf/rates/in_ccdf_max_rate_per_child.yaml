@@ -300,7 +300,7 @@
     # 51/week * 52/12 = 221.00/month
     in_ccdf_max_rate_per_child: 221.00
 
-- name: Benton infant uses the historical proxy through October 2025.
+- name: Benton infant uses Benton's Fiscal Year 2023 sheet through October 2025.
   period: 2025-10
   absolute_error_margin: 0.1
   input:
@@ -316,8 +316,8 @@
         state_code: {2025: IN}
         county: {2025: BENTON_COUNTY_IN}
   output:
-    # October 1 uses the historical 416/week * 52 / 12.
-    in_ccdf_max_rate_per_child: 1_802.67
+    # 387/week * 52 / 12 on Benton's sheet. Marion's prints 416.
+    in_ccdf_max_rate_per_child: 1_677.00
 
 - name: Case 18, licensed center base infant rate by county.
   period: 2026-01
@@ -354,7 +354,7 @@
     county: {2025: MARION_COUNTY_IN}
     age: {2025: 0.5}
   output:
-    # 416/week * 52 / 12 under the historical schedule.
+    # 416/week * 52 / 12 on Marion's Fiscal Year 2023 sheet.
     in_ccdf_max_rate_per_child: 1_802.67
 
 - name: Marion infants can attend providers in different counties.
@@ -399,10 +399,10 @@
     age: {2025: [0.5, 0.5]}
     in_ccdf_eligible_child: [true, true]
   output:
-    # Both use the October 1 proxy of 416/week * 52 / 12.
-    in_ccdf_max_rate_per_child: [1_802.67, 1_802.67]
+    # Marion's sheet prints 416/week and Benton's 387, each times 52 / 12.
+    in_ccdf_max_rate_per_child: [1_802.67, 1_677.00]
 
-- name: Case 17, pre-cut era uses the FY2023 rate.
+- name: Case 17, without a county the FY2023 rate is Adams County's.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
@@ -417,8 +417,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Pre-cut infant 416/week * 52/12 = 1,802.67/month
-    in_ccdf_max_rate_per_child: 1_802.67
+    # Adams's sheet prints 399/week for infants. 399 * 52/12 = 1,729.00/month
+    in_ccdf_max_rate_per_child: 1_729.00
 
 - name: Urban licensed center infants at PTQ levels 1 through 4.
   period: 2026-01
@@ -458,3 +458,98 @@
   output:
     # Weekly rates of 369, 377, 389, 432 times 52 / 12.
     in_ccdf_max_rate_per_child: [1_599.00, 1_633.67, 1_685.67, 1_872.00]
+
+# --- Fiscal Year 2023 county sheets, through October 2025 ---
+
+- name: Licensed center preschool ceilings follow each county's sheet.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, ADAMS_COUNTY_IN, BENTON_COUNTY_IN, LAKE_COUNTY_IN, HAMILTON_COUNTY_IN, UNKNOWN]
+    age: [4, 4, 4, 4, 4, 4]
+    is_tax_unit_dependent: [true, true, true, true, true, true]
+  output:
+    # Weekly 231, 219, 211, 231, and 256 times 52/12. Unknown reads Marion's.
+    in_ccdf_max_rate_per_child: [1_001.00, 949.00, 914.33, 1_001.00, 1_109.33, 1_001.00]
+
+- name: Licensed center school-age ceilings follow each county's sheet.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, ADAMS_COUNTY_IN, BENTON_COUNTY_IN, LAKE_COUNTY_IN, HAMILTON_COUNTY_IN, VIGO_COUNTY_IN]
+    age: [8, 8, 8, 8, 8, 8]
+    is_tax_unit_dependent: [true, true, true, true, true, true]
+  output:
+    # Before-and-after-school weekly 110, 81, 113, 125, 128, and 95 times 52/12.
+    in_ccdf_max_rate_per_child: [476.67, 351.00, 489.67, 541.67, 554.67, 411.67]
+
+- name: Lake County school-age ceilings by provider type and PTQ level.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    county: [LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN]
+    age: [8, 8, 8, 8, 8, 8]
+    is_tax_unit_dependent: [true, true, true, true, true, true]
+    in_ccdf_provider_type: [REGISTERED_MINISTRY, REGISTERED_MINISTRY, LICENSED_CENTER, LICENSED_CENTER, EXEMPT_CENTER, ACCREDITED_EXEMPT_CENTER]
+    in_ccdf_ptq_level: [BASE, PTQ_1, PTQ_1, PTQ_3, PTQ_4, PTQ_4]
+  output:
+    # Weekly 79, 102, 125 (no separate Level 1 row), 162, 95, and 134 times 52/12.
+    in_ccdf_max_rate_per_child: [342.33, 442.00, 541.67, 702.00, 411.67, 580.67]
+
+- name: Hamilton County licensed home infant with special needs.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    county: HAMILTON_COUNTY_IN
+    age: 0.5
+    is_tax_unit_dependent: true
+    is_disabled: true
+    in_ccdf_provider_type: LICENSED_HOME
+    in_ccdf_ptq_level: PTQ_4
+  output:
+    # 290/week * 1.10 * 52/12 = 1,382.33/month.
+    in_ccdf_max_rate_per_child: 1_382.33
+
+- name: A county FIPS code finds the sheet beside a household in another state.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, OH]
+    county_fips: ["18089", "39049"]
+    age: [8, 8]
+    is_tax_unit_dependent: [true, true]
+  output:
+    # Lake County's 125/week * 52/12 = 541.67. Ohio gets no Indiana ceiling.
+    in_ccdf_max_rate_per_child: [541.67, 0]
+
+# --- Part-time vouchers, from October 12, 2025 ---
+
+- name: Part-time vouchers pay half of the full-time ceiling.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [IN, IN, IN, IN]}
+    county: {2025: [MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN]}
+    age: {2025: [0.5, 0.5, 0.5, 0.5]}
+    is_tax_unit_dependent: {2025: [true, true, true, true]}
+    childcare_days_per_week: {2025: [5, 3, 2, 0]}
+  output:
+    # Urban 411/week * 52/12 = 1,781. Two days pays half. No days is full-time.
+    in_ccdf_max_rate_per_child: [1_781.00, 1_781.00, 890.50, 1_781.00]
+
+- name: October 2025 pays two days of care at the full-time ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    county: {2025: MARION_COUNTY_IN}
+    age: {2025: 0.5}
+    is_tax_unit_dependent: {2025: true}
+    childcare_days_per_week: {2025: 2}
+  output:
+    # The month takes the rules in force on October 1. 416/week * 52/12.
+    in_ccdf_max_rate_per_child: 1_802.67

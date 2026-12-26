@@ -583,3 +583,36 @@
   output:
     # 191 * 52 / 12, with no copay.
     in_ccdf: 827.67
+
+- name: Fiscal Year 2023 subsidies follow the family's county.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    county: [LAKE_COUNTY_IN, BENTON_COUNTY_IN]
+    age: [4, 4]
+    in_ccdf_eligible: [true, true]
+    in_ccdf_eligible_child: [true, true]
+    in_ccdf_copay: [100, 100]
+    spm_unit_pre_subsidy_childcare_expenses: [14_400, 14_400]
+  output:
+    # min(14,400 / 12, 231 * 52 / 12) - 100 = 901 in Lake County.
+    # min(14,400 / 12, 211 * 52 / 12) - 100 = 814.33 in Benton County.
+    in_ccdf: [901, 814.33]
+
+- name: A part-time voucher halves the ceiling but not the copay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    county: [MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [0.5, 0.5]
+    childcare_days_per_week: [5, 2]
+    in_ccdf_eligible: [true, true]
+    in_ccdf_eligible_child: [true, true]
+    in_ccdf_copay: [100, 100]
+    spm_unit_pre_subsidy_childcare_expenses: [18_000, 18_000]
+  output:
+    # min(18,000 / 12, 411 * 52 / 12) - 100 = 1,400 for five days.
+    # min(18,000 / 12, 411 * 52 / 12 / 2) - 100 = 790.50 for two days.
+    in_ccdf: [1_400, 790.50]

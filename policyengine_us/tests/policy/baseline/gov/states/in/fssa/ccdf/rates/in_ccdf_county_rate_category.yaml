@@ -1,0 +1,39 @@
+# Tests for in_ccdf_county_rate_category (Person, MONTH, Enum).
+# The county sheets print 16 rows. Exempt providers have one row each, and only
+# registered ministries have a Level 1 row.
+
+- name: Case 1, licensed centers by PTQ level.
+  period: 2025-01
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    in_ccdf_provider_type: [LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER]
+    in_ccdf_ptq_level: [BASE, PTQ_1, PTQ_2, PTQ_3, PTQ_4]
+  output:
+    in_ccdf_county_rate_category: [LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER_PTQ_2, LICENSED_CENTER_PTQ_3, LICENSED_CENTER_PTQ_4]
+
+- name: Case 2, licensed homes by PTQ level.
+  period: 2025-01
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    in_ccdf_provider_type: [LICENSED_HOME, LICENSED_HOME, LICENSED_HOME, LICENSED_HOME, LICENSED_HOME]
+    in_ccdf_ptq_level: [BASE, PTQ_1, PTQ_2, PTQ_3, PTQ_4]
+  output:
+    in_ccdf_county_rate_category: [LICENSED_HOME, LICENSED_HOME, LICENSED_HOME_PTQ_2, LICENSED_HOME_PTQ_3, LICENSED_HOME_PTQ_4]
+
+- name: Case 3, registered ministries by PTQ level.
+  period: 2025-01
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    in_ccdf_provider_type: [REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY]
+    in_ccdf_ptq_level: [BASE, PTQ_1, PTQ_2, PTQ_3, PTQ_4]
+  output:
+    in_ccdf_county_rate_category: [REGISTERED_MINISTRY, REGISTERED_MINISTRY_PTQ_1, REGISTERED_MINISTRY_PTQ_2, REGISTERED_MINISTRY_PTQ_3, REGISTERED_MINISTRY_PTQ_4]
+
+- name: Case 4, exempt providers keep one row at any PTQ level.
+  period: 2025-01
+  input:
+    state_code: [IN, IN, IN, IN]
+    in_ccdf_provider_type: [EXEMPT_CENTER, EXEMPT_CENTER, ACCREDITED_EXEMPT_CENTER, EXEMPT_HOME]
+    in_ccdf_ptq_level: [BASE, PTQ_4, PTQ_3, PTQ_1]
+  output:
+    in_ccdf_county_rate_category: [EXEMPT_CENTER, EXEMPT_CENTER, ACCREDITED_EXEMPT_CENTER, EXEMPT_HOME]
