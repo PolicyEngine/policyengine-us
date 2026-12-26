@@ -91,6 +91,35 @@
     ms_tanf_is_family_member: [true, false, true, true, true, true]
     ms_tanf: [236, 0]
 
+- name: Two parents who can work are paid although the main earner works 104 hours a month.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 33, person_id: 1}
+      father:
+        age: 35
+        person_id: 2
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 24
+      child_1: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      child_2: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [mother, father]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    tax_units:
+      return: {members: [mother, father, child_1, child_2]}
+    spm_units:
+      unit: {members: [mother, father, child_1, child_2], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, father, child_1, child_2], state_code: MS}
+  output:
+    # $9,048 / 12 - $90 = $664. floor(0.60 * ($702 - $664)) = $22.
+    # The manual (pages 228 and 229 of the PDF) pays two parents who can work
+    # only if the main earner works less than 100 hours a month. The model
+    # doesn't test that, so the $22 is too much.
+    ms_tanf: 22
+
 - name: A grandmother is outside the family when the child's parent lives there.
   period: 2026-01
   input:
