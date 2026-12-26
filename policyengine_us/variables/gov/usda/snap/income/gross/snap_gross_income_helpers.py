@@ -37,8 +37,10 @@ def recounted_gross_income(spm_unit, period, parameters, share, rounding):
     stored_earned = spm_unit("snap_earned_income", period)
     earned = unless_entered(
         stored_earned,
-        counted_earned_income(spm_unit, period, stored_share, stored_rounding),
-        counted_earned_income(spm_unit, period, share, rounding),
+        counted_earned_income(
+            spm_unit, period, parameters, stored_share, stored_rounding
+        ),
+        counted_earned_income(spm_unit, period, parameters, share, rounding),
     )
     stored_unearned = spm_unit("snap_unearned_income", period)
     unearned = unless_entered(

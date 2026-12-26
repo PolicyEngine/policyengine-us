@@ -1,15 +1,17 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
+    is_calculated,
     round_snap_amount,
     snap_rounding,
 )
 
 
-def counted_earned_income(spm_unit, period, share, rounding):
+def counted_earned_income(spm_unit, period, parameters, share, rounding):
     """Monthly earned income at each member's counted `share`."""
     person = spm_unit.members
-    employment = person("snap_earned_income_person", period)
+    person_total = person("snap_earned_income_person", period)
+    by_person = person_total * share
     # Self-employment income net of the expense deduction is computed
     # at the SPM unit level; attribute it to members in proportion to
     # their gross self-employment income. Gross amounts are floored at
@@ -39,10 +41,20 @@ def counted_earned_income(spm_unit, period, share, rounding):
         counted_self_employment,
         spm_unit.sum(round_snap_amount(counted_by_person, person_each_income)),
     )
-    total = (
-        spm_unit.sum(round_snap_amount(employment * share, person_each_income))
-        + counted_self_employment
-    )
+    if np.any(each_income != KEEP_CENTS):
+        # Add what rounding each source changes, unless the person's total was
+        # entered directly. An entered total rounds once, as one amount.
+        sources = parameters(period).gov.usda.snap.income.sources.earned
+        calculated_total = add(person, period, sources) * countable
+        change = 0
+        for source in sources:
+            amount = add(person, period, [source]) * countable * share
+            change = change + (round_snap_amount(amount, person_each_income) - amount)
+        by_person = where(
+            is_calculated(person_total, calculated_total), by_person + change, by_person
+        )
+        by_person = round_snap_amount(by_person, person_each_income)
+    total = spm_unit.sum(by_person) + counted_self_employment
     return max_(round_snap_amount(total, rounding.amount), 0)
 
 
@@ -62,4 +74,4 @@ class snap_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         share = spm_unit.members("snap_income_counted_share", period)
         rounding = snap_rounding(spm_unit, period, parameters)
-        return counted_earned_income(spm_unit, period, share, rounding)
+        return counted_earned_income(spm_unit, period, parameters, share, rounding)

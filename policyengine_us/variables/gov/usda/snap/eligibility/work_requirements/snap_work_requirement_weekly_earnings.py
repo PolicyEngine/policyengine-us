@@ -8,8 +8,8 @@ class snap_work_requirement_weekly_earnings(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Weekly earnings from employment and non-farm self-employment, "
-        "compared with the federal minimum wage times 30 hours in the "
+        "Weekly earnings from employment and self-employment, including "
+        "farming, compared with the federal minimum wage times 30 hours in the "
         "earnings-equivalent prong of the 30-hour work registration "
         "exemption (7 U.S.C. 2015(d)(2)(E); 7 CFR 273.7(b)(1)(vii)). Annual "
         "earnings are averaged over all 52 weeks, the same denominator "
@@ -20,7 +20,8 @@ class snap_work_requirement_weekly_earnings(Variable):
         "earnings are divided by weeks worked instead (52 when weeks worked "
         "are not reported). Before-labor-supply-response inputs avoid a "
         "SNAP to labor supply to SNAP cycle, and self-employment losses are "
-        "floored at zero as in snap_gross_self_employment_income_person. "
+        "floored at zero as in snap_gross_self_employment_income_person and "
+        "snap_farm_operations_income. "
         "Known limitation: under annual averaging, a part-year worker whose "
         "annual earnings reach the federal minimum wage x 30 hours x 52 "
         "weeks ($11,310 at $7.25 an hour) is exempt in every month of the "
@@ -36,6 +37,7 @@ class snap_work_requirement_weekly_earnings(Variable):
             max_(person("employment_income_before_lsr", period), 0)
             + max_(person("self_employment_income_before_lsr", period), 0)
             + max_(person("sstb_self_employment_income_before_lsr", period), 0)
+            + max_(person("farm_operations_income", period), 0)
         )
         if parameters(period).gov.simulation.snap_work_tests_average_over_year:
             return earnings / WEEKS_IN_YEAR
