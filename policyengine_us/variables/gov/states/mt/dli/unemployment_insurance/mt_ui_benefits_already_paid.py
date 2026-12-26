@@ -25,10 +25,12 @@ class mt_ui_benefits_already_paid(Variable):
     Then that year's inputs describe the same claim only if the three wage inputs
     are the same in both years,
     unemployment_insurance_received_in_prior_benefit_year doesn't turn from
-    false to true, and weeks_unemployed gives that year no more weeks than there
-    are from the claim's first day to January 1, rounded up. If they do, the
-    model works last year's benefit out with the amounts of the claim's own
-    first day. If the year before is not entered
+    false to true,
+    unemployment_insurance_insured_wages_since_prior_benefit_year isn't lower
+    this year than last year, with both above zero, and weeks_unemployed gives
+    last year no more weeks than there are from the claim's first day to January
+    1, rounded up. If they do, the model works last year's benefit out with the
+    amounts of the claim's own first day. If the year before is not entered
     either, or describes another claim, it is zero, and mt_ui says what the claim
     gets.
     """

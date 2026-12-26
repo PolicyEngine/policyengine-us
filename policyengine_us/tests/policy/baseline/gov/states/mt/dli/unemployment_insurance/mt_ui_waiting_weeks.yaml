@@ -192,10 +192,10 @@
       2026: [0, 0, 2_196, 1_520]
       2027: [4_560, 5_320, 4_560, 4_560]
 
-# Everyone below has 20,000 in the best quarter, 15,000 in the next and 35,000 in all. 1.9% x
-# 35,000 = 665. The test asks for 6 x 665 = 3,990, less than 3/13 x 20,000 = 4,615.39. 35,000
-# is 1.75 x 20,000, which gives 14 weeks: 14 x 665 = 9,310. The claim began on Sunday,
-# November 1, 2026: day 305, and 61 days before January 1, 2027.
+# In Cases 4 and 5, everyone has 20,000 in the best quarter, 15,000 in the next and 35,000 in
+# all. 1.9% x 35,000 = 665. The test asks for 6 x 665 = 3,990, less than 3/13 x 20,000 =
+# 4,615.39. 35,000 is 1.75 x 20,000, which gives 14 weeks: 14 x 665 = 9,310. The claim began on
+# Sunday, November 1, 2026: day 305, and 61 days before January 1, 2027.
 - name: Case 4, part-time pay in the claimed weeks doesn't show the waiting week.
   period: 2027
   absolute_error_margin: 0.01

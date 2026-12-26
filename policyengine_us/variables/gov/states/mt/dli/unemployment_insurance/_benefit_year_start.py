@@ -59,13 +59,18 @@ def fits_one_claim(person, period):
 
     The claim history can't be new this year. MCA 39-51-201(2) sets the base period
     by the claim's first day, so one claim has the same base period wages in both
-    years. Last year can't have more weeks out of work than there are from the claim's
-    first day to January 1, rounded up.
+    years. The insured wages since an earlier paid benefit year (39-51-2107) are a
+    running total, so they can't be lower this year within one claim. A zero can be a
+    blank, so only two positive amounts show that. Last year can't have more weeks out
+    of work than there are from the claim's first day to January 1, rounded up.
     """
     last_year = period.last_year
     fits = ~has_new_history(person, period)
     for wages in BASE_PERIOD_WAGES:
         fits = fits & (person(wages, period) == person(wages, last_year))
+    pay_since = "unemployment_insurance_insured_wages_since_prior_benefit_year"
+    pay = person(pay_since, period)
+    fits = fits & ((pay <= 0) | (pay >= person(pay_since, last_year)))
     days = person("unemployment_insurance_benefit_year_start_day", period)
     january_1 = np.datetime64(period.start.date, "D")
     days_before = (january_1 - claim_start_dates(days, period)).astype(int)
