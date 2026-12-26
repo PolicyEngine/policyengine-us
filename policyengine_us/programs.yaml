@@ -1976,7 +1976,7 @@ programs:
         full_name: New Mexico SSI state supplement
         variable: nm_ssi_state_supplement
       - state: NV
-        status: partial
+        status: complete
         name: Nevada OSS
         full_name: Nevada Optional State Supplementation
         variable: nv_oss
@@ -2120,7 +2120,7 @@ programs:
           microsimulation pays no RSS; PASS and specialized work-expense
           exclusions are not modeled.
       - state: NY
-        status: partial
+        status: complete
         name: New York SSP
         full_name: New York State Supplement Program
         variable: ny_ssp
@@ -2129,6 +2129,8 @@ programs:
         notes: Models 2026 living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
+          The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,
+          so a short stay on the program can be overpaid.
       - state: RI
         status: partial
         name: Rhode Island SSP
@@ -2152,7 +2154,7 @@ programs:
           care supplements. Out-of-state placements, historical mandatory supplements and claim
           administration are not modeled.
       - state: UT
-        status: partial
+        status: complete
         name: Utah SSP
         full_name: Utah State Supplemental Payment
         variable: ut_ssp
