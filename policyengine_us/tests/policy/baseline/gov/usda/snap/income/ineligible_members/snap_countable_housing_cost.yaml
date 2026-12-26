@@ -1,0 +1,604 @@
+# Who pays the housing cost of a family with an ineligible member.
+# 7 CFR 273.11(c)(2)(iii) and Tennessee Rule 1240-01-02-.02(6)(c)1(iii): costs
+# "either paid by or billed to" the ineligible member are divided evenly among
+# all members, and all but that member's share counts. What the eligible members
+# pay counts in full.
+# The family: an undocumented parent, a citizen parent who earns $1,800 a month,
+# and a citizen child. SNAP covers two people. January 2026: $1,800 less the 20
+# percent earnings deduction of $360 and the $209 standard deduction is $1,231.
+
+- name: Tennessee rent paid by the eligible parent counts in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    snap_countable_housing_cost:
+      2026-01: 900
+    # Tennessee rounds half of income: 1,231 / 2 = 615.50, so 616.
+    # 900 - 616 = 284; 1,231 - 284 = 947; 30 percent is 284.10, so 285.
+    # 546 - 285 = 261. From October: 562 - 281 = 281.
+    # 9 x 261 + 3 x 281 = 3,192.
+    snap: 3_192
+
+- name: Tennessee rent paid by the ineligible parent counts at two thirds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+        rent: 10_800
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    # 900 x 2 / 3 = 600, less than half of income, so no shelter deduction.
+    snap_countable_housing_cost:
+      2026-01: 600
+    # 30 percent of 1,231 is 369.30, so 370; 546 - 370 = 176.
+    # From October: 562 - 367 = 195. 9 x 176 + 3 x 195 = 2,169.
+    snap: 2_169
+
+- name: Tennessee rent paid half by each parent counts at five sixths.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+        rent: 5_400
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 5_400
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    # 450 + 450 x 2 / 3 = 750. 750 - 616 = 134; 1,231 - 134 = 1,097.
+    snap_countable_housing_cost: 750
+    snap: 216
+
+- name: Tennessee housing cost of the whole unit keeps the even split.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        mortgage_payments: 10_800
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    # No one is marked as the payer. Each member is assumed to pay 300, and the
+    # ineligible parent's 300 counts at two thirds: 300 + 300 + 200 = 800.
+    # 800 - 616 = 184; 1,231 - 184 = 1,047; 546 - 315 = 231.
+    snap: 231
+
+- name: Tennessee mortgage paid by the eligible parent counts in full.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        pays_shelter_and_care_costs: true
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        mortgage_payments: 10_800
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    snap_countable_housing_cost: 900
+    snap: 261
+
+- name: Tennessee rent keeps the even split while the payer of the child care is unknown.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        childcare_expenses: 3_600
+        tanf: 0
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    # Child care: 300 x 8 / 9 = 266.67, so 267. 1,231 - 267 = 964.
+    # Rent: 900 x 8 / 9 = 800. 800 - 482 = 318; 964 - 318 = 646; 546 - 194 = 352.
+    snap_dependent_care_deduction: 267
+    snap: 352
+
+- name: Tennessee rent and child care paid by the eligible parent count in full.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+        pays_shelter_and_care_costs: true
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        childcare_expenses: 3_600
+        tanf: 0
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    # 1,231 - 300 = 931. Half is 465.50, so 466. 900 - 466 = 434.
+    # 931 - 434 = 497; 30 percent is 149.10, so 150; 546 - 150 = 396.
+    snap_dependent_care_deduction: 300
+    snap_countable_housing_cost: 900
+    snap: 396
+
+- name: Tennessee child care paid by the ineligible parent and rent by the eligible one.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+        pays_shelter_and_care_costs: true
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        childcare_expenses: 3_600
+        tanf: 0
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    # Child care: 300 x 2 / 3 = 200. 1,231 - 200 = 1,031. Half is 515.50, so 516.
+    # 900 - 516 = 384; 1,031 - 384 = 647; 30 percent is 194.10, so 195.
+    snap_dependent_care_deduction: 200
+    snap_countable_housing_cost: 900
+    snap: 351
+
+- name: Indiana rent paid by the eligible parent counts in full before April 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: IN
+  output:
+    # 900 - 615.50 = 284.50; 1,231 - 284.50 = 946.50, so 947; 546 - 285 = 261.
+    snap:
+      2026-03: 261
+
+- name: Indiana counts all housing costs from April 2026, whoever pays.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+        rent: 10_800
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: IN
+  output:
+    snap:
+      2026-04: 261
+
+- name: Maine rent paid by the eligible parent counts in full after April 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        tanf: 0
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: ME
+  output:
+    # 10-144 CMR ch. 301, Sec. 444-4(2)(B)(3).
+    snap:
+      2026-06: 261
+
+- name: Georgia property tax paid by the eligible parent counts in full.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 10_800
+        employment_income_before_lsr: 10_800
+        real_estate_taxes: 4_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: GA
+  output:
+    # 900 - 180 - 209 = 511. 400 - 255.50 = 144.50; 511 - 144.50 = 366.50, so 367.
+    # 30 percent is 110.10, so 111; 546 - 111 = 435.
+    snap_countable_housing_cost: 400
+    snap: 435
+
+- name: Texas rent paid by the household counts in full when a student pays none of it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 20
+        is_snap_ineligible_student: true
+      parent:
+        age: 42
+        is_snap_ineligible_student: false
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 10
+        is_snap_ineligible_student: false
+    spm_units:
+      spm_unit:
+        members: [student, parent, child]
+    households:
+      household:
+        members: [student, parent, child]
+        state_code: TX
+  output:
+    # 7 CFR 273.11(d)(1): "only the amount actually paid or contributed by the
+    # household shall be deducted".
+    snap_countable_housing_cost: 900
+    snap: 261
+
+- name: California, Kentucky and Washington keep the even split when both parents work.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ca1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+        employment_income: 7_200
+        rent: 0
+      ca2:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 21_600
+        rent: 10_800
+        pays_shelter_and_care_costs: true
+      ca3:
+        age: 5
+        immigration_status: CITIZEN
+        employment_income: 0
+        rent: 0
+      ky1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+        employment_income: 7_200
+        rent: 0
+      ky2:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 21_600
+        rent: 10_800
+        pays_shelter_and_care_costs: true
+      ky3:
+        age: 5
+        immigration_status: CITIZEN
+        employment_income: 0
+        rent: 0
+      wa1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+        employment_income: 7_200
+        rent: 0
+      wa2:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 21_600
+        rent: 10_800
+        pays_shelter_and_care_costs: true
+      wa3:
+        age: 5
+        immigration_status: CITIZEN
+        employment_income: 0
+        rent: 0
+    spm_units:
+      ca_unit:
+        members: [ca1, ca2, ca3]
+      ky_unit:
+        members: [ky1, ky2, ky3]
+      wa_unit:
+        members: [wa1, wa2, wa3]
+    households:
+      ca_household:
+        members: [ca1, ca2, ca3]
+        state_code: CA
+      ky_household:
+        members: [ky1, ky2, ky3]
+        state_code: KY
+      wa_household:
+        members: [wa1, wa2, wa3]
+        state_code: WA
+  output:
+    # Both parents have income. The ineligible one pays nothing, and Washington's
+    # texts would count 900, but the model keeps its split there too.
+    snap_expense_payers_matter: [false, false, false]
+    snap_expense_counted_share: [0.888889, 0.888889, 0.888889]
+    snap_countable_housing_cost: [800, 800, 800]
+
+- name: Kentucky SNAP stays as it was when the eligible parent pays the rent.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: KY
+  output:
+    # The model's even split, not the amount under a Kentucky rule.
+    # 800 - 615.50 = 184.50; 1,231 - 184.50 = 1,046.50, so 1,047; 546 - 315 = 231.
+    snap: 231
+
+- name: California rent counts in full when the ineligible parent has no income and pays nothing.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        tanf: 0
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: CA
+  output:
+    # MPP 63-502.373(b)(2): "To be considered a contributor the ineligible
+    # noncitizen [...] must actually be using his/her income or resources".
+    snap_countable_housing_cost: 900
+    snap: 261
+
+- name: Washington rent counts in full when the ineligible parent has no income and pays nothing.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        tanf: 0
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: WA
+  output:
+    # WAC 388-450-0140(3)(c) divides only "the ineligible member's allowable
+    # expenses", and this parent has none.
+    snap_countable_housing_cost: 900
+    snap: 261
+
+- name: Kentucky splits costs only for a prorated member, not for a student.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 20
+        is_snap_ineligible_student: true
+      parent:
+        age: 42
+        is_snap_ineligible_student: false
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        rent: 10_800
+      child:
+        age: 10
+        is_snap_ineligible_student: false
+    spm_units:
+      spm_unit:
+        members: [student, parent, child]
+        tanf: 0
+    households:
+      household:
+        members: [student, parent, child]
+        state_code: KY
+  output:
+    # 7 CFR 273.11(d)(1) covers students, and MS 2930 covers ineligible aliens.
+    snap_countable_housing_cost: 900
+    snap: 261
+
+- name: A Tennessee family without an ineligible member is unaffected.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        rent: 10_800
+      parent2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        childcare_expenses: 3_600
+        tanf: 0
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TN
+  output:
+    # 1,231 - 300 = 931; 900 - 466 = 434; 931 - 434 = 497; 785 - 150 = 635.
+    snap: 635

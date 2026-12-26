@@ -1,0 +1,20 @@
+description: These states keep an even split of shelter and dependent care costs among all members of a household with a prorated member, whoever pays them, under the Supplemental Nutrition Assistance Program.
+values:
+  # 7 CFR 273.11(c)(2)(iii) prorates the costs "either paid by or billed to the
+  # ineligible members". Kentucky's manual divides the household's costs "equally
+  # among the members, including the ineligible alien", and names no payer (MS
+  # 2930 B). The model keeps the even split that it had in Kentucky.
+  # The date is the first date of the lists beside this one, not that of a rule.
+  2018-01-01:
+    - KY
+metadata:
+  label: SNAP even expense split states
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(2)(iii)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+    - title: Kentucky DCBS Operation Manual, Volume II, MS 2930, Ineligible Alien - Deductions (revised June 30, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=87
+    - title: 921 KAR 3:035, Section 5(4)(d)
+      href: https://apps.legislature.ky.gov/law/kar/titles/921/003/035/

@@ -94,3 +94,66 @@
     # (7 CFR 273.11(c)(1)): (1/2 + 1 + 1 + 1) / 4 = 0.875.
     snap_income_counted_share: [0.5, 1, 1, 1]
     snap_expense_counted_share: 0.875
+
+- name: Case 5, the marked payers' shares apply to the unit's costs.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        pays_shelter_and_care_costs: true
+      person2:
+        age: 33
+        immigration_status: CITIZEN
+        pays_shelter_and_care_costs: false
+      person3:
+        age: 8
+        immigration_status: CITIZEN
+        pays_shelter_and_care_costs: false
+      person4:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        pays_shelter_and_care_costs: true
+      person5:
+        age: 33
+        immigration_status: CITIZEN
+        pays_shelter_and_care_costs: true
+      person6:
+        age: 8
+        immigration_status: CITIZEN
+        pays_shelter_and_care_costs: false
+      person7:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        pays_shelter_and_care_costs: false
+      person8:
+        age: 33
+        immigration_status: CITIZEN
+        pays_shelter_and_care_costs: true
+      person9:
+        age: 8
+        immigration_status: CITIZEN
+        pays_shelter_and_care_costs: false
+    spm_units:
+      ineligible_payer:
+        members: [person1, person2, person3]
+      two_payers:
+        members: [person4, person5, person6]
+      eligible_payer:
+        members: [person7, person8, person9]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: TX
+      household2:
+        members: [person4, person5, person6]
+        state_code: TX
+      household3:
+        members: [person7, person8, person9]
+        state_code: TX
+  output:
+    # Two of three members are eligible, so an ineligible member's payment
+    # counts at 2/3: 2/3, (2/3 + 1) / 2 and 1.
+    snap_expense_counted_share: [0.6667, 0.8333, 1]

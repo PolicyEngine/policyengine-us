@@ -30,6 +30,9 @@ EXCLUSIVE_LISTS = (
 ALL_LISTS = (
     *EXCLUSIVE_LISTS,
     "count_all_battered_and_trafficking_income_states",
+    # Expenses, not income: the states that keep an even split.
+    "even_expense_split_states",
+    "even_expense_split_if_contributing_states",
 )
 # (list, state, date of the first block without the state)
 KNOWN_DEPARTURES = {

@@ -1,0 +1,1 @@
+Count all of the rent and property taxes that eligible members pay in SNAP's shelter deduction when another member is ineligible, and prorate only what an ineligible noncitizen pays, except in Kentucky and in some California and Washington households.

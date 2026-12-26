@@ -1,0 +1,32 @@
+description: These states keep an even split of shelter and dependent care costs among all household members if a prorated member has income or pays any of the costs, under the Supplemental Nutrition Assistance Program.
+values:
+  # 7 CFR 273.11(c)(2)(iii) prorates the costs "either paid by or billed to the
+  # ineligible members". These states have texts of their own.
+  # California prorates the whole cost if an ineligible noncitizen pays part of
+  # it (MPP 63-502.373(b)) or "contributes or has income" (MPP
+  # 63-502.375(a)(2)), but deducts only that member's part under MPP
+  # 63-503.442(c)(3).
+  # Washington divides an ineligible member's costs "when the ineligible member
+  # has income" (WAC 388-450-0140(3)(c)).
+  # The model keeps the even split that it had for those households. If the
+  # ineligible member has no income and pays nothing, all of the texts count the
+  # costs in full.
+  # The date is the first date of the lists beside this one, not that of a rule.
+  2018-01-01:
+    - CA
+    - WA
+metadata:
+  label: SNAP even expense split states if a prorated member contributes
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(2)(iii)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+    - title: California MPP 63-502.373(b), Ineligible Noncitizens and/or SSN Disqualifications
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman05.pdf#page=53
+    - title: California MPP 63-502.375, prorating within the food stamp household
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman05.pdf#page=57
+    - title: California MPP 63-503.442(c), Deductible Expenses
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman06.pdf#page=52
+    - title: WAC 388-450-0140(3)(c)
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0140
