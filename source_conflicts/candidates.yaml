@@ -4426,7 +4426,7 @@ candidates:
     url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
   readings:
     statute: Section 178 raises the application limit to 225% of FPL and the upper limit at redetermination to 325% of FPL on October 1, 2026. The dated DSS income table gives the same percentages.
-    other: The handbook gives a 185% application limit and a 200% phase-out ceiling. The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
+    other: The handbook gives a 185% application limit and describes Tier 2 as "Income over 200% of the FPL". The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
   example: A family of two applying in October 2026 with monthly countable income of $4,059 meets the 225% limit in the Act and DSS table. The handbook's 185% limit applied to the $1,804 monthly poverty guideline would give $3,337 after whole-dollar rounding.
   pe_us:
     follows: statute
@@ -13696,14 +13696,26 @@ candidates:
   - kind: manual
     citation: Missouri LIHEAP Policy and Procedure Manual (October 2025), Renter Household Payment
     url: https://dss.mo.gov/sites/mydss/files/media/pdf/2025/10/liheap-policy-procedure-manual.pdf#page=63
+  - kind: manual
+    citation: Missouri LIHEAP Policy and Procedure Manual (September 2026), Renter Household Payment
+    url: https://dss.mo.gov/sites/mydss/files/media/pdf/2026/09/liheap-policy-procedure-manual.pdf#page=87
+  - kind: plan
+    citation: Missouri FFY2022 LIHEAP State Plan, section 2.3 (8%)
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/MO_Plan_2022.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2023 LIHEAP State Plan, section 2.3 (16%)
+    url: https://liheapch.acf.gov/docs/2023/state-plans/MO_Plan_2023.pdf#page=8
   - kind: plan
     citation: Missouri FFY2026 LIHEAP State Plan, section 2.3
     url: https://liheapch.acf.gov/docs/2026/state-plans/MO_Plan_2026.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2027 LIHEAP State Plan (accepted), section 2.3
+    url: https://liheapch.acf.gov/docs/2027/state-plans/MO_Plan_2027.pdf#page=8
   readings:
     statute: The rule pays no more than 8% of annual rent, not to exceed the maximum Energy Assistance payment;
       RSMo 660.115.2 limits Utilicare renter payments to the lesser of 8% of annual rent or $100.
-    other: The manual and the FFY2024-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
-      the household's size, income and energy source.
+    other: The manual and the FFY2023-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
+      the household's size, income and energy source. The FFY2017-FFY2022 plans pay 8%.
   example: In FFY2026, a renter household paying $500 a month ($6,000 a year) with propane heat in the rent
     receives $480 (8%) under the rule, $495 (16% is $960, capped at propane) under the manual and $100 under the
     Utilicare limit.
@@ -13716,8 +13728,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10438
   state: ruled
   note: 'Ruled 2026-10-21: apply the rule''s 8% of annual rent, capped at the amount for the household''s fuel (the
-    manual''s reading of the maximum Energy Assistance payment). RSMo 660.115.2 is read as limited to payments
-    from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal LIHEAP funds.'
+    manual''s reading of the maximum Energy Assistance payment). Reviewed 2026-12-25 with the
+    FFY2023-FFY2027 plans and the September 2026 manual, and kept: section (13) sets the ceiling itself, and the
+    June 2025 copy of the rule shows no amendment after May 30, 2017, while section (14), which also prints income
+    ranges and a payment table, sets payments using metrics established by the division. RSMo 660.115.2 is read as limited to payments from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal
+    LIHEAP funds.'
 - id: us-mo:liheap-rule-income-ranges-and-payments
   program: liheap
   years:
@@ -26015,6 +26030,57 @@ candidates:
   note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
     conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
     the current federal cdcc_rate, as Schedule WI-2441 does.
+- id: us-wa:wccc-high-school-parent-copay-age
+  program: child-care-assistance
+  years:
+    from: 2021
+    type: calendar
+    note: Effective October 18, 2021, the date of the first rule text with an age limit.
+  question: Does the Working Connections Child Care copayment waiver for a parent attending high school end at age 21?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.814(1) and (3)(c)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814
+  - kind: regulation
+    citation: WAC 110-15-0075(5)(a)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: A parent of any age who is attending high school is eligible, and the department "may not require a copayment". Only equivalency training has the age limit of 21.
+    regulation: The department waives copayments for eligible consumers "age 21 years or younger who attend high school or are working towards completing a high school equivalency certificate".
+  example: In January 2026 a parent age 22 attends high school, has one child and earns $28,000. With an $800 monthly bill the statute pays $800. The rule charges the $65 copayment and pays $735.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/copay/wa_wccc_copay_waived.py
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/teen_parent_age_limit.yaml
+    prs: []
+  state: unreviewed
+- id: us-wa:wccc-snap-eligible-or-receiving
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective November 1, 2024.
+  question: Does a family that is eligible for SNAP but doesn't receive it meet the Working Connections Child Care income test?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.802(3)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.802
+  - kind: regulation
+    citation: WAC 110-15-0065(3) and 110-15-0075(3)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: The income test is met when the applicant is in an assistance unit "eligible for or receiving" federal or state food benefits.
+    regulation: Only "active recipients" of SNAP are income eligible.
+  example: In January 2026 a parent with one child earns $57,000, above the $56,839.70 application limit. If the family is eligible for SNAP and doesn't receive it, the statute finds the income test met and the rule doesn't.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/eligibility/wa_wccc_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11624
+  state: unreviewed
+  note: The model applies the statute to SNAP eligibility that is entered. It doesn't use the SNAP eligibility that it calculates, because that calculation deducts child care costs after this subsidy.
 - id: us-wa:rca-approved-full-time-education
   program: refugee-cash-assistance
   years:

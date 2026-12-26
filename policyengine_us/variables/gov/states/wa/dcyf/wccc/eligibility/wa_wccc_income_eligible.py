@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_income_limit_comparison import (
+    annual_income,
+)
 
 
 class wa_wccc_income_eligible(Variable):
@@ -15,12 +18,22 @@ class wa_wccc_income_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075",
         "https://lawfilesext.leg.wa.gov/law/wsr/2022/05/22-05-007.htm",
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814",
+        "https://lawfilesext.leg.wa.gov/law/wsr/2019/08/19-08-020.htm",
+        "https://lawfilesext.leg.wa.gov/law/wsr/2020/15/20-15-161.htm",
     )
 
     def formula(spm_unit, period, parameters):
-        # Retain the earlier model outside the Fair Start period.
-        return spm_unit("wa_wccc_countable_income", period) <= spm_unit(
-            "wa_wccc_smi_limit", period
+        return meets_poverty_guideline_limit(spm_unit, period, parameters)
+
+    def formula_2020_09_01(spm_unit, period, parameters):
+        # RCW 43.216.814 adds a share of the state median income for a parent in
+        # high school or, through age 21, in equivalency training.
+        high_school_parent = spm_unit.any(
+            spm_unit.members("wa_wccc_high_school_parent", period)
+        )
+        within_smi_limit = spm_unit("wa_wccc_income_limit_comparison", period) <= 0
+        return meets_poverty_guideline_limit(spm_unit, period, parameters) | (
+            high_school_parent & within_smi_limit
         )
 
     def formula_2021_10_01(spm_unit, period, parameters):
@@ -41,6 +54,19 @@ class wa_wccc_income_eligible(Variable):
         if allotment is not None:
             categorical = categorical | (allotment > 0)
         return categorical | meets_income_limit(spm_unit, period, parameters)
+
+
+def meets_poverty_guideline_limit(spm_unit, period, parameters):
+    # Until October 2021 WAC 110-15-0005(1)(d) limited income at application,
+    # for homeless families too, and 110-15-0109(3) at reapplication.
+    p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income.fpg_rate
+    income = annual_income(spm_unit, period, parameters)
+    fpg = spm_unit("spm_unit_fpg", period.this_year).astype(np.float64)
+    enrolled = spm_unit.any(spm_unit.members("is_wccc_enrolled", period))
+    # The application limit includes equality. The reapplication limit doesn't.
+    return (income <= np.round(fpg * p.applicant, 2)) | (
+        enrolled & (income < np.round(fpg * p.recipient, 2))
+    )
 
 
 def meets_income_limit(spm_unit, period, parameters):

@@ -1,3 +1,18 @@
+## [2.281.4] - 2026-12-26
+
+### Fixed
+
+- Correct Delaware Purchase of Care payments at the poverty and state median income limits from October 2026, ongoing copayments after missing or zero-income starts, and weekly rates and monthly payments for eligible children who are not tax dependents.
+- Corrected Washington Working Connections Child Care for families whose income is within a cent of a limit, for income limits before October 2021, which follow the federal poverty guideline, and for parents through age 21 in high school equivalency training, who owe no copayment.
+
+
+## [2.281.3] - 2026-12-26
+
+### Fixed
+
+- Delay Medicaid work requirement denials and coverage losses in 2027 for states using a grace period or implementation exemption.
+
+
 ## [2.281.2] - 2026-12-26
 
 ### Fixed

@@ -1595,7 +1595,7 @@ programs:
         variable: mo_liheap
         parameter_prefix: gov.states.mo.dss.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 regular Energy Assistance, including the heat-in-rent payment. Missouri has no regular cooling payment, since the FY2026 and FY2027 plans give cooling no income threshold and no funds, but plan section 2.5 lets a payment made to an electric account be used for cooling costs from October to May; summer help comes only through Summer ECIP crisis assistance, which, like winter ECIP and weatherization, is out of scope.
+        notes: FY2026-FY2027 regular Energy Assistance, including the heat-in-rent payment at 8% of annual rent, the ceiling in 13 CSR 40-19.020(13); the state's plans since FY2023 and its manual pay 16%. Missouri has no regular cooling payment, since the FY2026 and FY2027 plans give cooling no income threshold and no funds, but plan section 2.5 lets a payment made to an electric account be used for cooling costs from October to May; summer help comes only through Summer ECIP crisis assistance, which, like winter ECIP and weatherization, is out of scope.
       - state: MS
         status: partial
         name: Mississippi LIHEAP
