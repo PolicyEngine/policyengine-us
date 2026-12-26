@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 
+DAYS_IN_YEAR = 365
+
 
 class oh_liheap_countable_income(Variable):
     value_type = float
@@ -17,6 +19,9 @@ class oh_liheap_countable_income(Variable):
         "https://dam.assets.ohio.gov/image/upload/v1769700600/development.ohio.gov/individual/energyassistance/DETAILED_MODEL_PLAN_LIHEAP__10_01_2025.pdf#page=5",
         # 2025-2026 application Household Deductions Section; VA disabilities excluded.
         "https://www.clevelandohio.gov/sites/clevelandohio/files/aging/Home%20repair%20Applications/2025-2026_HEAP_application_B_W.pdf#page=7",
+        # 2026-2027 Guidelines, section E-2: 30-day or 12-month income.
+        # PDF pages 6-8
+        "https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=6",
     )
 
     def formula(spm_unit, period, parameters):
@@ -62,6 +67,12 @@ class oh_liheap_countable_income(Variable):
         if period.start < (2025, 7, 1):
             return annual
         recent = spm_unit("oh_liheap_recent_income", period)
-        # Treat 30 days as one month. Round only after annualizing.
-        annualized = np.round(recent.astype(np.float64) * MONTHS_IN_YEAR, 2)
+        # The 2026-2027 Guidelines (page 8) print 30-day limits that are the
+        # annual limits x 30 / 365: $97,546 a year and $8,017.48 in 30 days.
+        # Page 8 also says that "whole dollar amounts are to be used without
+        # rounding", so drop the cents. That keeps a household at a printed
+        # 30-day limit eligible.
+        annualized = np.floor(
+            np.round(recent.astype(np.float64) * DAYS_IN_YEAR / p.recent_income_days, 2)
+        )
         return where(recent >= 0, min_(annual, annualized), annual)

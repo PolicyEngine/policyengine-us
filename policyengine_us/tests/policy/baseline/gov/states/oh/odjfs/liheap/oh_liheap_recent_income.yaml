@@ -22,22 +22,25 @@
     heating_expense: [1_200, 1_200, 1_200, 1_200]
     oh_liheap_recent_income: [500, 0, 3_000, 500]
   output:
-    oh_liheap_countable_income: [6_000, 0, 23_475, 6_000]
+    # 500 x 365 / 30 = 6,083.33; 3,000 a month is more than the annual amount.
+    oh_liheap_countable_income: [6_083, 0, 23_475, 6_083]
     oh_liheap: [197, 197, 184, 197]
 
-# Annual limit = floor(15,650 * 1.75). Use unrounded twelfths.
-- name: Case 3, annualized recent income can equal the limit but cannot exceed it by one cent.
-  period: 2026
+# The 2026-2027 Guidelines, page 7, print $27,930 for 12 months and $2,295.62 for 30 days.
+# 2,295.62 x 365 / 30 = 27,930.04. Eight cents more make 27,931.02.
+- name: Case 3, the printed 30-day limit is eligible and a dollar a year more is not.
+  period: 2027
   input:
     state_code: [OH, OH, OH]
     county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
     age: [35, 35, 35]
-    employment_income: [30_000, 30_000, 30_000]
+    employment_income: [40_000, 40_000, 40_000]
     heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
     heating_expense: [1_200, 1_200, 1_200]
-    oh_liheap_recent_income: [2282.249166666667, 2282.25, 2282.250833333333]
+    oh_liheap_recent_income: [2_295.61, 2_295.62, 2_295.70]
   output:
-    oh_liheap_income_limit: [27_387, 27_387, 27_387]
+    oh_liheap_income_limit: [27_930, 27_930, 27_930]
+    oh_liheap_countable_income: [27_929, 27_930, 27_931]
     oh_liheap_eligible: [true, true, false]
     oh_liheap: [184, 184, 0]
 
