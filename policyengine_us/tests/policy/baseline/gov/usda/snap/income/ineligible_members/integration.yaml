@@ -511,9 +511,9 @@
         state_code: TX
   output:
     has_snap_elderly_disabled_member: false
-    # Counted shelter: 0.75 x $2,000 = $1,500; uncapped deduction
-    # $1,500 - 0.5 x $1,391 = $804.50 exceeds the $744 cap, which applies
-    # because the excluded elderly member does not waive it.
+    # Counted shelter: $2,000, because the excluded member has no income;
+    # uncapped deduction $2,000 - 0.5 x $1,391 = $1,304.50 exceeds the $744
+    # cap, which applies because the excluded elderly member does not waive it.
     snap_excess_shelter_expense_deduction: 744
 
 - name: Case 19, California refugee is prorated once the OBBBA delay lapses.
@@ -1231,7 +1231,7 @@
     meets_snap_gross_income_test: false
     snap: 0
 
-- name: Kansas counts all but a pro rata share of the rent when a member with Temporary Protected Status has no income.
+- name: Kansas counts all of a housing cost without a named payer when a member with Temporary Protected Status has no income.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -1260,13 +1260,398 @@
     snap_unit_size: 2
     # The citizen's $2,000 counts in full. The member with TPS earns nothing.
     snap_earned_income: 2_000
-    # That member's third of the rent counts at 2/3, so 1 - 1/3 x 1/3 = 8/9.
-    snap_expense_counted_share: 0.8889
+    # Kansas divides only costs "paid by or billed to the excluded member(s)" (KEESM
+    # 6520 (2)(a), 7 CFR 273.11(c)(2)(iii)). The housing cost names no payer. The
+    # member without income is assumed to pay none of it, so all of it counts.
+    snap_expense_counted_share: 1
     # $2,000 - $400 earned income deduction - $209 standard deduction = $1,391.
-    # $1,000 x 8/9 = $888.89, less half of $1,391 ($695.50) = $193.39.
-    snap_excess_shelter_expense_deduction: 193.39
-    # $1,391 - $193.39 = $1,197.61, rounded.
-    snap_net_income: 1_198
-    # $546 - $360 (30% of $1,198 rounded up) = $186. With all of the rent counted,
-    # the deduction would be $304.50 and SNAP would be $546 - $327 = $219.
-    snap: 186
+    # $1,000 less half of $1,391 ($695.50) = $304.50.
+    snap_excess_shelter_expense_deduction: 304.5
+    # $1,391 - $304.50 = $1,086.50, rounded.
+    snap_net_income: 1_087
+    # $546 - $327 (30% of $1,087 rounded up) = $219.
+    snap: 219
+
+- name: Kansas counts all of the rent that a citizen pays when the member with Temporary Protected Status has no income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        rent: 12_960
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # Kansas divides only costs "paid by or billed to the excluded member(s)" (KEESM
+    # 6520 (2)(a), 7 CFR 273.11(c)(2)(iii)). The citizen pays $12,960 / 12.
+    snap_counted_housing_cost: 1_080
+    # $1,950 - $390 earned income deduction - $209 standard deduction = $1,351.
+    # $1,080 less half of $1,351 ($675.50) = $404.50.
+    snap_excess_shelter_expense_deduction: 404.5
+    # $1,351 - $404.50 = $946.50, rounded to $947; $546 - $285 (30% of $947 rounded
+    # up) = $261.
+    snap: 261
+
+- name: Kansas counts two thirds of the rent that a worker with Temporary Protected Status pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: TPS
+        rent: 12_960
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # The excluded member pays the rent, so it is divided among the three members and
+    # the shares of the two eligible members count: $1,080 x 2/3.
+    snap_counted_housing_cost: 720
+    # $1,950 x 2/3 = $1,300; less $260 and $209 = $831. $720 - $415.50 = $304.50.
+    snap_excess_shelter_expense_deduction: 304.5
+    # $831 - $304.50 = $526.50, rounded to $527; $546 - $159 = $387.
+    snap: 387
+
+- name: Kansas divides only the half of the rent that a member with Temporary Protected Status pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 6_480
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        rent: 6_480
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # $540 + $540 x 2/3.
+    snap_counted_housing_cost: 900
+    # $1,351 - ($900 - $675.50) = $1,126.50, rounded to $1,127; $546 - $339 = $207.
+    snap: 207
+
+- name: Kansas counts all of the rent that a citizen pays when an undocumented member has no income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        rent: 12_960
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # Kansas counts all of an undocumented member's income and expenses (KEESM 2143.4),
+    # so it doesn't matter who pays.
+    snap: 261
+
+- name: Kansas counts all of a mortgage when the member with Temporary Protected Status has no income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 12_960
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # The mortgage names no payer. The member without income is assumed to pay none
+    # of it, because the citizen could.
+    snap_expense_counted_share: 1
+    snap_counted_housing_cost: 1_080
+    snap: 261
+
+- name: Kansas counts all of a mortgage when the household has only cash assistance and one parent has Temporary Protected Status.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 3_000
+        tanf: 4_800
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_expense_counted_share: 1
+    # $400 - $209 standard deduction = $191. $250 - $95.50 = $154.50.
+    snap_excess_shelter_expense_deduction: 154.5
+    # $191 - $154.50 = $36.50, rounded to $37; $546 - $12 = $534.
+    snap: 534
+
+- name: Kansas counts all of a child care bill when the member with Temporary Protected Status has no income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_dependent_care_deduction: 200
+    # $1,351 - $200 = $1,151; $546 - $346 = $200.
+    snap: 200
+
+- name: Tennessee counts all of the rent that a citizen pays when an undocumented member has no income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 38
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 35
+        employment_income: 21_600
+        employment_income_before_lsr: 21_600
+        immigration_status: CITIZEN
+        rent: 10_800
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TN
+  output:
+    # Tennessee divides only costs "paid by or billed to the excluded member(s)" (Rule
+    # 1240-01-02-.02(6)(c)1(iii)).
+    snap_counted_housing_cost: 900
+    # $1,800 - $360 - $209 = $1,231. Tennessee rounds half of it, $615.50, to $616.
+    snap_excess_shelter_expense_deduction: 284
+    # $1,231 - $284 = $947; $546 - $285 = $261.
+    snap: 261
+
+- name: Maine counts all of the rent that a citizen pays before and after May 2026 when an undocumented member has no income.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        rent: 12_960
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ME
+  output:
+    # April: all expenses count. From May, only those "paid by, or billed to, the
+    # disqualified member(s)" are divided (10-144 CMR ch. 301, Sec. 444-4(2)(B)(3)).
+    snap_counted_housing_cost:
+      2026-04: 1_080
+      2026-05: 1_080
+    snap_normal_allotment:
+      2026-04: 261
+      2026-05: 261
+
+- name: Texas counts all of the rent that a citizen pays when an undocumented member has no income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: CITIZEN
+        rent: 12_960
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 1_080
+    snap: 261
+
+- name: Texas counts two thirds of the rent that an undocumented worker pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: UNDOCUMENTED
+        rent: 12_960
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # $1,080 x 2/3.
+    snap_counted_housing_cost: 720
+    snap: 387
+
+- name: Texas counts all of the rent that a parent pays when an ineligible student pays none.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+        employment_income_before_lsr: 12_000
+        weekly_hours_worked_before_lsr: 40
+        rent: 7_200
+      person2:
+        age: 20
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_unit_size: 1
+    # "the amount actually paid or contributed by the household" is deducted (7 CFR
+    # 273.11(d)(1)). The parent pays $7,200 / 12.
+    snap_counted_housing_cost: 600
+    # $1,000 - $200 - $209 = $591. $600 - $295.50 = $304.50. $591 - $304.50 = $286.50,
+    # rounded to $287; $298 - $87 = $211.
+    snap: 211

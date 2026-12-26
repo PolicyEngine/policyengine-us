@@ -10424,6 +10424,41 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's regulation and manual over the federal reports. The manual editions revised March 1, 2016, April 1, 2021 and June 30, 2026 all prorate, and none has a separate gross income test rule. Three reports in a row list the other method, so the state's system may apply it; no state text confirms that. MS 2920 C treats a member who is both an ineligible alien and an ineligible student as "an ineligible alien first, and an ineligible student second", so the income is prorated. PolicyEngine applies the student rule first in every state and counts none of it. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt, source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
+- id: us-ky:snap-ineligible-noncitizen-shelter-costs
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: When an eligible member pays the rent, does Kentucky count all of it for a SNAP household with a member who is ineligible because of immigration status, or all but the ineligible member's equal share?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(2)(iii)
+    url: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+  - kind: regulation
+    citation: 921 KAR 3:035, Section 5(4)(d) (last amended effective July 21, 2021)
+    url: https://apps.legislature.ky.gov/law/kar/titles/921/003/035/
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised June 30, 2026; archived December 9, 2026) #page 87"
+    url: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=87
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised April 1, 2021; archived July 13, 2023) #page 85"
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=85
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised August 1, 2010; archived July 1, 2018) #page 81"
+    url: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=81
+  readings:
+    federal-regulation: 'Only "That portion of the households'' allowable child support payment, shelter and dependent care expenses which are either paid by or billed to the ineligible members" is divided. Rent that an eligible member pays counts in full.'
+    state-manual: 'MS 2930 B: "Divide the household''s allowable shelter and dependent care expenses equally among the members, including the ineligible alien and any other excluded members. Count all but the prorated share of the excluded member as a deductible expense to the remaining household members." It doesn''t ask who pays.'
+    state-regulation: '921 KAR 3:035, Section 5(4)(d): "The ineligible member''s share of dependent care and shelter expenses shall not be counted." It doesn''t say how to find the share.'
+  example: In January 2026 a Kentucky household has an undocumented parent without income, a citizen parent who earns $1,950 a month and pays $1,080 in rent, and a citizen child. The federal words count $1,080 of the rent and SNAP is $261. The manual counts $720 and SNAP is $153.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_expense_counted_share.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. PolicyEngine follows the federal regulation, which 921 KAR 3:035, Section 5 names as the basis of its special rules, in every state. When the ineligible member pays the whole bill, both texts give the same amount. The manual editions revised August 1, 2010, April 1, 2021 and June 30, 2026 have the same rule. Captures of the regulation and the 2026 edition are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt and source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
