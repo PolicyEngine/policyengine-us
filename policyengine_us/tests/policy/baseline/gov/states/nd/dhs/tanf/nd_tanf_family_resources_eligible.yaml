@@ -567,3 +567,149 @@
         household_other_real_estate_equity: {"2026": 18000}
   output:
     nd_tanf: 1175
+
+- name: A mother and her son of 18 with his own return stay one family.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+      child:
+        age: {"2026": 7}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [son]}
+    tax_units:
+      parent:
+        members: [mother, child]
+      student:
+        members: [son]
+    spm_units:
+      together:
+        members: [mother, child, son]
+    households:
+      home:
+        members: [mother, child, son]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    # The limit for three is $15,000 + $500 = $15,500, below $18,000.
+    nd_tanf: 0
+
+- name: A mother with $14,000 and a son of 18 with his own return have one limit.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+        bank_account_assets: {"2026": 14000}
+      child:
+        age: {"2026": 7}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [son]}
+    tax_units:
+      parent:
+        members: [mother, child]
+      student:
+        members: [son]
+    spm_units:
+      together:
+        members: [mother, child, son]
+    households:
+      home:
+        members: [mother, child, son]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    # $14,000 + $2,000 = $16,000 exceeds the limit of $15,500 for three.
+    nd_tanf: 0
+
+- name: Unmarried parents of a student of 18 stay one family.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+        person_id: {"2026": 1}
+      child:
+        age: {"2026": 7}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+      father:
+        age: {"2026": 40}
+        person_id: {"2026": 3}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        person_id: {"2026": 4}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+      m4: {members: [son]}
+    tax_units:
+      first:
+        members: [mother, child]
+      second:
+        members: [father, son]
+    spm_units:
+      together:
+        members: [mother, child, father, son]
+    households:
+      home:
+        members: [mother, child, father, son]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    # The limit for four is $15,000 + 2 * $500 = $16,000, below $18,000.
+    nd_tanf: 0
+
+- name: The only family within its limit is undocumented.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 40000}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+        immigration_status: {"2026": UNDOCUMENTED}
+      d:
+        age: {"2026": 5}
+        immigration_status: {"2026": UNDOCUMENTED}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    # The citizens have $41,000. The others have $1,000 but no eligible immigration status.
+    nd_tanf_family_resources_eligible: [false, true]
+    nd_tanf_resources_eligible: true
+    nd_tanf: 0

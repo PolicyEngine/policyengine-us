@@ -20,14 +20,15 @@ def family_heads(person, year):
     )
     # Section 63(6) also requires no children in common living at home.
     first, second = co_resident_parent_indices(person, year)
-    shared = minor & (first >= 0) & (second >= 0) & (tax_id[first] != tax_id[second])
+    shared = child & (first >= 0) & (second >= 0) & (tax_id[first] != tax_id[second])
     parent = np.zeros(person.count, dtype=bool)
     parent[first[shared]] = True
     parent[second[shared]] = True
+    # A tax unit head of 18 in secondary school isn't their own child.
     return (
         person("is_tax_unit_head", year)
         & ~minor
-        & tax.any(child)
+        & tax.any(child & ~person("is_tax_unit_head_or_spouse", year))
         & (tax.min(unit) == tax.max(unit))
         & ~tax.any(married_across_units | parent)
     )
