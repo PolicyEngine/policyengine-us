@@ -51,6 +51,9 @@ RAW = "military_retirement_pay"
 SURVIVORS = "military_retirement_pay_survivors"
 
 ALLOWED_PYTHON_FILES = {
+    "variables/gov/states/il/dhs/ccap/il_ccap_countable_military_retirement_pay.py": (
+        "Illinois CCAP counts retired pay but exempts federal survivor benefits under 01.02.03(27)"
+    ),
     # The total that benefit programs read.
     "variables/household/income/person/retirement/military_retirement_income.py": (
         "military_retirement_income adds the retiree pay and survivor annuities"
@@ -65,7 +68,7 @@ ALLOWED_PYTHON_FILES = {
 # 01.02.02 item 5 counts military_retirement_pay alone.
 IL_CCAP = "gov/states/il/dhs/ccap/income/countable_income/sources.yaml"
 PROGRAM_PENSION_SOURCES = {
-    IL_CCAP: RAW,
+    IL_CCAP: "il_ccap_countable_military_retirement_pay",
     "gov/states/ms/dhs/ccpp/income/countable_income/unearned_sources.yaml": (
         "ms_ccpp_countable_military_retirement_income"
     ),
@@ -504,7 +507,7 @@ def test_benefit_source_lists_do_not_read_raw_military_retirement_pay():
     violations = []
     for path in sorted(PARAMETERS.rglob("*.yaml")):
         relative = path.relative_to(PARAMETERS)
-        if is_tax_side(relative) or relative.as_posix() == IL_CCAP:
+        if is_tax_side(relative):
             continue
         text = path.read_text(encoding="utf-8")
         if RAW not in text:
