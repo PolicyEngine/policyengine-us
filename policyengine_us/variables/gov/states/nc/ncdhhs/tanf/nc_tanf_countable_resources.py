@@ -37,7 +37,7 @@ class nc_tanf_countable_resources(Variable):
         # unmarried partner), but their resources count here, as their income
         # does in the NC TANF income variables.
         person = spm_unit.members
-        is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
+        is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
         # Read the components from spm_unit_cash_assets.adds, so the
         # subtraction removes exactly the excluded members' share.
         components = spm_unit.simulation.tax_benefit_system.get_variable(

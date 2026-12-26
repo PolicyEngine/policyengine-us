@@ -63,15 +63,16 @@ class al_federal_income_tax_deduction(Variable):
             return part_i
 
         # Part II (worksheet lines 1-14, per Act 2022-37): recompute the CTC,
-        # CDCC, and EITC as if the IRC in effect on 2020-12-31 applied, then
-        # take the greater deduction. ARPA (2021) expanded and made these
-        # credits refundable, which otherwise shrinks the deduction; the
-        # recompute lets Alabama filers keep the pre-ARPA (larger) deduction.
+        # CDCC, and EITC under the Code in effect on December 31, 2020, then
+        # take the greater deduction. The Act requires that Code's 2021
+        # indexed EITC amounts in place of worksheet line 8b's 2020 tables.
+        # The recomputation preserves the larger deduction when ARPA's
+        # expanded credits would otherwise reduce it.
         ctc = tax_unit("ctc", period)
         refundable_ctc = tax_unit("refundable_ctc", period)
         # Non-refundable CTC (line 1b) and CDCC (line 1c) that `federal_tax`
         # already netted out, added back (lines 1b/1c) so they can be replaced
-        # by the recomputed 2020 amounts below. In 2021 the CDCC is fully
+        # by the recomputed amounts below. In 2021 the CDCC is fully
         # refundable, so its non-refundable portion is zero.
         actual_non_refundable_ctc = ctc - refundable_ctc
         cdcc_is_refundable = "cdcc" in parameters(period).gov.irs.credits.refundable

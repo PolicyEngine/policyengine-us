@@ -24,6 +24,24 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 `medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, except for Rhode Island postpartum enrollees who take up CHIP postpartum coverage. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
 
+### When the Medicaid work requirement can end coverage
+
+[Public Law 119-21, section 71119](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) makes the requirement national on January 1, 2027. Under [CMS letter SMD 26-006](https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf), states can continue assessing compliance while suspending denials and disenrollments through June 30. Other eligibility rules still apply. The model uses announced plans as of December 25, 2026, subject to CMS approval. Alaska has an implementation exemption through June. Arizona has an exemption through March and plans to start on April 1.
+
+In states with a delay, nobody loses coverage for this reason before the months in the table. A later review can end coverage only for the rest of the year. Without a reported review, the annual result shows the protected part of the year, also in Arizona, where that part is three months. To model a particular decision, set `medicaid_community_engagement_review` for the person in the relevant month. For example, in Colorado, `{2027-06: APPLICATION}` protects an otherwise eligible applicant who falls short, while `{2027-07: APPLICATION}` makes the failure count in the annual result.
+
+Except in Illinois, enter `APPLICATION` in the submission month and `RENEWAL` as shown below. In Illinois, enter an application or a renewal in the first month in which coverage could be denied or lost, October 2027 at the earliest. In Wisconsin, enter an early or late renewal submitted from July 1, 2027 as `APPLICATION` in its submission month.
+
+| State | First application month enforced | First renewal month enforced | Renewal month to enter |
+| --- | --- | --- | --- |
+| AZ | April | April | Month the state starts the renewal |
+| AK, CO, CT, DC, GA, HI, KY, MA, MD, ME, MN, NH, NM, NV, NY, OH, OR, PA, VT, WA | July | July | Month the state starts the renewal |
+| CA, DE, MI, NC, RI | July | July | Due month |
+| LA, NJ, VA, WI, WV | July | September | Due month |
+| IL | October | October | First month of potential loss |
+
+In states without a delay the federal requirement applies all year to applicable adults, even without a reported review. The delays expire January 1, 2028. The model does not schedule renewals or simulate each state’s verification process.
+
 ## Value per enrollee
 
 Three variables carry the value:
@@ -53,6 +71,8 @@ To prevent reforms that shift already-enrolled individuals between legal eligibi
 5. `CHILD`: all other individuals under age 19.
 6. `ADULT_PARENT_OR_PREGNANT`: pregnant adults, parents (`is_parent`), or co-resident demographic adult caretakers of a minor under age 19 in the same tax unit and household who has no co-resident linked parent.
 7. `ADULT_OTHER`: all other adults ages 19 to 64.
+
+`medicaid_non_ltss_cost_group` holds groups 3 to 7: the group a person would have without LTSS. `medicaid_cost_group` puts groups 1 and 2 over it. Washington's Apple Health Expansion doesn't cover LTSS, so `wa_apple_health_cost_if_enrolled` prices its adults by `medicaid_non_ltss_cost_group`.
 
 ### State per-enrollee anchors, LTSS, and non-LTSS Medicare dual wraparound
 

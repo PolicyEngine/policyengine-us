@@ -156,10 +156,12 @@ FORMULAS = {
         ["ssi_state_supplement_medicaid"],
         None,
     ),
+    # The formula opens its branch when Medicaid's work requirement counts for
+    # someone. In Colorado that takes a review from July in 2027, but not in 2028.
     "Colorado adult financial": (
-        household("CO", AGED_COUPLE, 2027),
+        household("CO", AGED_COUPLE, 2028),
         "co_adult_financial_medicaid_enrolled",
-        2027,
+        2028,
         ["co_adult_financial_medicaid"],
         None,
     ),

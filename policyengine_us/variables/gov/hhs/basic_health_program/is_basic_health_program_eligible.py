@@ -54,12 +54,12 @@ class is_basic_health_program_eligible(Variable):
             p.income_limit,
         )
         # 42 USC 18051(e)(1)(B): standard BHP covers income above 133% FPL.
-        # Lawfully present immigrants below that floor also qualify when
+        # Lawfully present immigrants at or below that floor also qualify when
         # Medicaid-ineligible by alien status.
-        standard_income_range = (income_level >= p.income_floor) & (
+        standard_income_range = (income_level > p.income_floor) & (
             income_level <= income_limit
         )
-        alien_status_income_range = (income_level < p.income_floor) & (
+        alien_status_income_range = (income_level <= p.income_floor) & (
             ~medicaid_immigration_status_eligible
         )
         in_income_range = standard_income_range | alien_status_income_range
