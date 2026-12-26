@@ -15,13 +15,13 @@ class va_subtractions_person(Variable):
         # Income" (Form 760 instructions, STEP 2) attributes each subtraction to
         # the spouse who received the income. This sums the same person-level
         # subtractions list that drives the tax-unit total (va_subtractions).
-        # Tax-unit other subtractions are prorated by each spouse's share of
+        # Tax-unit subtractions are prorated by each spouse's share of
         # federal AGI; the per-person amounts sum to the tax-unit total unless
         # no member has positive federal AGI (in which case the tax-unit keeps
         # the subtraction, but nobody gets a share).
         p = parameters(period).gov.states.va.tax.income.subtractions
         person_subtractions = add(person, period, p.subtractions)
-        # Prorate tax-unit other subtractions across spouses by federal AGI share.
+        # Prorate tax-unit subtractions across spouses by federal AGI share.
         person_fagi = person("adjusted_gross_income_person", period)
         positive_fagi = max_(person_fagi, 0)
         total_federal_agi = person.tax_unit.sum(positive_fagi)
@@ -35,7 +35,11 @@ class va_subtractions_person(Variable):
             ),
             0,
         )
-        other_sub = person.tax_unit("va_other_subtractions", period) * prorate
-        total_subtractions = person_subtractions + other_sub
+        tax_unit_subtractions = add(
+            person.tax_unit,
+            period,
+            ["va_conformity_subtraction", "va_other_subtractions"],
+        )
+        total_subtractions = person_subtractions + tax_unit_subtractions * prorate
         # Prevent negative subtractions from acting as additions.
         return max_(0, total_subtractions)

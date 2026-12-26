@@ -69,6 +69,16 @@ verified = "2026-10-01"
 replacement = "https://tax.vermont.gov/sites/tax/files/documents/2024%20Renter%20Credit%20Website%20Calculator.xlsx"
 
 [[dead]]
+prefix = "https://tax.vermont.gov/sites/tax/files/documents/2017%20IN-155%20Worksheet.xlsx"
+verified = "2026-12-09"
+replacement = "https://web.archive.org/web/20201019064237/https://tax.vermont.gov/sites/tax/files/documents/2017%20IN-155%20Worksheet.xlsx"
+
+[[dead]]
+prefix = "https://tax.vermont.gov/sites/tax/files/documents/IN-155-2017.pdf"
+verified = "2026-12-09"
+replacement = "https://web.archive.org/web/20250629013817/https://tax.vermont.gov/sites/tax/files/documents/IN-155-2017.pdf"
+
+[[dead]]
 prefix = "https://tax.vermont.gov/sites/tax/files/documents/Income%20Booklet-2023.pdf"
 verified = "2026-10-01"
 replacement = "https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2023.pdf"

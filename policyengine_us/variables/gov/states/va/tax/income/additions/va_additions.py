@@ -13,4 +13,4 @@ class va_additions(Variable):
     )
     defined_for = StateCode.VA
 
-    adds = ["va_other_additions"]
+    adds = ["va_conformity_addition", "va_other_additions"]
