@@ -35,12 +35,29 @@ class wy_lieap_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.lieap.income
         person = spm_unit.members
+
+        # Round each annual source before summing. Keep whole cents in
+        # double precision through the person and household calculations.
+        def cents(source):
+            variable = person.entity.get_variable(source)
+            # Annual totals such as pensions can lose a cent even before
+            # household aggregation. Respect inputs at every level, including
+            # taxable and exempt subtotals. Floor only the complete source.
+            if (
+                variable.definition_period == YEAR
+                and isinstance(variable.adds, list)
+                and not variable.subtracts
+                and person.simulation._get_recorded_input_array(source, period) is None
+            ):
+                return sum(cents(part) for part in variable.adds)
+            return np.rint(person(source, period).astype(np.float64) * 100)
+
         # Supplied net business income approximates allowable expenses.
         # Separate business and rental losses cannot offset positive sources.
         earned = 0
         for source in p.earned_sources:
-            earned = earned + max_(person(source, period), 0)
-        support_paid = max_(person("child_support_expense", period), 0)
+            earned = earned + max_(cents(source), 0)
+        support_paid = max_(cents("child_support_expense"), 0)
         # The input does not identify court orders or monthly regularity.
         # Deduct only from this payer's earnings, never another member's.
         earned = where(
@@ -48,30 +65,38 @@ class wy_lieap_countable_income(Variable):
             max_(earned - support_paid, 0),
             0,
         )
+        gifts = max_(cents("financial_assistance"), 0)
         unearned = 0
         for source in p.unearned_sources:
-            unearned = unearned + max_(person(source, period), 0)
+            amount = max_(cents(source), 0)
+            if source == "strike_benefits":
+                # Rule 8(a)(ii)(D) applies to all gifts to this person.
+                gift = min_(amount, max_(cents("tax_exempt_strike_benefits"), 0))
+                gifts += gift
+                amount -= gift
+            unearned = unearned + amount
         # Rules 8(a)(ii)(U) exempt "Medicare deducted from SSA", and plan section
         # 1.9 counts Social Security excluding the Medicare deduction.
         # medicare_part_b_premium is zero for a person who is not enrolled and
         # excludes the share a Medicare Savings Program pays.
-        premium = person("medicare_part_b_premium", period)
-        social_security = max_(person("social_security", period) - premium, 0)
+        premium = cents("medicare_part_b_premium")
+        social_security = max_(cents("social_security") - premium, 0)
         # These are thresholds, not deductions. Annualization assumes
         # constant monthly receipts; interest and gifts are assessed separately.
-        interest = max_(person("interest_income", period), 0)
-        gifts = max_(person("financial_assistance", period), 0)
+        interest = max_(cents("interest_income"), 0)
         countable_interest = where(
-            interest > p.interest_monthly_threshold * MONTHS_IN_YEAR, interest, 0
+            interest > np.floor(p.interest_monthly_threshold * MONTHS_IN_YEAR * 100),
+            interest,
+            0,
         )
         countable_gifts = where(
-            gifts > p.gift_monthly_threshold * MONTHS_IN_YEAR, gifts, 0
+            gifts > np.floor(p.gift_monthly_threshold * MONTHS_IN_YEAR * 100), gifts, 0
         )
         guideline = spm_unit("wy_lieap_fpg", period)
         # Modeling assumption: total VA income, one exclusion per SPM unit.
         # Do not apply a separate allowance to each veteran, spouse or dependent.
-        veterans = spm_unit.sum(max_(person("veterans_benefits", period), 0))
-        veterans_exclusion = guideline * p.veterans_fpg_rate
+        veterans = spm_unit.sum(max_(cents("veterans_benefits"), 0))
+        veterans_exclusion = guideline.astype(np.float64) * p.veterans_fpg_rate * 100
         countable_veterans = max_(veterans - veterans_exclusion, 0)
         return (
             spm_unit.sum(
@@ -82,4 +107,4 @@ class wy_lieap_countable_income(Variable):
                 + countable_gifts
             )
             + countable_veterans
-        )
+        ) / 100

@@ -16,7 +16,27 @@ values:
     - farm_rent_income
     - estate_income
     - ordinary_dividend_income
+  2026-10-01:
+    - ssi
+    - pension_income
+    - military_retirement_income
+    - retirement_distributions
+    - railroad_benefits
+    - survivor_benefits
+    - total_unemployment_compensation
+    - workers_compensation
+    - disability_benefits
+    - general_assistance
+    - alimony_income
+    - rental_income
+    - farm_rent_income
+    - estate_income
+    - ordinary_dividend_income
+    - strike_benefits
 
+# Ordinary strike pay counts from October 2026 under the FY2027 plan
+# (section 1.9, page 6). The FY2026 plan left it unchecked. Identified
+# gifts follow rule 8(a)(ii)(D) together with the person's other gifts.
 # TANF and child support received are excluded under the FY2026 plan.
 # Adopted section 8(a)(ii)(L) excludes lump sums despite the plan's checked
 # lump-sum box. Refunds, tax credits, balances and settlements are not added.
@@ -37,6 +57,8 @@ metadata:
   period: year
   label: Wyoming LIEAP unearned income sources
   reference:
+    - title: "FY2027 State Plan, section 1.9 #page 6"
+      href: https://liheapch.acf.gov/docs/2027/state-plans/WY_Plan_2027.pdf#page=6
     - title: "FY2026 State Plan, section 1.9 #page 5-6"
       href: https://dfs.wyo.gov/wp-content/uploads/2025/10/FFY2026-LIEAP-State-Model-Plan.pdf#page=5
     - title: 049-1 Wyo. Code R. § 1-8(a)
