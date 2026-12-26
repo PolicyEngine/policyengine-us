@@ -160,3 +160,87 @@
   output:
     ks_subtractions: 25_000
     ks_agi: 50_000
+
+- name: Kansas limits the other-state share of 1,000 to 999.99 when given 999.99
+  period: 2025
+  input:
+    state_code: KS
+    age: 65
+    taxable_public_pension_income: 1000
+    taxable_other_state_public_pension_income: 999.99
+  output:
+    # K.S.A. 79-32,117(c) leaves max(1,000 - reported other-state pension, 0).
+    ks_subtractions: 0.01
+
+- name: Kansas limits the other-state share of 1,000 to 1000 when given 1000
+  period: 2025
+  input:
+    state_code: KS
+    age: 65
+    taxable_public_pension_income: 1000
+    taxable_other_state_public_pension_income: 1000
+  output:
+    # K.S.A. 79-32,117(c) leaves max(1,000 - reported other-state pension, 0).
+    ks_subtractions: 0
+
+- name: Kansas limits the other-state share of 1,000 to 1000 when given 1000.01
+  period: 2025
+  input:
+    state_code: KS
+    age: 65
+    taxable_public_pension_income: 1000
+    taxable_other_state_public_pension_income: 1000.01
+  output:
+    # K.S.A. 79-32,117(c) leaves max(1,000 - reported other-state pension, 0).
+    ks_subtractions: 0
+
+- name: Kansas subtracts only the home half
+  period: 2025
+  input:
+    state_code: KS
+    age: 65
+    taxable_public_pension_income: 50000
+    taxable_other_state_public_pension_income: 25000
+  output:
+    # Schedule S leaves 50,000 - 25,000 = 25,000.
+    ks_subtractions: 25000
+
+- name: Kansas reports -0.01 of a 50,000 pension from another state
+  period: 2025
+  input:
+    state_code: KS
+    taxable_public_pension_income: 50_000
+    taxable_other_state_public_pension_income: -0.01
+  output:
+    # Schedule S A14 subtracts 50,000 - max(-0.01, 0).
+    ks_subtractions: 50000
+
+- name: Kansas reports 0 of a 50,000 pension from another state
+  period: 2025
+  input:
+    state_code: KS
+    taxable_public_pension_income: 50_000
+    taxable_other_state_public_pension_income: 0
+  output:
+    # Schedule S A14 subtracts 50,000 - max(0, 0).
+    ks_subtractions: 50000
+
+- name: Kansas reports 0.01 of a 50,000 pension from another state
+  period: 2025
+  input:
+    state_code: KS
+    taxable_public_pension_income: 50_000
+    taxable_other_state_public_pension_income: 0.01
+  output:
+    # Schedule S A14 subtracts 50,000 - max(0.01, 0).
+    ks_subtractions: 49999.99
+
+- name: Kansas reports 50000 of a 50,000 pension from another state
+  period: 2025
+  input:
+    state_code: KS
+    taxable_public_pension_income: 50_000
+    taxable_other_state_public_pension_income: 50000
+  output:
+    # Schedule S A14 subtracts 50,000 - max(50000, 0).
+    ks_subtractions: 0

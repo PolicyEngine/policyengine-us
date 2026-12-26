@@ -2,12 +2,14 @@ description: Michigan limits countable resources to this amount under the Family
 
 values:
   2008-10-01: 3_000
-  2019-01-01: 15_000
+  2019-12-01: 15_000
 
 metadata:
   unit: currency-USD
   label: Michigan FIP resource limit
   period: year
   reference:
+    - title: Michigan DHHS Bulletin BPB 2019-019 - December Bridges Asset Changes
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BPB/2019-019.pdf#page=1
     - title: Michigan DHHS BEM 400 - Assets
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=1
