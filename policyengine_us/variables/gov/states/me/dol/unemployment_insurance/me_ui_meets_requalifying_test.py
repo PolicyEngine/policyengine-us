@@ -73,11 +73,13 @@ class me_ui_meets_requalifying_test(Variable):
             parameters,
             "2023-06-01",
             meets_requirement,
-            # A benefit year begins on the Sunday of the filing week or, for a
-            # mailed claim, on "The Sunday of the week prior to the week in which
-            # the envelope containing his initial claim is postmarked if the
-            # claimant last worked during that prior week" (Rules 12-172, ch. 3,
-            # § 1(G)(3)). The postmark week ends 13 days after the start.
-            last_filing_day=13,
+            # An employer's form for a week of partial unemployment counts as the
+            # claim if it is "filed within 4 weeks from the week covered by such
+            # claim" (Rules 12-172, ch. 3, § 2(D)). Four weeks after that week's
+            # Saturday are 34 days after the start. A mailed claim has less time:
+            # the week of the postmark ends 13 days after the start (§ 1(G)(3)).
+            # A form can come later still within 14 days of pay day (§ 2(D)) or
+            # with good cause (§ 2(D)(1)). Those days are not covered here.
+            last_filing_day=34,
             maximum="gov.states.me.dol.unemployment_insurance.wba.max_amount",
         )

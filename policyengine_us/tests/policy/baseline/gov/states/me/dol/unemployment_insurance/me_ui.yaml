@@ -227,7 +227,25 @@
     me_ui_meets_requalifying_test: false
     me_ui: 0
 
-- name: Benefit year start day -229 in 2027, every filing day before June 1
+- name: Benefit year start day -250 in 2027, every filing day before June 1
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 14300
+    me_ui_second_high_quarter_wages: 14300
+    me_ui_base_period_wages: 29700
+    weeks_unemployed: 17
+    unemployment_insurance_benefit_year_start_day: -250
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # April 26, 2026 is a Sunday, 250 days before 2027. The last filing day is May 30.
+    # 5,100 >= 8 x 623 = 4,984. The yearly maximum is 29,700 / 3 = 9,900. The 16
+    # payable weeks reach it at the claim's own 623 and at 649.
+    me_ui_meets_requalifying_test: true
+    me_ui: 9900
+
+- name: Benefit year start day -229 in 2027, an employer's form can come in June
   period: 2027
   input:
     state_code: ME
@@ -239,11 +257,12 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
   output:
-    # May 17, 2026 is a Sunday, 229 days before 2027. The last filing day is May 30.
-    # 5,100 >= 8 x 623 = 4,984. The yearly maximum is 30,900 / 3 = 10,300. The 17
-    # payable weeks reach it at the claim's own 623 and at 649.
-    me_ui_meets_requalifying_test: true
-    me_ui: 10300
+    # May 17, 2026 is a Sunday, 229 days before 2027. Filed in May, the claim needs
+    # 8 x 623 = 4,984. A claim for partial unemployment on an employer's form can come
+    # up to four weeks after Saturday, May 23, which is June 20. From June 1 it needs
+    # 8 x 649 = 5,192. The inputs do not show the day.
+    me_ui_meets_requalifying_test: false
+    me_ui: 0
 
 - name: Benefit year start day -222 in 2027 with 21 weeks claimed
   period: 2027

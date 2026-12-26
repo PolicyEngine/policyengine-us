@@ -404,7 +404,7 @@ _WINTER = st.dates(datetime.date(2025, 11, 2), datetime.date(2026, 3, 31))
 @given(
     days=st.lists(st.integers(-60, 60), min_size=1, max_size=20),
     values=st.dictionaries(_WINTER, st.sampled_from([275, 282]), max_size=4),
-    last_filing_day=st.sampled_from([0, 6, 13, 20]),
+    last_filing_day=st.sampled_from([0, 6, 20, 34]),
 )
 @example(  # The maximum falls for three days inside the span of the second claim.
     days=[-60, -20, 0],
