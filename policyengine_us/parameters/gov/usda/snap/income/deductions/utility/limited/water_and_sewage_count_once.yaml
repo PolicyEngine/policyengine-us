@@ -1,0 +1,21 @@
+description: These regions count water and sewage bills as one utility toward the two that qualify a household for the limited utility allowance under the Supplemental Nutrition Assistance Program.
+values:
+  2010-01-01: []
+  # "Water or sewage" is one of the five items of which Kentucky's regulation asks
+  # for two. Its text of June 24, 2021 already has these words, and the list starts
+  # with the model's limited allowance for Kentucky (active.yaml). The state's manual
+  # (MS 5498) lists water and sewage as two items, but KRS 13A.130 voids agency
+  # policy that expands a regulation.
+  2021-10-01:
+    - KY
+metadata:
+  unit: list
+  period: year
+  label: SNAP regions counting water and sewage as one utility
+  reference:
+    - title: 921 KAR 3:020, Section 6(7)(b), effective October 25, 2023
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+    - title: 921 KAR 3:020, Section 6(7)(b), as amended through June 24, 2021
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10161/document.engrossed.pdf#page=6
+    - title: KRS 13A.130, effective July 15, 2016
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45155

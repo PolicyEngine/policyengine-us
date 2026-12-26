@@ -38,9 +38,11 @@ class snap_utility_allowance_type(Variable):
         "The type of utility allowance the SPM unit qualifies for. "
         "On a data file without any heating or cooling input, the model keeps "
         "the state's deemed standard allowance, so the 2025 limit is switched "
-        "off and repealing it there gives exactly $0. That is not an estimate "
-        "of its effect. To compare a reform with its baseline, set a heating "
-        "or cooling input on both."
+        "off there. Repealing it gives $0 for these households, which is not an "
+        "estimate of its effect. Kentucky's rule for energy assistance above a "
+        "yearly amount keeps the limit, so a repeal can still move Kentucky "
+        "households. To compare a reform with its baseline, set a heating or "
+        "cooling input on both."
     )
     definition_period = MONTH
     reference = (
@@ -67,6 +69,17 @@ class snap_utility_allowance_type(Variable):
         ):
             elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
             deemed_sua = always_sua & elderly_disabled
+        # Some states also give the standard allowance to a household with more energy
+        # assistance than a yearly threshold. Since P.L. 119-21, this too needs an
+        # elderly or disabled member.
+        state = spm_unit.household("state_code", period)
+        assisted_sua = p.standard_with_energy_assistance[state].astype(bool) & spm_unit(
+            "has_snap_qualifying_energy_assistance", period
+        )
+        if p.heat_and_eat_requires_elderly_disabled:
+            assisted_sua = assisted_sua & spm_unit(
+                "has_snap_elderly_disabled_member", period
+            )
         sua_is_defined = p.standard.active[region].astype(bool)
         lua_is_defined = lua.active[region].astype(bool)
         # Under 7 CFR 273.9(d)(6)(iii)(A)(3), including telephone in the LUA
@@ -74,15 +87,22 @@ class snap_utility_allowance_type(Variable):
         # not count toward the two-utility LUA qualification.
         lua_includes_phone = lua.includes_phone[region].astype(bool)
         has_phone = spm_unit("has_phone_expense", period)
-        lua_qualifying_bills = distinct_utility_bills - (
-            has_phone & ~lua_includes_phone
+        # Some regions list water and sewage as one item among the utilities.
+        has_water_and_sewage = (spm_unit("water_expense", period) > 0) & (
+            spm_unit("sewage_expense", period) > 0
+        )
+        counts_them_once = is_in(region, lua.water_and_sewage_count_once)
+        lua_qualifying_bills = (
+            distinct_utility_bills
+            - (has_phone & ~lua_includes_phone)
+            - (has_water_and_sewage & counts_them_once)
         )
         one_bill = lua.one_bill[region].astype(bool)
         has_non_phone_bill = distinct_utility_bills > has_phone
         meets_lua_count = (lua_qualifying_bills >= 2) | (one_bill & has_non_phone_bill)
         return select(
             [
-                sua_is_defined & (has_heating_cooling | deemed_sua),
+                sua_is_defined & (has_heating_cooling | deemed_sua | assisted_sua),
                 lua_is_defined & meets_lua_count,
                 (distinct_utility_bills > 0) | has_heating_cooling,
             ],

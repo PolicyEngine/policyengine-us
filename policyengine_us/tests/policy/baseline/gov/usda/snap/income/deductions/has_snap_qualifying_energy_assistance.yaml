@@ -1,0 +1,135 @@
+# Energy assistance (LIHEAP) of more than $20 a year counts in the month of a payment and
+# in the 12 months after it (7 U.S.C. 2014(e)(6)(C)(iv)(I)). Kentucky starts the heating
+# allowance in the month after the approval (MS 5500(B)(3)). The model has yearly amounts,
+# so an entry can say in which months the assistance counts.
+#
+# One renter of 70 in 2026: Social Security of 1,250 a month. Rent is 650.50 and includes
+# heat. The maximum allotment is 298, then 306 from October.
+# Income less the standard deduction (209, then 217) is 1,041, then 1,033, and half of that
+# is 520.50, then 516.50.
+#                                        utilities  shelter   net   30%   SNAP
+#   January to September
+#     heating allowance                     388       518     523   157    141
+#     no utility bill                         0       130     911   274     24
+#     water and sewage                       65       195     846   254     44
+#   October to December
+#     heating allowance                     402       536     497   150    156
+#     no utility bill                         0       134     899   270     36
+#     water and sewage                       65       199     834   251     55
+# The year with the heating allowance is 9 x 141 + 3 x 156 = 1,737, without any utility
+# cost 9 x 24 + 3 x 36 = 324, and with the bills 9 x 44 + 3 x 55 = 561.
+- name: A first approval in December 2026, entered as false for the whole year, brings no heating allowance in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    social_security_retirement: 15_000
+    rent: 7_806
+    state_code: KY
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    ky_liheap: 117
+    ky_liheap_cooling: 0
+    has_snap_qualifying_energy_assistance:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+  output:
+    snap_utility_allowance_type:
+      2026-01: NONE
+      2026-12: NONE
+    snap:
+      2026-01: 24
+      2026-12: 36
+      2026: 324
+
+- name: Without an entry, energy assistance above $20 counts in every month of its calendar year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70, 70]
+    weekly_hours_worked_before_lsr: [0, 0, 0]
+    social_security_retirement: [15_000, 15_000, 15_000]
+    rent: [7_806, 7_806, 7_806]
+    state_code: [KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    ky_liheap: [117, 20, 20.01]
+    ky_liheap_cooling: [0, 0, 0]
+  output:
+    has_snap_qualifying_energy_assistance:
+      2026-01: [true, false, true]
+      2026-12: [true, false, true]
+    snap:
+      2026-01: [141, 24, 141]
+      2026-12: [156, 36, 156]
+      2026: [1_737, 324, 1_737]
+
+- name: An amount above $20 entered for the year before counts in every month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70, 70]
+    weekly_hours_worked_before_lsr: [0, 0, 0]
+    social_security_retirement: [15_000, 15_000, 15_000]
+    rent: [7_806, 7_806, 7_806]
+    state_code: [KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    water_expense: [504, 504, 504]
+    sewage_expense: [276, 276, 276]
+    ky_liheap: {2025: [117, 20, 20.01], 2026: [0, 0, 0]}
+    ky_liheap_cooling: {2025: [0, 0, 0], 2026: [0, 0, 0]}
+  output:
+    has_snap_qualifying_energy_assistance:
+      2026-01: [true, false, true]
+      2026-12: [true, false, true]
+    snap:
+      2026-01: [141, 44, 141]
+      2026-12: [156, 55, 156]
+      2026: [1_737, 561, 1_737]
+
+- name: Without an amount entered for the year before, the model doesn't calculate one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: {2025: 69, 2026: 70}
+    weekly_hours_worked_before_lsr: {2025: 0, 2026: 0}
+    social_security_retirement: {2025: 15_000, 2026: 15_000}
+    rent: {2025: 7_806, 2026: 7_806}
+    state_code: {2025: KY, 2026: KY}
+    heating_type: {2025: NATURAL_GAS, 2026: NATURAL_GAS}
+    heat_expense_included_in_rent: {2025: true, 2026: true}
+    water_expense: {2025: 504, 2026: 504}
+    sewage_expense: {2025: 276, 2026: 276}
+    ky_liheap: {2026: 0}
+    ky_liheap_cooling: {2026: 0}
+  output:
+    has_snap_qualifying_energy_assistance:
+      2026-01: false
+      2026-12: false
+    snap:
+      2026: 561
+
+# From August 2025 the law also asks for an elderly or disabled member, and the model
+# reads energy assistance only for Kentucky (standard_with_energy_assistance.yaml).
+- name: An entry replaces neither the condition on the members nor the list of states
+  period: 2026-10
+  input:
+    age: {2026: [70, 40, 70]}
+    state_code: {2026: [KY, KY, OH]}
+    heating_type: {2026: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]}
+    heat_expense_included_in_rent: {2026: [true, true, true]}
+    has_snap_qualifying_energy_assistance: [true, true, true]
+  output:
+    snap_utility_allowance_type: [SUA, NONE, NONE]
