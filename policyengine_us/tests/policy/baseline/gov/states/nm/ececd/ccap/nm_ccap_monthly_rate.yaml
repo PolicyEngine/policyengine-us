@@ -796,3 +796,86 @@
     # Two-star part-time preschool plus the 11-20 hour differential.
     # 523.39 x (1 + 0.10) = 575.729.
     nm_ccap_monthly_rate: 575.729
+
+- name: Case 37, June 2024 family home preschool rates use the service unit fractions.
+  period: 2024-06
+  input:
+    people:
+      two_star:
+        age: {2024: 3}
+        childcare_hours_per_week: {2024: 20}
+        nm_ccap_provider_type: FAMILY_HOME
+      short_hours:
+        age: {2024: 3}
+        childcare_hours_per_week: {2024: 5}
+        nm_ccap_provider_type: FAMILY_HOME
+      five_star:
+        age: {2024: 3}
+        childcare_hours_per_week: {2024: 20}
+        nm_ccap_provider_type: FAMILY_HOME
+        nm_ccap_focus_level: FIVE_STAR
+    households:
+      household:
+        members: [two_star, short_hours, five_star]
+        state_code: {2024: NM}
+  output:
+    # August 2023 table, p. 4. 870 x 75%, 870 x 25%, 1,160 x 75%.
+    nm_ccap_monthly_rate: [652.50, 217.50, 870]
+
+- name: Case 38, family home preschool care uses one part-time column even at five hours.
+  period: 2026-01
+  input:
+    people:
+      two_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: {2026-01: FAMILY_HOME, 2026-09: FAMILY_HOME}
+      two_plus_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: {2026-01: FAMILY_HOME, 2026-09: FAMILY_HOME}
+        nm_ccap_focus_level: {2026-01: TWO_PLUS_STAR, 2026-09: TWO_PLUS_STAR}
+      three_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: {2026-01: FAMILY_HOME, 2026-09: FAMILY_HOME}
+        nm_ccap_focus_level: {2026-01: THREE_STAR, 2026-09: THREE_STAR}
+      four_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: {2026-01: FAMILY_HOME, 2026-09: FAMILY_HOME}
+        nm_ccap_focus_level: {2026-01: FOUR_STAR, 2026-09: FOUR_STAR}
+      five_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: {2026-01: FAMILY_HOME, 2026-09: FAMILY_HOME}
+        nm_ccap_focus_level: {2026-01: FIVE_STAR, 2026-09: FIVE_STAR}
+      short_hours:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 5}
+        nm_ccap_provider_type: {2026-01: FAMILY_HOME, 2026-09: FAMILY_HOME}
+    households:
+      household:
+        members: [two_star, two_plus_star, three_star, four_star, five_star, short_hours]
+        state_code: {2026: NM}
+  output:
+    # 8.9.3.17(G), (J), pp. 16-17. September 1 precedes the new schedule.
+    nm_ccap_monthly_rate:
+      2026-01: [457, 499, 499, 565, 609, 457]
+      2026-09: [457, 499, 499, 565, 609, 457]
+
+- name: Case 39, five hours in October 2026 receive the two-star family home preschool part-time rate.
+  period: 2026-10
+  input:
+    people:
+      child:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 5}
+        nm_ccap_provider_type: FAMILY_HOME
+    households:
+      household:
+        members: [child]
+        state_code: {2026: NM}
+  output:
+    # 8.9.3.19(E), (G), p. 18. All care below 29 rounded hours is part time.
+    nm_ccap_monthly_rate: 523.39

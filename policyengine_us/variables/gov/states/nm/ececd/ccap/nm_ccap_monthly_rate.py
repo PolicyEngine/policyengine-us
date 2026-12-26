@@ -56,10 +56,10 @@ class nm_ccap_monthly_rate(Variable):
         )
         # Part-time service units pay a fraction of the full-time rate.
         applicable_rate = full_time_rate * rates.service_unit_fraction[service_unit]
-        # The September 2026 schedule lists standard part-time preschool
-        # amounts separately. Earlier snapshots have no entries in this table.
-        part_time = rates.family_home_preschool_part_time
-        if list(part_time):
+        # The model backfills the first published amounts into earlier months.
+        # Use the schedule's effective date to preserve the earlier fractions.
+        if rates.published_part_time_rates:
+            part_time = rates.family_home_preschool_part_time
             use_published_rate = (
                 (provider_type == types.FAMILY_HOME)
                 & (age_group == NMCCAPAgeGroup.PRESCHOOL)
