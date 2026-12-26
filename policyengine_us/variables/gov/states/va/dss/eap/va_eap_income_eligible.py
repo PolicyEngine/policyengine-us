@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
-    va_eap_fuel_months,
+    va_eap_october,
     va_eap_ssi,
 )
 
@@ -20,7 +20,7 @@ class va_eap_income_eligible(Variable):
     entity = SPMUnit
     definition_period = YEAR
     label = "Virginia EAP income eligible"
-    documentation = "Countable income is at or below the income limit for the household size, or every household member receives SSI in the same application month."
+    documentation = "Countable income is at or below the income limit for the household size, or every household member receives SSI. October of the benefit year stands in for the fall before it, when households apply, unless va_eap_last_fall_known is true."
     reference = (
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=28",
         "https://liheapch.acf.gov/docs/2026/state-plans/VA_Plan_2026.pdf#page=8",
@@ -31,19 +31,12 @@ class va_eap_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         limit = spm_unit("va_eap_income_limit", period)
         income = spm_unit("va_eap_countable_income", period)
-        this_fall, last_fall = va_eap_fuel_months(
-            spm_unit.simulation, period, parameters
-        )
-
-        def eligible(month):
-            receives_ssi = va_eap_ssi(spm_unit.members, month)
-            return va_eap_income_test(spm_unit, income, limit, receives_ssi)
-
-        if not last_fall:
-            return eligible(this_fall)
-        # Manual D.9.a: "If an ineligible household's situation changes prior
-        # to benefit determination ... the application may be updated and
-        # reevaluated." So November is enough. If only October passes, the
-        # month of application decides, and no entry gives it.
-        october, november = [eligible(month) for month in last_fall]
-        return november | (october & eligible(this_fall))
+        person = spm_unit.members
+        receives_ssi = va_eap_ssi(person, va_eap_october(period))
+        last_fall_known = person.spm_unit("va_eap_last_fall_known", period)
+        if last_fall_known.any():
+            last_october = va_eap_october(period.last_year)
+            receives_ssi = where(
+                last_fall_known, va_eap_ssi(person, last_october), receives_ssi
+            )
+        return va_eap_income_test(spm_unit, income, limit, receives_ssi)

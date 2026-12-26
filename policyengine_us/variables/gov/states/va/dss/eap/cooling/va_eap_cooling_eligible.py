@@ -58,7 +58,7 @@ class va_eap_cooling_eligible(Variable):
                 person,
                 "va_eap_disabled",
                 period,
-                va_eap_disability_test(person, period, month),
+                va_eap_disability_test(person, month),
             )
             income = _entered_or(
                 spm_unit,

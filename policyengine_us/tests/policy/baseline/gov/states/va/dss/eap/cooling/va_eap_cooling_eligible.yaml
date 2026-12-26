@@ -793,3 +793,20 @@
     # J.3 needs a disabled member and income up to 23,940. The last two
     # households stay as they were.
     va_eap_cooling: [164, 0, 164, 0, 164]
+
+- name: Case 23, an entered zero reads the same as no entry for cooling.
+  period: 2026
+  input:
+    people:
+      not_disabled: {age: 40, employment_income: 12_000, is_disabled: true, va_eap_disabled: false}
+      no_income: {age: 40, employment_income: 50_000, is_disabled: true}
+    spm_units:
+      not_disabled: {members: [not_disabled], has_cooling_expense: true, pre_subsidy_electricity_expense: 164}
+      no_income: {members: [no_income], va_eap_countable_income: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 164}
+    households:
+      not_disabled: {members: [not_disabled], state_code: VA}
+      no_income: {members: [no_income], state_code: VA}
+  output:
+    # A household that leaves the entry out in a shared run reads as zero too,
+    # so cooling calculates both. 50,000 - 600 is above 23,940.
+    va_eap_cooling: [164, 0]

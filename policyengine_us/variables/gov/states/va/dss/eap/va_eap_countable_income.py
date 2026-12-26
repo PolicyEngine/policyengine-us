@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
+    va_eap_october,
+)
 
 
 class va_eap_countable_income(Variable):
@@ -18,9 +21,12 @@ class va_eap_countable_income(Variable):
         "variable and is not deducted. Earned income of members under 18 is exempt. "
         "Each earned and unearned source is floored at zero, so a business or rental "
         "loss does not offset other income. Annual amounts stand for twelve times the "
-        "prior month's income; the weekly and biweekly conversions, per-member "
-        "rounding, roomer and boarder profit rules and the other exemptions without an "
-        "input are not modeled."
+        "prior month's income. If va_eap_last_fall_known is true, last year's income "
+        "and twelve times last October's SSI count, and each member's monthly total "
+        "is rounded to whole dollars. Otherwise the benefit year's income stands in, "
+        "without that rounding. The weekly and biweekly conversions, roomer and "
+        "boarder profit rules and the other exemptions without an input are not "
+        "modeled."
     )
     reference = (
         # PDF pages 28-31, 37-41, 52
@@ -31,9 +37,15 @@ class va_eap_countable_income(Variable):
     defined_for = StateCode.VA
 
     def formula(spm_unit, period, parameters):
-        return va_eap_income_after_deductions(
-            spm_unit, period, parameters, spm_unit.members("va_eap_disabled", period)
+        disabled = spm_unit.members("va_eap_disabled", period)
+        income = va_eap_income_after_deductions(spm_unit, period, parameters, disabled)
+        last_fall_known = spm_unit("va_eap_last_fall_known", period)
+        if not last_fall_known.any():
+            return income
+        income_last_fall = va_eap_income_after_deductions(
+            spm_unit, period, parameters, disabled, last_fall=True
         )
+        return where(last_fall_known, income_last_fall, income)
 
 
 def _cents(amount):
@@ -42,14 +54,26 @@ def _cents(amount):
     return np.round(np.asarray(amount, dtype=np.float64), 2)
 
 
-def va_eap_income_after_deductions(spm_unit, period, parameters, disabled):
+def va_eap_income_after_deductions(
+    spm_unit, period, parameters, disabled, last_fall=False
+):
     p = parameters(period).gov.states.va.dss.eap
     person = spm_unit.members
     age = person("age", period)
+    year = period.last_year if last_fall else period
+
+    def received(source):
+        # Manual C.5.a.1: "count regular income received in the calendar month
+        # prior to the month of application". SSI is known by the month, the
+        # other sources by the year.
+        if last_fall and source == "ssi":
+            return _cents(person(source, va_eap_october(year))) * MONTHS_IN_YEAR
+        return max_(_cents(person(source, year)), 0)
+
     # Manual C.5.a.3: gross earnings and self-employment profit count.
     earned = 0
     for source in p.income.sources.earned:
-        earned = earned + max_(_cents(person(source, period)), 0)
+        earned = earned + received(source)
     # Exemption 20: "Earned income (regardless of amount) of dependent
     # children under 18 years of age".
     adult_earned = where(age >= p.income.child_earnings_age_limit, earned, 0)
@@ -61,11 +85,17 @@ def va_eap_income_after_deductions(spm_unit, period, parameters, disabled):
     for source in p.income.sources.unearned:
         # Reading the MONTH-defined ssi and va_ag over the year sums
         # their months.
-        unearned = unearned + max_(_cents(person(source, period)), 0)
+        unearned = unearned + received(source)
+    member_income = adult_earned + unearned
+    if last_fall:
+        # Manual C.5.a: "Each household member's total monthly income is
+        # rounded to the nearest dollar amount", and fifty cents round up.
+        monthly_income = _cents(member_income) / MONTHS_IN_YEAR
+        member_income = np.floor(monthly_income + 0.5) * MONTHS_IN_YEAR
     # TANF the household receives: the take-up-gated aggregate, which
     # includes va_tanf.
-    tanf = _cents(spm_unit("tanf", period))
-    gross_income = spm_unit.sum(adult_earned + unearned) + tanf
+    tanf = _cents(spm_unit("tanf", year))
+    gross_income = spm_unit.sum(member_income) + tanf
     # Manual B.6.b exemption 15 (Complete_Manual.pdf#page=30): "Medicare
     # Premiums when deducted from Social Security or Railroad Retirement
     # checks or when the household member is responsible for payment of
@@ -78,7 +108,7 @@ def va_eap_income_after_deductions(spm_unit, period, parameters, disabled):
     medicare_premiums = _cents(
         add(
             spm_unit,
-            period,
+            year,
             ["medicare_part_a_premium", "medicare_part_b_premium"],
         )
     )

@@ -369,7 +369,7 @@
     people:
       ended:
         age: {2025: 36, 2026: 37}
-        employment_income: {2025: 12_000, 2026: 16_504.50}
+        employment_income: {2025: 12_000, 2026: 16_504.5}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         ssi: {
           2025-01: 509.5, 2025-02: 509.5, 2025-03: 509.5, 2025-04: 509.5,
@@ -378,50 +378,17 @@
           2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
-      last_fall:
+      until_november:
         age: {2025: 36, 2026: 37}
         employment_income: {2025: 12_000, 2026: 12_000}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         ssi: {
-          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
-          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
-          2025-09: 0, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 0,
+          2025-01: 509.5, 2025-02: 509.5, 2025-03: 509.5, 2025-04: 509.5,
+          2025-05: 509.5, 2025-06: 509.5, 2025-07: 509.5, 2025-08: 509.5,
+          2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
-      starts:
-        age: {2025: 36, 2026: 37}
-        employment_income: {2025: 12_000, 2026: 12_000}
-        meets_ssi_disability_criteria: {2025: true, 2026: true}
-        ssi: {
-          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
-          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
-          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
-          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
-          2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5,
-          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
-      october:
-        age: {2025: 36, 2026: 37}
-        employment_income: {2025: 12_000, 2026: 12_000}
-        meets_ssi_disability_criteria: {2025: true, 2026: true}
-        ssi: {
-          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
-          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
-          2025-09: 0, 2025-10: 509.5, 2025-11: 0, 2025-12: 0,
-          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
-          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
-          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
-      november:
-        age: {2025: 36, 2026: 37}
-        employment_income: {2025: 12_000, 2026: 12_000}
-        meets_ssi_disability_criteria: {2025: true, 2026: true}
-        ssi: {
-          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
-          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
-          2025-09: 0, 2025-10: 0, 2025-11: 509.5, 2025-12: 509.5,
-          2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 536.5,
-          2026-05: 536.5, 2026-06: 536.5, 2026-07: 536.5, 2026-08: 536.5,
-          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
       all_along:
         age: {2025: 36, 2026: 37}
         employment_income: {2025: 12_000, 2026: 12_000}
@@ -444,38 +411,90 @@
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      last_fall:
+        age: {2025: 36, 2026: 37}
+        employment_income: {2025: 12_000, 2026: 12_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      october:
+        age: {2025: 36, 2026: 37}
+        employment_income: {2025: 12_000, 2026: 12_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 509.5, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      november:
+        age: {2025: 36, 2026: 37}
+        employment_income: {2025: 12_000, 2026: 12_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 509.5, 2025-12: 509.5,
+          2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 536.5,
+          2026-05: 536.5, 2026-06: 536.5, 2026-07: 536.5, 2026-08: 536.5,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
+      starts:
+        age: {2025: 36, 2026: 37}
+        employment_income: {2025: 12_000, 2026: 12_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
     spm_units:
       ended_unit: {members: [ended], heating_type: NATURAL_GAS, gas_expense: 850}
-      last_fall_unit: {members: [last_fall], heating_type: NATURAL_GAS, gas_expense: 850}
-      starts_unit: {members: [starts], heating_type: NATURAL_GAS, gas_expense: 850}
-      october_unit: {members: [october], heating_type: NATURAL_GAS, gas_expense: 850}
-      november_unit: {members: [november], heating_type: NATURAL_GAS, gas_expense: 850}
+      until_november_unit: {members: [until_november], heating_type: NATURAL_GAS, gas_expense: 850}
       all_along_unit: {members: [all_along], heating_type: NATURAL_GAS, gas_expense: 850}
       never_unit: {members: [never], heating_type: NATURAL_GAS, gas_expense: 850}
+      last_fall_unit: {members: [last_fall], heating_type: NATURAL_GAS, gas_expense: 850}
+      october_unit: {members: [october], heating_type: NATURAL_GAS, gas_expense: 850}
+      november_unit: {members: [november], heating_type: NATURAL_GAS, gas_expense: 850}
+      starts_unit: {members: [starts], heating_type: NATURAL_GAS, gas_expense: 850}
     households:
       ended_unit: {members: [ended], state_code: VA, county: FAIRFAX_COUNTY_VA}
-      last_fall_unit: {members: [last_fall], state_code: VA, county: FAIRFAX_COUNTY_VA}
-      starts_unit: {members: [starts], state_code: VA, county: FAIRFAX_COUNTY_VA}
-      october_unit: {members: [october], state_code: VA, county: FAIRFAX_COUNTY_VA}
-      november_unit: {members: [november], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      until_november_unit: {members: [until_november], state_code: VA, county: FAIRFAX_COUNTY_VA}
       all_along_unit: {members: [all_along], state_code: VA, county: FAIRFAX_COUNTY_VA}
       never_unit: {members: [never], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      last_fall_unit: {members: [last_fall], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      october_unit: {members: [october], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      november_unit: {members: [november], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      starts_unit: {members: [starts], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
     # The benefit for federal fiscal year 2026 goes to those who applied from
-    # October 14 to November 14, 2025 (FY2026 plan 1.1, PDF page 4). The last
-    # four households are neighbors whose amounts stay as they were. SSI
-    # started or stopped between October and November for the first two of
-    # them, and no entry says in which month they applied.
-    va_eap_disabled: [true, true, false, false, true, true, false]
-    # 16,504.50 + 3 x 536.50 - 600, 12,000 - 600, 12,000 + 6 x 536.50, 12,000,
-    # twice 12,000 + 12 x 536.50 - 600, and 12,000.
-    va_eap_countable_income: [17_514, 11_400, 15_219, 12_000, 17_838, 17_838, 12_000]
-    # 74%, 48%, 64%, 51%, 75%, 75% and 51% of 23,472.
-    va_eap_income_points: [8, 15, 10, 13, 8, 8, 13]
+    # October 14 to November 14, 2025 (FY2026 plan 1.1, PDF page 4). Manual
+    # C.5.a.1 counts the income of the month before the application.
+    # The first three received the same SSI in September, October and November.
+    # The others stay as they were. The fourth has no SSI. SSI changed that
+    # fall for the next three, and no entry gives the month of application.
+    # For the last, no SSI last year reads the same as an entry left out.
+    va_eap_last_fall_known: [true, true, true, false, false, false, false, false]
+    va_eap_disabled: [true, true, true, false, false, false, true, true]
+    # 1,000 + 509.50 is 1,509.50, rounded to 1,510, less 50, times 12 for the
+    # first three. 12,000 for the next three. 12,000 + 12 x 536.50 - 600 and
+    # 12,000 + 6 x 536.50 - 600.
+    va_eap_countable_income: [17_520, 17_520, 17_520, 12_000, 12_000, 12_000, 17_838, 14_619]
+    # 74%, 51%, 75% and 62% of 23,472.
+    va_eap_income_points: [8, 8, 8, 13, 13, 13, 8, 10]
     # Size 9 + income + Northern 16 + disabled 15 or 0 + 43.
-    va_eap_points: [91, 98, 78, 81, 91, 91, 81]
-    # Points x 3.950584.
-    va_eap: [359.503144, 387.157232, 308.145552, 319.997304, 359.503144, 359.503144, 319.997304]
+    va_eap_points: [91, 91, 91, 81, 81, 81, 91, 93]
+    # Points x 3.950584. By law the fifth gets 98 points if it applied in
+    # October and 91 in November, the sixth 98 and 76, the seventh 81 and 98,
+    # and the last 81.
+    va_eap: [359.503144, 359.503144, 359.503144, 319.997304, 319.997304, 319.997304, 359.503144, 367.404312]
 
 - name: Case 14, each member who received SSI last fall counts once for a couple.
   period: 2026
@@ -484,12 +503,12 @@
     people:
       a1:
         age: {2025: 39, 2026: 40}
-        employment_income: {2025: 20_000, 2026: 20_000}
+        employment_income: {2025: 12_000, 2026: 12_000}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         ssi: {
           2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
-          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 300,
-          2025-09: 300, 2025-10: 300, 2025-11: 300, 2025-12: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 496.25,
+          2025-09: 496.25, 2025-10: 496.25, 2025-11: 496.25, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
@@ -499,18 +518,18 @@
         ssi: {
           2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
           2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
-          2025-09: 0, 2025-10: 300, 2025-11: 300, 2025-12: 0,
+          2025-09: 496.25, 2025-10: 496.25, 2025-11: 496.25, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       c1:
         age: {2025: 39, 2026: 40}
-        employment_income: {2025: 20_000, 2026: 20_000}
+        employment_income: {2025: 12_000, 2026: 12_000}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         ssi: {
           2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
-          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 300,
-          2025-09: 300, 2025-10: 300, 2025-11: 300, 2025-12: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 496.25,
+          2025-09: 496.25, 2025-10: 496.25, 2025-11: 496.25, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
@@ -520,18 +539,18 @@
         ssi: {
           2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
           2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
-          2025-09: 0, 2025-10: 300, 2025-11: 0, 2025-12: 0,
+          2025-09: 0, 2025-10: 496.25, 2025-11: 0, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       b1:
         age: {2025: 39, 2026: 40}
-        employment_income: {2025: 20_000, 2026: 20_000}
+        employment_income: {2025: 12_000, 2026: 12_000}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         ssi: {
           2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
-          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 300,
-          2025-09: 300, 2025-10: 300, 2025-11: 0, 2025-12: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 496.25,
+          2025-09: 496.25, 2025-10: 496.25, 2025-11: 0, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
@@ -545,66 +564,134 @@
           2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500,
           2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500,
           2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      d1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 0, 2026: 40_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 725, 2025-02: 725, 2025-03: 725, 2025-04: 725,
+          2025-05: 725, 2025-06: 725, 2025-07: 725, 2025-08: 725,
+          2025-09: 725, 2025-10: 725, 2025-11: 725, 2025-12: 725,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      d2:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 725, 2025-02: 725, 2025-03: 725, 2025-04: 725,
+          2025-05: 725, 2025-06: 725, 2025-07: 725, 2025-08: 725,
+          2025-09: 725, 2025-10: 725, 2025-11: 725, 2025-12: 725,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
     spm_units:
       together: {members: [a1, a2], heating_type: NATURAL_GAS, gas_expense: 850}
       one_ends: {members: [c1, c2], heating_type: NATURAL_GAS, gas_expense: 850}
       apart: {members: [b1, b2], heating_type: NATURAL_GAS, gas_expense: 850}
+      new_job: {members: [d1, d2], heating_type: NATURAL_GAS, gas_expense: 850}
+    marital_units:
+      together_couple: {members: [a1, a2]}
+      one_ends_couple: {members: [c1, c2]}
+      apart_couple: {members: [b1, b2]}
+      new_job_couple: {members: [d1, d2]}
     households:
       together: {members: [a1, a2], state_code: VA, county: FAIRFAX_COUNTY_VA}
       one_ends: {members: [c1, c2], state_code: VA, county: FAIRFAX_COUNTY_VA}
       apart: {members: [b1, b2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      new_job: {members: [d1, d2], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
+    # A couple's SSI was 1,450 a month in 2025. Wages of 1,000 a month take off
+    # (1,000 - 85) / 2, so each spouse got 496.25. SSI changed last fall for the
+    # second and third couple, which stay as they were: 12,000, and 12,000 +
+    # 6,000 - 600.
+    va_eap_last_fall_known: [true, false, false, true]
     # Manual B.6.c deducts $50 a month for each disabled member. The first
-    # couple has two in both months, 20,000 - 1,200. The second has two in
-    # October and one in November, so at least one, 20,000 - 600. The third
-    # has one in either month, 20,000 + 6,000 - 600, and stays as it was.
-    va_eap_countable_income: [18_800, 19_400, 25_400]
-    # 59%, 61% and 80% of 31,716 give 13, 10 and 5 income points.
-    # Size 9 + income + Northern 16 + disabled 15 + 43.
-    va_eap_points: [96, 93, 88]
-    va_eap: [379.256064, 367.404312, 347.651392]
+    # has 1,496 + 496 - 100 a month and the last 725 + 725 - 100.
+    va_eap_countable_income: [22_704, 12_000, 17_400, 16_200]
+    # 71%, 37%, 54% and 51% of 31,716 give 8, 18, 13 and 13 income points.
+    # Size 9 + income + Northern 16 + disabled 15 or 0 + 43.
+    va_eap_points: [91, 86, 96, 96]
+    va_eap: [359.503144, 339.750224, 379.256064, 379.256064]
 
 - name: Case 15, a student whose calculated SSI ended with a job this year.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      new_job:
+      first_job:
         age: {2025: 15, 2026: 16}
         employment_income: {2025: 0, 2026: 26_614}
-        is_blind: {2025: true, 2026: true}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_blind: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+      better_job:
+        age: {2025: 15, 2026: 16}
+        employment_income: {2025: 9_000, 2026: 26_614}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_blind: {2025: true, 2026: true}
         is_full_time_student: {2025: true, 2026: true}
       same_job:
         age: {2025: 15, 2026: 16}
         employment_income: {2025: 26_614, 2026: 26_614}
-        is_blind: {2025: true, 2026: true}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_blind: {2025: true, 2026: true}
         is_full_time_student: {2025: true, 2026: true}
+      blind_only:
+        age: {2025: 15, 2026: 16}
+        employment_income: {2025: 0, 2026: 26_614}
+        is_blind: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+      continuing:
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 19_800, 2026: 21_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi_section_1619a_continuing_recipient: {2025: true, 2026: true}
     spm_units:
-      new_job_unit: {members: [new_job], heating_type: NATURAL_GAS, gas_expense: 850}
+      first_job_unit: {members: [first_job], heating_type: NATURAL_GAS, gas_expense: 850}
+      better_job_unit: {members: [better_job], heating_type: NATURAL_GAS, gas_expense: 850}
       same_job_unit: {members: [same_job], heating_type: NATURAL_GAS, gas_expense: 850}
+      blind_only_unit: {members: [blind_only], heating_type: NATURAL_GAS, gas_expense: 850}
+      continuing_unit: {members: [continuing], heating_type: NATURAL_GAS, gas_expense: 850}
     households:
-      new_job_unit: {members: [new_job], state_code: VA, county: FAIRFAX_COUNTY_VA}
-      same_job_unit: {members: [same_job], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      first_job_unit: {members: [first_job], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      better_job_unit: {members: [better_job], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      same_job_unit: {members: [same_job], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      blind_only_unit: {members: [blind_only], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      continuing_unit: {members: [continuing], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
   output:
     # SSI excludes 2,410 a month and 9,730 a year of a student's wages in
     # 2026. Wages of 2,217.83 a month use that up in May, so SSI is 994 for
-    # four months, 356.92 in May and zero from June. Without wages in 2025
-    # SSI was paid in October 2025. With the same wages it had ended by then.
-    ssi: [4_332.92, 4_332.92]
-    va_eap_disabled: [true, false]
-    # Wages of a member under 18 don't count. 4,332.92 - 600 for the first.
-    va_eap_countable_income: [3_732.92, 4_332.92]
-    # 15% and 18% of 23,472. 9 + 25 + 16 + 15 + 43 and 9 + 25 + 16 + 43.
-    va_eap_points: [108, 93]
-    va_eap: [426.663072, 367.404312]
+    # four months, 356.92 in May and zero from June. The last keeps SSI under
+    # 42 U.S.C. 1382h(a): 994 - (1,750 - 85) / 2 = 161.50 a month.
+    ssi: [4_332.92, 4_332.92, 4_332.92, 4_332.92, 1_938]
+    # SSI isn't entered for last fall, so October 2026 and this year's income
+    # stand in for all five. By law the first two get 98 points, because SSI
+    # was 967 last fall, and the last gets 86. Cases 21 and 23 enter SSI.
+    va_eap_last_fall_known: [false, false, false, false, false]
+    va_eap_disabled: [false, false, false, false, true]
+    # Wages of a member under 18 don't count. 21,000 + 1,938 - 600.
+    va_eap_countable_income: [4_332.92, 4_332.92, 4_332.92, 4_332.92, 22_338]
+    # 18% and 95% of 23,472. 9 + 25 + 16 + 43 and 9 + 1 + 16 + 15 + 43.
+    va_eap_points: [93, 93, 93, 93, 84]
+    va_eap: [367.404312, 367.404312, 367.404312, 367.404312, 331.849056]
 
 - name: Case 16, work above the SSI limit this year does not undo last fall's SSI.
   period: 2026
   absolute_error_margin: 0.001
   input:
     people:
+      works_more:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 12_000, 2026: 21_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 509.5, 2025-02: 509.5, 2025-03: 509.5, 2025-04: 509.5,
+          2025-05: 509.5, 2025-06: 509.5, 2025-07: 509.5, 2025-08: 509.5,
+          2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 509.5,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       works_now:
         age: {2025: 39, 2026: 40}
         employment_income: {2025: 0, 2026: 21_000}
@@ -627,19 +714,70 @@
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      stopped_work:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 30_000, 2026: 0}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 967,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 967,
+          2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994,
+          2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      december_job:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 1_000, 2026: 12_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 967, 2025-02: 967, 2025-03: 967, 2025-04: 967,
+          2025-05: 967, 2025-06: 967, 2025-07: 967, 2025-08: 967,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 967,
+          2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 536.5,
+          2026-05: 536.5, 2026-06: 536.5, 2026-07: 536.5, 2026-08: 536.5,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
+      unexplained:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 0, 2026: 0}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 509.5, 2025-02: 509.5, 2025-03: 509.5, 2025-04: 509.5,
+          2025-05: 509.5, 2025-06: 509.5, 2025-07: 509.5, 2025-08: 509.5,
+          2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 509.5,
+          2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994,
+          2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
     spm_units:
+      works_more_unit: {members: [works_more], heating_type: NATURAL_GAS, gas_expense: 850}
       works_now_unit: {members: [works_now], heating_type: NATURAL_GAS, gas_expense: 850}
       no_ssi_unit: {members: [no_ssi], heating_type: NATURAL_GAS, gas_expense: 850}
+      stopped_work_unit: {members: [stopped_work], heating_type: NATURAL_GAS, gas_expense: 850}
+      december_job_unit: {members: [december_job], heating_type: NATURAL_GAS, gas_expense: 850}
+      unexplained_unit: {members: [unexplained], heating_type: NATURAL_GAS, gas_expense: 850}
     households:
+      works_more_unit: {members: [works_more], state_code: VA, county: FAIRFAX_COUNTY_VA}
       works_now_unit: {members: [works_now], state_code: VA, county: FAIRFAX_COUNTY_VA}
       no_ssi_unit: {members: [no_ssi], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      stopped_work_unit: {members: [stopped_work], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      december_job_unit: {members: [december_job], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      unexplained_unit: {members: [unexplained], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
     # 21,000 is 1,750 a month, above 2026's 1,690 for substantial gainful
-    # activity. The first applied while receiving SSI as disabled.
-    va_eap_disabled: [true, false]
-    # 20,400 and 21,000 are 86% and 89% of 23,472, 5 points each.
-    va_eap_points: [88, 73]
-    va_eap: [347.651392, 288.392632]
+    # activity. The first two applied while receiving SSI as disabled. SSI of
+    # 967 - (1,000 - 85) / 2 = 509.50 shows wages of 1,000 last fall, and the
+    # full 967 without other income shows none.
+    # The others stay as they were. The third had no SSI. The fourth got the
+    # full 967 last fall, so the 30,000 were earned before. The fifth earned
+    # 1,000 in December, which SSI of 967 can't show. Nothing explains the
+    # last one's 509.50.
+    va_eap_last_fall_known: [true, true, false, false, false, false]
+    va_eap_disabled: [true, true, false, true, true, true]
+    # 1,510 - 50 and 967 - 50 a month. 21,000, 12 x 994 - 600, 12,000 + 12 x
+    # 536.50 - 600 and 12 x 994 - 600.
+    va_eap_countable_income: [17_520, 11_004, 21_000, 11_328, 17_838, 11_328]
+    # 74%, 46%, 89%, 48%, 75% and 48% of 23,472.
+    va_eap_points: [91, 98, 73, 98, 91, 98]
+    va_eap: [359.503144, 387.157232, 288.392632, 387.157232, 359.503144, 387.157232]
 
 - name: Case 17, savings entered for this year only leave last fall unknown.
   period: 2026
@@ -649,8 +787,8 @@
       new_job:
         age: {2025: 15, 2026: 16}
         employment_income: {2025: 0, 2026: 26_614}
-        is_blind: {2025: true, 2026: true}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_blind: {2025: true, 2026: true}
         is_full_time_student: {2025: true, 2026: true}
         bank_account_assets: {2026: 500}
     spm_units:
@@ -658,7 +796,295 @@
     households:
       new_job_unit: {members: [new_job], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
-    # Case 15's first student. Without last year's savings nobody knows
-    # whether SSI was paid then, so October 2026 stands in, as it did before.
+    # Case 15's first student with savings. SSI isn't entered for last fall, so
+    # October 2026 stands in, as it did before.
     va_eap_disabled: [false]
     va_eap: [367.404312]
+
+- name: Case 18, SSI that started after last fall or ended without new income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother_starts:
+        age: {2025: 56, 2026: 57}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {2025: 0, 2026: 11_928}
+      daughter:
+        age: {2025: 24, 2026: 25}
+        employment_income: {2025: 20_000, 2026: 20_000}
+        ssi: {2025: 0, 2026: 0}
+      mother_ended:
+        age: {2025: 56, 2026: 57}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {2025: 11_604, 2026: 0}
+      sister:
+        age: {2025: 24, 2026: 25}
+        employment_income: {2025: 20_000, 2026: 20_000}
+        ssi: {2025: 0, 2026: 0}
+      starts:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {2025: 0, 2026: 11_928}
+      ended:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {2025: 11_604, 2026: 0}
+    spm_units:
+      mother_starts_unit: {members: [mother_starts, daughter], heating_type: NATURAL_GAS, gas_expense: 850}
+      mother_ended_unit: {members: [mother_ended, sister], heating_type: NATURAL_GAS, gas_expense: 850}
+      starts_unit: {members: [starts], heating_type: NATURAL_GAS, gas_expense: 850}
+      ended_unit: {members: [ended], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      mother_starts_unit: {members: [mother_starts, daughter], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      mother_ended_unit: {members: [mother_ended, sister], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      starts_unit: {members: [starts], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      ended_unit: {members: [ended], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # The first three stay as they were. No SSI last fall reads the same as an
+    # entry left out. The second has a member whose wages of last fall no entry
+    # shows. By law they get 78, 84 and 93 points.
+    va_eap_last_fall_known: [false, false, false, true]
+    # 20,000 + 12 x 994 - 600, 20,000, 12 x 994 - 600 and 12 x (967 - 50).
+    va_eap_countable_income: [31_328, 20_000, 11_328, 11_004]
+    # 98% and 63% of 31,716, 48% and 46% of 23,472.
+    va_eap_points: [84, 78, 98, 98]
+    va_eap: [331.849056, 308.145552, 387.157232, 387.157232]
+
+- name: Case 19, another family's entries for last year do not change the amount.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      this_year:
+        age: {2026: 50}
+        employment_income: {2026: 12_000}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi: {2026: 6_438}
+      both_years:
+        age: {2025: 49, 2026: 50}
+        employment_income: {2025: 12_000, 2026: 12_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {2025: 6_114, 2026: 0}
+    spm_units:
+      this_year_unit: {members: [this_year], heating_type: NATURAL_GAS, gas_expense: 850}
+      both_years_unit: {members: [both_years], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      this_year_unit: {members: [this_year], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      both_years_unit: {members: [both_years], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # The first has entries for 2026 only, and October 2026 stands in, as in
+    # Case 20. 12,000 + 6,438 - 600 is 75% of 23,472. For the second 1,510 -
+    # 50 is 74% of 1,956. 9 + 8 + 16 + 15 + 43 for both.
+    va_eap_last_fall_known: [false, true]
+    va_eap_countable_income: [17_838, 17_520]
+    va_eap: [359.503144, 359.503144]
+
+- name: Case 20, the first family of Case 19 alone.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      this_year:
+        age: {2026: 50}
+        employment_income: {2026: 12_000}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi: {2026: 6_438}
+    spm_units:
+      this_year_unit: {members: [this_year], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      this_year_unit: {members: [this_year], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    va_eap_last_fall_known: false
+    va_eap_countable_income: 17_838
+    va_eap: 359.503144
+
+- name: Case 21, the section 1619(a) entry counts for the year that it is made for.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      both_years:
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 19_800, 2026: 21_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 184.5, 2025-02: 184.5, 2025-03: 184.5, 2025-04: 184.5,
+          2025-05: 184.5, 2025-06: 184.5, 2025-07: 184.5, 2025-08: 184.5,
+          2025-09: 184.5, 2025-10: 184.5, 2025-11: 184.5, 2025-12: 184.5,
+          2026-01: 161.5, 2026-02: 161.5, 2026-03: 161.5, 2026-04: 161.5,
+          2026-05: 161.5, 2026-06: 161.5, 2026-07: 161.5, 2026-08: 161.5,
+          2026-09: 161.5, 2026-10: 161.5, 2026-11: 161.5, 2026-12: 161.5}
+        ssi_section_1619a_continuing_recipient: {2025: true, 2026: true}
+      this_year:
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 19_800, 2026: 21_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 184.5, 2025-02: 184.5, 2025-03: 184.5, 2025-04: 184.5,
+          2025-05: 184.5, 2025-06: 184.5, 2025-07: 184.5, 2025-08: 184.5,
+          2025-09: 184.5, 2025-10: 184.5, 2025-11: 184.5, 2025-12: 184.5,
+          2026-01: 161.5, 2026-02: 161.5, 2026-03: 161.5, 2026-04: 161.5,
+          2026-05: 161.5, 2026-06: 161.5, 2026-07: 161.5, 2026-08: 161.5,
+          2026-09: 161.5, 2026-10: 161.5, 2026-11: 161.5, 2026-12: 161.5}
+        ssi_section_1619a_continuing_recipient: {2026: true}
+    spm_units:
+      both_years_unit: {members: [both_years], heating_type: NATURAL_GAS, gas_expense: 850}
+      this_year_unit: {members: [this_year], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      both_years_unit: {members: [both_years], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      this_year_unit: {members: [this_year], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # Wages of 1,650 a month are above 2025's limit of 1,620 for substantial
+    # gainful activity, and 42 U.S.C. 1382h(a) keeps SSI for the first:
+    # 967 - (1,650 - 85) / 2 = 184.50 a month. Without the entry for last year
+    # nothing explains the second one's SSI, so October 2026 stands in.
+    va_eap_last_fall_known: [true, false]
+    # 184.50 + 1,650 rounds to 1,835 a month, less 50. 21,000 + 12 x 161.50 -
+    # 600 for the second.
+    va_eap_countable_income: [21_420, 22_338]
+    # 91% and 95% of 23,472 give 3 and 1 income points.
+    va_eap_points: [86, 84]
+    va_eap: [339.750224, 331.849056]
+
+- name: Case 22, a family with a child needs last year's state, and TANF leaves last fall unknown.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      m1:
+        age: {2025: 34, 2026: 35}
+        employment_income: {2025: 12_000, 2026: 16_504.5}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 509.5, 2025-02: 509.5, 2025-03: 509.5, 2025-04: 509.5,
+          2025-05: 509.5, 2025-06: 509.5, 2025-07: 509.5, 2025-08: 509.5,
+          2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 509.5,
+          2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      k1:
+        age: {2025: 7, 2026: 8}
+      m2:
+        age: {2025: 34, 2026: 35}
+        employment_income: {2025: 12_000, 2026: 16_504.5}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 509.5, 2025-02: 509.5, 2025-03: 509.5, 2025-04: 509.5,
+          2025-05: 509.5, 2025-06: 509.5, 2025-07: 509.5, 2025-08: 509.5,
+          2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 509.5,
+          2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      k2:
+        age: {2025: 7, 2026: 8}
+      m3:
+        age: {2025: 34, 2026: 35}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 967, 2025-02: 967, 2025-03: 967, 2025-04: 967,
+          2025-05: 967, 2025-06: 967, 2025-07: 967, 2025-08: 967,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 967,
+          2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994,
+          2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      k3:
+        age: {2025: 7, 2026: 8}
+    spm_units:
+      no_state: {members: [m1, k1], heating_type: NATURAL_GAS, gas_expense: 850, tanf: {2025: 0, 2026: 0}}
+      state: {members: [m2, k2], heating_type: NATURAL_GAS, gas_expense: 850, tanf: {2025: 0, 2026: 0}}
+      tanf: {members: [m3, k3], heating_type: NATURAL_GAS, gas_expense: 850, tanf: {2025: 2_400, 2026: 2_400}}
+    households:
+      no_state: {members: [m1, k1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      state: {members: [m2, k2], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      tanf: {members: [m3, k3], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+  output:
+    # Last year's state decides TANF. Without an entry it reads as another
+    # one, so the first family stays as it was. So does the third, because no
+    # entry gives TANF by the month.
+    va_eap_last_fall_known: [false, true, false]
+    # 16,504.50 + 3 x 536.50, 12 x (1,510 - 50) and 11,928 + 2,400 - 600.
+    va_eap_countable_income: [18_114, 17_520, 13_728]
+    # 57%, 55% and 43% of 31,716 give 13, 13 and 15 income points.
+    # Size 9 + income + Northern 16 + disabled 15 or 0 + 43.
+    va_eap_points: [81, 96, 98]
+    va_eap: [319.997304, 379.256064, 387.157232]
+
+- name: Case 23, the students of Case 15 with SSI entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_job:
+        age: {2025: 15, 2026: 16}
+        employment_income: {2025: 0, 2026: 26_614}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 967, 2025-02: 967, 2025-03: 967, 2025-04: 967,
+          2025-05: 967, 2025-06: 967, 2025-07: 967, 2025-08: 967,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 967,
+          2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994,
+          2026-05: 356.92, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        is_blind: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+      no_state:
+        age: {2025: 15, 2026: 16}
+        employment_income: {2025: 0, 2026: 26_614}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 967, 2025-02: 967, 2025-03: 967, 2025-04: 967,
+          2025-05: 967, 2025-06: 967, 2025-07: 967, 2025-08: 967,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 967,
+          2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994,
+          2026-05: 356.92, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        is_blind: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+      blind_only:
+        age: {2025: 15, 2026: 16}
+        employment_income: {2025: 0, 2026: 26_614}
+        ssi: {
+          2025-01: 967, 2025-02: 967, 2025-03: 967, 2025-04: 967,
+          2025-05: 967, 2025-06: 967, 2025-07: 967, 2025-08: 967,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 967,
+          2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994,
+          2026-05: 356.92, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        is_blind: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+      better_job:
+        age: {2025: 15, 2026: 16}
+        employment_income: {2025: 9_000, 2026: 26_614}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 967, 2025-02: 967, 2025-03: 967, 2025-04: 967,
+          2025-05: 967, 2025-06: 967, 2025-07: 967, 2025-08: 967,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 967,
+          2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994,
+          2026-05: 356.92, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        is_blind: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+    spm_units:
+      first_job_unit: {members: [first_job], heating_type: NATURAL_GAS, gas_expense: 850}
+      no_state_unit: {members: [no_state], heating_type: NATURAL_GAS, gas_expense: 850}
+      blind_only_unit: {members: [blind_only], heating_type: NATURAL_GAS, gas_expense: 850}
+      better_job_unit: {members: [better_job], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      first_job_unit: {members: [first_job], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      no_state_unit: {members: [no_state], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      blind_only_unit: {members: [blind_only], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      better_job_unit: {members: [better_job], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+  output:
+    # The first got the full 967 last fall and had no other income. The others
+    # stay as they were. The second lacks last year's state. No entry says that
+    # the third, who gets SSI as blind, also counts as disabled. The wages of
+    # the last are excluded from SSI, so SSI can't show them. By law the second
+    # and the last get 98 points too.
+    va_eap_last_fall_known: [true, false, false, false]
+    va_eap_disabled: [true, false, false, false]
+    va_eap_countable_income: [11_004, 4_332.92, 4_332.92, 4_332.92]
+    # 46% and 18% of 23,472. 9 + 15 + 16 + 15 + 43 and 9 + 25 + 16 + 43.
+    va_eap_points: [98, 93, 93, 93]
+    va_eap: [387.157232, 367.404312, 367.404312, 367.404312]
