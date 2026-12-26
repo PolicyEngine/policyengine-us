@@ -1,3 +1,10 @@
+## [2.284.0] - 2026-12-26
+
+### Added
+
+- Add South Dakota Child Care Assistance hourly rate ceilings for the schedules effective June 2016, June 2018, July 2020, and July 2022.
+
+
 ## [2.283.3] - 2026-12-26
 
 ### Fixed
