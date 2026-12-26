@@ -9,7 +9,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
 
 def ok_ssp_receives_public_assistance(person, period):
     """Check reported receipt without calculating TANF, which depends on SSP."""
-    receipt = person("ssi_receives_public_income_maintenance", period.this_year)
+    # OAC 340:15-1-5(c)(5)(B)(iii) excludes children receiving TANF.
+    receipt = person(
+        "ssi_receives_public_income_maintenance", period.this_year
+    ) | person("ok_ssp_included_in_tanf_benefit", period.this_year)
     unit = person.spm_unit.reference_entity
     payment = monthly_input(unit, period, "ok_tanf")
     if payment is None:
