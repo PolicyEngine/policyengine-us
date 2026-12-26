@@ -149,11 +149,12 @@
   output:
     # June 15, 2025 is 200 days before January 1, 2026, and 52 weeks before June 14, 2026.
     # So the first claimant has an earlier claim in 2026, which paid 4 x 732 = 2,928 on the
-    # maximum of July 2024, and a second one in 2027 with nothing paid yet: 7 x 767 = 5,369.
+    # maximum of July 2024, and a second one in 2027 with nothing paid yet. Nothing shows
+    # the second one's waiting week, so the model takes it in 2027: 6 x 767 = 4,602.
     # The second claimant leaves the day blank for 2026, which reads January 1, 2026. That is
     # less than 52 weeks before June 14, so it is the same claim. It paid 8 x 767 = 6,136
     # in 2026, and 9,204 - 6,136 = 3,068 is left.
     mt_ui_benefits_already_paid: [0, 6_136]
     mt_ui:
       2026: [2_928, 6_136]
-      2027: [5_369, 3_068]
+      2027: [4_602, 3_068]

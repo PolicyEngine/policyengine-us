@@ -20,8 +20,9 @@ class mt_ui(Variable):
     One claim per year. Each set of inputs describes one claim. The model takes
     the unpaid waiting week out of weeks_unemployed, except for a claim that
     served it the year before (DLI: "There is only one Waiting Week per Benefit
-    Year"). A claim that continues from the year before gets only the rest of its
-    maximum benefit amount.
+    Year"). mt_ui_waiting_weeks says when the model reads it so. A claim that
+    continues from the year before gets only the rest of its maximum benefit
+    amount.
 
     Weeks and earnings. weeks_unemployed counts weeks of unemployment as
     39-51-2101 defines them, including the waiting week only if
@@ -185,10 +186,13 @@ class mt_ui(Variable):
       Montana benefit for the year before, when that year is entered too and
       describes the same claim. With neither, it gives the full maximum again and
       can overpay.
-    - The model takes a waiting week from weeks_unemployed only if the inputs
-      show that the claimant first met the test for a later benefit year this
-      year. mt_ui_waiting_weeks is then 1. If it is 0, leave out any waiting week
-      that falls in the new year.
+    - A first claim counts as having served its waiting week by January 1. A
+      claim after a paid benefit year does only if something shows it: a payment
+      before January 1, or last year's inputs with a week out of work in which
+      the claimant met the test for a later benefit year. If nothing does, the
+      model takes the week this year. Count it in weeks_unemployed if
+      mt_ui_waiting_weeks is 1, and enter last year's weeks_unemployed if it was
+      served then.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
