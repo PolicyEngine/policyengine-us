@@ -1,0 +1,238 @@
+# Minn. Stat. 142G.31, subd. 6: $50 of a federal rent subsidy counts as unearned
+# income "to the cash portion of the MFIP grant", or all of a smaller subsidy.
+
+# October 2026 standards for three people: $799 cash and $671 food, and $778 cash
+# until September. a: a voucher. b: public housing. c: no subsidy. The year's tanf
+# amount of a and b is 9 x $728 + 3 x $749 = $8,799. Energy assistance counts
+# twelve times January's $728.
+- name: Case 1, a rent subsidy lowers the cash part and leaves the food part.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 5}
+      a3: {age: 7}
+      b1: {age: 35}
+      b2: {age: 5}
+      b3: {age: 7}
+      c1: {age: 35}
+      c2: {age: 5}
+      c3: {age: 7}
+    tax_units:
+      ta: {members: [a1, a2, a3]}
+      tb: {members: [b1, b2, b3]}
+      tc: {members: [c1, c2, c3]}
+    spm_units:
+      a: {members: [a1, a2, a3], receives_housing_assistance: true}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN, is_in_public_housing: true}
+      hc: {members: [c1, c2, c3], state_code: MN}
+  output:
+    mn_mfip_countable_rent_subsidy: {2026-10: [50, 50, 0]}
+    mn_mfip: {2026-09: [728, 728, 778], 2026-10: [749, 749, 799]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0, 120]}
+    snap: {2026-10: [671, 671, 671]}
+    tanf: [8_799, 8_799, 10_812]
+    mn_eap_mfip_cash: [8_736, 8_736, 10_740]
+
+- name: Case 2, a subsidy of less than $50 a month counts in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2], housing_assistance: 240}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip_countable_rent_subsidy: {2026-10: 20}
+    mn_mfip: {2026-10: 779}
+    mn_mfip_housing_assistance_grant: {2026-10: 0}
+    snap: {2026-10: 671}
+
+# Wages of $6,010 a year count as $2,615. With a pension of $6,307 the grant from
+# October is ($1,259.50 x 12 - $2,615 - $6,307) / 12 = $516: $466 of food and $50 of
+# cash, which the voucher uses up. SNAP alone is $562, so a takes that. The pension
+# of b is $12 less, so $1 of cash is left, and b gets $466 of food with it. c is
+# the same family as b, entered as not taking up MFIP, and has SNAP alone.
+- name: Case 3, a rent subsidy can use up the cash.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a1: {age: 35, employment_income: 6_010, pension_income: 6_307, rent: 18_000}
+      a2: {age: 5}
+      b1: {age: 35, employment_income: 6_010, pension_income: 6_295, rent: 18_000}
+      b2: {age: 5}
+      c1: {age: 35, employment_income: 6_010, pension_income: 6_295, rent: 18_000}
+      c2: {age: 5}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+      tc: {members: [c1, c2]}
+    spm_units:
+      a: {members: [a1, a2], receives_housing_assistance: true, takes_up_tanf_if_eligible: true}
+      b: {members: [b1, b2], receives_housing_assistance: true, takes_up_tanf_if_eligible: true}
+      c: {members: [c1, c2], receives_housing_assistance: true, takes_up_tanf_if_eligible: false}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+      hc: {members: [c1, c2], state_code: MN}
+  output:
+    tanf: [0, 3, 0]
+    snap: {2026-10: [562, 466, 562]}
+
+# The model pays the food part of MFIP through snap. a: a family entered as not
+# taking up SNAP gets no food, so it already has less than the law gives, and the
+# subsidy doesn't count. b: SNAP has left out refugees since July 2025, so the same
+# holds for a refugee and a refugee child. c: with a citizen child there is food.
+- name: Case 4, a rent subsidy counts only for a family that gets the food part.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 35, immigration_status: CITIZEN}
+      a2: {age: 5, immigration_status: CITIZEN}
+      b1: {age: 35, immigration_status: REFUGEE}
+      b2: {age: 5, immigration_status: REFUGEE}
+      c1: {age: 35, immigration_status: REFUGEE}
+      c2: {age: 5, immigration_status: CITIZEN}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+      tc: {members: [c1, c2]}
+    spm_units:
+      a: {members: [a1, a2], receives_housing_assistance: true, takes_up_snap_if_eligible: false}
+      b: {members: [b1, b2], receives_housing_assistance: true, takes_up_snap_if_eligible: true}
+      c: {members: [c1, c2], receives_housing_assistance: true, takes_up_snap_if_eligible: true}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+      hc: {members: [c1, c2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: [679, 679, 629]}
+    snap: {2026-10: [0, 0, 466]}
+
+# The model sizes the grant by everybody, and by law the child on SSI isn't in it.
+# So the family keeps $799 of cash and the regular SNAP amount: $783.25 average
+# cash + $994 SSI - $217 = $1,560, 30% is $468, $808 - $468 = $340.
+- name: Case 5, a rent subsidy doesn't count for a family with a member on SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      child1: {age: 8, is_disabled: true, meets_ssi_disability_criteria: true}
+      child2: {age: 10}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2], receives_housing_assistance: true}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: 799}
+    mn_mfip_housing_assistance_grant: {2026-10: 0}
+    snap: {2026-10: 340}
+
+# A caregiver who is needed at home for the disabled child is exempt: the subsidy
+# doesn't count and the family gets the housing assistance grant. Another caregiver
+# isn't. Without an entry nobody can tell, so the family keeps $799 of cash and
+# regular SNAP: $783.25 - $217 = $566, 30% is $170, $808 - $170 = $638.
+- name: Case 6, a voucher and a disabled child, and nothing says whether the parent is needed at home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 5}
+      child2: {age: 7, is_disabled: true}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2], receives_housing_assistance: true}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: 799}
+    mn_mfip_housing_assistance_grant: {2026-10: 0}
+    snap: {2026-10: 638}
+
+- name: Case 7, the same family, entered as exempt because the parent is needed at home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 5}
+      child2: {age: 7, is_disabled: true}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        receives_housing_assistance: true
+        mn_mfip_rent_subsidy_exempt: true
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: 799}
+    mn_mfip_housing_assistance_grant: {2026-10: 120}
+    snap: {2026-10: 671}
+
+- name: Case 8, the same family, entered as not exempt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 5}
+      child2: {age: 7, is_disabled: true}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        receives_housing_assistance: true
+        mn_mfip_rent_subsidy_exempt: false
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: 749}
+    mn_mfip_housing_assistance_grant: {2026-10: 0}
+    snap: {2026-10: 671}
+
+# A certified incapacity that severely limits a caregiver's work is an exemption too.
+# A disabled parent may or may not have one. a and b are the same family with a
+# voucher, and here the entry decides.
+- name: Case 9, a voucher and a disabled parent, entered as exempt and as not exempt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 35, is_disabled: true}
+      a2: {age: 5}
+      b1: {age: 35, is_disabled: true}
+      b2: {age: 5}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+    spm_units:
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_rent_subsidy_exempt: true}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_rent_subsidy_exempt: false}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: [679, 629]}
+    mn_mfip_housing_assistance_grant: {2026-10: [120, 0]}
+    snap: {2026-10: [466, 466]}

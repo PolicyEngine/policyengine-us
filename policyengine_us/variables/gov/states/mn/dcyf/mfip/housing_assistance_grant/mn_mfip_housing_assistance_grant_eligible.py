@@ -1,5 +1,11 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import mfip_grant
+from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import (
+    has_member_outside_grant,
+    in_assistance_unit,
+    is_caregiver,
+    mfip_grant,
+    unit_is_everybody,
+)
 
 
 class mn_mfip_housing_assistance_grant_eligible(Variable):
@@ -9,9 +15,11 @@ class mn_mfip_housing_assistance_grant_eligible(Variable):
     documentation = (
         "A family on MFIP gets the housing assistance grant unless only children "
         "are in the grant, or it has a federal rent subsidy without an exemption. "
-        "The exemption for a caregiver who is needed at home to care for somebody "
-        "has no input. An entered tanf amount counts as holding the grant "
-        "already, so nobody is eligible for more."
+        "The model sizes the MFIP grant by everybody in the household. So it gives "
+        "no housing assistance grant to a family with a member whom MFIP leaves "
+        "out, such as an SSI recipient, or with a second adult who may not be in "
+        "the unit. An entered tanf amount counts as holding the grant already, so "
+        "nobody is eligible for more."
     )
     definition_period = MONTH
     reference = (
@@ -29,7 +37,6 @@ class mn_mfip_housing_assistance_grant_eligible(Variable):
         year = period.this_year
         if has_input_for_period(spm_unit.simulation, "tanf", year):
             return False
-        person = spm_unit.members
         p = parameters(period).gov.states.mn.dcyf.mfip
         # 142G.16, subd. 2: the whole grant must be at least $1.
         grant = mfip_grant(spm_unit, period, parameters).astype(np.float64)
@@ -38,33 +45,23 @@ class mn_mfip_housing_assistance_grant_eligible(Variable):
         # 142G.32, subd. 1(a)(2) and 142G.01, subd. 8: a unit without a caregiver
         # is a child-only case. SSI and Minnesota Supplemental Aid recipients
         # and undocumented members aren't in the unit.
-        gets_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        status = person("immigration_status", year)
-        in_unit = ~(
-            gets_ssi
-            | (person("mn_msa_person", period) > 0)
-            | (status == status.possible_values.UNDOCUMENTED)
-        )
-        age = person("age", year)
-        p_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        is_student = person("is_in_secondary_school", period)
-        caregiver = (
-            (age >= where(is_student, p_age.student, p_age.non_student))
-            | person("is_parent", year)
-            | person("is_pregnant", period)
-        )
+        in_unit = in_assistance_unit(spm_unit, period)
+        caregiver = is_caregiver(spm_unit, period, parameters)
         has_caregiver = spm_unit.any(caregiver & in_unit)
 
         # 142G.32, subd. 1(a)(1): a federal rent subsidy bars the grant only if
         # the $50 subsidy rule of 142G.31, subd. 6 applies to the family.
         subsidized = spm_unit("mn_mfip_has_rent_subsidy", year)
-        incapacitated = person("is_disabled", year) | person(
-            "is_incapable_of_self_care", year
+        exempt = spm_unit("mn_mfip_rent_subsidy_exempt", year)
+
+        # The unit that the model pays can be larger than the lawful one. With the
+        # grant on top, some families would get still more than the law gives. If
+        # MFIP covers everybody but SNAP doesn't, such as a parent with temporary
+        # protected status, the grant belongs to the family's MFIP cash. Without
+        # cash the family has regular SNAP, and nobody gets both.
+        everybody_in_unit = unit_is_everybody(spm_unit, period, parameters)
+        has_cash = spm_unit("mn_mfip", period) > 0
+        model_fits = ~has_member_outside_grant(spm_unit, period, parameters) | (
+            everybody_in_unit & has_cash
         )
-        elderly = age >= p.housing_assistance_grant.subsidy_exempt_age
-        exempt = spm_unit.any(
-            (in_unit & elderly)
-            | (in_unit & caregiver & incapacitated)
-            | (caregiver & gets_ssi)
-        )
-        return on_mfip & has_caregiver & (~subsidized | exempt)
+        return on_mfip & has_caregiver & model_fits & (~subsidized | exempt)

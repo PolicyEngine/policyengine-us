@@ -1,6 +1,9 @@
-from policyengine_us.model_api import max_, min_
+from policyengine_us.model_api import max_, min_, where
 from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._child_support_paid import (
     deduct_child_support_paid,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 
@@ -27,14 +30,72 @@ def mfip_grant(spm_unit, period, parameters):
     return min_(after_unearned, full_ts)
 
 
-def has_member_outside_grant(spm_unit, period):
-    """Whether a member gets SSI or is neither a citizen nor a qualified noncitizen.
+def in_assistance_unit(spm_unit, period):
+    """Whether each member can be in the MFIP unit.
 
-    MFIP leaves SSI recipients and undocumented members out of the grant, and the
-    model sizes the grant by everybody, so such a family keeps regular SNAP.
+    MFIP leaves out SSI and Minnesota Supplemental Aid recipients (142G.17,
+    subd. 3) and undocumented members (142G.11, subd. 1).
     """
     person = spm_unit.members
-    return spm_unit.any(
+    status = person("immigration_status", period.this_year)
+    return ~(
         (person("ssi", period) > 0)
-        | ~person("is_citizen_or_legal_immigrant", period.this_year)
+        | person("receives_ssi", period)
+        | (person("mn_msa_person", period) > 0)
+        | (status == status.possible_values.UNDOCUMENTED)
+    )
+
+
+def is_adult(spm_unit, period, parameters):
+    """Whether each member is too old to be a minor child."""
+    person = spm_unit.members
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    is_student = person("is_in_secondary_school", period.this_year)
+    age_limit = where(is_student, p.student, p.non_student)
+    return person("age", period.this_year) >= age_limit
+
+
+def is_caregiver(spm_unit, period, parameters):
+    """Whether each member is an adult, a parent or pregnant."""
+    person = spm_unit.members
+    return (
+        is_adult(spm_unit, period, parameters)
+        | person("is_parent", period.this_year)
+        | person("is_pregnant", period)
+    )
+
+
+def unit_is_everybody(spm_unit, period, parameters):
+    """Whether everybody in the family is in its MFIP unit.
+
+    The unit holds the minor children, their parents and the parents' spouses
+    (142G.17, subd. 2). One adult or one married couple counts as the parents. Two
+    other adults do only if the parent ids of a minor child name both. Another
+    adult isn't in the unit, and a minor parent is in a unit of their own.
+    """
+    person = spm_unit.members
+    year = period.this_year
+    adult = is_adult(spm_unit, period, parameters)
+    adults = person.spm_unit.sum(adult)
+    one_couple = spm_unit.all(~adult | (person.marital_unit.sum(adult) == adults))
+    parent_1, parent_2 = co_resident_parent_indices(person, year)
+    child_of_both = ~adult & (parent_1 >= 0) & (parent_2 >= 0)
+    both_parents = spm_unit.any(child_of_both & (adults == 2))
+    minor_parent = ~adult & person("is_parent", year) & (adults > 0)
+    return (
+        spm_unit.all(in_assistance_unit(spm_unit, period))
+        & (one_couple | both_parents)
+        & ~spm_unit.any(minor_parent)
+    )
+
+
+def has_member_outside_grant(spm_unit, period, parameters):
+    """Whether somebody isn't in the unit, or is no citizen or qualified noncitizen.
+
+    The model sizes the grant by everybody. So such a family keeps the regular
+    SNAP calculation, and no rent subsidy counts against its MFIP cash.
+    """
+    person = spm_unit.members
+    return ~unit_is_everybody(spm_unit, period, parameters) | spm_unit.any(
+        ~person("is_citizen_or_legal_immigrant", period.this_year)
     )

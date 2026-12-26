@@ -13,11 +13,14 @@ class mn_mfip_food_assistance(Variable):
         "The food part of the MFIP grant. A family on MFIP gets it instead of "
         "SNAP, so the snap variable holds it. Income reduces the cash part of the "
         "grant first. The amount is 0 for a family that doesn't take up MFIP, and "
-        "for one with an SSI recipient or a member who is neither a citizen nor a "
-        "qualified noncitizen. MFIP leaves SSI recipients and undocumented members "
-        "out of the grant and SNAP can cover some of them separately, which isn't "
-        "modeled. By law, MFIP food also covers members with another lawful "
-        "status, such as temporary protected status."
+        "for one with a recipient of SSI or Minnesota Supplemental Aid, a member "
+        "who is neither a citizen nor a qualified noncitizen, or a second adult "
+        "who may not be in the MFIP unit. MFIP leaves out the recipients, "
+        "undocumented members and adults other than the parents and their spouses, "
+        "and SNAP can cover some of them separately, which isn't modeled. By law, "
+        "MFIP food also covers members with another lawful status, such as "
+        "temporary protected status. The amount is also 0 where nothing "
+        "shows whether a rent subsidy counts (mn_mfip_rent_subsidy_unclear)."
     )
     unit = USD
     definition_period = MONTH
@@ -53,5 +56,6 @@ class mn_mfip_food_assistance(Variable):
             food_only = spm_unit("mn_mfip", period) == 0
             takes_up = spm_unit("takes_up_tanf_if_eligible", year)
             on_mfip = on_mfip | (food_only & takes_up)
-        outside_grant = has_member_outside_grant(spm_unit, period)
-        return where(on_mfip & ~outside_grant, food, 0)
+        outside_grant = has_member_outside_grant(spm_unit, period, parameters)
+        unclear = spm_unit("mn_mfip_rent_subsidy_unclear", year)
+        return where(on_mfip & ~outside_grant & ~unclear, food, 0)

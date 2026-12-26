@@ -38,7 +38,7 @@ class mn_mfip_snap_without_housing_grant(Variable):
             & (spm_unit("mn_mfip", period) == 0)
             & takes_up_tanf
             & spm_unit("takes_up_snap_if_eligible", year)
-            & ~has_member_outside_grant(spm_unit, period)
+            & ~has_member_outside_grant(spm_unit, period, parameters)
         )
         if not compares.any():
             return 0
