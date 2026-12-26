@@ -101,7 +101,7 @@
     mn_msa_living_arrangement: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
 
 # Minn. Stat. 256D.44 subd. 3(b) sets one standard for a "married couple who
-# live together". The cases below enter no arrangement, except the one that says
+# live together". The cases below enter no arrangement, except those that say
 # so. In January 2027 the standards are $1,090 for one person and $1,635 for a
 # couple, and SSI is $1,029 for one person and $1,544 for a couple.
 
@@ -274,6 +274,150 @@
     # In the facility: $137 - $30 = $107. At home: $1,090 - ($1,029 - $20) = $81.
     mn_msa_person: [107, 81]
     mn_msa: 188
+
+- name: An arrangement entered for 2026 still counts in January 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $700 a month of Social Security.
+      shared: {age: {2026: 72, 2027: 72}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 8_400, 2027: 8_400}, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      # $500 a month of Social Security each.
+      shared_couple_a: {age: {2026: 72, 2027: 72}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 6_000, 2027: 6_000}, mn_msa_living_arrangement: {2026: COUPLE_LIVING_WITH_OTHERS}}
+      shared_couple_b: {age: {2026: 72, 2027: 72}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 6_000, 2027: 6_000}, mn_msa_living_arrangement: {2026: COUPLE_LIVING_WITH_OTHERS}}
+      not_qualifying: {age: {2026: 72, 2027: 72}, mn_msa_living_arrangement: {2026: NONE}}
+    marital_units: &earlier_entry_units
+      shared: {members: [shared]}
+      shared_couple: {members: [shared_couple_a, shared_couple_b]}
+      not_qualifying: {members: [not_qualifying]}
+    tax_units: *earlier_entry_units
+    spm_units: *earlier_entry_units
+    households:
+      shared: {members: [shared], state_code: {2026: MN, 2027: MN}}
+      shared_couple: {members: [shared_couple_a, shared_couple_b], state_code: {2026: MN, 2027: MN}}
+      not_qualifying: {members: [not_qualifying], state_code: {2026: MN, 2027: MN}}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, NONE]
+    # One person: $778.67 - ($700 - $20) = $98.67.
+    # Couple: $1,093.33 - ($1,000 - $20) = $113.33.
+    mn_msa: [98.67, 113.33, 0]
+
+- name: An arrangement entered for January 2026 still counts in February 2026 and the rest of the year.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 72}
+        ssi_countable_resources: {2026: 5_000}
+        social_security_retirement: {2026: 8_400}  # $700 a month.
+        mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_WITH_OTHERS}
+    marital_units:
+      marital_unit:
+        members: [person1]
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MN}
+  output:
+    mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS
+    # $755.33 - ($700 - $20) = $75.33 a month, and 12 x $75.33 = $903.96.
+    mn_msa:
+      2026-02: 75.33
+      2026: 903.96
+
+- name: A couple on the program before 1994 keeps the arrangement entered for January 2026.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: &pre_1994_spouse
+        age: {2026: 72, 2027: 72}
+        mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_ALONE_PRE_1994}
+      person2: *pre_1994_spouse
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MN, 2027: MN}
+  output:
+    mn_msa_living_arrangement:
+      2026-02: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_ALONE_PRE_1994]
+      2027-01: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_ALONE_PRE_1994]
+    # February 2026: $1,597 - ($1,491 - $20) = $126.
+    # January 2027: $1,650 - ($1,544 - $20) = $126.
+    mn_msa:
+      2026-02: 126
+      2027-01: 126
+
+- name: Spouses in two households are individuals living alone when nothing is entered.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 72}
+      person2: {age: 72}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    tax_units: &two_homes
+      first: {members: [person1]}
+      second: {members: [person2]}
+    spm_units: *two_homes
+    households:
+      first: {members: [person1], state_code: MN}
+      second: {members: [person2], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    # Each: $1,090 - ($1,029 - $20) = $81.
+    mn_msa_person: [81, 81]
+
+- name: A facility entered through is_in_medicaid_facility also leaves the spouse at home an individual living alone.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 80
+        # Together too much for SSI, within the $10,000 limit of this aid.
+        ssi_countable_resources: 2_500
+        is_in_medicaid_facility: {2027: true}
+      at_home:
+        age: 72
+        ssi_countable_resources: 2_500
+        social_security_retirement: 12_600  # $1,050 a month.
+    marital_units:
+      marital_unit:
+        members: [in_facility, at_home]
+    tax_units:
+      tax_unit:
+        members: [in_facility, at_home]
+    spm_units:
+      spm_unit:
+        members: [in_facility, at_home]
+    households:
+      household:
+        members: [in_facility, at_home]
+        state_code: MN
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    mn_msa_payment_category: [MEDICAID_FACILITY, INDIVIDUAL_LIVING_ALONE]
+    # In the facility, without income: $137. At home: $1,090 - ($1,050 - $20) = $60.
+    mn_msa_person: [137, 60]
+    mn_msa: 197
 
 - name: A single person is an individual living alone in January 2027.
   period: 2027-01
