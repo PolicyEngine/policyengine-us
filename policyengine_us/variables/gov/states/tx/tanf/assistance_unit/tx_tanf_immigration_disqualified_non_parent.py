@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.tx.tanf.assistance_unit.tx_tanf_immigr
     has_unknown_parent,
     lives_with_named_parent,
     parent_or_stepparent,
+    unmarried_minor_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     linked_child_count,
@@ -37,11 +38,11 @@ class tx_tanf_immigration_disqualified_non_parent(Variable):
         year = period.this_year
         files = person("is_tax_unit_head_or_spouse", period)
         eligible_status = person("is_citizen_or_legal_immigrant", year)
-        # The first also holds for the parent of an unmarried parent under 18, the
-        # second for a parent in a home with two families.
-        is_parent = person(
-            "tx_tanf_immigration_disqualified_parent", period
-        ) | parent_or_stepparent(person, period)
+        # Also in a home with two families.
+        minor_parent = unmarried_minor_parent(person, period, parameters)
+        is_parent = parent_or_stepparent(person, period) | (
+            linked_child_count(person, year, minor_parent) > 0
+        )
 
         child = certifiable_child(person, period)
         unknown = child & has_unknown_parent(person, period)

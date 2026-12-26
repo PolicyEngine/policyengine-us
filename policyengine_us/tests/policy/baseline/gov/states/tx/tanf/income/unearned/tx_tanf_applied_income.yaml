@@ -439,3 +439,48 @@
     # d: 1,000 - 120 - 313 = 567, above the limit of 188.
     tx_tanf_applied_income: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 567, 0]
     tx_regular_tanf: [300, 300, 300, 0]
+
+- name: A second family keeps its grant if the immigrant parent's family files two returns.
+  period: 2026-10
+  input:
+    people:
+      # A couple on two returns, and the husband's sister with her child.
+      e_wife: {<<: *immigrant_sister, person_id: {2026: 141}}
+      e_husband: {<<: *citizen_mother, person_id: {2026: 142}}
+      e_child: {<<: *citizen_child, person_id: {2026: 143}, parent_1_id: {2026: 141}, parent_2_id: {2026: 142}}
+      e_sister: {<<: *citizen_mother, person_id: {2026: 144}}
+      e_cousin: {<<: *cousin, person_id: {2026: 145}, parent_1_id: {2026: 144}, parent_2_id: {2026: 149}}
+      # A grandmother and two daughters, of 17 and 24, who each have a child and a return.
+      f_grandmother: {<<: *immigrant_sister, age: {2026: 45}, person_id: {2026: 151}}
+      f_young_mother: {<<: *citizen_mother, age: {2026: 17}, person_id: {2026: 152}, parent_1_id: {2026: 151}}
+      f_baby: {<<: *citizen_child, age: {2026: 1}, person_id: {2026: 153}, parent_1_id: {2026: 152}}
+      f_mother: {<<: *citizen_mother, age: {2026: 24}, person_id: {2026: 154}, parent_1_id: {2026: 151}}
+      f_child: {<<: *citizen_child, person_id: {2026: 155}, parent_1_id: {2026: 154}}
+    tax_units:
+      e: {members: [e_wife, e_child]}
+      e_husband: {members: [e_husband]}
+      e_sister: {members: [e_sister, e_cousin]}
+      f: {members: [f_grandmother]}
+      f_young: {members: [f_young_mother, f_baby]}
+      f_mother: {members: [f_mother, f_child]}
+    marital_units:
+      e_couple: {members: [e_wife, e_husband]}
+      e_child: {members: [e_child]}
+      e_sister: {members: [e_sister]}
+      e_cousin: {members: [e_cousin]}
+      f_grandmother: {members: [f_grandmother]}
+      f_young_mother: {members: [f_young_mother]}
+      f_baby: {members: [f_baby]}
+      f_mother: {members: [f_mother]}
+      f_child: {members: [f_child]}
+    spm_units:
+      e: {members: &home_e [e_wife, e_husband, e_child, e_sister, e_cousin], is_tanf_enrolled: true}
+      f: {members: &home_f [f_grandmother, f_young_mother, f_baby, f_mother, f_child], is_tanf_enrolled: true}
+    households:
+      e: {members: *home_e, state_code: {2026: TX}}
+      f: {members: *home_f, state_code: {2026: TX}}
+  output:
+    # By law the sister and her child, and the daughter of 24 and hers, are groups of
+    # their own, with 336. The model has one group per home, so the 90% deduction stays:
+    # 477 for two parents and two children, less (1,000 - 120) * 0.1 = 88.
+    tx_regular_tanf: [389, 389]

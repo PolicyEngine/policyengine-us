@@ -47,8 +47,11 @@ def lives_with_another_adult(person, period):
 
 
 def lives_with_another_family(person, period):
-    """Whether the home has a child on another return to which nothing ties the
-    person's return: no spouse there, and no parent and child on either side."""
+    """Whether the home has a child of another family on another return.
+
+    A spouse, or a parent and child, on two returns tie these returns together. A child
+    on a return without such a tie is in another family.
+    """
     year = period.this_year
     files = person("is_tax_unit_head_or_spouse", period)
     child = certifiable_child(person, period)
@@ -63,7 +66,8 @@ def lives_with_another_family(person, period):
         | (linked_child_count(person, year, parent_elsewhere) > 0)
         | (files & spouse_files_elsewhere(person, year))
     )
-    return (person.spm_unit.sum(child) > person.tax_unit.sum(child)) & ~tied
+    elsewhere = person.spm_unit.sum(child) > person.tax_unit.sum(child)
+    return where(tied, person.spm_unit.any(child & ~tied), elsewhere)
 
 
 def shown_parent(person, period):
@@ -106,6 +110,20 @@ def parent_or_stepparent(person, period):
     return parent | (with_parent & ~related)
 
 
+def unmarried_minor_parent(person, period, parameters):
+    """§ 372.403(5): an "unmarried minor parent recipient"."""
+    minor_age = parameters(period).gov.states.tx.tanf.age_threshold.minor_child
+    in_group = person("tx_tanf_eligible_child", period) | person(
+        "tx_tanf_eligible_parent", period
+    )
+    return (
+        shown_parent(person, period)
+        & in_group
+        & (person("age_in_month", period) < minor_age)
+        & ~state_is_married(person, period.this_year)
+    )
+
+
 class tx_tanf_immigration_disqualified_parent(Variable):
     value_type = bool
     entity = Person
@@ -120,9 +138,9 @@ class tx_tanf_immigration_disqualified_parent(Variable):
         "in the home, the filers on the child's return count as the parents, unless "
         "another adult lives there. Then the filer may be a parent or another "
         "relative, so this is false. It is also false if the home has a second "
-        "family with a child, because the model has one certified group per home. It "
-        "is true for a filer whom an id shows to be the parent of an unmarried "
-        "parent under 18 in the certified group."
+        "family with a child, because the model has one certified group per home. In "
+        "a home without one, it is true for a filer whom an id shows to be the parent "
+        "of an unmarried parent under 18 in the certified group."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-201",
@@ -140,16 +158,12 @@ class tx_tanf_immigration_disqualified_parent(Variable):
             person, period
         )
 
-        # § 372.403(5): "parents living with an unmarried minor parent recipient".
-        minor_age = parameters(period).gov.states.tx.tanf.age_threshold.minor_child
-        in_group = person("tx_tanf_eligible_child", period) | person(
-            "tx_tanf_eligible_parent", period
-        )
-        minor_parent = (
-            shown_parent(person, period)
-            & in_group
-            & (person("age_in_month", period) < minor_age)
-            & ~state_is_married(person, year)
-        )
+        # § 372.403(5): "parents living with an unmarried minor parent recipient",
+        # unless the home has a child on a third return.
+        minor_parent = unmarried_minor_parent(person, period, parameters)
+        others = certifiable_child(person, period) & ~person.tax_unit.any(minor_parent)
+        second_family = person.spm_unit.sum(others) > person.tax_unit.sum(others)
         has_minor_parent = linked_child_count(person, year, minor_parent) > 0
-        return files & ~eligible_status & (is_parent | has_minor_parent)
+        return (
+            files & ~eligible_status & (is_parent | (has_minor_parent & ~second_family))
+        )
