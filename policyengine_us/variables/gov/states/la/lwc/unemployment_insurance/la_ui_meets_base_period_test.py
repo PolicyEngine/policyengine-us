@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple,
     reading_error_cents,
@@ -36,9 +37,18 @@ class la_ui_meets_base_period_test(Variable):
         hqw = person("la_ui_high_quarter_wages", period)
         wage_record_fits = ui_wage_record_fits(bpw, hqw)
         base_cents = whole_cents(bpw)
-        # Keep the dollar comparisons where storage can lose a whole cent.
+        # Wages carried from an earlier year grew with incomes, so they have
+        # fractions of a cent.
+        entered = all(
+            has_input_for_period(person.simulation, name, period)
+            for name in ("la_ui_base_period_wages", "la_ui_high_quarter_wages")
+        )
+        # Keep the dollar comparisons for them, and where storage can lose a
+        # whole cent.
         return wage_record_fits & where(
-            (reading_error_cents(bpw) > 0) | (reading_error_cents(hqw) > 0),
+            (not entered)
+            | (reading_error_cents(bpw) > 0)
+            | (reading_error_cents(hqw) > 0),
             (bpw >= p.eligibility.min_base_period_wages)
             & (bpw >= p.eligibility.high_quarter_wage_multiplier * hqw),
             (base_cents >= whole_cents(p.eligibility.min_base_period_wages))
