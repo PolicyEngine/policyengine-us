@@ -1,6 +1,7 @@
 """Check school meal income with generated households and model calculations."""
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
@@ -98,7 +99,7 @@ def _simulation(units):
         }
         groups["households"][str(unit_index)] = {
             "members": members,
-            "state_code": {YEAR: "TN"},
+            "state_code": {YEAR: unit.get("state_code", "TN")},
         }
     builder = SimulationBuilder()
     builder.set_default_period(str(YEAR))
@@ -234,3 +235,65 @@ def test_ancillary_income_measures_keep_the_original_source_sum(people, tanf):
     ):
         actual = np.asarray(simulation.calculate(variable, YEAR), dtype=float)
         np.testing.assert_allclose(actual, [expected], atol=0.01)
+
+
+# At 32 bits, $33,000 and $33,000 plus any of these cents add up to a cent too much.
+MOVED_CENTS = (1, 26, 37, 51, 76, 87)
+
+
+@pytest.mark.parametrize(
+    "first, second",
+    [
+        ("taxable_interest_income", "tax_exempt_interest_income"),
+        ("sstb_self_employment_income", "self_employment_income"),
+    ],
+)
+def test_two_parts_of_a_source_add_up_to_the_cent(first, second):
+    # The reduced-price limits of eight people: $100,178 through June 2026 and
+    # $103,082 from July. Six Georgia children get 6 * 1,119.60 = 6,717.60 for
+    # the year, or half of it from July.
+    units, incomes, meals = [], [], []
+    for limit, up_to, over in ((100_178, 6_717.60, 3_358.80), (103_082, 3_358.80, 0)):
+        for cents in MOVED_CENTS:
+            for extra in (-1, 0, 1):
+                parts = {first: 33_000 + cents / 100, second: 33_000}
+                wages = (100 * (limit - 66_000) - cents + extra) / 100
+                parents = [{"employment_income": wages, **parts}, {}]
+                children = [{"age": age} for age in range(7, 13)]
+                units.append({"people": parents + children, "state_code": "GA"})
+                incomes.append(limit + extra / 100)
+                meals.append(over if extra > 0 else up_to)
+    simulation = _simulation(units)
+    for variable, expected in (
+        ("school_meal_countable_income", incomes),
+        ("school_meal_net_subsidy", meals),
+    ):
+        actual = np.asarray(simulation.calculate(variable, YEAR), dtype=float)
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=0.005)
+
+
+def test_an_entered_total_replaces_its_parts():
+    parts = {"taxable_interest_income": 33_000.01, "tax_exempt_interest_income": 33_000}
+    total = {"interest_income": 40_000.37}
+    actual = _income([{"people": [{**parts, **total}]}, {"people": [total]}])
+    np.testing.assert_allclose(actual, [40_000.37, 40_000.37], rtol=0, atol=0.005)
+
+
+def test_a_loss_lowers_only_its_own_source_to_the_cent():
+    person = {
+        "employment_income": 1_000.10,
+        "self_employment_income": 60_000.37,
+        "sstb_self_employment_income": -10_000.36,
+        "rental_income": -33_000.01,
+        "farm_rent_income": 3_000,
+    }
+    # 1,000.10 + (60,000.37 - 10,000.36) + 0 = 51,000.11.
+    actual = _income([{"people": [person]}])
+    np.testing.assert_allclose(actual, [51_000.11], rtol=0, atol=0.005)
+
+
+def test_wages_too_large_for_cents_at_32_bits_stay_as_stored():
+    # 132,000.37 is stored as 132,000.375. Rounding that up to 132,000.38 would
+    # put this family a cent over $134,606, the limit for eleven people.
+    people = [{"employment_income": 132_000.37}, {"employment_income": 2_605.63}]
+    assert _income([{"people": people}])[0] == 134_606
