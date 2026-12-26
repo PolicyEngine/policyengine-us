@@ -94,8 +94,9 @@ class nv_ui(Variable):
       amount as last corrected (NRS 612.465(1)). If the correction came after
       the new claim was decided, or that year had more than one weekly amount,
       the law does not settle which applies; using the last one is the model's
-      choice. A claimant marked as paid whose prior amount is left at zero
-      gets no benefits.
+      choice. If you leave the prior
+      amount at zero, the test uses the highest weekly maximum in force
+      before this calendar year. Enter the actual amount if pay falls short.
     - Pay to count: pay for any work done since that year began, in any state,
       whether or not unemployment insurance covers the job. Include federal
       work, part-time work while drawing benefits, a job that began before

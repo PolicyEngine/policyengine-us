@@ -296,3 +296,57 @@
         # 10,800 >= 5,500, but < 1.5 x 7,800 = 11,700.
         ut_ui_monetarily_eligible: false
         ut_ui: 0
+
+- name: First claim at the 2025 maximum
+  period: 2025
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 22_100
+    ut_ui_base_period_wages: 34_800
+    ut_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+  output:
+    # The 2025 schedule ends at $777. 9 paid weeks x 777 = 6,993.
+    ut_ui_weekly_benefit_amount: 777
+    ut_ui: 6_993
+
+- name: First claim at the 2024 maximum
+  period: 2024
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 22_000
+    ut_ui_base_period_wages: 33_156
+    ut_ui_quarters_with_wages: 2
+    weeks_unemployed: 14
+  output:
+    # The 2024 schedule ends at $746. .27 x 33,156 = 8,952.12, and 8,952 / 746 = 12
+    # weeks. 12 x 746 = 8,952 is less than 13 paid weeks.
+    ut_ui_weekly_benefit_amount: 746
+    ut_ui_max_weeks: 12
+    ut_ui: 8_952
+
+- name: First claim at the 2023 maximum for 26 weeks
+  period: 2023
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 22_600
+    ut_ui_base_period_wages: 68_930
+    ut_ui_quarters_with_wages: 4
+    weeks_unemployed: 27
+  output:
+    # The 2023 maximum is $712. 26 paid weeks x 712 = 18,512.
+    ut_ui_weekly_benefit_amount: 712
+    ut_ui: 18_512
+
+- name: First claim at the 2018 maximum for 26 weeks
+  period: 2018
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 22_600
+    ut_ui_base_period_wages: 68_930
+    ut_ui_quarters_with_wages: 4
+    weeks_unemployed: 27
+  output:
+    # The 2018 maximum is $543. 26 paid weeks x 543 = 14,118.
+    ut_ui_weekly_benefit_amount: 543
+    ut_ui: 14_118

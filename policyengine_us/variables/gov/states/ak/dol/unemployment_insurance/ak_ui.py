@@ -40,8 +40,9 @@ class ak_ui(Variable):
       year will be used" (8 AAC 85.255(a)), so the new claim's amount plays no
       part. Enter the full amount, before any cut for earnings and without the
       dependent allowance. If the state corrected it, entering the corrected
-      one is the model's choice. A claimant marked as paid whose prior amount
-      is left at zero gets no benefits.
+      one is the model's choice. If you leave the prior
+      amount at zero, the test uses the highest weekly maximum in force
+      before this calendar year. Enter the actual amount if pay falls short.
     - First day: count work from the Sunday that began that year, normally the
       Sunday of the week the claim was filed (AS 23.20.520(4); 8 AAC
       85.100(c)).

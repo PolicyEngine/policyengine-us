@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_prior_weekly_amount import (
+    meets_prior_amount_test,
+)
 
 
 class ut_ui_meets_requalifying_test(Variable):
@@ -13,10 +16,9 @@ class ut_ui_meets_requalifying_test(Variable):
     A claimant not marked as paid in the preceding benefit year, the default,
     meets the test whatever the other inputs say. The statute does not say that
     the earlier year must have paid benefits; the model follows
-    R994-403-104g(3), which lifts the test if it paid none. If the earlier
-    weekly benefit amount is left at zero, the model uses the new one, which is
-    its own choice. Amounts are compared in whole cents. ut_ui says what to
-    enter.
+    R994-403-104g(3), which lifts the test if it paid none. With no earlier
+    amount, use the lower of the new amount and the highest maximum in force
+    before this calendar year. Compare whole cents. ut_ui says what to enter.
     """
 
     value_type = bool
@@ -40,11 +42,13 @@ class ut_ui_meets_requalifying_test(Variable):
         wages = person(
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )
-        # A prior amount left at zero is unknown, so the new one stands in.
-        lower_wba = where(prior_wba > 0, min_(prior_wba, new_wba), new_wba)
-        # Multiply before rounding, so that no rounding error is multiplied.
-        threshold = p.requalifying_wba_multiple * lower_wba.astype(np.float64)
-        threshold_cents = np.round(threshold * 100).astype(int)
-        wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
-        has_requalified = (threshold_cents > 0) & (wage_cents >= threshold_cents)
+        maximum = parameters.gov.states.ut.dws.unemployment_insurance.wba.max_amount
+        has_requalified = meets_prior_amount_test(
+            wages,
+            p.requalifying_wba_multiple,
+            prior_wba,
+            maximum,
+            period.start.year,
+            new_wba,
+        )
         return ~paid_in_prior_benefit_year | has_requalified

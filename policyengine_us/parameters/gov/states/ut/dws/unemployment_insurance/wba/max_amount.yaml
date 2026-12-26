@@ -1,6 +1,22 @@
 description: Utah limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 
 values:
+  # 2015 to 2019 and 2022 come from the federal comparison of state laws of each
+  # January. For 2020, 2021 and 2023 it has the same amounts as Utah's schedules.
+  2015-01-01: 496
+  2016-01-01: 509
+  2017-01-01: 524
+  2018-01-01: 543
+  2019-01-01: 560
+  2020-01-01: 580
+  2021-01-01: 617
+  2022-01-01: 661
+  2023-01-01: 712
+  # The January 2024 schedule ends with "19526.00 and above | 746" and takes effect
+  # "JANUARY 1, 2024 to DECEMBER 31, 2024".
+  2024-01-01: 746
+  # The January 2025 schedule ends with "20332.00 and above | 777".
+  2025-01-01: 777
   # Utah Code § 35A-4-401(2)(b)(ii) caps the weekly benefit at 62.5% of the
   # insured average fiscal year weekly wage during the preceding fiscal year
   # minus $5, disregarding any fraction of $1. The fiscal year 2025 wage was not
@@ -15,6 +31,28 @@ metadata:
   period: week
   label: Utah UI maximum weekly benefit amount
   reference:
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2015
+      href: https://web.archive.org/web/20161222091731/http://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2015.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2016
+      href: https://web.archive.org/web/20161224080333/http://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2016.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2017
+      href: https://web.archive.org/web/20180122203737/https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2017.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2018
+      href: https://web.archive.org/web/20210629144537/https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2018.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2019
+      href: https://web.archive.org/web/20200422070703/https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2019.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2022
+      href: https://web.archive.org/web/20221203024226/https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2022.pdf#page=5
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2020
+      href: https://web.archive.org/web/20200531182247/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2021
+      href: https://web.archive.org/web/20210306032059/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2023
+      href: https://web.archive.org/web/20230322065203/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2024, form 04-13-0123
+      href: https://web.archive.org/web/20240623233407/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2025, form 04-13-0125
+      href: https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
     - title: Utah Code § 35A-4-401(2)(b)(ii)
       href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
     - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126 (Internet Archive copy of July 1, 2026)

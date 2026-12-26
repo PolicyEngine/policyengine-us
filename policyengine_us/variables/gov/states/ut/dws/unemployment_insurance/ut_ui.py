@@ -26,9 +26,9 @@ class ut_ui(Variable):
 
     Years: parameters are read on January 1. DWS publishes the maximum weekly
     benefit and the monetary requirement for benefit years beginning January
-    1 through December 31, and both start on January 1, 2026, so the model
-    covers benefit years from 2026 and holds neither amount for earlier
-    years. DWS had not published its 2027 benefit schedule by December 10,
+    1 through December 31. The model covers benefit years from 2026. It also
+    holds the maximums from 2015 to 2025. It holds no monetary requirement
+    for years before 2026, and runs for them read 2026's. DWS had not published its 2027 benefit schedule by December 10,
     2026, so 2027 and later runs carry the 2026 maximum ($806) and monetary
     requirement ($5,500) forward. DWS's published 2027 taxable wage base of
     $52,700 (75% of the insured average fiscal year wage, § 35A-4-208(2))
@@ -90,7 +90,8 @@ class ut_ui(Variable):
       it, unless the claim itself was canceled (R994-403-102a(2)).
     - Weekly benefit amounts: the model compares the prior amount entered with
       the new one it computes. Enter the full prior amount, before any cut for
-      earnings. If you leave it at zero, the model uses the new amount. That is
+      earnings. If you leave it at zero, the model uses the lower of the new amount
+      and the highest maximum in force before this calendar year. That is
       the model's choice, and it can make the test too strict but never too
       easy. If the state corrected an amount, enter the corrected one, or the
       corrected wages behind the new one; the law does not settle that case, so
