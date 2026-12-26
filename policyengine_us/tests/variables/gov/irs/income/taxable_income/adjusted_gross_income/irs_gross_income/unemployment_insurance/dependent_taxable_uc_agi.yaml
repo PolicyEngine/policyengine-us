@@ -207,3 +207,140 @@
     dependent_taxable_uc_agi: [0, 12_000]
     taxable_unemployment_compensation: [0, 0]
     tax_exempt_unemployment_compensation: [0, -500]
+
+- name: Case 7, a dependent's taxable dependent care benefits and the IRA deduction they allow both count.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        dividend_income: 150_000
+        traditional_ira_contributions: 5_500
+        unemployment_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 3,500 + 2,000 + 150,000 - 5,500 = 150,000, which is not below the
+    # cutoff, so all 5,000 is taxable.
+    dependent_taxable_uc_agi: [0, 150_000]
+    taxable_unemployment_compensation: [0, 5_000]
+
+- name: Case 8, a dependent's taxable dependent care benefits can lift their own AGI over the cutoff.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        dividend_income: 146_000
+        unemployment_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 3,500 + 2,000 + 146,000 = 151,500 (Form 1040 line 1, 3b), above the
+    # cutoff, so all 5,000 is taxable.
+    dependent_taxable_uc_agi: [0, 151_500]
+    taxable_unemployment_compensation: [0, 5_000]
+
+- name: Case 9, a dependent's wages, benefits, interest and dividends add up to $149,999.99.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500.17 plus $1,999.83 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 1_999.83
+        taxable_interest_income: 1_234.57
+        dividend_income: 143_265.42
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 5,500.00 + 1,234.57 + 143,265.42 = 149,999.99,
+    # below the cutoff, so all 6,000 is excluded.
+    taxable_unemployment_compensation: [0, 0]
+
+- name: Case 10, a dependent's wages, benefits, interest and dividends add up to $150,000.00.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500.17 plus $1,999.83 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 1_999.83
+        taxable_interest_income: 1_234.58
+        dividend_income: 143_265.42
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 5,500.00 + 1,234.58 + 143,265.42 = 150,000.00,
+    # not below the cutoff, so all 6,000 is taxable.
+    taxable_unemployment_compensation: [0, 6_000]

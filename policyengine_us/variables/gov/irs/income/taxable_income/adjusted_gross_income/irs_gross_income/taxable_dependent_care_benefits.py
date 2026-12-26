@@ -3,6 +3,39 @@ from policyengine_us.variables.household.income.person.dependent_care_employer_b
     form_2441_line_15,
     form_2441_part_iii_line_15,
 )
+from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
+    _is_supplied,
+)
+
+
+def dependent_line_1e(person, period, parameters):
+    """A tax unit dependent's own Form 1040 line 1e, in whole cents.
+
+    This is the dependent's taxable_dependent_care_benefits: the amount the
+    caller supplied, their reported Form 2441 line 26, or their own line 15.
+    That variable's formula also figures the filer's exclusion, which needs
+    the filing status. The filing status in turn depends on the measures that
+    read the amount here.
+
+    One group differs. Someone in the home who can't care for themselves can
+    be the dependent's own qualifying person: IRC 21(b)(1)(B) disregards IRC
+    152(b)(1), and 21(b)(1)(C) covers a spouse. Benefits for their care can
+    be excluded, and the model does not figure that exclusion. Until line 26
+    is reported, the amount here is zero for such a household.
+    """
+    name = "taxable_dependent_care_benefits"
+    if name not in parameters(period).gov.irs.gross_income.sources:
+        return person.filled_array(0.0)
+    amount = None
+    if _is_supplied(person.simulation, name, period):
+        amount = person.simulation.get_array(name, period)
+    if amount is None:
+        incapable = person("is_incapable_of_self_care", period)
+        may_exclude = person.household.sum(incapable) > incapable.astype(int)
+        computed = where(may_exclude, 0, form_2441_line_15(person, period))
+        reported = person("taxable_dependent_care_benefits_reported", period)
+        amount = where(reported >= 0, reported, computed)
+    return np.round(np.float64(max_(amount, 0)), 2)
 
 
 class taxable_dependent_care_benefits(Variable):

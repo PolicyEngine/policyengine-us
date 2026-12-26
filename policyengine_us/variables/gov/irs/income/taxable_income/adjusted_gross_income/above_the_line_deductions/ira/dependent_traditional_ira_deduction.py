@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
 from policyengine_us.variables.household.expense.retirement.ira_compensation import (
     dependent_ira_compensation,
 )
@@ -43,8 +46,7 @@ class dependent_traditional_ira_deduction(Variable):
         retirement = parameters(period).gov.irs.gross_income.retirement_contributions
         catch_up = person("age", period) >= retirement.catch_up.age_threshold
         dollar_limit = retirement.limit.ira + catch_up * retirement.catch_up.limit.ira
-        # A dependent's own line 1e would need the filer's filing status.
-        compensation = dependent_ira_compensation(person, period)
+        compensation = dependent_ira_compensation(person, period, parameters)
         # The spousal rule never reaches a dependent, so their contributions
         # are figured on their own limit. This avoids the filer's filing
         # status, which itself depends on who is a dependent.
@@ -58,18 +60,26 @@ class dependent_traditional_ira_deduction(Variable):
         # IRC 219(g)(3)(A): modified AGI is figured without this deduction and
         # after IRC 86, so it includes the taxable Social Security figured
         # before the IRA deduction (Pub. 590-A, Appendix B, Worksheet 1).
-        income, deductions = dependent_income_and_deductions(person, period, parameters)
+        # Whole cents, because the phaseout moves in $10 steps.
+        income, deductions = dependent_income_and_deductions(
+            person, period, parameters, whole_cents=True
+        )
         other_deductions = [
             d for d in deductions if d != "dependent_traditional_ira_deduction"
         ]
-        agi_before_ira = income - add(person, period, other_deductions)
+        # Line 1e counts, because 219(g)(3)(A)(ii) does not set IRC 129 aside.
+        agi_before_ira = (
+            income
+            + dependent_line_1e(person, period, parameters)
+            - np.round(np.float64(add(person, period, other_deductions)), 2)
+        )
         taxable_social_security = dependent_taxable_social_security_amount(
             person,
             period,
             parameters,
             agi_before_ira + person("tax_exempt_interest_income", period),
         )
-        magi = (agi_before_ira + taxable_social_security).astype(np.float64)
+        magi = np.round(agi_before_ira + taxable_social_security, 2)
         fraction = clip((magi - start) / width, 0, 1)
         # Section 219(g)(2)(C) rounds the reduction down to a multiple of $10.
         reduction = (

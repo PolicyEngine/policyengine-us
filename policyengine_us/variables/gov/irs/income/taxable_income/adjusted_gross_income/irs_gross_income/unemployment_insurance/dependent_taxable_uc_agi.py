@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     dependent_income_and_deductions,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
 
 
 class dependent_taxable_uc_agi(Variable):
@@ -36,7 +39,11 @@ class dependent_taxable_uc_agi(Variable):
         # exclusions for the filer (gov.irs.ald.filer_amounts_recorded_on_
         # dependents), and IRC 221(c) denies a dependent the student loan
         # interest deduction.
-        income, deductions = dependent_income_and_deductions(person, period, parameters)
+        income, deductions = dependent_income_and_deductions(
+            person, period, parameters, whole_cents=True
+        )
+        # The dependent's own taxable dependent care benefits are part of it.
+        income = income + dependent_line_1e(person, period, parameters)
         # IRC 85(c)(2)(B): without regard to section 85, so without the
         # compensation (worksheet line 2 leaves out Schedule 1, line 7).
         income -= max_(0, person("total_unemployment_compensation", period))

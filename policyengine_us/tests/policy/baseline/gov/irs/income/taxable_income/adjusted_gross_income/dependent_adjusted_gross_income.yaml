@@ -227,3 +227,122 @@
     # line 15: 300 - 100 = 200, which goes on their Form 1040 line 1e. AGI is
     # 6,000 of box 1 wages plus 200.
     dependent_adjusted_gross_income: [0, 0, 6_200]
+
+- name: 2025, taxable dependent care benefits count when figuring the dependent's taxable Social Security
+  # IRC 86(b)(2) starts from AGI and does not set section 129 aside.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 17
+        is_tax_unit_dependent: true
+        # Box 1 wages of $13,000 plus $1,000 in box 10.
+        employment_income: 14_000
+        dependent_care_employer_benefits: 1_000
+        social_security_survivors: 24_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # 13,000 + 1,000 = 14,000; 14,000 + 24,000 / 2 - 25,000 = 1,000, and half
+    # of it is taxable. AGI: 14,000 + 500.
+    dependent_taxable_ss_magi: [0, 14_000]
+    dependent_taxable_social_security: [0, 500]
+    dependent_adjusted_gross_income: [0, 14_500]
+
+- name: 2025, taxable Social Security with benefits and an IRA deduction that takes them out again
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_interest_income: 14_000
+        social_security_survivors: 24_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # 3,500 + 2,000 + 14,000 - 5,500 = 14,000, so 500 is taxable as above.
+    dependent_taxable_ss_magi: [0, 14_000]
+    dependent_taxable_social_security: [0, 500]
+    dependent_adjusted_gross_income: [0, 14_500]
+
+- name: 2025, the same survivor without dependent care benefits has no taxable Social Security
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 13_000
+        social_security_survivors: 24_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # 13,000 + 12,000 = 25,000, the base amount.
+    dependent_taxable_social_security: [0, 0]
+    dependent_adjusted_gross_income: [0, 13_000]
+
+- name: 2025, with a brother who can't care for himself, line 1e waits for a reported line 26
+  # IRC 21(b)(1)(B) lets a dependent have such a qualifying person, so these
+  # benefits could be excluded. The model does not figure that exclusion.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 14_000
+        dependent_care_employer_benefits: 1_000
+        social_security_survivors: 24_000
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    # 13,000 + 24,000 / 2 = 25,000, the base amount.
+    dependent_taxable_ss_magi: [0, 13_000, 0]
+    dependent_taxable_social_security: [0, 0, 0]
