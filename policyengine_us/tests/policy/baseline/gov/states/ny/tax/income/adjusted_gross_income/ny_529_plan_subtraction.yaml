@@ -1,0 +1,44 @@
+- name: New York 529 subtraction for joint above the cap
+  period: 2025
+  input:
+    state_code: NY
+    filing_status: JOINT
+    investment_in_529_plan: 20_000
+  output:
+    ny_529_plan_subtraction: 10_000
+
+- name: New York 529 subtraction for head of household above the cap
+  period: 2025
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    investment_in_529_plan: 20_000
+  output:
+    ny_529_plan_subtraction: 5_000
+
+- name: New York 529 subtraction for separate above the cap
+  period: 2025
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    investment_in_529_plan: 20_000
+  output:
+    ny_529_plan_subtraction: 5_000
+
+- name: New York 529 subtraction for surviving spouse above the cap
+  period: 2025
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 20_000
+  output:
+    ny_529_plan_subtraction: 5_000
+
+- name: New York 529 subtraction for single below the cap
+  period: 2025
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    investment_in_529_plan: 3_000
+  output:
+    ny_529_plan_subtraction: 3_000

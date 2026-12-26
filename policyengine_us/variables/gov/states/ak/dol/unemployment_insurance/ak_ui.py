@@ -2,22 +2,177 @@ from policyengine_us.model_api import *
 
 
 class ak_ui(Variable):
-    """Annual Alaska regular Unemployment Insurance benefit.
+    documentation = """
+    Annual Alaska regular Unemployment Insurance benefit.
 
-    Not modeled: the choice among the standard, alternate (AS 23.20.520(3))
-    and extended (AS 23.20.376(a)) base periods, since the wage inputs describe
-    whichever applies, and the AS 23.20.376(b) limit on benefits from wages
-    before the standard base period; non-monetary eligibility;
-    disqualifications; pension, severance, and workers' compensation offsets;
-    Extended Benefits, training extensions, work sharing; infirm adult
-    dependents; custody and support tests; mid-year dependent changes; claims
-    filed before January 3, 2027, which keep their earlier benefit amounts; and
-    the yearly increase in the maximum benefit after 2027 (HB 302, section 12).
+    Later benefit years. "An individual may not receive benefits under this
+    chapter in two successive benefit years unless (1) the individual has
+    performed services, whether or not in "employment" as defined in AS
+    23.20.525, after the beginning of the first benefit year; and (2) the
+    individual has earned wages for those services equal to at least eight
+    times the individual's weekly benefit amount, excluding an allowance for
+    dependents" (AS 23.20.381(g)). Enter that history in
+    unemployment_insurance_received_in_prior_benefit_year,
+    unemployment_insurance_prior_weekly_benefit_amount and
+    unemployment_insurance_wages_since_prior_benefit_year. Wages entered in
+    unemployment_insurance_insured_wages_since_prior_benefit_year count too:
+    the model reads the larger of the two totals. The defaults describe a first
+    claim. Where those inputs' own notes differ from these, follow these for
+    Alaska.
+    - Which earlier year: the most recent Alaska one before this claim. Mark
+      unemployment_insurance_received_in_prior_benefit_year true if Alaska paid
+      any part of any week of it, on a combined-wage claim too (20 C.F.R.
+      § 616.8(a)). A year that paid nothing, or in which the claimant served
+      only the unpaid waiting week, does not trigger the test. A year under
+      another state's law does not count, because the rule covers benefits
+      "under this chapter".
+    - Not settled about that year, so these are the model's choices. If it paid
+      nothing but an older year did, leave the input false: the model reads
+      "successive" as next in order, and the unpaid year comes between. If it
+      paid benefits but ended long ago, it still counts, because it is still
+      the one before. If it paid benefits based on federal service, it counts.
+      If its benefits were later repaid, it still counts, unless the state
+      canceled the claim. Under 8 AAC 85.075(f) that takes a request within the
+      benefit year, repayment of all benefits that cannot be charged to a new
+      benefit year, and an end to any disqualification for quitting,
+      misconduct, refusing work or misrepresentation.
+    - Prior weekly benefit amount: "The benefit amount of the first benefit
+      year will be used" (8 AAC 85.255(a)), so the new claim's amount plays no
+      part. Enter the full amount, before any cut for earnings and without the
+      dependent allowance. If the state corrected it, entering the corrected
+      one is the model's choice. A claimant marked as paid whose prior amount
+      is left at zero gets no benefits.
+    - First day: count work from the Sunday that began that year, normally the
+      Sunday of the week the claim was filed (AS 23.20.520(4); 8 AAC
+      85.100(c)).
+    - Pay to count: gross wages and commissions for any work done since then,
+      in any state, whether or not unemployment insurance covers the job, and
+      part-time work while drawing benefits. The rule says "earned", so the
+      model counts pay for that work that has not been received yet.
+    - Tips: AS 23.20.530(a) treats them as wages only to the extent they are
+      reported to the employer. The state's manual counts unreported tips too,
+      but for weekly claims. Whether they count here is not settled; the model
+      counts whatever is entered.
+    - Federal work: civilian and military service count. That is the model's
+      reading; we found no Alaska source on it. For military service, enter the
+      pay and allowances in the federal schedule that 5 U.S.C. § 8521(a)(2)
+      describes, not actual pay or basic pay alone. Use the pay grade at the
+      latest discharge or release, and the schedule that applied when the first
+      claim for the new benefit year was filed. Federal law sets that amount
+      for a claim based on the service; using it for this test is the model's
+      choice.
+    - Pay to leave out of both pay inputs, under 8 AAC 85.255(b) and (c):
+      "bonuses, dismissal pay, vacation pay, back pay awards, terminal or
+      accrued leave, or any other remuneration that is not payment for services
+      performed after the beginning of the first benefit year"; interest
+      income and earnings from capital; jury duty; self-employment; and the
+      family work and other payments below.
+    - The statute is wider. AS 23.20.530(a) says that wages include pay from
+      "self-employment" and "bonuses, back pay". The state applies its
+      regulation, and the model follows it. Its manual says that "earnings from
+      self-employment do not serve to meet the requalification amount", and
+      treats work as self-employment only if it is free of the direction and
+      control of the person it is done for, outside that person's usual course
+      or place of business, and part of the worker's own ongoing business.
+    - Severance: leave it out, whether or not the employer had to pay it. The
+      model reads the regulation's "dismissal pay" as covering severance, and
+      the regulation makes no exception for pay that is owed. The statute
+      is narrower here. Of dismissal pay, it takes out of wages only
+      "dismissal payments that the employing unit is not legally required to
+      make" (AS 23.20.530(b)(8)).
+    - Family work to leave out (AS 23.20.526(a)(4)): work for the claimant's
+      son, daughter or spouse; work for a parent or legal guardian, if the
+      claimant was under 21, was a full-time student during eight of the last
+      12 months and intends to be one again within the next four months; and
+      work by a child under 18 for a mother or father.
+    - Payments that are not wages (AS 23.20.530(b)): payments under an
+      employer's plan for its workers generally, or a class of them, for
+      retirement, sickness or accident disability, related medical or hospital
+      costs, or death; other employer payments on account of retirement;
+      sickness, disability or medical payments made more than six calendar
+      months after the last month worked; payments to or from a qualifying
+      annuity plan, or a tax-exempt 401(a) trust unless they pay someone for
+      working for the trust; the worker's Social Security and Medicare tax, if
+      the employer pays it without deducting it; noncash pay for work outside
+      the employer's trade or business; payments, other than vacation or sick
+      pay, made after the month the worker turns 65 for a period without work;
+      plan payments that supplement unemployment benefits; living costs while
+      working away from home, up to actual expenses; pay for inactive service
+      in the Alaska National Guard or Naval Militia; cafeteria-plan payments
+      that would not otherwise be wages; and educational assistance that the
+      worker can reasonably expect to exclude from income under 26 U.S.C.
+      § 127(b).
+    - Not settled: a bonus, vacation pay or back pay award earned wholly by
+      work since that year began. Leaving it out is the model's choice. Nor
+      does the regulation name holiday or sick pay, or say whether a crew share
+      from commercial fishing is wages or self-employment. The model counts
+      whatever is entered.
+    - Work after the new claim is filed: the law sets no last day, so counting
+      it is the model's choice. If later work is what meets the test, count in
+      weeks_unemployed only the weeks from then on, the unpaid waiting week
+      included, because a week under a disqualification cannot serve as the
+      waiting week (AS 23.20.520(22)).
+    - A claim that fails the test gets no benefits, and the model shows a
+      weekly benefit amount of zero, though Alaska may still set one. Whether
+      the claim starts a benefit year is not settled. AS 23.20.520(4) and (18)
+      start one once the base-period tests are met, and 8 AAC 85.010(a)(14)
+      leaves this test to a separate, nonmonetary determination. But the manual
+      says that a 1998 Tribunal decision (98 1519) denied "the establishment
+      of the new claim", because the claimant's only later work was
+      self-employment, which the regulation's wording rules out. The model
+      takes the first reading, so keep describing the same claim until that
+      year ends.
+
+    Claims that continue past January 1, and later claims. Each calendar year
+    is worked out on its own.
+    - The claim history carries over: a later year without its own values keeps
+      the last ones entered, in the same dollars. For a continuing claim, keep
+      describing the same earlier year, add pay earned since the entry was
+      made, and do not mark the claim's own benefit year as an earlier one.
+    - Enter ak_ui_base_period_wages and ak_ui_high_quarter_wages again for the
+      new year. Left out, they grow with incomes, which can change the weekly
+      benefit amount. Also enter the new year's own weeks_unemployed, which
+      otherwise keeps the last number entered, and ak_ui_gross_weekly_earnings,
+      which grows with incomes when carried over, so enter it even if it has
+      not changed. ak_ui_quarters_with_wages keeps the last count.
+    - The model takes off a new waiting week and gives a new maximum benefit in
+      each calendar year, whatever the claim has already used.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false,
+      and the earlier value is lost. That includes the claim history and
+      ak_ui_quarters_with_wages. So enter that input for all of them.
+    - For a different claim, enter that claim's own history. If the claim
+      described before it paid benefits, that claim's benefit year is now the
+      earlier one. Enter every history input again, with false or zero for one
+      that does not apply: each keeps the last value entered. Set the history
+      inputs to false and zero only if no Alaska benefit year came before the
+      claim or the most recent one paid nothing.
+
+    Amounts for 2027. A claim filed before January 3, 2027 keeps the amounts
+    set when it was made, but the model uses the calendar year's, and entering
+    the inputs again does not change that. For such a claim's weeks in 2027,
+    the model pays too much in two cases. If adjusted base-period wages are
+    $21,250 or more, the weekly benefit amount is up to $100 too high. If there
+    are dependents, the allowance is $48 a week too high for each, up to three.
+    The maximum benefit is then too high as well. None of this affects the test
+    for a later benefit year.
 
     The 2027 benefit table and dependent allowance take effect only if the U.S.
     Secretary of Labor approves them, or finds approval unnecessary, by July 1,
     2027 (HB 302, section 17). A search on December 22, 2026 found no published
-    determination; the state has announced them for claims from January 3, 2027.
+    determination; the state has announced them for claims from January 3,
+    2027.
+
+    Not modeled: the choice among the standard, alternate (AS 23.20.520(3))
+    and extended (AS 23.20.376(a)) base periods, since the wage inputs describe
+    whichever applies, and the AS 23.20.376(b) limit on benefits from wages
+    before the standard base period; non-monetary eligibility and
+    disqualifications, other than the test for a later benefit year; pension,
+    severance, and workers' compensation offsets; Extended Benefits, training
+    extensions, work sharing; infirm adult dependents; custody and support
+    tests; mid-year dependent changes; the earlier benefit amounts that claims
+    filed before January 3, 2027 keep; and the yearly increase in the maximum
+    benefit after 2027 (HB 302, section 12).
 
     Dependent approximation: the head and the spouse each count every
     tax-unit dependent under 18. The law limits dependents to the claimant's
@@ -25,9 +180,9 @@ class ak_ui(Variable):
     model also counts dependent grandchildren, siblings, or other relatives
     without a court-ordered guardianship, and does not test marital status.
 
-    Microsimulation limitation: wage, quarter, weekly-earnings, and claimed-week
-    inputs default to zero and are not imputed, so this program is inert in
-    dataset runs unless those inputs are supplied.
+    Microsimulation limitation: wage, quarter, weekly-earnings, claimed-week
+    and claim-history inputs default to zero or false and are not imputed, so
+    this program is inert in dataset runs unless those inputs are supplied.
     """
 
     value_type = float
@@ -39,6 +194,25 @@ class ak_ui(Variable):
     reference = (
         "https://www.akleg.gov/basis/statutes.asp#23.20.350",
         "https://www.akleg.gov/basis/statutes.asp#23.20.375",
+        # The test for a later benefit year
+        "https://www.akleg.gov/basis/statutes.asp#23.20.381",
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.255",
+        # Benefit years, waiting weeks, family work and wages
+        "https://www.akleg.gov/basis/statutes.asp#23.20.520",
+        "https://www.akleg.gov/basis/statutes.asp#23.20.526",
+        "https://www.akleg.gov/basis/statutes.asp#23.20.530",
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.010",
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.075",
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.100",
+        # Benefit Policy Manual, Miscellaneous 60.05 C, 375.05 C and 375.5 A
+        "https://labor.alaska.gov/unemployment/policy/Misc.html",
+        "https://www.law.cornell.edu/cfr/text/20/616.8",
+        "https://www.law.cornell.edu/uscode/text/5/8502",
+        "https://www.law.cornell.edu/uscode/text/5/8521",
+        # Extended base periods, HB 302 and the 2027 notice
+        "https://www.akleg.gov/basis/statutes.asp#23.20.376",
+        "https://www.akleg.gov/basis/Bill/Text/34?Hsid=HB0302Z",
+        "https://labor.alaska.gov/unemployment/",
     )
 
     def formula(person, period, parameters):

@@ -113,6 +113,8 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # EAEDC uses verified equity balances and approved facility rates.
     "ma_eaedc_reported_non_home_equity",
     "ma_eaedc_rest_home_daily_rate",
+    # Mississippi TANF compares a reported equity balance with a fixed limit.
+    "ms_tanf_reported_real_estate_equity",
     # 42 U.S.C. § 1396r-5(c)(1)(A): the institutionalization resource snapshot
     # is legally fixed at the start of continuous institutionalization and must
     # not be uprated by AGI across calendar years.

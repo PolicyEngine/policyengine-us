@@ -54,6 +54,25 @@ VERMONT_INPUTS_BY_FY = {
             "aged": (850_130.42426412 * 0.2126) / 9_651.609,
         },
     },
+    2024: {
+        "total_spending_billions": 2.015073283,
+        # Exhibit 14 FY 2024 enrollment (thousands, unrounded Excel values)
+        "enrollment_thousands": {
+            "children": 66.192,
+            "new_adult_group": 77.411,
+            "other_adults": 12.506,
+            "disabled": 21.447,
+            "aged": 23.68,
+        },
+        # Exhibit 21 / Exhibit 14 FY 2024 national per-enrollee spending ($ thousands)
+        "national_per_capita_thousands": {
+            "children": (888_616.55499410 * 0.1520) / 34_170.197595,
+            "new_adult_group": (888_616.55499410 * 0.2104) / 26_641.416,
+            "other_adults": (888_616.55499410 * 0.1097) / 18_460.281,
+            "disabled": (888_616.55499410 * 0.2985) / 9_169.566,
+            "aged": (888_616.55499410 * 0.2294) / 10_214.5,
+        },
+    },
 }
 
 
@@ -125,6 +144,6 @@ def get_spending_breakdown_with_metadata(fiscal_year: int = 2023):
 
 
 if __name__ == "__main__":
-    for fy in (2022, 2023):
+    for fy in (2022, 2023, 2024):
         vermont_breakdown = get_spending_breakdown_with_metadata(fy)
         print(f"FY {fy}: {vermont_breakdown}")

@@ -21,4 +21,6 @@ class fl_tca_net_income_eligible(Variable):
         # eligible. The boundary is <=, not strict <.
         countable_income = spm_unit("fl_tca_countable_income", period)
         payment_standard = spm_unit("fl_tca_payment_standard", period)
-        return countable_income <= payment_standard
+        # Compare in whole half cents, as fl_tca does, to clear float32 noise.
+        surplus = (countable_income - payment_standard).astype(np.float64)
+        return np.rint(surplus * 200) <= 0

@@ -127,3 +127,1154 @@
   output:
     ma_ccfa_income_eligible:
       2020-01: true
+
+- name: Case 9, the 2026 SMI update takes effect in October.
+  # $97,000 / 12 = $8,083.33. For two people, the monthly ceiling goes
+  # from $7,994 in EEC's FY2026 chart to $8,273 in its FY2027 chart.
+  period: 2026
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income_before_lsr:
+          2026: 97_000
+        weekly_hours_worked_before_lsr:
+          2026: 30
+      child:
+        age:
+          2026: 3
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code:
+          2026: MA
+        county_str:
+          2026: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_income_eligible:
+      2026-09: false
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    ma_ccfa_eligible:
+      2026-09: false
+      2026-10: true
+
+- name: Case 10, annual wages below and above the two-person monthly ceiling.
+  # $95,921.99 / 12 rounds to $7,993.50 and $95,940 / 12 = $7,995.
+  # The EEC FY2026 monthly ceiling is $7,994.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: MA
+    axes:
+      - - name: employment_income_before_lsr
+          min: 95_921.99
+          max: 95_940
+          count: 2
+          period: 2026
+  output:
+    ma_ccfa_countable_income: [7_993.50, 7_995.00]
+    ma_ccfa_income_eligible: [true, false]
+
+- name: Case 11, a family of six qualifies below the published ceiling.
+  # $15,516.7925 is below the EEC FY2026 monthly ceiling of $15,517.
+  period: 2026-01
+  input:
+    spm_unit_size: 6
+    state_code: MA
+    ma_ccfa_countable_income: 15_516.7925
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: Case 12, a family of ten fails above the published ceiling.
+  # $16,927.41 exceeds the EEC FY2026 monthly ceiling of $16,927.
+  period: 2026-01
+  input:
+    spm_unit_size: 10
+    state_code: MA
+    ma_ccfa_countable_income: 16_927.41
+  output:
+    ma_ccfa_income_eligible: false
+
+- name: Case 13, a family of eleven fails above the published ceiling.
+  # $17,280.064375 exceeds the EEC FY2026 monthly ceiling of $17,280.
+  period: 2026-01
+  input:
+    spm_unit_size: 11
+    state_code: MA
+    ma_ccfa_countable_income: 17_280.064375
+  output:
+    ma_ccfa_income_eligible: false
+
+- name: Case 14, the 2024 SMI update takes effect in October.
+  # $52,000 / 12 = $4,333.33. At 50% SMI for two people, the monthly
+  # ceiling goes from $4,122 in FY2024 to $4,468 in FY2025.
+  period: 2024
+  input:
+    spm_unit_size:
+      2024: 2
+    state_code:
+      2024: MA
+    ma_ccfa_countable_income:
+      2024: 52_000
+  output:
+    ma_ccfa_income_eligible:
+      2024-09: false
+      2024-10: true
+      2024-11: true
+      2024-12: true
+
+- name: Case 15, the 2025 SMI update takes effect in October.
+  # $55,000 / 12 = $4,583.33. At 50% SMI for two people, the monthly
+  # ceiling goes from $4,468 in FY2025 to $4,702 in FY2026.
+  period: 2025
+  input:
+    spm_unit_size:
+      2025: 2
+    state_code:
+      2025: MA
+    ma_ccfa_countable_income:
+      2025: 55_000
+  output:
+    ma_ccfa_income_eligible:
+      2025-09: false
+      2025-10: true
+      2025-11: true
+      2025-12: true
+
+- name: Case 16, both incomes exceed the eleven-person FY2027 ceiling.
+  # $17,883.364625 and $17,883.37 both exceed EEC's $17,883 ceiling.
+  period: 2026-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      family:
+        members: [person1]
+        spm_unit_size:
+          2026: 11
+    households:
+      family:
+        members: [person1]
+        state_code:
+          2026: MA
+    axes:
+      - - name: ma_ccfa_countable_income
+          min: 17_883.364625
+          max: 17_883.37
+          count: 2
+          period: 2026-10
+  output:
+    ma_ccfa_income_eligible: [false, false]
+
+- name: October 2021 uses the FY2022 table.
+  # For two people, $3,650 is below the new $3,719 entry limit.
+  period: 2021-10
+  input:
+    state_code:
+      2021: MA
+    spm_unit_size:
+      2021: 2
+    ma_ccfa_countable_income: 3_650
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: October 2022 uses the FY2023 table.
+  # For two people, $3,719 < $3,800 <= $3,852.
+  period: 2022
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_ccfa_countable_income:
+      2022-09: 3_800
+      2022-10: 3_800
+  output:
+    ma_ccfa_income_eligible:
+      2022-09: false
+      2022-10: true
+
+- name: October 2023 uses the FY2024 table for a housed family.
+  # For two people, $3,852 < $4,000 <= $4,122.
+  period: 2023
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_ccfa_countable_income:
+      2023-09: 4_000
+      2023-10: 4_000
+  output:
+    ma_ccfa_income_eligible:
+      2023-09: false
+      2023-10: true
+
+- name: One cent above the October 2023 entry limit.
+  # For two people, $4,122.01 exceeds the FY2024 limit of $4,122.
+  period: 2023-10
+  input:
+    state_code:
+      2023: MA
+    spm_unit_size:
+      2023: 2
+    ma_ccfa_countable_income: 4_122.01
+  output:
+    ma_ccfa_income_eligible: false
+
+- name: A family of two qualifies at the FY2025 entry limit.
+  # $4,468 equals the published monthly 50% limit.
+  period: 2024-10
+  input:
+    state_code:
+      2024: MA
+    spm_unit_size:
+      2024: 2
+    ma_ccfa_countable_income: 4_468
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: A family of two qualifies at the January 2026 limit.
+  # $7,994 equals the published monthly 85% limit.
+  period: 2026-01
+  input:
+    state_code:
+      2026: MA
+    spm_unit_size:
+      2026: 2
+    ma_ccfa_countable_income: 7_994
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: A family of two qualifies for a benefit at the FY2027 limit.
+  # $8,273 equals the published monthly limit. Monthly expenses are
+  # $14,400 / 12 = $1,200. The benefit is $1,200 - $300 = $900.
+  # The maximum benefit is $1,250 - $300 = $950.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        weekly_hours_worked_before_lsr:
+          2026: 30
+      child:
+        age:
+          2026: 3
+        ma_ccfa_maximum_reimbursement: 1_250
+    spm_units:
+      family:
+        members: [parent, child]
+        ma_ccfa_countable_income: 8_273
+        ma_ccfa_total_copay: 300
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 14_400
+    households:
+      family:
+        members: [parent, child]
+        state_code:
+          2026: MA
+        county_str:
+          2026: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_income_eligible: true
+    ma_ccfa_eligible: true
+    ma_ccfa: 900
+    ma_ccfa_maximum_benefit_amount: 950
+
+- name: The eleven-person FY2027 limit includes equality.
+  # $17,883 equals the published monthly limit. $17,883.01 exceeds it.
+  period: 2026
+  input:
+    state_code: MA
+    spm_unit_size: 11
+    ma_ccfa_countable_income:
+      2026-10: 17_883.01
+      2026-11: 17_883
+  output:
+    ma_ccfa_income_eligible:
+      2026-10: false
+      2026-11: true
+
+- name: Both parents' wages put the family one cent over the FY2027 limit.
+  # ($61,314.06 + $61,314.06) / 12 = $10,219.01 > $10,219.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1:
+        age:
+          2026: 35
+        employment_income_before_lsr:
+          2026: 61_314.06
+      parent2:
+        age:
+          2026: 35
+        employment_income_before_lsr:
+          2026: 61_314.06
+      child:
+        age:
+          2026: 3
+    spm_units:
+      family:
+        members: [parent1, parent2, child]
+    tax_units:
+      family:
+        members: [parent1, parent2, child]
+        filing_status:
+          2026: JOINT
+    households:
+      home:
+        members: [parent1, parent2, child]
+        state_code:
+          2026: MA
+  output:
+    ma_ccfa_countable_income: 10_219.01
+    ma_ccfa_income_eligible: false
+
+- name: An explicit annual SMI input sets the income limit.
+  # $120,000 / 12 * 0.85 = $8,500, so $8,200 qualifies.
+  period: 2026-01
+  input:
+    state_code:
+      2026: MA
+    spm_unit_size:
+      2026: 2
+    hhs_smi: 120_000
+    ma_ccfa_countable_income: 8_200
+  output:
+    hhs_smi: 10_000
+    ma_ccfa_income_eligible: true
+
+- name: A one-person family uses the HHS estimate in October 2023.
+  # The FFY 2022-2024 plan lists no one-person amount. The entry estimate
+  # is $145,491 * 52% * 50% / 12 = $3,152.305, which rounds to $3,152.
+  period: 2023
+  input:
+    state_code: MA
+    spm_unit_size: 1
+    ma_ccfa_countable_income:
+      2023-10: 3_152
+      2023-11: 3_152.01
+  output:
+    ma_ccfa_income_eligible:
+      2023-10: true
+      2023-11: false
+
+- name: The one-person entry limit applies from October 2024.
+  # The FFY 2025-2027 plan lists $3,416. The HHS estimate would be $3,416.40.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 1
+    ma_ccfa_countable_income:
+      2024-10: 3_416
+      2024-11: 3_416.30
+  output:
+    ma_ccfa_income_eligible:
+      2024-10: true
+      2024-11: false
+
+- name: The one-person 85 percent limit applies from October 2025.
+  # Amendment 1 lists $6,112. The HHS estimate would be $6,112.68.
+  period: 2025
+  input:
+    state_code: MA
+    spm_unit_size: 1
+    ma_ccfa_enrolled: true
+    ma_ccfa_countable_income:
+      2025-10: 6_112
+      2025-11: 6_112.50
+  output:
+    ma_ccfa_income_eligible:
+      2025-10: true
+      2025-11: false
+
+- name: An enrolled family of six uses the FY2025 table.
+  # The 85% limit is $14,743. The HHS estimate would be $14,743.08.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 6
+    ma_ccfa_enrolled: true
+    ma_ccfa_countable_income:
+      2024-10: 14_743
+      2024-11: 14_743.05
+  output:
+    ma_ccfa_income_eligible:
+      2024-10: true
+      2024-11: false
+
+- name: A new family of eight uses the FY2025 table.
+  # The 50% limit is $9,067. The HHS estimate would be $9,066.60.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 8
+    ma_ccfa_countable_income:
+      2024-10: 9_067
+      2024-11: 9_067.01
+  output:
+    ma_ccfa_income_eligible:
+      2024-10: true
+      2024-11: false
+
+- name: A family of thirteen uses the HHS estimate in October 2026.
+  # EEC's table stops at twelve people. 45 CFR 96.85(b) gives 132% plus 3%
+  # for each of seven more people. The estimate is
+  # $171,749 * 153% * 85% / 12 = $18,613.298, which rounds to $18,613.
+  period: 2026
+  input:
+    state_code: MA
+    spm_unit_size: 13
+    ma_ccfa_countable_income:
+      2026-10: 18_613
+      2026-11: 18_613.01
+  output:
+    ma_ccfa_income_eligible:
+      2026-10: true
+      2026-11: false
+
+- name: A new family of thirteen uses the HHS estimate at the 50 percent rate.
+  # $165,955 * 153% * 50% / 12 = $10,579.631, which rounds to $10,580.
+  period: 2025
+  input:
+    state_code: MA
+    spm_unit_size: 13
+    ma_ccfa_countable_income:
+      2025-10: 10_580
+      2025-11: 10_580.01
+  output:
+    ma_ccfa_income_eligible:
+      2025-10: true
+      2025-11: false
+
+- name: The HHS estimate applies after the FY2027 table ends.
+  # EEC has not published an FY2028 table. The estimate still uses the
+  # FFY 2027 median: $171,749 * 68% * 85% / 12 = $8,272.577,
+  # which rounds to $8,273.
+  period: 2027
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_ccfa_countable_income:
+      2027-10: 8_273
+      2027-11: 8_273.01
+  output:
+    ma_ccfa_income_eligible:
+      2027-10: true
+      2027-11: false
+
+- name: An explicit annual SMI input includes income at the limit.
+  # $120,000 / 12 * 85% = $8,500.
+  period: 2026
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    hhs_smi: 120_000
+    ma_ccfa_countable_income:
+      2026-01: 8_500
+      2026-02: 8_500.01
+  output:
+    ma_ccfa_income_eligible:
+      2026-01: true
+      2026-02: false
+
+- name: A new applicant with a disabled child uses the published 85 percent limit.
+  # The October 2025 limit for two people is $7,994 at 85% and $4,702 at 50%.
+  period: 2025-10
+  input:
+    state_code:
+      2025: MA
+    spm_unit_size:
+      2025: 2
+    ma_ccfa_eligible_child: true
+    is_disabled:
+      2025: true
+    ma_ccfa_countable_income: 7_994
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: Redetermination uses the published 85 percent limit and entry does not.
+  # Both families have two people and $7,994 in monthly income in October 2025.
+  period: 2025-10
+  input:
+    people:
+      enrolled_parent: {}
+      new_parent: {}
+    spm_units:
+      enrolled_family:
+        members: [enrolled_parent]
+        spm_unit_size:
+          2025: 2
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: 7_994
+      new_family:
+        members: [new_parent]
+        spm_unit_size:
+          2025: 2
+        ma_ccfa_enrolled: false
+        ma_ccfa_countable_income: 7_994
+    households:
+      first_home:
+        members: [enrolled_parent]
+        state_code:
+          2025: MA
+      second_home:
+        members: [new_parent]
+        state_code:
+          2025: MA
+  output:
+    ma_ccfa_income_eligible: [true, false]
+
+- name: Families of fifteen and seventeen use the HHS estimate in whole dollars.
+  # In October 2021 the entry estimates are $131,252 * 159% * 50% / 12 =
+  # $8,695.445 and $131,252 * 165% * 50% / 12 = $9,023.575. The first rounds in
+  # steps: $208,690.68 to $208,691, $104,345.50 to $104,346 and $8,695.50 to
+  # $8,696. The second rounds to $9,024.
+  period: 2021
+  input:
+    people: {person1: {}, person2: {}}
+    spm_units:
+      fifteen:
+        members: [person1]
+        spm_unit_size: 15
+        ma_ccfa_countable_income: {2021-10: 8_696.01, 2021-11: 8_696}
+      seventeen:
+        members: [person2]
+        spm_unit_size: 17
+        ma_ccfa_countable_income: {2021-10: 9_024.01, 2021-11: 9_024}
+    households:
+      home: {members: [person1, person2], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2021-10: [false, false], 2021-11: [true, true]}
+
+- name: One family's median income input leaves other families' limits alone.
+  # Each family has two people. The enrolled family enters $120,000, for a
+  # limit of $120,000 / 12 * 85% = $8,500. The new applicant enters nothing and
+  # keeps EEC's $4,702 entry limit. The last two enter zero, for a $0 limit.
+  period: 2025
+  input:
+    people: {enrolled: {}, applicant: {}, zero_median: {}, zero_median_no_income: {}}
+    spm_units:
+      enrolled:
+        members: [enrolled]
+        spm_unit_size: 2
+        hhs_smi: 120_000
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2025-10: 4_000, 2025-11: 8_500, 2025-12: 8_500.01}
+      applicant:
+        members: [applicant]
+        spm_unit_size: 2
+        ma_ccfa_countable_income: {2025-10: 4_000, 2025-11: 4_702, 2025-12: 4_702.01}
+      zero_median:
+        members: [zero_median]
+        spm_unit_size: 2
+        hhs_smi: 0
+        ma_ccfa_countable_income: {2025-10: 4_000, 2025-11: 0.01, 2025-12: 0.01}
+      zero_median_no_income:
+        members: [zero_median_no_income]
+        spm_unit_size: 2
+        hhs_smi: 0
+        ma_ccfa_countable_income: {2025-10: 0, 2025-11: 0, 2025-12: 0}
+    households:
+      home: {members: [enrolled, applicant, zero_median, zero_median_no_income], state_code: MA}
+  output:
+    ma_ccfa_income_eligible:
+      2025-10: [true, true, false, true]
+      2025-11: [true, true, false, true]
+      2025-12: [false, false, false, true]
+
+- name: Three incomes that total the published limit qualify.
+  # The first family has ($90,805 + $15,000 + $12,683) / 12 = $9,874, the
+  # January 2026 limit for three people. The second has ($98,306 + $10,001 +
+  # $14,321) / 12 = $10,219, the October 2026 limit. The third has 12 cents a
+  # year more than the first, which is $9,874.01 a month.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 90_805, self_employment_income_before_lsr: 15_000}
+      parent2: {age: 35, employment_income_before_lsr: 12_683}
+      child1: {age: 3}
+      parent3: {age: 35, employment_income_before_lsr: 98_306, self_employment_income_before_lsr: 10_001}
+      parent4: {age: 35, employment_income_before_lsr: 14_321}
+      child2: {age: 3}
+      parent5: {age: 35, employment_income_before_lsr: 90_805.12, self_employment_income_before_lsr: 15_000}
+      parent6: {age: 35, employment_income_before_lsr: 12_683}
+      child3: {age: 3}
+    tax_units:
+      first: {members: [parent1, parent2, child1]}
+      second: {members: [parent3, parent4, child2]}
+      third: {members: [parent5, parent6, child3]}
+    spm_units:
+      first: {members: [parent1, parent2, child1]}
+      second: {members: [parent3, parent4, child2]}
+      third: {members: [parent5, parent6, child3]}
+    households:
+      first: {members: [parent1, parent2, child1], state_code: MA}
+      second: {members: [parent3, parent4, child2], state_code: MA}
+      third: {members: [parent5, parent6, child3], state_code: MA}
+  output:
+    ma_ccfa_countable_income: {2026-01: [9_874, 10_219, 9_874.01]}
+    ma_ccfa_income_eligible:
+      2026-01: [true, false, false]
+      2026-09: [true, false, false]
+      2026-10: [true, true, true]
+
+- name: Every 50 percent limit from October 2021 to December 2025.
+  # Sizes one to twelve at the limit, then one cent over it, in the first and
+  # last month of each table. Where EEC publishes no amount, the limit is the HHS
+  # estimate: median * size percentage, then * rate, then / 12, rounded to the
+  # nearest whole dollar at each step.
+  period: 2021
+  input:
+    people: {at1: {}, at2: {}, at3: {}, at4: {}, at5: {}, at6: {}, at7: {}, at8: {}, at9: {}, at10: {}, at11: {}, at12: {}, over1: {}, over2: {}, over3: {}, over4: {}, over5: {}, over6: {}, over7: {}, over8: {}, over9: {}, over10: {}, over11: {}, over12: {}}
+    spm_units:
+      at1: {members: [at1], spm_unit_size: {2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1}, ma_ccfa_countable_income: {2021-10: 2_844, 2022-09: 2_844, 2022-10: 2_945, 2023-09: 2_945, 2023-10: 3_152, 2024-09: 3_152, 2024-10: 3_416, 2025-09: 3_416, 2025-10: 3_596, 2025-12: 3_596}}
+      at2: {members: [at2], spm_unit_size: {2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2}, ma_ccfa_countable_income: {2021-10: 3_719, 2022-09: 3_719, 2022-10: 3_852, 2023-09: 3_852, 2023-10: 4_122, 2024-09: 4_122, 2024-10: 4_468, 2025-09: 4_468, 2025-10: 4_702, 2025-12: 4_702}}
+      at3: {members: [at3], spm_unit_size: {2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 3}, ma_ccfa_countable_income: {2021-10: 4_594, 2022-09: 4_594, 2022-10: 4_758, 2023-09: 4_758, 2023-10: 5_092, 2024-09: 5_092, 2024-10: 5_519, 2025-09: 5_519, 2025-10: 5_808, 2025-12: 5_808}}
+      at4: {members: [at4], spm_unit_size: {2021: 4, 2022: 4, 2023: 4, 2024: 4, 2025: 4}, ma_ccfa_countable_income: {2021-10: 5_469, 2022-09: 5_469, 2022-10: 5_664, 2023-09: 5_664, 2023-10: 6_062, 2024-09: 6_062, 2024-10: 6_570, 2025-09: 6_570, 2025-10: 6_915, 2025-12: 6_915}}
+      at5: {members: [at5], spm_unit_size: {2021: 5, 2022: 5, 2023: 5, 2024: 5, 2025: 5}, ma_ccfa_countable_income: {2021-10: 6_344, 2022-09: 6_344, 2022-10: 6_570, 2023-09: 6_570, 2023-10: 7_032, 2024-09: 7_032, 2024-10: 7_621, 2025-09: 7_621, 2025-10: 8_021, 2025-12: 8_021}}
+      at6: {members: [at6], spm_unit_size: {2021: 6, 2022: 6, 2023: 6, 2024: 6, 2025: 6}, ma_ccfa_countable_income: {2021-10: 7_219, 2022-09: 7_219, 2022-10: 7_477, 2023-09: 7_477, 2023-10: 8_002, 2024-09: 8_002, 2024-10: 8_672, 2025-09: 8_672, 2025-10: 9_128, 2025-12: 9_128}}
+      at7: {members: [at7], spm_unit_size: {2021: 7, 2022: 7, 2023: 7, 2024: 7, 2025: 7}, ma_ccfa_countable_income: {2021-10: 7_383, 2022-09: 7_383, 2022-10: 7_646, 2023-09: 7_646, 2023-10: 8_184, 2024-09: 8_184, 2024-10: 8_870, 2025-09: 8_870, 2025-10: 9_335, 2025-12: 9_335}}
+      at8: {members: [at8], spm_unit_size: {2021: 8, 2022: 8, 2023: 8, 2024: 8, 2025: 8}, ma_ccfa_countable_income: {2021-10: 7_547, 2022-09: 7_547, 2022-10: 7_816, 2023-09: 7_816, 2023-10: 8_366, 2024-09: 8_366, 2024-10: 9_067, 2025-09: 9_067, 2025-10: 9_542, 2025-12: 9_542}}
+      at9: {members: [at9], spm_unit_size: {2021: 9, 2022: 9, 2023: 9, 2024: 9, 2025: 9}, ma_ccfa_countable_income: {2021-10: 7_711, 2022-09: 7_711, 2022-10: 7_986, 2023-09: 7_986, 2023-10: 8_548, 2024-09: 8_548, 2024-10: 9_264, 2025-09: 9_264, 2025-10: 9_750, 2025-12: 9_750}}
+      at10: {members: [at10], spm_unit_size: {2021: 10, 2022: 10, 2023: 10, 2024: 10, 2025: 10}, ma_ccfa_countable_income: {2021-10: 7_875, 2022-09: 7_875, 2022-10: 8_156, 2023-09: 8_156, 2023-10: 8_730, 2024-09: 8_730, 2024-10: 9_461, 2025-09: 9_461, 2025-10: 9_957, 2025-12: 9_957}}
+      at11: {members: [at11], spm_unit_size: {2021: 11, 2022: 11, 2023: 11, 2024: 11, 2025: 11}, ma_ccfa_countable_income: {2021-10: 8_039, 2022-09: 8_039, 2022-10: 8_326, 2023-09: 8_326, 2023-10: 8_911, 2024-09: 8_911, 2024-10: 9_658, 2025-09: 9_658, 2025-10: 10_165, 2025-12: 10_165}}
+      at12: {members: [at12], spm_unit_size: {2021: 12, 2022: 12, 2023: 12, 2024: 12, 2025: 12}, ma_ccfa_countable_income: {2021-10: 8_203, 2022-09: 8_203, 2022-10: 8_496, 2023-09: 8_496, 2023-10: 9_093, 2024-09: 9_093, 2024-10: 9_855, 2025-09: 9_855, 2025-10: 10_372, 2025-12: 10_372}}
+      over1: {members: [over1], spm_unit_size: {2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1}, ma_ccfa_countable_income: {2021-10: 2_844.01, 2022-09: 2_844.01, 2022-10: 2_945.01, 2023-09: 2_945.01, 2023-10: 3_152.01, 2024-09: 3_152.01, 2024-10: 3_416.01, 2025-09: 3_416.01, 2025-10: 3_596.01, 2025-12: 3_596.01}}
+      over2: {members: [over2], spm_unit_size: {2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2}, ma_ccfa_countable_income: {2021-10: 3_719.01, 2022-09: 3_719.01, 2022-10: 3_852.01, 2023-09: 3_852.01, 2023-10: 4_122.01, 2024-09: 4_122.01, 2024-10: 4_468.01, 2025-09: 4_468.01, 2025-10: 4_702.01, 2025-12: 4_702.01}}
+      over3: {members: [over3], spm_unit_size: {2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 3}, ma_ccfa_countable_income: {2021-10: 4_594.01, 2022-09: 4_594.01, 2022-10: 4_758.01, 2023-09: 4_758.01, 2023-10: 5_092.01, 2024-09: 5_092.01, 2024-10: 5_519.01, 2025-09: 5_519.01, 2025-10: 5_808.01, 2025-12: 5_808.01}}
+      over4: {members: [over4], spm_unit_size: {2021: 4, 2022: 4, 2023: 4, 2024: 4, 2025: 4}, ma_ccfa_countable_income: {2021-10: 5_469.01, 2022-09: 5_469.01, 2022-10: 5_664.01, 2023-09: 5_664.01, 2023-10: 6_062.01, 2024-09: 6_062.01, 2024-10: 6_570.01, 2025-09: 6_570.01, 2025-10: 6_915.01, 2025-12: 6_915.01}}
+      over5: {members: [over5], spm_unit_size: {2021: 5, 2022: 5, 2023: 5, 2024: 5, 2025: 5}, ma_ccfa_countable_income: {2021-10: 6_344.01, 2022-09: 6_344.01, 2022-10: 6_570.01, 2023-09: 6_570.01, 2023-10: 7_032.01, 2024-09: 7_032.01, 2024-10: 7_621.01, 2025-09: 7_621.01, 2025-10: 8_021.01, 2025-12: 8_021.01}}
+      over6: {members: [over6], spm_unit_size: {2021: 6, 2022: 6, 2023: 6, 2024: 6, 2025: 6}, ma_ccfa_countable_income: {2021-10: 7_219.01, 2022-09: 7_219.01, 2022-10: 7_477.01, 2023-09: 7_477.01, 2023-10: 8_002.01, 2024-09: 8_002.01, 2024-10: 8_672.01, 2025-09: 8_672.01, 2025-10: 9_128.01, 2025-12: 9_128.01}}
+      over7: {members: [over7], spm_unit_size: {2021: 7, 2022: 7, 2023: 7, 2024: 7, 2025: 7}, ma_ccfa_countable_income: {2021-10: 7_383.01, 2022-09: 7_383.01, 2022-10: 7_646.01, 2023-09: 7_646.01, 2023-10: 8_184.01, 2024-09: 8_184.01, 2024-10: 8_870.01, 2025-09: 8_870.01, 2025-10: 9_335.01, 2025-12: 9_335.01}}
+      over8: {members: [over8], spm_unit_size: {2021: 8, 2022: 8, 2023: 8, 2024: 8, 2025: 8}, ma_ccfa_countable_income: {2021-10: 7_547.01, 2022-09: 7_547.01, 2022-10: 7_816.01, 2023-09: 7_816.01, 2023-10: 8_366.01, 2024-09: 8_366.01, 2024-10: 9_067.01, 2025-09: 9_067.01, 2025-10: 9_542.01, 2025-12: 9_542.01}}
+      over9: {members: [over9], spm_unit_size: {2021: 9, 2022: 9, 2023: 9, 2024: 9, 2025: 9}, ma_ccfa_countable_income: {2021-10: 7_711.01, 2022-09: 7_711.01, 2022-10: 7_986.01, 2023-09: 7_986.01, 2023-10: 8_548.01, 2024-09: 8_548.01, 2024-10: 9_264.01, 2025-09: 9_264.01, 2025-10: 9_750.01, 2025-12: 9_750.01}}
+      over10: {members: [over10], spm_unit_size: {2021: 10, 2022: 10, 2023: 10, 2024: 10, 2025: 10}, ma_ccfa_countable_income: {2021-10: 7_875.01, 2022-09: 7_875.01, 2022-10: 8_156.01, 2023-09: 8_156.01, 2023-10: 8_730.01, 2024-09: 8_730.01, 2024-10: 9_461.01, 2025-09: 9_461.01, 2025-10: 9_957.01, 2025-12: 9_957.01}}
+      over11: {members: [over11], spm_unit_size: {2021: 11, 2022: 11, 2023: 11, 2024: 11, 2025: 11}, ma_ccfa_countable_income: {2021-10: 8_039.01, 2022-09: 8_039.01, 2022-10: 8_326.01, 2023-09: 8_326.01, 2023-10: 8_911.01, 2024-09: 8_911.01, 2024-10: 9_658.01, 2025-09: 9_658.01, 2025-10: 10_165.01, 2025-12: 10_165.01}}
+      over12: {members: [over12], spm_unit_size: {2021: 12, 2022: 12, 2023: 12, 2024: 12, 2025: 12}, ma_ccfa_countable_income: {2021-10: 8_203.01, 2022-09: 8_203.01, 2022-10: 8_496.01, 2023-09: 8_496.01, 2023-10: 9_093.01, 2024-09: 9_093.01, 2024-10: 9_855.01, 2025-09: 9_855.01, 2025-10: 10_372.01, 2025-12: 10_372.01}}
+    households:
+      home: {members: [at1, at2, at3, at4, at5, at6, at7, at8, at9, at10, at11, at12, over1, over2, over3, over4, over5, over6, over7, over8, over9, over10, over11, over12], state_code: {2021: MA, 2022: MA, 2023: MA, 2024: MA, 2025: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2021-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2022-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2022-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2023-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2023-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2024-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2024-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2025-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2025-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2025-12: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Every 50 percent limit from January 2026 to October 2027, with entry held at 50 percent.
+  # Entry is at 85% from January 2026, so this reaches the later 50% amounts
+  # by setting the entry rate back to 50%. The FY2027 table ends in September
+  # 2027. October uses the HHS estimate, still on the FFY 2027 median.
+  period: 2026
+  input:
+    gov.states.ma.eec.ccfa.income.smi_rate.new_applicants: 0.5
+    people: {at1: {}, at2: {}, at3: {}, at4: {}, at5: {}, at6: {}, at7: {}, at8: {}, at9: {}, at10: {}, at11: {}, at12: {}, over1: {}, over2: {}, over3: {}, over4: {}, over5: {}, over6: {}, over7: {}, over8: {}, over9: {}, over10: {}, over11: {}, over12: {}}
+    spm_units:
+      at1: {members: [at1], spm_unit_size: {2026: 1, 2027: 1}, ma_ccfa_countable_income: {2026-01: 3_596, 2026-09: 3_596, 2026-10: 3_721, 2027-09: 3_721, 2027-10: 3_721}}
+      at2: {members: [at2], spm_unit_size: {2026: 2, 2027: 2}, ma_ccfa_countable_income: {2026-01: 4_702, 2026-09: 4_702, 2026-10: 4_866, 2027-09: 4_866, 2027-10: 4_866}}
+      at3: {members: [at3], spm_unit_size: {2026: 3, 2027: 3}, ma_ccfa_countable_income: {2026-01: 5_808, 2026-09: 5_808, 2026-10: 6_011, 2027-09: 6_011, 2027-10: 6_011}}
+      at4: {members: [at4], spm_unit_size: {2026: 4, 2027: 4}, ma_ccfa_countable_income: {2026-01: 6_915, 2026-09: 6_915, 2026-10: 7_156, 2027-09: 7_156, 2027-10: 7_156}}
+      at5: {members: [at5], spm_unit_size: {2026: 5, 2027: 5}, ma_ccfa_countable_income: {2026-01: 8_021, 2026-09: 8_021, 2026-10: 8_301, 2027-09: 8_301, 2027-10: 8_301}}
+      at6: {members: [at6], spm_unit_size: {2026: 6, 2027: 6}, ma_ccfa_countable_income: {2026-01: 9_128, 2026-09: 9_128, 2026-10: 9_446, 2027-09: 9_446, 2027-10: 9_446}}
+      at7: {members: [at7], spm_unit_size: {2026: 7, 2027: 7}, ma_ccfa_countable_income: {2026-01: 9_335, 2026-09: 9_335, 2026-10: 9_661, 2027-09: 9_661, 2027-10: 9_661}}
+      at8: {members: [at8], spm_unit_size: {2026: 8, 2027: 8}, ma_ccfa_countable_income: {2026-01: 9_542, 2026-09: 9_542, 2026-10: 9_876, 2027-09: 9_876, 2027-10: 9_876}}
+      at9: {members: [at9], spm_unit_size: {2026: 9, 2027: 9}, ma_ccfa_countable_income: {2026-01: 9_750, 2026-09: 9_750, 2026-10: 10_090, 2027-09: 10_090, 2027-10: 10_090}}
+      at10: {members: [at10], spm_unit_size: {2026: 10, 2027: 10}, ma_ccfa_countable_income: {2026-01: 9_957, 2026-09: 9_957, 2026-10: 10_305, 2027-09: 10_305, 2027-10: 10_305}}
+      at11: {members: [at11], spm_unit_size: {2026: 11, 2027: 11}, ma_ccfa_countable_income: {2026-01: 10_165, 2026-09: 10_165, 2026-10: 10_520, 2027-09: 10_520, 2027-10: 10_520}}
+      at12: {members: [at12], spm_unit_size: {2026: 12, 2027: 12}, ma_ccfa_countable_income: {2026-01: 10_372, 2026-09: 10_372, 2026-10: 10_734, 2027-09: 10_734, 2027-10: 10_734}}
+      over1: {members: [over1], spm_unit_size: {2026: 1, 2027: 1}, ma_ccfa_countable_income: {2026-01: 3_596.01, 2026-09: 3_596.01, 2026-10: 3_721.01, 2027-09: 3_721.01, 2027-10: 3_721.01}}
+      over2: {members: [over2], spm_unit_size: {2026: 2, 2027: 2}, ma_ccfa_countable_income: {2026-01: 4_702.01, 2026-09: 4_702.01, 2026-10: 4_866.01, 2027-09: 4_866.01, 2027-10: 4_866.01}}
+      over3: {members: [over3], spm_unit_size: {2026: 3, 2027: 3}, ma_ccfa_countable_income: {2026-01: 5_808.01, 2026-09: 5_808.01, 2026-10: 6_011.01, 2027-09: 6_011.01, 2027-10: 6_011.01}}
+      over4: {members: [over4], spm_unit_size: {2026: 4, 2027: 4}, ma_ccfa_countable_income: {2026-01: 6_915.01, 2026-09: 6_915.01, 2026-10: 7_156.01, 2027-09: 7_156.01, 2027-10: 7_156.01}}
+      over5: {members: [over5], spm_unit_size: {2026: 5, 2027: 5}, ma_ccfa_countable_income: {2026-01: 8_021.01, 2026-09: 8_021.01, 2026-10: 8_301.01, 2027-09: 8_301.01, 2027-10: 8_301.01}}
+      over6: {members: [over6], spm_unit_size: {2026: 6, 2027: 6}, ma_ccfa_countable_income: {2026-01: 9_128.01, 2026-09: 9_128.01, 2026-10: 9_446.01, 2027-09: 9_446.01, 2027-10: 9_446.01}}
+      over7: {members: [over7], spm_unit_size: {2026: 7, 2027: 7}, ma_ccfa_countable_income: {2026-01: 9_335.01, 2026-09: 9_335.01, 2026-10: 9_661.01, 2027-09: 9_661.01, 2027-10: 9_661.01}}
+      over8: {members: [over8], spm_unit_size: {2026: 8, 2027: 8}, ma_ccfa_countable_income: {2026-01: 9_542.01, 2026-09: 9_542.01, 2026-10: 9_876.01, 2027-09: 9_876.01, 2027-10: 9_876.01}}
+      over9: {members: [over9], spm_unit_size: {2026: 9, 2027: 9}, ma_ccfa_countable_income: {2026-01: 9_750.01, 2026-09: 9_750.01, 2026-10: 10_090.01, 2027-09: 10_090.01, 2027-10: 10_090.01}}
+      over10: {members: [over10], spm_unit_size: {2026: 10, 2027: 10}, ma_ccfa_countable_income: {2026-01: 9_957.01, 2026-09: 9_957.01, 2026-10: 10_305.01, 2027-09: 10_305.01, 2027-10: 10_305.01}}
+      over11: {members: [over11], spm_unit_size: {2026: 11, 2027: 11}, ma_ccfa_countable_income: {2026-01: 10_165.01, 2026-09: 10_165.01, 2026-10: 10_520.01, 2027-09: 10_520.01, 2027-10: 10_520.01}}
+      over12: {members: [over12], spm_unit_size: {2026: 12, 2027: 12}, ma_ccfa_countable_income: {2026-01: 10_372.01, 2026-09: 10_372.01, 2026-10: 10_734.01, 2027-09: 10_734.01, 2027-10: 10_734.01}}
+    households:
+      home: {members: [at1, at2, at3, at4, at5, at6, at7, at8, at9, at10, at11, at12, over1, over2, over3, over4, over5, over6, over7, over8, over9, over10, over11, over12], state_code: {2026: MA, 2027: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2026-01: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Every 85 percent limit from October 2021 to October 2027.
+  # Laid out like the 50 percent case above. Every family is enrolled. In October
+  # 2027, after the table ends, the estimate for every size from two to twelve
+  # equals the table.
+  period: 2021
+  input:
+    people: {at1: {}, at2: {}, at3: {}, at4: {}, at5: {}, at6: {}, at7: {}, at8: {}, at9: {}, at10: {}, at11: {}, at12: {}, over1: {}, over2: {}, over3: {}, over4: {}, over5: {}, over6: {}, over7: {}, over8: {}, over9: {}, over10: {}, over11: {}, over12: {}}
+    spm_units:
+      at1: {members: [at1], spm_unit_size: {2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 1, 2027: 1}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 4_834, 2022-09: 4_834, 2022-10: 5_007, 2023-09: 5_007, 2023-10: 5_359, 2024-09: 5_359, 2024-10: 5_808, 2025-09: 5_808, 2025-10: 6_112, 2026-09: 6_112, 2026-10: 6_326, 2027-09: 6_326, 2027-10: 6_326}}
+      at2: {members: [at2], spm_unit_size: {2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2, 2026: 2, 2027: 2}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 6_322, 2022-09: 6_322, 2022-10: 6_548, 2023-09: 6_548, 2023-10: 7_008, 2024-09: 7_008, 2024-10: 7_595, 2025-09: 7_595, 2025-10: 7_994, 2026-09: 7_994, 2026-10: 8_273, 2027-09: 8_273, 2027-10: 8_273}}
+      at3: {members: [at3], spm_unit_size: {2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 3, 2026: 3, 2027: 3}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 7_810, 2022-09: 7_810, 2022-10: 8_088, 2023-09: 8_088, 2023-10: 8_657, 2024-09: 8_657, 2024-10: 9_382, 2025-09: 9_382, 2025-10: 9_874, 2026-09: 9_874, 2026-10: 10_219, 2027-09: 10_219, 2027-10: 10_219}}
+      at4: {members: [at4], spm_unit_size: {2021: 4, 2022: 4, 2023: 4, 2024: 4, 2025: 4, 2026: 4, 2027: 4}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 9_297, 2022-09: 9_297, 2022-10: 9_629, 2023-09: 9_629, 2023-10: 10_306, 2024-09: 10_306, 2024-10: 11_169, 2025-09: 11_169, 2025-10: 11_755, 2026-09: 11_755, 2026-10: 12_166, 2027-09: 12_166, 2027-10: 12_166}}
+      at5: {members: [at5], spm_unit_size: {2021: 5, 2022: 5, 2023: 5, 2024: 5, 2025: 5, 2026: 5, 2027: 5}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 10_785, 2022-09: 10_785, 2022-10: 11_169, 2023-09: 11_169, 2023-10: 11_955, 2024-09: 11_955, 2024-10: 12_956, 2025-09: 12_956, 2025-10: 13_636, 2026-09: 13_636, 2026-10: 14_112, 2027-09: 14_112, 2027-10: 14_112}}
+      at6: {members: [at6], spm_unit_size: {2021: 6, 2022: 6, 2023: 6, 2024: 6, 2025: 6, 2026: 6, 2027: 6}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 12_272, 2022-09: 12_272, 2022-10: 12_710, 2023-09: 12_710, 2023-10: 13_603, 2024-09: 13_603, 2024-10: 14_743, 2025-09: 14_743, 2025-10: 15_517, 2026-09: 15_517, 2026-10: 16_059, 2027-09: 16_059, 2027-10: 16_059}}
+      at7: {members: [at7], spm_unit_size: {2021: 7, 2022: 7, 2023: 7, 2024: 7, 2025: 7, 2026: 7, 2027: 7}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 12_551, 2022-09: 12_551, 2022-10: 12_999, 2023-09: 12_999, 2023-10: 13_913, 2024-09: 13_913, 2024-10: 15_078, 2025-09: 15_078, 2025-10: 15_869, 2026-09: 15_869, 2026-10: 16_424, 2027-09: 16_424, 2027-10: 16_424}}
+      at8: {members: [at8], spm_unit_size: {2021: 8, 2022: 8, 2023: 8, 2024: 8, 2025: 8, 2026: 8, 2027: 8}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 12_830, 2022-09: 12_830, 2022-10: 13_288, 2023-09: 13_288, 2023-10: 14_222, 2024-09: 14_222, 2024-10: 15_413, 2025-09: 15_413, 2025-10: 16_222, 2026-09: 16_222, 2026-10: 16_789, 2027-09: 16_789, 2027-10: 16_789}}
+      at9: {members: [at9], spm_unit_size: {2021: 9, 2022: 9, 2023: 9, 2024: 9, 2025: 9, 2026: 9, 2027: 9}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_109, 2022-09: 13_109, 2022-10: 13_577, 2023-09: 13_577, 2023-10: 14_531, 2024-09: 14_531, 2024-10: 15_748, 2025-09: 15_748, 2025-10: 16_575, 2026-09: 16_575, 2026-10: 17_153, 2027-09: 17_153, 2027-10: 17_153}}
+      at10: {members: [at10], spm_unit_size: {2021: 10, 2022: 10, 2023: 10, 2024: 10, 2025: 10, 2026: 10, 2027: 10}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_388, 2022-09: 13_388, 2022-10: 13_866, 2023-09: 13_866, 2023-10: 14_840, 2024-09: 14_840, 2024-10: 16_083, 2025-09: 16_083, 2025-10: 16_927, 2026-09: 16_927, 2026-10: 17_518, 2027-09: 17_518, 2027-10: 17_518}}
+      at11: {members: [at11], spm_unit_size: {2021: 11, 2022: 11, 2023: 11, 2024: 11, 2025: 11, 2026: 11, 2027: 11}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_667, 2022-09: 13_667, 2022-10: 14_154, 2023-09: 14_154, 2023-10: 15_149, 2024-09: 15_149, 2024-10: 16_419, 2025-09: 16_419, 2025-10: 17_280, 2026-09: 17_280, 2026-10: 17_883, 2027-09: 17_883, 2027-10: 17_883}}
+      at12: {members: [at12], spm_unit_size: {2021: 12, 2022: 12, 2023: 12, 2024: 12, 2025: 12, 2026: 12, 2027: 12}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_946, 2022-09: 13_946, 2022-10: 14_443, 2023-09: 14_443, 2023-10: 15_458, 2024-09: 15_458, 2024-10: 16_754, 2025-09: 16_754, 2025-10: 17_633, 2026-09: 17_633, 2026-10: 18_248, 2027-09: 18_248, 2027-10: 18_248}}
+      over1: {members: [over1], spm_unit_size: {2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 1, 2027: 1}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 4_834.01, 2022-09: 4_834.01, 2022-10: 5_007.01, 2023-09: 5_007.01, 2023-10: 5_359.01, 2024-09: 5_359.01, 2024-10: 5_808.01, 2025-09: 5_808.01, 2025-10: 6_112.01, 2026-09: 6_112.01, 2026-10: 6_326.01, 2027-09: 6_326.01, 2027-10: 6_326.01}}
+      over2: {members: [over2], spm_unit_size: {2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2, 2026: 2, 2027: 2}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 6_322.01, 2022-09: 6_322.01, 2022-10: 6_548.01, 2023-09: 6_548.01, 2023-10: 7_008.01, 2024-09: 7_008.01, 2024-10: 7_595.01, 2025-09: 7_595.01, 2025-10: 7_994.01, 2026-09: 7_994.01, 2026-10: 8_273.01, 2027-09: 8_273.01, 2027-10: 8_273.01}}
+      over3: {members: [over3], spm_unit_size: {2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 3, 2026: 3, 2027: 3}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 7_810.01, 2022-09: 7_810.01, 2022-10: 8_088.01, 2023-09: 8_088.01, 2023-10: 8_657.01, 2024-09: 8_657.01, 2024-10: 9_382.01, 2025-09: 9_382.01, 2025-10: 9_874.01, 2026-09: 9_874.01, 2026-10: 10_219.01, 2027-09: 10_219.01, 2027-10: 10_219.01}}
+      over4: {members: [over4], spm_unit_size: {2021: 4, 2022: 4, 2023: 4, 2024: 4, 2025: 4, 2026: 4, 2027: 4}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 9_297.01, 2022-09: 9_297.01, 2022-10: 9_629.01, 2023-09: 9_629.01, 2023-10: 10_306.01, 2024-09: 10_306.01, 2024-10: 11_169.01, 2025-09: 11_169.01, 2025-10: 11_755.01, 2026-09: 11_755.01, 2026-10: 12_166.01, 2027-09: 12_166.01, 2027-10: 12_166.01}}
+      over5: {members: [over5], spm_unit_size: {2021: 5, 2022: 5, 2023: 5, 2024: 5, 2025: 5, 2026: 5, 2027: 5}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 10_785.01, 2022-09: 10_785.01, 2022-10: 11_169.01, 2023-09: 11_169.01, 2023-10: 11_955.01, 2024-09: 11_955.01, 2024-10: 12_956.01, 2025-09: 12_956.01, 2025-10: 13_636.01, 2026-09: 13_636.01, 2026-10: 14_112.01, 2027-09: 14_112.01, 2027-10: 14_112.01}}
+      over6: {members: [over6], spm_unit_size: {2021: 6, 2022: 6, 2023: 6, 2024: 6, 2025: 6, 2026: 6, 2027: 6}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 12_272.01, 2022-09: 12_272.01, 2022-10: 12_710.01, 2023-09: 12_710.01, 2023-10: 13_603.01, 2024-09: 13_603.01, 2024-10: 14_743.01, 2025-09: 14_743.01, 2025-10: 15_517.01, 2026-09: 15_517.01, 2026-10: 16_059.01, 2027-09: 16_059.01, 2027-10: 16_059.01}}
+      over7: {members: [over7], spm_unit_size: {2021: 7, 2022: 7, 2023: 7, 2024: 7, 2025: 7, 2026: 7, 2027: 7}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 12_551.01, 2022-09: 12_551.01, 2022-10: 12_999.01, 2023-09: 12_999.01, 2023-10: 13_913.01, 2024-09: 13_913.01, 2024-10: 15_078.01, 2025-09: 15_078.01, 2025-10: 15_869.01, 2026-09: 15_869.01, 2026-10: 16_424.01, 2027-09: 16_424.01, 2027-10: 16_424.01}}
+      over8: {members: [over8], spm_unit_size: {2021: 8, 2022: 8, 2023: 8, 2024: 8, 2025: 8, 2026: 8, 2027: 8}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 12_830.01, 2022-09: 12_830.01, 2022-10: 13_288.01, 2023-09: 13_288.01, 2023-10: 14_222.01, 2024-09: 14_222.01, 2024-10: 15_413.01, 2025-09: 15_413.01, 2025-10: 16_222.01, 2026-09: 16_222.01, 2026-10: 16_789.01, 2027-09: 16_789.01, 2027-10: 16_789.01}}
+      over9: {members: [over9], spm_unit_size: {2021: 9, 2022: 9, 2023: 9, 2024: 9, 2025: 9, 2026: 9, 2027: 9}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_109.01, 2022-09: 13_109.01, 2022-10: 13_577.01, 2023-09: 13_577.01, 2023-10: 14_531.01, 2024-09: 14_531.01, 2024-10: 15_748.01, 2025-09: 15_748.01, 2025-10: 16_575.01, 2026-09: 16_575.01, 2026-10: 17_153.01, 2027-09: 17_153.01, 2027-10: 17_153.01}}
+      over10: {members: [over10], spm_unit_size: {2021: 10, 2022: 10, 2023: 10, 2024: 10, 2025: 10, 2026: 10, 2027: 10}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_388.01, 2022-09: 13_388.01, 2022-10: 13_866.01, 2023-09: 13_866.01, 2023-10: 14_840.01, 2024-09: 14_840.01, 2024-10: 16_083.01, 2025-09: 16_083.01, 2025-10: 16_927.01, 2026-09: 16_927.01, 2026-10: 17_518.01, 2027-09: 17_518.01, 2027-10: 17_518.01}}
+      over11: {members: [over11], spm_unit_size: {2021: 11, 2022: 11, 2023: 11, 2024: 11, 2025: 11, 2026: 11, 2027: 11}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_667.01, 2022-09: 13_667.01, 2022-10: 14_154.01, 2023-09: 14_154.01, 2023-10: 15_149.01, 2024-09: 15_149.01, 2024-10: 16_419.01, 2025-09: 16_419.01, 2025-10: 17_280.01, 2026-09: 17_280.01, 2026-10: 17_883.01, 2027-09: 17_883.01, 2027-10: 17_883.01}}
+      over12: {members: [over12], spm_unit_size: {2021: 12, 2022: 12, 2023: 12, 2024: 12, 2025: 12, 2026: 12, 2027: 12}, ma_ccfa_enrolled: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true, 2026: true, 2027: true}, ma_ccfa_countable_income: {2021-10: 13_946.01, 2022-09: 13_946.01, 2022-10: 14_443.01, 2023-09: 14_443.01, 2023-10: 15_458.01, 2024-09: 15_458.01, 2024-10: 16_754.01, 2025-09: 16_754.01, 2025-10: 17_633.01, 2026-09: 17_633.01, 2026-10: 18_248.01, 2027-09: 18_248.01, 2027-10: 18_248.01}}
+    households:
+      home: {members: [at1, at2, at3, at4, at5, at6, at7, at8, at9, at10, at11, at12, over1, over2, over3, over4, over5, over6, over7, over8, over9, over10, over11, over12], state_code: {2021: MA, 2022: MA, 2023: MA, 2024: MA, 2025: MA, 2026: MA, 2027: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2021-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2022-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2022-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2023-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2023-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2024-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2024-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2025-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2025-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Wages at half of an entered median, in whole dollars, qualify.
+  # $160,000 * 50% / 12 = $6,666.666..., so the entry limit is $6,667 a month.
+  # Wages of $80,004 are exactly at it. Wages of $80,004.12 are one cent a month
+  # over. Wages of $80,004.01 are one cent a year over, or less than half a cent
+  # a month, which the comparison lets pass.
+  period: 2025
+  input:
+    people:
+      at_parent: {age: 35, employment_income_before_lsr: 80_004}
+      at_child1: {age: 3}
+      over_parent: {age: 35, employment_income_before_lsr: 80_004.12}
+      over_child1: {age: 3}
+      over_by_a_cent_a_year_parent: {age: 35, employment_income_before_lsr: 80_004.01}
+      over_by_a_cent_a_year_child1: {age: 3}
+    tax_units:
+      at: {members: [at_parent, at_child1]}
+      over: {members: [over_parent, over_child1]}
+      over_by_a_cent_a_year: {members: [over_by_a_cent_a_year_parent, over_by_a_cent_a_year_child1]}
+    spm_units:
+      at: {members: [at_parent, at_child1], hhs_smi: 160_000}
+      over: {members: [over_parent, over_child1], hhs_smi: 160_000}
+      over_by_a_cent_a_year: {members: [over_by_a_cent_a_year_parent, over_by_a_cent_a_year_child1], hhs_smi: 160_000}
+    households:
+      at: {members: [at_parent, at_child1], state_code: MA}
+      over: {members: [over_parent, over_child1], state_code: MA}
+      over_by_a_cent_a_year: {members: [over_by_a_cent_a_year_parent, over_by_a_cent_a_year_child1], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2025-01: [true, false, true]}
+
+- name: An enrolled family of twelve with wages at the HHS estimate in whole dollars qualifies.
+  # No table covers twelve people in January 2024. 45 CFR 96.85(b) gives 132%
+  # plus 3% for each of six more people, or 150%. The estimate is $145,491 *
+  # 150% * 85% / 12 = $15,458.41875, which rounds to $15,458. Wages of $185,496
+  # are exactly at it. Wages of $185,496.12 are one cent a month over.
+  period: 2024
+  input:
+    people:
+      at_parent: {age: 35, employment_income_before_lsr: 185_496}
+      at_child1: {age: 3}
+      at_child2: {age: 3}
+      at_child3: {age: 3}
+      at_child4: {age: 3}
+      at_child5: {age: 3}
+      at_child6: {age: 3}
+      at_child7: {age: 3}
+      at_child8: {age: 3}
+      at_child9: {age: 3}
+      at_child10: {age: 3}
+      at_child11: {age: 3}
+      over_parent: {age: 35, employment_income_before_lsr: 185_496.12}
+      over_child1: {age: 3}
+      over_child2: {age: 3}
+      over_child3: {age: 3}
+      over_child4: {age: 3}
+      over_child5: {age: 3}
+      over_child6: {age: 3}
+      over_child7: {age: 3}
+      over_child8: {age: 3}
+      over_child9: {age: 3}
+      over_child10: {age: 3}
+      over_child11: {age: 3}
+    tax_units:
+      at: {members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8, at_child9, at_child10, at_child11]}
+      over: {members: [over_parent, over_child1, over_child2, over_child3, over_child4, over_child5, over_child6, over_child7, over_child8, over_child9, over_child10, over_child11]}
+    spm_units:
+      at: {members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8, at_child9, at_child10, at_child11], ma_ccfa_enrolled: true}
+      over: {members: [over_parent, over_child1, over_child2, over_child3, over_child4, over_child5, over_child6, over_child7, over_child8, over_child9, over_child10, over_child11], ma_ccfa_enrolled: true}
+    households:
+      at: {members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8, at_child9, at_child10, at_child11], state_code: MA}
+      over: {members: [over_parent, over_child1, over_child2, over_child3, over_child4, over_child5, over_child6, over_child7, over_child8, over_child9, over_child10, over_child11], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2024-01: [true, false]}
+
+- name: A monthly income at an estimate in whole dollars qualifies.
+  # The limit for twelve people is the same $15,458 a month. January's income is
+  # exactly at it. February's is one cent over.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 12
+    ma_ccfa_enrolled: true
+    ma_ccfa_countable_income: {2024-01: 15_458, 2024-02: 15_458.01}
+  output:
+    ma_ccfa_income_eligible: {2024-01: true, 2024-02: false}
+
+- name: Three incomes that total an entered limit qualify.
+  # $160,000 * 50% / 12 = $6,666.666..., so the entry limit is $6,667 a month.
+  # The first family has ($20,000 + $5,000 + $55,004) / 12 = $6,667, exactly at
+  # it. The second has 12 cents a year more, one cent a month over.
+  period: 2025
+  input:
+    people:
+      at_parent1: {age: 35, employment_income_before_lsr: 20_000, self_employment_income_before_lsr: 5_000}
+      at_parent2: {age: 35, employment_income_before_lsr: 55_004}
+      at_child: {age: 3}
+      over_parent1: {age: 35, employment_income_before_lsr: 20_000.12, self_employment_income_before_lsr: 5_000}
+      over_parent2: {age: 35, employment_income_before_lsr: 55_004}
+      over_child: {age: 3}
+    tax_units:
+      at: {members: [at_parent1, at_parent2, at_child]}
+      over: {members: [over_parent1, over_parent2, over_child]}
+    spm_units:
+      at: {members: [at_parent1, at_parent2, at_child], hhs_smi: 160_000}
+      over: {members: [over_parent1, over_parent2, over_child], hhs_smi: 160_000}
+    households:
+      at: {members: [at_parent1, at_parent2, at_child], state_code: MA}
+      over: {members: [over_parent1, over_parent2, over_child], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2025-01: [true, false]}
+
+- name: Large families at the HHS estimate in whole dollars, with yearly wages.
+  # Every family is enrolled. The estimate is median * size percentage * 85% / 12:
+  # October 2022, nine people: $135,936 * 141% gives $13,576.608, so $13,577.
+  # October 2023, eighteen: $145,491 * 168% gives $17,313.429, so $17,313.
+  # October 2025, nineteen: $165,955 * 171% gives $20,101.299375, so $20,101.
+  # October 2026, thirteen: $171,749 * 153% gives $18,613.297875, so $18,613.
+  # The first family has the first whole cent above the unrounded estimate. It
+  # passes only where the estimate rounds up. The others are one cent a month
+  # below the limit, at it and one cent over it.
+  period: 2022
+  input:
+    people:
+      unrounded: {employment_income_before_lsr: {2022: 162_919.32, 2023: 207_761.16, 2025: 241_215.60, 2026: 223_359.60}}
+      below: {employment_income_before_lsr: {2022: 162_923.88, 2023: 207_755.88, 2025: 241_211.88, 2026: 223_355.88}}
+      at: {employment_income_before_lsr: {2022: 162_924, 2023: 207_756, 2025: 241_212, 2026: 223_356}}
+      over: {employment_income_before_lsr: {2022: 162_924.12, 2023: 207_756.12, 2025: 241_212.12, 2026: 223_356.12}}
+    tax_units:
+      unrounded: {members: [unrounded]}
+      below: {members: [below]}
+      at: {members: [at]}
+      over: {members: [over]}
+    spm_units:
+      unrounded: {members: [unrounded], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}}
+      below: {members: [below], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}}
+      at: {members: [at], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}}
+      over: {members: [over], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}}
+    households:
+      home: {members: [unrounded, below, at, over], state_code: {2022: MA, 2023: MA, 2025: MA, 2026: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2022-10: [true, true, true, false]
+      2023-10: [false, true, true, false]
+      2025-10: [false, true, true, false]
+      2026-10: [false, true, true, false]
+
+- name: Large families at the HHS estimate in whole dollars, with monthly income.
+  # Every family is enrolled. The estimate is median * size percentage * 85% / 12:
+  # October 2022, nine people: $135,936 * 141% gives $13,576.608, so $13,577.
+  # October 2023, eighteen: $145,491 * 168% gives $17,313.429, so $17,313.
+  # October 2025, nineteen: $165,955 * 171% gives $20,101.299375, so $20,101.
+  # October 2026, thirteen: $171,749 * 153% gives $18,613.297875, so $18,613.
+  # The first family has the first whole cent above the unrounded estimate. It
+  # passes only where the estimate rounds up. The others are one cent a month
+  # below the limit, at it and one cent over it.
+  period: 2022
+  input:
+    people:
+      unrounded: {}
+      below: {}
+      at: {}
+      over: {}
+    spm_units:
+      unrounded: {members: [unrounded], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}, ma_ccfa_countable_income: {2022-10: 13_576.61, 2023-10: 17_313.43, 2025-10: 20_101.30, 2026-10: 18_613.30}}
+      below: {members: [below], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}, ma_ccfa_countable_income: {2022-10: 13_576.99, 2023-10: 17_312.99, 2025-10: 20_100.99, 2026-10: 18_612.99}}
+      at: {members: [at], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}, ma_ccfa_countable_income: {2022-10: 13_577, 2023-10: 17_313, 2025-10: 20_101, 2026-10: 18_613}}
+      over: {members: [over], spm_unit_size: {2022: 9, 2023: 18, 2025: 19, 2026: 13}, ma_ccfa_enrolled: {2022: true, 2023: true, 2025: true, 2026: true}, ma_ccfa_countable_income: {2022-10: 13_577.01, 2023-10: 17_313.01, 2025-10: 20_101.01, 2026-10: 18_613.01}}
+    households:
+      home: {members: [unrounded, below, at, over], state_code: {2022: MA, 2023: MA, 2025: MA, 2026: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2022-10: [true, true, true, false]
+      2023-10: [false, true, true, false]
+      2025-10: [false, true, true, false]
+      2026-10: [false, true, true, false]
+
+- name: Families at an entered limit in whole dollars, with yearly wages.
+  # Every family is enrolled and enters its median. 85% of $154,259 is
+  # $131,120.15 a year, or $10,926.679..., so the limit is $10,927 a month. 85% of
+  # $154,319 is $131,171.15, or $10,930.929..., so $10,931. 85% of $154,379 is
+  # $131,222.15, or $10,935.179..., so $10,935. The first family of each four has
+  # exactly 85% of its median and passes only where the limit rounds up. The
+  # others are one cent a month below the limit, at it and one cent over it.
+  period: 2025
+  input:
+    people:
+      exact_154259: {employment_income_before_lsr: 131_120.15}
+      below_154259: {employment_income_before_lsr: 131_123.88}
+      at_154259: {employment_income_before_lsr: 131_124}
+      over_154259: {employment_income_before_lsr: 131_124.12}
+      exact_154319: {employment_income_before_lsr: 131_171.15}
+      below_154319: {employment_income_before_lsr: 131_171.88}
+      at_154319: {employment_income_before_lsr: 131_172}
+      over_154319: {employment_income_before_lsr: 131_172.12}
+      exact_154379: {employment_income_before_lsr: 131_222.15}
+      below_154379: {employment_income_before_lsr: 131_219.88}
+      at_154379: {employment_income_before_lsr: 131_220}
+      over_154379: {employment_income_before_lsr: 131_220.12}
+    tax_units:
+      exact_154259: {members: [exact_154259]}
+      below_154259: {members: [below_154259]}
+      at_154259: {members: [at_154259]}
+      over_154259: {members: [over_154259]}
+      exact_154319: {members: [exact_154319]}
+      below_154319: {members: [below_154319]}
+      at_154319: {members: [at_154319]}
+      over_154319: {members: [over_154319]}
+      exact_154379: {members: [exact_154379]}
+      below_154379: {members: [below_154379]}
+      at_154379: {members: [at_154379]}
+      over_154379: {members: [over_154379]}
+    spm_units:
+      exact_154259: {members: [exact_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true}
+      below_154259: {members: [below_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true}
+      at_154259: {members: [at_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true}
+      over_154259: {members: [over_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true}
+      exact_154319: {members: [exact_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true}
+      below_154319: {members: [below_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true}
+      at_154319: {members: [at_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true}
+      over_154319: {members: [over_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true}
+      exact_154379: {members: [exact_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true}
+      below_154379: {members: [below_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true}
+      at_154379: {members: [at_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true}
+      over_154379: {members: [over_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true}
+    households:
+      home: {members: [exact_154259, below_154259, at_154259, over_154259, exact_154319, below_154319, at_154319, over_154319, exact_154379, below_154379, at_154379, over_154379], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2025-01: [true, true, true, false, true, true, true, false, false, true, true, false]}
+
+- name: Families at an entered limit in whole dollars, with monthly income.
+  # Every family is enrolled and enters its median. 85% of $154,259 is
+  # $131,120.15 a year, or $10,926.679..., so the limit is $10,927 a month. 85% of
+  # $154,319 is $131,171.15, or $10,930.929..., so $10,931. 85% of $154,379 is
+  # $131,222.15, or $10,935.179..., so $10,935. The first family of each four has
+  # exactly 85% of its median and passes only where the limit rounds up. The
+  # others are one cent a month below the limit, at it and one cent over it.
+  period: 2025
+  input:
+    people:
+      exact_154259: {}
+      below_154259: {}
+      at_154259: {}
+      over_154259: {}
+      exact_154319: {}
+      below_154319: {}
+      at_154319: {}
+      over_154319: {}
+      exact_154379: {}
+      below_154379: {}
+      at_154379: {}
+      over_154379: {}
+    spm_units:
+      exact_154259: {members: [exact_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_926.679167}}
+      below_154259: {members: [below_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_926.99}}
+      at_154259: {members: [at_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_927}}
+      over_154259: {members: [over_154259], hhs_smi: 154_259, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_927.01}}
+      exact_154319: {members: [exact_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_930.929167}}
+      below_154319: {members: [below_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_930.99}}
+      at_154319: {members: [at_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_931}}
+      over_154319: {members: [over_154319], hhs_smi: 154_319, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_931.01}}
+      exact_154379: {members: [exact_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_935.179167}}
+      below_154379: {members: [below_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_934.99}}
+      at_154379: {members: [at_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_935}}
+      over_154379: {members: [over_154379], hhs_smi: 154_379, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 10_935.01}}
+    households:
+      home: {members: [exact_154259, below_154259, at_154259, over_154259, exact_154319, below_154319, at_154319, over_154319, exact_154379, below_154379, at_154379, over_154379], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2025-01: [true, true, true, false, true, true, true, false, false, true, true, false]}
+
+- name: A limit that ends in exactly 50 cents rounds up.
+  # The new family's limit is $120,012 * 50% / 12 = $5,000.50, so $5,001. The
+  # enrolled family's is $120,120 * 85% / 12 = $8,508.50, so $8,509.
+  period: 2025
+  input:
+    people: {new: {}, enrolled: {}}
+    spm_units:
+      new: {members: [new], hhs_smi: 120_012, ma_ccfa_countable_income: {2025-01: 5_001, 2025-02: 5_001.01}}
+      enrolled: {members: [enrolled], hhs_smi: 120_120, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2025-01: 8_509, 2025-02: 8_509.01}}
+    households:
+      home: {members: [new, enrolled], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2025-01: [true, true], 2025-02: [false, false]}
+
+- name: Estimates round the annual median, the annual limit and the monthly limit in turn.
+  # These are the five sizes up to twelve whose estimate this order raises by a
+  # dollar. Each family is at the limit in one month and one cent over in another.
+  # New family of six, January 2023: $135,936 * 132% = $179,435.52, so $179,436.
+  # Half is $89,718 a year, or $7,476.50 a month, so $7,477.
+  # New family of ten, January 2024: $145,491 * 144% = $209,507.04, so $209,507.
+  # Half is $104,753.50, so $104,754 a year, or $8,729.50 a month, so $8,730.
+  # Enrolled ten, January 2023: $135,936 * 144% = $195,747.84, so $195,748. 85%
+  # is $166,385.80, so $166,386 a year, or $13,865.50 a month, so $13,866.
+  # Enrolled seven, October 2027: $171,749 * 135% = $231,861.15, so $231,861. 85%
+  # is $197,081.85, so $197,082 a year, or $16,423.50 a month, so $16,424.
+  # Enrolled eight, October 2027: $171,749 * 138% = $237,013.62, so $237,014. 85%
+  # is $201,461.90, so $201,462 a year, or $16,788.50 a month, so $16,789.
+  period: 2023
+  input:
+    people: {new6: {}, new10: {}, enrolled10: {}, enrolled7: {}, enrolled8: {}}
+    spm_units:
+      new6: {members: [new6], spm_unit_size: {2023: 6, 2024: 6, 2027: 6}, ma_ccfa_countable_income: {2023-01: 7_477, 2023-02: 7_477.01, 2024-01: 0, 2024-02: 0, 2027-10: 0, 2027-11: 0}}
+      new10: {members: [new10], spm_unit_size: {2023: 10, 2024: 10, 2027: 10}, ma_ccfa_countable_income: {2023-01: 0, 2023-02: 0, 2024-01: 8_730, 2024-02: 8_730.01, 2027-10: 0, 2027-11: 0}}
+      enrolled10: {members: [enrolled10], spm_unit_size: {2023: 10, 2024: 10, 2027: 10}, ma_ccfa_enrolled: {2023: true, 2024: true, 2027: true}, ma_ccfa_countable_income: {2023-01: 13_866, 2023-02: 13_866.01, 2024-01: 0, 2024-02: 0, 2027-10: 0, 2027-11: 0}}
+      enrolled7: {members: [enrolled7], spm_unit_size: {2023: 7, 2024: 7, 2027: 7}, ma_ccfa_enrolled: {2023: true, 2024: true, 2027: true}, ma_ccfa_countable_income: {2023-01: 0, 2023-02: 0, 2024-01: 0, 2024-02: 0, 2027-10: 16_424, 2027-11: 16_424.01}}
+      enrolled8: {members: [enrolled8], spm_unit_size: {2023: 8, 2024: 8, 2027: 8}, ma_ccfa_enrolled: {2023: true, 2024: true, 2027: true}, ma_ccfa_countable_income: {2023-01: 0, 2023-02: 0, 2024-01: 0, 2024-02: 0, 2027-10: 16_789, 2027-11: 16_789.01}}
+    households:
+      home: {members: [new6, new10, enrolled10, enrolled7, enrolled8], state_code: {2023: MA, 2024: MA, 2027: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2023-01: [true, true, true, true, true]
+      2023-02: [false, true, false, true, true]
+      2024-01: [true, true, true, true, true]
+      2024-02: [true, false, true, true, true]
+      2027-10: [true, true, true, true, true]
+      2027-11: [true, true, true, false, false]
+
+- name: An entered median counts to the cent.
+  # Each family is a new applicant at the 50% rate. Half of $120,010.99 is
+  # $60,005.495 a year, so $60,005, or $5,000.416... a month: a $5,000 limit. One
+  # cent more, $120,011.00, gives $60,005.50, so $60,006, or $5,000.50 a month: a
+  # $5,001 limit. $120,011.99 gives $60,005.995, also $60,006 and $5,001.
+  # $120,012.00 gives $60,006 and $5,001.
+  period: 2025
+  input:
+    people: {m12001099: {}, m12001100: {}, m12001199: {}, m12001200: {}}
+    spm_units:
+      m12001099: {members: [m12001099], hhs_smi: 120_010.99, ma_ccfa_countable_income: {2025-01: 5_000, 2025-02: 5_000.01, 2025-03: 5_001.01}}
+      m12001100: {members: [m12001100], hhs_smi: 120_011.00, ma_ccfa_countable_income: {2025-01: 5_001, 2025-02: 5_001, 2025-03: 5_001.01}}
+      m12001199: {members: [m12001199], hhs_smi: 120_011.99, ma_ccfa_countable_income: {2025-01: 5_001, 2025-02: 5_001, 2025-03: 5_001.01}}
+      m12001200: {members: [m12001200], hhs_smi: 120_012.00, ma_ccfa_countable_income: {2025-01: 5_001, 2025-02: 5_001, 2025-03: 5_001.01}}
+    households:
+      home: {members: [m12001099, m12001100, m12001199, m12001200], state_code: MA}
+  output:
+    ma_ccfa_income_eligible:
+      2025-01: [true, true, true, true]
+      2025-02: [false, true, true, true]
+      2025-03: [false, false, false, false]
+
+- name: The FY2027 85 percent table does not carry into January 2028.
+  # Each income lies between the FY2027 limit and the estimate for January 2028,
+  # when the median grows. All twelve sizes fail through December 2027 and pass in
+  # January 2028. A size whose table row had no end would fail in January 2028.
+  period: 2027
+  input:
+    people: {size1: {}, size2: {}, size3: {}, size4: {}, size5: {}, size6: {}, size7: {}, size8: {}, size9: {}, size10: {}, size11: {}, size12: {}}
+    spm_units:
+      size1: {members: [size1], spm_unit_size: {2027: 1, 2028: 1}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 6_400, 2027-10: 6_400, 2027-12: 6_400, 2028-01: 6_400}}
+      size2: {members: [size2], spm_unit_size: {2027: 2, 2028: 2}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 8_370, 2027-10: 8_370, 2027-12: 8_370, 2028-01: 8_370}}
+      size3: {members: [size3], spm_unit_size: {2027: 3, 2028: 3}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 10_340, 2027-10: 10_340, 2027-12: 10_340, 2028-01: 10_340}}
+      size4: {members: [size4], spm_unit_size: {2027: 4, 2028: 4}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 12_310, 2027-10: 12_310, 2027-12: 12_310, 2028-01: 12_310}}
+      size5: {members: [size5], spm_unit_size: {2027: 5, 2028: 5}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 14_280, 2027-10: 14_280, 2027-12: 14_280, 2028-01: 14_280}}
+      size6: {members: [size6], spm_unit_size: {2027: 6, 2028: 6}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 16_250, 2027-10: 16_250, 2027-12: 16_250, 2028-01: 16_250}}
+      size7: {members: [size7], spm_unit_size: {2027: 7, 2028: 7}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 16_620, 2027-10: 16_620, 2027-12: 16_620, 2028-01: 16_620}}
+      size8: {members: [size8], spm_unit_size: {2027: 8, 2028: 8}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 16_990, 2027-10: 16_990, 2027-12: 16_990, 2028-01: 16_990}}
+      size9: {members: [size9], spm_unit_size: {2027: 9, 2028: 9}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 17_360, 2027-10: 17_360, 2027-12: 17_360, 2028-01: 17_360}}
+      size10: {members: [size10], spm_unit_size: {2027: 10, 2028: 10}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 17_730, 2027-10: 17_730, 2027-12: 17_730, 2028-01: 17_730}}
+      size11: {members: [size11], spm_unit_size: {2027: 11, 2028: 11}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 18_100, 2027-10: 18_100, 2027-12: 18_100, 2028-01: 18_100}}
+      size12: {members: [size12], spm_unit_size: {2027: 12, 2028: 12}, ma_ccfa_enrolled: {2027: true, 2028: true}, ma_ccfa_countable_income: {2027-09: 18_470, 2027-10: 18_470, 2027-12: 18_470, 2028-01: 18_470}}
+    households:
+      home: {members: [size1, size2, size3, size4, size5, size6, size7, size8, size9, size10, size11, size12], state_code: {2027: MA, 2028: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2027-09: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-10: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-12: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2028-01: [true, true, true, true, true, true, true, true, true, true, true, true]
+
+- name: The FY2027 50 percent table does not carry into January 2028.
+  # Each income lies between the FY2027 limit and the estimate for January 2028,
+  # when the median grows. All twelve sizes fail through December 2027 and pass in
+  # January 2028. A size whose table row had no end would fail in January 2028.
+  period: 2027
+  input:
+    gov.states.ma.eec.ccfa.income.smi_rate.new_applicants: 0.5
+    people: {size1: {}, size2: {}, size3: {}, size4: {}, size5: {}, size6: {}, size7: {}, size8: {}, size9: {}, size10: {}, size11: {}, size12: {}}
+    spm_units:
+      size1: {members: [size1], spm_unit_size: {2027: 1, 2028: 1}, ma_ccfa_countable_income: {2027-09: 3_770, 2027-10: 3_770, 2027-12: 3_770, 2028-01: 3_770}}
+      size2: {members: [size2], spm_unit_size: {2027: 2, 2028: 2}, ma_ccfa_countable_income: {2027-09: 4_930, 2027-10: 4_930, 2027-12: 4_930, 2028-01: 4_930}}
+      size3: {members: [size3], spm_unit_size: {2027: 3, 2028: 3}, ma_ccfa_countable_income: {2027-09: 6_080, 2027-10: 6_080, 2027-12: 6_080, 2028-01: 6_080}}
+      size4: {members: [size4], spm_unit_size: {2027: 4, 2028: 4}, ma_ccfa_countable_income: {2027-09: 7_240, 2027-10: 7_240, 2027-12: 7_240, 2028-01: 7_240}}
+      size5: {members: [size5], spm_unit_size: {2027: 5, 2028: 5}, ma_ccfa_countable_income: {2027-09: 8_400, 2027-10: 8_400, 2027-12: 8_400, 2028-01: 8_400}}
+      size6: {members: [size6], spm_unit_size: {2027: 6, 2028: 6}, ma_ccfa_countable_income: {2027-09: 9_560, 2027-10: 9_560, 2027-12: 9_560, 2028-01: 9_560}}
+      size7: {members: [size7], spm_unit_size: {2027: 7, 2028: 7}, ma_ccfa_countable_income: {2027-09: 9_780, 2027-10: 9_780, 2027-12: 9_780, 2028-01: 9_780}}
+      size8: {members: [size8], spm_unit_size: {2027: 8, 2028: 8}, ma_ccfa_countable_income: {2027-09: 10_000, 2027-10: 10_000, 2027-12: 10_000, 2028-01: 10_000}}
+      size9: {members: [size9], spm_unit_size: {2027: 9, 2028: 9}, ma_ccfa_countable_income: {2027-09: 10_210, 2027-10: 10_210, 2027-12: 10_210, 2028-01: 10_210}}
+      size10: {members: [size10], spm_unit_size: {2027: 10, 2028: 10}, ma_ccfa_countable_income: {2027-09: 10_430, 2027-10: 10_430, 2027-12: 10_430, 2028-01: 10_430}}
+      size11: {members: [size11], spm_unit_size: {2027: 11, 2028: 11}, ma_ccfa_countable_income: {2027-09: 10_650, 2027-10: 10_650, 2027-12: 10_650, 2028-01: 10_650}}
+      size12: {members: [size12], spm_unit_size: {2027: 12, 2028: 12}, ma_ccfa_countable_income: {2027-09: 10_860, 2027-10: 10_860, 2027-12: 10_860, 2028-01: 10_860}}
+    households:
+      home: {members: [size1, size2, size3, size4, size5, size6, size7, size8, size9, size10, size11, size12], state_code: {2027: MA, 2028: MA}}
+  output:
+    ma_ccfa_income_eligible:
+      2027-09: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-10: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2027-12: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2028-01: [true, true, true, true, true, true, true, true, true, true, true, true]
