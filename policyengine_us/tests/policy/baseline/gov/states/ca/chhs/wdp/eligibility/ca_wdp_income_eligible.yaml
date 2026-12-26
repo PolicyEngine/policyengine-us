@@ -1,9 +1,8 @@
 # A blind and disabled worker aged 35 earns $60,000; the spouse aged 40 has a
 # $6,000 pension and is not aged, blind or disabled, so SSI deems the spouse's
-# income and the FPL unit has two people. The worker's countable income is
-# (60,000 - 240 - 780) / 2 = 29,490 and the spouse's 6,000 - 240 = 5,760, so
-# 35,250 is below 250% of the 2026 two-person guideline:
-# 2.5 x (15,960 + 5,680) = 54,100.
+# income and the FPL unit has two people. MC 338 takes one set of exclusions
+# from the couple's income: (60,000 - 780) / 2 + 6,000 - 240 = 35,370, below
+# 250% of the 2026 two-person guideline, 2.5 x (15,960 + 5,680) = 54,100.
 
 - name: Case 1, an unrelated adult in a default marital unit does not enter the worker's budget.
   period: 2026
@@ -43,7 +42,7 @@
   output:
     is_ssi_spousal_deeming_applies: [true, false, false]
     ca_wdp_countable_income: [29_490, 5_760, 99_760]
-    # Adding the unrelated adult's 99,760 would give 135,010, above 54,100.
+    # Adding the unrelated adult's 100,000 would give 135,370, above 54,100.
     ca_wdp_income_eligible: [true, true, false]
     ca_wdp_eligible: [true, false, false]
     medicaid_category: [WORKING_DISABLED_BUY_IN, NONE, NONE]
@@ -94,8 +93,8 @@
     ca_wdp_eligible: [true, false, false]
 
 # Without the unrelated adult, the deemed spouse's income still counts: a
-# $25,000 pension gives 25,000 - 240 = 24,760, and 29,490 + 24,760 = 54,250
-# is above 54,100, although the worker's own 29,490 is below it.
+# $25,000 pension gives (60,000 - 780) / 2 + 25,000 - 240 = 54,370, above
+# 54,100, although the worker's own 29,490 is below it.
 - name: Case 3, a couple alone counts the deemed spouse's income.
   period: 2026
   absolute_error_margin: 0.01
@@ -190,8 +189,9 @@
     people:
       worker:
         is_ssi_disabled: false
-        # (50,000 - 240 - 780) / 2 = 24,490. The spouse's is 50,000 - 240 = 49,760.
-        # 24,490 + 49,760 = 74,250, above the two-person limit of 54,100.
+        # The worker alone: (50,000 - 240 - 780) / 2 = 24,490. The couple:
+        # (50,000 - 780) / 2 + 50,000 - 240 = 74,370, above the two-person
+        # limit of 54,100.
         ca_wdp_countable_income: 24_490
         ca_wdp_income_eligible: false
         ca_wdp_eligible: false
@@ -226,7 +226,8 @@
     people:
       worker:
         is_ssi_disabled: true
-        # (1,690 - 85) / 2 x 12 = 9,630, and 9,630 + 49,760 is above 54,100.
+        # The worker alone: (1,690 - 85) / 2 x 12 = 9,630. The couple:
+        # (20,280 - 780) / 2 + 50,000 - 240 = 59,510, above 54,100.
         ca_wdp_countable_income: 9_630
         ca_wdp_income_eligible: false
         ca_wdp_eligible: false
@@ -260,7 +261,8 @@
     people:
       worker:
         is_ssi_disabled: false
-        # (1,691 - 85) / 2 x 12 = 9,636, and 9,636 + 49,760 is above 54,100.
+        # The worker alone: (1,691 - 85) / 2 x 12 = 9,636. The couple:
+        # (20,292 - 780) / 2 + 50,000 - 240 = 59,516, above 54,100.
         ca_wdp_countable_income: 9_636
         ca_wdp_income_eligible: false
         ca_wdp_eligible: false
@@ -294,15 +296,17 @@
     people:
       worker:
         is_ssi_disabled: false
-        # 74,250, above 54,100, as in Case 5.
+        # 74,370, above 54,100, as in Case 5.
         ca_wdp_income_eligible: false
         ca_wdp_eligible: false
 
 # SSI deems the spouse's income only if what's left of it is more than the
-# couple rate less the individual rate: (1,491 - 994) x 12 = 5,964 a year. The
-# worker's countable income is (75,000 - 240 - 780) / 2 = 36,990, below the
-# one-person limit of 39,900. With the spouse's 18,000 - 240 = 17,760 it is
-# 54,750, above the two-person limit of 54,100.
+# couple rate less the individual rate: (1,491 - 994) x 12 = 5,964 a year.
+# Without deeming, the worker's countable income is (75,000 - 240 - 780) / 2 =
+# 36,990, below the one-person limit of 39,900. With deeming, MC 338 adds only
+# what's left of the spouse's income (lines 6 to 8). All of the pension would
+# give (75,000 - 780) / 2 + 18,000 - 240 = 54,870, above the two-person limit
+# of 54,100.
 
 - name: Case 9, a spouse who pays $12,036 of alimony has income at the deeming threshold.
   period: 2026
@@ -368,9 +372,11 @@
     people:
       worker:
         is_ssi_disabled: false
-        # 18,000 - 12,024 = 5,976, more than 5,964.
-        ca_wdp_income_eligible: false
-        ca_wdp_eligible: false
+        # 18,000 - 12,024 = 5,976, more than 5,964. MC 338 adds what's left
+        # of the spouse's income: (75,000 - 780) / 2 + 5,976 - 240 = 42,846,
+        # below 54,100. This case used to count the whole pension.
+        ca_wdp_income_eligible: true
+        ca_wdp_eligible: true
 
 - name: Case 11, allocations for 2 ineligible children leave the spouse's income.
   period: 2026
@@ -411,9 +417,11 @@
     people:
       worker:
         is_ssi_disabled: false
-        # 18,000 - 2 x 5,964 = 6,072, more than 5,964.
-        ca_wdp_income_eligible: false
-        ca_wdp_eligible: false
+        # 18,000 - 2 x 5,964 = 6,072, more than 5,964. MC 338, line 7, takes
+        # the allocations off first: (75,000 - 780) / 2 + 6,072 - 240 =
+        # 42,942, below 54,100. This case used to count the whole pension.
+        ca_wdp_income_eligible: true
+        ca_wdp_eligible: true
 
 - name: Case 12, allocations for 3 ineligible children use up the spouse's income.
   period: 2026
@@ -462,3 +470,210 @@
         # 18,000 - 3 x 5,964 = 108, not more than 5,964.
         ca_wdp_income_eligible: true
         ca_wdp_eligible: true
+
+# The limit is below 39,900 for one person and below 54,100 for two.
+
+- name: Case 13, a spouse's income at the deeming threshold leaves the one-person limit.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 85_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 5_964
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # No deeming: (85,000 - 1,020) / 2 = 41,990, above 39,900.
+        ca_wdp_income_eligible: false
+
+- name: Case 14, a spouse's income one cent over the threshold brings the two-person limit.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 85_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 5_964.01
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (85,000 - 780) / 2 + 5,964.01 - 240 = 47,834.01, below 54,100.
+        ca_wdp_income_eligible: true
+
+- name: Case 15, two wages have one set of exclusions.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 49_300
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (109,300 - 240 - 780) / 2 = 54,140, above 54,100. Two sets would
+        # give 53,630.
+        ca_wdp_income_eligible: false
+
+- name: Case 16, two wages whose cents add up to one cent below the limit pass.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000.37
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 49_219.62
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (109,219.99 - 1,020) / 2 = 54,099.995.
+        ca_wdp_income_eligible: true
+
+- name: Case 17, two wages whose cents add up to the limit fail.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000.37
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 49_219.63
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (109,220 - 1,020) / 2 = 54,100.
+        ca_wdp_income_eligible: false
+
+- name: Case 18, one worker's two sources add up to one cent below the limit.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 50_410.33
+        self_employment_income: 30_409.66
+    marital_units:
+      couple:
+        members: [worker]
+    tax_units:
+      family:
+        members: [worker]
+    households:
+      household:
+        members: [worker]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (80,819.99 - 1,020) / 2 = 39,899.995.
+        ca_wdp_income_eligible: true
+
+- name: Case 19, one worker's two sources add up to the limit.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 50_410.33
+        self_employment_income: 30_409.67
+    marital_units:
+      couple:
+        members: [worker]
+    tax_units:
+      family:
+        members: [worker]
+    households:
+      household:
+        members: [worker]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # (80,820 - 1,020) / 2 = 39,900.
+        ca_wdp_income_eligible: false

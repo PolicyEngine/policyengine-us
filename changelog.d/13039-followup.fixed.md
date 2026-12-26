@@ -1,0 +1,1 @@
+California's 250% Working Disabled Program now counts what is left of an ineligible spouse's or a parent's income in both of its income tests, with one set of exclusions and the allocations for children, and uses the SSI/SSP level for a disabled minor for a worker under 18.
