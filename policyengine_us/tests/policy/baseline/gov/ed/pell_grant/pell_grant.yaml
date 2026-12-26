@@ -301,3 +301,404 @@
     pell_grant_sai: [-1_477.3, 4_062.3]
     # Same SAI as with no wages, so the same 3,335 award.
     pell_grant: [0, 3_335]
+
+- name: 2022 AGI 90000 with 2024 AGI 70000 and a second family using only 2024 income
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      second: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      second_spouse: {age: 44, is_tax_unit_spouse: true}
+      second_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 90000, 2024: 70000}
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second, second_spouse, second_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: 70000
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+      second_couple: {members: [second, second_spouse]}
+      second_other: {members: [second_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+      second_family: {members: [second, second_spouse, second_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+      second_home: {members: [second, second_spouse, second_adult]}
+  output:
+    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    people:
+      first: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
+      second: {pell_grant_eligibility_type: 1, pell_grant: 740}  # MINIMUM
+
+- name: 2022 AGI 70000 with 2024 AGI 90000
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 70000, 2024: 90000}
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    people:
+      first: {pell_grant_eligibility_type: 1, pell_grant: 740}  # MINIMUM
+
+- name: 2022 AGI 80604.99 with 2024 AGI 70000
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 80604.99, 2024: 70000}
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    people:
+      first: {pell_grant_eligibility_type: 1, pell_grant: 740}  # MINIMUM
+
+- name: 2022 AGI 80605.00 with 2024 AGI 70000
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 80605.00, 2024: 70000}
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    people:
+      first: {pell_grant_eligibility_type: 1, pell_grant: 740}  # MINIMUM
+
+- name: 2022 AGI 80605.01 with 2024 AGI 70000
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 80605.01, 2024: 70000}
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    people:
+      first: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
+
+- name: 2022 AGI 90000 with 2024 AGI 90000 and a second family using only 2024 income
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      second: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      second_spouse: {age: 44, is_tax_unit_spouse: true}
+      second_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 90000, 2024: 90000}
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second, second_spouse, second_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: 90000
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+      second_couple: {members: [second, second_spouse]}
+      second_other: {members: [second_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+      second_family: {members: [second, second_spouse, second_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+      second_home: {members: [second, second_spouse, second_adult]}
+  output:
+    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    people:
+      first: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
+      second: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
+
+- name: 2023 EFC award with the tax year option
+  period: 2023
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_efc: 15_000, pell_grant_months_in_school: 9, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2021: 23_030}
+        adjusted_gross_income: {2021: 70000, 2023: 90000}
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # (20,000 - 15,000) x 9/9
+    people:
+      first: {pell_grant: 5_000}
+
+- name: Award year AGI 70000 alone with no election
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 90000, 2024: 70000}
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # 70,000 <= 3.5 x 23,030 < 90,000. SAI exceeds the maximum.
+    people:
+      first: {pell_grant: 740}
+
+- name: Award year AGI 90000 alone with no election
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2022: 23_030}
+        adjusted_gross_income: {2022: 70000, 2024: 90000}
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # 70,000 <= 3.5 x 23,030 < 90,000. SAI exceeds the maximum.
+    people:
+      first: {pell_grant: 0}
+
+- name: 2023 EFC award without the tax year option
+  period: 2023
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_efc: 15_000, pell_grant_months_in_school: 9, cost_of_attending_college: 20_000}
+      first_spouse: {age: 44, is_tax_unit_spouse: true}
+      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse, first_adult]
+        tax_unit_child_dependents: 0
+        tax_unit_fpg: {2021: 23_030}
+        adjusted_gross_income: {2021: 70000, 2023: 90000}
+        pell_grant_uses_second_preceding_tax_year: false
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      first_other: {members: [first_adult]}
+    spm_units:
+      first_family: {members: [first, first_spouse, first_adult]}
+    households:
+      first_home: {members: [first, first_spouse, first_adult]}
+  output:
+    # (20,000 - 15,000) x 9/9
+    people:
+      first: {pell_grant: 5_000}
+
+- name: Grandmother lived with student throughout 2022 only, 2022 head of household
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: {2022: 43, 2024: 45}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 80_000, 2024: 80_000}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      grandmother:
+        age: {2022: 88, 2024: 90}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+        is_grandparent_of_filer_or_spouse: {2022: true, 2024: true}
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2022: true, 2024: false}
+    tax_units:
+      unit:
+        members: [student, grandmother]
+        tax_unit_fpg: {2022: 18_310}
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      a: {members: [student]}
+      b: {members: [grandmother]}
+    spm_units:
+      family: {members: [student, grandmother]}
+    households:
+      home: {members: [student, grandmother], state_code: NY}
+  output:
+    # 80,000 - 19,400 = 60,600. Tax = 1,465 + 4,950 + 4,700 x 22% - 500.
+    tax_units:
+      unit: {pell_grant_head_income_tax_paid: 6949, pell_grant_head_payroll_tax_allowance: 6_120}
+    # (80,000 - 6949 - 6,120 - 51,960 - 4,730) x 22%. Round 7,395 - SAI to $5.
+    people:
+      student:
+        pell_grant_head_available_income: 10241
+        pell_grant_sai: 2253.02
+        pell_grant: 5140
+
+- name: Grandmother lived with student throughout 2022 only, 2024 single
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: {2022: 43, 2024: 45}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 80_000, 2024: 80_000}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      grandmother:
+        age: {2022: 88, 2024: 90}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+        is_grandparent_of_filer_or_spouse: {2022: true, 2024: true}
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2022: true, 2024: false}
+    tax_units:
+      unit:
+        members: [student, grandmother]
+        tax_unit_fpg: {2022: 18_310}
+    marital_units:
+      a: {members: [student]}
+      b: {members: [grandmother]}
+    spm_units:
+      family: {members: [student, grandmother]}
+    households:
+      home: {members: [student, grandmother], state_code: NY}
+  output:
+    # 80,000 - 14,600 = 65,400. Tax = 1,160 + 4,266 + 18,250 x 22% - 500.
+    tax_units:
+      unit: {pell_grant_head_income_tax_paid: 8941, pell_grant_head_payroll_tax_allowance: 6_120}
+    # (80,000 - 8941 - 6,120 - 51,960 - 4,730) x 22%. Round 7,395 - SAI to $5.
+    people:
+      student:
+        pell_grant_head_available_income: 8249
+        pell_grant_sai: 1814.78
+        pell_grant: 5580
+
+- name: Grandmother lived with student throughout 2022 only, entered table tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: {2022: 43, 2024: 45}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 80_000, 2024: 80_000}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      grandmother:
+        age: {2022: 88, 2024: 90}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+        is_grandparent_of_filer_or_spouse: {2022: true, 2024: true}
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2022: true, 2024: false}
+    tax_units:
+      unit:
+        members: [student, grandmother]
+        tax_unit_fpg: {2022: 18_310}
+        pell_grant_uses_second_preceding_tax_year: true
+        pell_grant_head_income_tax_paid: 6_955
+    marital_units:
+      a: {members: [student]}
+      b: {members: [grandmother]}
+    spm_units:
+      family: {members: [student, grandmother]}
+    households:
+      home: {members: [student, grandmother], state_code: NY}
+  output:
+    # Printed table: 7,455 - 500.
+    tax_units:
+      unit: {pell_grant_head_income_tax_paid: 6955, pell_grant_head_payroll_tax_allowance: 6_120}
+    # (80,000 - 6955 - 6,120 - 51,960 - 4,730) x 22%. Round 7,395 - SAI to $5.
+    people:
+      student:
+        pell_grant_head_available_income: 10235
+        pell_grant_sai: 2251.7
+        pell_grant: 5145
