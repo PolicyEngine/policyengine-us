@@ -539,3 +539,94 @@
     il_ccap_countable_income: {2026-07: 6_051}
     il_ccap_copay: {2026-07: 424}
     il_ccap: {2026-07: 916}
+
+- name: Case 13, wages and two pensions at the July 2025 limit and a cent a year above it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_parent: {age: 62, employment_income: 6_588.63, taxable_private_pension_income: 60_462.35, taxable_public_pension_income: 5_285.02, is_tax_unit_head_or_spouse: true}
+      at_child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21_600}
+      at_child2: {age: 4, is_tax_unit_dependent: true}
+      at_child3: {age: 5, is_tax_unit_dependent: true}
+      above_parent: {age: 62, employment_income: 6_588.64, taxable_private_pension_income: 60_462.35, taxable_public_pension_income: 5_285.02, is_tax_unit_head_or_spouse: true}
+      above_child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21_600}
+      above_child2: {age: 4, is_tax_unit_dependent: true}
+      above_child3: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      at: {members: [at_parent, at_child1, at_child2, at_child3]}
+      above: {members: [above_parent, above_child1, above_child2, above_child3]}
+    tax_units:
+      at_tax_unit: {members: [at_parent, at_child1, at_child2, at_child3]}
+      above_tax_unit: {members: [above_parent, above_child1, above_child2, above_child3]}
+    households:
+      at_home: {members: [at_parent, at_child1, at_child2, at_child3], state_code: IL, county_str: COOK_COUNTY_IL}
+      above_home: {members: [above_parent, above_child1, above_child2, above_child3], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $6,588.63 + $60,462.35 + $5,285.02 = $72,336 = 12 * $6,028, the limit
+    # for four. The stored 32-bit sum of the two pensions is $65,747.375, half
+    # a cent above the true $65,747.37. $1,340 less the $413 copay is $927.
+    il_ccap_income_eligible: {2025-07: [true, false]}
+    il_ccap: {2025-07: [927, 0]}
+
+- name: Case 14, wages and two pensions at the July 2026 limit and a cent a year above it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_parent: {age: 62, employment_income: 23_373.21, taxable_private_pension_income: 70_605.02, taxable_public_pension_income: 5_837.77, is_tax_unit_head_or_spouse: true}
+      at_child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21_600}
+      at_child2: {age: 4, is_tax_unit_dependent: true}
+      at_child3: {age: 5, is_tax_unit_dependent: true}
+      at_child4: {age: 6, is_tax_unit_dependent: true}
+      at_child5: {age: 7, is_tax_unit_dependent: true}
+      above_parent: {age: 62, employment_income: 23_373.22, taxable_private_pension_income: 70_605.02, taxable_public_pension_income: 5_837.77, is_tax_unit_head_or_spouse: true}
+      above_child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21_600}
+      above_child2: {age: 4, is_tax_unit_dependent: true}
+      above_child3: {age: 5, is_tax_unit_dependent: true}
+      above_child4: {age: 6, is_tax_unit_dependent: true}
+      above_child5: {age: 7, is_tax_unit_dependent: true}
+    spm_units:
+      at: {members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5]}
+      above: {members: [above_parent, above_child1, above_child2, above_child3, above_child4, above_child5]}
+    tax_units:
+      at_tax_unit: {members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5]}
+      above_tax_unit: {members: [above_parent, above_child1, above_child2, above_child3, above_child4, above_child5]}
+    households:
+      at_home: {members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5], state_code: IL, county_str: COOK_COUNTY_IL}
+      above_home: {members: [above_parent, above_child1, above_child2, above_child3, above_child4, above_child5], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $23,373.21 + $70,605.02 + $5,837.77 = $99,816 = 12 * $8,318, the limit
+    # for six. The stored 32-bit sum of the two pensions reads as $76,442.80,
+    # a cent above the true $76,442.79. $1,340 less the $569 copay is $771.
+    il_ccap_income_eligible: {2026-07: [true, false]}
+    il_ccap: {2026-07: [771, 0]}
+
+- name: Case 15, wages and two pensions a cent a year above the July 2025 limit and at it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      above_parent: {age: 62, employment_income: 5_619.45, taxable_private_pension_income: 63_906.49, taxable_public_pension_income: 2_810.07, is_tax_unit_head_or_spouse: true}
+      above_child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21_600}
+      above_child2: {age: 4, is_tax_unit_dependent: true}
+      above_child3: {age: 5, is_tax_unit_dependent: true}
+      at_parent: {age: 62, employment_income: 5_619.44, taxable_private_pension_income: 63_906.49, taxable_public_pension_income: 2_810.07, is_tax_unit_head_or_spouse: true}
+      at_child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21_600}
+      at_child2: {age: 4, is_tax_unit_dependent: true}
+      at_child3: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      above: {members: [above_parent, above_child1, above_child2, above_child3]}
+      at: {members: [at_parent, at_child1, at_child2, at_child3]}
+    tax_units:
+      above_tax_unit: {members: [above_parent, above_child1, above_child2, above_child3]}
+      at_tax_unit: {members: [at_parent, at_child1, at_child2, at_child3]}
+    households:
+      above_home: {members: [above_parent, above_child1, above_child2, above_child3], state_code: IL, county_str: COOK_COUNTY_IL}
+      at_home: {members: [at_parent, at_child1, at_child2, at_child3], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $5,619.45 + $63,906.49 + $2,810.07 = $72,336.01, a cent above
+    # 12 * $6,028. The stored 32-bit sum of the two pensions reads as
+    # $66,716.55, a cent below the true $66,716.56.
+    il_ccap_income_eligible: {2025-07: [false, true]}
+    il_ccap: {2025-07: [0, 927]}

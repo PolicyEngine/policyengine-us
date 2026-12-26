@@ -748,3 +748,37 @@
     # 12 * $12,253 = $147,036. The wages add up to $147,036 and $147,036.01.
     # $131,104.90 shares its stored 32-bit number with $131,104.91.
     il_ccap_income_eligible: [true, false]
+
+- name: July 2025 applicant family of four at and a cent above the limit with a tax-exempt pension.
+  period: 2025-07
+  input:
+    people:
+      at_limit_parent: {age: {2025: 62}, employment_income: {2025: 6_588.63}, taxable_private_pension_income: {2025: 60_462.35}, tax_exempt_private_pension_income: {2025: 5_285.02}}
+      above_parent: {age: {2025: 62}, employment_income: {2025: 6_588.64}, taxable_private_pension_income: {2025: 60_462.35}, tax_exempt_private_pension_income: {2025: 5_285.02}}
+    spm_units:
+      at_limit: {members: [at_limit_parent], spm_unit_size: {2025: 4}}
+      above: {members: [above_parent], spm_unit_size: {2025: 4}}
+    households:
+      at_limit_home: {members: [at_limit_parent], state_code: {2025: IL}}
+      above_home: {members: [above_parent], state_code: {2025: IL}}
+  output:
+    # 12 * $6,028 = $72,336. The wages and the pensions add up to $72,336 and
+    # $72,336.01.
+    il_ccap_income_eligible: [true, false]
+
+- name: July 2025 applicant family of four at and a cent above the limit with an entered pension total.
+  period: 2025-07
+  input:
+    people:
+      at_limit_parent: {age: {2025: 62}, employment_income: {2025: 6_588.63}, pension_income: {2025: 65_747.37}}
+      above_parent: {age: {2025: 62}, employment_income: {2025: 6_588.63}, pension_income: {2025: 65_747.38}}
+    spm_units:
+      at_limit: {members: [at_limit_parent], spm_unit_size: {2025: 4}}
+      above: {members: [above_parent], spm_unit_size: {2025: 4}}
+    households:
+      at_limit_home: {members: [at_limit_parent], state_code: {2025: IL}}
+      above_home: {members: [above_parent], state_code: {2025: IL}}
+  output:
+    # The pension has no public or private part here, so the entered total
+    # counts: $6,588.63 + $65,747.37 = $72,336, or a cent more.
+    il_ccap_income_eligible: [true, false]

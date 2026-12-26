@@ -44,8 +44,8 @@ class il_ccap_income_eligible(Variable):
         if p.initial_2019.in_effect:
             initial_rate = p.initial_2019.rate
         if p.published_limits.in_effect:
-            # Poverty guidelines are whole dollars a year, so 12 times the
-            # stored month is exact.
+            # Poverty guidelines are whole dollars a year. Rounding 12 times
+            # the stored month to the cent gets them back.
             fpg = np.round(
                 spm_unit("il_ccap_fpg", period).astype(np.float64) * MONTHS_IN_YEAR, 2
             )

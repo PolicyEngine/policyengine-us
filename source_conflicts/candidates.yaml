@@ -38992,6 +38992,9 @@ candidates:
   - kind: statute
     citation: 42 U.S.C. 9858n(4)(B), as amended by Pub. L. 113-186, section 10 (PDF page 30)
     url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=30
+  - kind: statute
+    citation: 42 U.S.C. 9858c(c)(2)(N)(i)(I), as added by Pub. L. 113-186, section 5 (PDF page 9)
+    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=9
   - kind: regulation
     citation: 23 Ill. Adm. Code 2060.230(c)(7), as amended effective November 30, 2026
     url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02300R.html
@@ -38999,9 +39002,9 @@ candidates:
     citation: 23 Ill. Adm. Code 2060.235
     url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02350R.html
   readings:
-    statute: An eligible child's family income does not exceed 85% of SMI. For four in July 2026 that is $128,140 * 0.85 / 12 = $9,076.58 a month.
+    statute: An eligible child's family income does not exceed 85% of SMI. A child in the program keeps the aid until the next review if the family's income "does not exceed 85 percent of the State median income". Neither provision rounds. For four in July 2026 that is $128,140 * 0.85 = $108,919 a year, or $9,076.58 a month.
     other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
-  example: An enrolled family of four with $9,077 a month in July 2026 passes the income test under the Illinois list and is 42 cents above the exact federal ceiling.
+  example: An enrolled family of four with two wages of $99,923.84 and $9,000.16 has $108,924 a year, or $9,077 a month, in July 2026. It passes the income test under the Illinois list and is $5 a year, or 42 cents a month, above the exact federal ceiling. With $1,800 a month of infant care in Cook County, the list gives it $820 a month, or $4,920 in 2026, and the exact ceiling gives it nothing.
   pe_us:
     follows: conflicting-source
     code:
