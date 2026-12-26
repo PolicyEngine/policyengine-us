@@ -25,7 +25,6 @@ brackets:
       2018-07-01: 0
   - threshold:
       2018-07-01: 0.2001
-      # Source conflict us-wa:wccc-copay-at-exactly-25-percent
       2026-10-01: 0.25
     amount:
       2018-07-01: 65
