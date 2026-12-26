@@ -25,7 +25,8 @@ class ne_liheap_room_and_board_income(Variable):
 
     def formula(person, period, parameters):
         boarder = max_(person("boarder_income", period), 0)
-        already_earned = person("self_employment_income", period) >= boarder
+        # Net business income can be smaller than gross receipts, even negative.
+        already_earned = person("self_employment_income", period) != 0
         payments = max_(person("roomer_income", period), 0) + where(
             already_earned, 0, boarder
         )

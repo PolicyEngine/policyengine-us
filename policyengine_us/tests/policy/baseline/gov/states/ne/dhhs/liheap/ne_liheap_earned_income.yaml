@@ -170,3 +170,24 @@
     ne_liheap_room_and_board_income: [0, 19_500, 10_000, 5_000, 0, 0]
     ne_liheap_earned_income: [0, 19_500, 10_000, 5_000, 6_000, 0]
     ne_liheap_gross_income: [19_500, 19_500, 15_000, 5_000, 6_000, 0]
+
+# 475 NAC 3-002.04(C)(ii), page 39. Net receipts reflect costs already.
+- name: Case 9, boarder costs leave unrelated rent unearned even at a loss.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    boarder_income: [6_000, 6_000, 6_000]
+    self_employment_income: [3_060, 2_200, -300]
+    rental_income: [14_000, 14_500, 17_000]
+  output:
+    ne_liheap_earned_income: [3_060, 2_200, 0]
+    ne_liheap: [400, 400, 400]
+    ne_liheap_cooling: [525, 525, 525]

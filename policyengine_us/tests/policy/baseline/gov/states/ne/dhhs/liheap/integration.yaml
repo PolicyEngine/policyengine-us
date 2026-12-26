@@ -514,7 +514,7 @@
   output:
     ne_liheap: [550, 550, 400, 400]
 
-# 475 NAC 3-002.02(A)(ii). At equality, payment income is $18,000 less $1,200.
+# 475 NAC 3-002.02(A)(ii). All three have about $16,800 after the disregard.
 - name: Case 19, boarder payments already earned leave unrelated rent unearned.
   period: 2027
   input:
@@ -531,9 +531,9 @@
     boarder_income: [6000, 6000, 6000]
     rental_income: [12000, 12000, 12000]
   output:
-    ne_liheap_room_and_board_income: [6000, 0, 0]
-    ne_liheap: [550, 400, 400]
-    ne_liheap_cooling: [595, 525, 525]
+    ne_liheap_room_and_board_income: [0, 0, 0]
+    ne_liheap: [400, 400, 400]
+    ne_liheap_cooling: [525, 525, 525]
 
 # 475 NAC 3-002.04(B). $26,000 exceeds $23,940. Only active profit gets the disregard.
 - name: Case 20, a loss in either business leaves profit from the other intact.
