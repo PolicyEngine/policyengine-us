@@ -850,15 +850,14 @@
     # was first established" (K.S.A. 44-704(c)). That is $637, not the $663 in force on
     # January 1, 2027. 4.25% x 16,000 = 680, capped at 637. Both meet 8 x 637 = 5,096;
     # a test at 8 x 663 = 5,304 would refuse the first. 21,500 >= 30 x 637 = 19,110.
-    # The amount for the year is still a limit of the model. It charges a new waiting
-    # week in 2027: (4 - 1) x 637 = 1,911, below 21,500 / 3. By law one waiting week
-    # "within the benefit year" is enough (K.S.A. 44-705(d)(1)). It was served in 2026,
-    # so 2027 pays 4 x 637 = 2,548.
+    # One waiting week "within the benefit year" is enough (K.S.A. 44-705(d)(1)). It was
+    # served in 2026, which paid (4 - 1) x 637 = 1,911. So 2027 pays 4 x 637 = 2,548,
+    # and both years together stay below 21,500 / 3.
     ks_ui_weekly_benefit_amount_with_all_wages: [637, 637]
     ks_ui_weekly_benefit_amount: [637, 637]
     ks_ui_meets_requalifying_test: [true, true]
     ks_ui_monetarily_eligible: [true, true]
-    ks_ui: [1_911, 1_911]
+    ks_ui: [2_548, 2_548]
 
 - name: Case 28, claimants above again, with the earlier year marked in both inputs.
   period: 2026
@@ -5196,16 +5195,16 @@
     # notwithstanding a change in the minimum weekly benefit amount" (K.S.A.
     # 44-704(d)). So the minimum stays 159, and both have a claim: 4,800 >= 30 x 159 =
     # 4,770. At January 1's 165 the first would miss 30 x 165 = 4,950. All six wage
-    # inputs are entered again for 2027. The amount for the year is still a limit of the
-    # model. It charges a new waiting week in 2027: (4 - 1) x 159 = 477. By law the
-    # week served in 2026 is enough (K.S.A. 44-705(d)(1)), so 2027 pays 4 x 159 = 636.
+    # inputs are entered again for 2027. The waiting week was served in 2026, which paid
+    # (4 - 1) x 159 = 477, and that one is enough (K.S.A. 44-705(d)(1)). So 2027 pays
+    # 4 x 159 = 636, below what is left of 1,600 and 1,650.
     ks_ui_meets_requalifying_test: [false, false]
     ks_ui_monetarily_eligible: [true, true]
     ks_ui_weekly_benefit_amount_with_all_wages: [637, 637]
     ks_ui_weekly_benefit_amount: [159, 159]
     ks_ui_weekly_payable: [159, 159]
     ks_ui_maximum_benefit_amount: [1_600, 1_650]
-    ks_ui: [477, 477]
+    ks_ui: [636, 636]
 
 - name: Case 44, wages left, entered for 2026, grow with incomes in 2027.
   period: 2027

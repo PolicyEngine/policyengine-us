@@ -1,0 +1,235 @@
+# The maximum benefit is for a whole benefit year: a claimant is entitled "during any
+# benefit year to a total amount of benefits" (K.S.A. 44-704(g)). So is the "maximum number
+# of weeks of benefits allowed in a benefit year" (44-704(j)(2)), which is 16. A claim that
+# began the year before gets only what is left of both.
+#
+# What the claim was paid before January 1 is the amount in
+# ks_ui_benefits_already_paid_reported. If none is entered, it is the model's own Kansas
+# benefit for the year before, if that year's inputs describe the same claim.
+#
+# The claims of June 7, 2026 have day 158 of 2026, which is 208 days before January 1,
+# 2027. The maximum weekly benefit is 637 for them, and 663 for a claim of January 3, 2027.
+# References:
+#   https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+#   https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+
+- name: Case 1, a claim that used up all or most of its maximum benefit in 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 19_440, 2027: 19_440}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 12, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 19_440, 2027: 19_440}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 11, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person3:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 19_440, 2027: 19_440}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 10, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person4:
+        ks_ui_high_quarter_wages: {2027: 17_000}
+        ks_ui_base_period_wages: {2027: 19_440}
+        ks_ui_quarters_with_wages: {2027: 2}
+        weeks_unemployed: {2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 6_370}
+      person5:
+        ks_ui_high_quarter_wages: {2027: 17_000}
+        ks_ui_base_period_wages: {2027: 19_440}
+        ks_ui_quarters_with_wages: {2027: 2}
+        weeks_unemployed: {2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+      person6:
+        ks_ui_high_quarter_wages: {2027: 17_000}
+        ks_ui_base_period_wages: {2027: 21_000}
+        ks_ui_quarters_with_wages: {2027: 2}
+        weeks_unemployed: {2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2027: 3}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # The first five have the same wages: 17,000 and 2,440 in two quarters. 4.25% x 17,000
+    # = 722.50, held to 637, and 19,440 >= 30 x 637 = 19,110. The maximum is 19,440 / 3 =
+    # 6,480, less than 16 x 637. After the waiting week, 11, 10 and 9 weeks of 2026 pay
+    # 6,480 (7,007 held to the maximum), 6,370 and 5,733. That leaves 0, 110 and 747 for
+    # 2027. The fourth enters only 2027, with the 6,370 as an amount. The fifth enters only
+    # 2027 and no amount, so the model knows of no payment and no waiting week: 5 x 637 =
+    # 3,185. The sixth has a new claim: 5 x 663 = 3,315, below 21,000 / 3.
+    ks_ui_benefits_already_paid: [6_480, 6_370, 5_733, 6_370, 0, 0]
+    ks_ui_weeks_already_paid: [11, 10, 9, 10, 0, 0]
+    ks_ui_maximum_benefit_amount: [6_480, 6_480, 6_480, 6_480, 6_480, 7_000]
+    ks_ui:
+      2026: [6_480, 6_370, 5_733, 0, 0, 0]
+      2027: [0, 110, 747, 110, 3_185, 3_315]
+
+- name: Case 2, weeks paid at a reduced amount in 2026 count toward the 16.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        ks_ui_base_period_wages: {2026: 30_000, 2027: 30_000}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        ks_ui_gross_weekly_earnings: {2026: 300, 2027: 300}
+        weeks_unemployed: {2026: 16, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        ks_ui_base_period_wages: {2026: 30_000, 2027: 30_000}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        ks_ui_gross_weekly_earnings: {2026: 300, 2027: 300}
+        weeks_unemployed: {2026: 17, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person3:
+        ks_ui_high_quarter_wages: {2027: 10_000}
+        ks_ui_base_period_wages: {2027: 30_000}
+        ks_ui_quarters_with_wages: {2027: 3}
+        ks_ui_gross_weekly_earnings: {2027: 300}
+        weeks_unemployed: {2027: 10}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 3_400}
+      person4:
+        ks_ui_high_quarter_wages: {2027: 10_000}
+        ks_ui_base_period_wages: {2027: 30_000}
+        ks_ui_quarters_with_wages: {2027: 3}
+        ks_ui_gross_weekly_earnings: {2027: 300}
+        weeks_unemployed: {2027: 10}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 3_401}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # Three quarters of 10,000. The weekly amount is 4.25% x 10,000 = 425, and the maximum
+    # is 16 x 425 = 6,800. With 300 of earnings a week pays 425 - (300 - 25% x 425) =
+    # 231.25, cut to 231. The first two were paid 15 x 231 = 3,465 and 16 x 231 = 3,696 in
+    # 2026, so one week and none are left. The last two enter only what was paid. It takes
+    # 8 full weeks of 425 to pay 3,400, so at most 8 are left: 8 x 231 = 1,848. It takes a
+    # ninth to pay 3,401: 7 x 231 = 1,617.
+    ks_ui_weeks_already_paid: [15, 16, 8, 9]
+    ks_ui_weekly_payable: [231, 231, 231, 231]
+    ks_ui:
+      2026: [3_465, 3_696, 0, 0]
+      2027: [231, 0, 1_848, 1_617]
+
+- name: Case 3, an entered amount replaces the model's own, and another claim does not count.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 21_000, 2027: 21_000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 5_000}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 21_000, 2027: 21_000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 0}
+      person3:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 21_000, 2027: 21_000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 7_500}
+      person4:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 21_000, 2027: 21_000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 0, 2027: -208}
+      person5:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 21_000, 2027: 21_000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: -207, 2027: -208}
+        unemployment_insurance_has_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 0, 2027: 6_000}
+      person6:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 21_000, 2027: 21_000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 4, 2027: 3}
+        unemployment_insurance_has_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 0, 2027: 6_000}
+        ks_ui_benefits_already_paid_reported: {2027: 5_000}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # This checks only which payments count, so everyone has the same wages in both years:
+    # 21,000 in two quarters. The maximum is 7,000. For most, 7 weeks of 2026 pay 7 x 637 =
+    # 4,459. The first enters 5,000: 2,000 is left. The second enters 0: 6 x 637 = 3,822.
+    # The third enters more than the maximum. The fourth leaves the day blank for 2026,
+    # which reads January 1, 2026. That is less than 52 weeks before June 7, so it is the
+    # same claim: 7,000 - 4,459 = 2,541. The fifth had an earlier claim in 2026, of June 8,
+    # 2025, 207 days before January 1, 2026 and 52 weeks before June 7. Its maximum was 612:
+    # 7 x 612 = 4,284. The new claim meets 8 x 637 = 5,096 and has nothing paid yet. Its
+    # entries show no waiting week, so 5 x 637 = 3,185. The sixth had a claim of January 4,
+    # 2026 and begins another on January 3, 2027, 52 weeks later. So the entered amount has
+    # no effect. The new claim meets 8 x 663 = 5,304 and pays 5 x 663 = 3,315.
+    ks_ui_benefits_already_paid: [5_000, 0, 7_500, 4_459, 0, 0]
+    ks_ui:
+      2026: [4_459, 4_459, 4_459, 4_459, 4_284, 4_459]
+      2027: [2_000, 3_822, 0, 2_541, 3_185, 3_315]
+
+- name: Case 4, nobody has any entry for the year before.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 17_000
+        ks_ui_base_period_wages: 21_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -208
+      person2:
+        ks_ui_high_quarter_wages: 17_000
+        ks_ui_base_period_wages: 21_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -208
+        ks_ui_benefits_already_paid_reported: 6_370
+      person3:
+        ks_ui_high_quarter_wages: 17_000
+        ks_ui_base_period_wages: 21_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 6
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # The first has nothing that shows a payment or a waiting week: 5 x 637 = 3,185. The
+    # second was paid 6,370, ten weeks of 637, and 7,000 - 6,370 = 630 is left. The third
+    # leaves the day blank, so the claim begins in 2027: 5 x 663 = 3,315.
+    ks_ui_benefits_already_paid: [0, 6_370, 0]
+    ks_ui_weeks_already_paid: [0, 10, 0]
+    ks_ui_waiting_weeks: [1, 0, 1]
+    ks_ui: [3_185, 630, 3_315]

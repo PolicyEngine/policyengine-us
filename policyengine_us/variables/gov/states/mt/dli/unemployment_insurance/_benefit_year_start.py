@@ -1,8 +1,11 @@
 import numpy as np
 
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    claim_start_dates,
+    is_last_years_claim,
+)
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
-    benefit_year_start_dates,
     read_at_benefit_year_start,
     read_at_dates,
 )
@@ -11,19 +14,6 @@ from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_st
 # otherwise share a quarter with the old one's base period. So one that is still
 # running on January 1 began at most this many days before.
 LONGEST_BENEFIT_YEAR_DAYS = 53 * 7
-SHORTEST_BENEFIT_YEAR_DAYS = 52 * 7
-
-
-def claim_start_dates(days, period):
-    """Return the first day of each claim's benefit year.
-
-    A negative day counts back from the period's first day, so -208 in 2027 is
-    June 7, 2026.
-    """
-    # This checks the days, and gives the period's first day for a negative one.
-    dates = benefit_year_start_dates(days, period)
-    days_back = np.clip(np.asarray(days), -LONGEST_BENEFIT_YEAR_DAYS, 0)
-    return dates + days_back.astype("timedelta64[D]")
 
 
 def continues_last_years_claim(person, period):
@@ -34,15 +24,7 @@ def continues_last_years_claim(person, period):
     weeks apart belong to one claim. A blank day last year reads as January 1. No
     claim carries over from before the first year the model computes.
     """
-    days = person("unemployment_insurance_benefit_year_start_day", period)
-    began_earlier = np.asarray(days) < 0
-    last_year = period.last_year
-    if last_year.start.year < FIRST_MODELED_YEAR or not np.any(began_earlier):
-        return np.zeros_like(began_earlier)
-    last_days = person("unemployment_insurance_benefit_year_start_day", last_year)
-    apart = claim_start_dates(days, period) - claim_start_dates(last_days, last_year)
-    shortest = np.timedelta64(SHORTEST_BENEFIT_YEAR_DAYS, "D")
-    return began_earlier & (np.abs(apart) < shortest)
+    return is_last_years_claim(person, period, LONGEST_BENEFIT_YEAR_DAYS)
 
 
 def read_at_claim_start(person, period, parameters, read):
@@ -57,7 +39,7 @@ def read_at_claim_start(person, period, parameters, read):
     if not np.any(days < 0):
         return read_at_benefit_year_start(person, period, parameters, read)
     dates = np.maximum(
-        claim_start_dates(days, period),
+        claim_start_dates(days, period, LONGEST_BENEFIT_YEAR_DAYS),
         np.datetime64(f"{FIRST_MODELED_YEAR}-01-01", "D"),
     )
     return read_at_dates(dates, parameters, read)

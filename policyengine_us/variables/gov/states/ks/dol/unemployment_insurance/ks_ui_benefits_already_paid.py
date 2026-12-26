@@ -1,0 +1,47 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    benefits_already_paid,
+)
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
+    continues_last_years_claim,
+)
+
+
+class ks_ui_benefits_already_paid(Variable):
+    documentation = """
+    What Kansas paid on the claim's benefit year before January 1 of this year.
+    The law entitles a claimant "during any benefit year to a total amount of
+    benefits" (K.S.A. 44-704(g)), so ks_ui takes this off the maximum benefit
+    amount. It is zero for a claim that begins this year, or whose
+    unemployment_insurance_benefit_year_start_day is blank.
+
+    For a claim that began earlier, with a negative start day, it is the amount
+    entered in ks_ui_benefits_already_paid_reported. If none is entered, it is
+    the model's own Kansas benefit for the year before, when that year's inputs
+    describe the same claim. They do if the two start days are less than 52
+    weeks apart, because a benefit year lasts "one full year" and the next one
+    begins on the Sunday of the week of the next claim (44-703(d)). A blank start
+    day reads as January 1, so enter the day, and the state, for both years. If
+    the year before is not entered either, it is zero.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Kansas UI paid on the claim before this year"
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.KS
+    reference = (
+        "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html",
+        "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html",
+    )
+
+    def formula(person, period, parameters):
+        return benefits_already_paid(
+            person,
+            period,
+            continues_last_years_claim(person, period),
+            benefit="ks_ui",
+            already_paid="ks_ui_benefits_already_paid",
+            entered="ks_ui_benefits_already_paid_reported",
+        )

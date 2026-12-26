@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    benefits_already_paid,
+)
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
     continues_last_years_claim,
 )
@@ -34,21 +37,11 @@ class mt_ui_benefits_already_paid(Variable):
     )
 
     def formula(person, period, parameters):
-        start_day = person("unemployment_insurance_benefit_year_start_day", period)
-        entered_amount = person("mt_ui_benefits_already_paid_reported", period)
-        is_entered = entered_amount >= 0
-        needs_last_year = continues_last_years_claim(person, period) & ~is_entered
-        # Ask for the year before only if someone's claim runs over from it. So the
-        # chain of years ends where the claims began.
-        if np.any(needs_last_year):
-            last_year = period.last_year
-            paid_by_model = person("mt_ui", last_year) + person(
-                "mt_ui_benefits_already_paid", last_year
-            )
-        else:
-            paid_by_model = 0
-        return where(
-            is_entered & (start_day < 0),
-            entered_amount,
-            where(needs_last_year, paid_by_model, 0),
+        return benefits_already_paid(
+            person,
+            period,
+            continues_last_years_claim(person, period),
+            benefit="mt_ui",
+            already_paid="mt_ui_benefits_already_paid",
+            entered="mt_ui_benefits_already_paid_reported",
         )

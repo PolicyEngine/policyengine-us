@@ -254,9 +254,22 @@ class ks_ui(Variable):
       the eight-times test for that claimant. Kansas's words, "has returned to
       work and subsequently earned", support it, but it is the model's reading.
 
-    Claims that continue past January 1, and later claims. Each calendar year
-    is worked out on its own. The model charges a new waiting week and gives a
-    new maximum benefit in each one, whatever the claim has already used.
+    Claims that continue past January 1, and later claims. The maximum benefit
+    (44-704(g)), the maximum weeks (44-704(j)) and the one waiting week
+    (44-705(d)(1)) are for a whole benefit year. For a claim that began the year
+    before, enter unemployment_insurance_benefit_year_start_day as a negative
+    number. The next part explains. The model then counts what the claim used
+    before January 1:
+    - Benefits and weeks: the model takes off what the claim was paid before
+      January 1. That is the amount in ks_ui_benefits_already_paid_reported or,
+      if none is entered, its own Kansas benefit for the year before, when that
+      year is entered too and describes the same claim. With neither, it gives
+      the full maximum again and can overpay. ks_ui_weeks_already_paid says how
+      it counts the weeks.
+    - Waiting week: the model does not take it a second time if the entries show
+      that the claim served it before January 1. If they don't,
+      ks_ui_waiting_weeks is 1. Then count the week in weeks_unemployed, even if
+      the claim served it before January 1.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
@@ -276,7 +289,9 @@ class ks_ui(Variable):
       for that. ks_ui_second_high_quarter_wages grows too, but no formula reads
       it.
     - Enter unemployment_insurance_benefit_year_start_day again too, as a
-      negative number. It does not carry over. The next part explains.
+      negative number. It does not carry over. Left blank, it makes a continuing
+      claim one that begins in the new year, with a new waiting week and a new
+      maximum benefit.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -342,8 +357,8 @@ class ks_ui(Variable):
     injury (44-705(g)), which has no eight-times test of its own; waiting-week
     waivers for specified closures; non-monetary eligibility;
     disqualifications; pension, severance, separation-pay and workers'
-    compensation offsets; Extended Benefits and training extensions; shared
-    work; and weeks or benefits already used before January 1.
+    compensation offsets; Extended Benefits and training extensions; and shared
+    work.
 
     Microsimulation limitation: wage, quarter, weekly-earnings,
     weeks-unemployed and claim-history inputs default to 0 or false and are not
@@ -376,10 +391,15 @@ class ks_ui(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ks.dol.unemployment_insurance
-        weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
-        # § 44-704(j) expressly limits the count of benefit weeks.
-        weeks_paid = min_(weeks, person("ks_ui_max_weeks", period))
-        payable = person("ks_ui_weekly_payable", period)
+        waiting_weeks = person("ks_ui_waiting_weeks", period)
+        weeks = max_(person("weeks_unemployed", period) - waiting_weeks, 0)
+        # § 44-704(j) expressly limits the count of benefit weeks, and § 44-704(g)
+        # limits the total. Both are for the whole benefit year, so what the claim
+        # was paid before this year comes off them.
+        weeks_already_paid = person("ks_ui_weeks_already_paid", period)
+        weeks_left = max_(person("ks_ui_max_weeks", period) - weeks_already_paid, 0)
+        already_paid = person("ks_ui_benefits_already_paid", period)
         mba = person("ks_ui_maximum_benefit_amount", period)
-        return min_(weeks_paid * payable, mba)
+        left_to_pay = max_(mba - already_paid, 0)
+        payable = person("ks_ui_weekly_payable", period)
+        return min_(min_(weeks, weeks_left) * payable, left_to_pay)

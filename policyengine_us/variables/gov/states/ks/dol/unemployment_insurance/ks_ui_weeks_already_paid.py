@@ -1,0 +1,49 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
+    continues_last_years_claim,
+)
+
+
+class ks_ui_weeks_already_paid(Variable):
+    documentation = """
+    Weeks for which Kansas paid benefits on the claim's benefit year before January
+    1 of this year. The law sets the "maximum number of weeks of benefits allowed
+    in a benefit year" (K.S.A. 44-704(j)(2)), so ks_ui takes these off
+    ks_ui_max_weeks. It is zero if ks_ui_benefits_already_paid is.
+
+    The model counts the weeks it paid itself the year before, when that year's
+    inputs describe the same claim. If an amount is entered in
+    ks_ui_benefits_already_paid_reported, this is at least the fewest weeks that
+    can have paid it, at the full weekly benefit amount. Partial payments take more
+    weeks. If last year's inputs are not entered, count in weeks_unemployed only
+    the weeks for which the claim can still be paid.
+    """
+
+    value_type = int
+    entity = Person
+    label = "Kansas UI weeks paid on the claim before this year"
+    unit = "week"
+    definition_period = YEAR
+    defined_for = StateCode.KS
+    reference = "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html"
+
+    def formula(person, period, parameters):
+        already_paid = person("ks_ui_benefits_already_paid", period)
+        is_entered = person("ks_ui_benefits_already_paid_reported", period) >= 0
+        weekly_benefit_amount = person("ks_ui_weekly_benefit_amount", period)
+        full_weeks = np.ceil(already_paid / weekly_benefit_amount)
+        weeks = where(is_entered, full_weeks, 0)
+        same_claim = continues_last_years_claim(person, period)
+        # As in benefits_already_paid, ask for the year before only if a claim runs
+        # over from it.
+        if np.any(same_claim):
+            last_year = period.last_year
+            paid = person("ks_ui", last_year)
+            payable = person("ks_ui_weekly_payable", last_year)
+            # A last payment that the maximum cuts short still takes a week.
+            weeks_last_year = np.ceil(paid / where(payable > 0, payable, 1))
+            earlier_weeks = person("ks_ui_weeks_already_paid", last_year)
+            weeks = where(
+                same_claim, max_(weeks, weeks_last_year + earlier_weeks), weeks
+            )
+        return where(already_paid > 0, weeks, 0)

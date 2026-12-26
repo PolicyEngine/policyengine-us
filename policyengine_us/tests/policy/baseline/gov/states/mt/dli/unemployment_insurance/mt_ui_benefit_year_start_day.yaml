@@ -535,7 +535,7 @@
         mt_ui_second_high_quarter_wages: 3_500
         mt_ui_base_period_wages: 10_500
         weeks_unemployed: 5
-        unemployment_insurance_benefit_year_start_day: -208
+        unemployment_insurance_benefit_year_start_day: -207
       person2:
         mt_ui_high_quarter_wages: 7_000
         mt_ui_second_high_quarter_wages: 3_500
@@ -547,7 +547,7 @@
         state_code: MT
   output:
     # The model's Montana amounts begin in July 2023, and earlier claims read those: the
-    # minimum is 207. June 7, 2014 is 208 days before January 1, 2015, and that claim pays
+    # minimum is 207. June 8, 2014 is 207 days before January 1, 2015, and that claim pays
     # 5 x 207 = 1,035. The claim with a blank day serves its waiting week: 4 x 207 = 828.
     mt_ui_monetarily_eligible: [true, true]
     mt_ui_weekly_benefit_amount: [207, 207]
