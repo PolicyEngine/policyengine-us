@@ -1,7 +1,7 @@
 # Hawaii has no general court-supervision age extension (CCDF Plan 2.2.1(c):
 # No). HAR 17-798.3-9(a)(5) covers a child receiving child protective services
-# whose court-ordered case plan specifies child care; court supervision stands
-# in for the court order, and HAR 17-798.3-2 limits a child to under 18.
+# whose court-ordered case plan specifies child care; a qualifying plan is
+# required, and HAR 17-798.3-2 limits a child to under 18.
 # Authority: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=19
 - name: Case 1, court supervision alone does not extend the age limit.
   period: 2026-01
@@ -15,13 +15,14 @@
   output:
     hi_ccap_eligible_child: [true, false, false, false]
 
-- name: Case 2, protective services under court supervision qualify through 17.
+- name: Case 2, protective services with a court-ordered care plan qualify through 17.
   period: 2026-01
   input:
     state_code: [HI, HI, HI, HI]
     age: [12, 13, 17, 18]
     immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
     is_disabled: [false, false, false, false]
+    hi_ccap_has_court_ordered_child_care_plan: [true, true, true, true]
     receives_or_needs_protective_services: [true, true, true, true]
     is_under_court_supervision: [true, true, true, true]
   output:

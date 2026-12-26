@@ -1,0 +1,1 @@
+Use Hawaii's Exhibit II monthly income limits and co-payment bands for the Child Care Subsidy. Preserve inclusive income boundaries and the licensed foster-parent exception. Require a court-ordered child care plan for the separate protective-services exception and waive fees for families experiencing homelessness from October 2024.
