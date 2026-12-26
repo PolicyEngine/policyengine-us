@@ -1,0 +1,121 @@
+# P.L. 119-21 section 71119 starts in January 2027. Under CMS letter SMD 26-006
+# Colorado ends or denies no coverage before July 2027 and Illinois none before
+# October 2027. Idaho has no delay. Texas has no adult group.
+- name: Case 1, in 2026 the requirement does not apply in any of the four states.
+  period: 2026
+  input: &four_states
+    people:
+      co_adult: &no_work
+        age: 40
+        employment_income: 0
+        monthly_hours_worked: 0
+      il_adult: *no_work
+      id_adult: *no_work
+      tx_adult: *no_work
+    spm_units:
+      co_spm_unit: {members: [co_adult], takes_up_snap_if_eligible: false}
+      il_spm_unit: {members: [il_adult], takes_up_snap_if_eligible: false}
+      id_spm_unit: {members: [id_adult], takes_up_snap_if_eligible: false}
+      tx_spm_unit: {members: [tx_adult], takes_up_snap_if_eligible: false}
+    households:
+      co_household: {members: [co_adult], state_code: CO}
+      il_household: {members: [il_adult], state_code: IL}
+      id_household: {members: [id_adult], state_code: ID}
+      tx_household: {members: [tx_adult], state_code: TX}
+  output:
+    is_medicaid_eligible: [true, true, true, false]
+    is_medicaid_ineligible_due_to_work_requirement: [false, false, false, false]
+
+- name: Case 2, in 2027 an adult without work keeps Medicaid in Colorado and Illinois and loses it in Idaho.
+  period: 2027
+  input: *four_states
+  output:
+    is_medicaid_work_requirement_applicable_adult: [false, false, true, false]
+    is_medicaid_ineligible_due_to_work_requirement: [false, false, true, false]
+    is_medicaid_eligible: [true, true, false, false]
+
+- name: Case 3, in 2028 the delays are over and the adult loses Medicaid in all three states.
+  period: 2028
+  input: *four_states
+  output:
+    is_medicaid_work_requirement_applicable_adult: [true, true, true, false]
+    is_medicaid_ineligible_due_to_work_requirement: [true, true, true, false]
+    is_medicaid_eligible: [false, false, false, false]
+
+- name: Case 4, two adults in one simulation in 2027 each follow their own state.
+  period: 2027
+  input:
+    people:
+      id_adult: {age: 40, employment_income: 0, monthly_hours_worked: 0}
+      co_adult: {age: 40, employment_income: 0, monthly_hours_worked: 0}
+    spm_units:
+      id_spm_unit: {members: [id_adult], takes_up_snap_if_eligible: false}
+      co_spm_unit: {members: [co_adult], takes_up_snap_if_eligible: false}
+    households:
+      id_household: {members: [id_adult], state_code: ID}
+      co_household: {members: [co_adult], state_code: CO}
+  output:
+    is_medicaid_eligible: [false, true]
+
+- name: Case 5, in 2027 80 hours of work a month or an exemption keeps Medicaid, and 79 hours do not in Idaho.
+  period: 2027
+  input: &hours_and_exemption
+    people:
+      co_80_hours: &works_80 {age: 40, employment_income: 5_000, monthly_hours_worked: 80}
+      id_80_hours: *works_80
+      co_79_hours: &works_79 {age: 40, employment_income: 5_000, monthly_hours_worked: 79}
+      id_79_hours: *works_79
+      co_exempt: &exempt
+        age: 40
+        employment_income: 0
+        monthly_hours_worked: 0
+        is_medically_frail_or_has_special_medical_needs_for_medicaid_ce: true
+      id_exempt: *exempt
+    # Each adult files alone, so that nobody meets the requirement through the
+    # income of the others ($6,960 a year is enough by itself).
+    tax_units:
+      co_80_hours_tax_unit: {members: [co_80_hours]}
+      id_80_hours_tax_unit: {members: [id_80_hours]}
+      co_79_hours_tax_unit: {members: [co_79_hours]}
+      id_79_hours_tax_unit: {members: [id_79_hours]}
+      co_exempt_tax_unit: {members: [co_exempt]}
+      id_exempt_tax_unit: {members: [id_exempt]}
+    spm_units:
+      co_80_hours_spm_unit: {members: [co_80_hours], takes_up_snap_if_eligible: false}
+      id_80_hours_spm_unit: {members: [id_80_hours], takes_up_snap_if_eligible: false}
+      co_79_hours_spm_unit: {members: [co_79_hours], takes_up_snap_if_eligible: false}
+      id_79_hours_spm_unit: {members: [id_79_hours], takes_up_snap_if_eligible: false}
+      co_exempt_spm_unit: {members: [co_exempt], takes_up_snap_if_eligible: false}
+      id_exempt_spm_unit: {members: [id_exempt], takes_up_snap_if_eligible: false}
+    households:
+      co_80_hours_household: {members: [co_80_hours], state_code: CO}
+      id_80_hours_household: {members: [id_80_hours], state_code: ID}
+      co_79_hours_household: {members: [co_79_hours], state_code: CO}
+      id_79_hours_household: {members: [id_79_hours], state_code: ID}
+      co_exempt_household: {members: [co_exempt], state_code: CO}
+      id_exempt_household: {members: [id_exempt], state_code: ID}
+  output:
+    medicaid_work_requirement_eligible: [true, true, false, false, true, true]
+    is_medicaid_eligible: [true, true, true, false, true, true]
+
+- name: Case 6, in 2028 79 hours lose Medicaid in Colorado too, and 80 hours or an exemption still keep it.
+  period: 2028
+  input: *hours_and_exemption
+  output:
+    is_medicaid_eligible: [true, true, false, false, true, true]
+
+# Arizona is exempt only through March 31, 2027 and plans to start on April 1.
+# The model has one Medicaid result for the whole year, and any start month
+# above zero keeps it, so this adult has Medicaid for all of 2027.
+- name: Case 7, in 2027 an adult who falls short keeps Medicaid for the year in Arizona.
+  period: 2027
+  input:
+    people:
+      az_adult: *no_work
+    spm_units:
+      az_spm_unit: {members: [az_adult], takes_up_snap_if_eligible: false}
+    households:
+      az_household: {members: [az_adult], state_code: AZ}
+  output:
+    medicaid_work_requirement_eligible: false
+    is_medicaid_eligible: true
