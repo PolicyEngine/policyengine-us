@@ -46,18 +46,47 @@ def weeks_without_other_filer(person, period, paid_weeks):
     return max_(paid_weeks - overlap, 0)
 
 
-def parent_id_links(person, period):
+def names_spouse_of_filer(person, period):
+    """Return whether each person's parent ids name the other member of a
+    filer's marital unit, who can file a separate return.
+    """
+    person_id = person("person_id", period)
+    couple = person.marital_unit
+    spouse_id = where(
+        filers(person, period) & (couple.nb_persons() == 2),
+        couple.sum(person_id) - person_id,
+        0,
+    )
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    named = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.tax_unit):
+        member_spouse_id = where(member >= 0, spouse_id[np.maximum(member, 0)], 0)
+        named |= (member_spouse_id != 0) & (
+            (parent_1 == member_spouse_id) | (parent_2 == member_spouse_id)
+        )
+    return named
+
+
+def parent_id_links(person, period, count_open_links=False):
     """Return whether each person's parent ids name a filer of their tax unit,
     and whether the ids show other parents.
 
     Parent ids name natural, adoptive and step parents, and 0 means unknown, so
     an id that names the head or spouse marks a child or stepchild of the couple.
+
+    With ``count_open_links``, an id that names a filer's spouse on a separate
+    return counts like a filer's. One id that names another member of the tax
+    unit, such as the filer's partner, then leaves the second parent open,
+    unless that member's own ids make them a filer's child, brother or sister.
     """
     head_or_spouse = filers(person, period)
     first, second = tax_unit_parent_indices(person, period)
     names_filer = np.where(first >= 0, head_or_spouse[first], False) | np.where(
         second >= 0, head_or_spouse[second], False
     )
+    if count_open_links:
+        names_filer = names_filer | names_spouse_of_filer(person, period)
     # Two different ids that name neither filer identify both parents. A
     # second id that repeats the first names no second parent.
     parent_1 = person("parent_1_id", period)
@@ -79,9 +108,12 @@ def parent_id_links(person, period):
     # An id that names a tax-unit member other than the head or spouse places
     # the person's parent in the unit: a filer's child makes it the filers'
     # grandchild, a filer's sibling a niece or nephew.
-    names_nonfiler_member = np.where(
-        first >= 0, ~head_or_spouse[first], False
-    ) | np.where(second >= 0, ~head_or_spouse[second], False)
+    nonfiler = ~head_or_spouse
+    if count_open_links:
+        nonfiler = nonfiler & (names_filer | shares_filer_parent)
+    names_nonfiler_member = np.where(first >= 0, nonfiler[first], False) | np.where(
+        second >= 0, nonfiler[second], False
+    )
     names_others = ~names_filer & (
         both_parents_known | shares_filer_parent | names_nonfiler_member
     )

@@ -1164,3 +1164,219 @@
     # tests the 2,397.68 of January 1 and pays the head 623 + 25. So both claims
     # keep the result of January 1.
     me_ui: [648, 623, 0]
+
+- name: A stepchild counts on the claimant's separate return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 6
+      spouse:
+        person_id: 2
+        age: 36
+        is_tax_unit_head: true
+      child:
+        person_id: 3
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+        parent_2_id: 99
+    tax_units:
+      claimant:
+        members: [head, child]
+      spouse_alone:
+        members: [spouse]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_alone:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: ME
+  output:
+    # The ids name the claimant's wife and the absent father. Rules 12-172, ch. 8,
+    # § 1(A)(2) counts the wife's child. 5 x (400 + 25).
+    me_ui: [2_125, 0, 0]
+
+- name: Five stepchildren count on the claimant's separate return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+        weeks_unemployed: 27
+      spouse:
+        person_id: 2
+        age: 36
+        is_tax_unit_head: true
+      child1:
+        person_id: 3
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+        parent_2_id: 99
+      child2:
+        person_id: 4
+        age: 5
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+        parent_2_id: 99
+      child3:
+        person_id: 5
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+        parent_2_id: 99
+      child4:
+        person_id: 6
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+        parent_2_id: 99
+      child5:
+        person_id: 7
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+        parent_2_id: 99
+    tax_units:
+      claimant:
+        members: [head, child1, child2, child3, child4, child5]
+      spouse_alone:
+        members: [spouse]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child1_alone:
+        members: [child1]
+      child2_alone:
+        members: [child2]
+      child3_alone:
+        members: [child3]
+      child4_alone:
+        members: [child4]
+      child5_alone:
+        members: [child5]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+        state_code: ME
+  output:
+    # 26 x (400 + 5 x 25).
+    me_ui: [13_650, 0, 0, 0, 0, 0, 0]
+
+- name: One parent id that names the claimant's partner leaves the other parent open
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 6
+      partner:
+        person_id: 2
+        age: 41
+        is_tax_unit_dependent: true
+      child:
+        person_id: 3
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+    tax_units:
+      tax_unit:
+        members: [head, partner, child]
+    households:
+      household:
+        members: [head, partner, child]
+        state_code: ME
+  output:
+    # The ids don't show that the claimant isn't the mother, so the child counts.
+    # 5 x (400 + 25).
+    me_ui: [2_125, 0, 0]
+
+- name: Nine paid weeks in 2021 without a start day
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 10
+      child1:
+        person_id: 2
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        person_id: 3
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child1, child2]
+    households:
+      household:
+        members: [head, child1, child2]
+        state_code: ME
+  output:
+    # Without a day the claim counts from January 1: 9 x (400 + 2 x 10). That is the
+    # law for a claim that ends before October 18, 2021. A claim from October 24 has
+    # the same entries and is due 4,050. Its start day settles it (next case).
+    me_ui: [3_780, 0, 0]
+
+- name: Nine paid weeks from October 24, 2021 with the start day
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 297
+      child1:
+        person_id: 2
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        person_id: 3
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child1, child2]
+    households:
+      household:
+        members: [head, child1, child2]
+        state_code: ME
+  output:
+    # 9 x (400 + 2 x 25).
+    me_ui: [4_050, 0, 0]

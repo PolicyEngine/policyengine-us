@@ -19,7 +19,11 @@ class me_ui_dependent_allowance(Variable):
     adopted child and a stepchild, the child of the claimant's spouse. A tax
     dependent doesn't count when the parent ids show that neither the head nor
     the spouse is a parent, such as a grandchild, a brother or sister, a niece
-    or a nephew. A dependent without that information counts. The law also
+    or a nephew. A dependent without that information counts. On a separate
+    return the spouse is the other member of the claimant's marital unit. If
+    the only parent id names another dependent, such as the claimant's partner,
+    the other parent is unknown. The child then counts, unless that dependent's
+    own ids make them a child, brother or sister of a filer. The law also
     counts a child in the claimant's custody while a petition to adopt the
     child is pending: give that child the claimant's id as a parent. If the
     filing day of a filer's claim keeps the result of January 1 (see
@@ -31,13 +35,17 @@ class me_ui_dependent_allowance(Variable):
     unemployment_insurance_benefit_year_start_day, or from January 1 if that
     is blank or in an earlier year. A 2021 claim that ends before October 18
     gets the earlier terms, and one that starts from then on the later terms.
-    No source we found says which terms apply to a claim open on that day. The
-    model gives it, and the claim of the other filer, the later terms, and
-    then passes no allowance from the head to the spouse.
+    A claim from after that day needs its start day, or it gets the earlier
+    terms: at most $135 a year too little for each child.
+    No source we found says which terms apply to a claim open on that day. In
+    2021 the model gives it, and the claim of the other filer, the later terms,
+    and then passes no allowance from the head to the spouse. In 2022 the
+    allowance passes to the spouse as for any other claim.
 
-    Not modeled: until October 18, 2021, no allowance was due for a week in
-    which the claimant's spouse was employed full time and helped support the
-    children.
+    Not modeled: until October 18, 2021, a child counted only for a claimant
+    who "wholly or mainly" supported the child, and no allowance was due for a
+    week in which the claimant's spouse was employed full time and helped
+    support the children.
     """
     value_type = float
     entity = Person
@@ -140,7 +148,7 @@ def child_allowance(person, period, parameters):
     student = person("is_full_time_student", period)
     p = parameters(period).gov.states.me.dol.unemployment_insurance.dependents
     age_eligible = (age < p.child_age_limit) | (student & (age < p.student_age_limit))
-    _, names_others = parent_id_links(person, period)
+    _, names_others = parent_id_links(person, period, count_open_links=True)
     _, keeps_january = claim_rate(person, period, parameters)
     counts = dependent & age_eligible
     count = where(
