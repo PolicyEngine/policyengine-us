@@ -1319,6 +1319,70 @@
     # min(3,000, 4,000 - 282.59 - 1,000) = 2,717.41.
     tip_income_deduction: 2_717.41
 
+# In the next three cases, several businesses share one limit: all profits less
+# all deductions. If the sole proprietorship paid the tips, the law allows 3,000,
+# and reported_qualified_business_tips says so.
+- name: An S corporation's health plan lowers the limit that a sole proprietorship and a farm share.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 54_000
+    s_corp_shareholder_medicare_wages: 50_000
+    health_insurance_premiums: 4_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    is_self_employed: true
+    self_employment_income: 4_000
+    farm_operations_income: 1_000
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+    state_code: TX
+  output:
+    # 5,000 - (5,000 × 92.35% × 15.3% / 2) - 4,000 = 646.76.
+    tip_income_deduction: 646.76
+
+- name: An S corporation's health plan lowers the limit when the corporation has a profit.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 54_000
+    s_corp_shareholder_medicare_wages: 50_000
+    health_insurance_premiums: 4_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    is_self_employed: true
+    self_employment_income: 4_000
+    s_corp_income: 1
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+    state_code: TX
+  output:
+    # max(0, 4,001 - 282.59 - 4,000) = 0.
+    tip_income_deduction: 0
+
+- name: An S corporation's health plan lowers the limit when the corporation has a loss.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 54_000
+    s_corp_shareholder_medicare_wages: 50_000
+    health_insurance_premiums: 4_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    is_self_employed: true
+    self_employment_income: 4_000
+    s_corp_income: -500
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+    state_code: TX
+  output:
+    # max(0, 4,000 - 282.59 - 4,000) = 0.
+    tip_income_deduction: 0
+
 - name: The combined total shows the partnership's profit behind an S corporation loss.
   period: 2025
   input:
@@ -1382,6 +1446,42 @@
     state_code: TX
   output:
     # min(2,100, max(0, -200)) = 0.
+    tip_income_deduction: 0
+
+- name: Reported tips settle an S corporation's loss next to larger K-1 earnings.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 85_000
+    s_corp_income: -200
+    partnership_self_employment_net_earnings: 16_000
+    tip_income: 14_000
+    self_employment_tip_income: 14_000
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # min(14,000, max(0, -200)) = 0. Without the entry, the model allows 14,000,
+    # and the tax for 2025 is 14,000 × 22% = 3,080 too low.
+    tip_income_deduction: 0
+
+- name: Reported tips settle a partnership's loss behind a combined total.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 85_000
+    partnership_s_corp_income: 9_000
+    partnership_income: -6_000
+    tip_income: 14_000
+    self_employment_tip_income: 14_000
+    reported_qualified_business_tips: 0
+    state_code: TX
+  output:
+    # min(14,000, max(0, -6,000)) = 0. Without the entry, the model allows 14,000,
+    # and the tax for 2025 is 14,000 × 22% = 3,080 too low.
     tip_income_deduction: 0
 
 - name: A combined total equal to the S corporation's loss leaves no partnership profit.
@@ -1522,6 +1622,22 @@
   output:
     # The combined total repeats the same 1,000: min(1,500, 1,000) = 1,000.
     tip_income_deduction: 1_000
+
+- name: K-1 earnings don't count next to an S corporation's profit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    s_corp_income: 1_000
+    partnership_self_employment_net_earnings: 2_000
+    tip_income: 2_500
+    state_code: TX
+  output:
+    # 1,000 - (2,000 × 92.35% × 15.3% / 2) = 858.70. The law allows 1,000 if the
+    # S corporation paid the tips and 1,858.70 if the partnership did.
+    tip_income_deduction: 858.70
 
 - name: An S corporation's profit doesn't cover tips from a sole proprietorship with a loss.
   period: 2025
