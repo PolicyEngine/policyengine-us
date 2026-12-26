@@ -533,3 +533,263 @@
     # the B.6.a exception can qualify each household (J.3.a for cooling).
     va_eap_income_eligible: [false, true, false, true]
     va_eap_cooling_eligible: [true, false, false, true]
+
+- name: Case 19, SSI in any month of the application period qualifies for cooling.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      july:
+        age: {2025: 36, 2026: 37}
+        employment_income: 12000
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
+      august:
+        age: {2025: 36, 2026: 37}
+        employment_income: 12000
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 536.5,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      june:
+        age: {2025: 36, 2026: 37}
+        employment_income: 12000
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 536.5,
+          2026-05: 536.5, 2026-06: 536.5, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      may:
+        age: {2025: 36, 2026: 37}
+        employment_income: 12000
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 536.5,
+          2026-05: 536.5, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      september:
+        age: {2025: 36, 2026: 37}
+        employment_income: 12000
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
+    spm_units:
+      july_unit: {members: [july], has_cooling_expense: true, pre_subsidy_electricity_expense: 154}
+      august_unit: {members: [august], has_cooling_expense: true, pre_subsidy_electricity_expense: 154}
+      june_unit: {members: [june], has_cooling_expense: true, pre_subsidy_electricity_expense: 154}
+      may_unit: {members: [may], has_cooling_expense: true, pre_subsidy_electricity_expense: 154}
+      september_unit: {members: [september], has_cooling_expense: true, pre_subsidy_electricity_expense: 154}
+    households:
+      july_unit: {members: [july], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      august_unit: {members: [august], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      june_unit: {members: [june], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      may_unit: {members: [may], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      september_unit: {members: [september], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # Manual A.9 and J.2.b accept applications from June 15 through August
+    # 15, and J.4 gives "an electric payment in August" as an example. The
+    # last three households stay as they were.
+    va_eap_cooling_eligible: [true, true, true, false, false]
+    va_eap_cooling: [154, 154, 154, 0, 0]
+
+- name: Case 20, one month must meet the cooling limit or its SSI exception.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c1:
+        age: {2025: 39, 2026: 40}
+        employment_income: 40000
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c2:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      d1:
+        age: {2025: 39, 2026: 40}
+        employment_income: 40000
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      d2:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 300,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      e1:
+        age: {2025: 39, 2026: 40}
+        employment_income: 20000.37
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 300,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      e2:
+        age: {2025: 44, 2026: 45}
+        employment_income: 12759.62
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      f1:
+        age: {2025: 39, 2026: 40}
+        employment_income: 20000.37
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 300,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      f2:
+        age: {2025: 44, 2026: 45}
+        employment_income: 12759.63
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      g1:
+        age: {2025: 39, 2026: 40}
+        employment_income: 20000.37
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 300,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      g2:
+        age: {2025: 44, 2026: 45}
+        employment_income: 12759.64
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    spm_units:
+      same_month: {members: [c1, c2], has_cooling_expense: true, pre_subsidy_electricity_expense: 1800}
+      two_months: {members: [d1, d2], has_cooling_expense: true, pre_subsidy_electricity_expense: 1800}
+      below: {members: [e1, e2], has_cooling_expense: true, pre_subsidy_electricity_expense: 1800}
+      at: {members: [f1, f2], has_cooling_expense: true, pre_subsidy_electricity_expense: 1800}
+      above: {members: [g1, g2], has_cooling_expense: true, pre_subsidy_electricity_expense: 1800}
+    households:
+      same_month: {members: [c1, c2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      two_months: {members: [d1, d2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      below: {members: [e1, e2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      at: {members: [f1, f2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      above: {members: [g1, g2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # B.6.a and J.3.a. Both members of the first couple receive SSI in July.
+    # In the second one does in July and the other in August.
+    # For the others 300 of SSI + 20,000.37 + 12,759.63 - 600 is 32,460, the
+    # limit for two (12 x 2,705), and a cent more is too much.
+    va_eap_cooling_eligible: [true, false, true, true, false]
+
+- name: Case 21, two earners at the cooling limit to the cent.
+  period: 2026
+  input:
+    people:
+      below1: {age: 30, employment_income: 11_773.61}
+      below2: {age: 31, employment_income: 29_206.38}
+      below3: {age: 4}
+      at1: {age: 30, employment_income: 11_773.62}
+      at2: {age: 31, employment_income: 29_206.38}
+      at3: {age: 4}
+      above1: {age: 30, employment_income: 11_773.63}
+      above2: {age: 31, employment_income: 29_206.38}
+      above3: {age: 4}
+    spm_units:
+      below: {members: [below1, below2, below3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      at: {members: [at1, at2, at3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      above: {members: [above1, above2, above3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+    households:
+      below: {members: [below1, below2, below3], state_code: VA}
+      at: {members: [at1, at2, at3], state_code: VA}
+      above: {members: [above1, above2, above3], state_code: VA}
+  output:
+    # 11,773.62 + 29,206.38 is 40,980, the limit for three (12 x 3,415), and
+    # 22VAC40-680-20(B)(1) admits income "at or below" it.
+    va_eap_cooling_eligible: [true, true, false]
+
+- name: Case 22, entered results count for cooling as they do for fuel.
+  period: 2026
+  input:
+    people:
+      disabled: {age: 40, employment_income: 12_000, va_eap_disabled: true}
+      income: {age: 40, is_disabled: true}
+      points: {age: 40, employment_income: 12_000}
+      neither: {age: 40, employment_income: 12_000}
+      calculated: {age: 40, employment_income: 12_000, is_disabled: true}
+    spm_units:
+      disabled: {members: [disabled], has_cooling_expense: true, pre_subsidy_electricity_expense: 164}
+      income: {members: [income], va_eap_countable_income: 50_000, has_cooling_expense: true, pre_subsidy_electricity_expense: 164}
+      points: {members: [points], va_eap_vulnerability_points: 15, has_cooling_expense: true, pre_subsidy_electricity_expense: 164}
+      neither: {members: [neither], has_cooling_expense: true, pre_subsidy_electricity_expense: 164}
+      calculated: {members: [calculated], has_cooling_expense: true, pre_subsidy_electricity_expense: 164}
+    households:
+      disabled: {members: [disabled], state_code: VA}
+      income: {members: [income], state_code: VA}
+      points: {members: [points], state_code: VA}
+      neither: {members: [neither], state_code: VA}
+      calculated: {members: [calculated], state_code: VA}
+  output:
+    # J.3 needs a disabled member and income up to 23,940. The last two
+    # households stay as they were.
+    va_eap_cooling: [164, 0, 164, 0, 164]

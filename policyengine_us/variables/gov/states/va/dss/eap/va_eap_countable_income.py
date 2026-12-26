@@ -36,6 +36,12 @@ class va_eap_countable_income(Variable):
         )
 
 
+def _cents(amount):
+    # Amounts are stored in 32 bits. Round each yearly amount to the cent in
+    # 64 bits, so that a sum at a limit is exact.
+    return np.round(np.asarray(amount, dtype=np.float64), 2)
+
+
 def va_eap_income_after_deductions(spm_unit, period, parameters, disabled):
     p = parameters(period).gov.states.va.dss.eap
     person = spm_unit.members
@@ -43,7 +49,7 @@ def va_eap_income_after_deductions(spm_unit, period, parameters, disabled):
     # Manual C.5.a.3: gross earnings and self-employment profit count.
     earned = 0
     for source in p.income.sources.earned:
-        earned = earned + max_(person(source, period), 0)
+        earned = earned + max_(_cents(person(source, period)), 0)
     # Exemption 20: "Earned income (regardless of amount) of dependent
     # children under 18 years of age".
     adult_earned = where(age >= p.income.child_earnings_age_limit, earned, 0)
@@ -55,10 +61,10 @@ def va_eap_income_after_deductions(spm_unit, period, parameters, disabled):
     for source in p.income.sources.unearned:
         # Reading the MONTH-defined ssi and va_ag over the year sums
         # their months.
-        unearned = unearned + max_(person(source, period), 0)
+        unearned = unearned + max_(_cents(person(source, period)), 0)
     # TANF the household receives: the take-up-gated aggregate, which
     # includes va_tanf.
-    tanf = spm_unit("tanf", period)
+    tanf = _cents(spm_unit("tanf", period))
     gross_income = spm_unit.sum(adult_earned + unearned) + tanf
     # Manual B.6.b exemption 15 (Complete_Manual.pdf#page=30): "Medicare
     # Premiums when deducted from Social Security or Railroad Retirement
@@ -69,14 +75,16 @@ def va_eap_income_after_deductions(spm_unit, period, parameters, disabled):
     # premium variables are each member's out-of-pocket premiums, zero
     # when a Medicare Savings Program pays them or (for Part A) when Part A
     # is premium-free; no Part D premium variable exists.
-    medicare_premiums = add(
-        spm_unit,
-        period,
-        ["medicare_part_a_premium", "medicare_part_b_premium"],
+    medicare_premiums = _cents(
+        add(
+            spm_unit,
+            period,
+            ["medicare_part_a_premium", "medicare_part_b_premium"],
+        )
     )
     # Manual B.6.c: "$50.00 per elderly or disabled individual is deducted
     # from the total gross income of the household ... If an individual is
     # both aged and disabled, only one $50 deduction will be given".
     disregard_members = spm_unit.sum((age >= p.age.elderly) | disabled)
     disregard = disregard_members * p.income.medical_disregard * MONTHS_IN_YEAR
-    return max_(gross_income - medicare_premiums - disregard, 0)
+    return max_(_cents(gross_income - medicare_premiums - disregard), 0)
