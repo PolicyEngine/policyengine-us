@@ -17,6 +17,7 @@ class co_chp(Variable):
 
     def formula(person, period, parameters):
         saving = 0
+        total_expense = 0
         income_level = person("chip_income_level", period)
         is_pregnant = person("is_pregnant", period)
         schedule = person("co_chp_copay_schedule", period)
@@ -40,4 +41,9 @@ class co_chp(Variable):
             copay = where(pregnancy_exemption, 0, scheduled_copay)
             expense = person(element + "_expense", period)
             saving += max_(0, expense - copay)
-        return saving
+            total_expense += expense
+        # Copayments are due per visit and per prescription, by type of drug.
+        # A year's expense shows neither, so an entered total comes first.
+        copays_charged = person("co_chp_copays_charged", period)
+        has_total = in_income_range & (copays_charged >= 0)
+        return where(has_total, max_(0, total_expense - copays_charged), saving)

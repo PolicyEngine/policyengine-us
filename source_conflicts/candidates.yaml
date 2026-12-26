@@ -2691,7 +2691,8 @@ candidates:
     section 320.1''s 101% to 150% band gives $1, under the state plan''s $3 cap. Read at face value, its 151% to 200% band
     gives $20, and the plan''s $3 caps it. Which reading applies is not settled. Below 101% the state plan waives the
     emergency copayment when the child is admitted to the hospital and section 320.1 doesn''t, so an admitted child owes
-    nothing; the model has no admission input and charges the emergency copayment on every visit.'
+    nothing; the model has no admission input and charges the emergency copayment on every visit, unless the member''s
+    total of copayments for the year is entered.'
 - id: us-co:chp-plus-mco-copays-below-rule-schedule
   program: chip
   years:

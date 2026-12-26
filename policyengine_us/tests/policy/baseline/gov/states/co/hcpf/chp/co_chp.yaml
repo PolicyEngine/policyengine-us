@@ -343,8 +343,8 @@
     co_chp_eligible: [true, false]
     co_chp: [300, 0]
 
-# RMHP January 2025 handbook, p. 21. Separate visits cost $600 less
-# inpatient ($0/$0/$20) and emergency ($0/$3/$30) copays.
+# RMHP January 2025 handbook, p. 21. Savings on two separate $300 visits are
+# $600 less the inpatient ($0/$0/$20) and emergency ($0/$3/$30) copays.
 - name: Rocky Mountain inpatient and ER copays in 2025
   period: 2025
   input:
@@ -453,3 +453,90 @@
   output:
     # 10 CCR 2505-3 section 320.1(A). $2,700 - $3 ER - $1 urgent care.
     co_chp: 2696
+
+# Copayments are due "per office visit", "per generic prescription" and "per
+# brand name prescription" (10 CCR 2505-3 section 320.1). Rocky Mountain's
+# January 2025 handbook, pp. 21-22 and 82, charges $5 a visit, $3 a generic
+# and $10 a brand-name drug at the high level, each time.
+- name: Case 26, an entered total of copayments counts every visit and the type of drug.
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO]
+    age: [8, 8, 8, 8, 8, 8]
+    medicaid_income_level: [2.4, 2.4, 2.4, 2.4, 2.4, 2.4]
+    co_chp_copay_schedule:
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - COLORADO_ACCESS
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    prescription_expense: [100, 100, 0, 0, 100, 0]
+    physician_services_expense: [0, 0, 100, 100, 0, 100]
+    co_chp_copays_charged: [10, 3, 10, 20, -1, -1]
+  output:
+    # One brand-name drug: $100 - $10. One generic drug: $100 - $3.
+    # Two visits of $50: $100 - 2 x $5, or 2 x $10 with Colorado Access.
+    # Neighbors without a total keep one copayment: $6.50 (mean) and $5.
+    co_chp: [90, 97, 90, 80, 93.5, 95]
+
+- name: Case 27, an entered total covers waived copayments and stops at the income limit.
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    age: [8, 8, 8, 8, 8]
+    medicaid_income_level: [2.4, 2.4, 2.63, 2.7, 2.4]
+    co_chp_copay_schedule:
+      - COLORADO_ACCESS
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - COLORADO_ACCESS
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    physician_services_expense: [300, 0, 300, 300, 0]
+    inpatient_expense: [0, 300, 0, 0, 0]
+    er_visit_expense: [0, 300, 0, 0, 20]
+    co_chp_copays_charged: [0, 20, 10, 10, 30]
+  output:
+    # A preventive visit has no copayment (section 330.3): $300.
+    # An emergency visit that ends in a hospital stay has no emergency
+    # copayment (section 320.1(D)(1)(g)): $600 - $20.
+    # At 263% of the poverty line a visit with a $10 receipt: $300 - $10.
+    # Above 265% there is no CHP+. Savings don't go below zero.
+    co_chp: [300, 580, 290, 0, 0]
+
+# $21,640 x 1.56 = $33,758.40 for two people in 2026: the start of the $5
+# office-visit band (state plan section 8.2.3).
+- name: Case 28, an entered total at the exact start of a copayment band.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 33_758.40
+      child:
+        age: 8
+        physician_services_expense: 100
+        co_chp_copays_charged: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    families:
+      family:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      child_marital_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    people:
+      child:
+        co_chp_eligible: true
+        co_chp: 95
