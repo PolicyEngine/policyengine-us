@@ -1,1 +1,1 @@
-Apply South Carolina's Child Care Scholarship entrance and exit limits by award status, use the published family limits and child-only foster income rules, and protect open CPS cases and continuing awards with temporary income spikes.
+South Carolina child care scholarships now use the October 2026 income limits of 55 percent of state median income for new families and 85 percent for families already in the program.
