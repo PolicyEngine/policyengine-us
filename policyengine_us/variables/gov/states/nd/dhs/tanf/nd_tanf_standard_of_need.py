@@ -18,8 +18,9 @@ class nd_tanf_standard_of_need(Variable):
         p = parameters(period).gov.states.nd.dhs.tanf.benefit
         person = spm_unit.members
 
-        # SSI recipients may not be included in the household.
-        included = ~person("nd_tanf_receives_ssi", period)
+        included = ~person("nd_tanf_receives_ssi", period) & ~person(
+            "nd_tanf_family_resources_ineligible", period
+        )
 
         # Children: dependents who meet TANF demographic eligibility
         is_dependent = person("is_tax_unit_dependent", period)

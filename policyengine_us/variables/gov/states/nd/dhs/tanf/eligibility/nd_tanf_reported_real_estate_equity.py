@@ -25,3 +25,8 @@ class nd_tanf_reported_real_estate_equity(Variable):
         "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=18",
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_05_10.htm",
     )
+
+    def formula(spm_unit, period, parameters):
+        # Return the missing-report sentinel before Core can carry or uprate
+        # an earlier input. An explicit zero still overrides household equity.
+        return spm_unit.filled_array(-1)

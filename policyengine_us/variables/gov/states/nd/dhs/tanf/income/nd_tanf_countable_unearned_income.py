@@ -5,8 +5,10 @@ def _unearned_income(spm_unit, period, counted_support):
     person = spm_unit.members
     gross = person("nd_tanf_gross_unearned_income", period)
     support = person("nd_tanf_child_support_received", period)
-    ssi = person("nd_tanf_receives_ssi", period)
-    return spm_unit.sum(where(ssi, 0, gross - support + counted_support))
+    excluded = person("nd_tanf_receives_ssi", period) | person(
+        "nd_tanf_family_resources_ineligible", period
+    )
+    return spm_unit.sum(where(excluded, 0, gross - support + counted_support))
 
 
 class nd_tanf_countable_unearned_income(Variable):
