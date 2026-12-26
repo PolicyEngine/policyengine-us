@@ -294,23 +294,27 @@
     ia_fip_countable_income: [302.40, 305.90]
     ia_fip: [58, 55]
 
-- name: Support entered on a caretaker outside the grant counts for the children
+- name: Support entered on a caretaker outside the grant may be for a child elsewhere
   # Manual 4-E, page 48: "Child support is considered income of the child." On page 2,
   # what an SSI recipient gets for another person is "still considered income of the
-  # other person".
+  # other person". By page 48, support doesn't count if it is for a child who lives
+  # elsewhere and it goes to that child. The entry doesn't show which child it is for, so it
+  # counts only once it is entered on a child in the grant.
   # cousin: a cousin outside the grant gets $100 a month for the child, whom the input calls
-  # unrelated. The support may be past due, without the $50 exemption. $183 - $100 = $83.
-  # partner: the mother is on SSI, and an unrelated partner claims her and the child.
-  # Again $83. His wages don't count.
-  # grandmother: no role is reported, and the ids name an absent parent. The $100 isn't her
-  # income, and the amount nearer to that is $100 - $50 = $50. $183 - $50 = $133.
-  # ssi: a parent on SSI gets $300. $300 - $50 = $250, above $183, so the grant is $0.
-  # split: $100 is entered on the parent on SSI and $200 on the child. There is one
-  # exemption, so again $250 and $0.
-  # barred: a parent whom immigration status keeps out and the child have $100 each.
-  # $200 - $50 = $150. $183 - $150 = $33.
-  # cents: the child's $2,076.03 a year of Social Security is $173.00 a month, and the
-  # parent on SSI gets $300. $173 + $250 = $423, so the grant is $0.
+  # unrelated. Only her role brings the child in, and then all of it counts. $183 - $100 = $83.
+  # partner: the mother is on SSI, and an unrelated partner claims her and the child. Only the
+  # parent id brings the child in. Again $83. His wages don't count.
+  # grandmother: no role is reported, and the ids name an absent parent. She gets $100.
+  # $183 - $0 = $183. If it is for the child, the law gives $133, or $83 if it is past due.
+  # ssi: a parent on SSI gets $300. $183 again. If it is for the child, the law gives $0.
+  # split: $100 is entered on the parent on SSI and $200 on the child. The $200 is above $183,
+  # so the grant is $0.
+  # barred: a parent whom immigration status keeps out and the child have $100 each. The
+  # parent's $100 goes to the parent's own needs. $183 - $100 = $83. If both are for the child,
+  # the law gives $33.
+  # cents: the child's $2,076.03 a year of Social Security is $173.0025 a month, and the
+  # parent on SSI gets $300. $183 - $173.0025 is below $10, so the grant is $0. If the $300 is
+  # for the child, $0 is right too. If not, $183 - $173.00 = $10 is.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -371,8 +375,8 @@
       barred: {members: [parent6, child6], state_code: IA}
       cents: {members: [parent7, child7], state_code: IA}
   output:
-    ia_fip_countable_income: [100, 100, 50, 250, 250, 150, 423]
-    ia_fip: [83, 83, 133, 0, 0, 33, 0]
+    ia_fip_countable_income: [100, 100, 0, 0, 200, 100, 173]
+    ia_fip: [83, 83, 183, 183, 0, 83, 0]
 
 - name: Only the part of the support for the children in the grant counts
   # Manual 4-E, page 48, doesn't count support for a child who is at home and outside the
@@ -855,13 +859,13 @@
     ia_fip_countable_income: [235, 300, 0, 257.10, 252, 510, 210, 65, 250, 0]
     ia_fip: [126, 61, 361, 103, 109, 0, 151, 361, 176, 426]
 
-- name: Support counts when nobody younger at home is outside the grant
-  # Manual 4-E, page 48. A caretaker outside the grant gets $100 for the child in it. $100 - $50 =
-  # $50. $183 - $50 = $133.
+- name: Support on a caretaker outside the grant stays there whoever else is at home
+  # Manual 4-E, page 48. A caretaker outside the grant gets $100. It may be for the child in the
+  # grant or for a child who lives elsewhere, so it doesn't count. $183 - $0 = $183. If it is for the
+  # child in the grant, the law gives $183 - ($100 - $50) = $133.
   # claims: a mother on SSI, and an older partner who claims her and the child.
   # married: a grandmother outside the grant, and her husband, who is younger.
-  # younger: a friend of 30 lives with the mother on SSI. Like a grown child, the friend could be
-  # the one the support is for, so it doesn't count: $183.
+  # younger: a friend of 30 lives with the mother on SSI. $183 again.
   # on_child: the same home, with the support entered on the child. It may be past due, so all of
   # it counts. $183 - $100 = $83.
   # unrelated: an unrelated partner claims the mother on SSI, her child and her child on SSI. The
@@ -936,8 +940,8 @@
       unrelated: {members: [partner5, mother5, child5, ssi5], state_code: IA}
       unrelated_ssi: {members: [partner6, mother6, child6, ssi6], state_code: IA}
   output:
-    ia_fip_countable_income: [50, 50, 0, 100, 100, 0]
-    ia_fip: [133, 133, 183, 83, 83, 183]
+    ia_fip_countable_income: [0, 0, 0, 100, 100, 0]
+    ia_fip: [183, 183, 183, 83, 83, 183]
 
 - name: Support needs parent ids when only the tax unit roles make a second person a parent
   # A child whose parents both live at home gets no support. By rule 441-41.28(1), an able-bodied
@@ -1056,8 +1060,8 @@
 - name: Support entered on a parent on SSI needs parent ids too when a second person looks like a parent
   # husband: a mother on SSI gets $300 for her child. Without parent ids the roles take her husband
   # for the father. The support stays with her and doesn't count. Two people: $361 - $0 = $361.
-  # husband_ids: the id names the mother, so he is a stepfather outside the grant. The support
-  # counts for the child. $300 - $50 = $250 is above $183, so $0.
+  # husband_ids: the id names the mother, so he is a stepfather outside the grant. The support may
+  # be for the child or for a child elsewhere, so it doesn't count. $183. If it is for the child, $0.
   # grown: a mother on SSI gets $400, only for her grown child of 19. The roles take him for the
   # other parent. The support doesn't count. Three people: $426.
   # grown_ids: the ids name the mother, so he is outside the grant. The support could be his, so it
@@ -1109,9 +1113,9 @@
       grown: {members: [mother3, child3, second3, grown3], state_code: IA}
       grown_ids: {members: [mother4, child4, second4, grown4], state_code: IA}
   output:
-    ia_fip_support_counts_as_entered: [true, false, true, true]
-    ia_fip_countable_income: [0, 250, 0, 0]
-    ia_fip: [361, 0, 426, 361]
+    ia_fip_support_counts_as_entered: [true, true, true, true]
+    ia_fip_countable_income: [0, 0, 0, 0]
+    ia_fip: [361, 183, 426, 361]
 
 - name: Support that may be for the caretaker's own child doesn't count for another family's child
   # Manual 4-C, page 56: "When a nonparental specified relative has children on FIP, this is a
@@ -1124,14 +1128,15 @@
   # aunt_more: the same with $600 of support. $426.
   # aunt_no_id: without that id, the child may be hers or a third niece. The support doesn't count.
   # $426 - $0 = $426.
-  # nieces: no child of her own. $361 - $250 = $111.
+  # nieces: no child of her own at home. The support may still be for a child of hers elsewhere, so it
+  # doesn't count. $361. If it is for the nieces, $361 - $250 = $111.
   # partners: a mother on SSI and her child, and her partner and his child. The ids are entered, and
   # she gets $300. Two people in the grant with him: $426. By law his family gets $361.
   # partners_no_ids: the tax unit roles make both of them parents. $426 again.
   # married: the same home with a married couple. By page 53 they are one group if both want FIP.
   # Then $426 - $250 = $176 is right. If only he applies, for himself and his child, $361 is. No
   # entry shows which. $426.
-  # all_hers: a mother on SSI and two children of hers. $361 - $250 = $111.
+  # all_hers: a mother on SSI and two children of hers. $361 again, or $111 if it is for them.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -1226,9 +1231,9 @@
       married: {members: [mother7, hers7, husband7, his7], state_code: IA}
       all_hers: {members: [mother8, older8, younger8], state_code: IA}
   output:
-    ia_fip_support_counts_as_entered: [true, true, true, false, true, true, true, false]
-    ia_fip_countable_income: [0, 0, 0, 250, 0, 0, 0, 250]
-    ia_fip: [426, 426, 426, 111, 426, 426, 426, 111]
+    ia_fip_support_counts_as_entered: [true, true, true, true, true, true, true, true]
+    ia_fip_countable_income: [0, 0, 0, 0, 0, 0, 0, 0]
+    ia_fip: [426, 426, 426, 361, 426, 426, 426, 361]
 
 - name: A child without parent ids may be the own child of a relative outside the grant
   # Two families at home are two groups (manual 4-C, page 56), and the model computes one grant.
@@ -1236,16 +1241,17 @@
   # three may be her nieces. Then $426 - ($300 - $50) = $176 is right. Or one is her own, and the
   # support is for that child. Then the nieces' grant is $361. No entry shows which, so the support
   # doesn't count. $426 - $0 = $426.
-  # aunt_ids: the ids show that all three are nieces. $176.
+  # aunt_ids: the ids show that all three are nieces. The support may still be for a child of hers
+  # elsewhere. $426, or $176 if it is for the nieces.
   # aunt_own: an id shows that one child is hers. These are two families. $426 again.
-  # one_niece: the role is for the only child. $183 is below $250. $0.
+  # one_niece: the role is for the only child. $183, or $0 if the support is for that child.
   # grandmother: two children without ids, and she gets $100. $361 - $0 = $361.
   # aunt_ssi: a needy aunt who is on SSI, and two children without ids. $361.
   # partners: a mother on SSI and her partner, both reported as parents, and two children without ids.
   # She gets $300. Each may have a child of their own, or the younger child may be theirs. $426.
   # partners_ids: the ids show that the older child is hers and the younger child theirs. All of them
-  # are one group. $426 - $250 = $176.
-  # mother: a mother on SSI alone with two children without ids. Both are hers. $361 - $250 = $111.
+  # are one group. $426, or $176 if the support is for her child at home.
+  # mother: a mother on SSI alone with two children without ids. $361, or $111 in the same way.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -1314,16 +1320,17 @@
       partners_ids: {members: [mother8, child8a, partner8, child8b], state_code: IA}
       mother: {members: [mother9, child9a, child9b], state_code: IA}
   output:
-    ia_fip_support_counts_as_entered: [true, false, true, false, true, true, true, false, false]
-    ia_fip_countable_income: [0, 250, 0, 250, 0, 0, 0, 250, 250]
-    ia_fip: [426, 176, 426, 0, 361, 361, 426, 176, 111]
+    ia_fip_support_counts_as_entered: [true, true, true, true, true, true, true, true, true]
+    ia_fip_countable_income: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ia_fip: [426, 426, 426, 183, 361, 361, 426, 426, 361]
 
 - name: Two caretakers outside the grant, or a relative beside a mother on SSI, may mean two families
   # Two families at home are two groups (manual 4-C, pages 53 and 56), and the model computes one grant.
   # couple: unmarried, both on SSI, two children each by the ids. Each gets $150 for their own. These are
   # two groups: 2 x ($361 - $100) = $522. The support doesn't count. $495 - $0 = $495.
   # couple_2: the same with $163.50 each. $361 - $113.50 is $247 each, or $494 in all. $495 again.
-  # couple_3: a child each and one of both, and $50 each. All are one group. $426 - ($100 - $50) = $376.
+  # couple_3: a child each and one of both, and $50 each. All are one group. $426, or $426 - ($100 -
+  # $50) = $376 if the support is for the children at home.
   # married: the first couple, but married. They are one group if both want FIP: $495 - $250 = $245. If
   # one of them wants it only for their own children, it is $361 - $100 = $261. No entry shows which. $495.
   # barred: two children each and $100 each, and immigration status keeps both adults out. Two groups:
@@ -1332,8 +1339,8 @@
   # two children without ids. If one is another grandchild, $361 is right for the grandmother and that
   # child. If both are the mother's, it is $426 - $250 = $176. No entry shows which. $426 - $0 = $426.
   # grandmother_500: the same with $500. $361, or $0 because $450 is more than $426. $426 again.
-  # hers: the ids show that both children are the mother's. $300 gives $176.
-  # hers_500: the same with $500. $0.
+  # hers: the ids show that both children are the mother's. The $300 may still be for a child of hers
+  # elsewhere. $426, or $176 if it is for the two. hers_500: the same with $500. $426 or $0.
   # one_hers: the ids show that one child is the mother's and one isn't. These are two families. $426.
   # aunt: a mother on SSI gets $300, and an aunt stays outside the grant. Three children without ids.
   # One may be the mother's and two the aunt's nieces. $426.
@@ -1438,14 +1445,14 @@
       one_hers: {members: [grandmother10, mother10, child10a, child10b], state_code: IA}
       aunt: {members: [aunt11, mother11, child11a, child11b, child11c], state_code: IA}
   output:
-    ia_fip_support_counts_as_entered: [true, true, false, true, true, true, true, false, false, true, true]
-    ia_fip_countable_income: [0, 0, 50, 0, 94, 0, 0, 250, 450, 0, 0]
-    ia_fip: [495, 495, 376, 495, 401, 426, 426, 176, 0, 426, 426]
+    ia_fip_support_counts_as_entered: [true, true, true, true, true, true, true, true, true, true, true]
+    ia_fip_countable_income: [0, 0, 0, 0, 94, 0, 0, 0, 0, 0, 0]
+    ia_fip: [495, 495, 426, 495, 401, 426, 426, 426, 426, 426, 426]
 
-- name: The rule on children without parent ids starts in July 2010
+- name: The rule on support for a caretaker outside the grant starts in July 2010
   # An aunt outside the grant gets $300, and three children live with her.
-  # aunt: no ids. One child may be her own. $426 - $0 = $426.
-  # aunt_ids: the ids show that all three are nieces. $426 - ($300 - $50) = $176.
+  # aunt: no ids. The support may be for a child of her own. $426 - $0 = $426.
+  # aunt_ids: the ids show that all three are nieces. She may have a child elsewhere. $426 again.
   period: 2010-07
   absolute_error_margin: 0.01
   input:
@@ -1468,15 +1475,17 @@
       aunt: {members: [aunt1, child1a, child1b, child1c], state_code: {2010: IA}}
       aunt_ids: {members: [aunt2, child2a, child2b, child2c], state_code: {2010: IA}}
   output:
-    ia_fip_support_counts_as_entered: [true, false]
-    ia_fip_countable_income: [0, 250]
-    ia_fip: [426, 176]
+    ia_fip_support_counts_as_entered: [true, true]
+    ia_fip_countable_income: [0, 0]
+    ia_fip: [426, 426]
 
-- name: Support counts for a child at home and as if it may be past due
+- name: One entry holds support for a child at home and support that is passed on
   # Manual 4-E, pages 38 and 48. Two kinds of support have other rules and no entry of their own.
-  # at_home: a mother on SSI gets $300 for her child at home. $250 is above $183, so $0.
-  # passed_on: the $300 is for a child who lives elsewhere, and she proves that she passes it on. It
-  # doesn't count, so it is left out of the entries. $183.
+  # at_home: a mother on SSI gets $300 for her child at home. By law $250 counts, and the grant is $0.
+  # passed_on: the same entries, but the $300 is for a child who lives elsewhere, and she proves that
+  # she passes it on. By law it doesn't count, and the grant is $183.
+  # The entries don't tell the two apart, so the support stays out, and the model pays $183 for both.
+  # on_child: the $300 is entered on the child at home. $300 is above $183, so $0.
   # current: a mother gets $100. If it is for past months, the $50 exemption doesn't apply, and the
   # rule gives $361 - $100 = $261. If it is for the current month, the rule gives $361 - ($100 -
   # $50) = $311. The entries are the same, and the model pays $261 for both.
@@ -1486,10 +1495,12 @@
     people:
       mother1: {age: 34, person_id: 1, receives_ssi: true, child_support_received: 3_600}
       child1: {age: 8, person_id: 2, parent_1_id: 1}
-      mother2: {age: 34, person_id: 3, receives_ssi: true}
+      mother2: {age: 34, person_id: 3, receives_ssi: true, child_support_received: 3_600}
       child2: {age: 8, person_id: 4, parent_1_id: 3}
-      mother3: {age: 34, person_id: 5, child_support_received: 1_200}
-      child3: {age: 8, person_id: 6, parent_1_id: 5}
+      mother3: {age: 34, person_id: 5, receives_ssi: true}
+      child3: {age: 8, person_id: 6, parent_1_id: 5, child_support_received: 3_600}
+      mother4: {age: 34, person_id: 7, child_support_received: 1_200}
+      child4: {age: 8, person_id: 8, parent_1_id: 7}
     marital_units:
       m1: {members: [mother1]}
       m2: {members: [child1]}
@@ -1497,37 +1508,42 @@
       m4: {members: [child2]}
       m5: {members: [mother3]}
       m6: {members: [child3]}
+      m7: {members: [mother4]}
+      m8: {members: [child4]}
     tax_units:
       at_home: {members: [mother1, child1]}
       passed_on: {members: [mother2, child2]}
-      current: {members: [mother3, child3]}
+      on_child: {members: [mother3, child3]}
+      current: {members: [mother4, child4]}
     spm_units:
       at_home: {members: [mother1, child1]}
       passed_on: {members: [mother2, child2]}
-      current: {members: [mother3, child3]}
+      on_child: {members: [mother3, child3]}
+      current: {members: [mother4, child4]}
     households:
       at_home: {members: [mother1, child1], state_code: IA}
       passed_on: {members: [mother2, child2], state_code: IA}
-      current: {members: [mother3, child3], state_code: IA}
+      on_child: {members: [mother3, child3], state_code: IA}
+      current: {members: [mother4, child4], state_code: IA}
   output:
-    ia_fip_countable_income: [250, 0, 100]
-    ia_fip: [0, 183, 261]
+    ia_fip_countable_income: [0, 0, 300, 100]
+    ia_fip: [183, 183, 0, 261]
 
 - name: One entry holds current and past-due support
   # Manual 4-E, page 38: "The $50 exemption does not apply to back support due for past months." The
-  # entries don't tell the two apart. Income as entered stays if it lies between the two lawful
-  # amounts. If not, the nearer lawful amount applies.
+  # entries don't tell the two apart. The grant as entered stays if it lies between the two lawful
+  # grants or equals one. If not, the nearer lawful grant applies.
   # on_parent: a parent gets $100. $361 - $100 = $261, right for past-due support. Current support
   # would leave $361 - $50 = $311. on_child: the same, entered on the child.
-  # ssi: a parent on SSI gets $100, which isn't the parent's income. The nearer amount is $100 -
-  # $50 = $50. $183 - $50 = $133, right for current support. Past-due support would leave $83.
-  # both: $30 is entered on a parent on SSI and $60 on the child. The lawful amounts are $90 - $50 =
-  # $40 and $90. The $60 lies between them. $183 - $60 = $123.
+  # ssi: a parent on SSI gets $100, which may be for a child elsewhere. $183 - $0 = $183. If it is for
+  # the child at home, the law gives $133 for current support and $83 for past-due support.
+  # both: $30 is entered on a parent on SSI and $60 on the child. Only the $60 counts. $183 - $60 =
+  # $123.
   # companion: a mother earns $750, and her child gets $100. Her companion earns $5,000, and they
   # share a barred child. $750 x 0.80 = $600. With $65 for the barred child, $535 less 58% =
-  # $224.70, and $100 more is $324.70. By rule 441-41.27(4)"a" she can't divert the $65, so the
-  # lawful amounts are $252 + $50 = $302 and $252 + $100 = $352. $324.70 lies between them.
-  # $361 - $324.70 = $36.30, paid as $36.
+  # $224.70, and $100 more is $324.70. $361 - $324.70 = $36.30, or $36 as entered. By rule
+  # 441-41.27(4)"a" she can't divert the $65. The lawful grants are $361 - $252 - $50 = $59, and $0
+  # because $361 - $252 - $100 = $9 is below $10. $36 lies between them.
   # cousin: a needy cousin, and the input calls the only child unrelated. The child gets $328. All
   # of it counts: $361 - $328 = $33. Current support would leave $83.
   period: 2026-01
@@ -1586,8 +1602,262 @@
       companion: {members: [mother5, child5, barred5, companion5], state_code: IA}
       cousin: {members: [cousin6, child6], state_code: IA}
   output:
-    ia_fip_countable_income: [100, 100, 50, 60, 324.7, 328]
-    ia_fip: [261, 261, 133, 123, 36, 33]
+    ia_fip_countable_income: [100, 100, 0, 60, 324.7, 328]
+    ia_fip: [261, 261, 183, 123, 36, 33]
+
+- name: One count of support goes through every income test
+  # Manual 4-E, page 38. The whole grant is worked out with all of the support past due, and again with
+  # all of it current. No grant mixes the two.
+  # a: a mother earns $925, pays $100 for a child elsewhere, and her child gets $80. Her companion
+  # earns $5,000, so she can't divert income to the barred child they share (441-41.27(4)"a").
+  # As entered: $740 - $65 = $675, less 58% = $283.50. $361 - $283.50 - $80 = -$2.50. $0.
+  # a_past_due: $740 - $100 + $80 = $720 isn't below the $719 standard. $0 by law.
+  # a_current: the same entries. $740 - $100 + $30 = $670 passes. $640 less 58% = $268.80. $361 -
+  # $268.80 - $30 = $62.20, or $62 by law. $0 as entered equals the first of the two, so it stays.
+  # a_none: no support. $361 - $268.80 = $92.20, paid as $92. As entered it is $361 - $283.50 = $77.
+  # b: a father earns $1,075 and pays $150 for a child elsewhere. His wife is on SSI and gets $120 for
+  # her child. With their shared child, three people are in the grant.
+  # As entered: $1,075 x 0.80 = $860 isn't below the $849 standard. $0.
+  # b_past_due: $860 - $150 = $710, less 58% = $298.20. $426 - $298.20 - $120 = $7.80 is below $10. $0.
+  # b_current: the same entries. $426 - $298.20 - $70 = $57.80, or $57 by law. Again $0 stays.
+  # b_on_child: the $120 is entered on the child. $0 for the same reason.
+  # b_none: no support. $426 - $298.20 = $127.80, paid as $127.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 36, person_id: 1, employment_income_before_lsr: 11_100, child_support_expense: 1_200}
+      companion1: {age: 35, person_id: 2, employment_income_before_lsr: 60_000}
+      hers1: {age: 9, person_id: 3, parent_1_id: 1, child_support_received: 960}
+      barred1: {age: 5, person_id: 4, parent_1_id: 1, parent_2_id: 2, immigration_status: UNDOCUMENTED}
+      mother2: {age: 36, person_id: 5, employment_income_before_lsr: 11_100, child_support_expense: 1_200}
+      companion2: {age: 35, person_id: 6, employment_income_before_lsr: 60_000}
+      hers2: {age: 9, person_id: 7, parent_1_id: 5, child_support_received: 960}
+      barred2: {age: 5, person_id: 8, parent_1_id: 5, parent_2_id: 6, immigration_status: UNDOCUMENTED}
+      mother3: {age: 36, person_id: 9, employment_income_before_lsr: 11_100, child_support_expense: 1_200}
+      companion3: {age: 35, person_id: 10, employment_income_before_lsr: 60_000}
+      hers3: {age: 9, person_id: 11, parent_1_id: 9}
+      barred3: {age: 5, person_id: 12, parent_1_id: 9, parent_2_id: 10, immigration_status: UNDOCUMENTED}
+      father4: {age: 36, person_id: 13, employment_income_before_lsr: 12_900, child_support_expense: 1_800}
+      mother4: {age: 35, person_id: 14, receives_ssi: true, child_support_received: 1_440}
+      hers4: {age: 9, person_id: 15, parent_1_id: 14}
+      shared4: {age: 5, person_id: 16, parent_1_id: 14, parent_2_id: 13}
+      father5: {age: 36, person_id: 17, employment_income_before_lsr: 12_900, child_support_expense: 1_800}
+      mother5: {age: 35, person_id: 18, receives_ssi: true, child_support_received: 1_440}
+      hers5: {age: 9, person_id: 19, parent_1_id: 18}
+      shared5: {age: 5, person_id: 20, parent_1_id: 18, parent_2_id: 17}
+      father6: {age: 36, person_id: 21, employment_income_before_lsr: 12_900, child_support_expense: 1_800}
+      mother6: {age: 35, person_id: 22, receives_ssi: true}
+      hers6: {age: 9, person_id: 23, parent_1_id: 22, child_support_received: 1_440}
+      shared6: {age: 5, person_id: 24, parent_1_id: 22, parent_2_id: 21}
+      father7: {age: 36, person_id: 25, employment_income_before_lsr: 12_900, child_support_expense: 1_800}
+      mother7: {age: 35, person_id: 26, receives_ssi: true}
+      hers7: {age: 9, person_id: 27, parent_1_id: 26}
+      shared7: {age: 5, person_id: 28, parent_1_id: 26, parent_2_id: 25}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [hers1]}
+      m3: {members: [barred1]}
+      m4: {members: [companion1]}
+      m5: {members: [mother2]}
+      m6: {members: [hers2]}
+      m7: {members: [barred2]}
+      m8: {members: [companion2]}
+      m9: {members: [mother3]}
+      m10: {members: [hers3]}
+      m11: {members: [barred3]}
+      m12: {members: [companion3]}
+      m13: {members: [father4, mother4]}
+      m14: {members: [hers4]}
+      m15: {members: [shared4]}
+      m16: {members: [father5, mother5]}
+      m17: {members: [hers5]}
+      m18: {members: [shared5]}
+      m19: {members: [father6, mother6]}
+      m20: {members: [hers6]}
+      m21: {members: [shared6]}
+      m22: {members: [father7, mother7]}
+      m23: {members: [hers7]}
+      m24: {members: [shared7]}
+    tax_units:
+      a_past_due: {members: [mother1, hers1, barred1]}
+      a_past_due_2: {members: [companion1]}
+      a_current: {members: [mother2, hers2, barred2]}
+      a_current_2: {members: [companion2]}
+      a_none: {members: [mother3, hers3, barred3]}
+      a_none_2: {members: [companion3]}
+      b_past_due: {members: [father4, mother4, hers4, shared4]}
+      b_current: {members: [father5, mother5, hers5, shared5]}
+      b_on_child: {members: [father6, mother6, hers6, shared6]}
+      b_none: {members: [father7, mother7, hers7, shared7]}
+    spm_units:
+      a_past_due: {members: [mother1, hers1, barred1, companion1]}
+      a_current: {members: [mother2, hers2, barred2, companion2]}
+      a_none: {members: [mother3, hers3, barred3, companion3]}
+      b_past_due: {members: [father4, mother4, hers4, shared4]}
+      b_current: {members: [father5, mother5, hers5, shared5]}
+      b_on_child: {members: [father6, mother6, hers6, shared6]}
+      b_none: {members: [father7, mother7, hers7, shared7]}
+    households:
+      a_past_due: {members: [mother1, hers1, barred1, companion1], state_code: IA, household_vehicles_value: 3_500}
+      a_current: {members: [mother2, hers2, barred2, companion2], state_code: IA, household_vehicles_value: 3_500}
+      a_none: {members: [mother3, hers3, barred3, companion3], state_code: IA, household_vehicles_value: 3_500}
+      b_past_due: {members: [father4, mother4, hers4, shared4], state_code: IA, household_vehicles_value: 3_500}
+      b_current: {members: [father5, mother5, hers5, shared5], state_code: IA, household_vehicles_value: 3_500}
+      b_on_child: {members: [father6, mother6, hers6, shared6], state_code: IA, household_vehicles_value: 3_500}
+      b_none: {members: [father7, mother7, hers7, shared7], state_code: IA, household_vehicles_value: 3_500}
+  output:
+    ia_fip: [0, 0, 92, 0, 0, 0, 127]
+
+- name: Support that a parent pays may be for a child who lives at home now
+  # Rule 441-41.27(4)"b" diverts income to support for "children not living with the parent". Manual 4-E,
+  # page 81: "Allow the diversion for back child support as well as current child support."
+  # elsewhere: a mother earns $800 and pays $250 for a child who lives elsewhere. $640 - $250 = $390,
+  # less 58% = $163.80. $361 - $163.80 = $197.20, paid as $197.
+  # at_home: the same entries, but the $250 is back support for her child who lives with her now. By law
+  # it doesn't come off. $640 less 58% = $268.80. $361 - $268.80 = $92.20, or $92. No entry shows it.
+  # mother: a mother earns $528 and pays $150 for a child elsewhere. $422.40 - $150 = $272.40, less 58%
+  # = $114.41. $361 - $114.41 = $246.59, paid as $246.
+  # aunt: the same entries, but she is an aunt who stays outside the grant. By law the niece gets $183.
+  # Without a role or parent ids, the head of the tax unit is presumed to be the parent.
+  # aunt_role: her role is entered. $183.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 34, employment_income_before_lsr: 9_600, child_support_expense: 3_000}
+      child1: {age: 8}
+      mother2: {age: 34, employment_income_before_lsr: 9_600, child_support_expense: 3_000}
+      child2: {age: 8}
+      mother3: {age: 34, employment_income_before_lsr: 6_336, child_support_expense: 1_800}
+      child3: {age: 8}
+      aunt4: {age: 34, employment_income_before_lsr: 6_336, child_support_expense: 1_800}
+      niece4: {age: 8}
+      aunt5: {age: 34, employment_income_before_lsr: 6_336, child_support_expense: 1_800, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      niece5: {age: 8}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [child1]}
+      m3: {members: [mother2]}
+      m4: {members: [child2]}
+      m5: {members: [mother3]}
+      m6: {members: [child3]}
+      m7: {members: [aunt4]}
+      m8: {members: [niece4]}
+      m9: {members: [aunt5]}
+      m10: {members: [niece5]}
+    tax_units:
+      elsewhere: {members: [mother1, child1]}
+      at_home: {members: [mother2, child2]}
+      mother: {members: [mother3, child3]}
+      aunt: {members: [aunt4, niece4]}
+      aunt_role: {members: [aunt5, niece5]}
+    spm_units:
+      elsewhere: {members: [mother1, child1]}
+      at_home: {members: [mother2, child2]}
+      mother: {members: [mother3, child3]}
+      aunt: {members: [aunt4, niece4]}
+      aunt_role: {members: [aunt5, niece5]}
+    households:
+      elsewhere: {members: [mother1, child1], state_code: IA}
+      at_home: {members: [mother2, child2], state_code: IA}
+      mother: {members: [mother3, child3], state_code: IA}
+      aunt: {members: [aunt4, niece4], state_code: IA}
+      aunt_role: {members: [aunt5, niece5], state_code: IA}
+  output:
+    ia_fip: [197, 197, 246, 246, 183]
+
+- name: Three caretakers outside the grant with support keep the grant as it was
+  # Manual 4-C, page 53: adults with children of their own and none in common are separate groups. Three
+  # adults are on SSI. The first two have a child each and one together, and the third has one child.
+  # three: the first two get $25 each and the third $500. By law the first family gets $426 and the
+  # third adult's child $0. The support doesn't count. Four children: $495.
+  # two: only the first and the third get support, $50 and $500. $426 and $0 again by law. $495.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 34, person_id: 1, receives_ssi: true, child_support_received: 300}
+      b1: {age: 36, person_id: 2, receives_ssi: true, child_support_received: 300}
+      c1: {age: 38, person_id: 3, receives_ssi: true, child_support_received: 6_000}
+      child_a1: {age: 9, person_id: 4, parent_1_id: 1}
+      child_b1: {age: 8, person_id: 5, parent_1_id: 2}
+      shared1: {age: 2, person_id: 6, parent_1_id: 1, parent_2_id: 2}
+      child_c1: {age: 7, person_id: 7, parent_1_id: 3}
+      a2: {age: 34, person_id: 8, receives_ssi: true, child_support_received: 600}
+      b2: {age: 36, person_id: 9, receives_ssi: true}
+      c2: {age: 38, person_id: 10, receives_ssi: true, child_support_received: 6_000}
+      child_a2: {age: 9, person_id: 11, parent_1_id: 8}
+      child_b2: {age: 8, person_id: 12, parent_1_id: 9}
+      shared2: {age: 2, person_id: 13, parent_1_id: 8, parent_2_id: 9}
+      child_c2: {age: 7, person_id: 14, parent_1_id: 10}
+    marital_units:
+      m1: {members: [a1]}
+      m2: {members: [child_a1]}
+      m3: {members: [shared1]}
+      m4: {members: [b1]}
+      m5: {members: [child_b1]}
+      m6: {members: [c1]}
+      m7: {members: [child_c1]}
+      m8: {members: [a2]}
+      m9: {members: [child_a2]}
+      m10: {members: [shared2]}
+      m11: {members: [b2]}
+      m12: {members: [child_b2]}
+      m13: {members: [c2]}
+      m14: {members: [child_c2]}
+    tax_units:
+      three: {members: [a1, child_a1, shared1]}
+      three_2: {members: [b1, child_b1]}
+      three_3: {members: [c1, child_c1]}
+      two: {members: [a2, child_a2, shared2]}
+      two_2: {members: [b2, child_b2]}
+      two_3: {members: [c2, child_c2]}
+    spm_units:
+      three: {members: [a1, child_a1, shared1, b1, child_b1, c1, child_c1]}
+      two: {members: [a2, child_a2, shared2, b2, child_b2, c2, child_c2]}
+    households:
+      three: {members: [a1, child_a1, shared1, b1, child_b1, c1, child_c1], state_code: IA}
+      two: {members: [a2, child_a2, shared2, b2, child_b2, c2, child_c2], state_code: IA}
+  output:
+    ia_fip_support_counts_as_entered: [true, true]
+    ia_fip: [495, 495]
+
+- name: A grown person beside a relative with a reported role leaves the grant as it was
+  # Manual 4-E, page 2. A relative outside the grant cares for a child of 4 who has $1,824.01 a year of
+  # Social Security, and the relative's nephew of 26 lives there. By law $183 - $152 = $31.
+  # no_ids: the tax unit roles take the nephew for the child's parent. The role and the presumption don't
+  # fit, so the grant stays as it was: $361 - $152.0008 = $208.9992, paid as $208.
+  # none: the nephew's role is NONE. $1,824.01 a year is $152.00 a month. $183 - $152 = $31.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      relative1: {age: 59, person_id: 1, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      nephew1: {age: 26, person_id: 2}
+      child1: {age: 4, person_id: 3, social_security: 1_824.01}
+      relative2: {age: 59, person_id: 4, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      nephew2: {age: 26, person_id: 5, ia_fip_reported_caretaker_role: NONE}
+      child2: {age: 4, person_id: 6, social_security: 1_824.01}
+    marital_units:
+      m1: {members: [relative1]}
+      m2: {members: [nephew1]}
+      m3: {members: [child1]}
+      m4: {members: [relative2]}
+      m5: {members: [nephew2]}
+      m6: {members: [child2]}
+    tax_units:
+      no_ids: {members: [relative1, nephew1, child1]}
+      none: {members: [relative2, nephew2, child2]}
+    spm_units:
+      no_ids: {members: [relative1, nephew1, child1]}
+      none: {members: [relative2, nephew2, child2]}
+    households:
+      no_ids: {members: [relative1, nephew1, child1], state_code: IA}
+      none: {members: [relative2, nephew2, child2], state_code: IA}
+  output:
+    ia_fip_support_counts_as_entered: [true, false]
+    ia_fip: [208, 31]
 
 - name: A grown child who looks like a parent leaves the grant as it was
   # A mother gets $425 for her child of 8, and her grown child of 22 lives there. Two people are in
@@ -1858,7 +2128,7 @@
 - name: The rules on child support start in July 2010
   # Rules 441-41.27(6)"u" and (4)"b" are in the July 14, 2010 edition of chapter 41.
   # received: $361 - $100 = $261.
-  # ssi: a parent on SSI gets $100, which isn't the parent's income. $183 - ($100 - $50) = $133.
+  # ssi: a parent on SSI gets $100, which may be for a child elsewhere. $183 - $0 = $183.
   # paid: $750 x 0.80 - $100 = $500, less 58% = $210. $361 - $210 = $151.
   # none: no support. $750 x 0.80 = $600, less 58% = $252. $361 - $252 = $109.
   period: 2010-07
@@ -1889,5 +2159,5 @@
       none: {members: [parent3, child3], state_code: {2010: IA}}
       ssi: {members: [parent4, child4], state_code: {2010: IA}}
   output:
-    ia_fip_countable_income: [100, 210, 252, 50]
-    ia_fip: [261, 151, 109, 133]
+    ia_fip_countable_income: [100, 210, 252, 0]
+    ia_fip: [261, 151, 109, 183]

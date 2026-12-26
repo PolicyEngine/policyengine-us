@@ -13,6 +13,8 @@ from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import (
     monthly_amount,
     share_of,
     storage_error,
+    whole_dollar_grant,
+    within_limit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -93,44 +95,15 @@ def support_by_recipient(person, period):
     return ~moves * support + in_grant * moved / max_(person.spm_unit.sum(in_grant), 1)
 
 
-def may_hold_two_families(spm_unit, period, in_grant, recipient):
-    """Whether some, but not all, children in the group may be an outside caretaker's.
-
-    Parent ids show whose child each one is. A child without them may be the
-    recipient's own if another child isn't. That is a child whose ids name someone
-    else, or the child for whom a relative, or a second parent at home, has the role.
-    Two outside caretakers who get support, each for children of their own, are two
-    families too. A married couple may apply as one, but the entries don't show it.
-    """
-    person = spm_unit.members
-    role = person("ia_fip_caretaker_role", period)
-    r = role.possible_values
-    parent = role == r.PARENT
-    relative = (role == r.INCLUDED_RELATIVE) | (role == r.EXCLUDED_RELATIVE)
-    theirs = in_grant & names_parent(person, period, recipient)
-    no_ids = in_grant & ~has_parent_ids(person, period.this_year)
-    others = spm_unit.any(in_grant & ~theirs & ~no_ids)
-    role_for_another = (spm_unit.sum(in_grant) > 1) & (
-        spm_unit.any((recipient & ~parent) | relative) | (spm_unit.sum(parent) > 1)
-    )
-    own = recipient * sum_of_own_children(person, period, in_grant)
-    each_their_own = (spm_unit.sum(own > 0) > 1) & (
-        spm_unit.sum(own) == spm_unit.sum(in_grant)
-    )
-    return spm_unit.any(recipient) & (
-        (spm_unit.any(theirs | no_ids) & others)
-        | (spm_unit.any(no_ids) & (spm_unit.any(theirs) | role_for_another))
-        | each_their_own
-    )
-
-
 def support_may_be_for_others(spm_unit, period):
     """Homes where support entered on a caretaker may be for someone outside the grant.
 
-    Support for a child at home who is outside the eligible group doesn't count
-    (manual 4-E, page 48), and the entry doesn't show which child it is for. The
-    model's one group can also hold two families, such as a relative's own child and
-    the nieces the relative cares for. Those are separate groups (manual 4-C, page 56).
+    Support doesn't count if it is for a child at home who is outside the eligible
+    group, or for a child who lives elsewhere and gets it (manual 4-E, page 48). The
+    entry doesn't show which child it is for. What a caretaker outside the group gets
+    is not the group's income unless it is for a child in the group. The model's one
+    group can also hold two families, such as a relative's own child and the nieces
+    the relative cares for (manual 4-C, page 56).
     """
     person = spm_unit.members
     support = monthly_amount(person, "child_support_received", period)
@@ -143,31 +116,33 @@ def support_may_be_for_others(spm_unit, period):
     )
     # If a reported role or parent ids let in every child, the support counts.
     in_grant = child & grouped & ~child_called_unrelated(person, period)
-    two = may_hold_two_families(spm_unit, period, in_grant, receives & ~grouped)
-    return (spm_unit.any(outside) | two) & spm_unit.any(in_grant)
+    open_entry = outside | (receives & ~grouped)
+    return spm_unit.any(open_entry) & spm_unit.any(in_grant)
 
 
 def second_parent_is_presumed(spm_unit, period):
-    """Homes with support where only the tax unit roles make someone a parent.
+    """Homes where only the tax unit roles make someone a parent, against other entries.
 
-    A child whose parents both live at home gets no support, so that person may be
-    a stepparent, a partner or a grown child. The parent ids show it.
+    A child whose parents both live at home gets no support, so in a home with
+    support that person may be a stepparent, a partner or a grown child. So may
+    someone who lives with a relative whose role is reported. The parent ids show it.
     """
     person = spm_unit.members
     role = person("ia_fip_caretaker_role", period)
     r = role.possible_values
     reported = person("ia_fip_reported_caretaker_role", period)
     child = person("ia_fip_child_has_caretaker", period)
+    relative = (reported == r.INCLUDED_RELATIVE) | (reported == r.EXCLUDED_RELATIVE)
     presumed = (
         (role == r.PARENT)
-        & (reported == reported.possible_values.NOT_REPORTED)
+        & (reported == r.NOT_REPORTED)
         & (sum_of_own_children(person, period, child) == 0)
     )
     support = add(person, period, ["child_support_received", "child_support_expense"])
     return (
         spm_unit.any(presumed)
         & (spm_unit.sum(role != r.NONE) > 1)
-        & (spm_unit.sum(support) > 0)
+        & ((spm_unit.sum(support) > 0) | spm_unit.any(relative))
     )
 
 
@@ -348,28 +323,41 @@ def budget_income(spm_unit, period, p, schedule, disregard=0):
 
 
 def choose_count(spm_unit, period, entered, past_due, current):
-    """Which count of income applies, when the entries don't tell support apart.
+    """Income in the count of support that ``ia_fip_support_count`` picks.
 
-    The $50 exemption is for current support and not for past-due support (manual
-    4-E, page 38), and one entry holds both. If the count of support as entered lies
-    between the two lawful counts, it stays. If not, the nearer lawful count applies.
-    Without the children whom only a role or parent ids let in, some homes have no
-    child in the grant. There all of the support counts. Each count is a list of
+    Every income test and the grant use the same count. Each count is a list of
     parts, such as earned and unearned income.
     """
-    person = spm_unit.members
-    in_grant = person("ia_fip_child_has_caretaker", period) & person(
-        "ia_fip_group_member", period
-    )
-    has_child = spm_unit.any(in_grant & ~child_called_unrelated(person, period))
-    low, high = sum(current), sum(past_due)
-    held = where(has_child, sum(entered), np.inf)
-    as_entered = spm_unit("ia_fip_support_counts_as_entered", period)
-    stays = as_entered | ((held > low) & (held < high))
+    count = spm_unit("ia_fip_support_count", period)
+    c = count.possible_values
     return [
-        select([stays, held <= low], [as_is, exempt], default=whole)
+        select(
+            [count == c.AS_ENTERED, count == c.CURRENT], [as_is, exempt], default=whole
+        )
         for as_is, exempt, whole in zip(entered, current, past_due)
     ]
+
+
+def grant_in_count(spm_unit, period, p, as_entered, exemption=0):
+    """The grant that one count of support gives, and its countable income.
+
+    The same count goes through all three income tests and the minimum grant.
+    """
+    home, count = [spm_unit, period, p], [as_entered, exemption]
+    disregard = p.income.work_incentive_disregard
+    need = spm_unit("ia_fip_standard_of_need", period).astype(np.float64)
+    payment = spm_unit("ia_fip_payment_standard", period)
+    net = sum(income_left(*home, p.need_standard, 0, *count))
+    countable = sum(income_left(*home, p.payment_standard, disregard, *count))
+    passes = (
+        within_limit(
+            gross_income(*home, *count), need * p.income.gross_income_limit_percent
+        )
+        & (spm_unit("is_tanf_enrolled", period) | is_below(net, need))
+        & is_below(countable, payment)
+    )
+    grant = whole_dollar_grant(payment, countable, p.minimum_payment)
+    return passes * grant, countable
 
 
 def children_let_in_add(spm_unit, period, p, schedule):

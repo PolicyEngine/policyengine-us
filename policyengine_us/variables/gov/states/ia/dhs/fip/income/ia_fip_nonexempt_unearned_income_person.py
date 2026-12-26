@@ -22,8 +22,8 @@ class ia_fip_nonexempt_unearned_income_person(Variable):
     documentation = (
         "Child support is income of the child it is for, so enter it on that "
         "child. What is entered on a parent or other caretaker outside the "
-        "eligible group counts here for the children in it, but see "
-        "ia_fip_support_counts_as_entered for homes where it may be for someone "
+        "eligible group counts here for the children in it, but the grant leaves it "
+        "out where ia_fip_support_counts_as_entered says that it may be for someone "
         "else. The $50 exemption isn't taken off here. It is for current support "
         "only, and the entries can't tell that from past-due support."
     )

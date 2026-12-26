@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import storage_error
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import (
+    whole_dollar_grant,
+)
 
 
 class ia_fip(Variable):
@@ -24,11 +26,5 @@ class ia_fip(Variable):
     def formula_1993_10_01(spm_unit, period, parameters):
         payment_standard = spm_unit("ia_fip_payment_standard", period)
         countable_income = spm_unit("ia_fip_countable_income", period)
-        # Fractions of a dollar drop. Only the storage error of the amounts is
-        # allowed for, so that a grant of exactly $10 stays $10.
-        deficit = payment_standard - countable_income.astype(np.float64)
-        benefit = np.floor(
-            clip(deficit + storage_error(payment_standard), 0, payment_standard)
-        )
         minimum_payment = parameters(period).gov.states.ia.dhs.fip.minimum_payment
-        return where(benefit >= minimum_payment, benefit, 0)
+        return whole_dollar_grant(payment_standard, countable_income, minimum_payment)

@@ -50,3 +50,19 @@ def share_of(amount, rate):
 def is_below(income, limit):
     """Whether income is below a limit, without rounding either amount."""
     return limit - income.astype(np.float64) > storage_error(limit)
+
+
+def within_limit(income, limit):
+    """Whether income is no higher than a limit, without rounding either amount."""
+    return income.astype(np.float64) - limit <= storage_error(limit)
+
+
+def whole_dollar_grant(standard, income, minimum):
+    """What income leaves of a standard: whole dollars, and 0 below the minimum.
+
+    Only the storage error of the amounts is allowed for, so that a grant of
+    exactly $10 stays $10.
+    """
+    deficit = standard - income.astype(np.float64)
+    grant = np.floor(clip(deficit + storage_error(standard), 0, standard))
+    return where(grant >= minimum, grant, 0)
