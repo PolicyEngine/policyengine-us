@@ -1024,3 +1024,23 @@
     # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
     nj_ccap_income_eligible: true
     nj_ccap: 419.82
+
+- name: A family with a loss above 131072 dollars at the April 2026 exit limit.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 39}, employment_income: {2026: 301811.99}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 40}, self_employment_income: {2026: -162567.99}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: {2026: NJ}}
+    spm_units:
+      family: {members: [a, b, c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229: 301811.99 - 162567.99 = 139244, the exit limit for four.
+    # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
+    nj_ccap_income_eligible: true
+    nj_ccap: 419.82
