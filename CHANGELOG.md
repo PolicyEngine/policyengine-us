@@ -1,3 +1,176 @@
+## [2.281.1] - 2026-12-26
+
+### Fixed
+
+- Clarified how to enter prior-year Oregon tax so the kicker stays fixed when comparing current-year income or deductions.
+- Use the federal itemizer's qualified business income deduction when limiting Delaware and Arizona itemized deductions from 2026.
+
+
+## [2.281.0] - 2026-12-26
+
+### Added
+
+- Add the federal and state shares of SNAP benefit costs, with the state share by payment error rate that starts in fiscal year 2030, and include SNAP in `federal_benefit_cost` and `state_benefit_cost`.
+
+### Changed
+
+- Clarified why users should enter military retirement pay and survivor benefit payments separately instead of entering the total.
+
+
+## [2.280.2] - 2026-12-26
+
+### Changed
+
+- Mark the SSI state supplement entries for Nevada, New York and Utah complete after checking them against state and federal sources.
+
+### Fixed
+
+- Cover New Jersey's alternative base years and Utah's alternate base period for unemployment insurance claimants who fall short on the regular one.
+
+
+## [2.280.1] - 2026-12-26
+
+### Fixed
+
+- Restore Oregon TANF eligibility for families with exactly $2,500 or $10,000 in countable resources, including fractional cash balances and vehicle equity above the $10,000 exclusion.
+
+
+## [2.280.0] - 2026-12-26
+
+### Added
+
+- Allow households to use tax data from two years earlier for Pell Grant eligibility and the Student Aid Index starting in 2024–25.
+
+### Fixed
+
+- Count 25% of rent without heat and 20% of rent with heat for Wisconsin's homestead credit when both amounts are supplied.
+- For the 2021 childless EITC age test, count college attendance of at least half time and exclude high school attendance alone.
+- Correct Mississippi parent Medicaid income limits for households larger than the published table.
+
+
+## [2.279.0] - 2026-12-26
+
+### Added
+
+- Let households report that they expect to file a federal tax return when determining Medicaid and CHIP household composition.
+
+### Fixed
+
+- Include federally deductible vehicle loan interest in Alabama itemized deductions for 2025 through 2028.
+- Corrected New Hampshire child care scholarship payments for provider enrollment, age-based rates, and school-age service levels.
+- Stop deducting Pell Grants from Ohio income when federal adjusted gross income excludes them.
+- Fixed Wisconsin’s unemployment subtraction so a blank spouse residence answer uses the household and marital unit even when another return supplies an answer.
+- Require income above 133% of the poverty line for Basic Health Program eligibility while preserving eligibility at or below that level for lawfully present immigrants excluded from Medicaid because of their status.
+- Allow Maine’s 529 subtraction at the income limits and start it in tax year 2023.
+- Restore New York’s state-funded Medicaid immigration eligibility for DACA recipients aged 19 to 64 starting in model year 2027 and exclude this state-funded coverage from the federal work requirement.
+
+
+## [2.278.5] - 2026-12-26
+
+### Fixed
+
+- Under a reform that starts Medicaid's work rules early in a state whose supplement requires Medicaid, a household that enters its January SNAP gets the supplement that its ordinary Medicaid enrollment allows.
+- Apply Illinois's Child Care Assistance Program family asset limit and its designated protective care waivers, which also waive the copay. Allow otherwise eligible families experiencing homelessness to qualify before they have a qualifying activity.
+- Corrected the start date of Michigan's $15,000 Family Independence Program cash asset limit to December 1, 2019.
+
+
+## [2.278.4] - 2026-12-26
+
+### Fixed
+
+- Count SSI in-kind shelter and food support once for an eligible couple, whichever spouse it is entered for.
+- Count California and New Hampshire TANF grants withheld below the payment minimum for SNAP, WIC and Head Start eligibility.
+- Use October SSI receipt for Virginia fuel assistance and June SSI receipt for cooling assistance when determining disability and income eligibility.
+- Use the inflation-adjusted 2021 pre-ARPA earned income credit amounts when Alabama recomputes its federal income tax deduction for 2021.
+- Include the federal senior deduction in Utah's income tax exemption threshold for 2025 through 2028. From 2026, use modified AGI for the exemption and count equitable adjustments only in Utah taxable income. Enter equitable adjustments in the new `ut_equitable_adjustment`, not in `ut_other_additions` or `ut_other_subtractions`.
+- Pay Maine TANF at the amounts for October 2025 (a family of three goes from $895 to $917 a month) and October 2026 ($943), and correct some amounts between October 2017 and September 2020.
+
+
+## [2.278.3] - 2026-12-26
+
+### Fixed
+
+- Apply New York, Louisiana, Kansas and Arizona pension exclusions according to the share of public pension income paid by another state.
+
+
+## [2.278.2] - 2026-12-26
+
+### Fixed
+
+- Exclude earnings of Minnesota MFIP parents under 20 enrolled in school at least half time from August 2016.
+
+
+## [2.278.1] - 2026-12-26
+
+### Fixed
+
+- Correct Minnesota’s 2018 property tax deduction, its 2019 and 2020 standard and itemized deduction thresholds, and the treatment of mortgage insurance and investment interest under the HF1938 repeal.
+
+
+## [2.278.0] - 2026-12-26
+
+### Added
+
+- Calculate the assessed value exempt from Washington’s remaining regular property tax levies for 2024–2026 collections. Use the prior assessment year’s reported income and the assessor’s frozen valuation for qualifying senior owners, people retired due to disability and veterans with qualifying VA compensation, including joint owners and an owner whom someone else claims as a dependent. Both figures count only for the collection years they are entered for.
+
+
+## [2.277.11] - 2026-12-26
+
+### Fixed
+
+- Exclude tax-exempt interest from Georgia's retirement income exclusion.
+- Michigan now applies the combined SSI and state supplement income cutoff for adult foster care and homes for the aged and rounds federally administered state supplements to cents.
+
+
+## [2.277.10] - 2026-12-26
+
+### Fixed
+
+- Correct Idaho CHIP's monthly premiums per child to charge $10 above 133% and $15 above 150% of the federal poverty guideline in every year from 2015.
+
+
+## [2.277.9] - 2026-12-26
+
+### Changed
+
+- Mark energy assistance in the District of Columbia, Illinois and Massachusetts partial, and list the rules the model leaves out.
+
+
+## [2.277.8] - 2026-12-26
+
+### Fixed
+
+- Use federal spousal deeming, cent rounding, and the minimum payment for Hawaii Optional State Supplementation. End income eligibility at the combined federal and state benefit ceiling.
+- Apply Vermont Reach Up's $2,000 asset limit before July 2017 and remove the asset test from July 2026.
+- Fixed Vermont child care assistance rates for children whose care is entered by days and daily hours when another child has weekly hours entered.
+- Use plan-specific copay schedules to calculate Colorado CHP+ medical expense savings.
+- Use each child's age in the month of care to change Pennsylvania Child Care Works reimbursement groups at 13, 25, and 37 months.
+
+
+## [2.277.7] - 2026-12-26
+
+### Fixed
+
+- Simulations that hold both a 2026 Medicaid application or renewal under Nebraska's, Montana's or Iowa's early work rules and a household with a Colorado, Indiana, Kansas, Ohio or Utah state supplement no longer stop with a circular definition error.
+
+
+## [2.277.6] - 2026-12-25
+
+### Fixed
+
+- Corrected Arkansas TEA: qualifying children must be under 18, and the grant and the income and resource tests follow the assistance unit instead of the whole SPM unit. Immigration status is tested person by person, with the five-year wait for qualified noncitizens. A minor parent can apply for herself and her child only, and a married minor can head the unit. Children's earnings and SSI recipients' income are left out, and assigned child support no longer counts toward the gross income trigger. Second vehicles count as resources, and halved grants round to the nearest dollar.
+- Counted available, non-exempt real estate equity alongside cash assets in the Nevada TANF resource test.
+- Required a qualifying child for Virginia TANF and applied the child's immigration waiting period and military-family exception.
+- Fixed Washington Working Connections Child Care income comparisons at the state median income limits, including the homeless grace period and school-parent exception. Applied the emergency rule dates and included families eligible for or receiving SNAP or state food assistance.
+
+
+## [2.277.5] - 2026-12-25
+
+### Changed
+
+- Lower Oklahoma's child care income limits from February 1, 2027 to 55% of state median income for new families and 70% for families that renew.
+
+
 ## [2.277.4] - 2026-12-25
 
 ### Changed

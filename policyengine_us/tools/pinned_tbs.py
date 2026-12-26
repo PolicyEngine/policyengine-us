@@ -60,11 +60,11 @@ def _get_pinned_tbs(base_tbs, pin_name, pin_fn):
 
 
 def _pin_pre_arpa_eitc(tbs):
-    # NY decoupled from IRC changes made after March 1, 2020 (ARPA) for
-    # TY 2021, but not from the 2021 inflation adjustments, which Rev. Proc.
-    # 2020-45 published before ARPA. Pin the federal EITC rules to their 2020
-    # (pre-ARPA) values, then restore the inflation-indexed 2021 amounts, with
-    # the pre-ARPA childless amounts in place of ARPA's.
+    """Apply pre-ARPA EITC rules with 2021 indexing for Alabama and New York."""
+    # New York decoupled from changes after March 1, 2020, and Alabama
+    # uses the Code as of December 31, 2020. Both retain 2021 indexing.
+    # Save the indexed amounts before restoring the 2020 rules. Rev. Proc.
+    # 2020-45 §3.07(1) gives the pre-ARPA amounts for taxpayers without children.
     pin_date = instant("2020-01-01")
     start = instant("2021-01-01")
     stop = instant("2021-12-31")
@@ -84,6 +84,7 @@ def _pin_pre_arpa_eitc(tbs):
     for scale, amounts in zip(indexed_scales, indexed_2021):
         for bracket, amount in zip(scale.brackets, amounts):
             bracket.amount.update(start=start, stop=stop, value=amount)
+    # These federal amounts stored under New York apply to both states.
     pre_arpa = tbs.parameters.gov.states.ny.tax.income.credits.eitc.pre_arpa
     eitc.max.brackets[0].amount.update(
         start=start, stop=stop, value=pre_arpa.childless_max(start)
@@ -109,14 +110,14 @@ def _pin_pre_tcja_ctc(tbs):
 
 
 def _pin_2020_irc(tbs):
+    """Apply the December 31, 2020 Code to Alabama's 2021 recomputation."""
     # Alabama Act 2022-37 (HB 231) recomputes the federal Child Tax Credit,
     # Child and Dependent Care Credit, and Earned Income Credit "as if the
     # individual paid the federal income tax that would otherwise have been
     # paid under the provisions of the Internal Revenue Code in effect on
     # December 31, 2020," using the current-year information. This applied only
     # to tax year 2021 (the one-year ARPA expansion); the 2022+ Alabama
-    # worksheets are Part I only. Pin those three credits' parameters to their
-    # 2020 vintage for TY2021.
+    # worksheets are Part I only. IRC §32(j) still indexes the EITC for 2021.
     # The section 21(c) limit is reduced by the amount excludable under
     # section 129, so the 2020-rule CDCC also uses the 2020 section 129 cap:
     # $5,000 ($2,500), not the $10,500 ($5,250) that ARPA section 9632 set for
@@ -129,8 +130,8 @@ def _pin_2020_irc(tbs):
     dependent_care_assistance = (
         tbs.parameters.gov.irs.gross_income.dependent_care_assistance_programs
     )
+    _pin_pre_arpa_eitc(tbs)
     for subtree in (
-        credits.eitc,
         credits.ctc,
         credits.cdcc,
         dependent_care_assistance,
@@ -177,13 +178,12 @@ def _pin_2020_irc(tbs):
 
 
 def get_pre_arpa_eitc_tbs(base_tbs):
-    """Pre-ARPA EITC system (2021 inflation amounts) for NY's TY2021 decoupling."""
+    """Federal pre-ARPA EITC system with the 2021 inflation adjustments."""
     return _get_pinned_tbs(base_tbs, "ny_pre_arpa_eitc", _pin_pre_arpa_eitc)
 
 
 def get_2020_irc_tbs(base_tbs):
-    """2020-IRC-pinned EITC/CTC/CDCC (and section 129 cap) system for Alabama's
-    Act 2022-37 recompute."""
+    """Alabama's 2021 system under Act 2022-37, including the indexed EITC."""
     return _get_pinned_tbs(base_tbs, "al_2020_irc", _pin_2020_irc)
 
 
