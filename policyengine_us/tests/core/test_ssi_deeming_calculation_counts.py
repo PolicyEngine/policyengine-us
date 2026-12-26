@@ -23,9 +23,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     ssi_parental_child_allocation_total,
 )
 
-# The Medicaid community engagement requirement applies in 2027, so the state
-# supplements calculate Medicaid in a branch.
-YEAR = 2027
+# The Medicaid community engagement requirement applies all year in every state
+# from 2028, so the state supplements calculate Medicaid in a branch.
+YEAR = 2028
 ROWS = [
     "co_resident_parent_1_index",
     "co_resident_parent_2_index",
