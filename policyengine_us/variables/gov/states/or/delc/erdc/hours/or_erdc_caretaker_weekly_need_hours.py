@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class or_erdc_caretaker_weekly_need_hours(Variable):
@@ -18,60 +19,128 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         is_caretaker = person("or_erdc_caretaker", period)
         # OAR 414-175-0023(5) sets hours from the caretaker's allowable child
         # care need. We proxy that need with work hours before labor supply
-        # responses (avoiding a circular dependency); education, training, and
-        # study hours are not separately tracked. For two-caretaker units the
+        # responses (avoiding a circular dependency), and with the fewest school
+        # hours that a college student's status shows. For two-caretaker units the
         # OPEN worker guide (p. 435) counts only hours when both caretakers'
         # work or school schedules overlap; we do not track schedules, so we
         # use the lowest caretaker's hours, the maximum possible overlap.
         # Set this variable directly when actual overlapping hours are known.
-        weekly_hours = person("weekly_hours_worked_before_lsr", period.this_year)
-        # A parent who isn't a tax filer, such as an adult student on her
-        # mother's return, may report no work hours. The same guide also counts
-        # class hours (p. 435) and study time (p. 438), and they aren't
-        # tracked. So a parent who isn't a filer and studies, or reports no
-        # hours, doesn't lower the need. Nor does a student with a disability
-        # who files a return and reports no work hours. The activity test still
-        # decides whether she is available to provide care.
         year = period.this_year
-        filer = person("is_tax_unit_head_or_spouse", year)
-        student = (
-            person("is_full_time_college_student", year)
-            | person("is_part_time_college_student", year)
-            | person("is_in_secondary_school", year)
-        )
-        # An excused caretaker without work hours leaves first, so that her zero
-        # doesn't replace the hours of the caretaker who works or studies.
         unit = person.spm_unit
+        work_hours = person("weekly_hours_worked_before_lsr", year)
+        works = work_hours > 0
+        filer = person("is_tax_unit_head_or_spouse", year)
         unable_to_care = person("is_disabled", year)
-        excused = unable_to_care & (weekly_hours == 0) & (unit.sum(is_caretaker) > 1)
-        caretaker = is_caretaker & ~excused
-        unable_student = student & unable_to_care & (weekly_hours == 0)
-        hours_known = caretaker & (
-            (filer & ~unable_student) | ((weekly_hours > 0) & ~student)
+
+        def lowest_hours(hours, counted, nobody=0):
+            # Everyone else gets infinity so they never lower the need.
+            lowest = spm_unit.min(where(counted, hours, np.inf))
+            return where(spm_unit.any(counted), lowest, nobody)
+
+        # The work hours of the tax filers at home. OAR 414-175-0023(1)(b)(A)
+        # excuses a second caretaker who is unable to provide adequate care
+        # (proxied by disability, mirroring or_erdc_activity_eligible). The
+        # excuse is only for a second caretaker, so a lone filer still counts.
+        def lowest_able_hours(counted):
+            several = unit.sum(counted) > 1
+            return lowest_hours(work_hours, counted & ~(several & unable_to_care))
+
+        filer_hours = lowest_able_hours(filer)
+
+        # The same guide also counts class hours (p. 435) and study time
+        # (p. 438). They aren't entries, but full time and part time have a
+        # fewest number of hours. These count for a tax filer who works. When
+        # somebody works, they also count for a part-time student who isn't a
+        # filer or has a disability. A filer without a disability who studies
+        # and reports no work hours still has none.
+        p = parameters(period).gov.states["or"].delc.erdc
+        full_time = person("is_full_time_college_student", year)
+        part_time = person("is_part_time_college_student", year) & ~full_time
+        school_hours = (
+            full_time * p.hours.school.full_time + part_time * p.hours.school.part_time
         )
-
-        def lowest_hours(counted_caretaker):
-            # OAR 414-175-0023(1)(b)(A) excuses a second caretaker who is unable
-            # to provide adequate care (proxied by disability, mirroring
-            # or_erdc_activity_eligible); drop them from the overlap minimum so
-            # a non-working excused caretaker does not collapse the need to
-            # zero. The excuse is only for a second caretaker. When everyone
-            # counted has a disability, nobody is dropped, so two who both work
-            # keep their hours and a lone one is still counted.
-            able = counted_caretaker & ~unable_to_care
-            counted_caretaker = where(unit.any(able), able, counted_caretaker)
-            # Non-caretakers and caretakers left out get infinity so they never
-            # lower the need; if nobody is counted, fall back to zero.
-            has_counted_caretaker = spm_unit.sum(counted_caretaker) > 0
-            lowest_caretaker_hours = spm_unit.min(
-                where(counted_caretaker, weekly_hours, np.inf)
-            )
-            return where(has_counted_caretaker, lowest_caretaker_hours, 0)
-
-        own_hours = lowest_hours(where(unit.any(hours_known), hours_known, caretaker))
+        somebody_works = unit.any(works & (filer | is_caretaker))
+        school_counts = (filer & works & (full_time | part_time)) | (
+            part_time & (~filer | unable_to_care) & somebody_works
+        )
+        weekly_hours = work_hours + school_counts * school_hours
+        # Other students don't lower the need when they aren't filers or have a
+        # disability. Nor does a parent who isn't a filer and reports no hours.
+        # The activity test still decides whether she is available to provide
+        # care.
+        other_student = (
+            person("is_in_secondary_school", year) | full_time | part_time
+        ) & ~school_counts
+        # An excused caretaker leaves first, so that her zero doesn't replace the
+        # hours of the caretaker who works or studies. The rule excuses only a
+        # caretaker who does neither, so a caretaker with a disability who works
+        # keeps her hours, even when they are the shorter ones.
+        several_caretakers = unit.sum(is_caretaker) > 1
+        excused = unable_to_care & (weekly_hours == 0) & several_caretakers
+        caretaker = is_caretaker & ~excused
+        hours_known = caretaker & (
+            (filer & ~(other_student & unable_to_care))
+            | ((weekly_hours > 0) & ~other_student)
+        )
+        own_hours = lowest_hours(
+            weekly_hours, where(unit.any(hours_known), hours_known, caretaker)
+        )
+        # A student can have more class hours than the fewest. The need then lies
+        # between own_hours and the hours of the caretakers who don't study, and
+        # the tax filers' hours count when they are in between.
+        without_students = lowest_hours(
+            weekly_hours, hours_known & ~school_counts, np.inf
+        )
+        own_hours = where(
+            spm_unit.any(hours_known & school_counts),
+            min_(max_(filer_hours, own_hours), without_students),
+            own_hours,
+        )
         # When a caretaker studies and none in the group has known hours, the
         # hours of the tax filers in the home stand in for school hours, if
-        # they are longer.
-        studies = spm_unit.any(is_caretaker & student)
-        untracked = studies & ~spm_unit.any(hours_known)
-        return where(untracked, max_(own_hours, lowest_hours(filer)), own_hours)
+        # they are longer than the fewest.
+        stand_in = where(
+            filer_hours > 0,
+            max_(filer_hours, lowest_hours(work_hours + school_hours, caretaker)),
+            0,
+        )
+        no_known_hours = spm_unit.any(is_caretaker & other_student) & ~spm_unit.any(
+            hours_known
+        )
+        group_hours = where(no_known_hours, max_(own_hours, stand_in), own_hours)
+
+        # Where the entries can't tell who belongs to the group, the work hours of
+        # the caretakers who file count. When all of several have a disability,
+        # these are zero. Then the need is only certain, however the entries are
+        # read, when each child in paid care is on the return of a caretaker who
+        # works, no other parent at home is free to provide care, and the income
+        # is below the limit for two, the lowest that a new applicant can face.
+        filing = filer & is_caretaker
+        units = unit.reference_entity.members_entity_id
+        paid_care = person("or_erdc_eligible_child", period) & (
+            person("pre_subsidy_childcare_expenses", period) > 0
+        )
+        own_filer_works = person.tax_unit.max(where(filing & works, units, -1)) == units
+        free_parent = person("is_parent", year) & ~(
+            filer | unable_to_care | works | full_time | part_time
+        )
+        month = period.start.month
+        update_month = p.income.limit_update_month or month
+        months_since_update = (month - update_month) % MONTHS_IN_YEAR
+        limit_date = period.first_month.start.offset(-months_since_update, MONTH)
+        state_group = spm_unit.household("state_group_str", year)
+        monthly_fpg = fpg(2, state_group, limit_date, parameters) / MONTHS_IN_YEAR
+        lowest_limit = np.ceil(monthly_fpg * p.income.fpl_rate.initial)
+        need_shown = (
+            ~spm_unit.any(filing & ~unable_to_care)
+            & ~spm_unit.any((paid_care & ~own_filer_works) | free_parent)
+            & (spm_unit("or_erdc_countable_income", period) < lowest_limit)
+            & ~spm_unit("or_erdc_categorically_eligible", period)
+        )
+        unclear_hours = where(
+            need_shown,
+            lowest_hours(work_hours, filing & works),
+            lowest_able_hours(filing),
+        )
+        unclear = spm_unit("or_erdc_filing_group_unclear", period)
+        return where(unclear & spm_unit.any(filing), unclear_hours, group_hours)

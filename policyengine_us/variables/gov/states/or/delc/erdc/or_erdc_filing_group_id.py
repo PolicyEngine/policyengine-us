@@ -268,7 +268,11 @@ class or_erdc_filing_group_unclear(Variable):
         "True when or_erdc_filing_group_id keeps everyone in the SPM unit "
         "together because a child count has more than one reading, a child "
         "has no parent shown at home, or a pregnancy has no spouse entered. "
-        "Only tax filers are caretakers then."
+        "Only tax filers are caretakers then. If several of them live there, all "
+        "have a disability and none gets cash assistance, care is only paid when "
+        "each child in paid care is on the return of a filer who works, no other "
+        "parent at home is free, and the income is below the limit for two. Enter "
+        "parent ids to show who belongs together."
     )
     defined_for = StateCode.OR
     reference = (
