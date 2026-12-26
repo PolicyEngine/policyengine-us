@@ -20,18 +20,25 @@ class nd_ccap_base_subsidy(Variable):
         person = spm_unit.members
         # Apply the provider ceiling to each child's charge before taking
         # the single family co-payment (400-28-100-05).
-        if has_input_for_period(
-            spm_unit.simulation, "pre_subsidy_childcare_expenses", period.this_year
-        ):
-            charge = person("pre_subsidy_childcare_expenses", period)
-        else:
-            # Estimate only when the bill is pooled. Children attending care
-            # share the bill even when CCAP cannot pay for their share.
-            bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-            attending = spm_unit.sum(person("nd_ccap_child_in_care", period))
-            charge = spm_unit.project(bill / max_(attending, 1))
-        payable = person("nd_ccap_child_in_payable_care", period)
         rate = person("nd_ccap_state_max_rate", period)
+        year = period.this_year
+        has_input = has_input_for_period(
+            spm_unit.simulation, "pre_subsidy_childcare_expenses", year
+        )
+        annual_charge = person("pre_subsidy_childcare_expenses", year)
+        # Core stores omitted charges as -0.0. A reported zero is free care.
+        omitted = (annual_charge == 0) & np.signbit(annual_charge)
+        itemized = spm_unit.any(has_input & ~omitted)
+        charge = annual_charge / MONTHS_IN_YEAR
+        if (~itemized).any():
+            # Estimate each attendee's share in proportion to the state rates,
+            # including children whose share cannot be paid.
+            bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+            weight = rate * person("nd_ccap_child_in_care", period)
+            total = spm_unit.sum(weight)
+            pooled = weight * spm_unit.project(bill / where(total > 0, total, 1))
+            charge = where(spm_unit.project(itemized), charge, pooled)
+        payable = person("nd_ccap_child_in_payable_care", period)
         capped_expenses = spm_unit.sum(min_(max_(charge, 0), rate) * payable)
         copay = spm_unit("nd_ccap_copay", period)
         return max_(capped_expenses - copay, 0)

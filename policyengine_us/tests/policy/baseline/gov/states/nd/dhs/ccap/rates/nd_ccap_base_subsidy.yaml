@@ -84,3 +84,73 @@
     # band share x monthly SMI) exceeds the capped rate.
     # base = max(min(2,000, 348) - 357.78, 0) = max(-9.78, 0) = 0.
     nd_ccap_base_subsidy: 0
+
+- name: A pooled center bill covers the infant and part-time school-age rates
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input: &center_family
+    people: &center_people
+      parent: &parent {age: 32, employment_income: 36_000}
+      infant: &infant {age: 1, nd_ccap_provider_type: CENTER, childcare_hours_per_week: 40}
+      older: &older {age: 8, nd_ccap_provider_type: CENTER, childcare_hours_per_week: 15}
+    spm_units:
+      family:
+        members: [parent, infant, older]
+        spm_unit_pre_subsidy_childcare_expenses: 22_800
+    households:
+      home: {members: [parent, infant, older], state_code: ND}
+  output:
+    # min(1,900, 1,240 + 416) - 58.20
+    nd_ccap: 1_597.80
+
+- name: Itemized center charges are capped separately
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *center_family
+    people:
+      <<: *center_people
+      infant: {<<: *infant, pre_subsidy_childcare_expenses: 14_880}
+      older: {<<: *older, pre_subsidy_childcare_expenses: 7_920}
+    spm_units:
+      family: {members: [parent, infant, older]}
+  output:
+    # 1,240 + min(660, 416) - 58.20
+    nd_ccap: 1_597.80
+
+- name: A pooled bill below the combined full-time rates is fully counted
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *center_family
+    people:
+      <<: *center_people
+      older: {<<: *older, age: 4, childcare_hours_per_week: 40}
+    spm_units:
+      family:
+        members: [parent, infant, older]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+  output:
+    # 2,000 - 58.20
+    nd_ccap: 1_941.80
+
+- name: One family's itemized charges leave another family's pooled bill intact
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: *parent
+      infant1: {<<: *infant, pre_subsidy_childcare_expenses: 18_000}
+      parent2: *parent
+      infant2: *infant
+    spm_units:
+      first: {members: [parent1, infant1]}
+      second:
+        members: [parent2, infant2]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+    households:
+      first: {members: [parent1, infant1], state_code: ND}
+      second: {members: [parent2, infant2], state_code: ND}
+  output:
+    # Each pays one co-payment of 58.89 against the 1,240 ceiling.
+    nd_ccap: [1_181.11, 1_181.11]
