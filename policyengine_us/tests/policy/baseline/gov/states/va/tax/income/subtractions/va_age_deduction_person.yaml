@@ -89,6 +89,9 @@
       person2:
         age: 70
         is_tax_unit_head_or_spouse: false
+        # Mark the dependent explicitly: the claim now follows the head and
+        # spouse roles, and an adult is otherwise taken as the spouse.
+        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
         members: [person1, person2]

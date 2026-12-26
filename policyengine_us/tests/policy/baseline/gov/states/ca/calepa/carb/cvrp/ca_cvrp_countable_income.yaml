@@ -1,0 +1,29 @@
+- name: Case 1, railroad benefits count from age 17.
+  # CARB counts income of household members "ages 17 years and older".
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 60_000
+      teen:
+        age: 17
+        railroad_benefits: 6_000
+      child:
+        age: 10
+        railroad_benefits: 9_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen, child]
+    spm_units:
+      spm_unit:
+        members: [parent, teen, child]
+        tanf: 0
+    households:
+      household:
+        members: [parent, teen, child]
+        state_code: CA
+  output:
+    # 60,000 + 6,000
+    ca_cvrp_countable_income: 66_000

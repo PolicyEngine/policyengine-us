@@ -77,9 +77,9 @@
         ca_state_supplement_eligible_person: false
         ca_ala_general_assistance_eligible_person: false
       member1:
-        medicaid: 9361.12
+        medicaid: 5657.88
         is_medicaid_eligible: true
-        wic: 729.21
+        wic: 728.91
         is_aca_ptc_eligible: false
         is_ssi_aged: false
         is_ssi_eligible: false
@@ -87,9 +87,9 @@
         ca_state_supplement_eligible_person: false
         ca_ala_general_assistance_eligible_person: false
       member2:
-        medicaid: 9361.12
+        medicaid: 5657.88
         is_medicaid_eligible: true
-        wic: 729.05
+        wic: 728.75
         is_aca_ptc_eligible: false
         is_ssi_aged: false
         is_ssi_eligible: false
@@ -142,10 +142,10 @@
         ca_foster_youth_tax_credit: 0.0
         income_tax_before_credits: 2508.0
         income_tax_before_refundable_credits: 0.0
-        income_tax_refundable_credits: 4130.43
+        income_tax_refundable_credits: 0.0
         income_tax_capped_non_refundable_credits: 2508.0
         income_tax_non_refundable_credits: 2508.0
-        income_tax: -4130.43
+        income_tax: 0.0
         ca_income_tax_before_credits: 494.73
         ca_income_tax_before_refundable_credits: 0.0
 - name: amplifi_2026_case_b (2026)
@@ -217,7 +217,7 @@
   output:
     people:
       you:
-        medicaid: 14321.18
+        medicaid: 8134.58
         is_medicaid_eligible: true
         wic: 0.0
         is_aca_ptc_eligible: false
@@ -227,9 +227,9 @@
         ca_state_supplement_eligible_person: false
         ca_ala_general_assistance_eligible_person: false
       member1:
-        medicaid: 9145.07
+        medicaid: 5657.88
         is_medicaid_eligible: true
-        wic: 729.21
+        wic: 728.91
         is_aca_ptc_eligible: false
         is_ssi_aged: false
         is_ssi_eligible: false
@@ -237,9 +237,9 @@
         ca_state_supplement_eligible_person: false
         ca_ala_general_assistance_eligible_person: false
       member2:
-        medicaid: 9145.07
+        medicaid: 5657.88
         is_medicaid_eligible: true
-        wic: 729.21
+        wic: 728.91
         is_aca_ptc_eligible: false
         is_ssi_aged: false
         is_ssi_eligible: false
@@ -368,7 +368,7 @@
   output:
     people:
       you:
-        medicaid: 12920.87
+        medicaid: 8134.58
         is_medicaid_eligible: true
         wic: 0.0
         is_aca_ptc_eligible: false
@@ -378,9 +378,9 @@
         ca_state_supplement_eligible_person: false
         ca_ala_general_assistance_eligible_person: false
       member1:
-        medicaid: 9845.22
+        medicaid: 5657.88
         is_medicaid_eligible: true
-        wic: 729.21
+        wic: 728.91
         is_aca_ptc_eligible: false
         is_ssi_aged: false
         is_ssi_eligible: false
@@ -388,7 +388,7 @@
         ca_state_supplement_eligible_person: false
         ca_ala_general_assistance_eligible_person: false
       member2:
-        medicaid: 9845.22
+        medicaid: 5657.88
         is_medicaid_eligible: true
         wic: 0.0
         is_aca_ptc_eligible: false
@@ -409,7 +409,10 @@
           2026-4: false
     spm_units:
       spm_unit:
-        ca_tanf: 13280.0
+        # MPP 44-315.34 rounds net nonexempt income down to a whole dollar.
+        # $8,840 / 12 = $736.67. ($736.67 - $600) x 50% = $68.33, so $68.
+        # ($1,175 - $68) x 12 = $13,284.
+        ca_tanf: 13284.0
         ca_tanf_eligible: true
         snap: 4134.0
         is_snap_eligible: true

@@ -31,8 +31,6 @@ KNOWN_UNRESOLVED = {
     ("dc_power", "parameter_prefix"),
     ("dc_gac", "parameter_prefix"),
     ("sf_wftc", "variable"),
-    ("montgomery_county_eitc", "variable"),
-    ("montgomery_county_eitc", "parameter_prefix"),
 }
 
 
