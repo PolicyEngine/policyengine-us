@@ -1,6 +1,9 @@
 description: Utah limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 
 values:
+  # The January 2024 schedule ends with "19526.00 and above | 746" and takes effect
+  # "JANUARY 1, 2024 to DECEMBER 31, 2024".
+  2024-01-01: 746
   # The January 2025 schedule ends with "20332.00 and above | 777".
   2025-01-01: 777
   # Utah Code § 35A-4-401(2)(b)(ii) caps the weekly benefit at 62.5% of the
@@ -17,6 +20,8 @@ metadata:
   period: week
   label: Utah UI maximum weekly benefit amount
   reference:
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2024, form 04-13-0123
+      href: https://web.archive.org/web/20240623233407/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
     - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2025, form 04-13-0125
       href: https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
     - title: Utah Code § 35A-4-401(2)(b)(ii)

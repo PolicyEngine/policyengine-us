@@ -26,9 +26,10 @@ class ut_ui(Variable):
 
     Years: parameters are read on January 1. DWS publishes the maximum weekly
     benefit and the monetary requirement for benefit years beginning January
-    1 through December 31, and both start on January 1, 2026, so the model
-    covers benefit years from 2026 and holds neither amount for earlier
-    years. DWS had not published its 2027 benefit schedule by December 10,
+    1 through December 31. The model covers benefit years from 2026. It also
+    holds the maximum for 2024 ($746) and 2025 ($777), and runs for years
+    before 2024 read $746. It holds no monetary requirement for years before
+    2026, and runs for them read 2026's. DWS had not published its 2027 benefit schedule by December 10,
     2026, so 2027 and later runs carry the 2026 maximum ($806) and monetary
     requirement ($5,500) forward. DWS's published 2027 taxable wage base of
     $52,700 (75% of the insured average fiscal year wage, § 35A-4-208(2))
