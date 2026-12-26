@@ -1,0 +1,21 @@
+description: Maryland suspends its Supplemental Nutrition Assistance Program supplement in months with emergency allotments if this is true.
+values:
+  # HB 456 (2022) fiscal note: "the last month for which the State
+  # supplemental benefit was paid was March 2020. A total of 25,099 recipients
+  # received the benefit in that month." SB 35 (2024) fiscal note: emergency
+  # allotments "effectively suspended the State supplemental benefit from
+  # April 2020 through February 2023", and DHS "resumed issuing the State
+  # supplemental benefit in March 2023". Emergency allotments start in
+  # Maryland in March 2020 (gov.usda.snap.emergency_allotment.in_effect) and
+  # end after February 2023 (gov.usda.snap.emergency_allotment.allowed).
+  0000-01-01: false
+  2020-04-01: true
+metadata:
+  period: month
+  unit: bool
+  label: Maryland SNAP supplement suspended with emergency allotments
+  reference:
+    - title: Department of Legislative Services, HB 456 (2022) fiscal and policy note, State fiscal effect
+      href: https://mgaleg.maryland.gov/2022RS/fnotes/bil_0006/hb0456.pdf#page=2
+    - title: Department of Legislative Services, SB 35 (2024) fiscal and policy note, current law
+      href: https://mgaleg.maryland.gov/2024RS/fnotes/bil_0005/sb0035.pdf#page=2

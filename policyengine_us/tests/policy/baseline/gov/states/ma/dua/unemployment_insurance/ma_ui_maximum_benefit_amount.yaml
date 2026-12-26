@@ -1,0 +1,50 @@
+# § 30(a): min(36% × $13,001, 30 × $400) = $4,680.36; floor to $4,680.
+- name: The base-period wage share binds and is rounded down
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_base_period_wages: 13_001
+    ma_ui_weekly_benefit_amount: 400
+  output:
+    ma_ui_maximum_benefit_amount: 4_680
+
+# DUA reimbursable employer example, PDF page 2:
+# https://www.mass.gov/doc/financing-unemployment-insurance-options-for-non-profit-or-governmental-employers/download#page=2
+# min(36% × $15,000, 30 × $144) + 30 × $25 = $4,320 + $750.
+- name: The benefit-rate multiple binds and one child's allowance is added
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_base_period_wages: 15_000
+    ma_ui_weekly_benefit_amount: 144
+    ma_ui_dependent_allowance: 25
+  output:
+    ma_ui_maximum_benefit_amount: 5_070
+
+# min(36% × $13,001, 30 × $400) = $4,680.36. The 12th week has
+# a remaining base benefit, so add 12 × $25 and floor the result to $4,980.
+- name: The final partial week can carry a dependency allowance
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_base_period_wages: 13_001
+    ma_ui_weekly_benefit_amount: 400
+    ma_ui_dependent_allowance: 25
+  output:
+    ma_ui_maximum_benefit_amount: 4_980
+
+# DUA partial example: $270 - ($120 - $90) = $240, plus a $25 allowance.
+# min(36% × $24,040, 30 × $270) = min($8,654.40, $8,100) = $8,100, which
+# lasts ceil($8,100 / $240) = 34 weeks, past the 30-week multiple.
+# $8,100 + 34 × $25 = $8,950.
+- name: Allowances continue for every week a partial claimant draws the credit
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_base_period_wages: 24_040
+    ma_ui_weekly_benefit_amount: 270
+    ma_ui_dependent_allowance: 25
+    ma_ui_weekly_payable: 265
+  output:
+    ma_ui_maximum_benefit_amount: 8_950

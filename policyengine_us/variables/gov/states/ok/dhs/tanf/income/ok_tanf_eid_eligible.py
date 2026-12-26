@@ -11,6 +11,8 @@ class ok_tanf_eid_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # Per OAC 340:10-3-31.1(a): EID applies when gross earned income <= $2,064
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
+        gross_earned = spm_unit.sum(member * person("tanf_gross_earned_income", period))
         p = parameters(period).gov.states.ok.dhs.tanf.income
         return gross_earned <= p.disregard.cap

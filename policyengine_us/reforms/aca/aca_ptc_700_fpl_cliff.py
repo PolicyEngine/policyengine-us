@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member import (
+    pays_premium_in_ptc_coverage_family,
+)
 
 
 def create_aca_ptc_700_fpl_cliff() -> Reform:
@@ -51,28 +54,36 @@ def create_aca_ptc_700_fpl_cliff() -> Reform:
             # so that all minimum-essential-coverage exclusions encoded in
             # gov.aca.ineligible_coverage (Basic Health Program, Oregon
             # Healthier Oregon, VA/CHAMPVA/TRICARE, Medicaid work-requirement,
-            # etc.) continue to block the reform, and married-filing-separately
+            # etc.) continue to block the reform; an Exchange's determination
+            # lifts the Medicaid, CHIP and Basic Health Program bars as in
+            # baseline (26 CFR 1.36B-2(c)(2)(v)); and married-filing-separately
             # remains ineligible.
             fstatus = person.tax_unit("filing_status", period)
             separate = fstatus == fstatus.possible_values.SEPARATE
 
             # Override only income eligibility to use the reform's 700% FPL
-            # bracket, preserving the baseline below-FPL immigration exception.
+            # bracket, preserving the baseline below-FPL exceptions (26 CFR
+            # 1.36B-2(b)(5) and (b)(6)).
             p = parameters(period).gov.contrib.aca.ptc_700_fpl_cliff
             magi_frac = person.tax_unit("aca_magi_fraction", period)
             standard_income_eligible = p.income_eligibility.calc(magi_frac)
-            below_fpl_exception = person.tax_unit(
-                "aca_ptc_below_fpl_immigration_exception", period
-            )
+            below_fpl_exception = person.tax_unit("aca_ptc_below_fpl_exception", period)
             is_income_eligible = standard_income_eligible | below_fpl_exception
 
             # The reform leaves 26 U.S.C. 36B(c)(1)(D) in place: someone
             # another taxpayer can claim is outside the tax family.
             tax_family_member = person("is_aca_tax_family_member", period)
 
+            # It also leaves 26 U.S.C. 36B(e) in place: a supplied
+            # pays_aca_premium does not lift the status test.
+            immigration_eligible = person(
+                "is_aca_ptc_immigration_status_eligible", period
+            )
+
             return (
-                person("pays_aca_premium", period)
+                pays_premium_in_ptc_coverage_family(person, period, parameters)
                 & tax_family_member
+                & immigration_eligible
                 & ~separate
                 & is_income_eligible
             )

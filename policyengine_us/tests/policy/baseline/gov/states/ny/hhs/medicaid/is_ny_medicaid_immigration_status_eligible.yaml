@@ -1,10 +1,8 @@
 # New York gives DACA recipients state-funded Medicaid as residents
 # permanently residing under color of law. The Essential Plan was due to
 # take recipients aged 19 to 64 with income up to 250% of the poverty line
-# from August 1, 2024, so from then on the route covers recipients under 19
-# or aged 65 or older. Annual calculations read the parameters at January
-# 1: every recipient passes through 2024. The model does not apply the
-# return of some adults to Medicaid on July 1, 2026.
+# from August 1, 2024. Annual calculations read January 1, so only 2025
+# and 2026 exclude those ages. The July 1, 2026 return first applies in 2027.
 
 - name: Case 1, DACA 30-year-old passes both immigration tests in 2019.
   period: 2019
@@ -58,21 +56,24 @@
     immigration_status: DACA
     state_code: NY
   output:
-    # The age-19 bracket is true at 2026-01-01. The model applies no return to
-    # Medicaid on July 1, 2026.
+    # January 1 precedes the July 1, 2026 return.
     is_ny_medicaid_immigration_status_eligible: false
     is_medicaid_immigration_status_eligible: false
 
-- name: Case 6, DACA 30-year-old fails both immigration tests in 2027.
+- name: Case 6, DACA 30-year-old passes both immigration tests in 2027.
   period: 2027
   input:
     age: 30
+    is_pregnant: false
+    employment_income: 0
     immigration_status: DACA
     state_code: NY
   output:
-    # The age-19 bracket stays true: the model applies no return to Medicaid.
-    is_ny_medicaid_immigration_status_eligible: false
-    is_medicaid_immigration_status_eligible: false
+    # July 1, 2026 precedes January 1, 2027, so age 30 is back in the route.
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    medicaid_category: ADULT
+    is_medicaid_eligible: true
 
 - name: Case 7, DACA 17-year-old passes both Medicaid immigration tests and fails the CHIP immigration test in 2019.
   period: 2019
@@ -94,8 +95,7 @@
     immigration_status: TPS
     state_code: NY
   output:
-    # The list holds DACA alone. New York's 2014 notice counts TPS as PRUCOL
-    # too, and the list does not hold it yet.
+    # This applicant falls below the age-65 threshold for the senior route.
     is_ny_medicaid_immigration_status_eligible: false
 
 - name: Case 9, undocumented 30-year-old fails the New York state-funded test in 2019.
@@ -105,7 +105,7 @@
     immigration_status: UNDOCUMENTED
     state_code: NY
   output:
-    # The list holds DACA alone.
+    # Undocumented residents have a separate route in the overall test.
     is_ny_medicaid_immigration_status_eligible: false
 
 - name: Case 10, DACA 30-year-old in New Jersey fails both immigration tests in 2019.
@@ -165,8 +165,8 @@
 
 # Pregnancy. The model's CHIP unborn-child route for New York starts in 2024
 # and covers a pregnant person who is not eligible for Medicaid. A pregnant
-# DACA adult reaches Medicaid through 2024 and the unborn-child route from
-# 2025.
+# DACA adult reaches Medicaid through 2024 and the unborn-child route in
+# 2025 and 2026.
 - name: Case 13, pregnant DACA 30-year-old with no income qualifies for Medicaid in 2024.
   period: 2024
   input:
@@ -224,14 +224,8 @@
     is_ny_medicaid_immigration_status_eligible: true
     is_medicaid_immigration_status_eligible: true
 
-# From 2025 a DACA adult aged 19 to 64 fails the Medicaid immigration test,
-# as before this route existed: no Medicaid route, and emergency Medicaid
-# for an emergency condition if they meet a Medicaid category. The adult's
-# own immigration test is unchanged. A child's coverage can still change
-# the adult's category and emergency result, through the adult group's
-# child-coverage rule. This case sets the category and reads 2027, after
-# the state's July 2026 return.
-- name: Case 16, DACA 30-year-old with an emergency condition qualifies for emergency Medicaid in 2027.
+# Hold the adult category fixed to isolate the emergency immigration test.
+- name: Case 16, full Medicaid replaces emergency Medicaid for a DACA adult in 2027.
   period: 2027
   input:
     age: 30
@@ -240,14 +234,12 @@
     medicaid_category: ADULT
     has_emergency_medical_condition: true
   output:
-    # The age-19 bracket is true at 2027-01-01.
-    is_ny_medicaid_immigration_status_eligible: false
-    is_medicaid_immigration_status_eligible: false
-    # A Medicaid category AND immigration eligible: true AND false = false.
-    is_medicaid_eligible: false
-    # Emergency condition AND a Medicaid category AND NOT immigration eligible:
-    # true AND true AND NOT false = true.
-    is_emergency_medicaid_eligible: true
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+    # Emergency condition AND category AND NOT immigration eligible
+    # gives true AND true AND NOT true = false.
+    is_emergency_medicaid_eligible: false
 
 - name: Case 17, DACA 17-year-old passes both immigration tests in 2025.
   period: 2025
@@ -635,3 +627,207 @@
     medicaid_category: [NONE, NONE]
     is_medicaid_eligible: [false, false]
     is_emergency_medicaid_eligible: [false, false]
+
+# GIS 03 MA/011 recognizes TPS as PRUCOL. GIS 16 MA/004 directs local
+# districts to authorize Medicaid for Aliessa immigrants aging out of EP.
+- name: Case 33, a 67-year-old with TPS and no income qualifies for New York Medicaid in 2019.
+  period: 2019
+  input:
+    people:
+      person:
+        age: 67
+        immigration_status: TPS
+        employment_income: 0
+    households:
+      household:
+        members: [person]
+        state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+
+# NY Social Services Law § 366(1)(g)(4)(a) includes people at exactly age 65.
+- name: Case 34, a 65-year-old with TPS and no income qualifies for New York Medicaid in 2026.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 65
+        immigration_status: TPS
+        employment_income: 0
+    households:
+      household:
+        members: [person]
+        state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+
+# 04 OMM/ADM-7 (PDF pp. 3-4) explains the state-funded route during the
+# federal five-year bar. NY Social Services Law § 366(1)(g)(4)(a) covers seniors.
+- name: Case 35, a 67-year-old lawful permanent resident qualifies for New York Medicaid during the federal five-year bar.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 67
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        employment_income: 0
+    households:
+      household:
+        members: [person]
+        state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+
+# The federal bar in 8 U.S.C. § 1613(a) ends after five years.
+- name: Case 36, a 67-year-old lawful permanent resident passes the federal immigration test at five years.
+  period: 2026
+  input:
+    age: 67
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 5
+    state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: true
+    is_ny_medicaid_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 37, a DACA adult with no income or hours enrolls with no federal share in 2027.
+  period: 2027
+  input:
+    age: 30
+    is_pregnant: false
+    immigration_status: DACA
+    state_code: NY
+    employment_income: 0
+    takes_up_medicaid_if_eligible: true
+  output:
+    # $0 is below 138% of poverty. State-only coverage requires no hours.
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+    medicaid_enrolled: true
+    # GIS 18 MA/005 specifies state and local funding, so federal match = 0.
+    is_federal_medicaid_immigration_status_eligible: false
+    medicaid_federal_share: 0
+
+- name: Case 38, the 2027 return covers both ends of the adult bracket and preserves adjacent ages.
+  period: 2027
+  input:
+    people:
+      younger: {age: 18, immigration_status: DACA}
+      first: {age: 19, immigration_status: DACA}
+      last: {age: 64, immigration_status: DACA}
+      older: {age: 65, immigration_status: DACA}
+    households:
+      ny:
+        members: [younger, first, last, older]
+        state_code: NY
+  output:
+    # Synthetic ages test 19 - 1, 19, 65 - 1 and 65. All brackets are false.
+    is_ny_medicaid_immigration_status_eligible: [true, true, true, true]
+    is_medicaid_immigration_status_eligible: [true, true, true, true]
+
+- name: Case 39, New York's DACA return depends on both residence and status in 2027.
+  period: 2027
+  input:
+    people:
+      recipient: {age: 30, immigration_status: DACA}
+      neighbor: {age: 30, immigration_status: UNDOCUMENTED}
+      nonresident: {age: 30, immigration_status: DACA}
+    households:
+      ny:
+        members: [recipient, neighbor]
+        state_code: NY
+      nj:
+        members: [nonresident]
+        state_code: NJ
+  output:
+    # Only the first person is both a New York resident and a DACA recipient.
+    is_ny_medicaid_immigration_status_eligible: [true, false, false]
+    is_medicaid_immigration_status_eligible: [true, false, false]
+
+# 42 CFR 435.119(b)(5) and 435.603(d)(4): 133% + 5 percentage points.
+# $20,000 is below 138% of poverty for one and $28,000 is above it.
+
+- name: Case 40, a New York DACA adult below the adult income limit in 2027.
+  period: 2027
+  input:
+    age: 30
+    immigration_status: DACA
+    state_code: NY
+    employment_income: 20_000
+  output:
+    is_medicaid_immigration_status_eligible: true
+    is_adult_for_medicaid: true
+    is_medicaid_eligible: true
+
+- name: Case 41, a New York DACA adult above the adult income limit in 2027.
+  period: 2027
+  input:
+    age: 30
+    immigration_status: DACA
+    state_code: NY
+    employment_income: 28_000
+  output:
+    is_medicaid_immigration_status_eligible: true
+    is_adult_for_medicaid: false
+    is_medicaid_eligible: false
+    # DACA is absent from the Basic Health Program list from August 25, 2025.
+    is_basic_health_program_eligible: false
+
+- name: Case 42, only the undocumented adult needs emergency Medicaid in New York in 2027.
+  period: 2027
+  input:
+    people:
+      recipient:
+        age: 30
+        immigration_status: DACA
+        employment_income: 0
+        has_emergency_medical_condition: true
+      neighbor:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        employment_income: 0
+        has_emergency_medical_condition: true
+    households:
+      first:
+        members: [recipient]
+        state_code: NY
+      second:
+        members: [neighbor]
+        state_code: NY
+    tax_units:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+    families:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+    marital_units:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+  output:
+    # Both have $0 < 138% of poverty. Only DACA passes the state test.
+    is_medicaid_eligible: [true, false]
+    # Emergency AND adult AND failed immigration test = [false, true].
+    is_emergency_medicaid_eligible: [false, true]

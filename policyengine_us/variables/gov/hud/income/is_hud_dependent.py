@@ -7,8 +7,8 @@ class is_hud_dependent(Variable):
     label = "HUD dependent"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/24/5.603",
-        "https://www.law.cornell.edu/uscode/text/42/1437a#b_3_E",
+        "https://www.ecfr.gov/current/title-24/section-5.603",
+        "https://uscode.house.gov/us/usc/t42/s1437a/#b-3-E",
     )
 
     def formula(person, period, parameters):

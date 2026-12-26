@@ -1,0 +1,33 @@
+description: Georgia uses the current federal poverty guideline starting in this month to assess Childcare and Parent Services family fees.
+
+# The published March update applies in the model from 2022. The year-start
+# entry makes January and February 2022 use the previous guideline.
+# For earlier assessments the model falls back to the calendar-year guideline.
+# The Georgia CCDF State Plan gives March 1 as the 2024 fee scale's effective
+# date. The October 2024 fee chart also uses that year's guideline.
+# The 2026 chart is dated March 2, 2026, a Monday. The fee is weekly and the
+# service week runs Monday through Sunday, so that chart covers every service
+# week beginning in March 2026. The model applies it to the whole month.
+values:
+  2015-01-01: null
+  2022-01-01: 3
+
+metadata:
+  unit: month
+  period: year
+  label: Georgia CAPS family fee poverty guideline update month
+  reference:
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 1, 2022)
+      href: https://web.archive.org/web/20220704003411id_/https://www.caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 1, 2023)
+      href: https://web.archive.org/web/20230519025227id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CCDF State Plan - Section 3.1.2(c), Sliding Fee Scale
+      href: https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=46
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective October 1, 2024)
+      href: https://web.archive.org/web/20250303061202id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 1, 2025)
+      href: https://web.archive.org/web/20250311073629/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 2, 2026)
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Policy Manual, Definitions (Service Week)
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=14

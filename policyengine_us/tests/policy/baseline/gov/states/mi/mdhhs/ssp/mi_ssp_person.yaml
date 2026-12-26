@@ -122,3 +122,249 @@
     # person1 eligible → individual rate $14
     # person2 not SSI receiving → not eligible → $0
     mi_ssp_person: [14, 0]
+
+- name: May personal care payment rounds a half cent up.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 25_209
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($25,209 / 12 - $85) / 2 = $1,007.875 in countable income.
+    # $994 + $157.50 - $1,007.875 = $143.625, rounded up to $143.63.
+    mi_ssp_person: 143.63
+    mi_ssp: 143.63
+
+- name: May home for the aged payment at an exact cent stays at that cent.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 28_883.04
+        mi_ssp_living_arrangement: HOME_FOR_AGED
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($28,883.04 / 12 - $85) / 2 = $1,160.96 in countable income.
+    # $994 + $179.30 - $1,160.96 = $12.34.
+    mi_ssp_person: 12.34
+
+- name: Annual wage conversion retains fractional cents before Michigan rounds the supplement.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 25_209.59
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # This pins inherited annual conversion only. SSA transmission drops
+    # fractional cents first (SI 02001.010 A.4-5), tested separately below.
+    # ($25,209.59 / 12 - $85) / 2 = $1,007.899583... in countable income.
+    # $994 + $157.50 - $1,007.899583... = $143.600416..., truncated to $143.600.
+    mi_ssp_person: 143.60
+
+- name: Ineligible spouse deeming uses the couple standard before the individual cap.
+  period: 2026-05
+  input:
+    people:
+      claimant: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE}
+      spouse: {age: {2026: 50}, employment_income_before_lsr: {2026: 40620}}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: {2026: MI}}
+  output:
+    # SI 01320.430: (40,620 / 12 - 85) / 2 = 1,650. Min(2,162 - 1,650, 87) = 87.
+    mi_ssp_eligible: [true, false]
+    mi_ssp_person: [87, 0]
+    mi_ssp: 87
+
+- name: SSA issues at least one dollar per recipient for a positive combined payment.
+  period: 2026-05
+  input:
+    people:
+      single: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE,
+               ssi_countable_income_monthly: 1151}
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE,
+              ssi_countable_income_monthly: 1080.50}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE,
+               ssi_countable_income_monthly: 1080.50}
+    marital_units:
+      single_unit: {members: [single]}
+      couple: {members: [first, second]}
+    households:
+      home: {members: [single, first, second], state_code: {2026: MI}}
+  output:
+    # SI 02001.005: 1,151.50 - 1,151 and (2,162 - 2,161) / 2 are each 0.50, raised to 1.
+    mi_ssp_eligible: [true, true, true]
+    mi_ssp_person: [1, 1, 1]
+
+- name: A couple payment ending in one mill per spouse rounds up.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED,
+              ssi_countable_income_monthly: 1000.809}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED,
+               ssi_countable_income_monthly: 1000.809}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # SI 02001.010: (1,491 + 855.60) / 2 - 1,000.809 = 172.491, up to 172.50.
+    mi_ssp_person: [172.50, 172.50]
+    mi_ssp: 345
+
+- name: Half a mill per spouse after splitting a joint payment leaves the cent unchanged.
+  period: 2026-05
+  input:
+    people:
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE,
+              ssi_countable_income_monthly: 1080.4995}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE,
+               ssi_countable_income_monthly: 1080.4995}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # SI 02001.010: (1,491 + 812) / 2 - 1,080.4995 = 71.0005. Drop the fourth digit.
+    mi_ssp_person: [71, 71]
+    mi_ssp: 142
+
+- name: An SSA-administered institutional supplement rounds a half cent up.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    age: {2026: 70}
+    state_code: {2026: MI}
+    ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    ssi_countable_income_monthly: 34.875
+  output:
+    # SI 02001.010: 30 + 7 - 34.875 = 2.125, up to 2.13.
+    mi_ssp_eligible: true
+    mi_ssp_person: 2.13
+
+- name: December before the shared minimum parameter still rounds cents.
+  period: 2025-12
+  input:
+    age: {2025: 70}
+    state_code: {2025: MI}
+    mi_ssp_living_arrangement: PERSONAL_CARE
+    ssi_countable_income_monthly: 1124.005
+  output:
+    # Model boundary: 967 + 157.50 - 1,124.005 = 0.495, rounded to 0.50.
+    mi_ssp_person: 0.50
+
+- name: January minimum applies below one dollar and leaves larger payments alone.
+  period: 2026-01
+  input:
+    people:
+      below: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1150.51}
+      at: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1150.50}
+      above: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1150.49}
+    marital_units:
+      one: {members: [below]}
+      two: {members: [at]}
+      three: {members: [above]}
+    households:
+      home: {members: [below, at, above], state_code: {2026: MI}}
+  output:
+    # SI 02001.005: 994 + 157.50 less income gives 0.99, 1 and 1.01.
+    mi_ssp_person: [1, 1, 1.01]
+
+- name: Personal care after SSA transmits monthly wages to cents.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    age: {2026: 70}
+    state_code: {2026: MI}
+    mi_ssp_living_arrangement: PERSONAL_CARE
+    # SI 02001.010 A.4-5: 25,209.59 / 12 = 2,100.79916... becomes
+    # 2,100.79. Supply the transmitted wage on the model's annual basis.
+    employment_income_before_lsr: {2026: 25209.48}
+  output:
+    # SI 00820.500: (2,100.79 - 20 - 65) / 2 = 1,007.895.
+    # SI 02001.010: 994 + 157.50 - 1,007.895 = 143.605, up to 143.61.
+    mi_ssp_person: 143.61
+
+- name: Domiciliary care with a spouse who lacks qualifying quarters uses the individual rate.
+  period: 2022-05
+  input:
+    people:
+      claimant:
+        age: {2022: 80}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      spouse:
+        age: {2022: 64}
+        meets_ssi_disability_criteria: {2022: true}
+        immigration_status: {2022: LEGAL_PERMANENT_RESIDENT}
+        ssi_qualifying_quarters_earnings: {2022: 12}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: {2022: MI}}
+  output:
+    # SI 02005.030 A and RFT 248: only one eligible spouse, $87 - $0 excess.
+    is_ssi_eligible: [true, false]
+    mi_ssp_person: [87, 0]
+
+- name: Mixed care rates are averaged only in the household with two eligible spouses.
+  period: 2026-05
+  input:
+    people:
+      claimant:
+        age: {2026: 75}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      spouse:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        immigration_status: {2026: UNDOCUMENTED}
+        mi_ssp_living_arrangement: PERSONAL_CARE
+      first:
+        age: {2026: 75}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      second:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    marital_units:
+      one: {members: [claimant, spouse]}
+      two: {members: [first, second]}
+    households:
+      one: {members: [claimant, spouse], state_code: {2026: MI}}
+      two: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # SI 02005.030 A, G.1 and RFT 248: $87 - $0 excess for the sole recipient.
+    # Two eligible spouses each get ($87 + $157.50) / 2 = $122.25.
+    is_ssi_eligible: [true, false, true, true]
+    mi_ssp_person: [87, 0, 122.25, 122.25]
