@@ -104,6 +104,9 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
             {"unemployment_insurance_insured_wages_since_prior_benefit_year": 29_999},
             True,
         ),
+        # A payment before last January 1 belongs to an older claim.
+        ({"mt_ui_benefits_already_paid_reported": 0.01}, False),
+        ({"mt_ui_benefits_already_paid_reported": 0}, True),
         # Only eight weeks start from November 8 to December 31.
         ({"weeks_unemployed": 9}, False),
     ],
@@ -120,6 +123,7 @@ def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
         "mt_ui_high_quarter_wages": 14_000,
         "mt_ui_second_high_quarter_wages": 13_000,
         "mt_ui_base_period_wages": 40_000,
+        "mt_ui_benefits_already_paid_reported": -1,
         "weeks_unemployed": 8,
     }
     inputs = {2027: this_year, 2026: {**this_year, **last_years_input}}

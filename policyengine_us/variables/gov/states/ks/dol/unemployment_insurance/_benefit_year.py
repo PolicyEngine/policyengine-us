@@ -37,6 +37,9 @@ CLAIM_INPUTS = (
     *CLAIM_HISTORY,
 )
 
+# What a claim was paid before January 1, as entered.
+PAID_ENTERED = "ks_ui_benefits_already_paid_reported"
+
 # The wages left if the claim history takes some away.
 WAGES_LEFT = (
     "ks_ui_high_quarter_wages_after_removal",
@@ -56,22 +59,36 @@ READ_THE_START_DAY = (
 )
 
 
+def leaves_out_insured_wages(person, period):
+    """Return whether last year's inputs leave out insured wages that this year's have.
+
+    One claim has the same insured wages since an earlier benefit year in both years,
+    because they end on the day the claim was filed. So they can't be zero last year and
+    above zero this year.
+    """
+    wages = "unemployment_insurance_insured_wages_since_prior_benefit_year"
+    return (person(wages, period) > 0) & (person(wages, period.last_year) <= 0)
+
+
 def fits_last_years_inputs(person, period):
     """Return whether last year's inputs without a start day fit each claim.
 
     They do if the CLAIM_INPUTS are the same in both years and last year's weeks out of
     work fit into the claim (see fits_one_claim). They also do if last year has a payment
-    entered in ks_ui without the wages behind it, and this year's inputs give no earlier
-    benefit year. Then no other claim can have been paid.
+    entered in ks_ui without the wages behind it, no payment before last January 1, and
+    this year's inputs give no earlier benefit year. Then no other claim can have been
+    paid.
     """
     last_year = period.last_year
     had_earlier_year = person(EARLIER_YEAR[0], period) | person(EARLIER_YEAR[1], period)
-    has_only_a_payment = (person("ks_ui", last_year) > 0) & (
-        person("ks_ui_high_quarter_wages", last_year) <= 0
+    has_only_a_payment = (
+        (person("ks_ui", last_year) > 0)
+        & (person("ks_ui_high_quarter_wages", last_year) <= 0)
+        & (person(PAID_ENTERED, last_year) <= 0)
     )
-    return fits_one_claim(person, period, CLAIM_INPUTS, LONGEST_BENEFIT_YEAR_DAYS) | (
-        has_only_a_payment & ~had_earlier_year
-    )
+    return fits_one_claim(
+        person, period, CLAIM_INPUTS, PAID_ENTERED, LONGEST_BENEFIT_YEAR_DAYS
+    ) | (has_only_a_payment & ~had_earlier_year)
 
 
 def has_weeks_entered(person, year):
@@ -109,7 +126,8 @@ def read_last_year(person, period, parameters, name, same_claim):
     ``same_claim`` marks them. A claim keeps the limits of the day it began (K.S.A.
     44-704(c), (d) and (e)), so a blank start day last year doesn't change them. Its
     history ends on the day it was filed, so a history that is entered only for this
-    year counts for last year too, with the wages it leaves.
+    year counts for last year too, with the wages it leaves. The same goes for the
+    insured wages since the earlier benefit year.
     """
     return read_claims_last_year(
         person,
@@ -127,7 +145,8 @@ def read_last_year(person, period, parameters, name, same_claim):
         ),
         LONGEST_BENEFIT_YEAR_DAYS,
         (*CLAIM_HISTORY, *WAGES_LEFT),
-        has_new_history(person, period, EARLIER_YEAR),
+        has_new_history(person, period, EARLIER_YEAR)
+        | leaves_out_insured_wages(person, period),
     )
 
 

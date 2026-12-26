@@ -288,9 +288,10 @@ class ks_ui(Variable):
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
-      claim's own benefit year as an earlier one. If an earlier benefit year is
-      entered only for the new year, the model reads the new year's history and
-      wages left for the old year too, because it is one claim.
+      claim's own benefit year as an earlier one. If an earlier benefit year, or
+      the insured wages since it, are entered only for the new year, the model
+      reads the new year's history and wages left for the old year too, because
+      it is one claim.
     - Enter all six wage inputs again for the new year:
       ks_ui_high_quarter_wages, ks_ui_base_period_wages,
       ks_ui_quarters_with_wages, ks_ui_high_quarter_wages_after_removal,

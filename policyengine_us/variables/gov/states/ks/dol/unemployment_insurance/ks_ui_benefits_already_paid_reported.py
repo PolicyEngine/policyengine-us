@@ -10,7 +10,8 @@ class ks_ui_benefits_already_paid_reported(Variable):
     entered. Then ks_ui_benefits_already_paid uses the model's own Kansas benefit
     for the year before, if that year is entered and describes the same claim. An
     amount entered here, zero included, replaces that figure. Enter it for each
-    year: it does not carry over.
+    year: it does not carry over. An amount above zero for last year, with last
+    year's start day blank, shows that last year describes an older claim.
 
     An amount above zero also shows that the claim served its waiting week. Zero
     does not. If last year's inputs don't show it either, ks_ui says what the claim

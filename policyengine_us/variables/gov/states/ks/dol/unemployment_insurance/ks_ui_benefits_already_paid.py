@@ -34,9 +34,11 @@ class ks_ui_benefits_already_paid(Variable):
     first day to January 1, rounded up. More weeks belong to an older claim. If
     both hold, the model works last year's benefit out with the amounts of the
     claim's own first day. A payment entered in ks_ui without last year's wages
-    also counts, if this year's inputs give no earlier benefit year. If the year
-    before is not entered either, or describes another claim, it is zero, and
-    ks_ui says what the claim gets.
+    also counts, if this year's inputs give no earlier benefit year. But with an
+    amount above zero in ks_ui_benefits_already_paid_reported for last year, that
+    year describes an older claim, because this one was not paid before last
+    January 1. If the year before is not entered either, or describes another
+    claim, it is zero, and ks_ui says what the claim gets.
     """
 
     value_type = float

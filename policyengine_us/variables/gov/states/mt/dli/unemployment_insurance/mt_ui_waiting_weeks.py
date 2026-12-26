@@ -25,7 +25,7 @@ class mt_ui_waiting_weeks(Variable):
       claim history and the state for that year too.
     Otherwise it is 1. If last year's inputs give the week and leave out only the
     claim history, or only the pay since the earlier paid benefit year, mt_ui pays the
-    claim as one whose waiting week is unknown.
+    claim as one whose waiting week is unknown. Zero pay counts as left out.
     """
 
     value_type = int

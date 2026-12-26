@@ -55,7 +55,10 @@ def continues_last_years_claim(person, period):
         period,
         LONGEST_BENEFIT_YEAR_DAYS,
         fits=lambda *claim: fits_one_claim(
-            *claim, BASE_PERIOD_WAGES, LONGEST_BENEFIT_YEAR_DAYS
+            *claim,
+            BASE_PERIOD_WAGES,
+            "mt_ui_benefits_already_paid_reported",
+            LONGEST_BENEFIT_YEAR_DAYS,
         ),
         is_entered=lambda person, last_year: has_input_for_period(
             person.simulation, "weeks_unemployed", last_year
@@ -66,17 +69,17 @@ def continues_last_years_claim(person, period):
 def leaves_out_pay_since(person, period):
     """Return whether last year's inputs for each claim lack pay that its weeks need.
 
-    They give a week out of work after an earlier paid benefit year, but nobody in the
-    simulation has the pay since that year entered for last year, zero included. Then
-    nothing shows whether the claimant met the MCA 39-51-2107 test in those weeks.
+    They give a week out of work after an earlier paid benefit year, but no pay since
+    that year. mt_ui asks only for weeks in which the claimant had met the MCA
+    39-51-2107 test, which needs such pay. So a zero doesn't fit them. It can be a
+    blank, because a blank reads as zero once anybody in the simulation has that pay
+    entered for last year.
     """
     same_claim = continues_last_years_claim(person, period)
+    if not np.any(same_claim):
+        return same_claim
     last_year = period.last_year
     pay_since = "unemployment_insurance_insured_wages_since_prior_benefit_year"
-    if not np.any(same_claim) or has_input_for_period(
-        person.simulation, pay_since, last_year
-    ):
-        return np.zeros_like(same_claim)
     return (
         same_claim
         & person("unemployment_insurance_received_in_prior_benefit_year", last_year)

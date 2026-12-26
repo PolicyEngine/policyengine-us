@@ -9,8 +9,9 @@
 # Montana until the expiration of the current benefit year" (39-51-201(3)). A blank start day
 # last year reads as January 1. Then the claim is the same only if the three wage inputs are
 # the same in both years, no earlier paid benefit year is new this year (Case 5), the insured
-# wages since that year aren't lower this year (Cases 12 and 13), and last year's
-# weeks_unemployed fit between the claim's first day and January 1 (Cases 10 and 11).
+# wages since that year aren't lower this year (Cases 12 and 13), nothing was paid before last
+# January 1 (Case 14), and last year's weeks_unemployed fit between the claim's first day and
+# January 1 (Cases 10 and 11).
 # If it is, last year has the minimum and maximum of the claim's own first day (Cases 6 and 7).
 # Last year describes a claim only if its weeks_unemployed is entered, zero included (Cases 8
 # and 9).
@@ -727,3 +728,63 @@
     mt_ui_benefits_already_paid: [0, 0, 19_296, 19_296]
     mt_ui_waiting_weeks: [1, 1, 0, 0]
     mt_ui: [19_296, 19_296, 0, 0]
+
+- name: Case 14, a blank start day last year and a payment made before that year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2025: 30_000, 2026: 30_000}
+        mt_ui_second_high_quarter_wages: {2025: 21_000, 2026: 21_000}
+        mt_ui_base_period_wages: {2025: 51_000, 2026: 51_000}
+        weeks_unemployed: {2025: 11, 2026: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: -179}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 51_000, 2026: 51_000}
+        mt_ui_benefits_already_paid_reported: {2025: 732}
+      person2:
+        mt_ui_high_quarter_wages: {2025: 30_000, 2026: 30_000}
+        mt_ui_second_high_quarter_wages: {2025: 21_000, 2026: 21_000}
+        mt_ui_base_period_wages: {2025: 51_000, 2026: 51_000}
+        weeks_unemployed: {2025: 11, 2026: 13}
+        unemployment_insurance_benefit_year_start_day: {2025: -178, 2026: -179}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 51_000, 2026: 51_000}
+        mt_ui_benefits_already_paid_reported: {2025: 732}
+      person3:
+        mt_ui_high_quarter_wages: {2025: 30_000, 2026: 30_000}
+        mt_ui_second_high_quarter_wages: {2025: 21_000, 2026: 21_000}
+        mt_ui_base_period_wages: {2025: 51_000, 2026: 51_000}
+        weeks_unemployed: {2025: 11, 2026: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: -179}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 51_000, 2026: 51_000}
+      person4:
+        mt_ui_high_quarter_wages: {2025: 30_000, 2026: 30_000}
+        mt_ui_second_high_quarter_wages: {2025: 21_000, 2026: 21_000}
+        mt_ui_base_period_wages: {2025: 51_000, 2026: 51_000}
+        weeks_unemployed: {2025: 11, 2026: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: -179}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 51_000, 2026: 51_000}
+        mt_ui_benefits_already_paid_reported: {2025: 0}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2025: MT, 2026: MT}
+  output:
+    # A claim of Sunday, July 6, 2025, 179 days before January 1, 2026. 1.9% x 51,000 = 969, held
+    # to the maximum of 767. 51,000 is 1.7 x 30,000, which gives 12 weeks: 12 x 767 = 9,204.
+    # Everyone came after a paid benefit year and has 11 weeks in 2025. 179 / 7 is 25.6, so they
+    # fit before January 1.
+    # The first enters 732 for 2025 as already paid before January 1, 2025. The claim of July 6,
+    # 2025 can't have been paid by then. So 2025 describes the claim of July 7, 2024, and the
+    # first gets what a blank start day gives, 12 x 767 = 9,204. The second enters the older
+    # claim's day and gets the same. That is right if the waiting week of the new claim is in
+    # 2026.
+    # The third enters no such payment, and the fourth enters zero. That fits one claim. It paid
+    # 10 x 767 = 7,670 in 2025, and 9,204 - 7,670 = 1,534 is left.
+    mt_ui_benefits_already_paid: [0, 0, 7_670, 7_670]
+    mt_ui_waiting_weeks: [1, 1, 0, 0]
+    mt_ui: [9_204, 9_204, 1_534, 1_534]

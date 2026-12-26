@@ -10,7 +10,8 @@ class mt_ui_benefits_already_paid_reported(Variable):
     entered. Then mt_ui_benefits_already_paid uses the model's own Montana
     benefit for the year before, if that year is entered and describes the same
     claim. An amount entered here, zero included, replaces that figure. Enter it
-    for each year: it does not carry over.
+    for each year: it does not carry over. An amount above zero for last year, with
+    last year's start day blank, shows that last year describes an older claim.
     """
 
     value_type = float
