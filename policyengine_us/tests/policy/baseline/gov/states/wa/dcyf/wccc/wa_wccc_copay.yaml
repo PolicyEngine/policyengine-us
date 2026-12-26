@@ -677,7 +677,7 @@
 - name: J, prior authorizations have expired after twelve months
   period: 2027-10
   input:
-    state_code: WA
+    state_code: {"2027": WA}
     wa_wccc_smi_fraction: 0.40
     wa_wccc_copay_waived: false
     wa_wccc_authorized_before_october_2026: true
