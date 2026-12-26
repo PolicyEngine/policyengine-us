@@ -8,6 +8,7 @@ class mn_ccap_qualifying_hours_per_week(Variable):
     unit = "hour"
     label = "Average weekly hours qualifying for Minnesota CCAP at the high-quality provider"
     documentation = (
+        "This entry carries forward until updated. "
         "Use the qualifying hours with this provider averaged over two weeks."
     )
     defined_for = StateCode.MN

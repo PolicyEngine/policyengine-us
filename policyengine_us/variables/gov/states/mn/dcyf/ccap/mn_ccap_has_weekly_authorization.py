@@ -7,6 +7,7 @@ class mn_ccap_has_weekly_authorization(Variable):
     definition_period = MONTH
     label = "Minnesota CCAP child has an existing high-quality weekly authorization"
     documentation = (
+        "This entry carries forward until updated. "
         "Report an authorization carried into the month from the current "
         "certification period. Update it after a family request or a change "
         "in custody or parenting time that reduces authorized care."
