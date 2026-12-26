@@ -10,6 +10,8 @@ class per_capita_chip(Variable):
         "Per-capita separate CHIP payment for this person's State. "
         "PolicyEngine models Medicaid expansion CHIP children through "
         "Medicaid, so this uses separate CHIP spending and enrollment. "
+        "After the last state observation, spending grows with CMS CHIP "
+        "spending per enrollee while enrollment stays fixed. "
         "From model year 2026, California CCHIP children instead use the "
         "DHCS Title 21 child cost estimate as a coverage-value proxy."
     )

@@ -3108,6 +3108,16 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     )
 
+    # Separate CHIP spending and cost-sharing offsets grow at fixed enrollment.
+    extend_parameter_values(
+        parameters.calibration.gov.hhs.cms.chip_spending_per_enrollee,
+        last_projected_year=2034,
+        end_year=END_YEAR,
+        period_month=1,
+        period_day=1,
+        long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    )
+
     # State Medicaid spending and enrollment totals (authored through FY2024).
     # Extend post-2024 enrollment with CBO population growth and spending with
     # unwinding-bridged CMS NHE per-enrollee growth times population growth so
