@@ -1,4 +1,4 @@
-- name: Count each child's own resident parents' wages and child support.
+- name: Both resident parents contribute to the shared family income.
   period: 2026
   input:
     people:
@@ -31,6 +31,6 @@
       family:
         members: [parent_1, parent_2, child_with_two_parents, child_with_one_parent]
   output:
-    # Count $10,000 wages + $2,500 child support for both children,
-    # plus $5,000 wages for the child with two linked parents.
-    il_pfae_countable_income: [17_500, 17_500, 17_500, 12_500]
+    # Manual p. 68 includes both resident parents and child support.
+    # The family shares $10,000 + $5,000 + $2,500 across both children.
+    il_pfae_countable_income: 17_500

@@ -15,14 +15,9 @@ class il_pfae_basic_eligible(Variable):
 
     def formula(person, period, parameters):
         age_eligible = person("il_pfae_age_eligible_child", period)
-        income_eligible = person("il_isbe_income_eligible", period)
-        return age_eligible & income_eligible
-
-    def formula_2022(person, period, parameters):
-        age_eligible = person("il_pfae_age_eligible_child", period)
         p = parameters(period).gov.states.il.isbe.income
         fpg = person.spm_unit("spm_unit_fpg", period)
-        income = person("il_pfae_countable_income", period)
+        income = person.spm_unit("il_pfae_countable_income", period)
         income_eligible = income <= fpg * p.income_limit_rate
 
         is_homeless = person.household("is_homeless", period)
