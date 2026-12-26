@@ -61,7 +61,7 @@ class wa_sfa_eligible(Variable):
                 spm_unit.members("wa_sfa_student_earnings_exempt", period),
                 spm_unit("wa_sfa_countable_income", period),
             )
-        resources_eligible = spm_unit("wa_tanf_resources_eligible", period.this_year)
+        resources_eligible = spm_unit("wa_tanf_resources_eligible", period)
         return (
             demographic_eligible
             & (immigration_pathway | student_pathway | show_all)
