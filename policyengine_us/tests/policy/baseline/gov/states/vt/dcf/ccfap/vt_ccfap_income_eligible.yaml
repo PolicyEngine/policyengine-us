@@ -344,7 +344,7 @@
   output:
     # $12,916.67 a month is above $12,770, the end of the March 23, 2025 schedule,
     # and below $13,091, the end of the March 22, 2026 schedule.
-    vt_ccfap_income_eligible: {2026-03: false, 2026-04: true}
+    vt_ccfap_income_eligible: {2026-02: false, 2026-03: true}
 
 - name: Families of three a cent apart at the last row, with one earner and with two
   period: 2026
@@ -376,6 +376,44 @@
     # $13,091 a month is $157,092 a year.
     vt_ccfap_income_eligible: {2026-06: [true, false, true, false]}
 
+- name: Families of eight at and above 575 percent, with wages that 32-bit storage rounds
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 200_000.01}
+      partner_1: {age: 38, employment_income: 120_389.99}
+      child_11: {age: 15, is_tax_unit_dependent: true}
+      child_12: {age: 14, is_tax_unit_dependent: true}
+      child_13: {age: 12, is_tax_unit_dependent: true}
+      child_14: {age: 10, is_tax_unit_dependent: true}
+      child_15: {age: 6, is_tax_unit_dependent: true}
+      child_16: {age: 1, is_tax_unit_dependent: true}
+      parent_2: {age: 40, employment_income: 200_000.01}
+      partner_2: {age: 38, employment_income: 120_390.01}
+      child_21: {age: 15, is_tax_unit_dependent: true}
+      child_22: {age: 14, is_tax_unit_dependent: true}
+      child_23: {age: 12, is_tax_unit_dependent: true}
+      child_24: {age: 10, is_tax_unit_dependent: true}
+      child_25: {age: 6, is_tax_unit_dependent: true}
+      child_26: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1:
+        members: [parent_1, partner_1, child_11, child_12, child_13, child_14, child_15, child_16]
+      unit_2:
+        members: [parent_2, partner_2, child_21, child_22, child_23, child_24, child_25, child_26]
+    households:
+      home_1:
+        members: [parent_1, partner_1, child_11, child_12, child_13, child_14, child_15, child_16]
+        state_code: VT
+      home_2:
+        members: [parent_2, partner_2, child_21, child_22, child_23, child_24, child_25, child_26]
+        state_code: VT
+  output:
+    # 575 percent of the 2026 guideline for eight people is $55,720 x 5.75 = $320,390.
+    # The first family's two wages add up to exactly that. The stored $200,000.015625
+    # can stand for $200,000.01 or $200,000.02. The second family is 2 cents above.
+    vt_ccfap_income_eligible: {2026-06: [true, false]}
+
 - name: Families of three and two reach the 2023 schedule at different times
   period: 2023
   input:
@@ -397,8 +435,8 @@
     # $70,000 is above 350 percent of the guideline for two, $69,020. The family of
     # two reads the column for 3 or less from July 2023, with the state's new rates.
     vt_ccfap_income_eligible:
-      2023-02: [false, false]
-      2023-03: [true, false]
+      2023-01: [false, false]
+      2023-02: [true, false]
       2023-06: [true, false]
       2023-07: [true, true]
 
@@ -483,8 +521,7 @@
       home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
   output:
     # The families have $8,333.33 and $9,166.67 a month. The last row for 3 or less
-    # is $7,251 until April 6, 2024, $8,607 from April 7, on 24 of the month's 30
-    # days, and $12,372 from October 6, on 26 of the month's 31 days.
+    # is $7,251 until April 6, 2024, $8,607 from April 7 and $12,372 from October 6.
     vt_ccfap_income_eligible:
       2024-03: [false, false]
       2024-04: [true, false]

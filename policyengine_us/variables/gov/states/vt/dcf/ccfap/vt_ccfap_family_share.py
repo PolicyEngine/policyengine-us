@@ -1,11 +1,25 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
-    countable_income_cents,
-    exact_level_cents,
-    printed_level_cents,
-    schedule_guidelines,
-    schedule_rows,
+    income_within_schedule,
+    month_parts,
+    schedule_monthly_share,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_state_rate import (
+    weekly_state_rate,
+)
+
+
+def monthly_rates_on(spm_unit, period, parameters, day):
+    """The month's rates for the unit's children in care, at that day's rates."""
+    person = spm_unit.members
+    month_rate = 0
+    for start, weight in month_parts(period, parameters):
+        month_rate = month_rate + weight * weekly_state_rate(
+            person, period, parameters, start
+        )
+    day_rate = weekly_state_rate(person, period, parameters, day)
+    child_rate = person("vt_ccfap_child_rate", period)
+    return spm_unit.sum(child_rate * day_rate / month_rate)
 
 
 class vt_ccfap_family_share(Variable):
@@ -51,17 +65,18 @@ class vt_ccfap_family_share(Variable):
         return max_(own_size, schedule)
 
     def formula_2023_07_01(spm_unit, period, parameters):
-        income = countable_income_cents(spm_unit, period, parameters)
-        column, own_size = schedule_guidelines(spm_unit, period, parameters)
-        weekly_share = own_size_share = 0
-        for rate, amount in schedule_rows(period, parameters):
-            above_row = income > printed_level_cents(column, rate)
-            weekly_share = where(above_row, amount, weekly_share)
-            above_exact_level = income > exact_level_cents(own_size, rate)
-            own_size_share = where(above_exact_level, amount, own_size_share)
-        # 33 V.S.A. 3512(a)(2) bars a co-payment up to a share of the guideline
-        # for the family's own size (175 percent since April 2024), whichever row
-        # of the column the income is in.
+        parts = month_parts(period, parameters)
+        monthly_share = 0
+        for day, weight in parts:
+            share = schedule_monthly_share(spm_unit, period, parameters, day)
+            if len(parts) > 1:
+                # Each day the state pays the rates less the share. That is nothing
+                # once the share covers the rates, and nothing before the family
+                # qualifies, so the family then bears the rates.
+                rates = monthly_rates_on(spm_unit, period, parameters, day)
+                within = income_within_schedule(spm_unit, period, parameters, day)
+                borne = where(within, min_(share, rates), rates)
+                share = where(rates > 0, borne, share)
+            monthly_share = monthly_share + weight * share
         exempt = spm_unit("vt_ccfap_categorically_exempt", period)
-        monthly_share = weekly_share * WEEKS_IN_YEAR / MONTHS_IN_YEAR
-        return where(exempt | (own_size_share == 0), 0, monthly_share)
+        return where(exempt, 0, monthly_share)

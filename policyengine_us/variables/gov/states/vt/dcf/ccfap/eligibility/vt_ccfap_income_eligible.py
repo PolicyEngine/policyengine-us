@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
     countable_income_cents,
     income_within_schedule,
-    schedule_parameters,
+    month_parts,
 )
 
 
@@ -48,5 +48,11 @@ class vt_ccfap_income_eligible(Variable):
         return own_size & schedule
 
     def formula_2023_07_01(spm_unit, period, parameters):
-        limit = schedule_parameters(period, parameters).income.fpl_limit
-        return income_within_schedule(spm_unit, period, parameters, limit)
+        # A family that qualifies only from a new schedule's first day is eligible
+        # in that month. vt_ccfap_family_share leaves it the days before.
+        eligible = False
+        for day, _ in month_parts(period, parameters):
+            eligible = eligible | income_within_schedule(
+                spm_unit, period, parameters, day
+            )
+        return eligible

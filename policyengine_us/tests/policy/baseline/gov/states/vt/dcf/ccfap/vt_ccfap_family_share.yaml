@@ -495,7 +495,7 @@
     # April 1, 2024, which is $92,260 a year for eight people.
     vt_ccfap_family_share: {2024-03: 216.67, 2024-04: 0}
 
-- name: Family of three moves to the 2023 guidelines in March 2023
+- name: Family of three moves to the 2023 guidelines on February 26, 2023
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -509,10 +509,11 @@
       home: {members: [parent, partner, child], state_code: VT}
   output:
     # $4,000 a month is in the $75 row, above $3,838, on the July 31, 2022 schedule
-    # and in the $50 row, up to $4,143, on the February 26, 2023 schedule.
-    vt_ccfap_family_share: {2023-02: 325, 2023-03: 216.67}
+    # and in the $50 row, up to $4,143, on the February 26, 2023 schedule, which covers
+    # 3 of February's 28 days: ($75 x 25/28 + $50 x 3/28) x 52 / 12 = $313.39.
+    vt_ccfap_family_share: {2023-01: 325, 2023-02: 313.39, 2023-03: 216.67}
 
-- name: Family of three moves to the 2024 guidelines in April 2024
+- name: Family of three moves to the 2024 guidelines on April 7, 2024
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -527,8 +528,29 @@
   output:
     # $4,200 a month is in the $75 row, above $4,143, on the February 26, 2023
     # schedule, which ran through April 6, 2024. It is in the $50 row, up to $4,303,
-    # on the April 7, 2024 schedule, which covers 24 of April's 30 days.
-    vt_ccfap_family_share: {2024-03: 325, 2024-04: 216.67}
+    # on the April 7, 2024 schedule, which covers 24 of April's 30 days:
+    # ($75 x 6/30 + $50 x 24/30) x 52 / 12 = $238.33.
+    vt_ccfap_family_share: {2024-03: 325, 2024-04: 238.33, 2024-05: 216.67}
+
+- name: Family of five whose wages less a loss end exactly at a row
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 144_414.76}
+      partner: {age: 38, self_employment_income: -7_242.76}
+      child_1: {age: 9, is_tax_unit_dependent: true}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+      child_3: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, partner, child_1, child_2, child_3]}
+    households:
+      home: {members: [parent, partner, child_1, child_2, child_3], state_code: VT}
+  output:
+    # The total is $137,172, or $11,431 a month, the end of the $225 row on the April 7,
+    # 2024 schedule: $225 x 52 / 12 = $975. A 32-bit number stores the wages as
+    # $144,414.765625, which can also stand for a cent more.
+    vt_ccfap_family_share: {2024-05: 975}
 
 - name: Family of two reads the column for three from July 2023
   period: 2023

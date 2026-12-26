@@ -25233,8 +25233,47 @@ candidates:
     - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
     prs: []
   state: unreviewed
-  note: The model moves to a year's guidelines in the first month that has that year's schedule on most days. That is March
-    in 2023 and April since 2024.
+  note: The model moves to a year's guidelines on the day that year's schedule takes effect, and that month counts each schedule
+    by its days.
+- id: us-vt:ccfap-act-76-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2024
+    to: 2024
+    type: calendar
+  question: Did families between the old and the new CCFAP income limit qualify from the day Act 76 raised it, April 1 and October
+    1, 2024, or from the first day of the department's schedule, April 7 and October 6, 2024?
+  sources:
+  - kind: statute
+    citation: Act 76 of 2023, sections 5a and 5c, with the effective dates in section 47(b)(3) and (5), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=73
+  - kind: guidance
+    citation: Vermont DCF, Child Care Financial Assistance (archived April 12, 2024)
+    url: https://web.archive.org/web/20240412162340/https://dcf.vermont.gov/benefits/ccfap
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective April 7, 2024
+    url: https://web.archive.org/web/20240326042727/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines-Effective-April-2024.pdf#page=1
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective October 6, 2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 400 percent of the current poverty guidelines are eligible
+      from April 1, 2024, and up to and including 575 percent from October 1, 2024.
+    other: The department's page gives the income guidelines "effective 2/26/2023 through 4/6/2024" and "effective 4/7/2024".
+      The first schedule with rows above 400 percent is effective October 6, 2024.
+  example: A family of three with $98,701 a year is above the last row of the February 26, 2023 schedule ($7,251 a month)
+    and within 400 percent of the 2024 guideline ($103,280). It is eligible on April 1, 2024 under the first reading and on
+    April 7 under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/fpl_limit.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: No document gives these families a share for April 1 to 6 or October 1 to 5, so the model pays them nothing for those
+    days. The end of the co-payment through 175 percent needs no share, and the model applies it from April 1, 2024.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:

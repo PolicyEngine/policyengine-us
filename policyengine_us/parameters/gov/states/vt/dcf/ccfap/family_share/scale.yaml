@@ -11,6 +11,8 @@ metadata:
       href: https://legislature.vermont.gov/assets/Legislative-Reports/Act-76-CCFAP-Rates-Jan-2024.pdf#page=15
     - title: Act 76 Section 5
       href: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=13
+    - title: Act 76 Section 47(b)(3), effective date of Sections 5a and 5d (April 1, 2024)
+      href: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=73
     - title: CCFAP Income Guidelines (effective October 6, 2024)
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf
     - title: CCFAP Regulations Section IX
@@ -25,7 +27,7 @@ brackets:
       2009-02-09: 1.5001
     amount:
       2009-02-09: 25
-      2024-04-07: 0
+      2024-04-01: 0
   - threshold:
       2009-02-09: 1.7501
     amount:

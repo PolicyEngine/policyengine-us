@@ -1,7 +1,19 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
-    schedule_parameters,
+    month_parts,
 )
+
+
+def weekly_state_rate(person, period, parameters, day):
+    """The weekly rate for the child on the rate table in effect that day."""
+    p = parameters(day).gov.states.vt.dcf.ccfap.rates
+    provider_type = person("vt_ccfap_provider_type", period)
+    care_schedule = person("vt_ccfap_care_schedule", period)
+    age_group = person("vt_ccfap_age_group", period)
+    is_center = provider_type == provider_type.possible_values.LICENSED_CENTER
+    center_rate = p.licensed_center[care_schedule][age_group]
+    home_rate = p.registered_home[care_schedule][age_group]
+    return where(is_center, center_rate, home_rate)
 
 
 class vt_ccfap_state_rate(Variable):
@@ -17,11 +29,7 @@ class vt_ccfap_state_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        p = schedule_parameters(period, parameters).rates
-        provider_type = person("vt_ccfap_provider_type", period)
-        care_schedule = person("vt_ccfap_care_schedule", period)
-        age_group = person("vt_ccfap_age_group", period)
-        is_center = provider_type == provider_type.possible_values.LICENSED_CENTER
-        center_rate = p.licensed_center[care_schedule][age_group]
-        home_rate = p.registered_home[care_schedule][age_group]
-        return where(is_center, center_rate, home_rate)
+        rate = 0
+        for day, weight in month_parts(period, parameters):
+            rate = rate + weight * weekly_state_rate(person, period, parameters, day)
+        return rate

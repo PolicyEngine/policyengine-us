@@ -20,16 +20,42 @@ update_month:
   description: Vermont bases its income schedule on the year's own federal poverty guidelines from this month under the Child Care Financial Assistance Program.
   # The department issues a schedule for each year's guidelines. The schedules
   # took effect on July 31, 2022, February 26, 2023, April 7, 2024, March 23, 2025
-  # and March 22, 2026. The month here is the first in which the new schedule was
-  # in effect on most days. The October 6, 2024 schedule adds rows and keeps the
-  # 2024 guidelines.
+  # and March 22, 2026. The model reads the first one from August 2022. The
+  # October 6, 2024 schedule adds rows and keeps the 2024 guidelines. The
+  # department hasn't published a schedule for 2027. April is the first full month
+  # after a start in March.
   values:
     2022-07-31: 8
-    2023-01-01: 3
+    2023-01-01: 2
     2024-01-01: 4
+    2025-01-01: 3
+    2027-01-01: 4
   metadata:
     unit: month
     label: Vermont CCFAP income schedule poverty guideline update month
+
+start_day:
+  description: Vermont starts a new income schedule or new state rates on this day of the month under the Child Care Financial Assistance Program.
+  # The day is 1 when nothing changes inside the month. The infant and toddler
+  # rates changed on July 13, 2025. The registered home rates also rose on June 30,
+  # 2024, the last day of that month, and the model reads them from July 1.
+  values:
+    2009-02-09: 1
+    2023-02-01: 26
+    2023-03-01: 1
+    2024-04-01: 7
+    2024-05-01: 1
+    2024-10-01: 6
+    2024-11-01: 1
+    2025-03-01: 23
+    2025-04-01: 1
+    2025-07-01: 13
+    2025-08-01: 1
+    2026-03-01: 22
+    2026-04-01: 1
+  metadata:
+    unit: day
+    label: Vermont CCFAP income schedule and state rate start day
 
 metadata:
   propagate_metadata_to_children: true
@@ -52,5 +78,7 @@ metadata:
       href: https://web.archive.org/web/20230401045449/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
     - title: CCFAP Income Guidelines (effective July 31, 2022)
       href: https://web.archive.org/web/20221230200033/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+    - title: CCFAP Capped State Rates (effective July 13, 2025)
+      href: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD-Guidance-CCFAP-Capped-Rates.pdf#page=1
     - title: CCFAP Sliding Fee Scale (effective June 29, 2014), columns for a family of 3 or less, 4, 5, and 6 or more
       href: https://web.archive.org/web/20150910122841/http://dcf.vermont.gov/sites/dcf/files/pdf/cdd/care/fap/Sliding_Fee_Scales.pdf#page=1
