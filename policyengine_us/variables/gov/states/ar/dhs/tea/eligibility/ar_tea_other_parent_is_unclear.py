@@ -27,6 +27,8 @@ class ar_tea_other_parent_is_unclear(Variable):
         if not p.payment_standard.excludes_ssi_recipients:
             return False
         support = person.spm_unit.max(unclear_support(person, period, p.eligibility))
+        if not support.any():
+            return False
         work = p.income.work_deduction
         enrolled = person.spm_unit("is_tanf_enrolled", period)
         kept = (1 - work.expense_rate) * where(enrolled, 1 - work.incentive_rate, 1)
