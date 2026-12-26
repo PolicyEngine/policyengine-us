@@ -15,14 +15,17 @@ class in_eap_household_size(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # SPM units approximate the residence-based unit. Section 3.2 counts roommates
-        # and housemates as household members even when they are unrelated, and SPM
-        # units place unrelated roommates in separate units. Current inputs cannot
-        # identify all excluded foster children, exchange students, transient guests,
-        # or changes in residence during the three-month budget period. Citizenship is
-        # approximated by the existing qualified-status flag; SSN/document verification
-        # is not modeled. Section 3.2 counts reported pregnancies through PY2026 only.
+        # Section 3.2 counts everyone in the residence, so this adds up all of its SPM
+        # units: unrelated roommates are in separate units. The PY2025 manual counts
+        # roommates but not boarders, and the inputs cannot tell the two apart, so
+        # through PY2025 each SPM unit stands alone. Changes in residence during the
+        # three-month budget period are not modeled. Citizenship is approximated by the
+        # existing qualified-status flag; SSN/document verification is not modeled.
+        # Section 3.2 counts reported pregnancies through PY2026 only.
         p = parameters(period).gov.states["in"].ihcda.eap.eligibility
-        members = add(spm_unit, period, ["is_citizen_or_legal_immigrant"])
-        pregnancies = add(spm_unit, period, ["current_pregnancies"])
-        return members + pregnancies * p.unborn_child_counted
+        person = spm_unit.members
+        member = person("in_eap_household_member", period)
+        qualified = person("is_citizen_or_legal_immigrant", period)
+        pregnancies = person("current_pregnancies", period) * p.unborn_child_counted
+        household = spm_unit.household if p.boarder_counted else spm_unit
+        return household.sum(member * (qualified + pregnancies))
