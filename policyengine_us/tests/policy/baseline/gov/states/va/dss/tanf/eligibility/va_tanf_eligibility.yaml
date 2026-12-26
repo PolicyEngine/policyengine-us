@@ -1093,6 +1093,380 @@
     # size also counts the undocumented child.
     va_tanf: [0, 0, 587]
 
+- name: Veteran who reports one of two children with open links exempts a child only through a link
+  period: 2026-01
+  input:
+    people:
+      veteran: {person_id: 11, age: 36, is_veteran: true, own_children_in_household: 1}
+      child: {person_id: 12, parent_1_id: 18, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      other_child: {person_id: 13, parent_1_id: 19, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_veteran: {person_id: 21, age: 36, is_veteran: true, own_children_in_household: 1}
+      second_child: {person_id: 22, parent_1_id: 28, parent_2_id: 21, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_other_child: {person_id: 23, parent_1_id: 29, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &two_children_with_open_links
+      home_1: {members: [veteran, child, other_child]}
+      home_2: {members: [second_veteran, second_child, second_other_child]}
+    families: *two_children_with_open_links
+    spm_units: *two_children_with_open_links
+    marital_units:
+      person_1: {members: [veteran]}
+      person_2: {members: [child]}
+      person_3: {members: [other_child]}
+      person_4: {members: [second_veteran]}
+      person_5: {members: [second_child]}
+      person_6: {members: [second_other_child]}
+    households:
+      home_1: {members: [veteran, child, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_veteran, second_child, second_other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: the reported child can be either, so 2 < 5 pays $0. By law one of
+    # the two is exempt, whichever it is, and three people get $587 a month, or
+    # $7,044 a year. Home 2: the child of 10 names the veteran, $587 - $0 = $587.
+    va_tanf: [0, 587]
+
+# A veteran's own_children_in_household can mean a stepchild. When a marital unit
+# or a shared return shows the spouse, the spouse's children count among those whom
+# the number has to cover.
+
+- name: Veteran who reports one child beside a spouse's child exempts another child only through a link
+  period: 2026-01
+  input:
+    people:
+      aunt: {person_id: 11, age: 36, is_veteran: true, own_children_in_household: 1}
+      uncle: {person_id: 12, age: 35}
+      stepchild: {person_id: 13, parent_1_id: 12, parent_2_id: 18, age: 5, immigration_status: UNDOCUMENTED}
+      niece: {person_id: 14, parent_1_id: 19, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {person_id: 21, age: 36, is_veteran: true, own_children_in_household: 1}
+      stepfather: {person_id: 22, age: 35}
+      second_stepchild: {person_id: 23, parent_1_id: 22, parent_2_id: 28, age: 5, immigration_status: UNDOCUMENTED}
+      child: {person_id: 24, parent_1_id: 29, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_mother: {person_id: 31, age: 36, is_veteran: true, own_children_in_household: 1}
+      second_stepfather: {person_id: 32, age: 35}
+      third_stepchild: {person_id: 33, parent_1_id: 32, parent_2_id: 38, age: 5, immigration_status: UNDOCUMENTED}
+      second_child: {person_id: 34, parent_1_id: 39, parent_2_id: 31, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_aunt: {person_id: 41, age: 36, is_veteran: true, own_children_in_household: 1}
+      second_uncle: {person_id: 42, age: 35, employment_income: 42_000}
+      fourth_stepchild: {person_id: 43, parent_1_id: 42, parent_2_id: 48, age: 5, immigration_status: UNDOCUMENTED}
+      second_niece: {person_id: 44, parent_1_id: 49, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &aunts_and_stepchildren
+      home_1: {members: [aunt, uncle, stepchild, niece]}
+      home_2: {members: [mother, stepfather, second_stepchild, child]}
+      home_3: {members: [second_mother, second_stepfather, third_stepchild, second_child]}
+      home_4: {members: [second_aunt, fourth_stepchild, second_niece]}
+      away_4: {members: [second_uncle]}
+    families: *aunts_and_stepchildren
+    spm_units: *aunts_and_stepchildren
+    marital_units:
+      couple_1: {members: [aunt, uncle]}
+      couple_2: {members: [mother, stepfather]}
+      couple_3: {members: [second_mother, second_stepfather]}
+      couple_4: {members: [second_aunt, second_uncle]}
+      person_1: {members: [stepchild]}
+      person_2: {members: [niece]}
+      person_3: {members: [second_stepchild]}
+      person_4: {members: [child]}
+      person_5: {members: [third_stepchild]}
+      person_6: {members: [second_child]}
+      person_7: {members: [fourth_stepchild]}
+      person_8: {members: [second_niece]}
+    households:
+      home_1: {members: [aunt, uncle, stepchild, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [mother, stepfather, second_stepchild, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [second_mother, second_stepfather, third_stepchild, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_4: {members: [second_aunt, fourth_stepchild, second_niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_4: {members: [second_uncle], state_code: MD}
+  output:
+    # Homes 1 and 2 have the same entries: the one reported child can be the
+    # spouse's, so 2 < 5 pays $0. That is right for the aunt. By law the child in
+    # home 2 is exempt. With the model's family size that is $681 a month, or
+    # $8,172 a year. Home 3: the child names the veteran, $681 - $0 = $681. Home 4:
+    # the husband lives elsewhere, and his child is at home: 2 < 5 pays $0.
+    va_tanf: [0, 0, 681, 0, 0]
+
+- name: Veteran's stepchild with two links counts as the reported child only when an entry shows the marriage
+  period: 2026-01
+  input:
+    people:
+      aunt: {person_id: 11, age: 36, is_veteran: true, own_children_in_household: 1}
+      uncle: {person_id: 12, age: 35}
+      stepchild: {person_id: 13, parent_1_id: 12, parent_2_id: 18, age: 5, immigration_status: UNDOCUMENTED}
+      niece: {person_id: 14, parent_1_id: 19, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_aunt: {person_id: 21, age: 36, is_veteran: true, own_children_in_household: 1}
+      second_uncle: {person_id: 22, age: 35}
+      second_stepchild: {person_id: 23, parent_1_id: 22, parent_2_id: 28, age: 5, immigration_status: UNDOCUMENTED}
+      second_niece: {person_id: 24, parent_1_id: 29, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {person_id: 31, age: 36, is_veteran: true, own_children_in_household: 1}
+      housemate: {person_id: 32, age: 35}
+      housemates_child: {person_id: 33, parent_1_id: 32, parent_2_id: 38, age: 5, immigration_status: UNDOCUMENTED}
+      child: {person_id: 34, parent_1_id: 39, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      third_aunt: {person_id: 41, age: 36, is_veteran: true, own_children_in_household: 1}
+      third_uncle: {person_id: 42, age: 35}
+      third_stepchild: {person_id: 43, parent_1_id: 42, parent_2_id: 48, age: 5, immigration_status: UNDOCUMENTED}
+      third_niece: {person_id: 44, parent_1_id: 49, parent_2_id: 47, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      return_1: {members: [aunt, uncle, stepchild, niece]}
+      return_2: {members: [second_aunt, second_niece]}
+      return_3: {members: [second_uncle, second_stepchild]}
+      return_4: {members: [mother, child]}
+      return_5: {members: [housemate, housemates_child]}
+      return_6: {members: [third_aunt, third_niece]}
+      return_7: {members: [third_uncle, third_stepchild]}
+    families: &aunts_without_marital_units
+      home_1: {members: [aunt, uncle, stepchild, niece]}
+      home_2: {members: [second_aunt, second_uncle, second_stepchild, second_niece]}
+      home_3: {members: [mother, housemate, housemates_child, child]}
+      home_4: {members: [third_aunt, third_uncle, third_stepchild, third_niece]}
+    spm_units: *aunts_without_marital_units
+    households:
+      home_1: {members: [aunt, uncle, stepchild, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_aunt, second_uncle, second_stepchild, second_niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [mother, housemate, housemates_child, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_4: {members: [third_aunt, third_uncle, third_stepchild, third_niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Marital units are left out. Home 1: the joint return shows the couple, and
+    # 2 < 5 pays $0. Homes 2 and 3 have the same entries on separate returns, and
+    # both get $681 - $0 = $681. That is right for the mother. By law the aunt's
+    # family gets $0, so it gets $8,172 a year too much. Home 4: both of the
+    # niece's parents are named, and 2 < 5 pays $0. The model's family size also
+    # counts the undocumented child.
+    va_tanf: [0, 681, 681, 0]
+
+- name: Veteran father of the younger child exempts it beside the mother's child by someone else when marital units are left out
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 34}
+      father: {person_id: 12, age: 36, is_veteran: true, own_children_in_household: 1}
+      older_child: {person_id: 13, parent_1_id: 11, parent_2_id: 19, age: 12, immigration_status: UNDOCUMENTED}
+      child: {person_id: 14, parent_1_id: 11, age: 6, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &one_family_of_four
+      home: {members: [mother, father, older_child, child]}
+    families: *one_family_of_four
+    spm_units: *one_family_of_four
+    households:
+      home: {members: [mother, father, older_child, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Both children name the mother. If the veteran is her husband, both are his
+    # children or stepchildren. If not, the child of 12 is not his. Either way the
+    # child of 6 is: four people get $681 - $0 = $681.
+    va_tanf: 681
+
+- name: Veteran who reports one child counts as the father beside a mother less than 12 years younger until her link shows a stepgrandfather
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 33}
+      father: {person_id: 12, age: 43, is_veteran: true, own_children_in_household: 1}
+      child: {person_id: 13, parent_1_id: 11, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      stepdaughter: {person_id: 21, age: 33}
+      stepgrandfather: {person_id: 22, age: 43, is_veteran: true, own_children_in_household: 1}
+      grandchild: {person_id: 23, parent_1_id: 21, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_stepdaughter: {person_id: 31, parent_1_id: 32, age: 33}
+      second_stepgrandfather: {person_id: 32, age: 43, is_veteran: true, own_children_in_household: 1}
+      second_grandchild: {person_id: 33, parent_1_id: 31, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      return_1: {members: [mother, child]}
+      return_2: {members: [father]}
+      return_3: {members: [stepdaughter, grandchild]}
+      return_4: {members: [stepgrandfather]}
+      return_5: {members: [second_stepdaughter, second_grandchild]}
+      return_6: {members: [second_stepgrandfather]}
+    families: &fathers_and_stepgrandfathers
+      home_1: {members: [mother, father, child]}
+      home_2: {members: [stepdaughter, stepgrandfather, grandchild]}
+      home_3: {members: [second_stepdaughter, second_stepgrandfather, second_grandchild]}
+    spm_units: *fathers_and_stepgrandfathers
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [father]}
+      person_3: {members: [child]}
+      person_4: {members: [stepdaughter]}
+      person_5: {members: [stepgrandfather]}
+      person_6: {members: [grandchild]}
+      person_7: {members: [second_stepdaughter]}
+      person_8: {members: [second_stepgrandfather]}
+      person_9: {members: [second_grandchild]}
+    households:
+      home_1: {members: [mother, father, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [stepdaughter, stepgrandfather, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [second_stepdaughter, second_stepgrandfather, second_grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Homes 1 and 2 have the same entries. 43 - 33 = 10 years, so the model takes
+    # the child of 8 for the reported one, and three people get $587 - $0 = $587.
+    # That is right for the father. By law home 2 gets $0, so it gets $7,044 a year
+    # too much. Home 3: she names him, and 2 < 5 pays $0.
+    va_tanf: [587, 587, 0]
+
+- name: Veteran whose spouse can be the child's grandparent exempts the child only through a link
+  period: 2026-01
+  input:
+    people:
+      stepdaughter: {person_id: 11, age: 33}
+      stepgrandfather: {person_id: 12, age: 43, is_veteran: true, own_children_in_household: 1}
+      grandmother: {person_id: 13, age: 55}
+      grandchild: {person_id: 14, parent_1_id: 11, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {person_id: 21, age: 33}
+      father: {person_id: 22, age: 43, is_veteran: true, own_children_in_household: 1}
+      fathers_wife: {person_id: 23, age: 55}
+      child: {person_id: 24, parent_1_id: 21, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_mother: {person_id: 31, age: 33}
+      second_father: {person_id: 32, age: 43, is_veteran: true, own_children_in_household: 1}
+      second_wife: {person_id: 33, age: 55}
+      second_child: {person_id: 34, parent_1_id: 31, parent_2_id: 32, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      older_stepdaughter: {person_id: 41, age: 39}
+      stepgrandmother: {person_id: 42, age: 37, is_veteran: true, own_children_in_household: 1}
+      grandfather: {person_id: 43, age: 62}
+      second_grandchild: {person_id: 44, parent_1_id: 41, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      third_mother: {person_id: 51, age: 34, is_veteran: true, own_children_in_household: 1}
+      third_husband: {person_id: 52, age: 50}
+      third_child: {person_id: 53, parent_1_id: 58, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      nephew: {person_id: 54, parent_1_id: 56, parent_2_id: 57, age: 6, immigration_status: UNDOCUMENTED}
+    tax_units: &wives_and_grandmothers
+      home_1: {members: [stepdaughter, stepgrandfather, grandmother, grandchild]}
+      home_2: {members: [mother, father, fathers_wife, child]}
+      home_3: {members: [second_mother, second_father, second_wife, second_child]}
+      home_4: {members: [older_stepdaughter, stepgrandmother, grandfather, second_grandchild]}
+      home_5: {members: [third_mother, third_husband, third_child, nephew]}
+    families: *wives_and_grandmothers
+    spm_units: *wives_and_grandmothers
+    marital_units:
+      couple_1: {members: [stepgrandfather, grandmother]}
+      couple_2: {members: [father, fathers_wife]}
+      couple_3: {members: [second_father, second_wife]}
+      couple_4: {members: [stepgrandmother, grandfather]}
+      couple_5: {members: [third_mother, third_husband]}
+      person_1: {members: [stepdaughter]}
+      person_2: {members: [grandchild]}
+      person_3: {members: [mother]}
+      person_4: {members: [child]}
+      person_5: {members: [second_mother]}
+      person_6: {members: [second_child]}
+      person_7: {members: [older_stepdaughter]}
+      person_8: {members: [second_grandchild]}
+      person_9: {members: [third_child]}
+      person_10: {members: [nephew]}
+    households:
+      home_1: {members: [stepdaughter, stepgrandfather, grandmother, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [mother, father, fathers_wife, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [second_mother, second_father, second_wife, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_4: {members: [older_stepdaughter, stepgrandmother, grandfather, second_grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_5: {members: [third_mother, third_husband, third_child, nephew], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Homes 1 and 2 have the same entries: 55 - 33 = 22 years, so the reported
+    # child can be the wife's daughter, and 2 < 5 pays $0. That is right for the
+    # stepgrandfather. By law the child in home 2 is exempt, $681 a month or $8,172
+    # a year. Home 3: the child names the father, $681 - $0 = $681. Home 4: the
+    # husband of 62 can be the father of the woman of 39, and 2 < 5 pays $0. Home
+    # 5: the nephew names two other people, so only the child of 8 can be the
+    # veteran's or her husband's, $681 - $0 = $681.
+    va_tanf: [0, 0, 681, 0, 681]
+
+- name: Grandfather or aunt whom the links show gives no exemption, whatever number of children they report
+  period: 2026-01
+  input:
+    people:
+      grandfather: {person_id: 11, age: 50, is_veteran: true, own_children_in_household: 2}
+      daughter: {person_id: 12, parent_1_id: 11, age: 30}
+      stepson: {person_id: 13, age: 41}
+      grandchild: {person_id: 14, parent_1_id: 12, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      aunt: {person_id: 21, parent_1_id: 28, age: 36, is_veteran: true, own_children_in_household: 1}
+      stepdaughter: {person_id: 22, age: 25}
+      mother: {person_id: 23, parent_1_id: 28, age: 34}
+      niece: {person_id: 24, parent_1_id: 23, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &known_relatives
+      home_1: {members: [grandfather, daughter, stepson, grandchild]}
+      home_2: {members: [aunt, stepdaughter, mother, niece]}
+    families: *known_relatives
+    spm_units: *known_relatives
+    marital_units:
+      person_1: {members: [grandfather]}
+      person_2: {members: [daughter]}
+      person_3: {members: [stepson]}
+      person_4: {members: [grandchild]}
+      person_5: {members: [aunt]}
+      person_6: {members: [stepdaughter]}
+      person_7: {members: [mother]}
+      person_8: {members: [niece]}
+    households:
+      home_1: {members: [grandfather, daughter, stepson, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [aunt, stepdaughter, mother, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: the mother names the grandfather. Home 2: the mother and the aunt
+    # name the same parent. Neither is a parent of the child, and 2 < 5 pays $0.
+    va_tanf: [0, 0]
+
+- name: Veteran husband whose own child is linked exempts his wife's child through a link or a number that covers both
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 33}
+      husband: {person_id: 12, age: 39, is_veteran: true}
+      child: {person_id: 13, parent_1_id: 11, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      husbands_child: {person_id: 14, parent_1_id: 12, age: 4, immigration_status: UNDOCUMENTED}
+      second_mother: {person_id: 21, age: 33}
+      second_husband: {person_id: 22, age: 39, is_veteran: true}
+      second_child: {person_id: 23, parent_1_id: 21, parent_2_id: 22, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_husbands_child: {person_id: 24, parent_1_id: 22, age: 4, immigration_status: UNDOCUMENTED}
+      third_mother: {person_id: 31, age: 33}
+      third_husband: {person_id: 32, age: 39, is_veteran: true, own_children_in_household: 2}
+      third_child: {person_id: 33, parent_1_id: 31, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      third_husbands_child: {person_id: 34, parent_1_id: 32, age: 4, immigration_status: UNDOCUMENTED}
+    tax_units: &husbands_with_a_linked_child
+      home_1: {members: [mother, husband, child, husbands_child]}
+      home_2: {members: [second_mother, second_husband, second_child, second_husbands_child]}
+      home_3: {members: [third_mother, third_husband, third_child, third_husbands_child]}
+    families: *husbands_with_a_linked_child
+    spm_units: *husbands_with_a_linked_child
+    marital_units:
+      couple_1: {members: [mother, husband]}
+      couple_2: {members: [second_mother, second_husband]}
+      couple_3: {members: [third_mother, third_husband]}
+      person_1: {members: [child]}
+      person_2: {members: [husbands_child]}
+      person_3: {members: [second_child]}
+      person_4: {members: [second_husbands_child]}
+      person_5: {members: [third_child]}
+      person_6: {members: [third_husbands_child]}
+    households:
+      home_1: {members: [mother, husband, child, husbands_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_mother, second_husband, second_child, second_husbands_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [third_mother, third_husband, third_child, third_husbands_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: a link accounts for the only child known for him, so he doesn't stand
+    # in, and 2 < 5 pays $0. By law her child is his stepchild. With the
+    # model's family size that is $681 a month, or $8,172 a year. Home 2: the child
+    # names him. Home 3: he reports two children. $681 - $0 = $681.
+    va_tanf: [0, 681, 681]
+
+- name: Veteran stepfather exempts a child who names two parents only when he is one of them
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 33}
+      stepfather: {person_id: 12, age: 39, is_veteran: true}
+      child: {person_id: 13, parent_1_id: 11, parent_2_id: 19, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_mother: {person_id: 21, age: 33}
+      second_stepfather: {person_id: 22, age: 39, is_veteran: true}
+      second_child: {person_id: 23, parent_1_id: 21, parent_2_id: 22, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &stepfathers_with_a_named_father
+      home_1: {members: [mother, stepfather, child]}
+      home_2: {members: [second_mother, second_stepfather, second_child]}
+    families: *stepfathers_with_a_named_father
+    spm_units: *stepfathers_with_a_named_father
+    marital_units:
+      couple_1: {members: [mother, stepfather]}
+      couple_2: {members: [second_mother, second_stepfather]}
+      person_1: {members: [child]}
+      person_2: {members: [second_child]}
+    households:
+      home_1: {members: [mother, stepfather, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_mother, second_stepfather, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: the child names the mother and an absent father, so 2 < 5 pays $0.
+    # By law a stepchild is exempt, $587 a month or $7,044 a year. Home 2: the child
+    # names him, $587 - $0 = $587.
+    va_tanf: [0, 587]
+
 # is_mother says that someone is a mother, not whose. Beside a child who names an
 # absent parent, only a number of children or a link shows the relationship.
 
@@ -1129,10 +1503,9 @@
     # Home 3: the one reported child is the only one at home, $489 - $0 = $489.
     va_tanf: [0, 0, 489]
 
-# A parent in the same home can be entered in another SPM unit. If nobody in
-# the parent's own unit has an open link, the reported child is elsewhere at
-# home. The parent has to report as many children as the home has people who
-# can be the parent's child.
+# A parent in the same home can be entered in another SPM unit. The number of
+# children the parent reports then has to cover everyone younger in the parent's
+# own unit too, whatever their links to others.
 
 - name: Veteran father in the same home but another SPM unit exempts his only child, a veteran housemate exempts no one else's
   period: 2026-01
@@ -1228,6 +1601,132 @@
     # Homes 1 and 2 have the same entries: 2 < 5 pays $0. That is right for the
     # housemate. By law home 1 gets $489 a month. Home 3: the child names the
     # father, $489 - $0 = $489.
+    va_tanf: [0, 0, 0, 0, 489, 0]
+
+- name: Veteran with a stepchild in his own SPM unit exempts a child elsewhere at home through a link or a number that covers both
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 38}
+      child: {person_id: 12, parent_1_id: 11, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      housemate: {person_id: 13, age: 40, is_veteran: true, own_children_in_household: 1}
+      housemates_wife: {person_id: 14, age: 38}
+      stepchild: {person_id: 15, parent_1_id: 14, parent_2_id: 19, age: 10, immigration_status: UNDOCUMENTED}
+      second_mother: {person_id: 21, age: 38}
+      second_child: {person_id: 22, parent_1_id: 21, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {person_id: 23, age: 40, is_veteran: true, own_children_in_household: 1}
+      fathers_wife: {person_id: 24, age: 38}
+      second_stepchild: {person_id: 25, parent_1_id: 24, parent_2_id: 29, age: 10, immigration_status: UNDOCUMENTED}
+      third_mother: {person_id: 31, age: 38}
+      third_child: {person_id: 32, parent_1_id: 31, parent_2_id: 33, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      third_father: {person_id: 33, age: 40, is_veteran: true, own_children_in_household: 1}
+      third_wife: {person_id: 34, age: 38}
+      third_stepchild: {person_id: 35, parent_1_id: 34, parent_2_id: 39, age: 10, immigration_status: UNDOCUMENTED}
+      fourth_mother: {person_id: 41, age: 38}
+      fourth_child: {person_id: 42, parent_1_id: 41, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      fourth_father: {person_id: 43, age: 40, is_veteran: true, own_children_in_household: 2}
+      fourth_wife: {person_id: 44, age: 38}
+      fourth_stepchild: {person_id: 45, parent_1_id: 44, parent_2_id: 49, age: 10, immigration_status: UNDOCUMENTED}
+    tax_units: &homes_with_a_stepchild
+      family_1: {members: [mother, child]}
+      couple_1: {members: [housemate, housemates_wife, stepchild]}
+      family_2: {members: [second_mother, second_child]}
+      couple_2: {members: [father, fathers_wife, second_stepchild]}
+      family_3: {members: [third_mother, third_child]}
+      couple_3: {members: [third_father, third_wife, third_stepchild]}
+      family_4: {members: [fourth_mother, fourth_child]}
+      couple_4: {members: [fourth_father, fourth_wife, fourth_stepchild]}
+    families: *homes_with_a_stepchild
+    spm_units: *homes_with_a_stepchild
+    marital_units:
+      couple_1: {members: [housemate, housemates_wife]}
+      couple_2: {members: [father, fathers_wife]}
+      couple_3: {members: [third_father, third_wife]}
+      couple_4: {members: [fourth_father, fourth_wife]}
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [stepchild]}
+      person_4: {members: [second_mother]}
+      person_5: {members: [second_child]}
+      person_6: {members: [second_stepchild]}
+      person_7: {members: [third_mother]}
+      person_8: {members: [third_child]}
+      person_9: {members: [third_stepchild]}
+      person_10: {members: [fourth_mother]}
+      person_11: {members: [fourth_child]}
+      person_12: {members: [fourth_stepchild]}
+    households:
+      home_1: {members: [mother, child, housemate, housemates_wife, stepchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_mother, second_child, father, fathers_wife, second_stepchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [third_mother, third_child, third_father, third_wife, third_stepchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_4: {members: [fourth_mother, fourth_child, fourth_father, fourth_wife, fourth_stepchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Homes 1 and 2 have the same entries: the one reported child can be the
+    # stepchild, so 2 < 5 pays $0. That is right for the housemate. By law home 2
+    # gets $489 a month, or $5,868 a year. Home 3: the child names the father,
+    # $489 - $0 = $489. Home 4: two reported children cover the stepchild and the
+    # child of 9, $489 - $0 = $489. The stepchildren are undocumented, $0.
+    va_tanf: [0, 0, 0, 0, 489, 0, 489, 0]
+
+- name: Veteran father with his younger brother in his own SPM unit exempts his child elsewhere at home
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 38}
+      child: {person_id: 12, parent_1_id: 11, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {person_id: 13, parent_1_id: 18, age: 40, is_veteran: true, own_children_in_household: 1}
+      fathers_brother: {person_id: 14, parent_1_id: 18, age: 30}
+    tax_units: &brothers_in_one_unit
+      family: {members: [mother, child]}
+      brothers: {members: [father, fathers_brother]}
+    families: *brothers_in_one_unit
+    spm_units: *brothers_in_one_unit
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [father]}
+      person_4: {members: [fathers_brother]}
+    households:
+      home: {members: [mother, child, father, fathers_brother], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The two men name the same parent, so the brother is not the reported child:
+    # $489 - $0 = $489.
+    va_tanf: [489, 0]
+
+- name: Veteran's stepdaughter on his return is not taken for his wife when marital units are left out
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 33}
+      child: {person_id: 12, parent_1_id: 11, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      housemate: {person_id: 13, age: 43, is_veteran: true, own_children_in_household: 1}
+      stepdaughter: {person_id: 14, age: 34}
+      second_mother: {person_id: 21, age: 33}
+      second_child: {person_id: 22, parent_1_id: 21, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {person_id: 23, age: 43, is_veteran: true, own_children_in_household: 1}
+      new_wife: {person_id: 24, age: 34}
+      third_mother: {person_id: 31, age: 33}
+      third_child: {person_id: 32, parent_1_id: 31, parent_2_id: 33, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      third_father: {person_id: 33, age: 43, is_veteran: true, own_children_in_household: 1}
+      third_wife: {person_id: 34, age: 34}
+    tax_units: &stepdaughters_and_new_wives
+      family_1: {members: [mother, child]}
+      unit_1: {members: [housemate, stepdaughter]}
+      family_2: {members: [second_mother, second_child]}
+      unit_2: {members: [father, new_wife]}
+      family_3: {members: [third_mother, third_child]}
+      unit_3: {members: [third_father, third_wife]}
+    families: *stepdaughters_and_new_wives
+    spm_units: *stepdaughters_and_new_wives
+    households:
+      home_1: {members: [mother, child, housemate, stepdaughter], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_mother, second_child, father, new_wife], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [third_mother, third_child, third_father, third_wife], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Homes 1 and 2 have the same entries: the woman of 34 can be the reported
+    # child, so 2 < 5 pays $0. That is right for the housemate. By law home 2 gets
+    # $489 a month, or $5,868 a year. Home 3: the child names the father,
+    # $489 - $0 = $489.
     va_tanf: [0, 0, 0, 0, 489, 0]
 
 # VDSS 201.7 A.3: "When the status of alien changes to legal permanent
@@ -1328,9 +1827,9 @@
     va_tanf: [489, 0, 0, 0]
 
 # 8 USC § 1613(b)(2)(C) exempts the child of the person who served, not a
-# grandchild. A filer who lives with the child can be the named parent's own
-# parent. The named parent's spouse, or a filer in another home who claims the
-# child (26 USC § 152(e)), can be the other parent.
+# grandchild. A filer who claims the child, at home or from another home, can be
+# the named parent's own parent. An entered marital unit shows the named parent's
+# spouse.
 
 - name: Named mother's veteran husband exempts the child, a veteran grandfather who heads the return does not
   period: 2026-01
@@ -1373,8 +1872,62 @@
       away_3: {members: [father], state_code: MD}
   output:
     # The grandchild names her mother, who did not serve: 2 < 5 pays $0.
-    # Three people get $587 - $0 = $587, two people $489 - $0 = $489.
-    va_tanf: [0, 587, 489, 0]
+    # Home 2: three people get $587 - $0 = $587. Home 3: a grandfather in another
+    # home can claim the child too, so 2 < 5 pays $0. By law the father's child
+    # gets $489 a month, or $5,868 a year.
+    va_tanf: [0, 587, 0, 0]
+
+- name: Veteran in another home who claims a child exempts the child only through a link
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 33}
+      child: {person_id: 12, parent_1_id: 11, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {person_id: 13, age: 35, is_veteran: true, employment_income: 42_000}
+      daughter: {person_id: 21, parent_1_id: 23, age: 33}
+      grandchild: {person_id: 22, parent_1_id: 21, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      grandfather: {person_id: 23, age: 54, is_veteran: true, employment_income: 42_000}
+      second_mother: {person_id: 31, age: 33}
+      second_child: {person_id: 32, parent_1_id: 31, parent_2_id: 33, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_father: {person_id: 33, age: 35, is_veteran: true, employment_income: 42_000}
+    tax_units:
+      return_1: {members: [mother]}
+      return_2: {members: [father, child]}
+      return_3: {members: [daughter]}
+      return_4: {members: [grandfather, grandchild]}
+      return_5: {members: [second_mother]}
+      return_6: {members: [second_father, second_child]}
+    families: &fathers_and_grandfathers_who_claim
+      home_1: {members: [mother, child]}
+      away_1: {members: [father]}
+      home_2: {members: [daughter, grandchild]}
+      away_2: {members: [grandfather]}
+      home_3: {members: [second_mother, second_child]}
+      away_3: {members: [second_father]}
+    spm_units: *fathers_and_grandfathers_who_claim
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [father]}
+      person_4: {members: [daughter]}
+      person_5: {members: [grandchild]}
+      person_6: {members: [grandfather]}
+      person_7: {members: [second_mother]}
+      person_8: {members: [second_child]}
+      person_9: {members: [second_father]}
+    households:
+      home_1: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_1: {members: [father], state_code: MD}
+      home_2: {members: [daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_2: {members: [grandfather], state_code: MD}
+      home_3: {members: [second_mother, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_3: {members: [second_father], state_code: MD}
+  output:
+    # Home 1: a claim can come from a father (26 USC § 152(e)) or a grandfather, so
+    # 2 < 5 pays $0. By law the father's child gets $489 a month, or $5,868 a
+    # year. Home 2: the mother names the grandfather, who is no parent of the child.
+    # Home 3: the child names the father, $489 - $0 = $489.
+    va_tanf: [0, 0, 0, 0, 489, 0]
 
 - name: Veteran father at home with a new wife exempts his child, a veteran housemate with a grown son does not
   period: 2026-01
@@ -1708,6 +2261,52 @@
     # two people without a number don't share one, $489 - $0 = $489.
     va_tanf: [0, 0, 0, 0, 489, 0, 489, 0]
 
+- name: Service member alone in another state exempts a child who names that number, a different number settles it for a stranger
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 34}
+      child: {person_id: 12, parent_1_id: 11, parent_2_id: 13, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      serving_father: {person_id: 13, age: 39, is_military: true}
+      second_mother: {person_id: 21, age: 34}
+      second_child: {person_id: 22, parent_1_id: 21, parent_2_id: 23, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      stranger: {person_id: 23, age: 39, is_military: true}
+      third_mother: {person_id: 31, age: 34}
+      third_child: {person_id: 32, parent_1_id: 31, parent_2_id: 33, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_stranger: {person_id: 39, age: 39, is_military: true}
+    tax_units: &fathers_and_strangers
+      home_1: {members: [mother, child]}
+      away_1: {members: [serving_father]}
+      home_2: {members: [second_mother, second_child]}
+      away_2: {members: [stranger]}
+      home_3: {members: [third_mother, third_child]}
+      away_3: {members: [second_stranger]}
+    families: *fathers_and_strangers
+    spm_units: *fathers_and_strangers
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [serving_father]}
+      person_4: {members: [second_mother]}
+      person_5: {members: [second_child]}
+      person_6: {members: [stranger]}
+      person_7: {members: [third_mother]}
+      person_8: {members: [third_child]}
+      person_9: {members: [second_stranger]}
+    households:
+      home_1: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_1: {members: [serving_father], state_code: MD}
+      home_2: {members: [second_mother, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_2: {members: [stranger], state_code: MD}
+      home_3: {members: [third_mother, third_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_3: {members: [second_stranger], state_code: MD}
+  output:
+    # Homes 1 and 2 have the same entries, and a number is meant to name one
+    # person: $489 - $0 = $489. By law home 2, whose absent father is not in the
+    # calculation, gets $0, so it gets $5,868 a year too much. Home 3: the stranger
+    # has a different number, and 2 < 5 pays $0.
+    va_tanf: [489, 0, 489, 0, 0, 0]
+
 - name: Service member in another state but in the child's SPM unit exempts the child only through a link
   period: 2026-01
   input:
@@ -1795,8 +2394,8 @@
   output:
     # Home 1: service waives the remaining 5 - 2 = 3 years, and Group III pays
     # three people $587 - $0 = $587. Home 2: 2 < 5 pays $0.
-    # Home 3: the stepfather is entered as a father without a number of children,
-    # which stands for one child: $587.
+    # Home 3: the stepfather is entered as a father without a number of children.
+    # For a child without links that is enough: $587.
     va_tanf: [587, 0, 587]
 
 - name: Veteran of 24 who reports a child exempts a child of 14 without links, unless a link shows that a child of 3 is the reported one
