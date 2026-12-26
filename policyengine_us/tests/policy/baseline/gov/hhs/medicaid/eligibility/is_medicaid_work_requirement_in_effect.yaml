@@ -77,6 +77,46 @@
   output:
     is_medicaid_eligible: true
 
+# CMS's letter of December 22, 2026 exempts Arizona through March 31, 2027, and
+# the state plans to start on April 1. Without a review the year shows the
+# protected part.
+- name: Arizona's 2027 reviews count from April
+  period: 2027
+  input:
+    people:
+      az_none: &az_adult
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_category: ADULT
+        employment_income: 0
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+      az_apply_mar:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-03: APPLICATION}
+      az_apply_apr:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-04: APPLICATION}
+      az_renew_mar:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-03: RENEWAL}
+      az_renew_apr:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-04: RENEWAL}
+      co_apply_apr:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-04: APPLICATION}
+    households:
+      household1: {members: [az_none], state_code: AZ}
+      household2: {members: [az_apply_mar], state_code: AZ}
+      household3: {members: [az_apply_apr], state_code: AZ}
+      household4: {members: [az_renew_mar], state_code: AZ}
+      household5: {members: [az_renew_apr], state_code: AZ}
+      household6: {members: [co_apply_apr], state_code: CO}
+  output:
+    is_medicaid_work_requirement_in_effect: [false, false, true, false, true, false]
+    is_medicaid_eligible: [true, true, false, true, false, true]
+
 # By January 2028 Colorado's SMD 26-006 delay has expired and P.L. 119-21
 # § 71119 applies all year in both Colorado and Idaho.
 - name: Colorado and Idaho enforce Medicaid work requirements throughout 2028

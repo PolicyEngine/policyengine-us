@@ -15,6 +15,8 @@ metadata:
       href: https://content.govdelivery.com/accounts/AKDHSS/bulletins/4373406
     - title: AZ Medicaid good faith effort exemption
       href: https://azpha.org/wp-content/uploads/2026/12/CMS-Work-Requirement-Exemption-Approval-Letter.pdf
+    - title: AZ Medicaid community engagement requirements from April 2027
+      href: https://azahcccs.gov/AHCCCS/Initiatives/HR1/
     - title: CA Medicaid community engagement hold harmless period
       href: https://www.chhs.ca.gov/blog/2026/11/19/california-to-use-hold-harmless-option-for-federal-medicaid-work-requirements/
     - title: CO Medicaid community engagement hold harmless period
@@ -79,8 +81,9 @@ metadata:
       href: https://bms.wv.gov/article/west-virginia-announces-temporary-medicaid-coverage-protection-new-requirements-begin
 
 # Announced plans as of December 25, 2026, subject to CMS approval.
-# Alaska has an exemption through June. Arizona's exemption ends in
-# March and the end of its requested transition is still uncertain.
+# Alaska has an exemption through June. CMS exempts Arizona through March 31,
+# 2027 (letter of December 22, 2026), and the state plans to start on April 1.
+# A hold harmless period until June 30 isn't approved there.
 # Kentucky's House Bill 2 requires work requirements no later than
 # January 1, 2027, and it is unresolved whether that law allows the delay.
 application:
@@ -90,7 +93,7 @@ application:
     2028-01-01: 0
   AZ:
     0000-01-01: 0
-    2027-01-01: 7
+    2027-01-01: 4
     2028-01-01: 0
   CA:
     0000-01-01: 0
@@ -219,7 +222,7 @@ renewal:
     2028-01-01: 0
   AZ:
     0000-01-01: 0
-    2027-01-01: 7
+    2027-01-01: 4
     2028-01-01: 0
   CA:
     0000-01-01: 0
