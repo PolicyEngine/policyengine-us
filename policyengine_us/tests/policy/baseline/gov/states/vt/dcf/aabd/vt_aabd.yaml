@@ -329,3 +329,314 @@
     # Bulletin 16-36, PDF p. 13: $956.94 - $733 federal SSI = $223.94.
     vt_aabd_federal: 223.94
     vt_aabd: 223.94
+
+# State-administered supplement for a Level III residential care home with
+# limited nursing care (AABD rules 2700, 2760, 2761 and 2764.2). 2026 levels:
+# $994 SSI + $267.13 = $1,261.13 for an individual and $1,491 + $603.69 =
+# $2,094.69 for a couple.
+# https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=7
+- name: Case 18, limited nursing resident with no income gets the full state supplement.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+  output:
+    # 994 * 12 = 11,928.
+    ssi: 11_928
+    # SSA pays none of it.
+    vt_aabd_federal: 0
+    # 267.13 * 12 = 3,205.56.
+    vt_aabd_state_administered: 3_205.56
+    vt_aabd: 3_205.56
+
+- name: Case 19, limited nursing SSI recipient with other income keeps the full supplement.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+    social_security_retirement: 6_000
+  output:
+    # (500 - 20) * 12 = 5,760 countable; 11,928 - 5,760 = 6,168.
+    ssi: 6_168
+    # Rule 2700: an SSI recipient is eligible for the maximum supplement.
+    vt_aabd: 3_205.56
+
+- name: Case 20, limited nursing resident over the SSI limit gets the level less countable income.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+    social_security_retirement: 13_440
+  output:
+    # 1,120 - 20 = 1,100 countable, above 994.
+    ssi: 0
+    # (1,261.13 - 1,100) * 12 = 161.13 * 12 = 1,933.56.
+    vt_aabd: 1_933.56
+
+- name: Case 21, limited nursing residents a cent below, at and a cent above the SSI limit.
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 12_167.99
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 12_168
+      person3:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 12_168.01
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VT
+  output:
+    # (994 + 20) * 12 = 12,168.
+    # A cent below that limit, the model returns one cent of annual SSI
+    # without applying SSA's rounding or $1 minimum.
+    ssi: [0.01, 0, 0]
+    # Countable income above the SSI limit comes off 3,205.56.
+    vt_aabd: [3_205.56, 3_205.56, 3_205.55]
+
+- name: Case 22, limited nursing residents a cent below, at and a cent above the combined limit.
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 15_373.55
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 15_373.56
+      person3:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 15_373.57
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VT
+  output:
+    # (1,261.13 + 20) * 12 = 15,373.56. SSA's $1 monthly minimum does not apply
+    # to a payment the state makes.
+    vt_aabd: [0.01, 0, 0]
+
+- name: Case 23, a 50-cent monthly state payment is not raised to SSA's $1 minimum.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+    social_security_retirement: 15_367.56
+  output:
+    # 1,280.63 - 20 = 1,260.63; (1,261.13 - 1,260.63) * 12 = 6.
+    vt_aabd: 6
+
+- name: Case 24, limited nursing residents a cent below, at and a cent above the SSI resource limit.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        ssi_countable_resources: 1_999.99
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        ssi_countable_resources: 2_000
+      person3:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        ssi_countable_resources: 2_000.01
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VT
+  output:
+    # Rule 2760 applies every SSI test except the income test.
+    vt_aabd: [3_205.56, 3_205.56, 0]
+
+- name: Case 25, limited nursing residents who are not aged or decline SSI get nothing.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 64
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+      person2:
+        age: 65
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+      person3:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VT
+  output:
+    # 64 and neither blind nor disabled; 65; and 33 V.S.A. § 1301(3), which
+    # requires SSI receipt if eligible.
+    vt_aabd: [0, 3_205.56, 0]
+
+- name: Case 26, a limited nursing resident under 65 qualifies through disability.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 40
+    vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+    meets_ssi_disability_criteria: true
+  output:
+    vt_aabd: 3_205.56
+
+- name: Case 27, a Title XIX facility precedes the limited nursing setting.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING
+  output:
+    vt_aabd_living_arrangement: MEDICAID_INSTITUTION
+    vt_aabd_state_administered: 0
+    vt_aabd: 49.93
+
+- name: Case 28, a limited nursing resident gets no Essential Person grant.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING
+    vt_aabd_ep_level: FULL
+  output:
+    # Rule 2780(A)(1) needs an essential person living in the applicant's home.
+    vt_aabd_ep: 0
+    vt_aabd: 267.13
+
+- name: Case 29, limited nursing rate in January 2015.
+  period: 2015-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING
+  output:
+    # Bulletin 16-36, PDF p. 13: $1,000.13 - $733 federal SSI = $267.13.
+    vt_aabd: 267.13
+
+- name: Case 30, limited nursing rate in January 2024.
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING
+  output:
+    # Bulletin 23-38, PDF p. 10: $1,210.13 - $943 federal SSI = $267.13.
+    vt_aabd: 267.13
+
+- name: Case 31, the limited nursing setting pays nothing outside Vermont.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: NH
+    age: 70
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING
+  output:
+    vt_aabd: 0
+
+# Stored numeric inputs must keep their meanings when new choices are added.
+- name: Case 32, existing care setting codes select the original arrangements.
+  period: 2026-01
+  input:
+    state_code: [VT, VT, VT, VT]
+    vt_aabd_care_setting: [0, 1, 2, 3]
+  output:
+    vt_aabd_living_arrangement: [RESIDENTIAL_CARE_LEVEL_III, RESIDENTIAL_CARE_LEVEL_IV, CUSTODIAL_CARE, INDEPENDENT]
+
+- name: Case 33, existing living arrangement codes retain their monthly rates.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VT, VT, VT, VT, VT, VT, VT]
+    age: [70, 70, 70, 70, 70, 70, 70]
+    vt_aabd_living_arrangement: [0, 1, 2, 3, 4, 5, 6]
+  output:
+    # Independent, another household, Levels III and IV, custodial, Medicaid, none.
+    vt_aabd: [55.68, 42.05, 51.77, 239.62, 105.60, 49.93, 0]
