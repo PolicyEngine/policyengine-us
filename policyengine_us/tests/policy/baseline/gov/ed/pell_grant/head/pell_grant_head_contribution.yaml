@@ -5,7 +5,9 @@
     pell_grant_dependents_in_college: 1
     pell_grant_formula: A
   output:
-    pell_grant_head_contribution: 11_725
+    # 2023-24 EFC Formula Guide, p. 29: 22% x 18,900 + 25% x 4,900 + 29% x 4,800
+    # + 34% x 4,900 + 40% x 4,800 + 47% x (40,000 - 38,300) = 11,160.
+    pell_grant_head_contribution: 11_160
 
 - name: Has no income
   period: 2023
@@ -23,7 +25,8 @@
     pell_grant_dependents_in_college: 2
     pell_grant_formula: A
   output:
-    pell_grant_head_contribution: 3067.5
+    # 22% x 18,900 + 25% x 4,900 + 29% x (26,000 - 23,800) = 6,021, halved.
+    pell_grant_head_contribution: 3_010.5
 
 - name: Negative head contribution
   period: 2023
@@ -58,13 +61,12 @@
     pell_grant_head_allowances: 10_000
     pell_grant_formula: B
     pell_grant_simplified_formula_applies: false
-    pell_grant_dependents_in_college: 2
     pell_grant_primary_income: 30_000
     pell_grant_head_assets: 50_000
   output:
     pell_grant_head_available_income: 10_000
     pell_grant_contribution_from_assets: 10_000
-    pell_grant_head_contribution: 10_000
+    pell_grant_head_contribution: 20_000
 
 - name: Income, some allowances, and assets integration test 2024
   period: 2024
@@ -80,3 +82,111 @@
     pell_grant_contribution_from_assets: 10_000
     pell_grant_head_contribution: 20_000
 
+- name: Case 9, an exact half dollar in the 34% bracket rounds up.
+  period: 2023
+  input:
+    pell_grant_head_available_income: 28_625
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 4,158 + 1,225 + 1,392 + 34% x (28,625 - 28,600) = 6,783.50 rounds to 6,784.
+    pell_grant_head_contribution: 6_784
+
+- name: Case 10, model year 2015 uses the 2015-16 rate table.
+  period: 2015
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 15,700 + 25% x 4,000 + 29% x 4,000 + 34% x 4,000
+    # + 40% x 4,000 + 47% x 8,300 = 12,475.
+    pell_grant_head_contribution: 12_475
+
+- name: Case 11, model year 2016 uses the 2016-17 rate table.
+  period: 2016
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 15,900 + 25% x 4,100 + 29% x 4,100 + 34% x 4,100
+    # + 40% x 4,000 + 47% x 7,800 = 12,372.
+    pell_grant_head_contribution: 12_372
+
+- name: Case 12, model year 2017 uses the 2017-18 rate table.
+  period: 2017
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 16,000 + 25% x 4,100 + 29% x 4,100 + 34% x 4,100
+    # + 40% x 4,000 + 47% x 7,700 = 12,347.
+    pell_grant_head_contribution: 12_347
+
+- name: Case 13, model year 2018 uses the 2018-19 rate table.
+  period: 2018
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 16,400 + 25% x 4,100 + 29% x 4,200 + 34% x 4,200
+    # + 40% x 4,200 + 47% x 6,900 = 12,202.
+    pell_grant_head_contribution: 12_202
+
+- name: Case 14, model year 2019 uses the 2019-20 rate table.
+  period: 2019
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 16,600 + 25% x 4,200 + 29% x 4,300 + 34% x 4,200
+    # + 40% x 4,300 + 47% x 6,400 = 12,105.
+    pell_grant_head_contribution: 12_105
+
+- name: Case 15, model year 2020 uses the 2020-21 rate table.
+  period: 2020
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 17,000 + 25% x 4,400 + 29% x 4,300 + 34% x 4,400
+    # + 40% x 4,400 + 47% x 5,500 = 11,928.
+    pell_grant_head_contribution: 11_928
+
+- name: Case 16, model year 2021 uses the 2021-22 rate table.
+  period: 2021
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 17,400 + 25% x 4,400 + 29% x 4,400 + 34% x 4,500
+    # + 40% x 4,400 + 47% x 4,900 = 11,797.
+    pell_grant_head_contribution: 11_797
+
+- name: Case 17, model year 2022 uses the 2022-23 rate table.
+  period: 2022
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 17,500 + 25% x 4,500 + 29% x 4,500 + 34% x 4,500
+    # + 40% x 4,500 + 47% x 4,500 = 11,725.
+    pell_grant_head_contribution: 11_725
+
+- name: Case 18, model year 2024 uses the 2024-25 rate table.
+  period: 2024
+  input:
+    pell_grant_head_available_income: 40_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_formula: A
+  output:
+    # 22% x 20,600 + 25% x 5,200 + 29% x 5,200 + 34% x 5,300
+    # + 40% x 3,700 = 10,622.
+    pell_grant_head_contribution: 10_622

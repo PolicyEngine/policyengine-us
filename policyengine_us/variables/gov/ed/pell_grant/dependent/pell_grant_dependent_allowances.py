@@ -14,11 +14,18 @@ class pell_grant_dependent_allowances(Variable):
 
     def formula(person, period, parameters):
         other_allowances = person("pell_grant_dependent_other_allowances", period)
-        ipa = parameters(period).gov.ed.pell_grant.dependent.ipa
+        p = parameters(period).gov.ed.pell_grant
+        ipa = p.dependent.ipa
         # Allowance for the parents' negative adjusted available income
         # (20 U.S.C. 1087oo(g)(4), Formula A line 26).
         head_adjusted_available_income = person(
             "pell_grant_head_adjusted_available_income", period
         )
+        if not p.uses_sai:
+            # The EFC worksheet adds whole-dollar lines.
+            other_allowances = np.floor(other_allowances + 0.5)
+            head_adjusted_available_income = np.floor(
+                head_adjusted_available_income + 0.5
+            )
         allowances_from_head = max_(-head_adjusted_available_income, 0)
         return ipa + allowances_from_head + other_allowances

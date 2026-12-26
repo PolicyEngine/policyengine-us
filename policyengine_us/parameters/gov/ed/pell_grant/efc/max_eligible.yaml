@@ -1,0 +1,33 @@
+description: The Department of Education limits regular Pell Grant eligibility to students with an Expected Family Contribution at or below this amount.
+values:
+  2015-01-01: 5_198
+  2016-01-01: 5_234
+  2017-01-01: 5_328
+  2018-01-01: 5_486
+  2019-01-01: 5_576
+  2020-01-01: 5_711
+  2021-01-01: 5_846
+  2022-01-01: 6_206
+  2023-01-01: 6_656
+metadata:
+  unit: currency-USD
+  label: Maximum eligible Expected Family Contribution for a Pell Grant
+  reference:
+    - title: GEN-15-02, 2015-2016 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2015-01-29/gen-15-02-subject-2015-2016-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-16-01, 2016-2017 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2016-01-29/gen-16-01-subject-2016-2017-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-16-19, 2017-2018 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2016-10-18/gen-16-19-subject-2017-2018-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-18-04, Revised 2018-2019 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2018-04-10/gen-18-04-subject-revised-2018-2019-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-19-01, 2019-2020 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2019-01-23/gen-19-01-subject-2019-2020-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-20-01, 2020-2021 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2020-01-31/2020-2021-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-21-01, 2021-2022 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2021-01-22/2021-2022-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-22-04, Revised 2022-2023 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2022-03-24/revised-2022-2023-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-23-02, 2023-2024 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2023-01-26/2023-2024-federal-pell-grant-payment-and-disbursement-schedules
