@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
+    reads_2026_amounts,
+)
 
 
 class ak_ui(Variable):
@@ -137,7 +140,8 @@ class ak_ui(Variable):
       which grows with incomes when carried over, so enter it even if it has
       not changed. ak_ui_quarters_with_wages keeps the last count.
     - The model takes off a new waiting week and gives a new maximum benefit in
-      each calendar year, whatever the claim has already used.
+      each calendar year, whatever the claim has already used. "Amounts for
+      2027" has one exception, for the waiting week.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false,
       and the earlier value is lost. That includes the claim history and
@@ -150,24 +154,34 @@ class ak_ui(Variable):
       claim or the most recent one paid nothing.
 
     Amounts for 2027. A claim filed before January 3, 2027 keeps the amounts
-    set when it was made. The model gives a claim 2026's amounts in 2027 if two
-    things hold:
+    set when it was made, and it has one waiting week in its benefit year (AS
+    23.20.375(b) and AS 23.20.520(22)). The model gives a claim 2026's amounts
+    in 2027 if two things hold:
     - unemployment_insurance_benefit_year_start_day is negative, which says
       that the claim began in 2026. January 1, 2027 is day 1, so Sunday,
-      December 27, 2026 is day -4. Enter it again for a later year.
+      December 27, 2026 is day -4. The entry for 2026 does not carry over.
     - The claim is a repeat claim, and no earlier weekly benefit amount is
       entered.
-    Every other claim gets the calendar year's amounts: one with a blank, zero
-    or positive start day, a first claim, and a repeat claim with the earlier
-    amount entered. If such a claim was filed before January 3, 2027, its weekly
-    payments in 2027 are too high in two cases. If adjusted base-period wages
-    are $21,250 or more, the weekly benefit amount is up to $100 too high. If
-    there are dependents, the allowance is $48 a week too high for each, up to
-    three. The maximum benefit is then too high as well. First claims, and
-    repeat claims with the earlier amount entered, stay this way because the
-    model also takes off a second waiting week in 2027. The two errors partly
-    offset, so 2026's amounts alone would move many of these claims further
-    from the law. None of this affects the test for a later benefit year.
+    If that start day is -7 or earlier, the waiting week was over before January
+    1, so the model takes off none in 2027. The last such claim began on Sunday,
+    December 20, 2026 (day -11). Count each week in the year in which it ends,
+    because a week can't be claimed before its end (8 AAC 85.102(g)). So the
+    waiting week of a claim from December 27, 2026, which ended on January 2,
+    2027, counts in 2027. If the claimant's first week of unemployment came only
+    in 2027, the model pays one week too much, because no input says so.
+
+    Every other claim gets the calendar year's amounts less a waiting week: one
+    with a blank, zero or positive start day, a first claim, and a repeat claim
+    with the earlier amount entered. If such a claim was filed before January 3,
+    2027, its weekly payments in 2027 are too high in two cases. If adjusted
+    base-period wages are $21,250 or more, the weekly benefit amount is up to
+    $100 too high. If there are dependents, the allowance is $48 a week too high
+    for each, up to three. The maximum benefit is then too high as well. If its
+    waiting week was over before January 1, the model also pays one week too
+    few. First claims, and repeat claims with the earlier amount entered, stay
+    this way. The model can't see which claims have used up their benefits, and
+    correcting both errors would pay many of those claims more than now. None of
+    this affects the test for a later benefit year.
 
     The 2027 benefit table and dependent allowance take effect only if the U.S.
     Secretary of Labor approves them, or finds approval unnecessary, by July 1,
@@ -216,6 +230,7 @@ class ak_ui(Variable):
         "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.010",
         "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.075",
         "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.100",
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.102",
         # Benefit Policy Manual, Miscellaneous 60.05 C, 375.05 C and 375.5 A
         "https://labor.alaska.gov/unemployment/policy/Misc.html",
         "https://www.law.cornell.edu/cfr/text/20/616.8",
@@ -230,6 +245,10 @@ class ak_ui(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.mba
         weekly = person("ak_ui_weekly_payable", period)
-        weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
+        # A waiting week that was over before January 1, 2027 is not taken off again.
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
+        served = reads_2026_amounts(person, period) & (start_day <= -7)
+        waiting_weeks = where(served, 0, p.waiting_weeks)
+        weeks = max_(person("weeks_unemployed", period) - waiting_weeks, 0)
         maximum = person("ak_ui_maximum_benefit_amount", period)
         return min_(weekly * weeks, maximum)

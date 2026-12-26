@@ -6,9 +6,8 @@ def reads_2026_amounts(person, period):
 
     A claim filed before January 3, 2027 keeps the amounts set when it was made.
     A negative start day says that the claim began in the year before. Only a
-    repeat claim with no earlier weekly amount entered reads 2026's amounts. The
-    model also takes off a second waiting week in 2027. For other claims, 2027's
-    higher amounts partly make up for that, so they stay. ak_ui says more.
+    repeat claim with no earlier weekly amount entered reads 2026's amounts.
+    ak_ui says why other claims don't.
     """
     if period.start.year != 2027:
         return False
