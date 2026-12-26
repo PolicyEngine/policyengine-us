@@ -45,6 +45,20 @@ def continues_last_years_claim(person, period):
     return began_earlier & (np.abs(apart) < shortest)
 
 
+def shows_time_before_this_year(person, period):
+    """Return whether the inputs show what happened to each claim before January 1.
+
+    They do if the claim was paid by then, or if last year's inputs describe the
+    same claim, with wages that give it a weekly benefit amount.
+    """
+    is_shown = person("mt_ui_benefits_already_paid", period) > 0
+    same_claim = continues_last_years_claim(person, period)
+    if np.any(same_claim):
+        last_amount = person("mt_ui_weekly_benefit_amount", period.last_year)
+        is_shown = is_shown | (same_claim & (last_amount > 0))
+    return is_shown
+
+
 def read_at_claim_start(person, period, parameters, read):
     """Return each person's ``read`` of the parameters on their claim's first day.
 

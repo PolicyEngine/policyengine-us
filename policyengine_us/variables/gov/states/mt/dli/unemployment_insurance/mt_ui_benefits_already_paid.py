@@ -19,7 +19,8 @@ class mt_ui_benefits_already_paid(Variable):
     weeks apart, because "A subsequent benefit year may not be established in
     Montana until the expiration of the current benefit year" (39-51-201(3)). A
     blank start day reads as January 1, so enter the day, and the state, for
-    both years. If the year before is not entered either, it is zero.
+    both years. If the year before is not entered either, it is zero, and mt_ui
+    says what the claim gets.
     """
 
     value_type = float

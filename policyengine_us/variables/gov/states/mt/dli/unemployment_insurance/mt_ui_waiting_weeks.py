@@ -12,19 +12,16 @@ class mt_ui_waiting_weeks(Variable):
     weeks_unemployed.
 
     It is 1 for a claim that begins this year, or whose
-    unemployment_insurance_benefit_year_start_day is blank. A first claim that
-    began earlier, with a negative start day, has normally served the week by
-    January 1, so it is 0.
-
-    A claimant paid in an earlier benefit year must first meet the test for a
-    later one (39-51-2107), because a week is not a waiting week "unless the
-    individual was eligible for benefits during the week"
-    (39-51-2104(1)(c)(ii)). Enough pay alone doesn't show such a week. So for
-    that claimant's earlier claim it is 0 only if one of these does:
+    unemployment_insurance_benefit_year_start_day is blank. For a claim that
+    began earlier, with a negative start day, it is 0 only if something shows
+    that the week was served by January 1:
     - mt_ui_benefits_already_paid is above zero;
     - last year's inputs describe the same claim and give at least one week in
-      weeks_unemployed in which the claimant met the test. Enter the claim
-      history and the state for that year too.
+      weeks_unemployed in which the claimant was eligible, because a week is not
+      a waiting week "unless the individual was eligible for benefits during the
+      week" (39-51-2104(1)(c)(ii)). A claimant paid in an earlier benefit year
+      must have met the test for a later one (39-51-2107) by then, so enter the
+      claim history and the state for that year too.
     Otherwise it is 1.
     """
 
@@ -56,9 +53,8 @@ class mt_ui_waiting_weeks(Variable):
             weeks_last_year = person("weeks_unemployed", last_year)
             served_last_year = served_last_year | (
                 same_claim
-                & person(was_paid, last_year)
+                & (person(was_paid, last_year) | ~person(was_paid, period))
                 & was_eligible
                 & (weeks_last_year >= p.waiting_weeks)
             )
-        is_served = began_earlier & (~person(was_paid, period) | served_last_year)
-        return where(is_served, 0, p.waiting_weeks)
+        return where(began_earlier & served_last_year, 0, p.waiting_weeks)
