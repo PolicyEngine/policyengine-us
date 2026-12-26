@@ -1286,3 +1286,176 @@
   output:
     # 740 + 254 SSI + (1_185 - 498 - 65) / 2 = 1_305, below 1_532 - 40.
     ok_ssp: [480, 0, 0]
+
+- name: Case 46, the claimant's full individual SSI counts despite pretax premiums.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 41
+        meets_ssi_disability_criteria: true
+        employment_income: 11_988
+        pre_tax_health_insurance_premiums: 1_440
+      spouse:
+        age: 40
+        ok_ssp_included_in_tanf_benefit: true
+      child:
+        age: 9
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child]}
+    spm_units:
+      unit: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # Oklahoma counts (999 - 85) / 2 = 457. SSI excludes the 120 premium,
+    # so SSI pays 994 - (879 - 85) / 2 = 597. 457 + 597 exceeds 1_034.
+    ssi: [7_164, 0, 0]
+    ok_ssp: [0, 0, 0]
+
+- name: Case 47, monthly premium one cent below the 80 dollar cutoff.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 41
+        meets_ssi_disability_criteria: true
+        employment_income: 11_988
+        pre_tax_health_insurance_premiums: 959.88
+      spouse:
+        age: 40
+        ok_ssp_included_in_tanf_benefit: true
+      child:
+        age: 9
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child]}
+    spm_units:
+      unit: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # SSI pays 537 + 79.99 / 2 = 576.995. The gap is 0.005 per month.
+    ssi: [6_923.94, 0, 0]
+    ok_ssp: [0.06, 0, 0]
+
+- name: Case 48, monthly premium one cent above the 80 dollar cutoff.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 41
+        meets_ssi_disability_criteria: true
+        employment_income: 11_988
+        pre_tax_health_insurance_premiums: 960.12
+      spouse:
+        age: 40
+        ok_ssp_included_in_tanf_benefit: true
+      child:
+        age: 9
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child]}
+    spm_units:
+      unit: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # 457 + 577.005 exceeds 1_034.
+    ssi: [6_924.06, 0, 0]
+    ok_ssp: [0, 0, 0]
+
+- name: Case 49, an aged worker's individual SSI includes the premium exclusion.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 11_988
+        pre_tax_health_insurance_premiums: 720
+      spouse:
+        age: 40
+        ok_ssp_included_in_tanf_benefit: true
+      child:
+        age: 9
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child]}
+    spm_units:
+      unit: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # 457 + (537 + 60 / 2) = 1_024, leaving 10 a month.
+    ssi: [6_804, 0, 0]
+    ok_ssp: [120, 0, 0]
+
+- name: Case 50, federal spousal deeming reduces the SSI actually paid.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 41
+        meets_ssi_disability_criteria: true
+        employment_income: 11_988
+        pre_tax_health_insurance_premiums: 1_440
+      spouse:
+        age: 40
+        employment_income: 19_200
+        ok_ssp_included_in_tanf_benefit: true
+      child:
+        age: 9
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child]}
+    spm_units:
+      unit: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # Federal countable income is (879 + 1_600 - 497 - 85) / 2 = 948.50.
+    # SSI pays 1_491 - 948.50 = 542.50, below 597. Oklahoma counts
+    # 457 + 542.50, leaving 34.50 a month.
+    ssi: [6_510, 0, 0]
+    ok_ssp: [414, 0, 0]

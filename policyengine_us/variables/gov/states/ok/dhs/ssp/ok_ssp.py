@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -66,13 +69,29 @@ class ok_ssp(Variable):
         spouse_in_tanf = ineligible_spouse & in_tanf[np.maximum(spouse, 0)]
         ineligible_spouse = ineligible_spouse & ~spouse_in_tanf
         own = person("ok_ssp_own_countable_income", period)
-        # Federal SSI can include half a couple's benefit even when the
-        # spouse is in TANF. For the individual test in (c)(4)(B)(ii),
-        # count at most the SSI needed to reach the individual federal rate.
-        without_ssi = own - person("ssi", period)
+        # Under (c)(4)(B)(ii), count only the claimant's individual SSI.
+        # A couple share can exceed it. Use federal earnings here because
+        # Oklahoma counts pretax premiums that SSI excludes (SI 00820.102C.2).
+        earned = max_(
+            person("ssi_earned_income", period)
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+            0,
+        )
+        unearned = (
+            person("ssi_unearned_income", period)
+            + person(
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+            )
+            + person("ssi_in_kind_support_and_maintenance_monthly", period)
+        )
+        federal_income = _apply_ssi_exclusions_monthly(
+            earned, unearned, parameters, period
+        )
+        individual_ssi = max_(ssi.individual - federal_income, 0)
+        paid_ssi = person("ssi", period)
         own = where(
             spouse_in_tanf,
-            min_(own, max_(without_ssi, ssi.individual)),
+            own - paid_ssi + min_(paid_ssi, individual_ssi),
             own,
         )
         combined = person("ok_ssp_countable_income", period)

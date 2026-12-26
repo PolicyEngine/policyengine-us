@@ -12,6 +12,8 @@ class ok_ssp_included_in_tanf_benefit(Variable):
         "ok_ssp_included_in_tanf_benefit for each person in the grant. "
         "That person cannot receive Oklahoma SSP. An eligible spouse uses "
         "the individual standard without counting this person's income. "
+        "Count the lesser of SSI paid to the claimant and individual SSI "
+        "calculated using the claimant's own federal countable income. "
         "Reporting a claimant or spouse can change payments before 2026 too. "
         "For children alone in the grant, the model keeps their allocation "
         "and counts spouse income because it lacks the amount used for TANF."
