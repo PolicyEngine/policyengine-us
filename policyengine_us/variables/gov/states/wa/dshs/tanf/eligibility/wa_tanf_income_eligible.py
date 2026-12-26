@@ -173,6 +173,11 @@ def get_wa_ssi_deduction_from_adults(
         return deduction
     person = spm_unit.members
     is_child = _is_child_in_unit(person, period, parameters)
+    # From 18 on, somebody is in the unit as a child only as a student, and a
+    # student's wages don't count. If they still count because an entry is
+    # missing, the deduction comes off them like off an adult's wages.
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    is_minor = person("age", period.this_year) < p.non_student
 
     exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
         person, period, parameters
@@ -185,7 +190,7 @@ def get_wa_ssi_deduction_from_adults(
         spm_unit.sum(earnings), period, parameters
     )
     adults_earned = _after_earned_income_disregards(
-        spm_unit.sum(where(is_child, 0, earnings)), period, parameters
+        spm_unit.sum(where(is_child & is_minor, 0, earnings)), period, parameters
     )
 
     stored = person("tanf_gross_unearned_income", period).astype(np.float64)

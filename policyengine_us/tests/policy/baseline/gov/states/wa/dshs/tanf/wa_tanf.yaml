@@ -703,6 +703,34 @@
     # support is the son's own income and counts in full: $706 - $127 = $579.
     wa_tanf: [706, 579]
 
+- name: Wages of a student of 18 next to a parent on SSI and a younger child
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_on_ssi
+      student: &student_of_18
+        age: {2026: 18}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        employment_income_before_lsr: {2026: 12_000}
+      child: *child
+      other_parent: *parent_on_ssi
+      full_time_student: {<<: *student_of_18, is_full_time_student: {2026: true}}
+      other_child: *child
+    spm_units:
+      family: {members: [parent, student, child]}
+      other_family: {members: [other_parent, full_time_student, other_child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+      other_home: {members: [other_parent, full_time_student, other_child], state_code: {2026: WA}}
+  output:
+    # Without an entry for full-time attendance, the wages count: ($1,000 - $500)
+    # / 2 = $250. The deduction of $706 - $570 = $136 comes off them, and $570 -
+    # $114 = $456. With the entry they don't count (WAC 388-450-0070(2)(a)).
+    wa_tanf: [456, 570]
+
 - name: SSI that the model works out doesn't take anybody out of the unit
   period: 2026-11
   absolute_error_margin: 0.01
