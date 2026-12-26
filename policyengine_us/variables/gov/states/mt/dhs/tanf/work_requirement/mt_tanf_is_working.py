@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit.mt_tanf_payment_eligible_parent import (
+    is_tanf_parent,
+)
 
 
 class mt_tanf_is_working(Variable):
@@ -13,7 +16,7 @@ class mt_tanf_is_working(Variable):
         p = parameters(period).gov.states.mt.dhs.tanf.work_requirement.required_hours
         weekly_hours_worked = person("weekly_hours_worked", period.this_year)
         age = person("age_in_month", period)
-        parent = person("mt_tanf_payment_eligible_parent", period)
+        parent = is_tanf_parent(person, period)
         is_disabled = person("is_disabled", period.this_year)
         spm_unit = person.spm_unit
         is_youngest_member = person.get_rank(spm_unit, age, spm_unit) == 0

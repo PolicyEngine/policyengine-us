@@ -198,7 +198,7 @@
       unit: {members: [person1, person2, person3], state_code: MT}
   output:
     mt_tanf_assistance_unit_size: 2
-    mt_tanf_meets_work_requirements: true
+    mt_tanf_meets_work_requirements: false
     # $575 - (($900 - $200) x 75% - $150 care) = $200.
     mt_tanf: 200
 
@@ -217,7 +217,7 @@
       unit: {members: [person1, person2, person3], state_code: MT}
   output:
     mt_tanf_assistance_unit_size: 2
-    mt_tanf_meets_work_requirements: true
+    mt_tanf_meets_work_requirements: false
     # $525 exceeds the two-person benefit standard of $493.
     mt_tanf: 0
 
@@ -237,7 +237,7 @@
       unit: {members: [person1, person2, person3, person4], state_code: MT}
   output:
     mt_tanf_assistance_unit_size: 3
-    mt_tanf_meets_work_requirements: true
+    mt_tanf_meets_work_requirements: false
     # $725 - ($900 - $200) x 75% = $200.
     mt_tanf: 200
 
@@ -255,14 +255,14 @@
       unit: {members: [person1, person2], state_code: MT}
   output:
     mt_tanf_assistance_unit_size: 1
-    mt_tanf_meets_work_requirements: true
+    mt_tanf_meets_work_requirements: false
     mt_tanf: 425
 
 - name: Pregnant applicant without wages.
   period: 2026-01
   input:
     people:
-      person1: {age: 28, is_pregnant: true}
+      person1: {age: 28, is_pregnant: true, current_pregnancy_month: 6}
     tax_units:
       unit: {members: [person1]}
     spm_units:
@@ -291,4 +291,355 @@
     mt_tanf_assistance_unit_size: 3
     mt_tanf_meets_work_requirements: false
     # $1,500 exceeds the three-person gross limit of $1,465.
+    mt_tanf: 0
+
+- name: A pregnant woman without work is paid from month six, not in month five.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: {2026: 28}, is_pregnant: {2026: true}, weekly_hours_worked: {2026: 0}, current_pregnancy_month: {2026-01: 5, 2026-02: 6}}
+    tax_units:
+      unit: {members: [person1]}
+    spm_units:
+      unit: {members: [person1]}
+    households:
+      unit: {members: [person1], state_code: {2026: MT}}
+  output:
+    # ARM 37.78.206(2)(e): the third month before the birth month, month nine.
+    mt_tanf: {2026-01: 0, 2026-02: 425}
+
+- name: A grown son with his own return, nobody's parents entered, keeps the paid-hours test.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 42, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      child: {age: 4}
+      son: {age: 21}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [son]}
+    spm_units:
+      unit: {members: [mother, child, son]}
+    households:
+      unit: {members: [mother, child, son], state_code: MT}
+  output:
+    # He could be the child's father. Then $725 - ($900 - $200) x 75% = $200.
+    # As her son he is outside the case, and $525 exceeds $493 for two.
+    mt_tanf: 0
+
+- name: The same grown son is outside the case when his parent id names the mother.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 42, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      child: {person_id: 2, parent_1_id: 1, age: 4}
+      son: {person_id: 3, parent_1_id: 1, age: 21}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [son]}
+    spm_units:
+      unit: {members: [mother, child, son]}
+    households:
+      unit: {members: [mother, child, son], state_code: MT}
+  output:
+    mt_tanf_payment_eligible_parent: [true, false, false]
+    mt_tanf_assistance_unit_size: 2
+    # $525 exceeds the two-person benefit standard of $493.
+    mt_tanf: 0
+
+- name: The wages of a grown son outside the case don't count.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 42}
+      child: {person_id: 2, parent_1_id: 1, age: 4}
+      son: {person_id: 3, parent_1_id: 1, age: 21, employment_income_before_lsr: 10_800, weekly_hours_worked: 35}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [son]}
+    spm_units:
+      unit: {members: [mother, child, son]}
+    households:
+      unit: {members: [mother, child, son], state_code: MT}
+  output:
+    mt_tanf_countable_income: 0
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf: 575
+
+- name: A grown son with a child of his own in the home stays in the case.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 42, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      child: {person_id: 2, parent_1_id: 1, age: 4}
+      son: {person_id: 3, parent_1_id: 1, own_children_in_household: 1, age: 21}
+      baby: {age: 1}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [son, baby]}
+    spm_units:
+      unit: {members: [mother, child, son, baby]}
+    households:
+      unit: {members: [mother, child, son, baby], state_code: MT}
+  output:
+    mt_tanf_payment_eligible_parent: [true, false, true, false]
+    mt_tanf_assistance_unit_size: 4
+    # $875 for four - ($900 - $200) x 75% = $350.
+    mt_tanf: 350
+
+- name: A grandmother with her own return is outside the case when the parent ids name her.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, parent_1_id: 4, age: 30}
+      child: {person_id: 2, parent_1_id: 1, age: 5}
+      grandmother: {person_id: 4, age: 61}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [grandmother]}
+    spm_units:
+      unit: {members: [mother, child, grandmother]}
+    households:
+      unit: {members: [mother, child, grandmother], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf: 575
+
+- name: Unmarried parents with wages, nobody's parents entered, keep the paid-hours test.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      father: {age: 32}
+      child: {age: 4}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      unit: {members: [mother, father, child], state_code: MT}
+  output:
+    # Without paid hours, $900 leaves $200 only if both are the parents.
+    mt_tanf: 0
+
+- name: Unmarried parents with wages are paid when the child's parent ids name both.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 30, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      father: {person_id: 2, age: 32}
+      child: {person_id: 3, parent_1_id: 1, parent_2_id: 2, age: 4}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      unit: {members: [mother, father, child], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    # $725 - ($900 - $200) x 75% = $200.
+    mt_tanf: 200
+
+- name: Unmarried parents with wages are paid when each has an own child in the home.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      father: {age: 32, own_children_in_household: 1}
+      child: {age: 4}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      unit: {members: [mother, father, child], state_code: MT}
+  output:
+    mt_tanf: 200
+
+- name: Unmarried parents without income are paid with nobody's parents entered.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30}
+      father: {age: 32}
+      child: {age: 4}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      unit: {members: [mother, father, child], state_code: MT}
+  output:
+    # Even for a two-person case, $575, the grant is less than twice as high.
+    mt_tanf: 725
+
+- name: Married parents with separate returns are both in the case.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      father: {age: 32}
+      child: {age: 4}
+    marital_units:
+      couple: {members: [mother, father]}
+      child_alone: {members: [child]}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      unit: {members: [mother, father, child], state_code: MT}
+  output:
+    mt_tanf: 200
+
+- name: An unrelated adult is outside the case when both of the child's parents are named.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 30}
+      child: {person_id: 2, parent_1_id: 1, parent_2_id: 9, age: 5}
+      friend: {person_id: 3, age: 33, employment_income_before_lsr: 24_000}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [friend]}
+    spm_units:
+      unit: {members: [mother, child, friend]}
+    households:
+      unit: {members: [mother, child, friend], state_code: MT}
+  output:
+    # The second parent lives elsewhere. The friend's income doesn't count.
+    mt_tanf_countable_income: 0
+    mt_tanf: 575
+
+- name: Married parents with wages and a dependent grown daughter are paid with nobody's parents entered.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 44, is_tax_unit_head: true, employment_income_before_lsr: 10_800, weekly_hours_worked: 15}
+      father: {age: 45, is_tax_unit_spouse: true}
+      child: {age: 2, is_tax_unit_dependent: true}
+      daughter: {age: 20, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [mother, father]}
+      child_alone: {members: [child]}
+      daughter_alone: {members: [daughter]}
+    tax_units:
+      return1: {members: [mother, father, child, daughter]}
+    spm_units:
+      unit: {members: [mother, father, child, daughter]}
+    households:
+      unit: {members: [mother, father, child, daughter], state_code: MT}
+  output:
+    mt_tanf: 200
+
+- name: The wages of a dependent grown daughter keep the paid-hours test with nobody's parents entered.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 44, is_tax_unit_head: true}
+      father: {age: 45, is_tax_unit_spouse: true}
+      child: {age: 2, is_tax_unit_dependent: true}
+      daughter: {age: 20, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800, weekly_hours_worked: 30}
+    marital_units:
+      couple: {members: [mother, father]}
+      child_alone: {members: [child]}
+      daughter_alone: {members: [daughter]}
+    tax_units:
+      return1: {members: [mother, father, child, daughter]}
+    spm_units:
+      unit: {members: [mother, father, child, daughter]}
+    households:
+      unit: {members: [mother, father, child, daughter], state_code: MT}
+  output:
+    # She could be the child's mother. Then her $525 exceeds $493 for two.
+    mt_tanf: 0
+
+- name: The wages of a dependent grown daughter don't count when the child's parent ids name the couple.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 44, is_tax_unit_head: true}
+      father: {person_id: 2, age: 45, is_tax_unit_spouse: true}
+      child: {person_id: 3, parent_1_id: 1, parent_2_id: 2, age: 2, is_tax_unit_dependent: true}
+      daughter: {person_id: 4, parent_1_id: 1, parent_2_id: 2, age: 20, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800, weekly_hours_worked: 30}
+    marital_units:
+      couple: {members: [mother, father]}
+      child_alone: {members: [child]}
+      daughter_alone: {members: [daughter]}
+    tax_units:
+      return1: {members: [mother, father, child, daughter]}
+    spm_units:
+      unit: {members: [mother, father, child, daughter]}
+    households:
+      unit: {members: [mother, father, child, daughter], state_code: MT}
+  output:
+    mt_tanf: 725
+
+- name: A pregnant woman without work and without an entered month keeps the paid-hours test.
+  period: 2026-01
+  input:
+    people:
+      woman: {age: 28, is_pregnant: true}
+    tax_units:
+      return1: {members: [woman]}
+    spm_units:
+      unit: {members: [woman]}
+    households:
+      unit: {members: [woman], state_code: MT}
+  output:
+    mt_tanf: {2026-01: 0, 2026-12: 0}
+
+- name: A pregnant woman with 35 paid hours and without an entered month is paid.
+  period: 2026-01
+  input:
+    people:
+      woman: {age: 28, is_pregnant: true, weekly_hours_worked: 35}
+    tax_units:
+      return1: {members: [woman]}
+    spm_units:
+      unit: {members: [woman]}
+    households:
+      unit: {members: [woman], state_code: MT}
+  output:
+    mt_tanf: 425
+
+- name: A pregnant woman on SSI doesn't bring her husband a grant.
+  period: 2026-01
+  input:
+    people:
+      woman: {age: 28, is_pregnant: true, current_pregnancy_month: 7, ssi: 800, is_tax_unit_head: true}
+      husband: {age: 30, is_tax_unit_spouse: true}
+    marital_units:
+      couple: {members: [woman, husband]}
+    tax_units:
+      return1: {members: [woman, husband]}
+    spm_units:
+      unit: {members: [woman, husband]}
+    households:
+      unit: {members: [woman, husband], state_code: MT}
+  output:
+    # Manual 201-1: SSI recipients are excluded, and he joins once the child is born.
+    mt_tanf: 0
+
+- name: A husband's wages keep the paid-hours test for a pregnant woman.
+  period: 2026-01
+  input:
+    people:
+      woman: {age: 28, is_pregnant: true, current_pregnancy_month: 7, is_tax_unit_head: true}
+      husband: {age: 30, is_tax_unit_spouse: true, employment_income_before_lsr: 6_000, weekly_hours_worked: 10}
+    marital_units:
+      couple: {members: [woman, husband]}
+    tax_units:
+      return1: {members: [woman, husband]}
+    spm_units:
+      unit: {members: [woman, husband]}
+    households:
+      unit: {members: [woman, husband], state_code: MT}
+  output:
+    # ARM 37.78.406(4)-(6): $500 - $90 = $410 is deemed to her, above $365 for one.
     mt_tanf: 0

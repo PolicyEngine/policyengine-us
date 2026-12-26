@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
+    outside_case,
+)
 
 
 class mt_tanf_gross_earned_income_person(Variable):
@@ -16,7 +19,9 @@ class mt_tanf_gross_earned_income_person(Variable):
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
-        return add(person, period, sources.earned)
+        # The filing unit's income counts, not that of an adult outside it.
+        earned = add(person, period, sources.earned)
+        return where(outside_case(person, period), 0, earned)
 
     # Model coverage starts in calendar 2023, the year of the TANF 502-1
     # manual used here. The manual does not establish the adoption date.

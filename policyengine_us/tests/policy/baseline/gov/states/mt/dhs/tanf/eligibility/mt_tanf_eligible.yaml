@@ -94,7 +94,7 @@
   output:
     mt_tanf_eligible: false
 
-- name: Case 5, paid hours below the threshold do not disqualify the family.
+- name: Case 5, does not meet work requirement.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
@@ -116,8 +116,33 @@
         members: [person1]
         state_code: MT
   output:
-    # All four eligibility tests pass. With zero countable income,
-    # the January 2023 standard is $10,890 / 12 x 33% = $299.475.
+    mt_tanf_eligible: false
+
+- name: Paid hours below the threshold do not disqualify a woman in pregnancy month six.
+  period: 2023-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        mt_tanf_demographic_eligible_person: true
+        is_pregnant: true
+        current_pregnancy_month: 6
+    spm_units:
+      spm_unit:
+        members: [person1]
+        mt_tanf_assistance_unit_size: 1
+        mt_tanf_income_eligible: true
+        mt_tanf_resources_eligible: true
+        mt_tanf_meets_work_requirements: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # All four eligibility tests pass, and her entered month settles the case.
     mt_tanf_eligible: true
 
 - name: Eligible parent with only a barred child.

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
+    least_grant,
+)
 
 
 class mt_tanf_eligible(Variable):
@@ -9,13 +12,19 @@ class mt_tanf_eligible(Variable):
     documentation = (
         "Montana counts activities such as job search and training toward "
         "a work plan. We assume compliance for applicants and recipients "
-        "because paid hours alone cannot establish noncompliance."
+        "because paid hours alone cannot establish noncompliance. "
+        "The paid-hours test stays where the entries don't show who is in the "
+        "case and the grant could be more than twice the lawful one. This "
+        "concerns a home with another adult besides the child's parents, and a "
+        "pregnant woman without a child. Enter parent_1_id and parent_2_id, "
+        "own_children_in_household or current_pregnancy_month to settle it."
     )
     reference = (
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF706.1.pdf#page=4",
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF710.1.pdf",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.206",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.228",
+        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.406",
     )
     defined_for = StateCode.MT
 
@@ -32,9 +41,18 @@ class mt_tanf_eligible(Variable):
         income_eligible = spm_unit("mt_tanf_income_eligible", period)
         resources_eligible = spm_unit("mt_tanf_resources_eligible", period)
 
+        # Where the entries leave the case open, the grant can be up to twice the
+        # lowest lawful one. Above that, the paid-hours test stays.
+        grant = spm_unit("mt_tanf_payment_standard", period) - spm_unit(
+            "mt_tanf_countable_income", period
+        )
+        case_is_clear = grant <= 2 * least_grant(spm_unit, period, parameters)
+        meets_paid_hours = spm_unit("mt_tanf_meets_work_requirements", period)
+
         return (
             demographic_eligible
             & has_assistance_unit_members
             & income_eligible
             & resources_eligible
+            & (case_is_clear | meets_paid_hours)
         )
