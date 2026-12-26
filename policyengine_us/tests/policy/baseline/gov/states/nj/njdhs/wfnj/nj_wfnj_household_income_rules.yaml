@@ -2320,3 +2320,82 @@
     nj_wfnj_family_settled: false
     nj_wfnj_immigration_status_eligible: [true, true]
     nj_wfnj_gross_income: 0
+
+- name: The pay of a pupil who goes to school part-time counts
+  period: 2026
+  input:
+    people:
+      # Part-time by the entry.
+      a: {age: 39}
+      a1: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6, is_full_time_student: false}
+      b: {age: 39}
+      b1: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6, is_full_time_student: true}
+      # The same with an entry on who the parent is.
+      c: {age: 39, own_children_in_household: 1}
+      c1: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6, is_full_time_student: false}
+      # Middle school.
+      d: {age: 39}
+      d1: {age: 13, nj_wfnj_is_middle_school_student: true, is_full_time_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+      e: {age: 39}
+      e1: {age: 13, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+      e: {members: [e, e1], state_code: NJ}
+  output:
+    nj_wfnj:
+      # 425 - 500 x 50% = 175 from February. 425 + 11 x 175 = 2,350; 12 x 425 = 5,100.
+      # An entry for somebody makes is_full_time_student false where it is missing.
+      2026: [2_350, 5_100, 2_350, 5_100, 2_350]
+
+- name: Without an entry on full-time school, a pupil's pay is exempt
+  period: 2026
+  input:
+    people:
+      a: {age: 39}
+      a1: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+      # At 18, is_full_time_student is false by default.
+      b: {age: 39}
+      b1: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    nj_wfnj:
+      2026: [5_100, 5_100]

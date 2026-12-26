@@ -39,7 +39,8 @@ class nj_wfnj_family_settled(Variable):
       gets SSI and the rules can only raise the grant.
     - The weekly hours of every earner in the months when they matter.
     - The school of a child of 10 or older who earns money:
-      is_in_secondary_school or nj_wfnj_is_middle_school_student.
+      is_in_secondary_school or nj_wfnj_is_middle_school_student. If
+      is_full_time_student is entered for somebody, it has to be true for the pupil.
       is_in_k12_school shows a school leaver only if it is false for everybody in
       the unit: entered for one child, it is false for all people without an entry.
 
