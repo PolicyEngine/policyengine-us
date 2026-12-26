@@ -479,7 +479,7 @@
     # WAC 110-15-0200(1) and -0205(2): 23 * $53.18 and 22 * $40.
     wa_wccc_max_monthly_reimbursement: [1223.14, 880]
 
-- name: No evidence of kindergarten attendance at five in two households.
+- name: Five-year-olds without an attendance entry count as in school.
   period: 2026-10
   absolute_error_margin: 0.01
   input:
@@ -490,8 +490,8 @@
       first: {members: [center], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
       second: {members: [home], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
   output:
-    # DCYF Region 1 preschool rates: 23 * $53.18 and 22 * $51.14.
-    wa_wccc_max_monthly_reimbursement: [1223.14, 1125.08]
+    # DCYF Region 1 school-age rates: 23 * $46.59 and 22 * $60.00.
+    wa_wccc_max_monthly_reimbursement: [1071.57, 1320.00]
 
 - name: A part-time care schedule replaces the standard family-home package.
   period: 2026-10

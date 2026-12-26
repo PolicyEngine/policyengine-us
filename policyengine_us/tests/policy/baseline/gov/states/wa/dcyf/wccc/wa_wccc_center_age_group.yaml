@@ -56,7 +56,7 @@
     age: 6
     state_code: WA
   output:
-    # With no attendance information, assume enrollment at six.
+    # The annual K-12 estimate includes this six-year-old.
     wa_wccc_center_age_group: SCHOOL_AGE
 
 - name: Case 8, school age at 10 years.
