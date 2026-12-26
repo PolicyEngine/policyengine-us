@@ -1,7 +1,8 @@
 # Source: 476 NAC 2-003 Cooling Assistance and Nebraska FY2026 LIHEAP plan section 3.3.
 # https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/476%20NAC%202%20(06-26-2022).pdf/1747#page=2
-# A household must qualify for LIHEAP, have an electric bill or cooling cost of its own or rent
-# unsubsidized housing with utilities in the rent, and include a member who is a child under 6 receiving Aid to Dependent
+# A household must qualify for LIHEAP and report a cooling cost. Without housing
+# assistance or public housing, an electric bill or utilities in rent also suffice.
+# It must include a member who is a child under 6 receiving Aid to Dependent
 # Children, a member age 70 or older, a member with a provider-verified condition aggravated
 # by extreme heat (2-003(C)), or a member who received an air conditioner from the Department
 # within four years of applying (2-003(D)).
