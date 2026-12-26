@@ -161,6 +161,29 @@
     ar_tea_resources_eligible: false
     ar_tea: 0
 
+# The sibling of 24 is outside the unit. $3,000.01 exceeds $3,000.
+- name: A cent over the limit next to a sibling's 320000 dollars
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 41, person_id: 1, bank_account_assets: 3_000.01}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      sibling: {age: 24, person_id: 3, parent_1_id: 1, bank_account_assets: 320_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea_resources_eligible: false
+    ar_tea: 0
+
 # $3,000.00 is within the limit.
 - name: The limit next to a sibling's 300000 dollars
   period: 2026-01

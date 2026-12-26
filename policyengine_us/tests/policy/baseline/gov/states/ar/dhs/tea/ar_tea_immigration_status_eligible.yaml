@@ -97,6 +97,44 @@
   output:
     ar_tea: 162
 
+# Both qualify: $162 for two.
+- name: A Compact of Free Association resident has a citizen child in July 2024
+  period: 2024-07
+  input:
+    people:
+      parent: {age: {2024: 42}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+      child: {age: {2024: 6}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+
+# Both qualify: $162 for two.
+- name: A citizen has a child who is a Compact of Free Association resident in July 2024
+  period: 2024-07
+  input:
+    people:
+      parent: {age: {2024: 32}}
+      child: {age: {2024: 11}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+
 # Permanent residents still wait five years: $81 for the citizen child.
 - name: A permanent resident of four years has a citizen child in April 2024
   period: 2024-04

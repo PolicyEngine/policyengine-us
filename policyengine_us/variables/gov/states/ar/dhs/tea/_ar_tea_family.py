@@ -157,31 +157,46 @@ def has_one_parent_id(person, year):
     return (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
 
 
-def has_child_with_one_parent_id(person, period, age_limit):
+def has_child_with_one_parent_id(person, period, p):
     """Whether someone's own child must be one whose ids name only one parent.
 
-    The other own children they may have are the ones whose ids name them and
-    the people without ids who are at least age_limit years younger. That
-    keeps out a grandparent whose own child is the child's parent.
+    The other own children they may have are the ones whose ids name them and,
+    among people at least p.parent_child_age_difference years younger, the
+    ones without ids and the adults with one id whom a minor's id names. That
+    keeps out a grandparent whose own child is the child's parent. It also
+    keeps out a second parent who is that much older than the child's linked
+    parent, because the entries are the same.
     """
     year = period.this_year
     age = person("age_in_month", period)
-    without_ids = ~has_parent_ids(person, year)
+    minor = under_age_limit(person, period, p.child_age_limit)
+    # A minor with one id is a child to match, even if she is a parent herself.
+    adult_parent = (
+        has_one_parent_id(person, year)
+        & ~minor
+        & (linked_child_count(person, year, minor) > 0)
+    )
+    possible_child = ~has_parent_ids(person, year) | adult_parent
+    # The first count has everybody whose id names the person.
+    named_parent = np.maximum(*co_resident_parent_indices(person, period))
     others = linked_child_count(person, year)
     for member in household_member_indices(person):
         others = others + (
-            (member >= 0) & without_ids[member] & (age - age[member] >= age_limit)
+            (member >= 0)
+            & possible_child[member]
+            & (named_parent[member] != np.arange(person.count))
+            & (age - age[member] >= p.parent_child_age_difference)
         )
     return has_child_not_shown(person, period) & (
         person("own_children_in_household", year) > others
     )
 
 
-def lives_with_parent_or_relative(person, period, age_limit):
+def lives_with_parent_or_relative(person, period, p):
     year = period.this_year
     without_ids = ~has_parent_ids(person, year)
     # A person is never their own caretaker, so each count leaves them out.
-    filer = adult_filer(person, period, age_limit)
+    filer = adult_filer(person, period, p.child_age_limit)
     on_return = filer | (unlinked_parent(person, year) & without_ids)
     with_relative = (
         ~person("is_tax_unit_head_or_spouse", year)
@@ -193,7 +208,7 @@ def lives_with_parent_or_relative(person, period, age_limit):
     # counts whatever the flag says.
     parent = has_child_not_shown(person, period)
     with_parent = without_ids & (person.spm_unit.sum(parent) > parent)
-    other_parent = has_child_with_one_parent_id(person, period, age_limit)
+    other_parent = has_child_with_one_parent_id(person, period, p)
     with_other_parent = has_one_parent_id(person, year) & (
         person.spm_unit.sum(other_parent) > other_parent
     )
@@ -222,9 +237,10 @@ def linked_to_filer(person, period, filer):
     return linked
 
 
-def parent_or_stepparent(person, period, age_limit):
+def parent_or_stepparent(person, period, p):
     """Parents and stepparents of a qualifying child."""
     year = period.this_year
+    age_limit = p.child_age_limit
     child = person("ar_tea_qualifying_child", period)
     filer = person("is_tax_unit_head_or_spouse", year)
     without_ids = child & ~has_parent_ids(person, year)
@@ -252,7 +268,7 @@ def parent_or_stepparent(person, period, age_limit):
             & (person.spm_unit.sum(without_ids) > without_ids)
         )
         | (
-            has_child_with_one_parent_id(person, period, age_limit)
+            has_child_with_one_parent_id(person, period, p)
             & (person.spm_unit.sum(one_id) > one_id)
         )
         | (

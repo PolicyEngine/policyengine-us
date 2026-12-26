@@ -36,7 +36,7 @@ class ar_tea_unit_member(Variable):
         can_join = ~ssi & person("ar_tea_immigration_status_eligible", period)
         child = person("ar_tea_qualifying_child", period)
         adult_member = can_join & (
-            parent_or_stepparent(person, period, age_limit)
+            parent_or_stepparent(person, period, p.eligibility)
             | (
                 person.spm_unit("ar_tea_caretaker_relative_joins", period)
                 & caretaker_relative(person, period, age_limit, can_join)

@@ -1,7 +1,5 @@
-# Two vehicles worth $3,001 each. See the TEA manual, pp. 57 and 71.
+# $6,002 / 2 = $3,001 for each vehicle. See the TEA manual, pp. 57 and 71.
 # Exclude one vehicle. The other $3,001 exceeds the $3,000 resource limit.
-# The household total alone doesn't show what the second one is worth, so the
-# family enters it.
 - name: Second vehicle puts a two-person family over the resource limit
   period: 2026-01
   input:
@@ -20,7 +18,6 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        ar_tea_countable_vehicle_value: 3_001
         is_tanf_enrolled: true
   output:
     spm_unit_cash_assets: 0
@@ -121,23 +118,25 @@
     ar_tea_resources_eligible: [false, true]
     ar_tea: [0, 162]
 
-# $500.13 + $2,499.87 = $3,000.00, which is eligible.
+# $500.13 + ($4,999.74 / 2) = $3,000.00, which is eligible.
 - name: Cash and vehicle total exactly 3000 dollars
   period: 2026-01
   input:
     state_code: AR
     spm_unit_cash_assets: 500.13
-    ar_tea_countable_vehicle_value: 2_499.87
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_999.74
   output:
     ar_tea_resources_eligible: true
 
-# $500.14 + $2,499.87 = $3,000.01, which is ineligible.
+# $500.14 + ($4,999.74 / 2) = $3,000.01, which is ineligible.
 - name: Cash and vehicle total 3000 dollars and one cent
   period: 2026-01
   input:
     state_code: AR
     spm_unit_cash_assets: 500.14
-    ar_tea_countable_vehicle_value: 2_499.87
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_999.74
   output:
     ar_tea_resources_eligible: false
 
@@ -195,25 +194,126 @@
   output:
     ar_tea_resources_eligible: false
 
-# 20 CAR § 502-433(a): "The vehicle with the highest market value will be the
-# disregarded vehicle." Cars worth $9,000 and $1,000 count $1,000, under $3,000.
-# This case used to expect their $5,000 average, which failed the family. The
-# average is the most that the second car can be worth.
-- name: The average of two cars doesn't count against a family
+# A limit of the estimate: cars worth $9,000 and $1,000 count $1,000, but the
+# household total only gives their $5,000 average.
+- name: The estimate treats a household's vehicles as equal in value
   period: 2026-01
   input:
+    state_code: AR
+    household_vehicles_owned: 2
+    household_vehicles_value: 10_000
+  output:
+    ar_tea_countable_vehicle_value: 5_000
+
+# Two cars worth $7,000 each. One is exempt, and $7,000 exceeds $3,000.
+- name: A family has two cars worth 7000 dollars each
+  period: 2024-01
+  input:
     people:
-      parent: {age: 36}
-      child: {age: 7}
+      parent: {age: 40, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
     spm_units:
-      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+      unit: {members: [parent, child]}
     households:
-      home: {members: [parent, child], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 10_000}
+      home: {members: [parent, child], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 14_000}
+  output:
+    ar_tea_resources_eligible: false
+    ar_tea: 0
+
+# Cars worth $13,000 and $1,000. $1,000 is within $3,000: $162 for two.
+- name: A family enters the 1000 dollars of its second car
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 34, person_id: 1}
+      child: {age: 2, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], ar_tea_countable_vehicle_value: 1_000}
+    households:
+      home: {members: [parent, child], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 14_000}
   output:
     ar_tea_resources_eligible: true
     ar_tea: 162
 
-# The same cars, with the second one's $1,000 entered.
+# The same cars, without the entry. The $0 is an estimate and not the rule: the total
+# only gives their $7,000 average. By the rule the family gets $162.
+- name: A family doesn't enter the 1000 dollars of its second car
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 34, person_id: 1}
+      child: {age: 2, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 14_000}
+  output:
+    ar_tea_resources_eligible: false
+    ar_tea: 0
+
+# Two vehicles worth $3,001 each, with the second one's value entered. $3,001 exceeds $3,000.
+- name: An entered second vehicle of 3001 dollars is over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 0
+      child:
+        age: 10
+    households:
+      household:
+        members: [parent, child]
+        state_code: AR
+        household_vehicles_owned: 2
+        household_vehicles_value: 6_002
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ar_tea_countable_vehicle_value: 3_001
+        is_tanf_enrolled: true
+  output:
+    spm_unit_cash_assets: 0
+    ar_tea_resources_eligible: false
+    ar_tea_eligible: false
+    ar_tea: 0
+
+# $500.13 + $2,499.87 = $3,000.00, which is eligible.
+- name: Cash and an entered vehicle total exactly 3000 dollars
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 500.13
+    ar_tea_countable_vehicle_value: 2_499.87
+  output:
+    ar_tea_resources_eligible: true
+
+# $500.14 + $2,499.87 = $3,000.01, which is ineligible.
+- name: Cash and an entered vehicle total 3000 dollars and one cent
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 500.14
+    ar_tea_countable_vehicle_value: 2_499.87
+  output:
+    ar_tea_resources_eligible: false
+
+# Cars worth $9,000 and $1,000, with the second one's $1,000 entered.
 - name: A second car of 1000 dollars is within the limit
   period: 2026-01
   input:
@@ -229,7 +329,8 @@
     ar_tea: 162
 
 # The parent and the grown sibling each own a $4,000 car. The sibling is outside
-# the unit, so only the parent's car is the family's, and it is exempt.
+# the unit, so only the parent's car is the family's, and it is exempt. The family
+# enters $0, because the estimate would count $4,000.
 - name: A grown sibling's car doesn't count
   period: 2026-01
   input:
@@ -245,7 +346,7 @@
       m2: {members: [child]}
       m3: {members: [sibling]}
     spm_units:
-      unit: {members: [parent, child, sibling], spm_unit_cash_assets: 0}
+      unit: {members: [parent, child, sibling], spm_unit_cash_assets: 0, ar_tea_countable_vehicle_value: 0}
     households:
       home: {members: [parent, child, sibling], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 8_000}
   output:

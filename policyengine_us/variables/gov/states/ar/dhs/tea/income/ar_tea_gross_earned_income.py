@@ -25,7 +25,7 @@ class ar_tea_gross_earned_income(Variable):
         # only on her return.
         minor_head = person("ar_tea_minor_parent_is_head", period) | (
             married_filer(person, period, age_limit)
-            & parent_or_stepparent(person, period, age_limit)
+            & parent_or_stepparent(person, period, p.eligibility)
         )
         disregarded = p.income.disregards_child_earnings & child & ~minor_head
         return where(disregarded, 0, person("tanf_gross_earned_income", period))

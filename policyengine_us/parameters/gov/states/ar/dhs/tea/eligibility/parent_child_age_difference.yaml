@@ -1,0 +1,16 @@
+description: PolicyEngine counts a person as the possible own child of someone at least this many years older when it looks for a child's other parent under the Arkansas Transitional Employment Assistance program.
+
+# This is the model's estimate and not an Arkansas rule. The youngest mothers in the
+# CDC's birth data are "10 – 12 years" old.
+values:
+  1997-07-01: 12
+
+metadata:
+  unit: year
+  period: year
+  label: Arkansas TEA age difference between a possible parent and child
+  reference:
+    - title: CDC, User Guide to the 2023 Natality Public Use File, Mother's Single Years of Age
+      href: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/DVS/natality/UserGuide2023.pdf#page=10
+    - title: CDC, User Guide to the 2023 Natality Public Use File, Extreme values of age
+      href: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/DVS/natality/UserGuide2023.pdf#page=49

@@ -50,6 +50,52 @@
     meets_snap_categorical_eligibility: false
     snap: 0
 
+# The sibling's $17,000 is above the limit of $2,750.
+- name: A sibling of 23 outside the TEA unit has 17000 dollars
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 33, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 0
+
+# $3,000 + $162 = $3,162 is above the gross income limit for three, $2,694.
+- name: A sibling of 23 outside the TEA unit earns 3000 dollars a month
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 37, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 36_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 0
+
 # The household passes the ordinary tests. $162 - $198 is below zero, so it gets
 # the maximum for three, $766.
 - name: A grown sibling outside the TEA unit has nothing

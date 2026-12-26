@@ -47,8 +47,9 @@
     ar_tea_unit_member: [true, true, true]
     ar_tea: 204
 
-# He is 15 years older than the mother, so she isn't taken as his own child.
-# $1,800 x 80% = $1,440, above $513.
+# He is 15 years older than the mother, who has no ids, so she could be his own child.
+# The entries are the same as for a grandfather, and his wages don't count: $162 for
+# two. By the rule they count, and $1,800 x 80% = $1,440 is above $513.
 - name: A father of 45 is missing from the ids of a mother of 30 and her child
   period: 2026-01
   input:
@@ -68,7 +69,55 @@
     households:
       home: {members: [mother, child, father], state_code: AR}
   output:
-    ar_tea: 0
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# 42 - 30 = 12, so she could be his own child. He gets no part of the grant: $162 for two.
+# By the rule it is $204 for three.
+- name: A father of 42 without wages is missing from the ids of a mother of 30
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      father: {age: 42, person_id: 3, own_children_in_household: 1}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# 41 - 30 = 11, so she can't be his own child. Three members get $204.
+- name: A father of 41 without wages is missing from the ids of a mother of 30
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      father: {age: 41, person_id: 3, own_children_in_household: 1}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 204
 
 # He reports no own child, so his wages don't count. Two members get $162.
 - name: A partner who reports no child earns 1800 dollars
@@ -116,6 +165,211 @@
     ar_tea_unit_member: [false, true, true]
     ar_tea: 162
 
+# The mother's only id names her father, who lives elsewhere. She is the grandmother's own
+# child, so the grandmother stays outside: $162 for two.
+- name: A grandmother of 60 lives with a mother whose only id names the mother's father
+  period: 2024-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 34, person_id: 1, parent_1_id: 99}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [grandmother]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [grandmother, mother, child]}
+    households:
+      home: {members: [grandmother, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea: 162
+
+# 49 - 34 = 15, so the mother can be her own child. She stays outside: $162 for two.
+- name: A grandmother of 49 lives with a mother of 34 who has no ids
+  period: 2024-01
+  input:
+    people:
+      grandmother: {age: 49, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 34, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [grandmother]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [grandmother, mother, child]}
+    households:
+      home: {members: [grandmother, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea: 162
+
+# The mother is under 18, so she is a child herself, and the grandmother is her other parent.
+# Three members get $204.
+- name: A grandmother of 40 lives with a mother of 17 whose only id names the mother's father
+  period: 2024-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 3, own_children_in_household: 1}
+      mother: {age: 17, person_id: 1, parent_1_id: 99}
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [grandmother]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [grandmother, mother, child]}
+    households:
+      home: {members: [grandmother, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 204
+
+# $640.25 x 80% = $512.20, within $513. Three members get $204.
+- name: A second parent of 33 beside a mother of 34 earns 640.25 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 34, person_id: 1}
+      child: {age: 3, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 640.25}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea: 204
+
+# $641.24 x 80% = $512.99, within $513. Three members get $204.
+- name: A second parent of 33 beside a mother of 37 earns 641.24 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 37, person_id: 1}
+      child: {age: 11, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 641.24}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea: 204
+
+# $641.25 x 80% = $513.00, within $513. Three members get $204.
+- name: A second parent of 33 beside a mother of 42 earns 641.25 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 42, person_id: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 641.25}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea: 204
+
+# $641.26 x 80% = $513.01, above $513.
+- name: A second parent of 33 beside a mother of 34 earns 641.26 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 34, person_id: 1}
+      child: {age: 6, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 641.26}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea: 0
+
+# $250 x 80% = $200. Three members get $204.
+- name: A second parent of 33 beside a mother of 39 earns 250 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 39, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 250}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea_countable_income: 200
+    ar_tea: 204
+
+# $2,500 x 80% = $2,000, above $513.
+- name: A second parent of 33 beside a mother of 45 earns 2500 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 45, person_id: 1}
+      child: {age: 2, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_500}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea_countable_income: 2_000
+    ar_tea: 0
+
 # One id names a parent who lives elsewhere. The father in the home is the other
 # parent. Two members get $162.
 - name: A 16-year-old files alone and has one parent id
@@ -155,6 +409,28 @@
       unit: {members: [parent, child, sister]}
     households:
       home: {members: [parent, child, sister], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# An id shows that the 26-year-old is the parent's child. Two members get $162.
+- name: A grown sibling of 26 is linked and the child of 10 isn't
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      child: {age: 10, person_id: 2}
+      sibling: {age: 26, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child, sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
   output:
     ar_tea_unit_member: [true, true, false]
     ar_tea: 162
@@ -208,6 +484,43 @@
   input:
     people:
       parent: {age: 36}
+      child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# $500 x 80% = $400, within $513. Two members get $162.
+- name: A parent of 38 with 500 dollars of wages and a child of 10 are in one marital unit
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, tanf_gross_earned_income: 500}
+      child: {age: 10}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 400
+    ar_tea: 162
+
+# Two members get $162.
+- name: A parent of 37 and a child of 7 are in one marital unit
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 37}
       child: {age: 7}
     tax_units:
       t1: {members: [parent, child]}

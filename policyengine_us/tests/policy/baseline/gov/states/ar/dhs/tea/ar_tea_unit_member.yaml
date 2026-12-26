@@ -745,7 +745,7 @@
     ar_tea_unit_member: [false, true, true]
     ar_tea: 162
 
-# The model can't tell whose cars they are, so none counts unless it is entered.
+# The model can't tell whose cars they are, so the estimate leaves them out.
 - name: A home's two cars don't count against a minor parent's application
   period: 2026-01
   input:
