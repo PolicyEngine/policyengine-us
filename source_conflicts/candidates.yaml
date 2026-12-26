@@ -28166,6 +28166,36 @@ candidates:
     education credits (is_barred_from_education_credits_by_dependency.py). Ruled October 2026; the statute-first
     rule now requires changing the whole-return bar; verify the education-credit page anchor because the supplied
     URL is for student loan interest.'
+- id: us:eitc-2021-specified-student-longer-academic-period
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Is five calendar months of enrollment enough to make a specified student under the 2021 childless EITC age rule
+    when the program's academic period is longer than five months?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 32(n)(1)(C), added by P.L. 117-2 section 9621(a)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150
+  - kind: instructions
+    citation: 2021 Publication 596, Rule 11, "Specified student", page 17
+    url: https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=17
+  readings:
+    statute: A specified student is an eligible student "during at least 5 calendar months during the taxable year".
+    other: The publication asks for at least half the normal workload "during at least 5 calendar months of the year or
+      an academic period, if longer".
+  example: A single filer aged 20 with $10,000 of wages attends college half time for six months of a nine-month academic
+    period in 2021. Under the statute the filer is a specified student below age 24 and gets $0. Under the publication the
+    filer is not one and gets $1,502.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/is_eitc_specified_student.py
+    - policyengine_us/parameters/gov/irs/credits/eitc/eligibility/specified_student_months.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13134
+  state: unreviewed
 - id: us:eitc-qualifying-child-identification-bar
   program: income-tax
   years:

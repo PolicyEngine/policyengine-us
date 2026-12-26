@@ -70,7 +70,8 @@
   output:
     # The third person is reported in both secondary school and college. The
     # model assumes one after the other in the year. For a person who attends
-    # both at once, enter is_eitc_specified_student directly.
+    # both at once, enter in eitc_specified_student_months only the months of
+    # college without secondary school, or 0 if there are none.
     is_eitc_specified_student: [false, true, true]
 
 - name: Direct student status overrides both college and school indicators
@@ -212,3 +213,208 @@
     # 20 < 25 (minimum age).
     is_eitc_specified_student: false
     eitc: 0
+
+# IRC 32(n)(1)(C): an eligible student "during at least 5 calendar months".
+# At $10,000 the credit is min($10,000 x 15.3%, $1,502) = $1,502 from age 19
+# without specified student status, and $0 below age 24 with it.
+- name: Texas filers aged 20 with four or five months of college in 2021, all in one run
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      half_time_four_months:
+        age: 20
+        employment_income: 10_000
+        is_part_time_college_student: true
+        eitc_specified_student_months: 4
+      half_time_five_months:
+        age: 20
+        employment_income: 10_000
+        is_part_time_college_student: true
+        eitc_specified_student_months: 5
+      full_time_four_months:
+        age: 20
+        employment_income: 10_000
+        is_full_time_college_student: true
+        eitc_specified_student_months: 4
+      half_time_months_not_entered:
+        age: 20
+        employment_income: 10_000
+        is_part_time_college_student: true
+      full_time_months_not_entered:
+        age: 20
+        employment_income: 10_000
+        is_full_time_college_student: true
+    tax_units:
+      unit_1:
+        members: [half_time_four_months]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_2:
+        members: [half_time_five_months]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_3:
+        members: [full_time_four_months]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_4:
+        members: [half_time_months_not_entered]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_5:
+        members: [full_time_months_not_entered]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [half_time_four_months]
+        state_code: TX
+      household_2:
+        members: [half_time_five_months]
+        state_code: TX
+      household_3:
+        members: [full_time_four_months]
+        state_code: TX
+      household_4:
+        members: [half_time_months_not_entered]
+        state_code: TX
+      household_5:
+        members: [full_time_months_not_entered]
+        state_code: TX
+  output:
+    is_eitc_specified_student: [false, true, false, true, true]
+    eitc: [1_502, 0, 1_502, 0, 0]
+
+- name: Texas filers aged 20 in secondary school and half-time college, at once all year, at once until graduation, or one after the other
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_once:
+        age: 20
+        employment_income: 10_000
+        is_in_secondary_school: true
+        is_part_time_college_student: true
+        eitc_specified_student_months: 0
+      # Both from January to May, then only college from August to December.
+      at_once_then_college:
+        age: 20
+        employment_income: 10_000
+        is_in_secondary_school: true
+        is_part_time_college_student: true
+        eitc_specified_student_months: 5
+      # Secondary school until May, then college from September to December.
+      one_after_the_other:
+        age: 20
+        employment_income: 10_000
+        is_in_secondary_school: true
+        is_part_time_college_student: true
+        eitc_specified_student_months: 4
+    tax_units:
+      unit_1:
+        members: [at_once]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_2:
+        members: [at_once_then_college]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_3:
+        members: [one_after_the_other]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [at_once]
+        state_code: TX
+      household_2:
+        members: [at_once_then_college]
+        state_code: TX
+      household_3:
+        members: [one_after_the_other]
+        state_code: TX
+  output:
+    # A month in secondary school doesn't count (20 U.S.C. 1091(a)(1)).
+    is_eitc_specified_student: [false, true, false]
+    eitc: [1_502, 0, 1_502]
+
+- name: Texas couples aged 20 and 21 on joint returns, one spouse with four months of college or both all year
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_head:
+        age: 20
+        employment_income: 10_000
+        is_part_time_college_student: true
+        eitc_specified_student_months: 4
+      first_spouse:
+        age: 21
+        is_full_time_college_student: true
+      second_head:
+        age: 20
+        employment_income: 10_000
+        is_part_time_college_student: true
+      second_spouse:
+        age: 21
+        is_full_time_college_student: true
+    tax_units:
+      unit_1:
+        members: [first_head, first_spouse]
+        filing_status: JOINT
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_2:
+        members: [second_head, second_spouse]
+        filing_status: JOINT
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [first_head, first_spouse]
+        state_code: TX
+      household_2:
+        members: [second_head, second_spouse]
+        state_code: TX
+  output:
+    # One spouse who meets the age test is enough on a joint return.
+    is_eitc_specified_student: [false, true, true, true]
+    eitc: [1_502, 0]
+
+- name: New Jersey filers aged 20 with $19,775 of wages and half-time college for four months or all year
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      four_months:
+        age: 20
+        employment_income: 19_775
+        is_part_time_college_student: true
+        eitc_specified_student_months: 4
+      all_year:
+        age: 20
+        employment_income: 19_775
+        is_part_time_college_student: true
+    tax_units:
+      unit_1:
+        members: [four_months]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit_2:
+        members: [all_year]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [four_months]
+        state_code: NJ
+      household_2:
+        members: [all_year]
+        state_code: NJ
+  output:
+    # Federal: $1,502 - 15.3% x ($19,775 - $11,610) = $252.76, or $0 below 24.
+    eitc: [252.755, 0]
+    # P.L. 2021, c.130, section 1a: 40% of the federal credit, $101.10, or for
+    # a filer whom only the age rule bars, 40% of the $1,502 maximum, $600.80.
+    nj_eitc: [101.102, 600.80]
