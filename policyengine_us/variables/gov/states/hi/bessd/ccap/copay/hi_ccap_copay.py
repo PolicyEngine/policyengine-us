@@ -54,4 +54,5 @@ class hi_ccap_copay(Variable):
             spm_unit.members("hi_ccap_court_ordered_protective_care", period)
         )
         rate = spm_unit("hi_ccap_copay_rate", period)
-        return where((income <= limit) | protective_care, 0, income * rate)
+        homeless = spm_unit.household("is_homeless", year)
+        return where((income <= limit) | protective_care | homeless, 0, income * rate)

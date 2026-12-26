@@ -1074,3 +1074,53 @@
     # Genuine $0.01/yr remainder goes to the omitted registered sibling,
     # triggering HAR 17-798.3-16(b)(3) mixed-provider cap ($1,250.00).
     hi_ccap: 1_250
+
+- name: Registered family care before the homelessness waiver.
+  period: 2024-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1:
+        age: {2024: 35}
+        employment_income_before_lsr: {2024: 36000}
+        weekly_hours_worked_before_lsr: {2024: 40}
+      child1:
+        age: {2024: 4}
+        immigration_status: {2024: CITIZEN}
+        childcare_hours_per_week: {2024: 30}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      tax1: {members: [parent1, child1]}
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}
+    households:
+      home1: {members: [parent1, child1], state_code: {2024: HI}, is_homeless: {2024: true}}
+  output:
+    hi_ccap: 420
+
+- name: Registered family care when the homelessness waiver starts.
+  period: 2024-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1:
+        age: {2024: 35}
+        employment_income_before_lsr: {2024: 36000}
+        weekly_hours_worked_before_lsr: {2024: 40}
+      child1:
+        age: {2024: 4}
+        immigration_status: {2024: CITIZEN}
+        childcare_hours_per_week: {2024: 30}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      tax1: {members: [parent1, child1]}
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}
+    households:
+      home1: {members: [parent1, child1], state_code: {2024: HI}, is_homeless: {2024: true}}
+  output:
+    hi_ccap: 600
