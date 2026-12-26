@@ -83,8 +83,8 @@ class mn_cdcc(Variable):
                 ),
                 0,
             )
-            # The worksheet adds an older child's actual expenses. The model
-            # has one total for all children, so it takes the larger amount.
+            # The worksheet adds an older child's actual expenses. The credit
+            # reads one total for all children, so it takes the larger amount.
             capped_expenses = max_(capped_expenses, deemed_expenses)
         # calculate pre-phaseout credit amount
         # Line 5

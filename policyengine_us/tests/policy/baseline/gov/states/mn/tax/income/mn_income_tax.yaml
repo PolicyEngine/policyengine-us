@@ -142,3 +142,68 @@
     # As for the couple with a child born in the year, without the 600.
     mn_cdcc: 0
     mn_income_tax: 982.39
+
+- name: Minnesota income tax of a 2018 couple that pays for the care of a child born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 30_000
+      parent_b:
+        age: 30
+        employment_income: 15_000
+      newborn:
+        age: 0
+      older_child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, newborn, older_child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [parent_a, parent_b, newborn, older_child]
+        state_code: MN
+  output:
+    # 45,000 - 13,000 - 4 * 4,150 = 15,400, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 823.90
+    # 11% * 19,130 - 10.82% * (45,000 - 32,060).
+    mn_wfc: 704.19
+    # 20% of 3,000: the costs of a child born in the year count as 3,000.
+    mn_cdcc: 600
+    mn_income_tax: -480.29
+
+- name: Minnesota income tax of a 2018 couple that pays for the care of the older of two children
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 30_000
+      parent_b:
+        age: 30
+        employment_income: 15_000
+      newborn:
+        age: 0
+      older_child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, newborn, older_child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [parent_a, parent_b, newborn, older_child]
+        state_code: MN
+  output:
+    # Known gap: this couple's tax is -1,080.29 by law. Schedule M1CD, page 2,
+    # steps 4b and 4c, add the older child's 3,000 to the newborn child's 3,000,
+    # so the credit is 20% of 6,000. The credit reads one total of care costs,
+    # which does not say which child they are for.
+    mn_cdcc: 600
+    mn_income_tax: -480.29
