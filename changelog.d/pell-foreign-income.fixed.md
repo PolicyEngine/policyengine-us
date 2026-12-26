@@ -1,1 +1,1 @@
-Include excluded foreign income in the Pell Grant income test beginning with the 2026–27 award year.
+Include excluded foreign income in the Pell Grant income test beginning with the 2026–27 award year and deny the award when reported non-federal grants and scholarships cover attendance costs. The grant funding rule has no effect unless the student reports non-federal aid.
