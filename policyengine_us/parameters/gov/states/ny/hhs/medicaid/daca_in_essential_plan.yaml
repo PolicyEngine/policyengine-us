@@ -21,13 +21,9 @@ metadata:
 # they qualified, so those under 19 or aged 65 or older keep the Medicaid
 # route. The ages match the Basic Health Program's minimum and maximum
 # ages (19 and 65).
-# is_ny_medicaid_immigration_status_eligible reads age alone. In model
-# years 2025 and 2026, a recipient
-# aged 19 to 64 above 250% of the poverty level fails this test, though the
-# Essential Plan could not take them. One who is blind or disabled can
-# hold a medically needy category, which subtracts medical expenses from
-# income, and fails Medicaid on this test alone. This is a known limit of
-# the age test.
+# is_ny_medicaid_immigration_status_eligible reads age alone. In 2025 and
+# 2026, ny_non_magi_daca_medicaid_eligible separately covers recipients
+# in blind or disabled groups who cannot enroll in the Essential Plan.
 # The formula cannot ask whether the person qualifies for the Essential
 # Plan, because Essential Plan eligibility itself reads Medicaid. An
 # income test would need medicaid_income_level, the measure that
@@ -46,7 +42,7 @@ metadata:
 # to Medicaid. The July change first applies on January 1, 2027. All ages
 # then pass this immigration test. Medicaid applies its own income limits
 # and other eligibility rules. In 2026 the model still gives a nonpregnant
-# adult neither program because the Basic Health Program list excludes
+# MAGI adult neither program because the Basic Health Program list excludes
 # DACA again from August 25, 2025. A child’s coverage can still affect the
 # adult group and emergency Medicaid through the child-coverage rule.
 brackets:
