@@ -25,7 +25,7 @@
     state_code: IL
   output:
     il_aabd_earned_income_after_exemption_person: 50 
-    # 125 - 25 - 20 = 80  0.5*60 = 30 80-30 = 50 
+    # 125 - (20 + 0.5 x 60) - 25 = 50.
 
 - name: Case 3, disabled, some income. 
   absolute_error_margin: 0.5 
@@ -39,8 +39,8 @@
     is_ssi_disabled: true
     state_code: IL
   output:
-    il_aabd_earned_income_after_exemption_person: 25
-    # 95 - 25 - 20 = 50  0.5*50 = 25  50-25 = 25
+    il_aabd_earned_income_after_exemption_person: 20
+    # 95 - (20 + 0.5 x 60) - 25 = 20.
 
 - name: Case 4, blind, some income.  
   absolute_error_margin: 0.5
@@ -54,8 +54,8 @@
     is_ssi_disabled: false
     state_code: IL
   output:
-    il_aabd_earned_income_after_exemption_person: 7.75 
-    # 125 - 25 - 85 = 15  0.5*15 = 7.75 
+    il_aabd_earned_income_after_exemption_person: 0
+    # (125 - 85) / 2 = 20, fully covered by the flat exemption.
 
 - name: Case 4, blind, some income, and 1 expense exemption.  
   absolute_error_margin: 0.5
@@ -69,5 +69,96 @@
     is_ssi_disabled: false
     state_code: IL
   output:
-    il_aabd_earned_income_after_exemption_person: 7
-    # 125 - 1 - 25 - 85 = 14  0.5*14 = 7 
+    # max((125 - 85) / 2 - 25 - 1, 0) = 0.
+    il_aabd_earned_income_after_exemption_person: 0
+
+- name: Cash applies the earned disregard before employment expenses.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    immigration_status: { "2025": CITIZEN }
+    ssi: 46.28
+    employment_income: { "2025": 720 }
+  output:
+    # SSI uses the entire $25 flat disregard and leaves $21.28 countable.
+    # Monthly wages are $60. PM 11-01-13 applies $20 + 0.5 x $40 first.
+    # Then subtract $3.72 in Social Security tax: 60 - 40 - 3.72 = 16.28.
+    il_aabd_earned_income_after_exemption_person: 16.28
+    employee_social_security_tax: 3.72 # 60 x 6.2%
+    il_aabd_countable_income: 37.56 # 16.28 + 21.28
+
+- name: Cash shares the flat disregard per client across filing statuses.
+  period: 2025-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: { il_aabd_gross_unearned_income: -10, il_aabd_gross_earned_income: -1 }
+      b: { il_aabd_gross_unearned_income: 0, il_aabd_gross_earned_income: 100 }
+      c: { il_aabd_gross_unearned_income: 24.99, il_aabd_gross_earned_income: 100, is_blind: { "2025": true } }
+      d: { il_aabd_gross_unearned_income: 25, il_aabd_gross_earned_income: 80 }
+      e: { il_aabd_gross_unearned_income: 25.01, il_aabd_gross_earned_income: 20 }
+      f: { il_aabd_gross_unearned_income: 60, il_aabd_gross_earned_income: 85, is_blind: { "2025": true } }
+    tax_units:
+      single: { members: [a], filing_status: { "2025": SINGLE } }
+      separate: { members: [b], filing_status: { "2025": SEPARATE } }
+      surviving: { members: [c], filing_status: { "2025": SURVIVING_SPOUSE } }
+      head: { members: [d], filing_status: { "2025": HEAD_OF_HOUSEHOLD } }
+      joint: { members: [e, f], filing_status: { "2025": JOINT } }
+    households:
+      household: { members: [a, b, c, d, e, f], state_code: { "2025": IL } }
+  output:
+    # The wage remainder is max(25 - max(unearned, 0), 0) for each client.
+    il_aabd_flat_exemption_excess_over_unearned_income: [25, 25, 0.01, 0, 0, 0]
+    il_aabd_countable_unearned_income: [0, 0, 0, 0, 0.01, 35]
+    # b: 100 - 50 - 25 = 25.
+    # c: (100 - 85) / 2 - 0.01 = 7.49. d: (80 - 20) / 2 = 30.
+    # a has negative earnings. e and f are at their full-disregard thresholds.
+    il_aabd_earned_income_after_exemption_person: [0, 25, 7.49, 30, 0, 0]
+
+- name: Cash deducts recognized child care before the self-employment schedule
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 55}
+    self_employment_income: {"2025": 720}
+    ssi: 25
+    il_aabd_child_care_expense_exemption: 7
+  output:
+    # SSI uses 25. Net profit = 720 / 12 - 7 = 53. (53 - 20) / 2 = 16.50.
+    il_aabd_earned_income_after_exemption_person: 16.50
+
+- name: Cash budgets qualifying rental profits and wages in separate households
+  period: 2025-12
+  input:
+    people:
+      owner:
+        rental_income: {"2025": 720}
+        ssi: 25
+        il_aabd_expense_exemption_person: 7
+      employee:
+        employment_income: {"2025": 720}
+        ssi: 25
+        il_aabd_expense_exemption_person: 7
+    households:
+      first: {members: [owner], state_code: {"2025": IL}}
+      second: {members: [employee], state_code: {"2025": IL}}
+  output:
+    # SSI absorbs 25. Rental: (60 - 7 - 20) / 2. Wages: (60 - 20) / 2 - 7.
+    il_aabd_earned_income_after_exemption_person: [16.50, 13]
+
+- name: Cash uses the blind schedule on net self-employment profits around 85
+  period: 2025-12
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: {is_blind: {"2025": true}, ssi: 25, self_employment_income: {"2025": 1103.88}, il_aabd_child_care_expense_exemption: 7}
+      b: {is_blind: {"2025": true}, ssi: 25, self_employment_income: {"2025": 1104}, il_aabd_child_care_expense_exemption: 7}
+      c: {is_blind: {"2025": true}, ssi: 25, self_employment_income: {"2025": 1104.12}, il_aabd_child_care_expense_exemption: 7}
+    households:
+      home: {members: [a, b, c], state_code: {"2025": IL}}
+  output:
+    # SSI uses 25. Monthly profit less 7 gives 84.99, 85 and 85.01.
+    # Section 113.120 counts half the excess over 85.
+    il_aabd_earned_income_after_exemption_person: [0, 0, 0.005]

@@ -64,3 +64,74 @@
     il_aabd_earned_income_after_exemption_person: 0
     # 0 earned + 475 countable unearned = 475.
     il_hbi_senior_countable_income: 475
+
+- name: HBIS excludes SSI before applying the medical income disregard.
+  period: 2025-12
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    ssi: 20
+    il_aabd_gross_earned_income: 200
+    il_aabd_expense_exemption_person: 0
+  output:
+    # Exclude $20 SSI. Count $200 - $25 flat - ($20 + $30 earned) = $125.
+    il_hbi_senior_countable_income: 125
+
+- name: HBIS shares its disregard between a pension and wages without counting SSI.
+  period: 2025-12
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    ssi: 100
+    pension_income: { "2025": 180 }
+    il_aabd_gross_earned_income: 200
+    il_aabd_expense_exemption_person: 0
+  output:
+    # Exclude $100 SSI. Apply $15 ($180 / 12) to the pension and $10 to wages.
+    # Count $200 - $10 - ($20 + $30 earned) = $140, with no countable pension.
+    il_hbi_senior_countable_income: 140
+
+- name: HBIS deducts ordinary job expenses after the earnings schedule
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 70}
+    ssi: 0
+    il_aabd_gross_earned_income: 85
+    il_aabd_expense_exemption_person: 10
+  output:
+    # 85 - (20 + 60 / 2) - 25 - 10 = 0.
+    il_hbi_senior_countable_income: 0
+
+- name: HBIS applies the ordinary expense after both disability schedule thresholds
+  period: 2025-12
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: {il_aabd_gross_earned_income: 44.99, ssi: 0}
+      b: {il_aabd_gross_earned_income: 45, ssi: 0}
+      c: {il_aabd_gross_earned_income: 45.01, ssi: 0}
+      d: {il_aabd_gross_earned_income: 104.99, il_aabd_expense_exemption_person: 10, ssi: 0}
+      e: {il_aabd_gross_earned_income: 105, il_aabd_expense_exemption_person: 10, ssi: 0}
+      f: {il_aabd_gross_earned_income: 105.01, il_aabd_expense_exemption_person: 10, ssi: 0}
+    households:
+      first: {members: [a, b, c], state_code: {"2025": IL}}
+      second: {members: [d, e, f], state_code: {"2025": IL}}
+  output:
+    # The flat exemption covers the remainder near 45. Near 105, subtract 50, 25 and 10.
+    il_hbi_senior_countable_income: [0, 0, 0, 19.99, 20, 20.01]
+
+- name: HBIS counts half the wages above 70 and uses the blind schedule when applicable
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70, employment_income: 840, il_aabd_expense_exemption_person: 0}
+      second: {age: 70, employment_income: 852, il_aabd_expense_exemption_person: 0}
+      blind: {age: 70, is_blind: true, employment_income: 2400, il_aabd_expense_exemption_person: 0}
+    households:
+      a: {members: [first], state_code: IL}
+      b: {members: [second], state_code: IL}
+      c: {members: [blind], state_code: IL}
+  output:
+    # (70 or 71 - 20) / 2 - 25. For the blind senior, (200 - 85) / 2 - 25.
+    il_hbi_senior_countable_income: [0, 0.50, 32.50]

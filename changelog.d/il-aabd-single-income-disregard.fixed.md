@@ -1,0 +1,1 @@
+Corrected how Illinois AABD Cash, HBWD and HBIS apply the earnings exemption and a single $25 disregard. HBWD now counts unearned receipts separately from losses and uses any remaining disregard for eligibility while keeping gross unearned income for premiums.

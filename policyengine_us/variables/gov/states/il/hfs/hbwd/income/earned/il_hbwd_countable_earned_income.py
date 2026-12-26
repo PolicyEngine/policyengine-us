@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.aabd.income.earned.il_aabd_earned_income_after_exemption_person import (
+    countable_earnings,
+)
 
 
 class il_hbwd_countable_earned_income(Variable):
@@ -10,10 +13,13 @@ class il_hbwd_countable_earned_income(Variable):
     )
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.360",
+        "https://www.dhs.state.il.us/page.aspx?item=16386",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.362",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.370",
-        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
+        "https://www.dhs.state.il.us/page.aspx?item=34932",
+        "https://www.dhs.state.il.us/page.aspx?item=37296",
+        "https://www.dhs.state.il.us/page.aspx?item=15381",
     )
     defined_for = StateCode.IL
 
@@ -25,8 +31,10 @@ class il_hbwd_countable_earned_income(Variable):
         is_blind = person("is_blind", period)
         is_hbwd_worker = is_disabled | is_blind
 
-        earned_income_with_exemption = person(
-            "il_aabd_earned_income_after_exemption_person", period
+        p = parameters(period).gov.states.il.dhs.aabd.income.exemption
+        # Section 120.510(i) imports 120.362(b)(1) even for blind workers.
+        earned_income_with_exemption = countable_earnings(
+            person, period, p.flat, False, p
         )
         gross_earned_income = person("il_hbwd_gross_earned_income", period)
 
