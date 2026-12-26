@@ -153,3 +153,124 @@
         state_code: MT
   output:
     mt_tanf_is_working: [true, false]
+
+# The hours start in January 2008 (TANF 705-1): 27 a week for a single parent
+# whose youngest child is under 6, 33 otherwise, and 33 for two parents. The age
+# limits for eligible children start in July 2009.
+- name: Case 7, single parent in the first month of the hours, no child under 6.
+  period: 2008-01
+  input:
+    people:
+      person1:
+        age: 38
+        weekly_hours_worked: 35
+      person2:
+        age: 9
+        weekly_hours_worked: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    mt_tanf_is_working: [true, false]
+
+- name: Case 8, single parent before July 2009, no child under 6, one hour short.
+  period: 2009-06
+  input:
+    people:
+      person1:
+        age: 38
+        weekly_hours_worked: 32
+      person2:
+        age: 9
+        weekly_hours_worked: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    mt_tanf_is_working: [false, false]
+
+- name: Case 9, single parent before July 2009, child under 6.
+  period: 2009-06
+  input:
+    people:
+      person1:
+        age: 38
+        weekly_hours_worked: 27
+      person2:
+        age: 4
+        weekly_hours_worked: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    mt_tanf_is_working: [true, false]
+
+- name: Case 10, two parents before July 2009, one of them short of the hours.
+  period: 2008-10
+  input:
+    people:
+      person1:
+        age: 38
+        weekly_hours_worked: 33
+      person2:
+        age: 36
+        weekly_hours_worked: 32
+      person3:
+        age: 4
+        weekly_hours_worked: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MT
+  output:
+    mt_tanf_is_working: [true, false, false]
+
+- name: Case 11, single parent in the first month of the age limits, no child under 6.
+  period: 2009-07
+  input:
+    people:
+      person1:
+        age: 38
+        weekly_hours_worked: 35
+      person2:
+        age: 9
+        weekly_hours_worked: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    mt_tanf_is_working: [true, false]
