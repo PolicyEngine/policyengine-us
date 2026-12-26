@@ -1,3 +1,10 @@
+## [2.284.2] - 2026-12-26
+
+### Fixed
+
+- Stop Alabama's 2021 federal income tax deduction from subtracting a recomputed earned income credit at or above the income where the IRS ends the credit.
+
+
 ## [2.284.1] - 2026-12-26
 
 ### Fixed
