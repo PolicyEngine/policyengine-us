@@ -27,10 +27,10 @@ class ne_child_care_subsidy_monthly_gross_earned_income(Variable):
         person = spm_unit.members
         member = person("ne_child_care_subsidy_family_member", period)
         # Sum annual cents in double precision before taking a twelfth.
-        earned = sum(
-            np.round(person(source, year).astype(np.float64), 2)
-            for source in p.sources.earned
-        )
+        earned = np.zeros(person.count, dtype=np.float64)
+        for source in p.sources.earned:
+            amount = person(source, year).astype(np.float64)
+            earned = np.add(earned, np.round(amount, 2))
         age = person("age", year)
         in_school = (
             person("is_in_k12_school", year)

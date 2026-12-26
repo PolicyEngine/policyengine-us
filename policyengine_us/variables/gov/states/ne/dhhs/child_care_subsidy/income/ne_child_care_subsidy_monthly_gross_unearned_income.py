@@ -25,9 +25,9 @@ class ne_child_care_subsidy_monthly_gross_unearned_income(Variable):
         person = spm_unit.members
         member = person("ne_child_care_subsidy_family_member", period)
         # Sum annual cents in double precision before taking a twelfth.
-        unearned = sum(
-            np.round(person(source, year).astype(np.float64), 2)
-            for source in p.sources.unearned
-        )
+        unearned = np.zeros(person.count, dtype=np.float64)
+        for source in p.sources.unearned:
+            amount = person(source, year).astype(np.float64)
+            unearned = np.add(unearned, np.round(amount, 2))
         annual = spm_unit.sum(unearned * member)
         return np.round(annual, 2) / MONTHS_IN_YEAR
