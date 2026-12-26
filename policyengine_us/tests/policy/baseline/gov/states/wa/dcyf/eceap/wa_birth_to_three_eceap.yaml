@@ -208,3 +208,21 @@
     # $33,000 × 130% = $42,900.
     # Monthly slot = $23,645 / 12.
     wa_birth_to_three_eceap: {2026-01: [0, 1_970.42, 0, 1_970.42, 0, 0]}
+
+- name: Birth to Three applies the preschool family-of-one date to a foster toddler in February 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {age: 30, employment_income: 150_000}
+      toddler: {age: 2, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      unit: {members: [guardian, toddler], tanf: 0}
+    tax_units:
+      unit: {members: [guardian, toddler]}
+    households:
+      home: {members: [guardian, toddler], state_code: WA}
+  output:
+    # No grant, so $0 is below $13,590 × 130% = $17,667.
+    # The model uses its earliest available slot rate, $23,645 / 12.
+    wa_birth_to_three_eceap: {2022-02: [0, 1_970.42]}

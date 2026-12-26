@@ -351,3 +351,43 @@
   output:
     # $139,313 × 52% × 36% = $26,079.39, between $26,079.38 and $26,079.40.
     wa_eceap_income_eligible: {2026-01: [false, true, true, false]}
+
+- name: An unrelated foster child is outside the parent's own child's family in February 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 25_000}
+      own_child: {age: 4}
+      foster_child: {age: 4, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      unit: {members: [parent, own_child, foster_child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, own_child, foster_child]}
+    households:
+      home: {members: [parent, own_child, foster_child], state_code: WA}
+  output:
+    # $25,000 exceeds $18,310 × 130% = $23,803 for two. The foster
+    # child has no grant and receives the $11,309 / 12 school-day slot.
+    wa_eceap: {2022-02: [0, 0, 942.42]}
+
+- name: A foster child's grant exceeds the one-person risk-factor ceiling in March 2023.
+  period: 2023
+  input:
+    people:
+      parent: {age: 30, employment_income: 38_000}
+      spouse: {age: 30}
+      sibling: {age: 9}
+      foster_child:
+        age: 4
+        is_in_foster_care: {2023-03: true}
+        wa_eceap_care_grant_cents: {2023-03: 3_000_000}
+    spm_units:
+      unit: {members: [parent, spouse, sibling, foster_child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, spouse, sibling, foster_child]}
+    households:
+      home: {members: [parent, spouse, sibling, foster_child], state_code: WA}
+  output:
+    # $30,000 exceeds $14,580 × 200% = $29,160 even with a risk factor.
+    wa_eceap: {2023-03: [0, 0, 0, 0]}
