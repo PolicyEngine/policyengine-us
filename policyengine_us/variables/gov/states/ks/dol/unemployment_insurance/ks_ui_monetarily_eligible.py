@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
+    reading_error_cents,
     ui_wage_record_fits,
 )
 
@@ -11,8 +12,8 @@ class ks_ui_monetarily_eligible(Variable):
     at least 30 times the weekly benefit amount, and wages in more than one
     quarter (K.S.A. 44-705(e)).
 
-    A claimant who falls short of ks_ui_meets_requalifying_test loses some
-    wages under the same section. Both tests then use the wages left, entered
+    A claimant who falls short of ks_ui_meets_requalifying_test can lose wages
+    under the same section. Both tests then use the wages left, entered
     in the three inputs whose names end in "after_removal", and the weekly
     benefit amount they give. As the model reads the law, the full record need
     not meet the two tests, and a claimant who meets the requalifying test
@@ -36,15 +37,17 @@ class ks_ui_monetarily_eligible(Variable):
       larger than the full record's.
     - If quarters disappear, the total must fall by more than the highest
       quarter does, by at least a cent for each quarter that disappears.
+      Amounts above $131,072 are not stored exact to the cent, so for them the
+      model allows for the cents that storing can move.
     - If none disappears, the total must fall by at least as much as the
       highest quarter, less a dollar. The dollar covers rounding: amounts that
       carry over into a later year, or are above $131,072, are not exact to
       the cent. The formula can't tell those from other amounts, so the dollar
       applies to every claim. It is enough for totals up to $2 million.
-    - The same rounding can still make the model refuse a real claim, if the
-      quarters that disappear held less than a dollar in all or if any quarter
-      held only about a cent. It can also let through an entry where a quarter
-      disappears but no wages do.
+    - Rounding can still make the model refuse a real claim whose wages were
+      carried over into a later year instead of entered again, if a quarter
+      held only a few cents. For such wages, and for amounts above $131,072, it
+      can also let through an entry where a quarter disappears but no wages do.
     These are input-consistency checks, not statutory tests, and they do not
     catch every record that could not happen.
     """
@@ -81,12 +84,16 @@ class ks_ui_monetarily_eligible(Variable):
         )
         # Taking wages out can't raise the highest quarter, the total or the count.
         # A quarter that disappears had at least a cent, on top of what the highest
-        # quarter lost. If none does, allow a dollar for amounts that are rounded when
-        # they carry over or are stored.
+        # quarter lost. Allow for the cents that storing the amounts can move, which is
+        # none below $131,072. If no quarter disappears, allow a dollar for amounts that
+        # are rounded when they carry over or are stored.
         high_fall = nearest_cents(high) - nearest_cents(high_left)
         total_fall = nearest_cents(total) - nearest_cents(total_left)
         quarters_lost = quarters - quarters_left
-        least_other_fall = where(quarters_lost > 0, quarters_lost, -100)
+        storage_error = sum(
+            reading_error_cents(wages) for wages in (high, high_left, total, total_left)
+        )
+        least_other_fall = where(quarters_lost > 0, quarters_lost - storage_error, -100)
         left_fits_full = (
             (high_fall >= 0)
             & (total_fall >= 0)

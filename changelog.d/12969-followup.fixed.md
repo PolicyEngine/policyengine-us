@@ -1,0 +1,1 @@
+Fixed Kansas unemployment insurance to use the minimum and maximum weekly benefit in force when the claimant's benefit year began, once unemployment_insurance_benefit_year_start_day is entered (a negative day for a claim that continues from the year before), and stopped it refusing a real claim when wages above $131,072 lose a quarter that held only a few cents.

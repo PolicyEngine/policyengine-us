@@ -9,7 +9,7 @@
 # the earlier year also needs pay from some work since that year began (26 U.S.C.
 # 3304(a)(7)), which ks_ui_monetarily_eligible checks. Cases 37, 47 and 52 test that.
 #
-# Dates in Cases 1-13, 15-24, 31-40, 45, 47 and 49-54, except as a case says: the
+# Dates in Cases 1-13, 15-24, 31-40, 45, 47, 49-54 and 57, except as a case says: the
 # earlier claim was filed Monday, February 3, 2025, in a benefit year that began Sunday,
 # February 2. The new claim was filed Monday, February 9, 2026, in a year that began
 # Sunday, February 8. The new base period is October 2024 to September 2025.
@@ -815,7 +815,7 @@
     ks_ui_monetarily_eligible: [false]
     ks_ui: [0]
 
-- name: Case 27, a limit of the model, a later July 1's maximum raises the test.
+- name: Case 27, a later July 1's maximum does not raise a continuing claim's test.
   period: 2027
   input:
     people:
@@ -824,6 +824,7 @@
         ks_ui_base_period_wages: {2026: 21_500, 2027: 21_500}
         ks_ui_quarters_with_wages: {2026: 3}
         weeks_unemployed: {2026: 4, 2027: 4}
+        unemployment_insurance_benefit_year_start_day: {2026: 151, 2027: -215}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_303.99}
       person2:
@@ -831,6 +832,7 @@
         ks_ui_base_period_wages: {2026: 21_500, 2027: 21_500}
         ks_ui_quarters_with_wages: {2026: 3}
         weeks_unemployed: {2026: 4, 2027: 4}
+        unemployment_insurance_benefit_year_start_day: {2026: 151, 2027: -215}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_304}
     households:
@@ -841,16 +843,22 @@
     # The earlier claim was filed Monday, May 19, 2025, and this one Monday, June 1,
     # 2026. Its base period is January to December 2025: 16,000 in January-March and
     # 3,500 in April, before the earlier filing, and 2,000 in October. The rest of the
-    # pay since that filing came in March 2026. By law the weekly amount stays at the
-    # $637 maximum for the whole benefit year, so both met the test at 8 x 637 = 5,096.
-    # The model reads the January 1, 2027 maximum: 680 is capped at 663, and 8 x 663 =
-    # 5,304. 21,500 >= 30 x 663 = 19,890. (4 - 1) x 663 = 1,989, below 21,500 / 3.
-    # Person1 wrongly loses the 19,500. The 2,000 left is too little to qualify.
-    ks_ui_weekly_benefit_amount_with_all_wages: [663, 663]
-    ks_ui_weekly_benefit_amount: [165, 663]
-    ks_ui_meets_requalifying_test: [false, true]
-    ks_ui_monetarily_eligible: [false, true]
-    ks_ui: [0, 1_989]
+    # pay since that filing came in March 2026. The benefit year began on Sunday, May
+    # 31, day 151 of 2026 and 215 days before January 1, 2027. "All claims qualifying
+    # for payment at the maximum weekly benefit amount shall be paid at the maximum
+    # weekly benefit amount in effect when the benefit year to which the claim relates
+    # was first established" (K.S.A. 44-704(c)). That is $637, not the $663 in force on
+    # January 1, 2027. 4.25% x 16,000 = 680, capped at 637. Both meet 8 x 637 = 5,096;
+    # a test at 8 x 663 = 5,304 would refuse the first. 21,500 >= 30 x 637 = 19,110.
+    # The amount for the year is still a limit of the model. It charges a new waiting
+    # week in 2027: (4 - 1) x 637 = 1,911, below 21,500 / 3. By law one waiting week
+    # "within the benefit year" is enough (K.S.A. 44-705(d)(1)). It was served in 2026,
+    # so 2027 pays 4 x 637 = 2,548.
+    ks_ui_weekly_benefit_amount_with_all_wages: [637, 637]
+    ks_ui_weekly_benefit_amount: [637, 637]
+    ks_ui_meets_requalifying_test: [true, true]
+    ks_ui_monetarily_eligible: [true, true]
+    ks_ui: [1_911, 1_911]
 
 - name: Case 28, claimants above again, with the earlier year marked in both inputs.
   period: 2026
@@ -5089,7 +5097,7 @@
     ks_ui_maximum_benefit_amount: [1_650, 1_649, 1_650, 1_649, 1_650, 1_649]
     ks_ui: [1_485, 0, 1_485, 0, 1_485, 0]
 
-- name: Case 42, a limit of the model, January 1's minimum lowers the 30 x test.
+- name: Case 42, a claim filed from July 5, 2026 needs 30 x July 1's minimum.
   period: 2026
   input:
     people:
@@ -5101,6 +5109,7 @@
         ks_ui_base_period_wages_after_removal: 4_800
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
       person2:
@@ -5111,6 +5120,7 @@
         ks_ui_base_period_wages_after_removal: 4_800
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
@@ -5122,6 +5132,7 @@
         ks_ui_base_period_wages_after_removal: 4_800
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
     households:
@@ -5132,21 +5143,21 @@
     # The earlier claim was filed Monday, May 19, 2025, and this one Monday, July 6,
     # 2026. The earlier base period ended in December 2024. The new one is April 2025 to
     # March 2026: 15,000 in April-June 2025, before the earlier filing, and 2,400 in
-    # each of the next two quarters. 4.25% x 15,000 = 637.50, cut to 637 under the
-    # maximum of January 1 or of July 1, and 4,800 < 8 x 637 = 5,096. By law the claim
-    # has the 165 minimum of July 1, 2026, and the 4,800 left is below 30 x 165 = 4,950,
-    # so nothing is payable. The model reads January 1's 159, and 4,800 >= 30 x 159 =
-    # 4,770. 9 x 159 = 1,431, below 4,800 / 3. The claimant's earlier year is marked in
-    # each of the three ways.
+    # each of the next two quarters. 4.25% x 15,000 = 637.50, cut to 637, and 4,800 < 8
+    # x 637 = 5,096. The benefit year began on Sunday, July 5, day 186. The minimum is
+    # "25% of the maximum weekly benefit amount effective as of the beginning of the
+    # individual's benefit year" (K.S.A. 44-704(d)): 25% x 663 = 165.75, cut to 165,
+    # not January 1's 159. The 4,800 left is below 30 x 165 = 4,950, so nothing is
+    # payable. The claimant's earlier year is marked in each of the three ways.
     ks_ui_meets_requalifying_test: [false, false, false]
-    ks_ui_monetarily_eligible: [true, true, true]
+    ks_ui_monetarily_eligible: [false, false, false]
     ks_ui_weekly_benefit_amount_with_all_wages: [637, 637, 637]
-    ks_ui_weekly_benefit_amount: [159, 159, 159]
-    ks_ui_weekly_payable: [159, 159, 159]
+    ks_ui_weekly_benefit_amount: [165, 165, 165]
+    ks_ui_weekly_payable: [0, 0, 0]
     ks_ui_maximum_benefit_amount: [1_600, 1_600, 1_600]
-    ks_ui: [1_431, 1_431, 1_431]
+    ks_ui: [0, 0, 0]
 
-- name: Case 43, a limit of the model, a later July 1's minimum raises the 30 x test.
+- name: Case 43, a later July 1's minimum does not raise a continuing claim's 30 x test.
   period: 2027
   input:
     people:
@@ -5158,6 +5169,7 @@
         ks_ui_base_period_wages_after_removal: {2026: 4_800, 2027: 4_800}
         ks_ui_quarters_with_wages_after_removal: {2026: 2, 2027: 2}
         weeks_unemployed: {2026: 4, 2027: 4}
+        unemployment_insurance_benefit_year_start_day: {2026: 151, 2027: -215}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_800}
       person2:
@@ -5168,6 +5180,7 @@
         ks_ui_base_period_wages_after_removal: {2026: 4_950, 2027: 4_950}
         ks_ui_quarters_with_wages_after_removal: {2026: 2, 2027: 2}
         weeks_unemployed: {2026: 4, 2027: 4}
+        unemployment_insurance_benefit_year_start_day: {2026: 151, 2027: -215}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_950}
     households:
@@ -5178,17 +5191,21 @@
     # The earlier claim was filed Monday, May 19, 2025, and this one Monday, June 1,
     # 2026. The base period is January to December 2025: 16,000 in January-March, before
     # the earlier filing, and 4,800 or 4,950 in July-December, 2,500 of it in
-    # July-September. By law the 159 minimum lasts the whole benefit year, so both have
-    # a claim: 4,800 >= 30 x 159 = 4,770. The model reads the January 1, 2027 minimum,
-    # and 4,800 < 30 x 165 = 4,950. All six wage inputs are entered again for 2027. (4 -
-    # 1) x 165 = 495.
+    # July-September. The benefit year began on Sunday, May 31, 215 days before January
+    # 1, 2027. "The minimum weekly benefit amount shall apply through the benefit year,
+    # notwithstanding a change in the minimum weekly benefit amount" (K.S.A.
+    # 44-704(d)). So the minimum stays 159, and both have a claim: 4,800 >= 30 x 159 =
+    # 4,770. At January 1's 165 the first would miss 30 x 165 = 4,950. All six wage
+    # inputs are entered again for 2027. The amount for the year is still a limit of the
+    # model. It charges a new waiting week in 2027: (4 - 1) x 159 = 477. By law the
+    # week served in 2026 is enough (K.S.A. 44-705(d)(1)), so 2027 pays 4 x 159 = 636.
     ks_ui_meets_requalifying_test: [false, false]
-    ks_ui_monetarily_eligible: [false, true]
-    ks_ui_weekly_benefit_amount_with_all_wages: [663, 663]
-    ks_ui_weekly_benefit_amount: [165, 165]
-    ks_ui_weekly_payable: [0, 165]
+    ks_ui_monetarily_eligible: [true, true]
+    ks_ui_weekly_benefit_amount_with_all_wages: [637, 637]
+    ks_ui_weekly_benefit_amount: [159, 159]
+    ks_ui_weekly_payable: [159, 159]
     ks_ui_maximum_benefit_amount: [1_600, 1_650]
-    ks_ui: [0, 495]
+    ks_ui: [477, 477]
 
 - name: Case 44, wages left, entered for 2026, grow with incomes in 2027.
   period: 2027
@@ -6492,3 +6509,310 @@
     ks_ui_weekly_payable: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     ks_ui_maximum_benefit_amount: [800, 400, 400, 800, 400, 400, 800, 400, 400]
     ks_ui: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 55, 30 x July 1's minimum to the cent, for a claim filed in September.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 16_800
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 3_000
+        ks_ui_base_period_wages_after_removal: 4_800
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 263
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
+      person2:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 16_949.99
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 3_000
+        ks_ui_base_period_wages_after_removal: 4_949.99
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 263
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_949.99
+      person3:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 16_950
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 3_000
+        ks_ui_base_period_wages_after_removal: 4_950
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 263
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_950
+      person4:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 16_800
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 3_000
+        ks_ui_base_period_wages_after_removal: 4_800
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KS
+  output:
+    # The first three filed the earlier claim on Tuesday, September 2, 2025, and this
+    # one on Monday, September 21, 2026, in a benefit year that began Sunday, September
+    # 20, day 263. The earlier base period ended in March 2025. The new one is April
+    # 2025 to March 2026: 12,000 for work in July and August 2025, before the earlier
+    # filing, 3,000 later in that quarter, and 1,800, 1,949.99 or 1,950 in October-
+    # December. 4.25% x 15,000 = 637.50, cut to 637, and all are below 8 x 637 = 5,096,
+    # so the 12,000 is lost. 4.25% x 3,000 = 127.50, raised to the 165 of July 1, 2026.
+    # The wages left must reach 30 x 165 = 4,950. Only the third does: 9 x 165 = 1,485,
+    # below 4,950 / 3 = 1,650. The fourth has the first one's wages on the dates at the
+    # top of this file: 12,000 in January 2025, 3,000 later in that quarter and 1,800 in
+    # April-June. That benefit year began February 8, 2026, so the minimum is 159, 4,800
+    # >= 30 x 159 = 4,770, and 9 x 159 = 1,431. The day is left blank.
+    ks_ui_meets_requalifying_test: [false, false, false, false]
+    ks_ui_weekly_benefit_amount_with_all_wages: [637, 637, 637, 637]
+    ks_ui_weekly_benefit_amount: [165, 165, 165, 159]
+    ks_ui_monetarily_eligible: [false, false, true, true]
+    ks_ui: [0, 0, 1_485, 1_431]
+
+- name: Case 56, a claim that continues into 2027 keeps the wages it kept in 2026.
+  period: 2027
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        ks_ui_base_period_wages: {2026: 20_800, 2027: 20_800}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 5_200, 2027: 5_200}
+        ks_ui_base_period_wages_after_removal: {2026: 5_200, 2027: 5_200}
+        ks_ui_quarters_with_wages_after_removal: {2026: 1, 2027: 1}
+        weeks_unemployed: {2026: 1, 2027: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: 151, 2027: -215}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_200, 2027: 5_200}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        ks_ui_base_period_wages: {2026: 20_696, 2027: 20_696}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 5_096, 2027: 5_096}
+        ks_ui_base_period_wages_after_removal: {2026: 5_096, 2027: 5_096}
+        ks_ui_quarters_with_wages_after_removal: {2026: 1, 2027: 1}
+        weeks_unemployed: {2026: 1, 2027: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: 151, 2027: -215}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_096, 2027: 5_096}
+      person3:
+        ks_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        ks_ui_base_period_wages: {2026: 20_695.99, 2027: 20_695.99}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 5_095.99, 2027: 5_095.99}
+        ks_ui_base_period_wages_after_removal: {2026: 5_095.99, 2027: 5_095.99}
+        ks_ui_quarters_with_wages_after_removal: {2026: 1, 2027: 1}
+        weeks_unemployed: {2026: 1, 2027: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: 151, 2027: -215}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_095.99, 2027: 5_095.99}
+      person4:
+        ks_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        ks_ui_base_period_wages: {2026: 20_800, 2027: 20_800}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 5_200, 2027: 5_200}
+        ks_ui_base_period_wages_after_removal: {2026: 5_200, 2027: 5_200}
+        ks_ui_quarters_with_wages_after_removal: {2026: 1, 2027: 1}
+        weeks_unemployed: {2026: 0, 2027: 13}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_200, 2027: 5_200}
+      person5:
+        ks_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        ks_ui_base_period_wages: {2026: 20_904, 2027: 20_904}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 5_304, 2027: 5_304}
+        ks_ui_base_period_wages_after_removal: {2026: 5_304, 2027: 5_304}
+        ks_ui_quarters_with_wages_after_removal: {2026: 1, 2027: 1}
+        weeks_unemployed: {2026: 0, 2027: 13}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_304, 2027: 5_304}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # The first three have the dates of Case 27. Their base period is January to
+    # December 2025: 15,600 in January-March, before the earlier filing, and 5,200,
+    # 5,096 or 5,095.99 in October-December. 4.25% x 15,600 = 663, capped at the 637 in
+    # force on May 31, 2026. The test is 8 x 637 = 5,096. The first two meet it and keep
+    # all the wages: 20,800 and 20,696 >= 30 x 637 = 19,110. They get a third, 6,933 and
+    # 6,898, which thirteen weeks of 637 reach with or without a new waiting week. The
+    # third is a cent short, loses the 15,600 and has one quarter left. The last two are
+    # new claims, filed Monday, February 8, 2027 after one filed Monday, February 2,
+    # 2026, and leave the day blank. Their base period is October 2025 to September
+    # 2026: 15,600 in October-December, and 5,200 or 5,304 in April-June. The maximum is
+    # 663, and the test 8 x 663 = 5,304. The fourth falls short and has one quarter
+    # left. The fifth meets it: 20,904 >= 30 x 663 = 19,890, and 12 x 663 = 7,956, held
+    # to 20,904 / 3 = 6,968.
+    ks_ui_weekly_benefit_amount_with_all_wages: [637, 637, 637, 663, 663]
+    ks_ui_meets_requalifying_test: [true, true, false, false, true]
+    ks_ui_monetarily_eligible: [true, true, false, false, true]
+    ks_ui: [6_933, 6_898, 0, 0, 6_968]
+
+- name: Case 57, quarters that held only a cent, lost from wages above $131,072.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 140_000
+        ks_ui_base_period_wages: 141_200.02
+        ks_ui_quarters_with_wages: 3
+        ks_ui_high_quarter_wages_after_removal: 140_000
+        ks_ui_base_period_wages_after_removal: 141_200.01
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200.01
+      person2:
+        ks_ui_high_quarter_wages: 300_000
+        ks_ui_base_period_wages: 301_200.04
+        ks_ui_quarters_with_wages: 4
+        ks_ui_high_quarter_wages_after_removal: 300_000
+        ks_ui_base_period_wages_after_removal: 301_200.02
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200.02
+      person3:
+        ks_ui_high_quarter_wages: 100_000
+        ks_ui_base_period_wages: 101_200.02
+        ks_ui_quarters_with_wages: 3
+        ks_ui_high_quarter_wages_after_removal: 100_000
+        ks_ui_base_period_wages_after_removal: 101_200.01
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200.01
+      person4:
+        ks_ui_high_quarter_wages: 100_000
+        ks_ui_base_period_wages: 101_200.01
+        ks_ui_quarters_with_wages: 3
+        ks_ui_high_quarter_wages_after_removal: 100_000
+        ks_ui_base_period_wages_after_removal: 101_200.01
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200.01
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KS
+  output:
+    # The first was paid 140,000 in October 2024 for September work, a cent in January
+    # 2025, before the earlier filing, and 1,200.01 in July-September. 1,200.01 < 8 x
+    # 637 = 5,096, so the cent is lost, and the quarter with it. Amounts this large are
+    # stored in steps of 1.6 cents, and 141,200.02 and 141,200.01 are stored alike. That
+    # must not refuse the claim: 141,200.01 >= 30 x 637 = 19,110, and 9 x 637 = 5,733.
+    # The second was paid a cent in each of October-December 2024 and January 2025, a
+    # commission of 300,000 in April 2025 for work done by September 2024, as in Case
+    # 54, and 1,200.02 in July-September. Both cents are lost, with their quarters. The
+    # third is the first with 100,000, and amounts of that size are stored exactly to
+    # the cent. The fourth is an entry that can't happen, on purpose: a quarter
+    # disappears but no wages do. Below $131,072 the model still refuses it.
+    ks_ui_meets_requalifying_test: [false, false, false, false]
+    ks_ui_weekly_benefit_amount: [637, 637, 637, 637]
+    ks_ui_monetarily_eligible: [true, true, true, false]
+    ks_ui: [5_733, 5_733, 5_733, 0]
+
+- name: Case 58, 30 x the maximums and 8 x July 1's minimum, a cent on either side.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 19_109.99
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person2:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 19_110
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person3:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 19_110.01
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person4:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 19_889.99
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person5:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 19_890
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person6:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 19_890.01
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person7:
+        ks_ui_high_quarter_wages: 3_700
+        ks_ui_base_period_wages: 5_019.99
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 1_319.99
+        ks_ui_base_period_wages_after_removal: 1_319.99
+        ks_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_319.99
+      person8:
+        ks_ui_high_quarter_wages: 3_700
+        ks_ui_base_period_wages: 5_020
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 1_320
+        ks_ui_base_period_wages_after_removal: 1_320
+        ks_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_320
+      person9:
+        ks_ui_high_quarter_wages: 3_700
+        ks_ui_base_period_wages: 5_020.01
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 1_320.01
+        ks_ui_base_period_wages_after_removal: 1_320.01
+        ks_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_320.01
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: KS
+  output:
+    # The first six are first claims. 4.25% x 16,000 = 680. For a benefit year from June
+    # 28, 2026, day 179, the maximum is 637, and 30 x 637 = 19,110. For one from July 5,
+    # day 186, it is 663, and 30 x 663 = 19,890. Ten weeks pay 9 x 637 = 5,733 or 9 x
+    # 663 = 5,967, below a third of the wages. The last three have the dates of Case 42:
+    # 3,700 in April and early May 2025, before the earlier filing, and 1,319.99, 1,320
+    # or 1,320.01 in October-December. 4.25% x 3,700 = 157.25, raised to 165, and the
+    # test is 8 x 165 = 1,320. The seventh is a cent short, loses the 3,700 and has one
+    # quarter left. The last two keep all the wages: 5,020 >= 30 x 165 = 4,950, and 9 x
+    # 165 = 1,485, below 5,020 / 3.
+    ks_ui_weekly_benefit_amount: [637, 637, 637, 663, 663, 663, 165, 165, 165]
+    ks_ui_meets_requalifying_test: [true, true, true, true, true, true, false, true, true]
+    ks_ui_monetarily_eligible: [false, true, true, false, true, true, false, true, true]
+    ks_ui: [0, 5_733, 5_733, 0, 5_967, 5_967, 0, 1_485, 1_485]
