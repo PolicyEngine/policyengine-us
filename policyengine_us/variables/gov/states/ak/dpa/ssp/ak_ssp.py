@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dpa.ssp.ak_ssp_countable_income import (
+    _ak_ssp_cash_budgets,
+)
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
 )
@@ -46,7 +49,11 @@ class ak_ssp(Variable):
         minimum = 0
         if 2018 <= period.start.year < 2020:
             minimum = parameters(period).gov.states.ak.dpa.ssp.minimum_payment / shares
-        supplement = min_(payment_standard, max_(minimum, standard - income))
+        # 7 AAC 40.370(f) limits payment to what the applicant would
+        # receive with SSI, including the spouse's net contribution.
+        _, cap_income = _ak_ssp_cash_budgets(person, period, parameters)
+        payment_income = max_(income, np.floor(cap_income + 0.5))
+        supplement = min_(payment_standard, max_(minimum, standard - payment_income))
         # Preserve the existing institutional payment calculation while
         # 7 AAC 40.395 and DPA 452-5 remain unreconciled.
         institutional = max_(

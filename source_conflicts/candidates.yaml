@@ -140,6 +140,39 @@ candidates:
     - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_eligible.py
     prs: []
   state: unreviewed
+- id: us-ak:apa-ineligible-spouse-income
+  program: ak_ssp
+  question: Does small spousal income count when the applicant's own income is outside SSI standards?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 40.060(a), application for SSI
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.060&secEnd=7.40.060
+  - kind: regulation
+    citation: 7 AAC 40.330(b)(2), available income of an ineligible spouse
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.330&secEnd=7.40.330
+  - kind: regulation
+    citation: 20 CFR 416.1163(d)(1), spousal deeming threshold
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-2 A, financial responsibility
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-2_financial_responsibility.htm
+    url: null
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-3, SSI and APA deeming
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-3_ssi_and_apa_deeming.htm
+    url: null
+  readings:
+    statute: For applicants outside SSI income standards the regulation incorporates the federal rule. No income is deemed when remaining spousal income does not exceed the difference between the couple and individual rates.
+    other: The manual combines the spouses' available income without stating this exception.
+  example: In January 2026 monthly pensions of $1,320 and $200 give $1,300 countable and a $215 payment under the regulation, compared with $1,500 and $15 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11627
+  state: ruled
+  note: The model follows the Alaska regulation and applies the payment cap in 7 AAC 40.370(f).
 - id: us-ak:ccap-developmental-disability-verification
   program: child-care-assistance
   years:

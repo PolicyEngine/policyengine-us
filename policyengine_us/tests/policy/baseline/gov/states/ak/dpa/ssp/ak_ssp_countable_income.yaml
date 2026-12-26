@@ -52,9 +52,10 @@
       second: {members: [c, d], state_code: AK}
       third: {members: [e, f], state_code: AK}
   output:
-    # 1,000 + (1,300 - 475 - 65)/2, 994 + (200 - 65)/2, 1,100 + 200 - 20
-    ak_ssp_countable_income: [1_380, 0, 1_062, 0, 1_280, 0]
-    ak_ssp: [135, 0, 453, 0, 235, 0]
+    # 1,000 + (1,300 - 475 - 65)/2, 994 + (200 - 65)/2, 1,100 - 20
+    # Third payment capped at 1,515 - 994 - 200 under 7 AAC 40.370(f).
+    ak_ssp_countable_income: [1_380, 0, 1_062, 0, 1_080, 0]
+    ak_ssp: [135, 0, 453, 0, 321, 0]
 
 - name: Medicaid nursing home resident excludes the spouse's pension at home
   period: 2026-01
@@ -89,6 +90,23 @@
     ak_ssp_countable_income: [994, 0]
     # The individual standard would pay $362 under 7 AAC 40.240(c)(3).
     ak_ssp: [521, 0]
+
+- name: Above SSI standards a small spouse pension is excluded and the cap does not bind
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70, pension_income: 15_840}
+      spouse: {age: 60, pension_income: 2_400}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    # 1,515 - (1,320 - 20) is less than the $321 cap.
+    ak_ssp_countable_income: [1_300, 0]
+    ak_ssp: [215, 0]
 
 - name: September after the annual working student allowance is spent
   period: 2026-09
