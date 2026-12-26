@@ -3,6 +3,7 @@
 
 - name: Undocumented child eligible for Apple Health Kids but NOT federal Medicaid
   period: 2024
+  absolute_error_margin: 0.01
   input:
     age: 10
     immigration_status: UNDOCUMENTED
@@ -11,10 +12,11 @@
   output:
     wa_apple_health_kids_eligible: true
     is_medicaid_eligible: false
-    wa_apple_health_group: CHILD
+    wa_apple_health_cost_if_enrolled: 4_233.79
 
 - name: Undocumented adult eligible for Expansion but NOT federal Medicaid
   period: 2025
+  absolute_error_margin: 0.01
   input:
     age: 30
     immigration_status: UNDOCUMENTED
@@ -24,7 +26,7 @@
   output:
     wa_apple_health_expansion_eligible: true
     is_medicaid_eligible: false
-    wa_apple_health_group: EXPANSION_ADULT
+    wa_apple_health_cost_if_enrolled: 9_186.96  # 8,623.01 x 16,486 / 15,474
 
 - name: US citizen child eligible through BOTH Apple Health Kids AND federal Medicaid
   period: 2024

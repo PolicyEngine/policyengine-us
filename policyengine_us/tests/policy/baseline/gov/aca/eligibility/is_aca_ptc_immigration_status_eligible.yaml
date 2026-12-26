@@ -109,3 +109,144 @@
     state_code: KY
   output:
     is_aca_ptc_immigration_status_eligible: false
+
+# 26 U.S.C. 36B(e)(2) before 2027: citizens, nationals and every alien lawfully
+# present. 45 CFR 155.20 counts the qualified noncitizens of 8 U.S.C. 1641(b) and
+# (c) in paragraph (1) and TPS in paragraph (5), and leaves out DACA in
+# paragraph (14).
+- name: In 2026, every status but DACA and undocumented meets the immigration requirement.
+  period: 2026
+  input:
+    people:
+      citizen:
+        immigration_status: CITIZEN
+      legal_permanent_resident:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        immigration_status: REFUGEE
+      asylee:
+        immigration_status: ASYLEE
+      deportation_withheld:
+        immigration_status: DEPORTATION_WITHHELD
+      cuban_haitian_entrant:
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+      conditional_entrant:
+        immigration_status: CONDITIONAL_ENTRANT
+      paroled_one_year:
+        immigration_status: PAROLED_ONE_YEAR
+      undocumented:
+        immigration_status: UNDOCUMENTED
+      daca:
+        immigration_status: DACA
+      tps:
+        immigration_status: TPS
+      cofa_resident:
+        immigration_status: COFA_RESIDENT
+      t_status_or_prima_facie_application:
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      qualified_battered_noncitizen:
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    households:
+      household:
+        members:
+          - citizen
+          - legal_permanent_resident
+          - refugee
+          - asylee
+          - deportation_withheld
+          - cuban_haitian_entrant
+          - conditional_entrant
+          - paroled_one_year
+          - undocumented
+          - daca
+          - tps
+          - cofa_resident
+          - t_status_or_prima_facie_application
+          - qualified_battered_noncitizen
+        state_code: CA
+  output:
+    is_aca_ptc_immigration_status_eligible:
+      - true # CITIZEN
+      - true # LEGAL_PERMANENT_RESIDENT
+      - true # REFUGEE
+      - true # ASYLEE
+      - true # DEPORTATION_WITHHELD
+      - true # CUBAN_HAITIAN_ENTRANT
+      - true # CONDITIONAL_ENTRANT
+      - true # PAROLED_ONE_YEAR
+      - false # UNDOCUMENTED
+      - false # DACA
+      - true # TPS
+      - true # COFA_RESIDENT
+      - true # T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      - true # QUALIFIED_BATTERED_NONCITIZEN
+
+# 26 U.S.C. 36B(e)(2)(B)(i)-(iii), added by Public Law 119-21, section 71301(b):
+# permanent residents, Cuban and Haitian entrants and Compact of Free
+# Association residents. Citizens stay in through (e)(2)(A).
+- name: In 2027, only citizens and the three eligible alien groups meet the immigration requirement.
+  period: 2027
+  input:
+    people:
+      citizen:
+        immigration_status: CITIZEN
+      legal_permanent_resident:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        immigration_status: REFUGEE
+      asylee:
+        immigration_status: ASYLEE
+      deportation_withheld:
+        immigration_status: DEPORTATION_WITHHELD
+      cuban_haitian_entrant:
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+      conditional_entrant:
+        immigration_status: CONDITIONAL_ENTRANT
+      paroled_one_year:
+        immigration_status: PAROLED_ONE_YEAR
+      undocumented:
+        immigration_status: UNDOCUMENTED
+      daca:
+        immigration_status: DACA
+      tps:
+        immigration_status: TPS
+      cofa_resident:
+        immigration_status: COFA_RESIDENT
+      t_status_or_prima_facie_application:
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      qualified_battered_noncitizen:
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    households:
+      household:
+        members:
+          - citizen
+          - legal_permanent_resident
+          - refugee
+          - asylee
+          - deportation_withheld
+          - cuban_haitian_entrant
+          - conditional_entrant
+          - paroled_one_year
+          - undocumented
+          - daca
+          - tps
+          - cofa_resident
+          - t_status_or_prima_facie_application
+          - qualified_battered_noncitizen
+        state_code: CA
+  output:
+    is_aca_ptc_immigration_status_eligible:
+      - true # CITIZEN
+      - true # LEGAL_PERMANENT_RESIDENT
+      - false # REFUGEE
+      - false # ASYLEE
+      - false # DEPORTATION_WITHHELD
+      - true # CUBAN_HAITIAN_ENTRANT
+      - false # CONDITIONAL_ENTRANT
+      - false # PAROLED_ONE_YEAR
+      - false # UNDOCUMENTED
+      - false # DACA
+      - false # TPS
+      - true # COFA_RESIDENT
+      - false # T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      - false # QUALIFIED_BATTERED_NONCITIZEN

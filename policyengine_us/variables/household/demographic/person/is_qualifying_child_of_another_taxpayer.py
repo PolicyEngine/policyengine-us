@@ -18,7 +18,11 @@ class is_qualifying_child_of_another_taxpayer(Variable):
         "EITC test skips the support test (IRC 32(c)(3)(A)), so a person "
         "nobody can claim, because they pay for their own support, can still "
         "be a parent's qualifying child. The model doesn't find that parent. "
-        "Set this variable directly for such a person."
+        "Set this variable directly for such a person. Whoever enters this "
+        "variable for one person has to enter it for every person in the run: "
+        "once one person has an entry, everybody without one reads as false "
+        "instead of getting the calculated value "
+        "(policyengine-core issue 810)."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t26/s32/#c-1-B",
