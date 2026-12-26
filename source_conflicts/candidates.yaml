@@ -39705,3 +39705,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-ne:snap-self-employment-actual-costs
+  program: snap
+  years:
+    from: 2019
+    to: 2020
+    type: calendar
+  question: Before July 4, 2020, could a Nebraska household deduct actual self-employment costs for SNAP when a tax return verified its income?
+  sources:
+  - kind: regulation
+    citation: 475 NAC 3-002.04B1, effective May 21, 2016
+    url: https://web.archive.org/web/20170207031304/http://www.sos.ne.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-475/Chapter-3.pdf#page=45
+  - kind: guidance
+    citation: Nebraska State Options Report LB171 for SNAP, November 2019, item 5
+    url: https://govdocs.nebraska.gov/epubs/H8075/B003-2019.pdf#page=7
+  readings:
+    statute: The regulation in force until July 4, 2020 gives 49% of gross income and, except for income from boarders, no route to actual costs.
+    other: The agency's report says that actual deductions are allowed if income is verified with a tax return.
+  example: In January 2020, a household with $24,000 in gross income and $15,000 of costs on its tax return deducts $11,760 under the regulation and $15,000 under the report.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/self_employment/expense_based_deduction_applies.yaml
+    prs: []
+  state: unreviewed
+  note: The model follows the regulation until July 4, 2020, over the agency's November 2019 report. The deduction reads January 1, so this choice changes 2020 only.
