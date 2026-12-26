@@ -25,13 +25,18 @@ def family_heads(person, year):
     parent[first[shared]] = True
     parent[second[shared]] = True
     # A tax unit head of 18 in secondary school isn't their own child.
-    return (
+    filer = person("is_tax_unit_head_or_spouse", year)
+    tested = (
         person("is_tax_unit_head", year)
         & ~minor
-        & tax.any(child & ~person("is_tax_unit_head_or_spouse", year))
+        & tax.any(child & ~filer)
         & (tax.min(unit) == tax.max(unit))
         & ~tax.any(married_across_units | parent)
     )
+    # Keep one test for everybody if a student with a return or parents of a
+    # common child would be in none of the tested families.
+    left_out = parent | (child & filer & ~tested)
+    return tested & ~person.spm_unit.any(left_out)
 
 
 def separate_family_test(equity, heads):
