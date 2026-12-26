@@ -93,3 +93,671 @@
     meets_snap_non_parent_student_exception:
       2024-10: false
       2024-11: true
+
+# 7 USC 2015(e)(6), 7 CFR 273.5(b)(3). Unless the student qualifies,
+# exclude both the student and their wages. Keep the full cash grant.
+# FY 2027 USDA COLA, 7 CFR 273.10(e)(2): subtract 30% of net income
+# rounded up from the maximum. October uses the repository forecast
+# (342.578 / 333.952). Annual SNAP = 9 January + 3 October payments.
+
+- name: AR student aged 19 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: AR student aged 19 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: AR student aged 18 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: AR student aged 18 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: TN student aged 19 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: TN}
+  output:
+    tanf: 252 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $252 less $217/$223 leaves $35/$29 for three.
+    snap: 797 * 9 + 819 * 3
+
+- name: TN student aged 19 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: TN}
+  output:
+    tanf: 438 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $438 less $217/$223 leaves $221/$215 for three.
+    snap: 741 * 9 + 763 * 3
+
+- name: TN student aged 18 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: TN}
+  output:
+    tanf: 252 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $252 less $217/$223 leaves $35/$29 for three.
+    snap: 797 * 9 + 819 * 3
+
+- name: TN student aged 18 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: TN}
+  output:
+    tanf: 438 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $438 less $217/$223 leaves $221/$215 for three.
+    snap: 741 * 9 + 763 * 3
+
+- name: WI student aged 19 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student aged 19 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student aged 18 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student aged 18 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: CA student aged 19 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: CA}
+  output:
+    tanf: 866 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $866 less $217/$223 leaves $649/$643 for three.
+    snap: 613 * 9 + 635 * 3
+
+- name: CA student aged 19 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: CA}
+  output:
+    tanf: 1441 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $1441 less $217/$223 leaves $1224/$1218 for three.
+    snap: 440 * 9 + 462 * 3
+
+- name: CA student aged 18 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: CA}
+  output:
+    tanf: 866 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $866 less $217/$223 leaves $649/$643 for three.
+    snap: 613 * 9 + 635 * 3
+
+- name: CA student aged 18 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: CA}
+  output:
+    tanf: 1441 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $1441 less $217/$223 leaves $1224/$1218 for three.
+    snap: 440 * 9 + 462 * 3
+
+- name: AR student aged 17 earning $21000 on a separate return, under 18
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 17
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # Minor student earnings excluded, $204 below both deductions.
+    snap: 1023 * 9 + 1049 * 3
+
+- name: AR student aged 19 earning $21000 on a separate return, reported TANF
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+        receives_tanf: true
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # $1,750 x 80% + $204 less $229/$235 leaves $1,375/$1,369.
+    snap: 610 * 9 + 638 * 3
+
+- name: AR student aged 19 earning $21000 on a separate return, meets work threshold
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 20
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # $1,750 x 80% + $204 less $229/$235 leaves $1,375/$1,369.
+    snap: 610 * 9 + 638 * 3
+
+- name: WI student aged 18 earning $0 on a separate return, also in secondary school
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+        is_in_secondary_school: true
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # $653 less $229/$235 leaves $424/$418 for four.
+    snap: 895 * 9 + 923 * 3
+
+- name: Arkansas student parent with a three-year-old receives TEA
+  period: 2027
+  input:
+    people:
+      student:
+        age: 21
+        is_full_time_college_student: true
+        own_children_in_household: 1
+      child: {age: 3}
+    tax_units:
+      family: {members: [student, child]}
+    marital_units:
+      student: {members: [student]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [student, child]}
+    households:
+      home: {members: [student, child], state_code: AR}
+  output:
+    tanf: 162 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+    # $162 is below the standard deduction. Both get the full allotment.
+    snap: 562 * 9 + 576 * 3
+
+- name: Massachusetts student in month eight of pregnancy receives TAFDC
+  period: 2027
+  input:
+    age: 21
+    state_code: MA
+    is_full_time_college_student: true
+    is_pregnant: true
+    current_pregnancy_month: 8
+  output:
+    tanf: 604 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: true
+    # $604 less $217/$223 leaves $387/$381. Subtract $117/$115 from $306/$313.
+    snap: 189 * 9 + 198 * 3

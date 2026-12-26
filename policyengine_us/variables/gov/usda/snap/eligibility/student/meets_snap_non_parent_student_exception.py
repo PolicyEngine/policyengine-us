@@ -1,10 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class meets_snap_non_parent_student_exception(Variable):
     value_type = bool
     entity = Person
     label = "Meets a SNAP student exception other than the parent exceptions"
+    documentation = (
+        "The household grant does not identify each TANF recipient. The "
+        "estimate can miss a grown child a state keeps in the assistance "
+        "unit or an adult relative receiving aid for a child. Enter the "
+        "student's annual tanf_person amount to specify receipt."
+    )
     definition_period = MONTH
     defined_for = "is_snap_higher_ed_student"
     reference = (
@@ -46,8 +53,17 @@ class meets_snap_non_parent_student_exception(Variable):
         meets_work_hours_exception = person("meets_snap_work_exception", year)
 
         # Exception 6: Receiving TANF benefits (part A of title IV)
-        tanf = person("tanf_person", year)
-        receives_tanf = (tanf > 0) | (add(person.spm_unit, year, ["receives_tanf"]) > 0)
+        receives_tanf = person("tanf_person", year) > 0
+        if not has_input_for_period(person.simulation, "tanf_person", year):
+            # A calculated share includes everyone. TANF's demographic
+            # test covers pregnancy and its secondary-school age rule.
+            heads_family = person("is_tax_unit_head_or_spouse", year) & (
+                person.tax_unit("tax_unit_children", year) > 0
+            )
+            parent = person("is_parent", year) | heads_family
+            child_or_pregnant = person("is_person_demographic_tanf_eligible", period)
+            receives_tanf = receives_tanf & (parent | child_or_pregnant)
+        reported_tanf = add(person.spm_unit, year, ["receives_tanf"]) > 0
 
         return (
             meets_age_exception
@@ -55,4 +71,5 @@ class meets_snap_non_parent_student_exception(Variable):
             | meets_program_placement_exception
             | meets_work_hours_exception
             | receives_tanf
+            | reported_tanf
         )
