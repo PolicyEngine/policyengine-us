@@ -1,16 +1,32 @@
-- name: The model starts counting Pennsylvania rebate rent in 2025.
+- name: A 2024 renter can claim the rebate with or without cash assistance.
   period: 2024
   input:
-    state_code: PA
-    age: 65
-    rent: 6_000
-    pa_property_tax_or_rent_rebate_public_assistance_months: 8
+    people:
+      unspecified:
+        age: 66
+        taxable_private_pension_income: 7_000
+        ssi: 0
+        rent: 6_000
+      assisted:
+        age: 66
+        taxable_private_pension_income: 7_000
+        ssi: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 8
+    tax_units:
+      unspecified: {members: [unspecified]}
+      assisted: {members: [assisted]}
+    households:
+      unspecified: {members: [unspecified], state_code: PA}
+      assisted: {members: [assisted], state_code: PA}
   output:
-    # Before the modeled start, no claimant or amount.
-    pa_property_tax_or_rent_rebate_claimant_eligible: false
-    pa_property_tax_or_rent_rebate_countable_rent: 0
-    pa_property_tax_or_rent_rebate_eligible: false
-    pa_property_tax_or_rent_rebate: 0
+    # The $1,000 cap for income up to $8,000 applies from claim year 2023.
+    # https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=12
+    # Full rent gives $1,200 before the cap. Four months give $2,000 x 20%.
+    pa_property_tax_or_rent_rebate_claimant_eligible: [true, true]
+    pa_property_tax_or_rent_rebate_countable_rent: [6000, 2000]
+    pa_property_tax_or_rent_rebate_eligible: [true, true]
+    pa_property_tax_or_rent_rebate: [1000, 400]
 
 - name: Only a renter reporting eight months loses rent in 2025.
   period: 2025

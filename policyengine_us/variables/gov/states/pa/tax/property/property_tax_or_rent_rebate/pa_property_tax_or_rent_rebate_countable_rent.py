@@ -19,7 +19,7 @@ class pa_property_tax_or_rent_rebate_countable_rent(Variable):
         "dfo-03.pdf#page=54",
     )
 
-    def formula_2025_01_01(tax_unit, period, parameters):
+    def formula(tax_unit, period, parameters):
         person = tax_unit.members
         months = np.clip(
             person("pa_property_tax_or_rent_rebate_public_assistance_months", period),

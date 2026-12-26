@@ -10,7 +10,7 @@ class pa_property_tax_or_rent_rebate_claimant_eligible(Variable):
     # Taxpayer Relief Act, section 1303, definition of claimant
     reference = "https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2006/1/0001..HTM"
 
-    def formula_2025_01_01(person, period, parameters):
+    def formula(person, period, parameters):
         p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         age = person("age", period.this_year)

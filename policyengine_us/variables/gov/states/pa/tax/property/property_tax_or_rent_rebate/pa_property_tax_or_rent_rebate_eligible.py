@@ -9,7 +9,7 @@ class pa_property_tax_or_rent_rebate_eligible(Variable):
     reference = "https://www.pa.gov/agencies/revenue/ptrr"
     defined_for = StateCode.PA
 
-    def formula_2025_01_01(tax_unit, period, parameters):
+    def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
         claimant_eligible = tax_unit.members(
             "pa_property_tax_or_rent_rebate_claimant_eligible", period
