@@ -8,6 +8,7 @@
     medicaid_category: INFANT
     is_chip_eligible: false
     medicaid_cost: 10_000
+    snap: 0
   output:
     federal_benefit_cost: 7_690
     state_benefit_cost: 2_310
@@ -20,6 +21,7 @@
     is_chip_eligible: true
     is_medicaid_eligible: false
     chip: 5_000
+    snap: 0
   output:
     federal_benefit_cost: 3_250
     state_benefit_cost: 1_750
@@ -30,6 +32,7 @@
     state_code: MS
     is_medicaid_eligible: false
     is_chip_eligible: false
+    snap: 0
   output:
     federal_benefit_cost: 0
     state_benefit_cost: 0
@@ -49,6 +52,10 @@
         is_medicaid_eligible: false
         is_chip_eligible: true
         chip: 4_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        snap: 0
     households:
       household:
         members: [parent, child]
@@ -68,6 +75,7 @@
     msp_category: QI
     base_part_a_premium: 0
     base_part_b_premium: 2_434.8
+    snap: 0
   output:
     federal_benefit_cost: 2_434.8
     state_benefit_cost: 0
@@ -83,6 +91,7 @@
     msp_category: QMB
     base_part_a_premium: 0
     base_part_b_premium: 2_434.8
+    snap: 0
   output:
     # MSP cost: $2,434.80 Part B premium + 20% of $18,983 CMS Medicare
     # spending per enrollee (2026) = $6,231.40, split at CA's 50% FMAP.

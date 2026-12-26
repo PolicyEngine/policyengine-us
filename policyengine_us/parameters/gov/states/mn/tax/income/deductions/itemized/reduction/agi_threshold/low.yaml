@@ -12,10 +12,22 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(1)
-    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.5
-  - title: Minnesota Statutes, 290.0123 Subd. 6.Inflation adjustment.
-    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.6
+  - title: Minnesota Statutes 2019, section 290.0122, subdivision 2
+    href: https://www.revisor.mn.gov/statutes/2019/cite/290.0122#stat.290.0122.2
+  - title: Minnesota Laws 2019, First Special Session, chapter 6, article 1, section 16
+    href: https://www.revisor.mn.gov/laws/2019/1/Session+Law/Chapter/6/
+  - title: 2019 Minnesota Schedule M1SA, Worksheet for Line 26, step 6
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1sa_19.pdf#page=7
+  - title: 2020 Minnesota Schedule M1SA, Worksheet for Line 26, step 6
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1sa_20.pdf#page=8
+  - title: Minnesota Statutes 2021, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (b), (d), tax year 2021
+    href: https://www.revisor.mn.gov/statutes/2021/cite/290.0122#stat.290.0122.2
+  - title: Minnesota Statutes 2022, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (b), (d), tax year 2022
+    href: https://www.revisor.mn.gov/statutes/2022/cite/290.0122#stat.290.0122.2
+  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(1), (c), (e), tax years 2023 and later
+    href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.2
+  - title: 2021 Minnesota Form M1 instructions, Itemized Deductions
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf#page=3
   - title: 2021 Minnesota Schedule M1SA form, Worksheet for Line 26
     href: https://taxsim.nber.org/historical_state_tax_forms/MN/2021/m1sa_21.pdf#page=7
   - title: 2022 Minnesota Schedule M1SA form, Worksheet for Line 26
@@ -24,45 +36,64 @@ metadata:
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-23.pdf#page=8
   - title: 2024 Minnesota Schedule M1SA form, Worksheet for Line 26
     href: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1sa-24.pdf#page=8
-  - title: 2025 Minnesota M1 form instructions
-    href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1-inst-25.pdf#page=4
+  - title: 2025 Minnesota Form M1 instructions, Itemized Deductions
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf#page=4
   - title: 2025 Schedule M1SA, Minnesota Itemized Deductions
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf
   - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0122 Subd. 2 Itemized Deduction Limitation
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=1
+  - title: 2026 Minnesota Schedule M1SA, Line 28 instructions, Worksheets A and B for Line 28 - Itemized Deduction Limitation
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=9
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, Itemized Deduction Limitation
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=1
 
 JOINT:
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 HEAD_OF_HOUSEHOLD:
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 SURVIVING_SPOUSE:
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 SINGLE:
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 SEPARATE:
+  2019-01-01: 97_325
+  2020-01-01: 98_925
   2021-01-01: 99_925
   2022-01-01: 103_025
   2023-01-01: 110_325
   2024-01-01: 116_250
   2025-01-01: 119_475
   2026-01-01: 122_200
+  2027-01-01: 126_175

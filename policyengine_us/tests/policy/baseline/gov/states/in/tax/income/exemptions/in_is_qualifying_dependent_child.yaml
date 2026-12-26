@@ -44,3 +44,23 @@
     is_full_time_student: true
   output:
     in_is_qualifying_dependent_child: false
+
+- name: Dependent who is not a child or ward of a filer does not qualify.
+  period: 2026
+  input:
+    state_code: IN
+    is_tax_unit_dependent: true
+    age: 10
+    in_is_child_or_ward_of_filer: false
+  output:
+    in_is_qualifying_dependent_child: false
+
+- name: Dependent child or ward of a filer under 19 qualifies.
+  period: 2026
+  input:
+    state_code: IN
+    is_tax_unit_dependent: true
+    age: 10
+    in_is_child_or_ward_of_filer: true
+  output:
+    in_is_qualifying_dependent_child: true

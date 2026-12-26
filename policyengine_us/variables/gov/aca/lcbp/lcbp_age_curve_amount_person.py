@@ -11,7 +11,7 @@ class lcbp_age_curve_amount_person(Variable):
 
     def formula(person, period, parameters):
         state_code = person.household("state_code_str", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         base_cost = person.household("lcbp_age_0", period)
 
         p = parameters(period).gov.aca.age_curves

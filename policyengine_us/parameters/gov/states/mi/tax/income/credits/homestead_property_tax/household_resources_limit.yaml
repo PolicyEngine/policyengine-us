@@ -2,11 +2,6 @@ description: Michigan limits total household resources to this amount under the 
 metadata:
   unit: currency-USD
   period: year
-  uprating:
-    parameter: gov.irs.uprating
-    rounding:
-      type: downwards
-      interval: 100
   label: Michigan homestead property tax credit household resources limit
   reference:
     - title: Michigan Income Tax Act 206.520 - (8)
@@ -15,8 +10,8 @@ metadata:
       href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040CR.pdf#page=2
     - title: 2025 MI-1040CR Tax Form, Line 33
       href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR.pdf#page=2
-    - title: 2025 MI-1040 Instructions, MI-1040CR Table B
-      href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf#page=33
+    - title: Michigan Treasury 2025 Homestead Property Tax Credit Values and Limits
+      href: https://www.michigan.gov/taxes/iit/tax-guidance/credits-exemptions/hptc/tax-year-credit-information/2025
 values:
   2016-01-01: 50_000
   2018-01-01: 60_000
@@ -25,3 +20,4 @@ values:
   2023-01-01: 67_300
   2024-01-01: 69_700
   2025-01-01: 71_500
+  # Future limits follow the MCL 206.520(8) phase-out in uprating_extensions.py.
