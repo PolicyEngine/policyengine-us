@@ -1,1 +1,1 @@
-Applied Indiana's October 2025 CCDF reimbursement rates by provider county, included public and private schools, capped charges separately under each October schedule, and applied the minimum subsidy to each affected voucher.
+Indiana child care voucher ceilings follow the published October 2025 schedule by county group.
