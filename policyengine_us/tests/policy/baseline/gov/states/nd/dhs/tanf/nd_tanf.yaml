@@ -1145,3 +1145,26 @@
     nd_tanf:
       2026-03: [697, 366, 366, 66]
       2026-04: [697, 366, 66, 66]
+
+- name: Support paid comes off whether or not a court ordered it.
+  period: 2026-04
+  input:
+    people:
+      parent1: {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}, child_support_expense: {2026: 1_200}}
+      child1: {age: {2026: 7}}
+      parent2: {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}, alimony_expense: {2026: 1_200}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      child_support: {members: [parent1, child1]}
+      alimony: {members: [parent2, child2]}
+    tax_units:
+      return_1: {members: [parent1, child1]}
+      return_2: {members: [parent2, child2]}
+    households:
+      home_1: {members: [parent1, child1], state_code: {2026: ND}}
+      home_2: {members: [parent2, child2], state_code: {2026: ND}}
+  output:
+    # $739 - (($800 - $216) * 50% - $100) = $547. By law that is the grant if a court
+    # ordered the payment. If not, it is $739 - $292 = $447. The model has no entry for
+    # the court order.
+    nd_tanf: [547, 547]

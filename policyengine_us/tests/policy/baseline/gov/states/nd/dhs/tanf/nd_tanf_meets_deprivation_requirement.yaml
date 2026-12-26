@@ -131,7 +131,7 @@
         person_id: {2026: 2}
         employment_income_before_lsr: {2026: 24_000}
         child_support_expense: {2026: 4_800}
-      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
       common1:
         age: {2026: 2}
         person_id: {2026: 4}
@@ -294,7 +294,7 @@
     people:
       mother1: &her {age: {2026: 34}, person_id: {2026: 1}}
       stepfather1: &him {age: {2026: 36}, person_id: {2026: 2}}
-      on_ssi1: &on_ssi {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, ssi: 450}
+      on_ssi1: &on_ssi {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, ssi: 450}
       common1: &common {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
       mother2: *her
       stepfather2: {<<: *him, employment_income_before_lsr: {2026: 18_000}}

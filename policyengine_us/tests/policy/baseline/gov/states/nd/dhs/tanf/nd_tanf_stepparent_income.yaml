@@ -16,7 +16,7 @@
         person_id: {2026: 2}
         employment_income_before_lsr: {2026: 24_000}
         child_support_expense: {2026: 5_124}
-      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
       common1: {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
       mother2: {age: {2026: 32}, person_id: {2026: 5}}
       stepfather2:
@@ -24,7 +24,7 @@
         person_id: {2026: 6}
         employment_income_before_lsr: {2026: 24_000}
         child_support_expense: {2026: 4_800}
-      child2: {age: {2026: 7}, person_id: {2026: 7}, parent_1_id: {2026: 5}}
+      child2: {age: {2026: 7}, person_id: {2026: 7}, parent_1_id: {2026: 5}, parent_2_id: {2026: 99}}
       common2: {age: {2026: 2}, person_id: {2026: 8}, parent_1_id: {2026: 5}, parent_2_id: {2026: 6}}
       mother3: {age: {2026: 32}, person_id: {2026: 9}}
       stepfather3: {age: {2026: 35}, person_id: {2026: 10}}
@@ -42,7 +42,7 @@
         person_id: {2026: 16}
         employment_income_before_lsr: {2026: 24_000}
         child_support_expense: {2026: 4_800}
-      child5: {age: {2026: 7}, person_id: {2026: 17}, parent_1_id: {2026: 15}}
+      child5: {age: {2026: 7}, person_id: {2026: 17}, parent_1_id: {2026: 15}, parent_2_id: {2026: 99}}
       his5: {age: {2026: 5}, person_id: {2026: 18}, parent_1_id: {2026: 16}, ssi: 450}
     spm_units:
       pays_427: {members: [mother1, stepfather1, child1, common1]}
@@ -79,7 +79,7 @@
     people:
       mother: {age: 32, person_id: 1}
       stepfather: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, child_support_expense: 5_124}
-      child: {age: 7, person_id: 3, parent_1_id: 1}
+      child: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 99}
       common: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
     households:
       home: {members: [mother, stepfather, child, common], state_code: ND}
@@ -211,7 +211,7 @@
       child5: *two_ids
       mother6: *incapacitated
       stepfather6: *able
-      child6: *one_id
+      child6: *two_ids
       his6: {age: {2026: 5}, person_id: {2026: 4}, parent_1_id: {2026: 2}, ssi: 450}
     spm_units:
       on_ssi_one_id: {members: [mother1, husband1, child1]}
@@ -238,8 +238,8 @@
     # If the husband is the child's father, he is an eligible caretaker, because one
     # parent is incapacitated: $739 beside a mother on SSI, else $962. With one id he
     # can be the father, so he stays a caretaker (1, 2 and 4). A second id that names
-    # nobody at home shows a stepfather: $739 for the mother and child (3 and 5). A
-    # child of his own whose ids don't name her shows it too (6).
+    # nobody at home shows a stepfather: $739 for the mother and child (3 and 5), also
+    # beside a child of his own on SSI (6).
     nd_tanf: [739, 962, 739, 962, 739, 739]
 
 - name: Other income, low wages, separate returns and a pregnant stepmother.
@@ -248,14 +248,14 @@
     people:
       mother1: {age: {2026: 34}, person_id: {2026: 1}}
       stepfather1: {age: {2026: 36}, person_id: {2026: 2}, pension_income: {2026: 7_200}}
-      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
       mother2: {age: {2026: 34}, person_id: {2026: 4}}
       stepfather2:
         age: {2026: 36}
         person_id: {2026: 5}
         employment_income_before_lsr: {2026: 6_000}
         pension_income: {2026: 3_000}
-      child2: {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 4}}
+      child2: {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 99}}
       mother3: {age: {2026: 34}, person_id: {2026: 7}}
       stepfather3: {age: {2026: 36}, person_id: {2026: 8}, employment_income_before_lsr: {2026: 19_200}}
       child3: {age: {2026: 7}, person_id: {2026: 9}, parent_1_id: {2026: 7}}
@@ -301,11 +301,11 @@
       mother1: {age: {2026: 34}, person_id: {2026: 1}}
       # The $700 is for a child who lives elsewhere.
       stepfather1: {age: {2026: 36}, person_id: {2026: 2}, child_support_received: {2026: 8_400}}
-      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
       mother2: {age: {2026: 34}, person_id: {2026: 4}}
       # The $1,000 can be for his child on SSI or for a child who lives elsewhere.
       stepfather2: {age: {2026: 36}, person_id: {2026: 5}, child_support_received: {2026: 12_000}}
-      child2: {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 4}}
+      child2: {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 99}}
       his2: {age: {2026: 5}, person_id: {2026: 7}, parent_1_id: {2026: 5}, ssi: 450}
       # Here it is entered for his child on SSI.
       mother3: {age: {2026: 34}, person_id: {2026: 8}}
@@ -621,7 +621,7 @@
       # He pays support from a pension.
       mother4: *mother_of_30
       stepfather4: {age: {2026: 32}, person_id: {2026: 2}, pension_income: {2026: 14_400}, child_support_expense: {2026: 3_600}}
-      child4: *child_with_one_id
+      child4: *child_of_8
       mother5: *mother_of_30
       husband5: {<<: *earns_1000, health_insurance_premiums: {2026: 2_400}}
       child5: *child_with_one_id
@@ -629,7 +629,7 @@
       one_id: {members: [mother1, husband1, child1]}
       two_ids: {members: [mother2, stepfather2, child2]}
       ids_name_both: {members: [mother3, father3, child3]}
-      no_wages: {members: [mother4, stepfather4, child4]}
+      two_ids_and_a_pension: {members: [mother4, stepfather4, child4]}
       premiums: {members: [mother5, husband5, child5]}
     tax_units:
       return_1: {members: [mother1, husband1, child1]}
@@ -726,3 +726,173 @@
     # over the $739 for the mother and her child. 2: $1,000 - $739 = $261, and $478.
     # 4: $600 is below his standard.
     nd_tanf: [0, 478, 0, 739]
+
+- name: While he can be a child's father, a second adult stays a caretaker if more than his wages counts.
+  period: 2026-04
+  input:
+    people:
+      # The child of both names him. The older child's second id is empty.
+      mother1: *mother_of_30
+      husband1: &earns_2000_and_pays_400
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income_before_lsr: {2026: 24_000}
+        child_support_expense: {2026: 4_800}
+      child1: *child_with_one_id
+      common1: &child_of_both {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      mother2: *mother_of_30
+      stepfather2: *earns_2000_and_pays_400
+      child2: *child_of_8
+      common2: *child_of_both
+      mother3: *mother_of_30
+      father3: *earns_2000_and_pays_400
+      child3: {<<: *child_of_8, parent_2_id: {2026: 2}}
+      common3: *child_of_both
+      mother4: *mother_of_30
+      husband4: &pension_of_600 {age: {2026: 32}, person_id: {2026: 2}, pension_income: {2026: 7_200}}
+      child4: *child_with_one_id
+      mother5: *mother_of_30
+      stepfather5: *pension_of_600
+      child5: *child_of_8
+      mother6: *mother_of_30
+      father6: *pension_of_600
+      child6: {<<: *child_of_8, parent_2_id: {2026: 2}}
+      # Only wages.
+      mother7: *mother_of_30
+      husband7: {<<: *earns_2000_and_pays_400, child_support_expense: {2026: 0}}
+      child7: *child_with_one_id
+      # She has a pension and pays support.
+      mother8: {<<: *mother_of_30, pension_income: {2026: 7_200}, child_support_expense: {2026: 3_600}}
+      husband8: {age: {2026: 32}, person_id: {2026: 2}}
+      child8: *child_with_one_id
+      # Her second child gets SSI.
+      mother9: *mother_of_30
+      husband9: {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 18_000}}
+      child9: *child_with_one_id
+      on_ssi9: {<<: *child_of_8, person_id: {2026: 4}, ssi: 450}
+    spm_units:
+      pays_second_id_empty: {members: [mother1, husband1, child1, common1]}
+      pays_two_ids: {members: [mother2, stepfather2, child2, common2]}
+      pays_father_of_both: {members: [mother3, father3, child3, common3]}
+      pension_second_id_empty: {members: [mother4, husband4, child4]}
+      pension_two_ids: {members: [mother5, stepfather5, child5]}
+      pension_father: {members: [mother6, father6, child6]}
+      wages_second_id_empty: {members: [mother7, husband7, child7]}
+      she_pays_second_id_empty: {members: [mother8, husband8, child8]}
+      child_on_ssi_second_id_empty: {members: [mother9, husband9, child9, on_ssi9]}
+    tax_units:
+      return_1: {members: [mother1, husband1, child1, common1]}
+      return_2: {members: [mother2, stepfather2, child2, common2]}
+      return_3: {members: [mother3, father3, child3, common3]}
+      return_4: {members: [mother4, husband4, child4]}
+      return_5: {members: [mother5, stepfather5, child5]}
+      return_6: {members: [mother6, father6, child6]}
+      return_7: {members: [mother7, husband7, child7]}
+      return_8: {members: [mother8, husband8, child8]}
+      return_9: {members: [mother9, husband9, child9, on_ssi9]}
+    households:
+      home_1: {members: [mother1, husband1, child1, common1], state_code: {2026: ND}}
+      home_2: {members: [mother2, stepfather2, child2, common2], state_code: {2026: ND}}
+      home_3: {members: [mother3, father3, child3, common3], state_code: {2026: ND}}
+      home_4: {members: [mother4, husband4, child4], state_code: {2026: ND}}
+      home_5: {members: [mother5, stepfather5, child5], state_code: {2026: ND}}
+      home_6: {members: [mother6, father6, child6], state_code: {2026: ND}}
+      home_7: {members: [mother7, husband7, child7], state_code: {2026: ND}}
+      home_8: {members: [mother8, husband8, child8], state_code: {2026: ND}}
+      home_9: {members: [mother9, husband9, child9, on_ssi9], state_code: {2026: ND}}
+  output:
+    # 1: $1,175 - ($2,000 - $540) * 50% = $445. By law it is $418 if he is a stepfather
+    # (2: $1,460 - $739 - $400 = $321) and $0 if he is the father of both (3).
+    # 4: $962 - $600 = $362. By law $739 - ($600 - $523) = $662 (5) or $0 (6).
+    # 7: with wages alone he counts as a stepfather: $1,460 - $523 = $937, and nothing is
+    # left. By law $0 too if he is the father. 8: $962 - $600 = $362. By law $739 -
+    # ($600 - $300) = $439, or $0. 9: $962 - ($1,500 - $405) * 50% = $414.50. By law
+    # $739 - ($1,095 - $739) = $383, or $0.
+    nd_tanf: [445, 418, 0, 362, 662, 0, 0, 362, 414]
+
+# Some entries fit two families, and at least five families of the kind get nearer to the
+# law for each one that gets further from it.
+- name: The entry that tells two stepfamilies with the same entries apart.
+  period: 2026-04
+  input:
+    people:
+      # 1 and 2: an agency may keep the child's support.
+      mother1: *mother_of_30
+      stepfather1: &without_income {age: {2026: 32}, person_id: {2026: 2}}
+      child1: &gets_300 {<<: *child_of_8, child_support_received: {2026: 3_600}, nd_tanf_excluded_child_support: 0}
+      mother2: *mother_of_30
+      stepfather2: *without_income
+      child2: {<<: *gets_300, nd_tanf_excluded_child_support: 300}
+      # 3 and 4: the same beside an unmarried partner.
+      mother3: *mother_of_30
+      partner3: *without_income
+      child3: *gets_300
+      mother4: *mother_of_30
+      partner4: *without_income
+      child4: {<<: *gets_300, nd_tanf_excluded_child_support: 300}
+    spm_units:
+      stepfamily_no_word: {members: [mother1, stepfather1, child1]}
+      stepfamily_the_agency_keeps_it: {members: [mother2, stepfather2, child2]}
+      partner_no_word: {members: [mother3, partner3, child3]}
+      partner_the_agency_keeps_it: {members: [mother4, partner4, child4]}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1]}
+      return_2: {members: [mother2, stepfather2, child2]}
+      return_3: {members: [mother3, child3]}
+      return_4: {members: [partner3]}
+      return_5: {members: [mother4, child4]}
+      return_6: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, stepfather2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4], state_code: {2026: ND}}
+  output:
+    # Support that comes directly to the family counts: $739 - $300 = $439. What an agency
+    # keeps or pays out doesn't: $739. The entry nd_tanf_excluded_child_support settles it.
+    nd_tanf: [439, 739, 439, 739]
+
+- name: Child care that a stepfather pays comes off in the entry for his income.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}}
+      stepfather1: {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 22_800}}
+      child1: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+    spm_units:
+      family: {members: [mother1, stepfather1, child1], nd_tanf_work_child_care_expenses: 200, nd_ccap: 0}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1], state_code: {2026: ND}}
+  output:
+    # $1,900 - $513 - $523 = $864 is above the standard of $739, and the cost of care
+    # doesn't help to pass the income test. If the stepfather pays the $200, the state
+    # takes it off his income before the test: $864 - $200 = $664, and $739 - $664 = $75.
+    nd_tanf: 0
+
+- name: The entry for a stepfather's income after child care.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}, nd_tanf_stepparent_income: 0}
+      stepfather1:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income_before_lsr: {2026: 22_800}
+        nd_tanf_stepparent_income: 664
+      child1:
+        age: {2026: 8}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
+        nd_tanf_stepparent_income: 0
+    spm_units:
+      family: {members: [mother1, stepfather1, child1], nd_tanf_work_child_care_expenses: 0, nd_ccap: 0}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1], state_code: {2026: ND}}
+  output:
+    # The $664 holds the $200 already, so it isn't entered again as a cost of care.
+    nd_tanf: 75

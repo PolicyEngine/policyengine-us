@@ -436,3 +436,86 @@
     # One person is left in each unit, so the limit is $9,000, not $15,000.
     nd_tanf_resources_eligible: [true, false]
     nd_tanf: [523, 0]
+
+- name: One cent above the limit counts beside a partner with large savings.
+  period: 2026-04
+  input:
+    people:
+      mother1: &a_cent_over {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000.01}}
+      partner1: &large_savings {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 300_000}}
+      child1: &child_with_two_ids {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      mother2: {<<: *a_cent_over, bank_account_assets: {2026: 15_000}}
+      partner2: *large_savings
+      child2: *child_with_two_ids
+      mother3: {<<: *a_cent_over, bank_account_assets: {2026: 14_999.99}}
+      partner3: *large_savings
+      child3: *child_with_two_ids
+      # The same with three kinds of assets.
+      mother4: {<<: *a_cent_over, bank_account_assets: {2026: 4_379.64}, stock_assets: {2026: 8_648.98}, bond_assets: {2026: 1_971.39}}
+      partner4: *large_savings
+      child4: *child_with_two_ids
+    spm_units:
+      a_cent_over: {members: [mother1, partner1, child1]}
+      at_the_limit: {members: [mother2, partner2, child2]}
+      a_cent_below: {members: [mother3, partner3, child3]}
+      three_kinds: {members: [mother4, partner4, child4]}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+      return_7: {members: [mother4, child4]}
+      return_8: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4], state_code: {2026: ND}}
+  output:
+    # The partner isn't in the household. The limit for the mother and her child is
+    # $15,000.
+    nd_tanf_resources_eligible: [false, true, true, false]
+    nd_tanf: [0, 739, 739, 0]
+
+- name: Assets entered only for the unit count beside somebody who is left out.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_without_assets {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 0}}
+      partner1: &partner_without_assets {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 0}}
+      child1: *child_with_two_ids
+      mother2: *mother_without_assets
+      partner2: *partner_without_assets
+      child2: *child_with_two_ids
+      mother3: *mother_without_assets
+      partner3: *large_savings
+      child3: *child_with_two_ids
+      mother4: *mother_without_assets
+      partner4: *large_savings
+      child4: *child_with_two_ids
+    spm_units:
+      only_the_unit: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 15_000}}
+      only_the_unit_and_a_cent: {members: [mother2, partner2, child2], spm_unit_cash_assets: {2026: 15_000.01}}
+      his_and_the_units: {members: [mother3, partner3, child3], spm_unit_cash_assets: {2026: 315_000}}
+      his_and_more: {members: [mother4, partner4, child4], spm_unit_cash_assets: {2026: 315_001}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+      return_7: {members: [mother4, child4]}
+      return_8: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4], state_code: {2026: ND}}
+  output:
+    # The model doesn't know whose the unit's amount is. In 3 and 4 the partner's
+    # $300,000 comes off: $15,000 and $15,001 are left.
+    nd_tanf_resources_eligible: [true, false, true, false]
+    nd_tanf: [739, 0, 739, 0]

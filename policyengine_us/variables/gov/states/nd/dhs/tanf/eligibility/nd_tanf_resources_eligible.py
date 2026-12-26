@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
 
 
+# The unit's total is stored in single precision, so it can differ from the sum of its
+# members' assets by a few storage steps.
+MAX_STORAGE_STEPS = 4
+
+
 class nd_tanf_resources_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -23,17 +28,21 @@ class nd_tanf_resources_eligible(Variable):
             | person("nd_tanf_is_left_out_child", period)
             | person("nd_tanf_is_outside_household", period)
         )
-        own_assets = add(
-            person,
-            period.this_year,
-            ["bank_account_assets", "stock_assets", "bond_assets"],
+        # Add up each member's assets in double precision. Beside $300,000 of somebody
+        # who is left out, the unit's total can lose the cent that decides.
+        year = period.this_year
+        own_assets = sum(
+            person(asset, year).astype(np.float64)
+            for asset in ["bank_account_assets", "stock_assets", "bond_assets"]
         )
-        cash_assets = spm_unit("spm_unit_cash_assets", period.this_year) - (
-            spm_unit.sum(where(outside, own_assets, 0))
-        )
+        total = spm_unit("spm_unit_cash_assets", year)
+        unit_only = total.astype(np.float64) - spm_unit.sum(own_assets)
+        storage_error = MAX_STORAGE_STEPS * np.spacing(np.abs(total))
+        unit_only = where(np.abs(unit_only) <= storage_error, 0, unit_only)
+        cash_assets = spm_unit.sum(where(outside, 0, own_assets)) + unit_only
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
         # Compare in cents to remove floating-point error at the inclusive limit.
-        resources = np.round(cash_assets.astype(np.float64) + real_estate_equity, 2)
+        resources = np.round(cash_assets + real_estate_equity, 2)
         # The table starts at one person. A unit with nobody left gets no grant.
         unit_size = max_(
             spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside), 1

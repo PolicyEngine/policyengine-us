@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
     linked_child_count,
 )
@@ -40,6 +41,35 @@ def spouse_index(person, period):
     return spouse
 
 
+def may_be_unnamed_parent(person, period, children):
+    """Whether the empty second id of one of the children can stand for each person.
+
+    The ids rule out the parent whom the child names, and that parent's own parents
+    and children.
+    """
+    year = period.this_year
+    rows = np.arange(person.count)
+    has_first = person("parent_1_id", year) != 0
+    has_second = person("parent_2_id", year) != 0
+    open_child = children & (has_first != has_second)
+    first, second = co_resident_parent_indices(person, year)
+    named = np.maximum(first, second)
+    result = np.zeros(person.count, dtype=bool)
+    if not np.any(open_child):
+        return result
+    for child in group_member_indices(person.spm_unit):
+        parent = named[child]
+        ruled_out = (parent >= 0) & (
+            (parent == rows)
+            | (first[parent] == rows)
+            | (second[parent] == rows)
+            | (first == parent)
+            | (second == parent)
+        )
+        result |= (child >= 0) & (child != rows) & open_child[child] & ~ruled_out
+    return result
+
+
 def paid_premiums(person, period):
     """Health insurance premiums that each person pays."""
     # The direct input replaces the one without Medicare Part B, and that one includes
@@ -65,20 +95,37 @@ def is_stepparent_by_ids(person, period, parameters):
     without_ids = is_child & ~has_parent_ids(person, year)
 
     # A single id can leave out a second parent at home. That matters if one of the
-    # two is incapacitated, because the parent is an eligible caretaker then, or if
-    # this person earns and pays support or premiums. So the ids then have to show that
-    # this person isn't the parent: every child has two ids, or a child names this
-    # person. Somebody on SSI stays out either way.
+    # two is incapacitated, because the parent is an eligible caretaker then. It also
+    # matters if the home has more than wages: other income of this person, a payment
+    # or a cost that comes off, or somebody whose needs only a stepparent's own standard
+    # covers. So the ids then have to show that this person isn't the parent of any
+    # eligible child. A child who names this person says nothing about the others.
+    # Somebody on SSI stays out either way.
     incapacitated = is_caretaker & ~_is_able(person, period, parameters)
     either_incapacitated = incapacitated | incapacitated[spouse]
     earns = person("tanf_gross_earned_income", period) > 0
     support_paid = add(person, period, ["child_support_expense", "alimony_expense"])
     pays = (support_paid > 0) | (paid_premiums(person, period) > 0)
+    other_income = person("nd_tanf_gross_unearned_income", period) > 0
     both_ids = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    needy = is_child & person("nd_tanf_meets_deprivation_requirement", period)
+    included = needy & ~ssi
+    eligible_child = where(person.spm_unit.any(included), included, needy)
     ids_are_complete = ~person.spm_unit.any(is_child & ~both_ids) | (
-        linked_child_count(person, year) > 0
+        (linked_child_count(person, year) > 0)
+        & ~may_be_unnamed_parent(person, period, eligible_child)
     )
-    known = ids_are_complete | ssi | ~(either_incapacitated | (earns & pays))
+    parent_pays = support_paid[spouse] > 0
+    child_care = person.spm_unit("nd_tanf_work_child_care_expenses", period) > 0
+    own_needs = person.spm_unit.any(~is_caretaker & (ssi | ~qualifies))
+    matters = (
+        either_incapacitated
+        | other_income
+        | (earns & (pays | own_needs))
+        | parent_pays
+        | child_care
+    )
+    known = ids_are_complete | ssi | ~matters
 
     # The grant stays as it was where no entry settles the rule for stepparents:
     # the parent gets SSI (the manual and the code differ), the family already got
@@ -88,8 +135,7 @@ def is_stepparent_by_ids(person, period, parameters):
     support = max_(person("nd_tanf_child_support_received", period), 0) - max_(
         person("nd_tanf_excluded_child_support", period), 0
     )
-    eligible_child = is_child & person("nd_tanf_meets_deprivation_requirement", period)
-    all_on_ssi = ~person.spm_unit.any(eligible_child & ~ssi)
+    all_on_ssi = ~person.spm_unit.any(included)
     unsettled = enrolled | ssi[spouse] | (all_on_ssi & (support[spouse] > 0))
     return (
         is_caretaker
@@ -107,12 +153,17 @@ class nd_tanf_is_stepparent(Variable):
     label = "Stepparent whom North Dakota TANF doesn't pay for"
     documentation = (
         "The spouse of a parent, without an eligible child of their own at home. "
-        "Only parent ids show this. If a child has none, or the ids name both "
-        "spouses, nobody counts as a stepparent. If a child's ids name only one of "
+        "Only parent ids show this. If a child has none, nobody counts as a "
+        "stepparent. A spouse whom an eligible child names isn't one. A spouse whom "
+        "only a left-out child of both names is one (nd_tanf_is_left_out_child). If "
+        "a child's ids name only one of "
         "two parents at home, the other one counts as a stepparent, so enter both. "
-        "If one of the two is incapacitated, disabled, on SSI or 65 or older, or the "
-        "other one earns wages and pays support or health insurance premiums, a "
-        "child with only one id doesn't make the other one a stepparent. Then enter "
+        "In some homes a child with only one id doesn't make the other one a "
+        "stepparent: one of the two is incapacitated, disabled, on SSI or 65 or older, "
+        "the parent pays support, the family has costs of child care, the other one "
+        "has income other than wages, or the other one earns wages and pays support or "
+        "health insurance premiums or lives with a child on SSI or a grown dependent. "
+        "Then enter "
         "the second id too: an id that names nobody at home shows a parent who lives "
         "elsewhere. "
         "Nobody counts as a stepparent either if the parent gets SSI, if the family "

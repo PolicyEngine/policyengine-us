@@ -87,6 +87,18 @@ def _minor_caretaker_beside_adult(spm_unit, period):
     )
 
 
+def _parent_on_ssi_has_support(spm_unit, period):
+    """Whether support is entered for a parent or another caretaker who gets SSI."""
+    person = spm_unit.members
+    ssi = person("nd_tanf_receives_ssi", period)
+    grown_up = person("nd_tanf_is_caretaker", period) | person(
+        "is_parent", period.this_year
+    )
+    support = max_(person("nd_tanf_child_support_received", period), 0)
+    excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
+    return spm_unit.any(ssi & grown_up & (support > excluded))
+
+
 def _can_leave_people_out(spm_unit, period, parameters):
     person = spm_unit.members
     child_support = person("child_support_expense", period.this_year)
@@ -96,6 +108,7 @@ def _can_leave_people_out(spm_unit, period, parameters):
         _every_place_is_known(spm_unit, period, parameters)
         & ~_grown_child_counts(spm_unit, period)
         & ~_minor_caretaker_beside_adult(spm_unit, period)
+        & ~_parent_on_ssi_has_support(spm_unit, period)
         & ~pays_both
     )
 
@@ -113,7 +126,9 @@ class nd_tanf_budgets_stepfamily(Variable):
         "because the two together would take the grant further from the state's "
         "amount: a grown child at home has a child or a pregnancy of their own beside "
         "another eligible child, or is a dependent with income or with a child, or "
-        "the family pays both child support and alimony. They stay in too if a parent "
+        "the family pays both child support and alimony. The same holds if support is "
+        "entered for a parent on SSI, because the model leaves it out even if it is "
+        "for a child at home. Enter it for the child. They stay in too if a parent "
         "under 18 files a return beside an adult caretaker: the manual counts a minor "
         "parent as a child of their own parents' household. Before April 2026 the model "
         "neither counts support received nor deducts the cost of child care, so a "
