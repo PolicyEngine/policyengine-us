@@ -16,6 +16,8 @@ class mn_cdcc(Variable):
         "https://www.revisor.mn.gov/statutes/2015/cite/290.067#stat.290.067.2",
         "https://www.revisor.mn.gov/statutes/2017/cite/290.067#stat.290.067.1",
         "https://www.revisor.mn.gov/laws/2017/1/1/",
+        # 2018 Schedule M1CD, Worksheet for Child Born in 2018
+        "https://www.revenue.state.mn.us/sites/default/files/2018-11/m1cd_18.pdf#page=2",
         "https://www.revenue.state.mn.us/sites/default/files/2018-11/m1cd_18.pdf#page=3",
         "https://www.revenue.state.mn.us/sites/default/files/2019-12/m1cd_19.pdf#page=3",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_20.pdf#page=3",
@@ -57,6 +59,33 @@ class mn_cdcc(Variable):
             maximum_eligible_expenses,
             tax_unit("min_head_spouse_earned", period),
         )
+        if period.start.year <= 2020:
+            # Subd. 1(c) through 2022: a couple filing jointly, with a child
+            # born during the year and no dependent care assistance, is deemed
+            # to have paid the lesser of its combined earned income and the
+            # maximum for one child, with or without actual expenses. The rule
+            # also applies after 2020, where it is not modeled yet.
+            person = tax_unit.members
+            newborns = tax_unit.sum(
+                person("is_cdcc_eligible", period) & (person("age", period) < 1)
+            )
+            filing_status = tax_unit("filing_status", period)
+            joint = filing_status == filing_status.possible_values.JOINT
+            assistance = tax_unit_non_dep_sum(
+                "dependent_care_employer_benefits", tax_unit, period
+            )
+            combined_earnings = add(tax_unit, period, ["head_earned", "spouse_earned"])
+            deemed_expenses = where(
+                joint & (assistance <= 0),
+                min_(
+                    p.maximum_expense * min_(newborns, p.maximum_dependents),
+                    combined_earnings,
+                ),
+                0,
+            )
+            # The worksheet adds an older child's actual expenses. The model
+            # has one total for all children, so it takes the larger amount.
+            capped_expenses = max_(capped_expenses, deemed_expenses)
         # calculate pre-phaseout credit amount
         # Line 5
         agi = tax_unit("adjusted_gross_income", period)

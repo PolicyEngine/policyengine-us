@@ -58,3 +58,87 @@
     mn_wfc: 0
     mn_cdcc: 0
     mn_income_tax: 1_070
+
+- name: Minnesota income tax of a 2018 couple with a child born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+      parent_b:
+        age: 30
+      child:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # 45,000 - 13,000 - 3 * 4,150 = 19,550, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 1_045.93
+    # 9.35% * 11,670 - 6.02% * (45,000 - 22,230 - 5,700).
+    mn_wfc: 63.53
+    # Without any care costs: 20% of the 3,000 that Minn. Stat. 290.067,
+    # subd. 1(c), and the worksheet on Schedule M1CD, page 2, count.
+    mn_cdcc: 600
+    mn_income_tax: 382.39
+
+- name: Minnesota income tax of the same 2018 couple filing separately
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+      parent_b:
+        age: 30
+      child:
+        age: 0
+    tax_units:
+      unit_a:
+        members: [parent_a, child]
+        filing_status: SEPARATE
+      unit_b:
+        members: [parent_b]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # Only a joint return counts care costs that nobody paid.
+    mn_cdcc: [0, 0]
+    # 45,000 - 6,500 - 2 * 4,150 = 30,200: 5.35% * 18,930 + 7.05% * 11,270.
+    mn_income_tax: [1_807.29, 0]
+
+- name: Minnesota income tax of a 2018 couple whose child turned one in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+      parent_b:
+        age: 30
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # As for the couple with a child born in the year, without the 600.
+    mn_cdcc: 0
+    mn_income_tax: 982.39
