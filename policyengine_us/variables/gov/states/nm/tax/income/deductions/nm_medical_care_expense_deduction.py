@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.tax.income._filers import (
+    premiums_of_marked_filers,
+)
 
 
 class nm_medical_care_expense_deduction(Variable):
@@ -14,6 +17,9 @@ class nm_medical_care_expense_deduction(Variable):
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/1afc56af-ea90-4d48-82e5-1f9aeb43255a/PITbook2022.pdf#page=31",
         # 2023 PIT-1 instructions, line 16.
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/90560f4e-0ef0-4e52-a003-878b84f858bb/PITbook2023.pdf#page=33",
+        # 2024 PIT-1 instructions, line 16: expenses paid "for you, your
+        # spouse, or a dependent".
+        "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/97f27f33-5e23-4a25-ad68-0980a22b802d/PITbook2024.pdf#page=33",
         # 7-2-37. Deduction; unreimbursed or uncompensated medical care expenses.
         "https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503888/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgAcogJQAaZNlKEIARUSFcAT2gBydRIiEwuBIuVrN23fpABlPKQBCagEoBRADKOAagEEAcgGFHE0jAAI2hSdjExIA",
     )
@@ -36,6 +42,14 @@ class nm_medical_care_expense_deduction(Variable):
         expenses = max_(
             0, tax_unit("itemized_medical_expenses", period) - federal_deduction
         )
+        # The federal amount leaves out the premiums of filers whom the model
+        # marks as dependents, such as a spouse under 18. The deduction is for
+        # what the filers pay "for you, your spouse, or a dependent" (PIT-1
+        # line 16). A supplied federal amount is used as given.
+        if not has_input_for_period(
+            tax_unit.simulation, "itemized_medical_expenses", period
+        ):
+            expenses = expenses + premiums_of_marked_filers(tax_unit, period)
         # Use `right=True` to reflect "over ... but not over ...".
         rate = select(
             [

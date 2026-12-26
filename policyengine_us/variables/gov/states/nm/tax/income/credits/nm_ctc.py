@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.tax.income._filers import (
+    minor_spouses_with_joint_amounts,
+)
 from policyengine_us.variables.gov.states.nm.tax.income.credits.nm_ctc_qualifying_children import (
     qualifying_children_for_age,
 )
@@ -31,7 +34,10 @@ def _separate_filer_basis(tax_unit, period, parameters, separate, agi, children)
     # pool the spouses' AGIs and qualifying children once per return.
     person = tax_unit.members
     marital_unit = person.marital_unit
-    separate_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
+    # The model marks a spouse under 18 as a dependent.
+    separate_head = (
+        person("is_tax_unit_head", period) & tax_unit.project(separate)
+    ) | minor_spouses_with_joint_amounts(tax_unit, period)
     paired_head = (
         separate_head
         & (marital_unit.nb_persons() == 2)

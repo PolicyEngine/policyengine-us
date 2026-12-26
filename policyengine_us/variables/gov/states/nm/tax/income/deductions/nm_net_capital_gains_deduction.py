@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income._filers import (
     filers_marked_as_dependents,
+    minor_spouses_with_joint_amounts,
 )
 
 
@@ -82,10 +83,14 @@ class nm_net_capital_gains_deduction(Variable):
         couple = (person.marital_unit.nb_persons() == 2) & (
             person.marital_unit.sum(separate_filer) == 2
         )
-        # The child income tax credit doesn't pair a spouse under 18. With a
-        # child on either return, the adult spouse's credit isn't the lawful
-        # one, so their deduction stays on their own gains there.
-        minor_spouse = person.marital_unit.any(separate_filer & ~separate_head)
+        # The child income tax credit pairs a spouse under 18 only if both
+        # adjusted gross incomes are entered. Otherwise, with a child on either
+        # return, the adult spouse's credit isn't the lawful one, so their
+        # deduction stays on their own gains there.
+        unpaired = ~minor_spouses_with_joint_amounts(tax_unit, period)
+        minor_spouse = person.marital_unit.any(
+            separate_filer & ~separate_head & unpaired
+        )
         others = person.marital_unit.any(tax_unit.project(tax_unit.nb_persons() > 1))
         couple = couple & ~(separate_head & minor_spouse & others)
         # Only the filer of a separate return can be in such a couple, so

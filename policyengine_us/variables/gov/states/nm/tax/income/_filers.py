@@ -2,6 +2,13 @@
 
 from policyengine_us.model_api import *
 
+# The 40% deduction for net capital gains and the deduction for certain
+# dependents start in tax year 2019 (2019 HB6, sections 14, 15 and 59(A)).
+FIRST_YEAR = 2019
+# Someone who is fewer years younger than the oldest member of a return isn't
+# taken for that member's child.
+YEARS_BETWEEN_PARENT_AND_CHILD = 12
+
 
 def filers_marked_as_dependents(tax_unit, period):
     """The return's filers among the members marked as dependents.
@@ -9,7 +16,7 @@ def filers_marked_as_dependents(tax_unit, period):
     The model takes heads and spouses from adults only, so it marks a minor
     who files their own return, and a spouse under 18, as dependents. An entry
     has to show who the filers are. Otherwise nobody is named here, and the
-    return keeps the model's roles.
+    return keeps the model's roles. So does every return before tax year 2019.
 
     Returns one value for each person, whether they are such a filer, and one
     for each tax unit, whether the state return is right once they count as
@@ -17,6 +24,8 @@ def filers_marked_as_dependents(tax_unit, period):
     """
     person = tax_unit.members
     filer = ~person("is_tax_unit_dependent", period)
+    if period.start.year < FIRST_YEAR:
+        return np.zeros_like(filer), np.zeros_like(tax_unit.any(filer))
     adult_filer = person("is_tax_unit_head_or_spouse", period)
     status = tax_unit("filing_status", period)
     joint = status == status.possible_values.JOINT
@@ -45,6 +54,20 @@ def filers_marked_as_dependents(tax_unit, period):
     one_filer = (tax_unit.nb_persons() == 1) | (
         ~joint & ~any_couple & (tax_unit.sum(first) == 1)
     )
+    # The oldest member can be the dependent of a younger filer. IRC
+    # 152(c)(3)(B) waives the age test for a disabled child, and 152(d)(1) has
+    # none for a person with gross income below the exemption amount. Only
+    # members who can be the oldest member's children rule that out. Entered
+    # roles make the filer a head, whatever their age.
+    parameters = tax_unit.simulation.tax_benefit_system.parameters(period).gov.irs
+    can_be_dependent = person("is_permanently_and_totally_disabled", period) | (
+        person("dependent_gross_income", period) < parameters.income.exemption.amount
+    )
+    years_younger = tax_unit.project(tax_unit.max(age)) - age
+    other_filer = ~oldest & (years_younger < YEARS_BETWEEN_PARENT_AND_CHILD)
+    one_filer = one_filer & ~(
+        ~has_adult & tax_unit.any(other_filer) & tax_unit.any(oldest & can_be_dependent)
+    )
     named = where(
         tax_unit.project(two_filers), couple, first & tax_unit.project(one_filer)
     )
@@ -71,13 +94,40 @@ def filers_marked_as_dependents(tax_unit, period):
     # The rest of the return also reads the model's roles. It leaves the
     # income of these filers out of adjusted gross income unless that is
     # entered, works out the earned income credit without their earnings and
-    # with them as children, and doesn't see that they are blind or that
-    # another return can claim them, which changes the standard deduction.
+    # with them as children, and doesn't see that another return can claim
+    # them, which changes the standard deduction.
     unseen = named & ~adult_filer
     claimable = tax_unit.any(
         unseen & person("claimable_as_dependent_on_another_return", period)
     )
-    blind = tax_unit.any(unseen & person("is_blind", period))
+    # A dependent with enough earnings has the full standard deduction (IRC
+    # 63(c)(5)), so the return is right. With other members it isn't: a
+    # dependent has no dependents (IRC 152(b)(1)), and the model counts them.
+    standard_deduction = tax_unit("standard_deduction", period)
+    dependent = parameters.deductions.standard.dependent
+    earnings = tax_unit.sum(
+        unseen * person("standard_deduction_worksheet_earned_income_person", period)
+    )
+    full_deduction = (tax_unit.nb_persons() == 1) & (
+        earnings + dependent.additional_earned_income >= standard_deduction
+    )
+    # The model also leaves out their larger standard deduction if they are blind or
+    # 65, and works out a filer's taxable Social Security, which New Mexico
+    # exempts, without their income.
+    senior = person("is_senior", period)
+    left_out = tax_unit.any(
+        unseen & (person("is_blind", period) | senior)
+        | (filer | named) & (person("social_security", period) > 0)
+    )
+    # New Mexico's medical care expense deduction counts the premiums they pay
+    # on a settled return. Premiums can also make itemizing the better choice,
+    # or give a filer of 65 the medical expense exemption and credit.
+    premiums = tax_unit.sum(
+        named * person("medical_expense_health_insurance_premiums", period)
+    )
+    itemized = premiums + tax_unit("total_itemized_taxable_income_deductions", period)
+    itemizes = (premiums > 0) & (itemized > standard_deduction)
+    left_out |= itemizes | ((premiums > 0) & tax_unit.any(senior))
     agi = tax_unit("adjusted_gross_income", period)
     agi_entered = has_input_for_period(
         tax_unit.simulation, "adjusted_gross_income", period
@@ -87,19 +137,70 @@ def filers_marked_as_dependents(tax_unit, period):
         agi_entered
         & (agi > tax_unit("eitc_agi_limit", period))
         & where(joint, filers == 2, (filers == 1) & ~separate)
-        & ~claimable
-        & ~blind
+        & (~claimable | full_deduction)
+        & ~left_out
     )
     # A larger deduction must not lower a state tax that is already too low.
     # It can't where the standard deduction covers all income. On a return
-    # without any filer, the missing credits only make the tax too high.
-    untaxed = agi <= tax_unit("standard_deduction", period)
-    usable = settled | untaxed | (no_filer & ~claimable)
+    # without any filer, the missing credits only make the tax too high,
+    # unless the child income tax credit counts a disabled filer as a child.
+    # Where that credit stays, or hides an amount left out, nothing moves.
+    untaxed = agi <= standard_deduction
+    others = tax_unit.nb_persons() > tax_unit.sum(named)
+    own_child = tax_unit.any(
+        named & person("is_permanently_and_totally_disabled", period)
+    ) & (others | left_out | (premiums > 0))
+    # A spouse who files separately has no standard deduction if the other
+    # itemizes (IRC 63(c)(6)(A)), which the model doesn't see here.
+    usable = (
+        settled
+        | untaxed
+        | (no_filer & ~claimable & ~own_child & ~(separate & itemizes))
+    )
     return named & tax_unit.project(usable), settled
+
+
+def minor_spouses_with_joint_amounts(tax_unit, period):
+    """Filers under 18 whose separate return is worked out with their spouse's.
+
+    A separate return gets half of the child income tax credit of the joint
+    return. That takes both adjusted gross incomes, so they have to be entered.
+    A couple with a capital loss is left out, because a joint return nets it
+    against the other spouse's gains.
+    """
+    named, _ = filers_marked_as_dependents(tax_unit, period)
+    person = tax_unit.members
+    status = tax_unit("filing_status", period)
+    separate = tax_unit.project(status == status.possible_values.SEPARATE)
+    marital_unit = person.marital_unit
+    spouses = (marital_unit.nb_persons() == 2) & (
+        marital_unit.sum(separate & (person("is_tax_unit_head", period) | named)) == 2
+    )
+    loss = tax_unit.any(person("capital_losses", period) > 0)
+    agi_entered = has_input_for_period(
+        tax_unit.simulation, "adjusted_gross_income", period
+    )
+    return named & spouses & ~marital_unit.any(tax_unit.project(loss)) & agi_entered
 
 
 def filers_not_children(tax_unit, period):
     """Filers marked as dependents whom no child credit may count as a child."""
     named, settled = filers_marked_as_dependents(tax_unit, period)
     only_filers = tax_unit.sum(named) == tax_unit("tax_unit_dependents", period)
-    return named & tax_unit.project(settled | only_filers)
+    return (named & tax_unit.project(settled | only_filers)) | (
+        minor_spouses_with_joint_amounts(tax_unit, period)
+    )
+
+
+def premiums_of_marked_filers(tax_unit, period):
+    """Health insurance premiums that filers marked as dependents pay.
+
+    Counts settled returns only, and leaves out what the self-employed health
+    insurance deduction took (IRC 162(l)(3)).
+    """
+    named, settled = filers_marked_as_dependents(tax_unit, period)
+    person = tax_unit.members
+    premiums = person("medical_expense_health_insurance_premiums", period) - person(
+        "self_employed_health_insurance_ald_excluded_premiums", period
+    )
+    return settled * tax_unit.sum(named * premiums)
