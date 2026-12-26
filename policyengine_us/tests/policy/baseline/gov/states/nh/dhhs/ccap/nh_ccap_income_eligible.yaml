@@ -131,20 +131,20 @@
   input:
     people:
       person1:
-        age: 30
-        employment_income: 84_724
+        age: {2025: 30}
+        employment_income: {2025: 84_724}
         # 2025 NH SMI family of 2: $146,582 * 0.68 = $99,675.76/yr
         # 85% SMI = $84,724.40/yr = $7,060.37/mo
         # $84,724/yr = $7,060.33/mo <= $7,060.37 → eligible
       person2:
-        age: 5
+        age: {2025: 5}
     spm_units:
       spm_unit:
         members: [person1, person2]
     households:
       household:
         members: [person1, person2]
-        state_code: NH
+        state_code: {2025: NH}
   output:
     nh_ccap_income_eligible: true
 
@@ -153,18 +153,18 @@
   input:
     people:
       person1:
-        age: 30
-        employment_income: 84_725
+        age: {2025: 30}
+        employment_income: {2025: 84_725}
         # $84,725/yr = $7,060.42/mo > $7,060.37 → ineligible
       person2:
-        age: 5
+        age: {2025: 5}
     spm_units:
       spm_unit:
         members: [person1, person2]
     households:
       household:
         members: [person1, person2]
-        state_code: NH
+        state_code: {2025: NH}
   output:
     nh_ccap_income_eligible: false
 
