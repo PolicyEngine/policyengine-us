@@ -51,15 +51,7 @@ class ne_liheap_self_employment_income(Variable):
                 farm_loss = max_(-person("farm_operations_income", period), 0)
                 net_gain = max_(gain - person.tax_unit.sum(farm_loss * filer), 0)
                 amount = filer * net_gain / max_(person.tax_unit.sum(filer), 1)
-            # 7 CFR 273.9(b)(1)(ii) includes roomer and boarder payments
-            # in the earnings excluded by (c)(7) for schoolchildren.
-            # The work-study exclusion in (c)(3) covers only work-study pay.
-            if source == "ne_liheap_room_and_board_income":
-                amount = amount * ~person(
-                    "snap_excluded_child_earner", period.first_month
-                )
-            else:
-                amount = amount * countable
+            amount = amount * countable
             income = income + max_(amount, 0)
         share = person("ne_liheap_income_share", period)
         return spm_unit.sum(income * share)

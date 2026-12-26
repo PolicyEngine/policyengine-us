@@ -22,10 +22,9 @@ class ne_liheap_gross_income(Variable):
         # SNAP's net-income deductions or student/work eligibility tests.
         p = parameters(period).gov.usda.snap.income.sources
         person = spm_unit.members
-        # The shared SNAP list counts all rental income as unearned. Take out
-        # the roomer and boarder part, which is earned.
-        room_and_board = person("ne_liheap_room_and_board_income", period)
-        unearned = max_(add(person, period, p.unearned) - room_and_board, 0)
+        # Gross roomer and boarder receipts do not identify net earnings
+        # or where they were reported. Keep reported rent unearned.
+        unearned = max_(add(person, period, p.unearned), 0)
         # 475 NAC 3-002.02(B) also counts income that the model's shared SNAP
         # list leaves out. Skip a source the shared list already has, so that
         # adding one there cannot count it twice here. A loss in one source
