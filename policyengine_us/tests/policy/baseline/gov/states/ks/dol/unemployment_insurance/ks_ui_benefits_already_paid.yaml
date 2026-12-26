@@ -12,7 +12,8 @@
 # January 1 (Case 16). If it is, last year gets the limits of the claim's own first day (Cases 10
 # and 11). A claim history that is entered only for this year counts for last year too (Cases 14,
 # 19 and 20). With neither an amount nor that year's weeks, nothing
-# shows the waiting week or what is left, and claims with the same entries can get
+# shows the waiting week or what is left. Zero weeks can be a blank, so they show nothing either
+# (Cases 6 and 23). Claims with the same entries can then get
 # different amounts by law. Such a claim gets what a blank start day gives, but no more than
 # its own amounts pay for all its weeks. The same goes for an entered zero, but then it gets
 # no less than its own amounts pay after a waiting week.
@@ -361,16 +362,17 @@
         state_code: {2026: KS, 2027: KS}
   output:
     # The maximum is 21,000 / 3 = 7,000. In 2026 the first was paid 11 x 637 = 7,007, held to
-    # 7,000, and nothing is left. The second was not out of work in 2026, so the waiting week
-    # is in 2027: 5 x 637 = 3,185. The third served it in 2026: 6 x 637 = 3,822. The fourth
-    # enters nothing about 2026 and can be any of them. It gets what a blank start day gives:
-    # 5 x 663 = 3,315. The fifth is the first with the amount as its only entry. The sixth
-    # enters that nothing was paid, so it can be the second or the third. 3,315 is between
-    # their amounts.
+    # 7,000, and nothing is left. The third served the waiting week in 2026: 6 x 637 = 3,822.
+    # The fourth enters nothing about 2026. It can be any claim with these wages, so it gets what
+    # a blank start day gives: 5 x 663 = 3,315. The second has zero weeks for 2026. That can be a
+    # blank, so it gets 3,315 too. If it had no week out of work in 2026, the waiting week is in
+    # 2027, and the law gives 5 x 637 = 3,185. The fifth is the first with the amount as its only
+    # entry. The sixth enters that nothing was paid. So it can be the third, or a claim without a
+    # week out of work in 2026. 3,315 is between their amounts, 3,822 and 3,185.
     ks_ui_waiting_weeks: [0, 1, 0, 1, 0, 1]
     ks_ui:
       2026: [7_000, 0, 0, 0, 0, 0]
-      2027: [0, 3_185, 3_822, 3_315, 0, 3_315]
+      2027: [0, 3_315, 3_822, 3_315, 0, 3_315]
 
 - name: Case 7, the same for claims that January's higher amounts would refuse or cut.
   period: 2027
@@ -843,9 +845,9 @@
         members: [person1, person2]
         state_code: {2026: KS, 2027: KS}
   output:
-    # The claim of Case 6, where the first three claimants enter twelve weeks, none and one for
-    # 2026 and get 0, 3,185 and 3,822 for 2027. Here nobody enters weeks for 2026, so nothing
-    # shows which of them the first is. It gets what a blank start day gives: 5 x 663 = 3,315.
+    # The claim of Case 6. For 2027 the law gives it 0 after twelve weeks out of work in 2026,
+    # 3,185 after none and 3,822 after one. Here nobody enters weeks for 2026, so nothing shows
+    # which of them the first is. It gets what a blank start day gives: 5 x 663 = 3,315.
     # The second enters 6,370 as already paid, which leaves 7,000 - 6,370 = 630.
     ks_ui_benefits_already_paid: [0, 6_370]
     ks_ui_waiting_weeks: [1, 0]
@@ -1210,3 +1212,59 @@
     # start day gives, as the third claimant of Case 12: 7 x 420 = 2,940.
     ks_ui_benefits_already_paid: [420, 0]
     ks_ui: [3_360, 2_940]
+
+- name: Case 23, four families, and only one has weeks out of work in 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 19_440, 2027: 19_440}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 19_440, 2027: 19_440}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person3:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 19_440, 2027: 19_440}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 0}
+      person4:
+        ks_ui_high_quarter_wages: {2026: 17_000, 2027: 17_000}
+        ks_ui_base_period_wages: {2026: 19_440, 2027: 19_440}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 1, 2027: 6}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+    households:
+      household1:
+        members: [person1]
+        state_code: {2026: KS, 2027: KS}
+      household2:
+        members: [person2]
+        state_code: {2026: KS, 2027: KS}
+      household3:
+        members: [person3]
+        state_code: {2026: KS, 2027: KS}
+      household4:
+        members: [person4]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # Everyone has the wages of Case 1, a maximum of 6,480 and 637 a week. The fourth family has a
+    # week out of work entered for 2026. So the first family's blank reads as zero, like the
+    # second's entry. Neither shows what happened in 2026. With twelve weeks out of work then, all
+    # of the 6,480 was paid, as for the first claimant of Case 1. So both get what a blank start day
+    # gives, as the fifth claimant of Case 1: 19,440 is less than 30 x 663 = 19,890, so nothing.
+    # The third also enters zero as already paid. So the whole maximum is left, and the claim gets
+    # at least the 5 weeks after a waiting week: 5 x 637 = 3,185.
+    # The fourth served the waiting week in 2026: 6 x 637 = 3,822.
+    ks_ui_benefits_already_paid: [0, 0, 0, 0]
+    ks_ui_waiting_weeks: [1, 1, 1, 0]
+    ks_ui: [0, 0, 3_185, 3_822]

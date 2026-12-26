@@ -22,9 +22,10 @@ class ks_ui_benefits_already_paid(Variable):
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because a benefit year lasts "one full year" and the next one
     begins on the Sunday of the week of the next claim (44-703(d)). Enter the
-    day, the state and weeks_unemployed for both years, zero weeks included. If
-    nobody in the simulation has weeks or ks_ui entered for last year, that year
-    describes no claim. Last year's day reads as January 1 if it is blank. Then
+    day, the state and weeks_unemployed for both years. If last year has zero
+    weeks, and no ks_ui above zero entered, it describes no claim. The zero can be
+    a blank, because a blank reads as zero once anybody in the simulation has weeks
+    entered for that year. Last year's day reads as January 1 if it is blank. Then
     that year's inputs describe the same claim only if two things hold. These are
     the same in both years: ks_ui_high_quarter_wages, ks_ui_base_period_wages,
     ks_ui_quarters_with_wages and the claim history. That includes

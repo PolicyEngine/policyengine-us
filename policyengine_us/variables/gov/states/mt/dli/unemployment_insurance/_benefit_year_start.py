@@ -1,11 +1,11 @@
 import numpy as np
 
-from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
     claim_start_dates,
     fits_one_claim,
     has_new_history,
+    has_weeks_entered,
     is_last_years_claim,
 )
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
@@ -46,9 +46,8 @@ def continues_last_years_claim(person, period):
     until the expiration of the current benefit year". So start days less than 52
     weeks apart belong to one claim. A blank day last year reads as January 1, but
     doesn't show which claim that year describes, so the other inputs must fit one
-    claim too. If nobody in the simulation has weeks_unemployed entered for last
-    year, zero included, that year describes no claim. No claim carries over from
-    before the first year the model computes.
+    claim too. Without weeks out of work (see has_weeks_entered), last year describes
+    no claim. No claim carries over from before the first year the model computes.
     """
     return is_last_years_claim(
         person,
@@ -60,9 +59,7 @@ def continues_last_years_claim(person, period):
             "mt_ui_benefits_already_paid_reported",
             LONGEST_BENEFIT_YEAR_DAYS,
         ),
-        is_entered=lambda person, last_year: has_input_for_period(
-            person.simulation, "weeks_unemployed", last_year
-        ),
+        is_entered=has_weeks_entered,
     )
 
 

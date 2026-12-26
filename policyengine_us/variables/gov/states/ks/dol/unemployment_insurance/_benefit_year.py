@@ -4,6 +4,7 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
     fits_one_claim,
     has_new_history,
+    has_weeks_entered,
     is_last_years_claim,
 )
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
@@ -91,25 +92,24 @@ def fits_last_years_inputs(person, period):
     ) | (has_only_a_payment & ~had_earlier_year)
 
 
-def has_weeks_entered(person, year):
-    """Return whether anybody in the simulation has weeks_unemployed entered, zero
-    included."""
-    return has_input_for_period(person.simulation, "weeks_unemployed", year)
-
-
 def is_year_entered(person, year):
-    """Return whether anybody's inputs give the weeks out of work or the benefit."""
-    return has_weeks_entered(person, year) or has_input_for_period(
-        person.simulation, "ks_ui", year
-    )
+    """Return whether each person's inputs give weeks out of work or a benefit.
+
+    A zero can be a blank, as has_weeks_entered says. So only a benefit above zero
+    counts.
+    """
+    is_entered = has_weeks_entered(person, year)
+    if has_input_for_period(person.simulation, "ks_ui", year):
+        is_entered = is_entered | (person("ks_ui", year) > 0)
+    return is_entered
 
 
 def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
-    They describe no claim if nobody in the simulation has weeks_unemployed or ks_ui
-    entered for last year. If last year's start day is blank, the other inputs must fit
-    the claim (see fits_last_years_inputs).
+    They describe no claim if they give neither weeks out of work nor a benefit for last
+    year (see is_year_entered). If last year's start day is blank, the other inputs must
+    fit the claim (see fits_last_years_inputs).
     """
     return is_last_years_claim(
         person,
@@ -158,9 +158,10 @@ def shows_time_before_this_year(person, period, parameters):
     """
     is_shown = person("ks_ui_benefits_already_paid", period) > 0
     same_claim = continues_last_years_claim(person, period)
-    if np.any(same_claim) and has_weeks_entered(person, period.last_year):
+    if np.any(same_claim):
         was_eligible = read_last_year(
             person, period, parameters, "ks_ui_monetarily_eligible", same_claim
         )
-        is_shown = is_shown | (same_claim & was_eligible)
+        has_weeks = has_weeks_entered(person, period.last_year)
+        is_shown = is_shown | (same_claim & has_weeks & was_eligible)
     return is_shown

@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    has_weeks_entered,
+)
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     continues_last_years_claim,
-    has_weeks_entered,
     read_last_year,
 )
 
@@ -39,15 +41,16 @@ class ks_ui_waiting_weeks(Variable):
         was_served = person("ks_ui_benefits_already_paid", period) > 0
         same_claim = continues_last_years_claim(person, period)
         last_year = period.last_year
-        if np.any(same_claim) and has_weeks_entered(person, last_year):
+        if np.any(same_claim):
             # A week counts only for a claim that meets the wage tests and has
             # earnings below the weekly amount, so that it could be paid.
             weekly_payable = read_last_year(
                 person, period, parameters, "ks_ui_weekly_payable", same_claim
             )
             could_be_paid = weekly_payable > 0
-            covers_the_week = person("weeks_unemployed", last_year) >= person(
-                "ks_ui_waiting_weeks", last_year
+            covers_the_week = has_weeks_entered(person, last_year) & (
+                person("weeks_unemployed", last_year)
+                >= person("ks_ui_waiting_weeks", last_year)
             )
             was_served = was_served | (same_claim & could_be_paid & covers_the_week)
         return where(was_served, 0, p.waiting_weeks)
