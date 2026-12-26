@@ -2035,3 +2035,38 @@
     # (page 473 of the PDF): $236. Nobody entered the hours, so the entries don't show it.
     ms_tanf_case_is_unsettled: false
     ms_tanf: 145
+
+- name: A couple with a child each keeps a child on SSI in the case, also if the child has income.
+  period: 2026-01
+  input:
+    people:
+      home_1_father: {age: 36, person_id: 1}
+      home_1_mother: {age: 32, person_id: 2}
+      home_1_his_child:
+        age: 6
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 1_003
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 2_832
+      home_1_her_older: {age: 9, person_id: 4, parent_1_id: 2, parent_2_id: 1_004, is_tax_unit_dependent: true}
+      home_1_her_younger: {age: 8, person_id: 5, parent_1_id: 2, parent_2_id: 1_005, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_father, home_1_mother]}
+      home_1_marital_2: {members: [home_1_his_child]}
+      home_1_marital_3: {members: [home_1_her_older]}
+      home_1_marital_4: {members: [home_1_her_younger]}
+    tax_units:
+      home_1_return: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_older, home_1_her_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_older, home_1_her_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_older, home_1_her_younger], state_code: MS}
+  output:
+    # The child on SSI is paid $236 of support. Everybody is in the case:
+    # min(floor(0.60 * ($823 - $236)), $308) = $308. Without that child, it would be $284.
+    # By law, it's $200 for the father and $260 for the mother and her children, together $460.
+    ms_tanf_case_is_unsettled: true
+    ms_tanf: 308

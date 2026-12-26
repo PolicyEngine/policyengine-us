@@ -226,8 +226,8 @@ def is_split_couple(person, period, parameters):
     grant is too low if the stepparent's income is above the need the stepparent adds,
     and too high if it isn't, or if nobody else is in the case.
 
-    The case is open unless leaving others out, for example for SSI, moves the grant
-    toward the one by law.
+    With a stepparent, the case is open unless leaving others out, for example for SSI,
+    moves the grant toward the one by law.
     """
     year = period.this_year
     related = person("is_related_to_head_or_spouse", year)
@@ -258,7 +258,7 @@ def is_split_couple(person, period, parameters):
         & ~has_common_child
         & where(
             has_child[spouse],
-            set_counts & set_counts[spouse] & ~raises_grant,
+            set_counts & set_counts[spouse],
             counts[spouse] & (is_too_low != raises_grant),
         )
     )
@@ -363,17 +363,16 @@ class ms_tanf_case_is_unsettled(Variable):
         "have different parents here, because the model makes one case of them and "
         "the manual makes two. That holds for a couple with a child each and no common "
         "child, too, unless one of the two and this parent's children are all left out, "
-        "for example for SSI, or leaving somebody out raises the grant. (5) The ids "
-        "show a stepparent who counts. By law, a stepparent isn't in the case. So the "
-        "grant is too low if the stepparent's income is above the need the stepparent "
-        "adds, and too high if it isn't or if nobody else is in the case. It is true "
-        "unless leaving others out works against that. (6) A child lives with a child on "
-        "SSI and without a parent or an adult relative. By law, there is no grant. It is "
-        "true if leaving out the child on SSI raises the grant, or if a parent under 18 "
-        "lives there, too. (7) No child has an eligible status, somebody is pregnant, "
-        "and the ids bring in a parent who is marked as not related: the pregnant one, "
-        "or one whose income isn't above the need this parent adds. By law, there is no "
-        "grant."
+        "for example for SSI. (5) The ids show a stepparent who counts. By law, a "
+        "stepparent isn't in the case. So the grant is too low if the stepparent's "
+        "income is above the need the stepparent adds, and too high if it isn't or if "
+        "nobody else is in the case. It is true unless leaving others out works against "
+        "that. (6) A child lives with a child on SSI and without a parent or an adult "
+        "relative. By law, there is no grant. It is true if leaving out the child on SSI "
+        "raises the grant, or if a parent under 18 lives there, too. (7) No child has an "
+        "eligible status, somebody is pregnant, and the ids bring in a parent who is "
+        "marked as not related: the pregnant one, or one whose income isn't above the "
+        "need this parent adds. By law, there is no grant."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
