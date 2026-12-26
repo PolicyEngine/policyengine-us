@@ -355,9 +355,9 @@
   output:
     snap_utility_allowance_type:
       2025-07: [SUA, SUA]
-      # A household that was on SNAP before the limit keeps the allowance until its
-      # next recertification. The file does not hold that date, so nobody loses it
-      # in 2025.
+      # A household that was on SNAP before the limit loses the allowance at its next
+      # recertification at the latest, and in California not before it. The file does
+      # not hold that date, so nobody loses it in 2025.
       2025-08: [SUA, SUA]
       2025-12: [SUA, SUA]
 
@@ -847,3 +847,68 @@
       2026-10: 246
       # 9 x 229 + 3 x 246.
       2026: 2_799
+
+# Two Massachusetts renters with the same entries. The first pays $300 for water, which
+# the file does not hold. By law that gives the state's limited allowance and 9 x 262
+# + 3 x 279 = 3,195 for the year. The second pays for no utility, so 9 x 95 + 3 x 106
+# = 1,173 is right. Before this rule, main gave both the standard allowance and
+# $3,573, which was closer for the first.
+- name: Data file, heat in the rent and a water bill that the file does not hold
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &massachusetts_no_water_bill
+    <<: *massachusetts_heat_in_rent
+    employment_income_before_lsr: 14_400
+    rent: 5_406
+  output:
+    snap_utility_allowance_type:
+      2026-03: SUA
+      2026-04: NONE
+    # April: 1,200 x 0.8 - 209 = 751. Rent 450.50 - 375.50.
+    # October: 960 - 217 = 743. Rent 450.50 - 371.50.
+    snap_excess_shelter_expense_deduction:
+      2026-04: 75
+      2026-10: 79
+    snap:
+      # The cap of 744 leaves 7. 298 - 3 (30% of 7, rounded up).
+      2026-03: 295
+      # 298 - 203 (30% of 676 = 202.80, rounded up).
+      2026-04: 95
+      # 306 - 200 (30% of 664 = 199.20, rounded up).
+      2026-10: 106
+      # 3 x 295 + 6 x 95 + 3 x 106.
+      2026: 1_773
+
+- name: Data file, the same entries in Massachusetts and no water bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *massachusetts_no_water_bill
+  output:
+    snap_utility_allowance_type:
+      2026-04: NONE
+    snap: 1_773
+
+# The standard allowance stays until March, so the year is $99 above the lawful $3,195.
+- name: Data file, the water bill settles it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *massachusetts_no_water_bill
+    water_expense: 300
+  output:
+    snap_utility_allowance_type:
+      2026-03: SUA
+      2026-04: LUA
+      2026-10: LUA
+    # April: 450.50 + 556 - 375.50. October: 450.50 + 575 - 371.50.
+    snap_excess_shelter_expense_deduction:
+      2026-04: 631
+      2026-10: 654
+    snap:
+      # 298 - 36 (30% of 120).
+      2026-04: 262
+      # 306 - 27 (30% of 89 = 26.70, rounded up).
+      2026-10: 279
+      # 3 x 295 + 6 x 262 + 3 x 279.
+      2026: 3_294

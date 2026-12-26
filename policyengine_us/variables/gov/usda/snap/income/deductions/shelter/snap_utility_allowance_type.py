@@ -84,8 +84,10 @@ class snap_utility_allowance_type(Variable):
         "$0. That is not an estimate of its effect. To compare a reform with "
         "its baseline, set a heating or cooling input on both. The rent and "
         "bills count from the month in heat_and_eat_reads_rent_and_bills on, "
-        "April 2026, because a household that was on SNAP before the 2025 limit "
-        "loses the allowance only at its next recertification. Three kinds of "
+        "April 2026. That month is an approximation chosen here, not a date in "
+        "a law: a household that was on SNAP before the 2025 limit loses the "
+        "allowance at its next recertification at the latest under USDA's memo, "
+        "and not before it in California. Three kinds of "
         "household count as showing no such cost. The file shows no bill for "
         "electricity or a heating fuel and no heating cost in their home, and "
         "tenant_pays_utilities is false; or heat_expense_included_in_rent is "
@@ -95,7 +97,11 @@ class snap_utility_allowance_type(Variable):
         "does not hold, such as firewood, or a flat charge for heating or "
         "cooling beside its rent, can lose an allowance that the law gives it. "
         "To prevent that, supply that bill, heating_expense_person, "
-        "has_heating_expense or has_cooling_expense."
+        "has_heating_expense or has_cooling_expense. In Massachusetts and New "
+        "York one bill for water, sewer, trash or cooking gas gives the limited "
+        "allowance, so a household whose bill the file does not hold can lose "
+        "that too. Supply water_expense, sewage_expense, trash_expense or "
+        "gas_expense."
     )
     definition_period = MONTH
     reference = (
@@ -122,7 +128,7 @@ class snap_utility_allowance_type(Variable):
         if p.heat_and_eat_requires_elderly_disabled:
             keeps_sua = spm_unit("has_snap_elderly_disabled_member", period)
             if missing_heating_cooling_data(spm_unit.simulation):
-                # Those already on SNAP lose the allowance at a recertification.
+                # Those already on SNAP lose it at a recertification at the latest.
                 keeps_sua = keeps_sua | ~(
                     p.heat_and_eat_reads_rent_and_bills
                     & shows_no_heating_or_cooling_cost(spm_unit, period)
