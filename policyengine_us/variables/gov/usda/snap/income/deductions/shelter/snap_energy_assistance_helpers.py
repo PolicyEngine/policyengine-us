@@ -9,9 +9,14 @@ def energy_assistance_could_count(spm_unit, period, p):
     """
     state = spm_unit.household("state_code", period)
     could_count = p.standard_with_energy_assistance[state].astype(bool)
-    # Since P.L. 119-21, this needs an elderly or disabled member.
+    # Since P.L. 119-21, this needs an elderly or disabled member. A household that was
+    # certified before keeps the allowance without one until its next recertification.
     if p.heat_and_eat_requires_elderly_disabled:
-        could_count = could_count & spm_unit("has_snap_elderly_disabled_member", period)
+        state_code = spm_unit.household("state_code_str", period)
+        could_count = could_count & (
+            spm_unit("has_snap_elderly_disabled_member", period)
+            | is_in(state_code, p.heat_and_eat_until_recertification)
+        )
     return could_count
 
 

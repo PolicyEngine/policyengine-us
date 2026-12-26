@@ -3,7 +3,9 @@ description: The Department of Agriculture requires an elderly or disabled SNAP 
 # Section 10103 took effect upon enactment on July 4, 2025. Monthly SNAP
 # formulas evaluate policy at month start, so August 2025 is the first full
 # affected model month. Individual certification/recertification dates and
-# state administrative implementation dates are not modeled here.
+# state administrative implementation dates are not modeled here. For Kentucky's
+# rule on energy assistance, heat_and_eat_until_recertification.yaml holds the
+# months until the last recertification.
 # On a data file without any heating or cooling input, this limit is switched
 # off (snap_utility_allowance_type). Changing this value there gives $0, which
 # is not an estimate of the limit's effect. Kentucky's rule for energy

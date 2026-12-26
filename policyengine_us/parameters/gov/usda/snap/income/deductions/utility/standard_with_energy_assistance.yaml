@@ -4,7 +4,8 @@ description: The following states give the Standard Utility Allowance to a house
 # energy assistance for the state's allowance, not that the state has no such rule. The
 # monthly entry has_snap_qualifying_energy_assistance says whether the assistance counts.
 # heat_and_eat_requires_elderly_disabled.yaml holds the date from which the household
-# also needs an elderly or disabled member.
+# also needs an elderly or disabled member. heat_and_eat_until_recertification.yaml holds
+# the months in which one that was certified before that date can do without.
 AK:
   2010-01-01: false
 AL:

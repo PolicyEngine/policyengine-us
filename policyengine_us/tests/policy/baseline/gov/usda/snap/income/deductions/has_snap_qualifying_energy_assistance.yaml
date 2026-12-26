@@ -305,8 +305,76 @@
       2026-12: 52
       2026: 757
 
-# From August 2025 the law also asks for an elderly or disabled member, and the model
-# reads energy assistance only for Kentucky (standard_with_energy_assistance.yaml).
+# Core keeps one entry for all households in a run, so a neighbor without one reads as
+# false (https://github.com/PolicyEngine/policyengine-core/issues/810). With assistance,
+# that neighbor is due 1,737 for the year, and with no entry in the run it would keep 1,533.
+- name: An entry for one renter is an entry of false for a neighbor in the same run
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter1: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 15_000, rent: 7_806}
+      renter2: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 15_000, rent: 7_806}
+    tax_units:
+      tax_unit1: {members: [renter1]}
+      tax_unit2: {members: [renter2]}
+    spm_units:
+      with_an_entry:
+        members: [renter1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        water_expense: 504
+        sewage_expense: 276
+        has_snap_qualifying_energy_assistance: {2026: true}
+      without_an_entry:
+        members: [renter2]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        water_expense: 504
+        sewage_expense: 276
+    households:
+      household1: {members: [renter1], state_code: KY}
+      household2: {members: [renter2], state_code: KY}
+  output:
+    has_snap_qualifying_energy_assistance:
+      2026-01: [true, false]
+    snap:
+      2026: [1_737, 561]
+
+- name: An entry of true for the neighbor too gives both renters the heating allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter1: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 15_000, rent: 7_806}
+      renter2: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 15_000, rent: 7_806}
+    tax_units:
+      tax_unit1: {members: [renter1]}
+      tax_unit2: {members: [renter2]}
+    spm_units:
+      spm_unit1:
+        members: [renter1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        water_expense: 504
+        sewage_expense: 276
+        has_snap_qualifying_energy_assistance: {2026: true}
+      spm_unit2:
+        members: [renter2]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        water_expense: 504
+        sewage_expense: 276
+        has_snap_qualifying_energy_assistance: {2026: true}
+    households:
+      household1: {members: [renter1], state_code: KY}
+      household2: {members: [renter2], state_code: KY}
+  output:
+    snap:
+      2026: [1_737, 1_737]
+
+# From July 2026 the law asks every household for an elderly or disabled member, and the
+# model reads energy assistance only for Kentucky (standard_with_energy_assistance.yaml).
 - name: An entry replaces neither the condition on the members nor the list of states
   period: 2026-10
   input:
