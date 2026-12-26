@@ -78,3 +78,86 @@
     # Confirms 2023 coverage (household_state_benefits.yaml lists wa_rca
     # starting 2023-01-01).
     wa_rca: 417
+
+- name: A single refugee's grant is paid in whole dollars, and not below $10
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      whole_dollars: &refugee
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 9_852}
+      below_minimum: {<<: *refugee, employment_income_before_lsr: {2026: 16_572}}
+    spm_units:
+      whole_dollars: {members: [whole_dollars]}
+      below_minimum: {members: [below_minimum]}
+    households:
+      whole_dollars: {members: [whole_dollars], state_code: {2026: WA}}
+      below_minimum: {members: [below_minimum], state_code: {2026: WA}}
+  output:
+    # WAC 388-412-0005(4)-(5). $450 - ($821 - $500) / 2 = $289.50, and
+    # $450 - ($1,381 - $500) / 2 = $9.50.
+    wa_rca: [289, 0]
+
+- name: Two refugees who both qualify get the standard for two
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: &spouse
+        <<: *refugee
+        employment_income_before_lsr: {2026: 0}
+      second: *spouse
+    marital_units: &couple
+      couple: {members: [first, second]}
+    spm_units: &unit
+      unit: {members: [first, second]}
+    households: &home
+      home: {members: [first, second], state_code: {2026: WA}}
+  output:
+    wa_rca_recipient: [true, true]
+    wa_rca: 570
+
+- name: A refugee whose spouse is a full-time college student gets the standard for one
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *spouse
+      second: {<<: *spouse, is_full_time_college_student: {2026: true}}
+    marital_units: *couple
+    spm_units: *unit
+    households: *home
+  output:
+    # 45 CFR 400.66(a)(2): the payment follows the size of the assistance unit.
+    wa_rca_recipient: [true, false]
+    wa_rca: 450
+
+- name: A refugee whose spouse is a citizen gets the standard for one, less the income above the difference
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *spouse
+      second: &citizen
+        age: {2026: 41}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 8_400}
+      other_refugee: *spouse
+      other_citizen: {<<: *citizen, employment_income_before_lsr: {2026: 10_800}}
+    marital_units:
+      couple: {members: [first, second]}
+      other_couple: {members: [other_refugee, other_citizen]}
+    spm_units:
+      unit: {members: [first, second]}
+      other_unit: {members: [other_refugee, other_citizen]}
+    households:
+      home: {members: [first, second], state_code: {2026: WA}}
+      other_home: {members: [other_refugee, other_citizen], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0130(3): take $570 - $450 = $120 off the countable income.
+    # $700 of wages count ($700 - $500) / 2 = $100, less than $120: $450 - $0.
+    # $900 of wages count $200: $450 - ($200 - $120) = $370.
+    wa_rca: [450, 370]

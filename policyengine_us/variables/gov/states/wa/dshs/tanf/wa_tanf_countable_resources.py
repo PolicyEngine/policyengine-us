@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_on_ssi,
+)
 
 
 class wa_tanf_countable_resources(Variable):
@@ -6,7 +9,7 @@ class wa_tanf_countable_resources(Variable):
     entity = SPMUnit
     label = "Countable resources for Washington TANF"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
     quantity_type = STOCK
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-470-0045",
@@ -15,7 +18,21 @@ class wa_tanf_countable_resources(Variable):
     defined_for = StateCode.WA
 
     def formula(spm_unit, period, parameters):
-        cash_assets = spm_unit("spm_unit_cash_assets", period.this_year)
+        # WAC 388-470-0045(2)(l) leaves out the resources of an SSI recipient, so
+        # they don't count in the months in which the person gets SSI. Cash entered
+        # only for the whole family has no owner and counts in full.
+        person = spm_unit.members
+        on_ssi = get_wa_on_ssi(person, period)
+        own_cash = add(
+            person,
+            period.this_year,
+            ["bank_account_assets", "stock_assets", "bond_assets"],
+        )
+        cash_assets = max_(
+            spm_unit("spm_unit_cash_assets", period.this_year)
+            - spm_unit.sum(where(on_ssi, own_cash, 0)),
+            0,
+        )
         vehicle_count = spm_unit.household("household_vehicles_owned", period.this_year)
         vehicle_value = spm_unit.household("household_vehicles_value", period.this_year)
 

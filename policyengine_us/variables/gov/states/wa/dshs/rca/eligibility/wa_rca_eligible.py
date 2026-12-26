@@ -37,7 +37,7 @@ class wa_rca_eligible(Variable):
         not_otherwise_eligible = ~tanf_eligible & ~sfa_eligible
 
         income_eligible = spm_unit("wa_tanf_income_eligible", period)
-        resources_eligible = spm_unit("wa_tanf_resources_eligible", period.this_year)
+        resources_eligible = spm_unit("wa_tanf_resources_eligible", period)
 
         return (
             has_rca_eligible_member
