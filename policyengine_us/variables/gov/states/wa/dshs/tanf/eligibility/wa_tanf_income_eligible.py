@@ -1,8 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_on_ssi,
     get_wa_ssi_income_deduction,
     get_wa_ssi_income_left_out,
+)
+from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_earnings_exempt import (
+    _is_unit_caretaker,
 )
 
 
@@ -96,6 +100,88 @@ def _person_gross_earned_f64(person, period, parameters):
     return total
 
 
+def _after_earned_income_disregards(gross_earned, period, parameters):
+    """The earnings that count after the disregards of WAC 388-450-0170."""
+    p = parameters(
+        period
+    ).gov.states.wa.dshs.tanf.income.deductions.earned_income_disregard
+    remainder = max_(gross_earned - p.amount, 0) if p.in_effect else gross_earned
+    return remainder * (1 - p.rate)
+
+
+def _is_child_in_unit(person, period, parameters):
+    """Whether somebody is in the unit as a child (WAC 388-404-0005).
+
+    A parent or another caretaker is not, at any age. Somebody on SSI is outside
+    the unit.
+    """
+    year = period.this_year
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    # Like wa_tanf_demographic_eligible, assume full-time attendance until
+    # is_full_time_student is entered.
+    attendance_entered = has_input_for_period(
+        person.simulation, "is_full_time_student", year
+    )
+    full_time = person("is_full_time_student", year) | (not attendance_entered)
+    student = person("is_in_secondary_school", year) & (
+        full_time | person("is_disabled", year)
+    )
+    young_enough = person("age", year) < where(student, p.student, p.non_student)
+    return (
+        (young_enough | person("wa_sfa_student_pathway_eligible", period))
+        & ~person("is_parent", year)
+        & ~_is_unit_caretaker(person, period)
+        & ~get_wa_on_ssi(person, period)
+    )
+
+
+def get_wa_ssi_deduction_from_adults(
+    spm_unit, period, parameters, student_earnings_exempt, countable_income
+):
+    """What the family's countable income is reduced by for its members on SSI.
+
+    The difference between the payment standards comes off the income of those
+    who are financially responsible for the unit (WAC 388-450-0095(1),
+    388-450-0100(2), 388-450-0105, 388-450-0106 and 388-450-0130), and it can't
+    be more than that income. A child's own income counts in full against the
+    payment standard (WAC 388-450-0162(2)(a)). Income entered for an adult but
+    meant for a child, like child support, is the adult's here: the model doesn't
+    know whom it is for.
+    """
+    deduction = get_wa_ssi_income_deduction(spm_unit, period, parameters)
+    # Nobody is on SSI, or the month is before the model's payment standards.
+    if not np.any(deduction):
+        return deduction
+    person = spm_unit.members
+    is_child = _is_child_in_unit(person, period, parameters)
+
+    exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
+        person, period, parameters
+    )
+    earnings = where(
+        exempt, 0, max_(_person_gross_earned_f64(person, period, parameters), 0)
+    )
+    # The family has one $500 disregard. The adults' earnings use it first.
+    family_earned = _after_earned_income_disregards(
+        spm_unit.sum(earnings), period, parameters
+    )
+    adults_earned = _after_earned_income_disregards(
+        spm_unit.sum(where(is_child, 0, earnings)), period, parameters
+    )
+
+    stored = person("tanf_gross_unearned_income", period).astype(np.float64)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    exact = sum(_monthly_exact_f64(person, source, period) for source in sources)
+    # As in get_wa_countable_income, an entered or reformed total stands.
+    unearned = where(np.abs(exact - stored) < 0.005, exact, stored)
+
+    child_income = (
+        family_earned - adults_earned + spm_unit.sum(where(is_child, unearned, 0))
+    )
+    adults_income = max_(countable_income - child_income, 0)
+    return where(child_income > 0, min_(deduction, adults_income), deduction)
+
+
 def _wa_cash_income_eligible(
     spm_unit, period, parameters, student_earnings_exempt, countable_income
 ):
@@ -120,7 +206,9 @@ def _wa_cash_income_eligible(
     )
 
     payment_standard = spm_unit("wa_tanf_payment_standard", period)
-    ssi_deduction = get_wa_ssi_income_deduction(spm_unit, period, parameters)
+    ssi_deduction = get_wa_ssi_deduction_from_adults(
+        spm_unit, period, parameters, student_earnings_exempt, countable_income
+    )
     countable_eligible = countable_income < payment_standard + ssi_deduction
 
     return gross_earned_eligible & countable_eligible
@@ -138,6 +226,7 @@ class wa_tanf_income_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0085",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0165",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0100",
     )
     defined_for = StateCode.WA
 

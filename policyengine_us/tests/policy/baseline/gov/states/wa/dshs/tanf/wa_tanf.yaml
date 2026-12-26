@@ -440,3 +440,77 @@
     # relative or a child. The grant is the standard for two people.
     wa_tanf_countable_income: 0
     wa_tanf: 570
+
+- name: A child's own Social Security counts in full when the parent is on SSI
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_on_ssi
+      child: {<<: *child, social_security: {2026: 3_600}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0162(2)(a) takes the child's income off the child's standard.
+    # The child isn't financially responsible for anybody (WAC 388-450-0100(2)),
+    # so the deduction for the parent doesn't apply: $450 - $300 = $150.
+    wa_tanf_countable_income: 300
+    wa_tanf: 150
+
+- name: A child's own income as high as the standard for one person ends the grant
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_on_ssi
+      child: {<<: *child, social_security: {2026: 5_400}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0162(3)(b): $450 is equal to the payment standard.
+    wa_tanf_income_eligible: false
+    wa_tanf: 0
+
+- name: The deduction for a parent on SSI is at most the other parent's income
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tanf_parent: *parent_on_ssi
+      tanf_second_parent: {<<: *second_parent, employment_income_before_lsr: {2026: 8_400}}
+      tanf_child: {<<: *child, social_security: {2026: 2_400}}
+      sfa_parent:
+        <<: *parent_on_ssi
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 2}
+      sfa_second_parent:
+        <<: *second_parent
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 2}
+        employment_income_before_lsr: {2026: 8_400}
+      sfa_child:
+        <<: *child
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 2}
+        social_security: {2026: 2_400}
+    marital_units:
+      tanf_couple: {members: [tanf_parent, tanf_second_parent]}
+      tanf_child: {members: [tanf_child]}
+      sfa_couple: {members: [sfa_parent, sfa_second_parent]}
+      sfa_child: {members: [sfa_child]}
+    spm_units:
+      tanf_family: {members: [tanf_parent, tanf_second_parent, tanf_child]}
+      sfa_family: {members: [sfa_parent, sfa_second_parent, sfa_child]}
+    households:
+      tanf_home: {members: [tanf_parent, tanf_second_parent, tanf_child], state_code: {2026: WA}}
+      sfa_home: {members: [sfa_parent, sfa_second_parent, sfa_child], state_code: {2026: WA}}
+  output:
+    # The second parent's wages count ($700 - $500) / 2 = $100. The difference of
+    # $706 - $570 = $136 is more than that, so $100 comes off and the child's
+    # $200 counts in full. $570 - $200 = $370, for TANF and for SFA.
+    wa_tanf: [370, 0]
+    wa_sfa: [0, 370]

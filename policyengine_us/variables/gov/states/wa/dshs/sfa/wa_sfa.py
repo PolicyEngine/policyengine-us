@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
-    get_wa_ssi_income_deduction,
+from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+    get_wa_ssi_deduction_from_adults,
 )
 from policyengine_us.variables.gov.states.wa.dshs.wa_cash_grant_helpers import (
     get_wa_countable_income,
@@ -17,7 +17,10 @@ def _countable_income(spm_unit, period, parameters):
         "wa_sfa_countable_income",
         "wa_sfa_student_earnings_exempt",
     )
-    ssi_deduction = get_wa_ssi_income_deduction(spm_unit, period, parameters)
+    earnings_exempt = spm_unit.members("wa_sfa_student_earnings_exempt", period)
+    ssi_deduction = get_wa_ssi_deduction_from_adults(
+        spm_unit, period, parameters, earnings_exempt, income
+    )
     return max_(income - ssi_deduction, 0)
 
 

@@ -40,11 +40,12 @@ def get_wa_payment_standard(size, period, parameters):
 
 
 def get_wa_ssi_income_deduction(spm_unit, period, parameters):
-    """What the family's income is reduced by for its members on SSI.
+    """The most that the adults' income is reduced by for members on SSI.
 
     They stay out of the unit, but WAC 388-408-0020(2)(a) counts them in the
     household size for income deductions. WAC 388-450-0130(3) takes off the
-    difference between the payment standard with and without them.
+    difference between the payment standard with and without them. For TANF and
+    SFA, get_wa_ssi_deduction_from_adults keeps it within the adults' income.
     """
     # The model's payment standards start on this day. An earlier month has only
     # an entered standard, so there is no difference to take off.
