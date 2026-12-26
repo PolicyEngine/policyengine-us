@@ -1,0 +1,1 @@
+Count Social Security disability benefits in either the filing year or the collection year for Washington’s senior and disabled property tax exemption, so owners whose benefits stopped after filing can still qualify.

@@ -13,7 +13,13 @@ class wa_pte_retired_due_to_disability(Variable):
         "death or to last at least 12 months). By default a person receiving "
         "Social Security disability insurance benefits qualifies: an award is "
         "the Social Security Administration's finding of disability under that "
-        "same definition. Set this to override the default, for example for a "
+        "same definition. Benefits in the preceding filing year or in the "
+        "collection year count. With few exceptions, benefits begin only "
+        "after five full months of disability (42 U.S.C. 423(c)(2)), so a "
+        "zero for the filing year doesn't show that the person was still "
+        "working. An owner whose disability began after filing also passes: "
+        "enter false for that owner. "
+        "Set this to override the default, for example for a "
         "person disabled under the definition who receives no award."
     )
     definition_period = YEAR
@@ -24,7 +30,10 @@ class wa_pte_retired_due_to_disability(Variable):
         "https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.383",
         # WAC 458-16A-130
         "https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-130",
+        "https://www.law.cornell.edu/uscode/text/42/423",
     )
 
     def formula(person, period, parameters):
-        return person("social_security_disability", period) > 0
+        filing_benefits = person("social_security_disability", period.last_year)
+        benefits = person("social_security_disability", period)
+        return (filing_benefits > 0) | (benefits > 0)
