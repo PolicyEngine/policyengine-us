@@ -55,10 +55,14 @@ class wi_works_eligible(Variable):
             | person("is_pregnant", period)
             | household_has_parent_ids(person, period.this_year)
         )
-        has_applicant |= (
-            missing_family_details
-            & spm_unit("is_demographic_tanf_eligible", period)
-            & spm_unit.any(qualified)
+        # The federal age limits do not cover the earliest W-2 periods.
+        sim = spm_unit.simulation
+        demographic = spm_unit.get_holder("is_demographic_tanf_eligible").get_array(
+            period, sim.branch_name
         )
+        if demographic is not None:
+            has_applicant |= (
+                missing_family_details & demographic & spm_unit.any(qualified)
+            )
 
         return income & resources & has_applicant
