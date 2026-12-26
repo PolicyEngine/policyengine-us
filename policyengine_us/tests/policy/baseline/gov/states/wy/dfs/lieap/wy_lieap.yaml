@@ -2701,3 +2701,37 @@
     bottled_gas_expense: 3_000
   output:
     wy_lieap_countable_income: 15_000
+
+- name: Case 168, wages and strike pay cross the 21 percent propane row at exactly $7,530.18.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY, WY]
+    age: [40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [5_000, 5_000, 5_000]
+    strike_benefits: [2_530.17, 2_530.18, 2_530.19]
+    ssi: [0, 0, 0]
+    heating_type: [PROPANE, PROPANE, PROPANE]
+    bottled_gas_expense: [5_000, 5_000, 5_000]
+  output:
+    wy_lieap: [1_471.40, 1_379.25, 1_379.25]
+
+- name: Case 169, two earners reach exactly 41 percent of the two-person limit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: CITIZEN, employment_income: 4_000.04, ssi: 0}
+      second: {age: 39, immigration_status: CITIZEN, employment_income: 15_225.68, ssi: 0}
+    spm_units:
+      unit:
+        members: [first, second]
+        heating_type: PROPANE
+        bottled_gas_expense: 5_000
+    households:
+      home:
+        members: [first, second]
+        state_code: WY
+  output:
+    wy_lieap: 1_011.65
