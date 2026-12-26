@@ -1,0 +1,14 @@
+description: Vermont Reach Up uses this exclusive age limit for dependent children who are full-time secondary students.
+
+values:
+  2024-01-01: 22
+
+metadata:
+  unit: year
+  period: year
+  label: Vermont Reach Up full-time secondary student age limit
+  reference:
+    - title: 33 V.S.A. § 1101(10)(B)
+      href: https://legislature.vermont.gov/statutes/section/33/011/01101
+    - title: "Vermont Act 133 of 2022, sections 1 and 12 #page 1,26"
+      href: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT133/ACT133%20As%20Enacted.pdf#page=1
