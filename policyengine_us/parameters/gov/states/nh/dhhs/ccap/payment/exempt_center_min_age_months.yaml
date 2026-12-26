@@ -7,6 +7,10 @@ metadata:
   period: year
   label: New Hampshire CCAP license-exempt center minimum age in months
   reference:
+    - title: He-C 6910.07(q), Non-Financial Eligibility Requirements (July 2020)
+      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.07
+    - title: He-C 6910.07(r), Non-Financial Eligibility Requirements (April 2024)
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html
     - title: He-C 6910.17(d) - License-Exempt Center Rates
       href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Code-Admin-R-He-C-6910-17
     - title: BCDHSC Form 2533, Maximum Weekly Standard Rates (August 2024)
