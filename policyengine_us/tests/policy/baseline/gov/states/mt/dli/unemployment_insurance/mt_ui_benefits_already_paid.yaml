@@ -1,0 +1,183 @@
+# The maximum benefit amount covers a whole benefit year: a claimant "is entitled during
+# the individual's benefit year to a total amount of benefits" (MCA 39-51-2204). So a claim
+# that began the year before gets only what is left of it.
+#
+# What the claim was paid before January 1 is the amount in
+# mt_ui_benefits_already_paid_reported. If none is entered, it is the model's own Montana
+# benefit for the year before, if that year's inputs describe the same claim. Two start
+# days less than 52 weeks apart do: "A subsequent benefit year may not be established in
+# Montana until the expiration of the current benefit year" (39-51-201(3)).
+#
+# Everyone has the same wages: 29,000 in the best quarter, 18,000 in the next and 47,000 in
+# all. 1.9% x 47,000 = 893, held to the maximum of 767 for a claim of June 14, 2026. 47,000
+# is 1.62 x 29,000, which gives 12 weeks: 12 x 767 = 9,204. June 14, 2026 is day 165, and
+# 201 days before January 1, 2027.
+# References:
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0020/0390-0510-0220-0020.html
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0020/section_0010/0390-0510-0020-0010.html
+
+- name: Case 1, reduced hours in 2026 leave less than seven full weeks for 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        mt_ui_gross_weekly_earnings: {2026: 265, 2027: 0}
+        employment_income: {2026: 1_855, 2027: 0}
+        weeks_unemployed: {2026: 7, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+      person2:
+        mt_ui_high_quarter_wages: 29_000
+        mt_ui_second_high_quarter_wages: 18_000
+        mt_ui_base_period_wages: 47_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -201
+        mt_ui_benefits_already_paid_reported: 4_380
+      person3:
+        mt_ui_high_quarter_wages: 29_000
+        mt_ui_second_high_quarter_wages: 18_000
+        mt_ui_base_period_wages: 47_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -201
+      person4:
+        mt_ui_high_quarter_wages: 29_000
+        mt_ui_second_high_quarter_wages: 18_000
+        mt_ui_base_period_wages: 47_000
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: 3
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The first claimant earned 265 a week in 2026. A quarter of 767 is 191, rounded down,
+    # so a week paid 767 - 50% x (265 - 191) = 730, and 6 weeks after the waiting week paid
+    # 4,380. That leaves 9,204 - 4,380 = 4,824 for 2027: 6 weeks of 767 and one of 222. The
+    # second enters only 2027, with the 4,380 as an amount. The third enters neither, so
+    # nothing shows what was paid, and the claim gets what a blank start day gives: 6 x 804 =
+    # 4,824. That it is the first two's amount is chance. The fourth begins a claim on January
+    # 3, 2027, with the maximum of 804: 5 x 804 = 4,020.
+    mt_ui_benefits_already_paid: [4_380, 4_380, 0, 0]
+    mt_ui_maximum_benefit_amount: [9_204, 9_204, 9_204, 9_648]
+    mt_ui:
+      2026: [4_380, 0, 0, 0]
+      2027: [4_824, 4_824, 4_824, 4_020]
+
+- name: Case 2, an entered amount replaces the model's own.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 7, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        mt_ui_benefits_already_paid_reported: 5_000
+      person2:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 7, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        mt_ui_benefits_already_paid_reported: 0
+      person3:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 7, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+      person4:
+        mt_ui_high_quarter_wages: 29_000
+        mt_ui_second_high_quarter_wages: 18_000
+        mt_ui_base_period_wages: 47_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -201
+        mt_ui_benefits_already_paid_reported: 9_204
+      person5:
+        mt_ui_high_quarter_wages: 29_000
+        mt_ui_second_high_quarter_wages: 18_000
+        mt_ui_base_period_wages: 47_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -201
+        mt_ui_benefits_already_paid_reported: 10_000
+      person6:
+        mt_ui_high_quarter_wages: 29_000
+        mt_ui_second_high_quarter_wages: 18_000
+        mt_ui_base_period_wages: 47_000
+        weeks_unemployed: 6
+        mt_ui_benefits_already_paid_reported: 9_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The first three have 6 paid weeks in 2026: 6 x 767 = 4,602. The first enters 5,000 for
+    # 2027: 9,204 - 5,000 = 4,204. The second enters 0: 7 x 767 = 5,369. The third enters
+    # nothing: 9,204 - 4,602 = 4,602. The next two have nothing left. The last leaves the
+    # start day blank, so the claim begins in 2027 and has no earlier payment: 5 x 804.
+    mt_ui_benefits_already_paid: [5_000, 0, 4_602, 9_204, 10_000, 0]
+    mt_ui: [4_204, 5_369, 4_602, 0, 0, 4_020]
+
+- name: Case 3, which claim last year's inputs describe.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 4, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: -200, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 0, 2027: 10_000}
+        mt_ui_benefits_already_paid_reported: {2026: 732}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 9, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2027: -201}
+      person3:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 4, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: -200, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 0, 2027: 10_000}
+        mt_ui_benefits_already_paid_reported: {2026: 732, 2027: 767}
+      person4:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 4, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: -200, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: false, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 0, 2027: 10_000}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # June 15, 2025 is 200 days before January 1, 2026, and 52 weeks before June 14, 2026.
+    # So the first claimant has an earlier claim in 2026. It was paid a week in 2025, and then
+    # 4 x 732 = 2,928 on the maximum of July 2024. The second claim, in 2027, has nothing paid
+    # yet, and nothing shows its waiting week. So it gets what a blank start day gives: 6 x
+    # 804 = 4,824.
+    # The second claimant leaves the day blank for 2026, which reads January 1, 2026. That is
+    # less than 52 weeks before June 14, so it is the same claim. It paid 8 x 767 = 6,136
+    # in 2026, and 9,204 - 6,136 = 3,068 is left.
+    # The third is the first with a week of the second claim paid in 2026: 7 x 767 = 5,369. The
+    # fourth is the first without the week paid in 2025, so 2026 also gives what a blank start
+    # day gives: 3 x 767 = 2,301.
+    mt_ui_benefits_already_paid: [0, 6_136, 767, 0]
+    mt_ui:
+      2026: [2_928, 6_136, 2_928, 2_301]
+      2027: [4_824, 3_068, 5_369, 4_824]

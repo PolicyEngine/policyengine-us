@@ -16,10 +16,12 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "Zero, the default, reads the period's first day, the same amounts an "
         "annual period reads without it. A day after the end of the period "
         "reads its last day. A start before the earliest amounts a state "
-        "model holds reads those earliest amounts. The input does not model a "
-        "benefit year that began in an earlier period, which also needs the "
-        "earlier amounts and the benefits already paid; negative days are "
-        "reserved for that and read the period's first day for now. A value "
+        "model holds reads those earliest amounts. Except in Montana, the "
+        "input does not model a benefit year that began in an earlier period, "
+        "which also needs the earlier amounts and the benefits already paid; "
+        "negative days are reserved for that and read the period's first day "
+        "for now. Montana counts a negative day back from the period's first "
+        "day, so in 2027 a value of -208 is June 7, 2026. A value "
         "set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
         "a rule the law keys to one of those days needs its own input."
@@ -130,3 +132,31 @@ def read_at_benefit_year_start(person, period, parameters, read):
         return read(parameters(period))
     dates = benefit_year_start_dates(days, period)
     return read_at_dates(dates, parameters, read)
+
+
+def with_blank_start_day(person, period, parameters, variables):
+    """Return ``variables`` as they would be if every start day were blank.
+
+    A blank day reads the period's first day. A state model can fall back on that
+    result for a claim that its inputs don't describe well enough.
+
+    ``variables`` names the state's own yearly variables that depend on the start
+    day, each after the ones it reads. Their formulas run again with a blank day,
+    and read everything else as entered. The result maps each name to an array.
+    A ``defined_for`` applies if it is one of the names; the caller covers others.
+    """
+    start_day = "unemployment_insurance_benefit_year_start_day"
+    results = {start_day: np.zeros_like(person(start_day, period))}
+
+    def read(name, when):
+        if when == period and name in results:
+            return results[name]
+        return person(name, when)
+
+    for name in variables:
+        variable = person.simulation.tax_benefit_system.get_variable(name)
+        result = variable.get_formula(period)(read, period, parameters)
+        if variable.defined_for in results:
+            result = where(results[variable.defined_for], result, 0)
+        results[name] = result
+    return results
