@@ -29,4 +29,11 @@ def test_income_parts_match_the_variables():
             assert not variable.subtracts, name
             expected[name] = tuple(variable.adds)
             pending += variable.adds
+    # The formula itself lists the kinds of Social Security.
+    assert set(expected.pop("social_security")) == {
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+    }
     assert INCOME_PARTS == expected

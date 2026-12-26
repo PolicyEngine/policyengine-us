@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 # The annual totals among Wyoming's income sources and the parts that each one adds.
 # test_wy_lieap_income_parts.py keeps this list in step with those variables.
+# The formula adds the kinds of Social Security, next to where it counts them.
 INCOME_PARTS = {
     "employment_income": (
         "employment_income_before_lsr",
@@ -36,12 +37,6 @@ INCOME_PARTS = {
     "ordinary_dividend_income": (
         "qualified_dividend_income",
         "non_qualified_dividend_income",
-    ),
-    "social_security": (
-        "social_security_dependents",
-        "social_security_disability",
-        "social_security_retirement",
-        "social_security_survivors",
     ),
     "interest_income": (
         "tax_exempt_interest_income",
@@ -106,13 +101,23 @@ class wy_lieap_countable_income(Variable):
         p = parameters(period).gov.states.wy.dfs.lieap.income
         person = spm_unit.members
 
+        parts_of = {
+            **INCOME_PARTS,
+            "social_security": (
+                "social_security_dependents",
+                "social_security_disability",
+                "social_security_retirement",
+                "social_security_survivors",
+            ),
+        }
+
         # Round each annual source before summing. Keep whole cents in
         # double precision through the person and household calculations.
         def cents(source):
             # Annual totals such as pensions can lose a cent even before
             # household aggregation. Respect inputs at every level, including
             # taxable and exempt subtotals. Floor only the complete source.
-            parts = INCOME_PARTS.get(source)
+            parts = parts_of.get(source)
             if (
                 parts is not None
                 and person.simulation._get_recorded_input_array(source, period) is None

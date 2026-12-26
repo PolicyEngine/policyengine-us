@@ -2904,3 +2904,20 @@
   output:
     wy_lieap_countable_income: [36_000, 35_640]
     wy_lieap: [0, 281.80]
+
+- name: Case 176, two kinds of Social Security and two kinds of military pay keep their cents.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [WY, WY]
+    age: [47, 47]
+    employment_income: [1_000.06, 1_000.06]
+    ssi: [0, 0]
+    social_security_retirement: [66_000.01, 0]
+    social_security_survivors: [1_793.05, 0]
+    social_security_disability: [0, 0]
+    social_security_dependents: [0, 0]
+    military_retirement_pay: [0, 66_000.01]
+    military_retirement_pay_survivors: [0, 1_793.05]
+  output:
+    wy_lieap_countable_income: [68_793.12, 68_793.12]
