@@ -642,3 +642,23 @@
   output:
     ar_liheap: [266, 437]
     ar_liheap_cooling: [266, 266]
+
+# 31_200.01 - 2_434.80 - 595.21 = 28_170.00. The monthly 2_347.50
+# rounds up to 2_348, above the one-person limit of 2_347.
+- name: Case 23, a retiree at exactly half a dollar above the monthly limit gets no winter payment.
+  period: 2026
+  input:
+    state_code: AR
+    age: 70
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    social_security: 31_200.01
+    medicare_part_b_premium: 2_434.80
+    ar_liheap_other_medical_deductions: 595.21
+    is_medicaid_eligible: false
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+  output:
+    ar_liheap_countable_income: 28_176
+    ar_liheap: 0

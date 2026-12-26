@@ -67,20 +67,27 @@ class ar_liheap_countable_income(Variable):
         counted_worker = (
             (age >= p.earned_minimum_age) & ~dependent_student & ~high_school_student
         )
+
         # Business inputs are already net of expenses, which stands in for the
         # manual's 10% operating-cost allowance on gross self-employment income
         # (Appendix F, page 166); no further business or work-expense deduction
         # applies. Each source is floored at zero (section 4.7.4, page 63), so a
         # loss in one source cannot offset another.
+        # Convert each annual source to whole cents in double precision
+        # before summing members or subtracting deductions. The earnings
+        # disregard can leave fractional cents until monthly rounding.
+        def cents(amount):
+            return np.rint(amount.astype(np.float64) * 100)
+
         earned_income = 0
         for source in p.sources.earned:
-            earned_income = earned_income + max_(person(source, period), 0)
+            earned_income = earned_income + max_(cents(person(source, period)), 0)
         countable_earnings = spm_unit.sum(earned_income * counted_worker) * (
             1 - p.earned_disregard
         )
         unearned_income = 0
         for source in p.sources.unearned:
-            unearned_income = unearned_income + max_(person(source, period), 0)
+            unearned_income = unearned_income + max_(cents(person(source, period)), 0)
         # Manual Appendix F (page 162) counts only the interest "amount over
         # $200.00". The amount is monthly because unearned income is a month's
         # receipts (section 4.7, page 57; Appendix E, pages 154-155, converts
@@ -88,9 +95,9 @@ class ar_liheap_countable_income(Variable):
         # is; applying it to each recipient is a chosen reading, and a
         # household-wide $200 would count more. Plan Section 1.9 (page 6)
         # counts interest with no threshold.
-        annual_interest_disregard = p.interest_disregard * MONTHS_IN_YEAR
+        annual_interest_disregard = p.interest_disregard * MONTHS_IN_YEAR * 100
         countable_interest = max_(
-            person("interest_income", period) - annual_interest_disregard, 0
+            cents(person("interest_income", period)) - annual_interest_disregard, 0
         )
         # Plan section 1.9 counts Social Security "Excluding MediCare
         # deduction", and the manual (FFY 2026 section 4.7.3, page 50; FFY 2025
@@ -100,12 +107,12 @@ class ar_liheap_countable_income(Variable):
         # enrolled and excludes the share a Medicare Savings Program pays. Any
         # other medical deduction from the benefit is an input, left out only
         # for a member who is not eligible for Medicaid.
-        ssa_and_railroad = max_(person("social_security", period), 0) + max_(
-            person("railroad_benefits", period), 0
+        ssa_and_railroad = max_(cents(person("social_security", period)), 0) + max_(
+            cents(person("railroad_benefits", period)), 0
         )
-        premium = person("medicare_part_b_premium", period)
+        premium = cents(person("medicare_part_b_premium", period))
         other_medical_deductions = max_(
-            person("ar_liheap_other_medical_deductions", period), 0
+            cents(person("ar_liheap_other_medical_deductions", period)), 0
         ) * ~person("is_medicaid_eligible", period)
         net_ssa_and_railroad = max_(
             ssa_and_railroad - premium - other_medical_deductions, 0
@@ -113,16 +120,16 @@ class ar_liheap_countable_income(Variable):
         # Manual Appendix E (page 155) counts TEA once monthly; plan section
         # 1.9 leaves TANF unchecked. The annual tanf aggregate includes ar_tea
         # and applies take-up, so a nonrecipient's entitlement is not counted.
-        tea = spm_unit("tanf", period)
+        tea = cents(spm_unit("tanf", period))
         # Annual inputs approximate the month before application. Otherwise
         # countable income from every member is included in full, even when
         # that member is excluded from ar_liheap_household_size.
-        annual_income = (
+        annual_cents = (
             countable_earnings
             + spm_unit.sum(unearned_income + countable_interest + net_ssa_and_railroad)
             + tea
         )
         # Manual page 58: round monthly countable income to the nearest whole
         # dollar before the income limit and band tests.
-        monthly_income = np.floor(annual_income / MONTHS_IN_YEAR + 0.5)
+        monthly_income = np.floor(annual_cents / (100 * MONTHS_IN_YEAR) + 0.5)
         return monthly_income * MONTHS_IN_YEAR

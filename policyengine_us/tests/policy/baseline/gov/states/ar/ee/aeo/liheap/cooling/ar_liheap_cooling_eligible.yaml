@@ -251,3 +251,19 @@
     ar_liheap_income_limit: [38_604, 38_604, 38_604]
     ar_liheap_cooling_eligible: [true, false, false]
     ar_liheap_cooling: [66, 0, 0]
+
+# The split changes but 48_262.50 x 80% / 12 still rounds up to 3_218.
+- name: Case 10, unequal wages at the same half-dollar boundary exceed the monthly limit.
+  period: 2027
+  input:
+    people:
+      first: {age: 45, immigration_status: CITIZEN, ssi: 0, employment_income: 8_100.37}
+      second: {age: 44, immigration_status: CITIZEN, ssi: 0, employment_income: 40_162.13}
+    spm_units:
+      unit: {members: [first, second], ar_tea: 0, pre_subsidy_electricity_expense: 1_510}
+    households:
+      home: {members: [first, second], state_code: AR}
+  output:
+    ar_liheap_countable_income: 38_616
+    ar_liheap_cooling_eligible: false
+    ar_liheap_cooling: 0
