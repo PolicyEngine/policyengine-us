@@ -247,7 +247,6 @@
 
 - name: California issues the $10 monthly grant and suppresses the smaller grant.
   period: 2026
-  absolute_error_margin: 0.01
   input:
     people:
       parent_below:
@@ -323,13 +322,12 @@
         ca_tanf: 171
         ca_calworks_receives_aid: true
       prorated:
-        # Size 10+ MAP = $2,876 a month (ACL 24-55, PDF page 7), and $2,928
-        # from October 2026 (ACL 26-66, PDF page 7).
+        # Size 10+ MAP = $2,876 a month (ACL 24-55, PDF page 7).
         # Countable income = ($75,696 / 12 - $600) × 50% = $2,854.
-        # ($2,876 - $2,854) × 5/11 = $10 per month through September.
-        # ($2,928 - $2,854) × 5/11 = $33.64 from October.
-        # $10 × 9 + $370 / 11 × 3 = $190.91.
-        ca_tanf: 190.91
+        # ($2,876 - $2,854) × 5/11 = $10 per month, or $120 for the year. The
+        # unit counts six more adults, so it gets no increase in October (see
+        # ca_tanf_has_other_adult).
+        ca_tanf: 120
         ca_calworks_receives_aid: true
 
 - name: Pregnancy special need brings the final grant to the monthly minimum.
@@ -553,6 +551,11 @@
       one_at: {members: [one_at, child2], is_tanf_enrolled: true}
       two_below: {members: [two_below_a, two_below_b, child3], is_tanf_enrolled: true}
       two_at: {members: [two_at_a, two_at_b, child4], is_tanf_enrolled: true}
+    tax_units:
+      one_below: {members: [one_below, child1]}
+      one_at: {members: [one_at, child2]}
+      two_below: {members: [two_below_a, two_below_b, child3]}
+      two_at: {members: [two_at_a, two_at_b, child4]}
     households:
       one_below: {members: [one_below, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
       one_at: {members: [one_at, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
@@ -562,7 +565,7 @@
     # One earner, MAP $930. $29,303.98 a year is $2,441.998 a month.
     # ($2,441.998 - $600) x 50% = $920.999 -> $920. $10 x 12 = $120.
     # $29,304 a year is $2,442 a month: $921. $9 is withheld.
-    # Two earners, MAP $1,175. $35,183.99 a year counts $1,165.9996 a month,
+    # Two married earners, MAP $1,175. $35,183.99 a year counts $1,165.9996 a month,
     # so $1,165. $10 x 12 = $120. $35,184 counts $1,166. $9 is withheld.
     ca_tanf: [120, 0, 120, 0]
     ca_calworks_receives_aid: [true, true, true, true]

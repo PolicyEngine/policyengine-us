@@ -12,7 +12,8 @@ class ca_calworks_receives_aid_with_take_up(Variable):
         "A family whose grant is withheld because it is under $10 is "
         '"considered to have received a payment for all other purposes" (MPP '
         "44-315.5). Lists of qualifying programs and the SNAP student rule read "
-        "this variable next to tanf, which counts paid grants only."
+        "this variable next to tanf, which counts paid grants only. A unit that counts "
+        "another adult (ca_tanf_has_other_adult) qualifies through a paid grant only."
     )
     definition_period = YEAR
     defined_for = StateCode.CA
@@ -22,4 +23,5 @@ class ca_calworks_receives_aid_with_take_up(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return receives_calworks_aid(spm_unit, period, "tanf", parameters)
+        receives_aid = receives_calworks_aid(spm_unit, period, "tanf", parameters)
+        return receives_aid & ~spm_unit("ca_tanf_has_other_adult", period)

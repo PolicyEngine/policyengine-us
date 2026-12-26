@@ -223,6 +223,28 @@
     meets_school_meal_categorical_eligibility: [true, false, false]
     school_meal_categorical_eligibility_months: [12, 0, 0]
 
+- name: A withheld CalWORKs grant doesn't qualify a unit that counts another adult.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 35_232}
+      child: {age: 8}
+      grown_child: {age: 20}
+    spm_units:
+      family: {members: [parent, child, grown_child], is_tanf_enrolled: true, snap: 0}
+    tax_units:
+      parent: {members: [parent, child]}
+      grown_child: {members: [grown_child]}
+    households:
+      home: {members: [parent, child, grown_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,936 - $600) x 50% = $1,168. The model counts three people: $1,175 - $1,168 = $7
+    # is withheld. By the manual the unit is the parent and the child of 8 (MPP
+    # 82-820.3). Their maximum is $930, so there is no grant to withhold.
+    ca_tanf: 0
+    meets_school_meal_categorical_eligibility: false
+    school_meal_categorical_eligibility_months: 0
+
 - name: Before every pupil ate free, a CalWORKs grant withheld all year brought free meals.
   period: 2018
   absolute_error_margin: 0.01

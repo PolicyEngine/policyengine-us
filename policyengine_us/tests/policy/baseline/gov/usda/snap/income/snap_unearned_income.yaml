@@ -558,3 +558,57 @@
     snap:
       2022-09: 0
       2022-10: 0
+
+# A CalWORKs unit that counts a grandparent has too high a maximum already (MPP 82-820.3).
+- name: SNAP counts the same CalWORKs grant all year when the unit counts another adult
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: 35}
+      child1: {age: 8}
+      grandparent1: {age: 58}
+      parent2: {age: 35}
+      spouse2: {age: 33}
+      child2: {age: 8}
+    spm_units:
+      grandparent: {members: [parent1, child1, grandparent1], is_tanf_enrolled: true}
+      couple: {members: [parent2, spouse2, child2], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1]}
+      grandparent1: {members: [grandparent1]}
+      couple: {members: [parent2, spouse2, child2]}
+    households:
+      grandparent: {members: [parent1, child1, grandparent1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      couple: {members: [parent2, spouse2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    snap_unearned_income:
+      2026-09: [1_175, 1_175]
+      2026-10: [1_175, 1_196]
+    # $1,175 - $209 = $966. $785 - $290 = $495 for 9 months.
+    # $1,175 - $217 = $958. $808 - $288 = $520 for 3 months. $4,455 + $1,560 = $6,015.
+    # The couple from October: $1,196 - $217 = $979. $808 - $294 = $514. $5,997.
+    snap: [6_015, 5_997]
+
+- name: SNAP counts a twelfth of the year's CalWORKs grants when the unit counts another adult
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_pregnant: true}
+      child: {age: 8}
+      grandparent: {age: 58}
+    spm_units:
+      family: {members: [parent, child, grandparent], is_tanf_enrolled: true}
+    tax_units:
+      parent: {members: [parent, child]}
+      grandparent: {members: [grandparent]}
+    households:
+      home: {members: [parent, child, grandparent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The special need rises from $47 to $100 a month in May 2022.
+    # $925 x 12 + $47 x 4 + $100 x 8 = $12,088, and a twelfth is $1,007.33.
+    ca_tanf: 12_088
+    snap_unearned_income:
+      2022-04: 1_007.33
+      2022-05: 1_007.33

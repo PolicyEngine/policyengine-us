@@ -28,7 +28,8 @@ def unit_income(spm_unit, period, source):
     # 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
     # The grants in MONTHLY_GRANTS can change during the year, so count the month's own
     # grant. Other states keep the twelfth, and so does a year's total that was entered
-    # or that a reform changed.
+    # or that a reform changed. A CalWORKs unit that counts an adult whom the manual
+    # leaves out keeps the twelfth too (see ca_tanf_has_other_adult).
     year = period.this_year
     simulation = spm_unit.simulation
     if any(
@@ -42,9 +43,8 @@ def unit_income(spm_unit, period, source):
             continue
         state_grants = add(spm_unit, year, [monthly_grant]) * takes_up
         is_state_total = is_calculated(spm_unit("tanf", year), state_grants)
-        amount = where(
-            is_state_total, spm_unit(monthly_grant, period) * takes_up, amount
-        )
+        by_month = is_state_total & ~spm_unit("ca_tanf_has_other_adult", year)
+        amount = where(by_month, spm_unit(monthly_grant, period) * takes_up, amount)
     return amount
 
 

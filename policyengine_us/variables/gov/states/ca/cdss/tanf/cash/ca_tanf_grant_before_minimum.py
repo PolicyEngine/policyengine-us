@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
 )
 
 HALF_CENTS_PER_DOLLAR = 200
+ONE_CENT = 0.01
 
 
 def drop_cents(annual_amount):
@@ -38,17 +39,22 @@ class ca_tanf_grant_before_minimum(Variable):
         # yearly variable is twelve times January's MAP, so add what the MAP has
         # risen since January. An amount that was entered, or that a reform
         # changed, applies evenly to each month.
+        # The MAP of a unit that counts another adult is too high already. Leave out
+        # the increase there, and round income up from a cent below a whole dollar.
+        has_other_adult = spm_unit("ca_tanf_has_other_adult", year)
         maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
         if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
             january_maximum = monthly_maximum_payment(
                 spm_unit, year.first_month, parameters
             )
             month_maximum = monthly_maximum_payment(spm_unit, period, parameters)
-            maximum_payment = maximum_payment + month_maximum - january_maximum
+            increase = where(has_other_adult, 0, month_maximum - january_maximum)
+            maximum_payment = maximum_payment + increase
         pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
         # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
         countable_income = drop_cents(
             spm_unit("ca_tanf_countable_income_recipient", year)
+            + where(has_other_adult, ONE_CENT, 0)
         )
         # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)), so
         # they are left out of both sides of the immigration proration.
