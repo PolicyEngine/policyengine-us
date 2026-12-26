@@ -1024,3 +1024,276 @@
     ky_ssp:
       2026-11: [38, 38]
       2026-12: [10, 66]
+
+- name: Two spouses without income in the same personal care home, entered as one household and as two
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH}
+      b: {age: 70, ky_ssp_category: PCH}
+      c: {age: 70, ky_ssp_category: PCH}
+      d: {age: 70, ky_ssp_category: PCH}
+    marital_units:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    tax_units:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    spm_units:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+      third: {members: [c], state_code: KY}
+      fourth: {members: [d], state_code: KY}
+  output:
+    # 20 CFR 416.1132(a) and 416.1801(c): each spouse has SSI of $994 for one
+    # person. The model's federal SSI pays a couple in one household entry
+    # $1,491 / 2 instead. Kentucky's payment is right in both: $1,610 - $994.
+    ssi: [745.50, 745.50, 994, 994]
+    ky_ssp: [616, 616, 616, 616]
+
+- name: A family care home resident beside a spouse in a personal care home, entered as one household and as two
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: FCH, social_security: 10_127.52}
+      b: {age: 70, ky_ssp_category: PCH}
+      c: {age: 70, ky_ssp_category: FCH, social_security: 10_127.52}
+      d: {age: 70, ky_ssp_category: PCH}
+    marital_units:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    tax_units:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    spm_units:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families:
+      pair: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+      third: {members: [c], state_code: KY}
+      fourth: {members: [d], state_code: KY}
+  output:
+    # Social Security is $843.96 a month. By law the resident's SSI is
+    # $994 - $823.96 = $170.04, which leaves $1,166 - $843.96 - $170.04 = $152.
+    # In one household entry the model pays ($1,491 - $823.96) / 2 = $333.52 of
+    # SSI. The payment deducts that, and nothing is left. The spouse:
+    # $1,610 - $994.
+    ssi: [333.52, 333.52, 170.04, 994]
+    ky_ssp_eligible: [false, true, true, true]
+    ky_ssp: [0, 616, 152, 616]
+
+- name: A caretaker recipient beside a spouse in a family care home, entered as one household and as two
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CARETAKER}
+      b: {age: 70, ky_ssp_category: FCH}
+      c: {age: 70, ky_ssp_category: CARETAKER, takes_up_ssi_if_eligible: false}
+      d: {age: 70, ky_ssp_category: FCH}
+      e: {age: 70, ky_ssp_category: CARETAKER}
+      f: {age: 70, ky_ssp_category: FCH}
+      g: {age: 70, ky_ssp_category: CARETAKER, takes_up_ssi_if_eligible: false}
+      h: {age: 70, ky_ssp_category: FCH}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    families:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      e: {members: [e], state_code: KY}
+      f: {members: [f], state_code: KY}
+      g: {members: [g], state_code: KY}
+      h: {members: [h], state_code: KY}
+  output:
+    # In one household entry the caretaker spouse has section 9(1)(c)2 and
+    # MS 2400 A: $1,552 less the income of both, here $994 of SSI for each who
+    # takes it up. $1,552 - $1,988 leaves nothing, and $1,552 - $994 = $558.
+    # MS 2400 E can also be read to count the caretaker spouse alone. Two
+    # household entries give that: $1,056 - $994 = $62 and $1,056.
+    # The spouse in the home: $1,166 - $994.
+    ky_ssp: [0, 172, 558, 172, 62, 172, 1_056, 172]
+
+- name: A child beside a spouse who doesn't take up SSI, with nothing entered for SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CARETAKER}
+      b: {age: 70, social_security: 10_800, takes_up_ssi_if_eligible: false}
+      child: {age: 10}
+    marital_units:
+      pair: {members: [a, b]}
+      child: {members: [child]}
+    households:
+      home: {members: [a, b, child], state_code: KY}
+  output:
+    # The deducted SSI is $1,491 - ($900 - $20) = $611: $1,552 - $900 - $611.
+    # It leaves out 20 CFR 416.1163(b), which first takes $497 off the spouse's
+    # $900 for the child. By law SSI is then $994, and no payment is left.
+    ky_ssp: [41, 0, 0]
+
+- name: A child beside a spouse who doesn't take up SSI, with the SSI amount entered
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CARETAKER, ssi: 994}
+      b: {age: 70, social_security: 10_800, takes_up_ssi_if_eligible: false}
+      child: {age: 10}
+    marital_units:
+      pair: {members: [a, b]}
+      child: {members: [child]}
+    households:
+      home: {members: [a, b, child], state_code: KY}
+  output:
+    # 20 CFR 416.1163(b) and (d)(1): $900 - $497 = $403 is not more than $497, so
+    # no income is deemed and SSI is $994. $1,552 - $900 - $994 leaves nothing.
+    ky_ssp: [0, 0, 0]
+
+- name: SSI entered for one or for both spouses in the same family care home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: FCH, ssi: 215.50}
+      b: {age: 70, ky_ssp_category: FCH, social_security: 12_960}
+      c: {age: 70, ky_ssp_category: FCH, ssi: 215.50}
+      d: {age: 70, ky_ssp_category: FCH, social_security: 12_960, ssi: 215.50}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    # By law the couple's SSI is ($1,491 - $1,060) / 2 = $215.50 each. Without an
+    # entry the second spouse reads zero, which counts as entered:
+    # $1,166 - $215.50 and $1,166 - $1,080. With both entries the second spouse
+    # would be ineligible alone ($1,295.50), so MS 2400 C.5 counts half for each:
+    # $1,166 - ($1,080 + $431) / 2.
+    ky_ssp: [950.50, 86, 410.50, 410.50]
+
+- name: Spouses in two homes of the same kind, entered as one household and as two
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 20_400}
+      b: {age: 70, ky_ssp_category: PCH, social_security: 12_000}
+      c: {age: 70, ky_ssp_category: FCH, social_security: 10_800}
+      d: {age: 70, ky_ssp_category: FCH, social_security: 1_200}
+      e: {age: 70, ky_ssp_category: PCH, social_security: 20_400}
+      f: {age: 70, ky_ssp_category: PCH, social_security: 12_000}
+      g: {age: 70, ky_ssp_category: FCH, social_security: 10_800}
+      h: {age: 70, ky_ssp_category: FCH, social_security: 1_200}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    families:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      e: {members: [e], state_code: KY}
+      f: {members: [f], state_code: KY}
+      g: {members: [g], state_code: KY}
+      h: {members: [h], state_code: KY}
+  output:
+    # In one household entry the spouses count as residents of the same home.
+    # MS 2400 C.5: $1,610 - ($2,700 + $14 of SSI) / 2. MS 2400 C.3 with the
+    # couple's SSI of ($1,491 - $980) / 2 = $255.50 each: $1,166 - $900 - $255.50
+    # and $1,166 - $100 - $255.50.
+    # Two household entries give MS 2400 D.2-4 with SSI for one person: nothing
+    # above $1,610, $1,610 - $1,000 - $14, $1,166 - $900 - $114 and
+    # $1,166 - $100 - $914.
+    ky_ssp: [253, 253, 10.50, 810.50, 0, 596, 152, 152]
+
+- name: Combined income in the same personal care home with and without SSI on a spouse's own income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 26_559.24}
+      b: {age: 70, ky_ssp_category: PCH, social_security: 10_458}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 24_000}
+      d: {age: 70, ky_ssp_category: PCH, social_security: 13_200}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    # MS 2400 C.5 counts half of the couple's income and SSI for each spouse.
+    # First: $2,213.27 + $871.50, and the second spouse's own SSI is
+    # $994 - $851.50 = $142.50. Half of $3,227.27 exceeds $1,610.
+    # Second: neither would get SSI on their own income. $1,610 - $3,100 / 2.
+    ssi: [0, 0, 0, 0]
+    ky_ssp: [0, 0, 60, 60]
