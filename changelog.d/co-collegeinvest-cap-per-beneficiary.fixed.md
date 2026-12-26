@@ -1,1 +1,1 @@
-Apply Colorado’s CollegeInvest subtraction limit per beneficiary and treat negative contributions as zero.
+Apply a combined Colorado CollegeInvest limit based on the filers’ beneficiary count. Enter co_collegeinvest_contributions_over_limit when any beneficiary receives more than the annual limit. Exclude dependents’ payments and treat each negative contribution as zero.

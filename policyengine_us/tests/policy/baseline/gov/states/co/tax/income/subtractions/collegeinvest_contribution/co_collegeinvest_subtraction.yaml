@@ -275,3 +275,35 @@
         state_code: CO
   output:
     co_collegeinvest_subtraction: 18_000
+
+- name: Uneven contributions with and without reported excess in separate families
+  period: 2026
+  input:
+    people:
+      first:
+        employment_income: 150_000
+        investment_in_529_plan_indv: 52_400
+        count_529_contribution_beneficiaries: 2
+      second:
+        employment_income: 150_000
+        investment_in_529_plan_indv: 52_400
+        count_529_contribution_beneficiaries: 2
+    tax_units:
+      reported:
+        members: [first]
+        filing_status: SINGLE
+        co_collegeinvest_contributions_over_limit: 26_100
+      omitted:
+        members: [second]
+        filing_status: SINGLE
+    households:
+      one:
+        members: [first]
+        state_code: CO
+      two:
+        members: [second]
+        state_code: CO
+  output:
+    # $52,300 and $100 qualify for $26,200 + $100 with the excess entered.
+    # Known limitation: without it, the combined limit allows all $52,400.
+    co_collegeinvest_subtraction: [26_300, 52_400]

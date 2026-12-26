@@ -8,8 +8,9 @@ class co_collegeinvest_subtraction(Variable):
     unit = USD
     documentation = (
         "The tax unit reports a total contribution and a beneficiary count, "
-        "which defaults to one. Applying the combined limit can overstate the "
-        "subtraction when an uneven split puts one beneficiary over the limit. "
+        "which defaults to one. The model applies a combined limit. Enter "
+        "co_collegeinvest_contributions_over_limit when payments for any "
+        "beneficiary exceed the individual limit. "
         "The joint limit applies to the couple together. A beneficiary funded "
         "by both spouses counts once, so enter that beneficiary in "
         "count_529_contribution_beneficiaries for one spouse only. A "
@@ -40,4 +41,7 @@ class co_collegeinvest_subtraction(Variable):
             tax_unit, period, ["count_529_contribution_beneficiaries"]
         )
         cap = p.max_amount[tax_unit("filing_status", period)] * max_(beneficiaries, 1)
-        return min_(investment_amount, cap)
+        excess = tax_unit("co_collegeinvest_contributions_over_limit", period)
+        # Before the cap took effect, no payment could exceed it.
+        excess = where(np.isfinite(cap), max_(excess, 0), 0)
+        return min_(max_(investment_amount - excess, 0), cap)
