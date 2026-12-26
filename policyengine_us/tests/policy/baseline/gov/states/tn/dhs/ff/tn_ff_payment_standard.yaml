@@ -210,6 +210,7 @@
         age:
           2025: 64
           2026: 65
+        takes_up_ssi_if_eligible: {2026: false}
       child1:
         age:
           2025: 5
@@ -258,7 +259,7 @@
     people:
       parent: {age: 40, person_id: 1}
       child: {age: 8, person_id: 2, parent_1_id: 1}
-      relative: {age: 70, person_id: 3}
+      relative: {age: 70, takes_up_ssi_if_eligible: false, person_id: 3}
     households:
       home: {members: [parent, child, relative], state_code: TN}
   output:
@@ -268,7 +269,7 @@
   period: 2026-01
   input:
     people:
-      caretaker: {age: 70, tn_ff_is_included_caretaker: true}
+      caretaker: {age: 70, takes_up_ssi_if_eligible: false, tn_ff_is_included_caretaker: true}
       child: {age: 8, tn_ff_is_included_caretaker: false}
       relative: {age: 40, tn_ff_is_included_caretaker: false}
     households:
@@ -280,8 +281,8 @@
   period: 2021-07
   input:
     people:
-      older: {age: {2021: 70}}
-      other: {age: {2021: 70}}
+      older: {age: {2021: 70}, takes_up_ssi_if_eligible: {2021: false}}
+      other: {age: {2021: 70}, takes_up_ssi_if_eligible: {2021: false}}
     spm_units:
       five: {members: [older], spm_unit_size: {2021: 5}}
       six: {members: [other], spm_unit_size: {2021: 6}}
@@ -295,6 +296,7 @@
   period: 2018-12
   input:
     age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
     state_code: {2018: TN}
     spm_unit_size: {2018: 1}
   output:
@@ -306,6 +308,7 @@
   period: 2018-12
   input:
     age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
     state_code: {2018: TN}
     spm_unit_size: {2018: 2}
   output:
@@ -317,6 +320,7 @@
   period: 2018-12
   input:
     age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
     state_code: {2018: TN}
     spm_unit_size: {2018: 3}
   output:
@@ -328,6 +332,7 @@
   period: 2018-12
   input:
     age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
     state_code: {2018: TN}
     spm_unit_size: {2018: 4}
   output:
@@ -339,6 +344,7 @@
   period: 2018-12
   input:
     age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
     state_code: {2018: TN}
     spm_unit_size: {2018: 5}
   output:
@@ -350,6 +356,7 @@
   period: 2018-12
   input:
     age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
     state_code: {2018: TN}
     spm_unit_size: {2018: 6}
   output:

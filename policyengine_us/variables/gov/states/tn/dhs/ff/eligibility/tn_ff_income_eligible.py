@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
+    assistance_unit_size,
+)
 
 
 class tn_ff_income_eligible(Variable):
@@ -17,7 +20,7 @@ class tn_ff_income_eligible(Variable):
         )
 
         p = parameters(period).gov.states.tn.dhs.ff
-        unit_size = spm_unit("spm_unit_size", period.this_year)
+        unit_size = assistance_unit_size(spm_unit, period)
         capped_size = min_(unit_size, p.payment.max_family_size)
 
         cns = p.payment.consolidated_need_standard[capped_size]

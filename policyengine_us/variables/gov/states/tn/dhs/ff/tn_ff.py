@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
+    assistance_unit_size,
+)
 
 
 class tn_ff(Variable):
@@ -22,7 +25,7 @@ class tn_ff(Variable):
         countable_income = spm_unit("tn_ff_countable_income", period)
 
         p = parameters(period).gov.states.tn.dhs.ff.payment
-        unit_size = spm_unit("spm_unit_size", period.this_year)
+        unit_size = assistance_unit_size(spm_unit, period)
         capped_size = min_(unit_size, p.max_family_size)
 
         deficit = max_(p.consolidated_need_standard[capped_size] - countable_income, 0)

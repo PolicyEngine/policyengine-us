@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import is_caretaker
 
 
 class tn_ff_is_included_caretaker(Variable):
@@ -18,14 +19,5 @@ class tn_ff_is_included_caretaker(Variable):
     )
 
     def formula(person, period, parameters):
-        year = period.this_year
-        age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        student = person("is_in_secondary_school", year)
-        adult = person("age", year) >= where(
-            student, age_limit.student, age_limit.non_student
-        )
-        parent = person("is_parent", year) & adult
-        # Identify parents before exclusions so an excluded parent does not
-        # transfer caretaker status to a different adult in the same unit.
-        caretaker = parent | (adult & ~person.spm_unit.any(parent))
-        return caretaker & person("is_citizen_or_legal_immigrant", year)
+        member = person("tn_ff_is_assistance_unit_member", period)
+        return member & is_caretaker(person, period, parameters)

@@ -1,1 +1,1 @@
-Apply the Tennessee Families First differential grant for older caretakers and restore the standard payment schedule that began in December 2018.
+Apply the Tennessee Families First differential grant for older caretakers and child-only cases with caretakers on SSI and restore the standard payment schedule that began in December 2018. Exclude SSI recipients and ineligible noncitizens from group size and correct July 2021 grants for groups of eight through ten.

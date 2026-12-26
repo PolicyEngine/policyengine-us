@@ -157,6 +157,7 @@
     people:
       caretaker:
         age: 70
+        takes_up_ssi_if_eligible: false
       child1:
         age: 5
       child2:
@@ -200,6 +201,7 @@
     people:
       caretaker:
         age: {2018: 70, 2021: 70}
+        takes_up_ssi_if_eligible: {2018: false, 2021: false}
       child1:
         age: {2018: 5, 2021: 5}
       child2:
@@ -223,7 +225,7 @@
       excluded: {age: 70, immigration_status: UNDOCUMENTED}
       first: {age: 5, immigration_status: CITIZEN}
       second: {age: 7, immigration_status: CITIZEN}
-      parent: {age: 70, person_id: 4, immigration_status: CITIZEN}
+      parent: {age: 70, takes_up_ssi_if_eligible: false, person_id: 4, immigration_status: CITIZEN}
       student: {age: 18, person_id: 5, parent_1_id: 4, is_in_secondary_school: true, immigration_status: CITIZEN}
     spm_units:
       a: {members: [excluded, first, second]}
@@ -232,16 +234,16 @@
       a: {members: [excluded, first, second], state_code: TN}
       b: {members: [parent, student], state_code: TN}
   output:
-    # DHS 23.18 ¶3(a) and 23.03 p. 2: $387 + $0 and $343 + $100.
+    # DHS 23.18 ¶3(a) and 23.03 p. 2: $343 + $0 and $343 + $100.
     tn_ff_eligible: [true, true]
-    tn_ff: [387, 443]
-    tn_ff_payment_standard: [387, 443]
+    tn_ff: [343, 443]
+    tn_ff_payment_standard: [343, 443]
 
 - name: A secondary student does not block a caretaker exactly age 65
   period: 2026-01
   input:
     people:
-      parent: {age: 65}
+      parent: {age: 65, takes_up_ssi_if_eligible: false}
       student: {age: 18, is_in_secondary_school: true}
     households:
       home: {members: [parent, student], state_code: TN}
@@ -254,6 +256,7 @@
   input:
     state_code: TN
     age: 66
+    takes_up_ssi_if_eligible: false
     spm_unit_size: 3
     tn_ff_eligible: true
     tn_ff_countable_income: 1061.99
@@ -267,6 +270,7 @@
   input:
     state_code: TN
     age: 66
+    takes_up_ssi_if_eligible: false
     spm_unit_size: 3
     tn_ff_eligible: true
     tn_ff_countable_income: 1062.00
@@ -280,6 +284,7 @@
   input:
     state_code: TN
     age: 66
+    takes_up_ssi_if_eligible: false
     spm_unit_size: 3
     tn_ff_eligible: true
     tn_ff_countable_income: 1062.01
@@ -293,6 +298,7 @@
   input:
     state_code: TN
     age: 66
+    takes_up_ssi_if_eligible: false
     spm_unit_size: 3
     tn_ff_eligible: true
     tn_ff_countable_income: 1538.99
@@ -306,6 +312,7 @@
   input:
     state_code: TN
     age: 66
+    takes_up_ssi_if_eligible: false
     spm_unit_size: 3
     tn_ff_eligible: true
     tn_ff_countable_income: 1539.00
@@ -319,9 +326,99 @@
   input:
     state_code: TN
     age: 66
+    takes_up_ssi_if_eligible: false
     spm_unit_size: 3
     tn_ff_eligible: true
     tn_ff_countable_income: 1539.01
   output:
     # $1,549 - $1539.01 = $9.99, capped at $487 and payable from $10.
     tn_ff: 0
+
+- name: A caretaker on SSI leaves two children in the differential grant group
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 70}
+      first: {age: 5}
+      second: {age: 7}
+    households:
+      home: {members: [caretaker, first, second], state_code: TN}
+  output:
+    ssi: [994, 0, 0]
+    tn_ff_is_assistance_unit_member: [false, true, true]
+    tn_ff_is_included_caretaker: [false, false, false]
+    tn_ff: 443  # $343 + $100
+
+- name: Two caretakers on joint SSI leave a one-child group
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70}
+      second: {age: 66}
+      child: {age: 5}
+    households:
+      home: {members: [first, second, child], state_code: TN}
+  output:
+    ssi: [745.5, 745.5, 0]
+    tn_ff: 344  # $244 + $100
+
+- name: A disabled parent on SSI qualifies the children regardless of age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, is_ssi_disabled: true}
+      first: {age: 5}
+      second: {age: 7}
+    households:
+      home: {members: [parent, first, second], state_code: TN}
+  output:
+    ssi: [994, 0, 0]
+    tn_ff: 443
+
+- name: Only the SSI exclusion gives a one-child group the differential
+  period: 2026-01
+  input:
+    people:
+      older: {age: {2019: 70, 2026: 70}, immigration_status: {2019: CITIZEN, 2026: CITIZEN}}
+      first: {age: {2019: 5, 2026: 5}, immigration_status: {2019: CITIZEN, 2026: CITIZEN}}
+      excluded: {age: {2019: 70, 2026: 70}, immigration_status: {2019: UNDOCUMENTED, 2026: UNDOCUMENTED}}
+      second: {age: {2019: 5, 2026: 5}, immigration_status: {2019: CITIZEN, 2026: CITIZEN}}
+    spm_units:
+      a: {members: [older, first]}
+      b: {members: [excluded, second]}
+    households:
+      a: {members: [older, first], state_code: {2019: TN, 2026: TN}}
+      b: {members: [excluded, second], state_code: {2019: TN, 2026: TN}}
+  output:
+    tn_ff:
+      2019-07: [203, 153]  # Table II.A.5, $153 + $50 or $153 alone.
+      2026-01: [344, 244]
+
+- name: A child reporting SSI leaves an included parent at the standard grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, receives_ssi: true}
+    households:
+      home: {members: [parent, child], state_code: TN}
+  output:
+    tn_ff_is_assistance_unit_member: [true, false]
+    tn_ff: 244
+
+- name: A missing size uses the people in that family
+  period: 2026-01
+  input:
+    people:
+      first: {age: 35}
+      a: {age: 5}
+      second: {age: 35}
+      b: {age: 5}
+    spm_units:
+      one: {members: [first, a], spm_unit_size: 2}
+      two: {members: [second, b]}
+    households:
+      one: {members: [first, a], state_code: TN}
+      two: {members: [second, b], state_code: TN}
+  output:
+    tn_ff: [343, 343]
