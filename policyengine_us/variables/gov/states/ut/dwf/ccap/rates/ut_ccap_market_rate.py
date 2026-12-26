@@ -1,6 +1,9 @@
 from numpy import signbit
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ut.dwf.ccap.rates.ut_ccap_age_group import (
+    UTCCAPAgeGroup,
+)
 
 
 class ut_ccap_market_rate(Variable):
@@ -15,13 +18,19 @@ class ut_ccap_market_rate(Variable):
         "https://jobs.utah.gov/occ/provider/r986700.pdf#page=2",
         "https://jobs.utah.gov/occ/provider/r986700.pdf#page=6",
         "https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm",
+        "https://jobs.utah.gov/occ/ccdfplan.pdf#page=61",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ut.dwf.ccap.rates
         provider_type = person("ut_ccap_provider_type", period)
         age_group = person("ut_ccap_age_group", period)
-        return p.market_rate[provider_type][age_group]
+        rates = p.market_rate[provider_type]
+        approved = person("ut_ccap_special_needs_approved", period)
+        # Approved care for children ages two and older uses the infant cap
+        # for the same provider tier.
+        use_infant_rate = approved & (age_group != UTCCAPAgeGroup.UNDER_TWO)
+        return where(use_infant_rate, rates.UNDER_TWO, rates[age_group])
 
     def formula_2024_10_01(person, period, parameters):
         p = parameters(period).gov.states.ut.dwf.ccap.rates

@@ -1,0 +1,11 @@
+description: Massachusetts uses this number of weeks per month to convert the Emergency Aid to the Elderly, Disabled and Children rest-home rate to a monthly amount.
+values:
+  2022-01-01: 4.333
+metadata:
+  unit: /1
+  label: Massachusetts EAEDC rest-home weeks per month
+  reference:
+    - title: Massachusetts DTA EAEDC Table of Standards of Assistance, 106 CMR 704.440(E)
+      href: https://www.mass.gov/doc/eaedc-table-of-standards-of-assistance-as-referenced-at-106-cmr-704440-0/download#page=2
+    - title: Massachusetts DTA Online Guide, Rest Homes EAEDC Living Arrangement E
+      href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/EAEDC/Financial_Req/RH_LivingArrE.htm

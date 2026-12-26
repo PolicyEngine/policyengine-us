@@ -1,0 +1,370 @@
+- name: Negative other income offsets half of gross Social Security
+  period: 2026
+  input:
+    age: 40
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    employment_income: 4000
+    self_employment_income: -5000
+    social_security: 8000
+    roth_ira_contributions_desired: 4000
+  # Pub. 915 W1: .85 x (4000 - 5000 + 4000) = 2550. MAGI = 1550.
+  # Pub. 590-A W2-2: 4000 x (10000 - 1550) / 10000 = 3380.
+  output:
+    roth_ira_magi: 1550
+    roth_ira_contributions: 3380
+
+- name: A dependent in a default marital unit does not make a separate filer cohabiting
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 12000
+        roth_ira_contributions_desired: 7500
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      separate_return:
+        members: [filer, child]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+    households:
+      household:
+        members: [filer, child]
+  # Pub. 590-A Table 2-1: 12000 < 153000, so min(12000, 7500) = 7500.
+  output:
+    roth_ira_contributions: [7500, 0]
+
+- name: Separate filers who lived together use the $10,000 cutoff
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 5000
+        social_security: 8000
+        roth_ira_contributions_desired: 7500
+      second:
+        age: 40
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+    marital_units:
+      couple:
+        members: [first, second]
+  # Pub. 915 W1: .85 x min(8000, 5000 + 4000) = 6800.
+  # Pub. 590-A Table 2-1: 5000 + 6800 = 11800 >= 10000, so zero.
+  output:
+    taxable_social_security: [6800, 0]
+    roth_ira_magi: [11800, 0]
+    roth_ira_contributions: [0, 0]
+
+- name: Supplied Social Security MAGI does not change Roth MAGI
+  period: 2026
+  input:
+    age: 40
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    employment_income: 5000
+    social_security: 8000
+    taxable_ss_magi: 0
+    roth_ira_contributions_desired: 7500
+  # The return uses the supplied amount: .85 x (0 + 8000 / 2) = 3400, AGI 8400.
+  # 408A(c)(3)(B)(i): .85 x min(8000, 5000 + 4000) = 6800. MAGI = 5000 + 6800,
+  # above 10000.
+  output:
+    adjusted_gross_income: 8400
+    roth_ira_magi: 11800
+    roth_ira_contributions: 0
+
+- name: The spouse keeps the compensation that a disallowed joint Roth contribution leaves
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 7500
+        taxable_interest_income: 77501
+        social_security: 300000
+        roth_ira_contributions_desired: 7500
+      spouse:
+        age: 40
+        traditional_ira_contributions_desired: 7500
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  # 26 CFR 1.408A-3, A-5: .85 x (85001 + 150000 - 44000) + 6000 = 168350.85.
+  # MAGI = 85001 + 168350.85 = 253351.85, above 252000.
+  output:
+    roth_ira_magi: [253351.85, 253351.85]
+    roth_ira_contributions: [0, 0]
+    traditional_ira_deduction: [0, 7500]
+
+- name: Reported dependent-care benefits enter dependent Roth MAGI once
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 100000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 162000
+        taxable_dependent_care_benefits: 3000
+        roth_ira_contributions_desired: 7500
+    tax_units:
+      parent_return:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+  # Form 1040 line 1e: 162000 + 3000 = 165000, once.
+  # Pub. 590-A W2-2: 7500 x 3000 / 15000 = 1500.
+  output:
+    roth_ira_magi: [100000, 165000]
+    roth_ira_contributions: [0, 1500]
+
+- name: Separate filer boundaries and the minimum respect available compensation
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    cohabitating_spouses: [true, true, true, true, true]
+    employment_income: [0, 101, 101, 101, 101]
+    self_employment_income: [0, -201, -101, 0, 0]
+    taxable_interest_income: [0, 0, 0, 9000, 9899]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500]
+  # Pub. 590-A W2-2: zero compensation allows zero. The 200 minimum
+  # cannot exceed 101 of wages, and at 10000 the cap is zero.
+  output:
+    roth_ira_magi: [0, -100, 0, 9101, 10000]
+    roth_ira_contributions: [0, 101, 101, 101, 0]
+
+- name: The model does not apply the 2026 phaseout in 2025
+  period: 2025
+  input:
+    age: 40
+    employment_income: 170000
+    roth_ira_contributions_desired: 7500
+  output:
+    # Before the model start, min(7500 requested, 7000 annual limit).
+    roth_ira_contributions: 7000
+
+- name: SINGLE Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [152999.99, 153000, 153000.01, 167999.99, 168000, 168000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 153000 + .01,
+    # 7500 - 7500 x .01 / 15000 rounds up to 7500. At 168000 - .01,
+    # 7500 x .01 / 15000 rounds to 10 then rises to 200. At 168000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: HEAD_OF_HOUSEHOLD Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [152999.99, 153000, 153000.01, 167999.99, 168000, 168000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 153000 + .01,
+    # 7500 - 7500 x .01 / 15000 rounds up to 7500. At 168000 - .01,
+    # 7500 x .01 / 15000 rounds to 10 then rises to 200. At 168000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: JOINT Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [241999.99, 242000, 242000.01, 251999.99, 252000, 252000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 242000 + .01,
+    # 7500 - 7500 x .01 / 10000 rounds up to 7500. At 252000 - .01,
+    # 7500 x .01 / 10000 rounds to 10 then rises to 200. At 252000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: SURVIVING_SPOUSE Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [241999.99, 242000, 242000.01, 251999.99, 252000, 252000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 242000 + .01,
+    # 7500 - 7500 x .01 / 10000 rounds up to 7500. At 252000 - .01,
+    # 7500 x .01 / 10000 rounds to 10 then rises to 200. At 252000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: SEPARATE Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    cohabitating_spouses: [true, true, true, true, true, true]
+    roth_ira_magi: [-0.01, 0, 0.01, 9999.99, 10000, 10000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 0 + .01,
+    # 7500 - 7500 x .01 / 10000 rounds up to 7500. At 10000 - .01,
+    # 7500 x .01 / 10000 rounds to 10 then rises to 200. At 10000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: Single filers use the 2027 Roth IRA range
+  period: 2027
+  input:
+    age: [40, 40]
+    filing_status: [SINGLE, SINGLE]
+    employment_income: [155000, 165000]
+    roth_ira_contributions_desired: [7500, 7500]
+  output:
+    # Notice 2026-66 p. 4: 158000 to 173000. The first is below the range.
+    # 7500 x (173000 - 165000) / 15000 = 4000.
+    roth_ira_contributions: [7500, 4000]
+
+- name: Joint filers use the 2027 Roth IRA range
+  period: 2027
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 250000
+        roth_ira_contributions_desired: 7500
+      spouse:
+        age: 40
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # Notice 2026-66 p. 4: 250000 to 260000. MAGI is at the start.
+    roth_ira_contributions: [7500, 0]
+
+- name: Separate filers who share a marital unit but lived apart
+  period: 2026
+  input:
+    people:
+      first:
+        age: 66
+        social_security: 20000
+        taxable_interest_income: 30000
+      second:
+        age: 66
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+    marital_units:
+      couple:
+        members: [first, second]
+  output:
+    # IRC 86(c)(1): .85 x (30000 + 10000 - 34000) + 4500 = 9600. Living together
+    # would give .85 x 20000 = 17000.
+    taxable_social_security: [9600, 0]
+
+- name: Separate filers who lived apart keep the single Roth range in a shared marital unit
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 120000
+        roth_ira_contributions_desired: 7500
+      second:
+        age: 40
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+    marital_units:
+      couple:
+        members: [first, second]
+  output:
+    # 26 CFR 1.408A-3: apart all year, so 120000 is below 153000.
+    roth_ira_contributions: [7500, 0]
+
+- name: Trust fund revenue does not depend on Roth contributions
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      earner:
+        age: 62
+        employment_income: 8000
+        taxable_interest_income: 205000
+        social_security: 40000
+        roth_ira_contributions_desired: 8000
+      spouse:
+        age: 62
+        traditional_ira_contributions_desired: 8000
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # MAGI = 8000 + 205000 + .85 x 40000 = 247000, so Roth is 8000 x .5 = 4000
+    # and the spouse deducts the other 4000. All of the benefits fall in the 22%
+    # bracket: OASDI .22 x 20000 = 4400, HI .22 x (34000 - 20000) = 3080.
+    roth_ira_contributions: [4000, 0]
+    traditional_ira_deduction: [0, 4000]
+    tob_revenue_oasdi: 4400
+    tob_revenue_medicare_hi: 3080
+
+- name: A conversion doesn't move a filer one cent below the limit
+  period: 2026
+  input:
+    age: 40
+    employment_income: 167999.99
+    taxable_roth_conversions: 100000
+    roth_ira_contributions_desired: 7500
+  # 26 U.S.C. 408A(c)(3)(B)(i): conversion income doesn't count.
+  # 7500 x .01 / 15000 rounds to 10 then rises to 200, as without a conversion.
+  output:
+    roth_ira_magi: 167999.99
+    roth_ira_contributions: 200
+
+- name: A conversion doesn't use up any of the range
+  period: 2026
+  input:
+    age: 40
+    employment_income: 160000
+    taxable_roth_conversions: 100000
+    roth_ira_contributions_desired: 7500
+  # 7500 x (168000 - 160000) / 15000 = 4000.
+  output:
+    roth_ira_magi: 160000
+    roth_ira_contributions: 4000

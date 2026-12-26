@@ -8,6 +8,12 @@ metadata:
   reference:
     - title: "Medicaid Eligibility and Enrollment Policies for Seniors and People with Disabilities (Non-MAGI) During the Unwinding | KFF (June 2024)"
       href: https://www.kff.org/report-section/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey-appendix-tables/
+    - title: N.Y. Social Services Law § 366(2)(a)(4) and (7)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: "New York DOH GIS 25 MA/03, Attachment I, Non-MAGI income and resource standards #page 1-2"
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/25ma03_att1.pdf#page=1
+    - title: "New York DOH GIS 26 MA/05, Attachment I, Non-MAGI income and resource standards #page 1-2"
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1
     - title: "California DHCS All County Welfare Directors Letter 21-31, Increases to the Asset Limits for Non-Modified Adjusted Gross Income Medi-Cal Programs #page 2-4"
       href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/21-31.pdf#page=2
     - title: "Asset Limit Changes for Non-MAGI Medi-Cal | California DHCS (asset limit reinstated at $130,000 plus $65,000 per additional household member effective January 1, 2026)"
@@ -132,6 +138,10 @@ NM:
 NY:
   2015-01-01: 3_000
   2024-01-01: 42_312
+  # New York DOH GIS 25 MA/03 and 26 MA/05 set the SSI-related resource
+  # standards for two-person households effective January 1 of each year.
+  2025-01-01: 43_781
+  2026-01-01: 44_796
 NC:
   2015-01-01: 3_000
 ND:

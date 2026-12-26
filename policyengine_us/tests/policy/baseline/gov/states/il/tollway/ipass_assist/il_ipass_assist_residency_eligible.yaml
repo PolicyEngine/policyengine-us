@@ -1,0 +1,38 @@
+# Illinois I-PASS Assist residency or Illinois income tax requirement
+# Source: https://agency.illinoistollway.com/assist
+
+- name: Case 1, Illinois resident with no Illinois income tax.
+  period: 2026
+  input:
+    state_code: IL
+    il_income_tax: 0
+  output:
+    # Illinois residence alone qualifies.
+    il_ipass_assist_residency_eligible: true
+
+- name: Case 2, nonresident paying Illinois income tax.
+  period: 2026
+  input:
+    state_code: IN
+    il_income_tax: 500
+  output:
+    # $500 > $0 qualifies a nonresident.
+    il_ipass_assist_residency_eligible: true
+
+- name: Case 3, nonresident with no Illinois income tax.
+  period: 2026
+  input:
+    state_code: IN
+    il_income_tax: 0
+  output:
+    # $0 does not meet the positive tax requirement.
+    il_ipass_assist_residency_eligible: false
+
+- name: Case 4, nonresident with an Illinois income tax refund.
+  period: 2026
+  input:
+    state_code: IN
+    il_income_tax: -100
+  output:
+    # -$100 < $0, so the refund does not qualify.
+    il_ipass_assist_residency_eligible: false
