@@ -28,6 +28,10 @@ def family_heads(person, year):
     )
 
 
+def separate_family_test(equity, heads):
+    return (equity > 0) & (heads > 1)
+
+
 def within_limit(cash, equity, size, p):
     # Compare in cents at the inclusive limit. The table starts at one.
     resources = np.round(cash.astype(np.float64) + equity, 2)

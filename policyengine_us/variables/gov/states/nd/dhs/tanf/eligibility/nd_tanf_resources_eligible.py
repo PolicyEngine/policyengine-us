@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_family_resources_eligible import (
     family_heads,
+    separate_family_test,
     within_limit,
 )
 
@@ -37,7 +38,7 @@ class nd_tanf_resources_eligible(Variable):
         # Keep the existing cash-only test. Where separate families own
         # real estate, one family's excess cannot disqualify the others.
         head = family_heads(person, period.this_year)
-        split = (real_estate_equity > 0) & (spm_unit.sum(head) > 1)
+        split = separate_family_test(real_estate_equity, spm_unit.sum(head))
         if not np.any(split):
             return combined
         passes = person.tax_unit("nd_tanf_family_resources_eligible", period)

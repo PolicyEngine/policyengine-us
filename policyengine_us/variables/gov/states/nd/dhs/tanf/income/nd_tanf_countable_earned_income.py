@@ -17,5 +17,7 @@ class nd_tanf_countable_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         earnings = person("nd_tanf_countable_earned_income_person", period)
-        ssi = person("nd_tanf_receives_ssi", period)
-        return spm_unit.sum(where(ssi, 0, earnings))
+        excluded = person("nd_tanf_receives_ssi", period) | person(
+            "nd_tanf_family_resources_ineligible", period
+        )
+        return spm_unit.sum(where(excluded, 0, earnings))
