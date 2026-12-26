@@ -1,3 +1,10 @@
+## [2.277.10] - 2026-12-26
+
+### Fixed
+
+- Correct Idaho CHIP's monthly premiums per child to charge $10 above 133% and $15 above 150% of the federal poverty guideline in every year from 2015.
+
+
 ## [2.277.9] - 2026-12-26
 
 ### Changed
