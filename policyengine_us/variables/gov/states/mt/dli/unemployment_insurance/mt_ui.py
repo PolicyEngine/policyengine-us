@@ -17,14 +17,15 @@ class mt_ui(Variable):
     benefits work "like a checking account", so a partial claimant keeps
     drawing reduced payments until the maximum benefit amount is used up.
 
-    One claim per year. Each set of inputs describes one claim, starting from
-    the full maximum benefit amount. The model takes the unpaid waiting week out
-    of weeks_unemployed, except for a claim that continues from the year before
-    (DLI: "There is only one Waiting Week per Benefit Year").
+    One claim per year. Each set of inputs describes one claim. The model takes
+    the unpaid waiting week out of weeks_unemployed, except for a claim that
+    served it the year before (DLI: "There is only one Waiting Week per Benefit
+    Year"). A claim that continues from the year before gets only the rest of its
+    maximum benefit amount.
 
     Weeks and earnings. weeks_unemployed counts weeks of unemployment as
-    39-51-2101 defines them, including the waiting week unless the claim
-    continues from the year before: weeks with no work and no wages, and weeks
+    39-51-2101 defines them, including the waiting week only if
+    mt_ui_waiting_weeks is 1: weeks with no work and no wages, and weeks
     of reduced hours for lack of work with wages below twice the weekly benefit
     amount. The caller applies the hours
     condition and the 40-hour rule (39-51-2101(1)(b)(i) and (2)), since
@@ -163,10 +164,10 @@ class mt_ui(Variable):
     - Work after the new claim is filed: the statute makes this "a condition
       for receiving benefits" and sets no last day, so the model's choice is to
       count it. If later work is what meets the test, count in weeks_unemployed
-      only the weeks after that, the unpaid waiting week included: a week is
-      not a waiting week "unless the individual was eligible for benefits
-      during the week" (39-51-2104(1)(c)(ii)). Whether earlier weeks become
-      payable is not settled.
+      only the weeks after that. The first of them is the waiting week, because
+      a week is not one "unless the individual was eligible for benefits during
+      the week" (39-51-2104(1)(c)(ii)). mt_ui_waiting_weeks says whether to count
+      it. Whether earlier weeks become payable is not settled.
     - A claim that fails this test still starts a benefit year, as the model
       reads 39-51-201(3), which asks only for "a valid claim". The claimant can
       return to that claim after earning enough, but cannot start another until
@@ -174,15 +175,20 @@ class mt_ui(Variable):
       cancel within ten days of the monetary determination, or later for good
       cause (ARM 24.40.803(2) and (3)).
 
-    Claims that continue past January 1, and later claims. Each calendar year
-    is worked out on its own. For a claim that began the year before, enter
-    unemployment_insurance_benefit_year_start_day as a negative number (see When
-    the benefit year began). The claim then keeps its minimum, its maximum and
-    its average annual wage, and the model takes no waiting week from
-    weeks_unemployed. If the claim serves its waiting week only in the new year,
-    leave that week out. The model gives the full maximum benefit again in each
-    year, whatever the claim has already drawn. So enter only as many weeks as
-    the balance still pays. With more, the model can overpay.
+    Claims that continue past January 1, and later claims. For a claim that
+    began the year before, enter unemployment_insurance_benefit_year_start_day
+    as a negative number (see When the benefit year began). The claim then keeps
+    its minimum, its maximum and its average annual wage.
+    - The maximum benefit amount covers the whole benefit year (39-51-2204). The
+      model takes off what the claim was paid before January 1: the amount in
+      mt_ui_benefits_already_paid_reported or, if none is entered, its own
+      Montana benefit for the year before, when that year is entered too and
+      describes the same claim. With neither, it gives the full maximum again and
+      can overpay.
+    - The model takes a waiting week from weeks_unemployed only if the inputs
+      show that the claimant first met the test for a later benefit year this
+      year. mt_ui_waiting_weeks is then 1. If it is 0, leave out any waiting week
+      that falls in the new year.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
@@ -347,14 +353,15 @@ class mt_ui(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.mt.dli.unemployment_insurance
         weekly_payable = person("mt_ui_weekly_payable", period)
+        # MCA 39-51-2204: the maximum is a total for the benefit year, so what the
+        # claim was paid before this year comes off it.
         maximum_benefit_amount = person("mt_ui_maximum_benefit_amount", period)
+        already_paid = person("mt_ui_benefits_already_paid", period)
+        left_to_pay = max_(maximum_benefit_amount - already_paid, 0)
+        # MCA 39-51-2104(1)(c): the first week of total unemployment in a benefit
+        # year is an unpaid waiting week.
         weeks_unemployed = person("weeks_unemployed", period)
-        # MCA 39-51-2104(1)(c): the first week of total unemployment is an
-        # unpaid waiting week. A benefit year has one, so a claim that continues
-        # from the year before, whose start day is negative, serves no new one.
-        start_day = person("unemployment_insurance_benefit_year_start_day", period)
-        waiting_weeks = where(start_day < 0, 0, p.waiting_weeks)
+        waiting_weeks = person("mt_ui_waiting_weeks", period)
         weeks_paid = max_(weeks_unemployed - waiting_weeks, 0)
-        return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
+        return min_(weekly_payable * weeks_paid, left_to_pay)
