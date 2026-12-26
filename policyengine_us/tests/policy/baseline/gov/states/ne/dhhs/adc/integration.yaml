@@ -698,17 +698,17 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income_before_lsr: 10800
-      child: {age: 10}
-      sibling: {age: 8}
+        age: {2015: 30}
+        employment_income_before_lsr: {2015: 10800}
+      child: {age: {2015: 10}}
+      sibling: {age: {2015: 8}}
     spm_units:
       unit:
         members: [parent, child, sibling]
-        spm_unit_cash_assets: 0
+        spm_unit_cash_assets: {2015: 0}
         is_tanf_enrolled: false
     households:
-      home: {members: [parent, child, sibling], state_code: NE}
+      home: {members: [parent, child, sibling], state_code: {2015: NE}}
   output:
     ne_adc_countable_earned_income: 720
     ne_adc_income_eligible: true
@@ -721,17 +721,17 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income_before_lsr: 10800
-      child: {age: 10}
-      sibling: {age: 8}
+        age: {2015: 30}
+        employment_income_before_lsr: {2015: 10800}
+      child: {age: {2015: 10}}
+      sibling: {age: {2015: 8}}
     spm_units:
       unit:
         members: [parent, child, sibling]
-        spm_unit_cash_assets: 0
+        spm_unit_cash_assets: {2015: 0}
         is_tanf_enrolled: false
     households:
-      home: {members: [parent, child, sibling], state_code: NE}
+      home: {members: [parent, child, sibling], state_code: {2015: NE}}
   output:
     ne_adc_countable_earned_income: 720
     ne_adc_income_eligible: true
@@ -744,17 +744,17 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income_before_lsr: 12000
-      child: {age: 3}
-      sibling: {age: 7}
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 12000}
+      child: {age: {2026: 3}}
+      sibling: {age: {2026: 7}}
     spm_units:
       unit:
         members: [parent, child, sibling]
-        spm_unit_cash_assets: 0
+        spm_unit_cash_assets: {2026: 0}
         is_tanf_enrolled: false
     households:
-      home: {members: [parent, child, sibling], state_code: NE}
+      home: {members: [parent, child, sibling], state_code: {2026: NE}}
   output:
     ne_adc_countable_earned_income: 800
     ne_adc_income_eligible: true
