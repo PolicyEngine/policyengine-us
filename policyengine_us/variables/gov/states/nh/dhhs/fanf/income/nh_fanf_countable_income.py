@@ -37,13 +37,19 @@ def is_left_out(population, period, name):
     return has_entry & (amounts == 0) & np.signbit(amounts)
 
 
-def adult_on_ssi_amount(amounts):
-    # A family with an adult on SSI (nh_fanf_adult_on_ssi) keeps the stored
-    # monthly amount, at the cent where one fits.
+def is_entered(population, period, name):
+    # Whether each member's own entry gives the amount for the month.
+    has_entry = has_input_for_period(population.simulation, name, period)
+    return has_entry & ~is_left_out(population, period, name)
+
+
+def earlier_rules_amount(amounts):
+    # A family that keeps the earlier rules (nh_fanf_uses_earlier_rules) keeps
+    # the stored monthly amount, at the cent where one fits.
     return entered_amount(amounts, shares_per_dollar=(100,))
 
 
-def fanf_gross_income(person, period, parameters, name):
+def fanf_gross_income(person, period, parameters, name, earlier_rules=None):
     # Add up whole cents of each source's stored amount and divide by twelve
     # last, so that storage error can't move a family across the strict income
     # limit or the grant floor.
@@ -83,11 +89,13 @@ def fanf_gross_income(person, period, parameters, name):
         # own value.
         storage_error = parts * np.spacing(size.astype(np.float32))
         counts_sources = np.abs(total - calculated) <= storage_error
-    # With an adult on SSI, a loss still lowers the total.
+    # By the earlier rules, a loss lowers the total.
     signed_total = where(left_out, calculated.astype(total.dtype), total)
+    if earlier_rules is None:
+        earlier_rules = person.spm_unit("nh_fanf_uses_earlier_rules", period)
     return where(
-        person.spm_unit("nh_fanf_adult_on_ssi", period),
-        adult_on_ssi_amount(signed_total),
+        earlier_rules,
+        earlier_rules_amount(signed_total),
         where(counts_sources, own_total, entered_amount(total)),
     )
 

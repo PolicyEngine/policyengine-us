@@ -1,0 +1,256 @@
+# Families that keep the earlier calculation, because the model counts something
+# else about them in a way that differs from RSA 167:79 to 167:81 or He-W 600, or
+# because the law or the entries leave it open.
+
+- name: Families with one or two adults, by who the adults are
+  period: 2026-09
+  input:
+    people:
+      a_parent: {age: {2026: 34}}
+      a_child: {age: {2026: 8}}
+      b_parent: {age: {2026: 34}}
+      b_spouse: {age: {2026: 36}}
+      b_child: {age: {2026: 8}}
+      c_parent: {age: {2026: 34}}
+      c_child: {age: {2026: 8}}
+      c_grandparent: {age: {2026: 60}}
+      d_parent: {age: {2026: 45}}
+      d_child: {age: {2026: 8}}
+      d_other:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+      e_parent: {age: {2026: 45}}
+      e_child: {age: {2026: 8}}
+      e_other:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+      f_expecting: {age: {2026: 22}, is_pregnant: {2026: true}}
+      f_parent: {age: {2026: 45}}
+      g_parent: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      g_child: {age: {2026: 8}}
+    marital_units:
+      a_parent_marital_unit: {members: [a_parent]}
+      a_child_marital_unit: {members: [a_child]}
+      b_parent_and_b_spouse_marital_unit: {members: [b_parent, b_spouse]}
+      b_child_marital_unit: {members: [b_child]}
+      c_parent_marital_unit: {members: [c_parent]}
+      c_child_marital_unit: {members: [c_child]}
+      c_grandparent_marital_unit: {members: [c_grandparent]}
+      d_parent_marital_unit: {members: [d_parent]}
+      d_child_marital_unit: {members: [d_child]}
+      d_other_marital_unit: {members: [d_other]}
+      e_parent_marital_unit: {members: [e_parent]}
+      e_child_marital_unit: {members: [e_child]}
+      e_other_marital_unit: {members: [e_other]}
+      f_expecting_marital_unit: {members: [f_expecting]}
+      f_parent_marital_unit: {members: [f_parent]}
+      g_parent_marital_unit: {members: [g_parent]}
+      g_child_marital_unit: {members: [g_child]}
+    tax_units:
+      a_tax_unit: {members: [a_parent, a_child]}
+      b_tax_unit: {members: [b_parent, b_spouse, b_child]}
+      c_tax_unit: {members: [c_parent, c_child]}
+      c_grandparent_tax_unit: {members: [c_grandparent]}
+      d_tax_unit: {members: [d_parent, d_child, d_other]}
+      e_tax_unit: {members: [e_parent, e_child, e_other]}
+      f_tax_unit: {members: [f_expecting]}
+      f_parent_tax_unit: {members: [f_parent]}
+      g_tax_unit: {members: [g_parent, g_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_child]}
+      b_family: {members: [b_parent, b_spouse, b_child]}
+      c_family: {members: [c_parent, c_child, c_grandparent]}
+      d_family: {members: [d_parent, d_child, d_other]}
+      e_family: {members: [e_parent, e_child, e_other]}
+      f_family: {members: [f_expecting, f_parent]}
+      g_family: {members: [g_parent, g_child]}
+    households:
+      a_home: {members: [a_parent, a_child], state_code: {2026: NH}}
+      b_home: {members: [b_parent, b_spouse, b_child], state_code: {2026: NH}}
+      c_home: {members: [c_parent, c_child, c_grandparent], state_code: {2026: NH}}
+      d_home: {members: [d_parent, d_child, d_other], state_code: {2026: NH}}
+      e_home: {members: [e_parent, e_child, e_other], state_code: {2026: NH}}
+      f_home: {members: [f_expecting, f_parent], state_code: {2026: NH}}
+      g_home: {members: [g_parent, g_child], state_code: {2026: NH}}
+  output:
+    # RSA 167:78 VI: d's student is a dependent child, e's isn't. f has two adults
+    # who aren't a couple.
+    nh_fanf_uses_earlier_rules: [false, false, true, false, true, true, true]
+
+- name: Two sisters with a child each, and two parents who aren't a couple, with the children's parent ids
+  period: 2026-09
+  input:
+    people:
+      sisters_first: {person_id: {2026: 1}, age: {2026: 34}}
+      sisters_first_child:
+        person_id: {2026: 2}
+        age: {2026: 8}
+        parent_1_id: {2026: 1}
+      sisters_second: {person_id: {2026: 3}, age: {2026: 32}}
+      sisters_second_child:
+        person_id: {2026: 4}
+        age: {2026: 6}
+        parent_1_id: {2026: 3}
+      parents_first: {person_id: {2026: 5}, age: {2026: 34}}
+      parents_first_child:
+        person_id: {2026: 6}
+        age: {2026: 8}
+        parent_1_id: {2026: 5}
+        parent_2_id: {2026: 7}
+      parents_second: {person_id: {2026: 7}, age: {2026: 32}}
+      parents_second_child:
+        person_id: {2026: 8}
+        age: {2026: 6}
+        parent_1_id: {2026: 5}
+        parent_2_id: {2026: 7}
+    marital_units:
+      sisters_first_marital_unit: {members: [sisters_first]}
+      sisters_first_child_marital_unit: {members: [sisters_first_child]}
+      sisters_second_marital_unit: {members: [sisters_second]}
+      sisters_second_child_marital_unit: {members: [sisters_second_child]}
+      parents_first_marital_unit: {members: [parents_first]}
+      parents_first_child_marital_unit: {members: [parents_first_child]}
+      parents_second_marital_unit: {members: [parents_second]}
+      parents_second_child_marital_unit: {members: [parents_second_child]}
+    tax_units:
+      sisters_tax_unit: {members: [sisters_first, sisters_first_child]}
+      sisters_second_tax_unit: {members: [sisters_second, sisters_second_child]}
+      parents_tax_unit: {members: [parents_first, parents_first_child]}
+      parents_second_tax_unit: {members: [parents_second, parents_second_child]}
+    spm_units:
+      sisters_family:
+        members: [sisters_first, sisters_first_child, sisters_second, sisters_second_child]
+      parents_family:
+        members: [parents_first, parents_first_child, parents_second, parents_second_child]
+    households:
+      sisters_home:
+        members: [sisters_first, sisters_first_child, sisters_second, sisters_second_child]
+        state_code: {2026: NH}
+      parents_home:
+        members: [parents_first, parents_first_child, parents_second, parents_second_child]
+        state_code: {2026: NH}
+  output:
+    # RSA 167:79 II: the sisters are two groups, and the parents share the children.
+    nh_fanf_uses_earlier_rules: [true, false]
+
+- name: Vehicles, a child's wages, interest and dividends
+  period: 2026-09
+  input:
+    people:
+      a_parent: {age: {2026: 34}}
+      a_child: {age: {2026: 16}}
+      b_parent: {age: {2026: 34}}
+      b_child: {age: {2026: 16}}
+      c_parent: {age: {2026: 34}}
+      c_child: {age: {2026: 16}, employment_income_before_lsr: {2026: 1}}
+      d_parent: {age: {2026: 34}}
+      d_child: {age: {2026: 16}, self_employment_income_before_lsr: {2026: -1}}
+      e_parent: {age: {2026: 34}, interest_income: {2026: 1}}
+      e_child: {age: {2026: 16}}
+      f_parent: {age: {2026: 34}}
+      f_child: {age: {2026: 16}, dividend_income: {2026: 1}}
+      g_parent:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 1}
+        rental_income: {2026: -1}
+      g_child: {age: {2026: 16}}
+    tax_units:
+      a_tax_unit: {members: [a_parent, a_child]}
+      b_tax_unit: {members: [b_parent, b_child]}
+      c_tax_unit: {members: [c_parent, c_child]}
+      d_tax_unit: {members: [d_parent, d_child]}
+      e_tax_unit: {members: [e_parent, e_child]}
+      f_tax_unit: {members: [f_parent, f_child]}
+      g_tax_unit: {members: [g_parent, g_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_child]}
+      b_family: {members: [b_parent, b_child]}
+      c_family: {members: [c_parent, c_child]}
+      d_family: {members: [d_parent, d_child]}
+      e_family: {members: [e_parent, e_child]}
+      f_family: {members: [f_parent, f_child]}
+      g_family: {members: [g_parent, g_child]}
+    households:
+      a_home:
+        members: [a_parent, a_child]
+        state_code: {2026: NH}
+        household_vehicles_owned: {2026: 1}
+      b_home:
+        members: [b_parent, b_child]
+        state_code: {2026: NH}
+        household_vehicles_owned: {2026: 2}
+      c_home: {members: [c_parent, c_child], state_code: {2026: NH}}
+      d_home: {members: [d_parent, d_child], state_code: {2026: NH}}
+      e_home: {members: [e_parent, e_child], state_code: {2026: NH}}
+      f_home: {members: [f_parent, f_child], state_code: {2026: NH}}
+      g_home: {members: [g_parent, g_child], state_code: {2026: NH}}
+  output:
+    nh_fanf_uses_earlier_rules: [false, true, true, false, true, true, false]
+
+- name: Two earners and care costs of 100 dollars a month
+  period: 2026-09
+  input:
+    people:
+      a_first: {age: {2026: 34}, employment_income_before_lsr: {2026: 12_000}}
+      a_second: {age: {2026: 35}, employment_income_before_lsr: {2026: 2_400}}
+      a_child: {age: {2026: 4}}
+      b_first: {age: {2026: 34}, employment_income_before_lsr: {2026: 12_000}}
+      b_second: {age: {2026: 35}, employment_income_before_lsr: {2026: 2_388}}
+      b_child: {age: {2026: 4}}
+      c_first: {age: {2026: 34}, employment_income_before_lsr: {2026: 12_000}}
+      c_second: {age: {2026: 35}, employment_income_before_lsr: {2026: 2_388}}
+      c_child: {age: {2026: 4}}
+      d_first: {age: {2026: 34}, employment_income_before_lsr: {2026: 12_000}}
+      d_second: {age: {2026: 35}}
+      d_child: {age: {2026: 4}}
+    marital_units:
+      a_first_and_a_second_marital_unit: {members: [a_first, a_second]}
+      a_child_marital_unit: {members: [a_child]}
+      b_first_and_b_second_marital_unit: {members: [b_first, b_second]}
+      b_child_marital_unit: {members: [b_child]}
+      c_first_and_c_second_marital_unit: {members: [c_first, c_second]}
+      c_child_marital_unit: {members: [c_child]}
+      d_first_and_d_second_marital_unit: {members: [d_first, d_second]}
+      d_child_marital_unit: {members: [d_child]}
+    tax_units:
+      a_tax_unit: {members: [a_first, a_second, a_child]}
+      b_tax_unit: {members: [b_first, b_second, b_child]}
+      c_tax_unit: {members: [c_first, c_second, c_child]}
+      d_tax_unit: {members: [d_first, d_second, d_child]}
+    spm_units:
+      a_family:
+        members: [a_first, a_second, a_child]
+        childcare_expenses: {2026: 1_200}
+      b_family:
+        members: [b_first, b_second, b_child]
+        childcare_expenses: {2026: 1_200}
+      c_family: {members: [c_first, c_second, c_child]}
+      d_family:
+        members: [d_first, d_second, d_child]
+        childcare_expenses: {2026: 1_200}
+    households:
+      a_home: {members: [a_first, a_second, a_child], state_code: {2026: NH}}
+      b_home: {members: [b_first, b_second, b_child], state_code: {2026: NH}}
+      c_home: {members: [c_first, c_second, c_child], state_code: {2026: NH}}
+      d_home: {members: [d_first, d_second, d_child], state_code: {2026: NH}}
+  output:
+    # He-W 654.02(b)(3) takes the costs off the claimant's own earnings after the
+    # 50 percent disregard: 200 * 0.50 = 100 covers them, 199 * 0.50 = 99.50
+    # doesn't.
+    nh_fanf_uses_earlier_rules: [false, true, false, false]
+
+- name: A family before and after the first year that the model computes
+  period: 2015-01
+  input:
+    people:
+      parent: {age: {2014: 32, 2015: 33}}
+      child: {age: {2014: 4, 2015: 5}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2014: NH, 2015: NH}}
+  output:
+    # The six-month rule has no parameter before 2015.
+    nh_fanf_uses_earlier_rules: {2014-12: true, 2015-01: false}

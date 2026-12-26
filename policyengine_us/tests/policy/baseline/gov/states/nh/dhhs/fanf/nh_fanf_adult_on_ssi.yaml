@@ -112,3 +112,64 @@
       second_home: {members: [second, other], state_code: {2026: NH}}
   output:
     nh_fanf_adult_on_ssi: [false, true]
+
+- name: SSI of a person of 17, by who else is in the family and what is entered
+  period: 2026-09
+  input:
+    people:
+      a_parent: {age: {2026: 17}, is_disabled: {2026: true}, ssi: {2026: 12_000}}
+      a_child: {age: {2026: 1}}
+      b_parent:
+        age: {2026: 17}
+        is_disabled: {2026: true}
+        ssi: {2026: 12_000}
+        own_children_in_household: {2026: 1}
+      b_child: {age: {2026: 1}}
+      b_grandparent: {age: {2026: 45}}
+      c_teenager: {age: {2026: 17}, is_disabled: {2026: true}, ssi: {2026: 12_000}}
+      c_parent: {age: {2026: 45}}
+    marital_units:
+      a_parent_marital_unit: {members: [a_parent]}
+      a_child_marital_unit: {members: [a_child]}
+      b_parent_marital_unit: {members: [b_parent]}
+      b_child_marital_unit: {members: [b_child]}
+      b_grandparent_marital_unit: {members: [b_grandparent]}
+      c_teenager_marital_unit: {members: [c_teenager]}
+      c_parent_marital_unit: {members: [c_parent]}
+    tax_units:
+      a_tax_unit: {members: [a_parent, a_child]}
+      b_tax_unit: {members: [b_parent, b_child, b_grandparent]}
+      c_tax_unit: {members: [c_teenager, c_parent]}
+    spm_units:
+      a_family: {members: [a_parent, a_child]}
+      b_family: {members: [b_parent, b_child, b_grandparent]}
+      c_family: {members: [c_teenager, c_parent]}
+    households:
+      a_home: {members: [a_parent, a_child], state_code: {2026: NH}}
+      b_home: {members: [b_parent, b_child, b_grandparent], state_code: {2026: NH}}
+      c_home: {members: [c_teenager, c_parent], state_code: {2026: NH}}
+  output:
+    # a has nobody of 18 or older, so the oldest is the parent. b has an entry for
+    # the parent. c is a parent with a child on SSI, which He-W 654.04(d) leaves out.
+    nh_fanf_adult_on_ssi: [true, true, false]
+
+- name: SSI of a parent of 18 in secondary school whose spouse is 22
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_disabled: {2026: true}
+        ssi: {2026: 12_000}
+      spouse: {age: {2026: 22}}
+      child: {age: {2026: 1}}
+    marital_units:
+      parent_and_spouse_marital_unit: {members: [parent, spouse]}
+      child_marital_unit: {members: [child]}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2026: NH}}
+  output:
+    nh_fanf_adult_on_ssi: true

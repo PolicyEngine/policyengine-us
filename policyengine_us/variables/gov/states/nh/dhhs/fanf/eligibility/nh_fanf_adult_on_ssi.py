@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.eligibility._family import (
+    is_dependent_child,
+)
 
 
 class nh_fanf_adult_on_ssi(Variable):
@@ -18,21 +21,16 @@ class nh_fanf_adult_on_ssi(Variable):
         # But He-W 658.01(p) speaks of a casehead "prohibited from receiving
         # FANF financial assistance due to the receipt of SSI". The model counts
         # the adult in the family's size and doesn't count the SSI, so its grant
-        # can be too high. Until this is settled, the variables that read this
-        # one keep the family out of the rules on losses, on recent receipt and
-        # on whole cents of yearly amounts. These could move its grant further
-        # from the lawful amount.
+        # can be too high. Until this is settled, nh_fanf_uses_earlier_rules
+        # keeps the family out of the rules on losses, on recent receipt and on
+        # whole cents of yearly amounts. These could move its grant further from
+        # the lawful amount.
         # He-W 654.04(d) settles it for a dependent child, whose SSI doesn't
-        # count.
+        # count. A parent under 18 isn't such a child here: anybody whom an entry
+        # names as a parent or, without an adult in the family, the oldest.
         person = spm_unit.members
-        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age_limit = where(
-            person("is_in_secondary_school", period.this_year),
-            p.student,
-            p.non_student,
-        )
-        is_dependent_child = (person("age", period.this_year) < age_limit) & ~person(
-            "is_tax_unit_head_or_spouse", period.this_year
+        is_child = is_dependent_child(person, period, parameters) & ~person(
+            "is_parent", period.this_year
         )
         is_on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        return spm_unit.any(is_on_ssi & ~is_dependent_child)
+        return spm_unit.any(is_on_ssi & ~is_child)

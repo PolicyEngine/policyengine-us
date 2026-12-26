@@ -31,10 +31,10 @@ class nh_fanf_countable_earned_income_for_eligibility(Variable):
         gross_earned = fanf_income_sum(
             spm_unit, period, parameters, "tanf_gross_earned_income"
         )
-        # For a family with an adult on SSI, only this month's enrollment counts.
-        # See nh_fanf_adult_on_ssi.
+        # For a family that keeps the earlier rules, only this month's enrollment
+        # counts. See nh_fanf_uses_earlier_rules.
         is_recipient = where(
-            spm_unit("nh_fanf_adult_on_ssi", period),
+            spm_unit("nh_fanf_uses_earlier_rules", period),
             spm_unit("is_tanf_enrolled", period),
             spm_unit("nh_fanf_current_or_recent_recipient", period),
         )

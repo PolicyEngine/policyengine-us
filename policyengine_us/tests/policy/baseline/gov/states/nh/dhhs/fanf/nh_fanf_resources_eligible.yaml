@@ -118,3 +118,43 @@
   output:
     # $1,999 < $2,000 limit = eligible
     nh_fanf_resources_eligible: true
+
+- name: Savings in September 2014, before the years that the model computes
+  period: 2014-09
+  input:
+    people:
+      parent: {age: {2014: 32}, employment_income_before_lsr: {2014: 12_000}}
+      child: {age: {2014: 4}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2014: NH}}
+    axes:
+      - - name: spm_unit_cash_assets
+          period: 2014
+          count: 2
+          min: 500
+          max: 1_000
+  output:
+    # The six-month rule has no parameter for 2014. The limit for applicants is
+    # 1,000 since 1997, and it doesn't need that rule.
+    nh_fanf_resources_eligible: [true, false]
+
+- name: Savings in September 1998, seventeen years before the first year that the model computes
+  period: 1998-09
+  input:
+    people:
+      parent: {age: {1998: 32}, employment_income_before_lsr: {1998: 12_000}}
+      child: {age: {1998: 4}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {1998: NH}}
+    axes:
+      - - name: spm_unit_cash_assets
+          period: 1998
+          count: 2
+          min: 500
+          max: 1_000
+  output:
+    nh_fanf_resources_eligible: [true, false]
