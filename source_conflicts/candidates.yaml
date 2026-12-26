@@ -12986,13 +12986,17 @@ candidates:
   - kind: guidance
     citation: Minnesota House Research Department, Minnesota Family Assistance (January 2022), MSA standards for 2021
     url: https://www.house.mn.gov/hrd/pubs/famasst.pdf#page=43
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid (October 2024), MSA standards for 2024
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=6
   readings:
     statute: The state standards "must increase by an amount equal to the dollar value, rounded up to the nearest dollar,
       of any cost of living increases in the Supplemental Security Income program." Subdivision 1 names no smaller
       increase for people living with others and rounds the increase to whole dollars.
-    other: The published shared standards rise by two thirds of the SSI increase, without rounding. From 2021 to 2026 the
+    other: From 2021 to 2026 the published shared standards rose by two thirds of the SSI increase, without rounding. The
       couple standard rose from $858 to $1,058, by $200, while the SSI couple rate rose by $300. The individual standard
-      rose from $622 to $755.33 while the individual rate rose by $200.
+      rose from $622 to $755.33 while the individual rate rose by $200. The 2024 list has whole dollars, $721 and $1,007,
+      where the same calculation gives $721.33 and $1,007.33.
   example: In January 2027 the SSI couple rate rises by $53. The standard for a couple living with others goes from $1,058
     to $1,093.33 with two thirds of it, to $1,094 with two thirds rounded up, and to $1,111 with the whole increase.
   pe_us:
@@ -13002,8 +13006,9 @@ candidates:
     prs: []
   state: unreviewed
   note: The model uses the published 2024 and 2026 standards. Its 2025 and 2027 shared standards follow the same two
-    thirds. A person in another person's household gets two thirds of the full SSI rate, so two thirds is also the dollar
-    increase in that person's SSI. No source read gives that as the reason.
+    thirds, and the 2027 ones are an estimate until the state's list is out. A person in another person's household gets
+    two thirds of the full SSI rate, so two thirds is also the dollar increase in that person's SSI. No source read gives
+    that as the reason.
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:

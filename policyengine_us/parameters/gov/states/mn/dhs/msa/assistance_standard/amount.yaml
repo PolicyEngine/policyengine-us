@@ -38,10 +38,13 @@ metadata:
 # $53 for a couple ($1,544 - $1,491). Replace them when DHS lists its own.
 #
 # A standard for people living with others gets two thirds of the increase, in
-# dollars and cents. That takes the 2021 standards to the 2026 ones exactly:
+# dollars and cents. This is an estimate until DHS lists its own amounts. It
+# takes the 2021 standards to the 2026 ones exactly:
 #   individual          $622 + ($994 - $794) x 2/3 = $755.33
 #   couple              $858 + ($1,491 - $1,191) x 2/3 = $1,058
 #   couple, pre-1994  $1,121 + ($1,491 - $1,191) x 2/3 = $1,321
+# The 2024 list has whole dollars: $721, $1,007 and $1,270, each 33 cents less
+# than the same calculation gives.
 
 INDIVIDUAL_LIVING_ALONE:
   2011-01-01: 735
