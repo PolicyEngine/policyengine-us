@@ -458,22 +458,3 @@
     ne_liheap_gross_income: [14_000, 14_000, 14_000]
     ne_liheap_cooling_eligible: [true, true, true]
     ne_liheap_cooling: [595, 595, 595]
-
-# A 70-year-old earns $30,000 and loses $15,000 farming: gross $15,000. The disregard is 20% of
-# the $30,000 of wages: 15,000 - 6,000 = 9,000, or 56.4% of $15,960, Tier 1 ($700).
-- name: Case 21, a farm loss offsets wages for the FY2027 cooling payment.
-  period: 2027
-  input:
-    state_code: NE
-    age: 70
-    employment_income: 30_000
-    farm_operations_income: -15_000
-    ne_liheap_allowable_farm_loss: 15_000
-    ssi: 0
-    ne_aabd: 0
-    general_assistance: 0
-    tanf: 0
-    pre_subsidy_electricity_expense: 1_200
-  output:
-    ne_liheap_gross_income: 15_000
-    ne_liheap_cooling: 700

@@ -37,18 +37,8 @@ class ne_liheap_gross_income(Variable):
         share = person("ne_liheap_income_share", period)
         unit_unearned = add(spm_unit, period, p.unearned_spm_unit)
         earned = spm_unit("ne_liheap_earned_income", period)
-        # 475 NAC 3-002.04(B)(iv) offsets a farm loss against other countable
-        # income. ne_liheap_earned_income has already taken it from other
-        # self-employment income; the rest comes off the total, after the
-        # earned income disregard (7 CFR 273.11(a)(2)(ii)(B)).
-        farm_loss_left = max_(
-            spm_unit("ne_liheap_farm_loss", period)
-            - spm_unit("ne_liheap_self_employment_income", period),
-            0,
-        )
         # Annual inputs approximate the agency's anticipated income at the
         # application date. 475 NAC 3-002.08 compares a striker's income before
         # the strike with current income and counts the higher; the inputs do
         # not give the income before the strike, so it is not applied.
-        total = earned + spm_unit.sum(unearned * share) + max_(unit_unearned, 0)
-        return max_(total - farm_loss_left, 0)
+        return earned + spm_unit.sum(unearned * share) + max_(unit_unearned, 0)

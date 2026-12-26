@@ -29,6 +29,7 @@
     ne_liheap_income_eligible: true
     ne_liheap_eligible: true
     ne_liheap: 550
+
 - name: Case 2, unearned income does not receive the earned disregard.
   period: 2026
   input:
@@ -54,6 +55,7 @@
     ne_liheap_gross_income: 18_000
     ne_liheap_income_eligible: true
     ne_liheap: 400
+
 - name: Case 3, business losses do not offset wages in the documented net-income approximation.
   period: 2026
   input:
@@ -79,6 +81,7 @@
     ne_liheap_earned_income: 10_000
     ne_liheap_gross_income: 10_000
     ne_liheap: 700
+
 - name: Case 4, existing net business income is counted without another business deduction.
   period: 2026
   input:
@@ -103,6 +106,7 @@
     ne_liheap_earned_income: 18_000
     ne_liheap_gross_income: 18_000
     ne_liheap: 550
+
 - name: Case 5, student child earnings are excluded until age eighteen.
   period: 2026
   input:
@@ -137,6 +141,7 @@
     ne_liheap_gross_income: 10_000
     ne_liheap_fpg: 21_150
     ne_liheap: 700
+
 - name: Case 6, ineligible immigrant is excluded from size and their income is prorated.
   period: 2026
   input:
@@ -454,49 +459,6 @@
     ne_liheap: 280
     ne_liheap_cooling: 478
 
-# 475 NAC 3-002.04(B)(iv) offsets a farm loss against wages (page 38). A farmer earns $30,000
-# off the farm. Losses of $6,060.01, $6,060.00 and $6,059.99 leave $23,939.99, $23,940.00 and
-# $23,940.01 against the $23,940 limit. The 20% disregard is taken from the whole $30,000 before
-# the loss (7 CFR 273.11(a)(2)(ii)(B)): 30,000 - 6,000 - 6,060 = 17,940, or 112.4% of $15,960,
-# Tier 3 ($400).
-- name: Case 16, a farm loss against wages at the FY2027 one-person limit and a cent either side.
-  period: 2027
-  input:
-    state_code: [NE, NE, NE]
-    age: [45, 45, 45]
-    employment_income: [30_000, 30_000, 30_000]
-    farm_operations_income: [-6_060.01, -6_060, -6_059.99]
-    ne_liheap_allowable_farm_loss: [6_060.01, 6_060, 6_059.99]
-    ssi: [0, 0, 0]
-    ne_aabd: [0, 0, 0]
-    general_assistance: [0, 0, 0]
-    tanf: [0, 0, 0]
-    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
-    gas_expense: [1_200, 1_200, 1_200]
-  output:
-    ne_liheap_income_eligible: [true, true, false]
-    ne_liheap: [400, 400, 0]
-
-# The Tier 1 top is $11,172. After the disregard the same farmer has 30,000 - 6,000 = 24,000,
-# and losses of $12,828.01, $12,828.00 and $12,827.99 leave $11,171.99, $11,172.00 and
-# $11,172.01: Tier 1 ($700) twice, then Tier 2 ($550).
-- name: Case 17, a farm loss against wages at the FY2027 Tier 1 top and a cent either side.
-  period: 2027
-  input:
-    state_code: [NE, NE, NE]
-    age: [45, 45, 45]
-    employment_income: [30_000, 30_000, 30_000]
-    farm_operations_income: [-12_828.01, -12_828, -12_827.99]
-    ne_liheap_allowable_farm_loss: [12_828.01, 12_828, 12_827.99]
-    ssi: [0, 0, 0]
-    ne_aabd: [0, 0, 0]
-    general_assistance: [0, 0, 0]
-    tanf: [0, 0, 0]
-    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
-    gas_expense: [1_200, 1_200, 1_200]
-  output:
-    ne_liheap: [700, 700, 550]
-
 # 475 NAC 3-002.04(B) and (C)(ii). The roomer nets $500 after $4,500
 # of costs. The boarder breaks even. Both payment incomes under the rule
 # are $16,100. Treating reported rent as unearned gives the same tier.
@@ -543,27 +505,3 @@
     ne_liheap_gross_income: [26000, 26000, 19500]
     ne_liheap: [0, 0, 400]
     ne_liheap_cooling: [0, 0, 525]
-
-# 475 NAC 3-002.04(B)(iv). $999.99, $1,000 and $1,000.01 imply no, yes and yes.
-# Qualifying loss leaves $23,000 gross and $17,000 after the wage disregard.
-- name: Case 21, only farms meeting the gross proceeds test can offset a loss.
-  period: 2027
-  input:
-    state_code: [NE, NE, NE]
-    age: [70, 70, 70]
-    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
-    gas_expense: [1_200, 1_200, 1_200]
-    has_cooling_expense: [true, true, true]
-    ssi: [0, 0, 0]
-    ne_aabd: [0, 0, 0]
-    general_assistance: [0, 0, 0]
-    tanf: [0, 0, 0]
-    employment_income: [30000, 30000, 30000]
-    farm_operations_income: [-7000, -7000, -7000]
-    ne_liheap_allowable_farm_loss: [7000, 7000, 7000]
-    ne_liheap_farm_meets_proceeds_threshold: [false, true, true]
-  output:
-    ne_liheap_farm_loss: [0, 7000, 7000]
-    ne_liheap_gross_income: [30000, 23000, 23000]
-    ne_liheap: [0, 400, 400]
-    ne_liheap_cooling: [0, 525, 525]
