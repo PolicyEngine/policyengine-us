@@ -67,3 +67,210 @@
     weeks_unemployed: 16
   output:
     ky_ui: 0
+
+- name: July 5 claim uses the higher maximum
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 746
+    # 16 x $746 exhausts the claim, including the waiting week.
+    ky_ui: 11936
+
+- name: July 4 claim keeps the earlier maximum
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 185
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 720
+    # 16 x $720 exhausts the claim, including the waiting week.
+    ky_ui: 11520
+
+- name: Zero start day uses January
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 0
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 720
+    # 16 x $720 exhausts the claim, including the waiting week.
+    ky_ui: 11520
+
+- name: One cent below eight times the new weekly amount
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 5967.99
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 746
+    ky_ui_monetarily_eligible: false
+    # $5,967.99 falls short of 8 x $746 = $5,968.
+    ky_ui: 0
+
+- name: Exactly eight times the new weekly amount
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 5968
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 746
+    ky_ui_monetarily_eligible: true
+    # 16 x $746 exhausts the claim, including the waiting week.
+    ky_ui: 11936
+
+- name: Exactly eight times the old weekly amount on July 4
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 185
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 5760
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 720
+    ky_ui_monetarily_eligible: true
+    # 16 x $720 exhausts the claim, including the waiting week.
+    ky_ui: 11520
+
+- name: Weekly amount below both maximums
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 20000
+    ky_ui_base_period_wages: 50000
+    ky_ui_last_two_quarters_wages: 20000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 596
+    # 16 x $596 exhausts the claim, including the waiting week.
+    ky_ui: 9536
+
+- name: Weekly amount between the two maximums
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 61200
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 730
+    # 1.1923% of $61,200 rounds to $730, paid for 16 weeks.
+    ky_ui: 11680
+
+- name: Partial benefits leave the waiting week unpaid
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+    ky_ui_gross_weekly_earnings: 200
+  output:
+    ky_ui_weekly_benefit_amount: 746
+    ky_ui_weekly_payable: 586
+    ky_ui_maximum_benefit_amount: 11936
+    # 15 x ($746 - 80% of $200) = $8,790.
+    ky_ui: 8790
+
+- name: Partial benefits exhaust the dollar maximum
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 21
+    ky_ui_gross_weekly_earnings: 200
+  output:
+    ky_ui_weekly_benefit_amount: 746
+    ky_ui_weekly_payable: 586
+    ky_ui_maximum_benefit_amount: 11936
+    # 21 x $586 exceeds the 16 x $746 cap.
+    ky_ui: 11936
+
+- name: Requalification uses five times the prior weekly amount
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 186
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 720
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3600
+  output:
+    ky_ui_weekly_benefit_amount: 746
+    # $3,600 meets 5 x $720, so all 16 weeks at $746 are paid.
+    ky_ui: 11936
+
+- name: July 7 claim in 2025 keeps the earlier maximum
+  period: 2025
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: 188
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 720
+    # 16 x $720 exhausts the claim, including the waiting week.
+    ky_ui: 11520
+
+- name: Negative start day uses January
+  period: 2026
+  input:
+    state_code: KY
+    unemployment_insurance_benefit_year_start_day: -1
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 720
+    # 16 x $720 exhausts the claim, including the waiting week.
+    ky_ui: 11520
+
+- name: Missing start day uses January
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 30000
+    ky_ui_base_period_wages: 70000
+    ky_ui_last_two_quarters_wages: 30000
+    weeks_unemployed: 16
+  output:
+    ky_ui_weekly_benefit_amount: 720
+    # 16 x $720 exhausts the claim, including the waiting week.
+    ky_ui: 11520

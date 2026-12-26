@@ -138,22 +138,20 @@ class ky_ui(Variable):
       inputs to false and zero only if no Kentucky benefit year came before.
 
     Maximum weekly benefit amount. The law fixes it when a benefit year begins
-    (KRS 341.380(3)). YEAR runs use the maximum weekly benefit amount in force
-    on January 1, so the July 5, 2026 increase to $746 shows from 2027. Some
-    claims at or near the maximum therefore come out wrong. The error can be
-    $26 a week. It can also reach the test of wages in the last two
-    base-period quarters, at least eight times the weekly benefit rate (KRS
-    341.350(6)). None of this affects the test for a later benefit year.
-    - Benefit years begun from July 5, 2026, for weeks in 2026: the model uses
-      $720 instead of $746. With base-period wages of about $62,527 or more, it
-      wrongly passes last-two-quarter wages of $5,760.00 to $5,967.99.
+    (KRS 341.380(3)). Enter unemployment_insurance_benefit_year_start_day
+    counting January 1 as day 1. In 2026, day 186 (July 5) raises the maximum
+    from $720 to $746. A missing, zero or negative day uses January 1.
+    A continuing claim can therefore use the wrong maximum and fail the test
+    of wages in the last two quarters, which requires eight times the weekly
+    benefit amount (KRS 341.350(6)). The prior-year test is unchanged.
     - Benefit years begun before July 5, 2026, for weeks in 2027: the model
-      uses $746 instead of $720 and wrongly fails that same range.
+      uses $746 instead of $720. With base-period wages of about $62,527 or
+      more, it wrongly fails last-two-quarter wages of $5,760.00 to $5,967.99.
     - Benefit years begun before July 6, 2025, for weeks in 2026: the model
       uses $720 instead of $694. With base-period wages of about $60,346 or
       more, it wrongly fails last-two-quarter wages of $5,552.00 to $5,759.99.
-    - Lower base-period wages, down to about $60,430 in the first two cases and
-      $58,249 in the third, give a narrower range from the same lower end.
+    - Lower base-period wages, down to about $60,430 in the first case and
+      $58,249 in the second, give a narrower range from the same lower end.
 
     Not modeled: the job-injury extended base period; non-monetary eligibility
     and disqualifications; pension, pay in lieu of notice (KRS 341.390(2)),
