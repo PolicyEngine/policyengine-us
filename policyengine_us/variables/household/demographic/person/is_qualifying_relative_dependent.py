@@ -1,6 +1,17 @@
 from policyengine_us.model_api import *
 
 
+def meets_qualifying_relative_income_test(person, period, gross_income, income_limit):
+    # IRC 152(d)(4) excludes only wages included in this income test.
+    disabled = person("is_permanently_and_totally_disabled", period)
+    workshop_pay = person("sheltered_workshop_pay", period)
+    wages = person("irs_employment_income", period)
+    excluded = where(disabled, max_(0, min_(workshop_pay, wages)), 0)
+    # Sums of float32 amounts can fall just short of an exact tie.
+    tolerance = min_(2 * np.spacing(np.float32(income_limit)), 0.005)
+    return gross_income - excluded - income_limit < -tolerance
+
+
 class is_qualifying_relative_dependent(Variable):
     value_type = bool
     entity = Person
@@ -39,8 +50,9 @@ class is_qualifying_relative_dependent(Variable):
         # IRC 152(d)(1)(B), which references IRC 151(d).
         gross_income = person("dependent_gross_income", period)
         income_limit = parameters(period).gov.irs.income.exemption.amount
-        # Compared to the cent: a stored total can be a fraction of a cent off.
-        meets_income_test = np.round(gross_income - income_limit, 2) < 0
+        meets_income_test = meets_qualifying_relative_income_test(
+            person, period, gross_income, income_limit
+        )
 
         # IRC 152(d)(1)(C), which a multiple support agreement satisfies
         # under IRC 152(d)(3).
