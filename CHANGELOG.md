@@ -1,3 +1,10 @@
+## [2.284.3] - 2026-12-26
+
+### Fixed
+
+- Correct Kentucky and Louisiana unemployment insurance eligibility near base-period wage thresholds by comparing whole cents.
+
+
 ## [2.284.2] - 2026-12-26
 
 ### Fixed
