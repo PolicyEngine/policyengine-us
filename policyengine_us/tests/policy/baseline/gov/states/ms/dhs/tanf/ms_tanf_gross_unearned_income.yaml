@@ -797,6 +797,32 @@
     ms_tanf_gross_unearned_income: [150, 0, 0]
     ms_tanf: 113
 
+- name: Child support paid to a mother of 19 counts as her baby's, and her own is entered as financial assistance.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 42, person_id: 1}
+      mother: {age: 19, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, child_support_received: 7_200}
+      baby: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true, is_disabled: true, ssi: 700}
+      other_grandmother: {age: 42, person_id: 4}
+      other_mother: {age: 19, person_id: 5, parent_1_id: 4, is_tax_unit_dependent: true, financial_assistance: 7_200}
+      other_baby: {age: 1, person_id: 6, parent_1_id: 5, is_tax_unit_dependent: true, is_disabled: true, ssi: 700}
+    tax_units:
+      return: {members: [grandmother, mother, baby]}
+      other_return: {members: [other_grandmother, other_mother, other_baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, baby], spm_unit_cash_assets: 0}
+      other_unit: {members: [other_grandmother, other_mother, other_baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: MS}
+      other_home: {members: [other_grandmother, other_mother, other_baby], state_code: MS}
+  output:
+    # Only the mother is in the case, and her maximum is $200. Home 1: the $600
+    # is for the baby on SSI, so none counts, and the family gets $200.
+    # Home 2: the $600 is the mother's own, above her $339 of need.
+    ms_tanf_gross_unearned_income: [0, 0, 0, 0, 600, 0]
+    ms_tanf: [200, 0]
+
 - name: Child support entered on a grown child or on a sister of 19 is their own.
   period: 2026-01
   input:
