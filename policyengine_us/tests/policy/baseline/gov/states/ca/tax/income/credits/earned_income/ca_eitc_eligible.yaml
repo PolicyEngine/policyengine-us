@@ -701,3 +701,90 @@
   output:
     ca_eitc_child_count: 0
     ca_yctc: 0
+
+# The 2024 FTB 3514 booklet asks the same question, in Step 1: "Do you, and your
+# spouse/RDP if filing a joint return, have a valid SSN or federal ITIN?" Anyone
+# who answers no can't take the credit.
+- name: 2024 filer with no social security number but an ITIN gets CalEITC
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # 26 U.S.C. 32(m): the federal credit doesn't take an ITIN.
+    eitc_eligible: false
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: true
+    # $2,000 x 34% for one child x 85% = $578.
+    ca_eitc: 578
+    # The booklet's maximum for 2024, which phases out above $26,626.
+    ca_yctc: 1_154
+
+- name: 2024 filer with neither a social security number nor an ITIN gets no CalEITC
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_tin: false
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+
+- name: 2024 joint filers get no CalEITC when the one with wages has neither number
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        is_tax_unit_head: true
+        ssn_card_type: NONE
+        has_tin: false
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
