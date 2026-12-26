@@ -20705,10 +20705,12 @@ candidates:
   program: tanf
   years:
     from: 2023
-    to: 2026
     type: calendar
   question: Is a TANF case eligible when its countable reserve is exactly $2,250?
   sources:
+  - kind: regulation
+    citation: OAC 340:10-3-2(c) (2022 rule packet, PDF page 18)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=18
   - kind: plan
     citation: Oklahoma TANF State Plan, Resources (printed page 7)
     url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8
@@ -20719,11 +20721,11 @@ candidates:
     citation: OKDHS Appendix C-1, Schedule IX.C (July 2026, page 5)
     url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
   readings:
-    statute: No statute supplies the boundary. The state plan's Resources section describes a reserve below $2,250.
-    other: The July 2023 and July 2026 editions of Schedule IX.C include reserves equal to $2,250.
+    statute: OAC 340:10-3-2(c) denies eligibility when resources exceed the maximum. Schedule IX.C allows exactly $2,250.
+    other: The state plan summary requires resources below $2,250, excluding equality.
   example: A nine-person case with $2,250 in savings and no income qualifies for the $650 grant under Schedule IX.C.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/ok/dhs/tanf/resources/limit.yaml
     - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_resources_eligible.py
