@@ -1,4 +1,4 @@
-description: Energy assistance above this amount a year qualifies a household for the Standard Utility Allowance under the Supplemental Nutrition Assistance Program.
+description: This is the threshold of yearly energy assistance above which a household can get the Standard Utility Allowance under the Supplemental Nutrition Assistance Program. Where the condition of an elderly or disabled member is in force (heat_and_eat_requires_elderly_disabled), the household must meet it as well.
 values:
   # Public Law 113-79, section 4006, took effect 30 days after February 7, 2014.
   2014-03-09: 20

@@ -71,14 +71,10 @@ class snap_utility_allowance_type(Variable):
             deemed_sua = always_sua & elderly_disabled
         # Some states also give the standard allowance to a household with more energy
         # assistance than a yearly threshold. Since P.L. 119-21, this too needs an
-        # elderly or disabled member. The payments read here, for heating and for
-        # cooling, are Kentucky's.
+        # elderly or disabled member.
         state = spm_unit.household("state_code", period)
-        energy_assistance = add(
-            spm_unit, period.this_year, ["ky_liheap", "ky_liheap_cooling"]
-        )
-        assisted_sua = p.standard_with_energy_assistance[state].astype(bool) & (
-            energy_assistance > p.energy_assistance_threshold
+        assisted_sua = p.standard_with_energy_assistance[state].astype(bool) & spm_unit(
+            "has_snap_qualifying_energy_assistance", period
         )
         if p.heat_and_eat_requires_elderly_disabled:
             assisted_sua = assisted_sua & spm_unit(
