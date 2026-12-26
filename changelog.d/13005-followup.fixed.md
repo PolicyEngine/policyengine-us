@@ -1,0 +1,1 @@
+Oklahoma child care subsidies from February 2027 now apply the 70% renewal limit, not the 55% limit for new families, to families whose last recorded application or renewal was approved, except families that left the program or were over the 85% limit for more than a month and apply again.

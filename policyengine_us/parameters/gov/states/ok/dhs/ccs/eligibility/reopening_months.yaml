@@ -1,0 +1,18 @@
+description: Oklahoma reopens a closed case without a new application for this many months under the Child Care Subsidy Program.
+# "An application is required when ... the client's subsidized child care benefits
+# are closed for more than 30-calendar days." The model works in whole months, so
+# 30 days count as one month.
+values:
+  2025-02-10: 1
+
+metadata:
+  unit: month
+  period: month
+  label: Oklahoma Child Care Subsidy months to reopen a closed case
+  reference:
+    - title: OAC 340:40-3-1(a)(1)(B) Application process (emergency amendment, in effect 2/10/2025 through 9/13/2026)
+      href: https://www.law.cornell.edu/regulations/oklahoma/OAC-340-40-3-1
+    - title: OAC 340:40-3-1(a)(1)(B) Application process (permanent rule effective 9/14/2026)
+      href: https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-40-3-1
+    - title: OAC 340:40-9-2(g) Reopen action (permanent rule effective 9/14/2026)
+      href: https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-40-9-2

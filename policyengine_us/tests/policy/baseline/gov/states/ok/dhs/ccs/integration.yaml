@@ -628,3 +628,64 @@
     # $48,000 / 12 = $4,000 is over the $3,008 to enter.
     ok_ccs_activity_eligible: {2026-12: false, 2027-02: true}
     ok_ccs: {2027-02: 0}
+
+- name: Case 22, families that renew keep the subsidy, and a family that left must meet the limit to enter.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      february_parent: &parent_42_000
+        age: {2026: 35, 2027: 36}
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40}
+        employment_income: {2026: 42_000, 2027: 42_000}  # $3,500/month.
+      february_child: &child_16_days
+        age: {2026: 3, 2027: 4}
+        ok_ccs_star_level: {2026-02: STAR_3}
+        childcare_hours_per_day: {2026: 8, 2027: 8}
+        childcare_attending_days_per_month: {2026: 16, 2027: 16}
+      november_parent: *parent_42_000
+      november_child: *child_16_days
+      new_parent: *parent_42_000
+      new_child: *child_16_days
+      again_parent: *parent_42_000
+      again_child: *child_16_days
+    spm_units:
+      renews_in_february:
+        members: [february_parent, february_child]
+        ok_ccs_enrolled: {2026-02: true}
+        ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000}
+      renews_in_november:
+        members: [november_parent, november_child]
+        ok_ccs_enrolled: {2026-11: true}
+        ok_ccs_certified_assets: {2026-11: 0, 2027-11: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000}
+      new:
+        members: [new_parent, new_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000}
+      applies_again:
+        members: [again_parent, again_child]
+        ok_ccs_certified_assets: {2026-03: 0, 2027-06: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000}
+    tax_units:
+      february: {members: [february_parent, february_child]}
+      november: {members: [november_parent, november_child]}
+      new: {members: [new_parent, new_child]}
+      again: {members: [again_parent, again_child]}
+    households:
+      february: {members: [february_parent, february_child], state_code: {2026: OK, 2027: OK}}
+      november: {members: [november_parent, november_child], state_code: {2026: OK, 2027: OK}}
+      new: {members: [new_parent, new_child], state_code: {2026: OK, 2027: OK}}
+      again: {members: [again_parent, again_child], state_code: {2026: OK, 2027: OK}}
+  output:
+    # $42,000 / 12 = $3,500 is under the $3,829 to renew and over the $3,008 to
+    # enter. 16 x $31.50 - $223 = $281. In January 2027 all four are under the
+    # October 2026 limit of $4,649. The fourth family was approved in March 2026.
+    # Its next month on record is June 2027, when no renewal is due, so it left
+    # and applies again.
+    ok_ccs:
+      2027-01: [281, 281, 281, 281]
+      2027-02: [281, 281, 0, 281]
+      2027-06: [281, 281, 0, 0]
+      2027-11: [281, 281, 0, 0]
+      2027-12: [281, 281, 0, 0]
