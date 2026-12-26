@@ -462,6 +462,7 @@ FORMULA_READS = {
     "ut_dws_ssp": SPLITS,
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": SPLITS,
+    "vt_aabd_state_administered": SPLITS,
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
     "wi_ssp_regular": COUNTS,

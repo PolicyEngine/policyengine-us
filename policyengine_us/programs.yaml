@@ -2183,9 +2183,14 @@ programs:
         parameter_prefix: gov.states.vt.dcf.aabd
         verified_years: "2026"
         notes: >-
-          Models 2026 federally administered supplements and state Essential Person
-          grants. Mandatory grandfathered payments and the state-administered
-          limited-nursing Level III supplement are not modeled.
+          Models 2026 federally administered supplements, the state-administered
+          supplement for Level III residential care homes with limited nursing, and
+          state Essential Person grants. No mandatory supplement is left to model;
+          AABD rule 2750 says everyone is now covered under the higher optional
+          benefit. Essential Person proration in the month of application is not
+          modeled, and the net income of an essential person other than a spouse
+          and the state-only resource decision are inputs. Later years keep the 2026
+          limited-nursing rate until the state publishes a new one.
 
   - id: social_security
     name: Social Security

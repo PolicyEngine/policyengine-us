@@ -297,3 +297,332 @@
     ssi: [30, 994]
     # POMS SI 01415.058 M.2.a individual rates: code I 49.93, code A 55.68.
     vt_aabd: [49.93, 55.68]
+
+- name: Case 13, limited nursing couple with no income.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 1,491 * 12 / 2 = 8,946 each.
+    ssi: [8_946, 8_946]
+    # 603.69 * 12 / 2 = 3,622.14 each, paid by the state.
+    vt_aabd_federal: [0, 0]
+    vt_aabd_state_administered: [3_622.14, 3_622.14]
+    vt_aabd: [3_622.14, 3_622.14]
+
+- name: Case 14, limited nursing couple a cent over the SSI limit.
+  period: 2026
+  absolute_error_margin: 0.003
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 9_000.27
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 9_131.74
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 9,000.27 + 9,131.74 = 18,132.01; the limit is (1,491 + 20) * 12 = 18,132.
+    ssi: [0, 0]
+    # (603.69 * 12 - 0.01) / 2 = 7,244.27 / 2 = 3,622.135 each.
+    vt_aabd: [3_622.135, 3_622.135]
+
+- name: Case 15, limited nursing couple at the SSI limit.
+  period: 2026
+  absolute_error_margin: 0.003
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 9_000.27
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 9_131.73
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 9,000.27 + 9,131.73 = 18,132.
+    ssi: [0, 0]
+    # 7,244.28 / 2 = 3,622.14 each.
+    vt_aabd: [3_622.14, 3_622.14]
+
+- name: Case 16, limited nursing couple a cent under the SSI limit.
+  period: 2026
+  absolute_error_margin: 0.003
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 9_000.27
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 9_131.72
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 9,000.27 + 9,131.72 = 18,131.99, so SSI pays the couple one cent.
+    ssi: [0.005, 0.005]
+    vt_aabd: [3_622.14, 3_622.14]
+
+- name: Case 17, limited nursing couple with two earners a cent of countable income under the combined limit.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        employment_income: 20_000.27
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        employment_income: 31_292.27
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 20,000.27 + 31,292.27 = 51,292.54.
+    # The couple's $20 general and $65 earned exclusions are 1,020 a year, and half
+    # of the rest counts: (51,292.54 - 1,020) / 2 = 25,136.27.
+    # 2,094.69 * 12 = 25,136.28; less 25,136.27 = 0.01, or 0.005 each.
+    vt_aabd: [0.005, 0.005]
+
+- name: Case 18, limited nursing couple with two earners exactly at the combined limit.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        employment_income: 20_000.27
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        employment_income: 31_292.29
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 20,000.27 + 31,292.29 = 51,292.56.
+    # (51,292.56 - 1,020) / 2 = 25,136.28 = 2,094.69 * 12.
+    vt_aabd: [0, 0]
+
+- name: Case 19, limited nursing couple with two earners a cent of countable income over the combined limit.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        employment_income: 20_000.27
+      person2:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        employment_income: 31_292.31
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 20,000.27 + 31,292.31 = 51,292.58.
+    # (51,292.58 - 1,020) / 2 = 25,136.29, above 2,094.69 * 12 = 25,136.28.
+    vt_aabd: [0, 0]
+
+- name: Case 20, only one spouse in a limited nursing home.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING
+      person2:
+        age: 70
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    vt_aabd_living_arrangement: [RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING, INDEPENDENT]
+    # Rule 2761: a couple lives in the same household or facility, so each spouse
+    # gets an individual rate, 267.13 from the state and 55.68 from SSA.
+    vt_aabd_state_administered: [267.13, 0]
+    vt_aabd_federal: [0, 55.68]
+    vt_aabd: [267.13, 55.68]
+
+- name: Case 21, limited nursing resident whose spouse is not aged, blind or disabled.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+      person2:
+        age: 50
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # Rule 2761: the resident counts as an individual. 267.13 * 12 = 3,205.56.
+    vt_aabd: [3_205.56, 0]
+
+- name: Case 22, the limited nursing supplement enters SNAP, HUD and benefit totals.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+    takes_up_snap_if_eligible: false
+  output:
+    household_state_benefits: 3_205.56
+    # SSI 11,928 + 3,205.56 = 15,133.56.
+    snap_unearned_income: 15_133.56
+    hud_unearned_income: 15_133.56
+    spm_unit_benefits: 15_133.56
+
+- name: Case 23, spouses who live apart in separate marital units, no income.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+      person2:
+        age: 70
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 20 CFR 416.1830(a): spouses stop being an eligible couple the month after
+    # they stop living together, so each gets the individual rate, 994 * 12.
+    ssi: [11_928, 11_928]
+    # 267.13 * 12 = 3,205.56 from the state; 55.68 * 12 = 668.16 from SSA.
+    vt_aabd_state_administered: [3_205.56, 0]
+    vt_aabd_federal: [0, 668.16]
+    vt_aabd: [3_205.56, 668.16]
+
+- name: Case 24, spouses who live apart in separate marital units, resident over the SSI limit.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 70
+        vt_aabd_care_setting: {2026: RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING}
+        social_security_retirement: 13_440
+      person2:
+        age: 70
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # The resident's 13,440 / 12 - 20 = 1,100 is above 994; the spouse has no
+    # income and gets 994 * 12.
+    ssi: [0, 11_928]
+    # (1,261.13 - 1,100) * 12 = 1,933.56 for the resident; 55.68 * 12 = 668.16.
+    vt_aabd: [1_933.56, 668.16]

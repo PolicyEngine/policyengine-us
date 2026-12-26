@@ -23,6 +23,10 @@ metadata:
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B23-38-Final.pdf#page=10
     - title: Vermont DCF Bulletin 25-04, P-2740A SSI/AABD Payment Maximums (effective January 1, 2024 and 2025)
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=2
+    - title: Vermont DVHA, 2026 Standards Change for Healthcare, SSI/AABD Payment Maximums (effective January 1, 2025 and 2026)
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=7
+    - title: Vermont DAIL Room and Board Memo, 2026 Standards Update, Level III without assistive community care, $1,261.13 total
+      href: https://asd.vermont.gov/sites/asd/files/documents/Final%20Room%20and%20Board%20Memo%202026.pdf#page=3
 
 # The Medicaid aged, blind and disabled standard also uses independent living
 # rates.
@@ -36,6 +40,12 @@ HOUSEHOLD_OF_ANOTHER:
 
 RESIDENTIAL_CARE_LEVEL_III:
   2026-01-01: 51.77
+
+# The state pays this rate itself (rule 2764.2). Every schedule from 2015
+# through 2026 lists the same share.
+RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING:
+  2015-01-01: 267.13
+  2026-01-01: 267.13
 
 RESIDENTIAL_CARE_LEVEL_IV:
   2015-01-01: 223.94

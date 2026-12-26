@@ -10,6 +10,9 @@ class VTAABDLivingArrangement(Enum):
     RESIDENTIAL_CARE_LEVEL_III = (
         "Level III residential care with assistive community care (PNMI, code C)"
     )
+    RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING = (
+        "Level III residential care with limited nursing (state-administered)"
+    )
     RESIDENTIAL_CARE_LEVEL_IV = (
         "State-identified Level IV residential or therapeutic care"
     )
@@ -40,9 +43,11 @@ class vt_aabd_living_arrangement(Variable):
     inputs for them. Independent rates are identical inside and outside
     Chittenden County in 2026. Children under 18 in a facility paid by private
     health insurance map to independent living (SI BOS01415.970). The
-    state-administered Level III residential care home with limited nursing
-    care (rule 2764.2) is not modeled; SI BOS01415.013 reports that all such
-    homes converted to code C.
+    state, not SSA, pays the supplement of residents of a Level III residential
+    care home with limited nursing care (rule 2764.2); SSA codes them Z. SI
+    BOS01415.013 (2006) reports that all such homes had converted to code C and
+    that the state keeps the payment levels for anyone who qualifies later; the
+    state's 2026 room and board memo still lists the arrangement.
     NOTE: OS code Y (optional supplementation waived) records a recipient's
     choice and is not modeled.
     """
@@ -57,6 +62,7 @@ class vt_aabd_living_arrangement(Variable):
             [
                 federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY,
                 setting == settings.RESIDENTIAL_CARE_LEVEL_III,
+                setting == settings.RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING,
                 setting == settings.RESIDENTIAL_CARE_LEVEL_IV,
                 setting == settings.CUSTODIAL_CARE,
                 federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD,
@@ -64,6 +70,7 @@ class vt_aabd_living_arrangement(Variable):
             [
                 VTAABDLivingArrangement.MEDICAID_INSTITUTION,
                 VTAABDLivingArrangement.RESIDENTIAL_CARE_LEVEL_III,
+                VTAABDLivingArrangement.RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING,
                 VTAABDLivingArrangement.RESIDENTIAL_CARE_LEVEL_IV,
                 VTAABDLivingArrangement.CUSTODIAL_CARE,
                 VTAABDLivingArrangement.HOUSEHOLD_OF_ANOTHER,
