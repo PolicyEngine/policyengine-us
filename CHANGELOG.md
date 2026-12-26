@@ -1,3 +1,10 @@
+## [2.277.7] - 2026-12-26
+
+### Fixed
+
+- Simulations that hold both a 2026 Medicaid application or renewal under Nebraska's, Montana's or Iowa's early work rules and a household with a Colorado, Indiana, Kansas, Ohio or Utah state supplement no longer stop with a circular definition error.
+
+
 ## [2.277.6] - 2026-12-25
 
 ### Fixed
