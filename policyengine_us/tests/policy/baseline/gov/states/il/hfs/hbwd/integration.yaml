@@ -226,3 +226,16 @@
     # (40 - 20) / 2 uses 10 of the 25. Dividends of 251 set the premium.
     il_hbwd_countable_income: 236
     il_hbwd_premium: 19
+
+- name: HBWD counts support despite a stock loss and unused earnings disregard
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 40}
+    is_disabled: {"2025": true}
+    employment_income: {"2025": 240}
+    alimony_income: {"2025": 240}
+    capital_gains: {"2025": -120}
+  output:
+    il_hbwd_countable_unearned_income: 20
+    il_hbwd_countable_income: 20

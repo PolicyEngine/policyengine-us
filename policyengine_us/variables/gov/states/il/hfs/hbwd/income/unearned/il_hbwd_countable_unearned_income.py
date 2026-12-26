@@ -13,4 +13,6 @@ class il_hbwd_countable_unearned_income(Variable):
     )
     defined_for = StateCode.IL
 
-    adds = "gov.states.il.hfs.hbwd.eligibility.income.sources.unearned"
+    def formula(person, period, parameters):
+        sources = parameters(period).gov.states.il.hfs.hbwd.eligibility.income.sources
+        return sum(max_(person(source, period), 0) for source in sources.unearned)
