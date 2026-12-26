@@ -7,6 +7,10 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_child_age_categor
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_provider_type import (
     NHCCAPProviderType,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_service_level import (
+    NHCCAPServiceLevel,
+    _level_at_age,
+)
 
 
 def _supplied(person, variable, period):
@@ -52,13 +56,13 @@ class nh_ccap_payment_rate(Variable):
 
     def formula(person, period, parameters):
         category = _opening_age_category(person, period, parameters)
-        return _rate_for_category(person, period, parameters, category)
+        service_level = person("nh_ccap_service_level", period)
+        return _rate_for_category(person, period, parameters, category, service_level)
 
 
-def _rate_for_category(person, period, parameters, age_category):
+def _rate_for_category(person, period, parameters, age_category, service_level):
     p = parameters(period).gov.states.nh.dhhs.ccap.payment
     provider_type = person("nh_ccap_provider_type", period)
-    service_level = person("nh_ccap_service_level", period)
 
     licensed_center_rate = p.rates.licensed_center[age_category][service_level]
     licensed_family_rate = p.rates.licensed_family[age_category][service_level]
@@ -129,5 +133,12 @@ def _later_rate(person, period, parameters):
     if not changes.any():
         return None
     category = NHCCAPChildAgeCategory.encode(_age_category_index(boundary, p))
-    rate = _rate_for_category(person, period, parameters, category)
+    # A child who reaches 79 months in summer vacation also returns to
+    # full-time service. A supplied service level applies throughout the month.
+    service_level = person("nh_ccap_service_level", period)
+    if not _supplied(person, "nh_ccap_service_level", period):
+        service_level = NHCCAPServiceLevel.encode(
+            _level_at_age(person, period, parameters, boundary)
+        )
+    rate = _rate_for_category(person, period, parameters, category, service_level)
     return rate, where(changes, (days - monday) / days, 0)

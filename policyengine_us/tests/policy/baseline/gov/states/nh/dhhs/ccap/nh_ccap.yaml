@@ -820,3 +820,212 @@
   output:
     # He-C 6910.07(q) and Form 2533. From age six, $236.25 * 0.5 = $118.125.
     nh_ccap_payment_rate: [0, 118.125, 118.125]
+
+- name: A nine-year-old who moves to a family provider for the summer keeps full payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income: 19_000
+        weekly_hours_worked_before_lsr: 40
+      nine_year_old:
+        age: 9
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 9_360
+        nh_ccap_provider_type:
+          2026-01: LICENSED_CENTER
+          2026-02: LICENSED_CENTER
+          2026-03: LICENSED_CENTER
+          2026-04: LICENSED_CENTER
+          2026-05: LICENSED_CENTER
+          2026-06: LICENSED_CENTER
+          2026-07: LICENSED_FAMILY
+          2026-08: LICENSED_FAMILY
+          2026-09: LICENSED_CENTER
+          2026-10: LICENSED_CENTER
+          2026-11: LICENSED_CENTER
+          2026-12: LICENSED_CENTER
+    spm_units:
+      spm_unit: {members: [parent, nine_year_old]}
+    tax_units:
+      tax_unit: {members: [parent, nine_year_old]}
+    households:
+      household: {members: [parent, nine_year_old], state_code: NH}
+  output:
+    # The bill is $9,360 / 52 = $180 a week, and income below the poverty
+    # guideline leaves no cost share. Ten school months at a center pay
+    # min(180, 182.90) = 180. July and August are full-time under
+    # He-C 6910.03(z), so a family home pays min(180, 200) = 180.
+    # 180 * 52 = $9,360. Half-time service would pay 154.84 in the summer.
+    nh_ccap:
+      2026-06: 780
+      2026-07: 780
+      2026-08: 780
+      2026-09: 780
+    nh_child_care_subsidies: 9_360
+
+- name: In-home summer care pays 70 percent of the full-time family rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income: 19_000
+        weekly_hours_worked_before_lsr: 40
+      nine_year_old:
+        age: 9
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 7_540
+        nh_ccap_provider_type:
+          2026-01: LICENSED_CENTER
+          2026-02: LICENSED_CENTER
+          2026-03: LICENSED_CENTER
+          2026-04: LICENSED_CENTER
+          2026-05: LICENSED_CENTER
+          2026-06: LICENSED_CENTER
+          2026-07: LICENSE_EXEMPT_IN_HOME
+          2026-08: LICENSE_EXEMPT_IN_HOME
+          2026-09: LICENSED_CENTER
+          2026-10: LICENSED_CENTER
+          2026-11: LICENSED_CENTER
+          2026-12: LICENSED_CENTER
+    spm_units:
+      spm_unit: {members: [parent, nine_year_old]}
+    tax_units:
+      tax_unit: {members: [parent, nine_year_old]}
+    households:
+      household: {members: [parent, nine_year_old], state_code: NH}
+  output:
+    # $7,540 / 52 = $145. Ten months pay 145. July and August pay 70% of 200,
+    # or 140. (10 * 145 + 2 * 140) * 52 / 12 = $7,496.67.
+    nh_child_care_subsidies: 7_496.67
+
+- name: Summer raises the center rate at nine but not at six or for a half-time parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent: {age: 34, employment_income: 19_000, weekly_hours_worked_before_lsr: 40}
+      nine_year_old: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      second_parent: {age: 34, employment_income: 19_000, weekly_hours_worked_before_lsr: 40}
+      six_year_old: {age: 6, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      third_parent: {age: 34, employment_income: 19_000, weekly_hours_worked_before_lsr: 30}
+      ten_year_old: {age: 10, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      first: {members: [first_parent, nine_year_old]}
+      second: {members: [second_parent, six_year_old]}
+      third: {members: [third_parent, ten_year_old]}
+    tax_units:
+      first: {members: [first_parent, nine_year_old]}
+      second: {members: [second_parent, six_year_old]}
+      third: {members: [third_parent, ten_year_old]}
+    households:
+      first: {members: [first_parent, nine_year_old], state_code: NH}
+      second: {members: [second_parent, six_year_old], state_code: NH}
+      third: {members: [third_parent, ten_year_old], state_code: NH}
+  output:
+    # Each bill is $13,000 / 52 = $250 a week.
+    # Age nine: (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17.
+    # Age six is 72 months, below the 79 months of He-C 6910.03(z), and draws
+    # the half-time preschool rate all year: 216.78 * 52 = $11,272.56.
+    # Thirty hours are half-time, so the override never applies: 182.90 * 52.
+    nh_ccap:
+      2026-06: [792.57, 939.38, 792.57]
+      2026-07: [1_023.75, 939.38, 792.57]
+      2026-08: [1_023.75, 939.38, 792.57]
+      2026-09: [792.57, 939.38, 792.57]
+    nh_child_care_subsidies: [9_973.17, 11_272.56, 9_510.80]
+
+- name: The disability supplement follows full-time service in July
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 19_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 9}
+        is_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 5_200}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # $5,200 / 52 = $100, plus $75 for half-time or $100 for full-time service.
+    # (100 + 75) * 52 / 12 = $758.33 and (100 + 100) * 52 / 12 = $866.67.
+    nh_ccap: {2026-06: 758.33, 2026-07: 866.67, 2026-09: 758.33}
+
+- name: A child who reaches 79 months on July 10 changes service with the next Monday's rate
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent:
+        age: {2026: 34}
+        monthly_age: {2026-07: 34}
+        employment_income: {2026: 19_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      turns_79_months:
+        age: {2026: 6}
+        monthly_age: {2026-07: 6.5591397849}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 11_960}
+      second_parent:
+        age: {2026: 34}
+        monthly_age: {2026-07: 34}
+        employment_income: {2026: 19_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      turned_six:
+        age: {2026: 6}
+        monthly_age: {2026-07: 6}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 11_960}
+    spm_units:
+      first: {members: [first_parent, turns_79_months]}
+      second: {members: [second_parent, turned_six]}
+    tax_units:
+      first: {members: [first_parent, turns_79_months]}
+      second: {members: [second_parent, turned_six]}
+    households:
+      first: {members: [first_parent, turns_79_months], state_code: {2026: NH}}
+      second: {members: [second_parent, turned_six], state_code: {2026: NH}}
+  output:
+    # July 10 is 9 days after July 1: (79 - 9 / 31) / 12 = 6.55914 years.
+    # The bill is $11,960 / 52 = $230. Half-time preschool pays 216.78 for the
+    # 12 days before Monday, July 13. Full-time school age pays
+    # min(230, 236.25) = 230 for 19 days.
+    # (216.78 * 12 + 230 * 19) / 31 * 52 / 12 = $974.49.
+    # The six-year-old stays at 216.78 * 52 / 12 = $939.38.
+    nh_ccap: [974.49, 939.38]
+
+- name: Hours above 30 are full-time and 30 hours are half-time
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent: {age: 34, employment_income: 19_000, weekly_hours_worked_before_lsr: 30.5}
+      first_child: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+      second_parent: {age: 34, employment_income: 19_000, weekly_hours_worked_before_lsr: 30}
+      second_child: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+    spm_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    tax_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: NH}
+      second: {members: [second_parent, second_child], state_code: NH}
+  output:
+    # He-C 6910.07(n) rounds 30.5 hours up to 31. The bill is $300 a week:
+    # min(300, 280) * 52 = $14,560 and min(300, 216.78) * 52 = $11,272.56.
+    nh_child_care_subsidies: [14_560, 11_272.56]

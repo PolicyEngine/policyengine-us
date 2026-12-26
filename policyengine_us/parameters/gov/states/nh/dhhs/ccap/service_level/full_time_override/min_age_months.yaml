@@ -1,0 +1,13 @@
+description: New Hampshire returns children at or above this age in months to full-time service in summer vacation under the Child Care Scholarship Program.
+values:
+  2024-04-30: 79
+
+metadata:
+  unit: month
+  period: month
+  label: New Hampshire CCAP minimum age in months for the full-time override
+  reference:
+    - title: He-C 6910.03(z), Definitions ("Full-time override")
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html
+    - title: He-C 6910.16(e), Service Level Determination for Child Care Scholarship Payments
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html

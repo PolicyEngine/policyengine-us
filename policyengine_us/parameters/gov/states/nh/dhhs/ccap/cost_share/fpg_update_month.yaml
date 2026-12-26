@@ -1,0 +1,12 @@
+description: New Hampshire begins applying the current year's federal poverty guidelines to the family cost share in this month under the Child Care Scholarship Program.
+values:
+  0000-01-01: 1
+  2023-10-28: 7
+
+metadata:
+  unit: month
+  period: month
+  label: New Hampshire CCAP month when new poverty guidelines take effect
+  reference:
+    - title: He-C 6910.18(e), Cost Share Determination
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html

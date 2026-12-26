@@ -1,0 +1,45 @@
+# Tests for nh_ccap_reported_hours_apply (SPMUnit, MONTH)
+# He-C 6910.07(o)(2): after two years of self-employment, weekly hours are
+# monthly net income / 4.33 weeks / the $7.25 federal minimum wage, rounded up.
+# Hours round up to more than 30 above 30 * 7.25 * 4.33 * 12 = $11,301.30 a year.
+
+- name: Self-employment income one cent above the yearly equivalent of 30 hours
+  period: 2026-07
+  input:
+    state_code: {2026: [NH, NH, NH, NH, NH, NH, NH, NH]}
+    is_tax_unit_head_or_spouse: {2026: [true, true, true, true, true, true, true, true]}
+    self_employment_income:
+      2026: [11_301.29, 11_301.30, 11_301.31, 11_000.15, 11_000.15, 0, -5_000, 0]
+    farm_operations_income: {2026: [0, 0, 0, 301.15, 301.16, 0, 0, 0]}
+    sstb_self_employment_income: {2026: [0, 0, 0, 0, 0, 30_000, 0, 0]}
+  output:
+    # 11,000.15 + 301.15 = 11,301.30 and 11,000.15 + 301.16 = 11,301.31.
+    # The last parent has no self-employment income.
+    nh_ccap_reported_hours_apply: [false, false, true, false, true, true, false, true]
+
+- name: A parent entered as self-employed without income has no computed hours
+  period: 2026-07
+  input:
+    state_code: {2026: [NH, NH]}
+    is_tax_unit_head_or_spouse: {2026: [true, true]}
+    is_self_employed: {2026: [true, false]}
+    employment_income: {2026: [0, 19_000]}
+  output:
+    nh_ccap_reported_hours_apply: [false, true]
+
+- name: Either parent's self-employment counts, and a child's does not
+  period: 2026-07
+  input:
+    people:
+      employee: {is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 30_000}}
+      self_employed_partner: {is_tax_unit_head_or_spouse: {2026: true}, self_employment_income: {2026: 8_000}}
+      other_employee: {is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 30_000}}
+      child: {is_tax_unit_head_or_spouse: {2026: false}, self_employment_income: {2026: 500}}
+    spm_units:
+      first: {members: [employee, self_employed_partner]}
+      second: {members: [other_employee, child]}
+    households:
+      first: {members: [employee, self_employed_partner], state_code: {2026: NH}}
+      second: {members: [other_employee, child], state_code: {2026: NH}}
+  output:
+    nh_ccap_reported_hours_apply: [false, true]

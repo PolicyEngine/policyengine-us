@@ -1,0 +1,1 @@
+Corrected New Hampshire child care scholarships for school-age children in July and August, parents who work between 30 and 31 hours a week, and families just above a cost share step or between two years' poverty guidelines.
