@@ -600,3 +600,36 @@
     is_basic_health_program_eligible: [true, true]
     basic_health_program: 19_622.70
     aca_ptc: 0
+
+- name: A worker who files no return is not one family with his mother
+  # 26 CFR 1.36B-1(d): relatives count if they are on the return. At $23,000 a head of
+  # household needn't file, so each of the two is alone. $23,000 and $31,920 are above
+  # $15,960 x 1.33 = $21,226.80 and not above $15,960 x 2 = $31,920.
+  # If he files and claims her, they are two people with $23,000, below
+  # $21,640 x 1.33 = $28,781.20, and he has Medicaid.
+  period: 2026
+  input:
+    people:
+      no_return_worker: {age: 40, is_tax_unit_head: true, employment_income: 23_000}
+      no_return_mother: {age: 62, is_tax_unit_dependent: true, social_security_retirement: 31_920}
+      return_worker: {age: 40, is_tax_unit_head: true, employment_income: 23_000}
+      return_mother: {age: 62, is_tax_unit_dependent: true, social_security_retirement: 31_920}
+    tax_units:
+      no_return_return: {members: [no_return_worker, no_return_mother]}
+      return_return: {members: [return_worker, return_mother], medicaid_applicant_expects_to_file: true}
+    marital_units:
+      no_return_worker_alone: {members: [no_return_worker]}
+      no_return_mother_alone: {members: [no_return_mother]}
+      return_worker_alone: {members: [return_worker]}
+      return_mother_alone: {members: [return_mother]}
+    spm_units:
+      no_return_spm_unit: {members: [no_return_worker, no_return_mother]}
+      return_spm_unit: {members: [return_worker, return_mother]}
+    families:
+      no_return_family: {members: [no_return_worker, no_return_mother]}
+      return_family: {members: [return_worker, return_mother]}
+    households:
+      no_return_household: {members: [no_return_worker, no_return_mother], state_code: OR, county_str: MULTNOMAH_COUNTY_OR}
+      return_household: {members: [return_worker, return_mother], state_code: OR, county_str: MULTNOMAH_COUNTY_OR}
+  output:
+    is_basic_health_program_eligible: [true, true, false, false]

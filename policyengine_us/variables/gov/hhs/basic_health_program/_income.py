@@ -117,6 +117,7 @@ def income_exceeds(person, period, parameters, *shares):
 
     income = person("medicaid_household_income", period)
     size = person("medicaid_household_size", period)
+    members = size - person("medicaid_household_pregnancies", period)
     near = np.zeros(person.count, dtype=bool)
     for limit in limits(size):
         near |= np.abs(income - limit) < STORED_ERROR
@@ -149,9 +150,16 @@ def income_exceeds(person, period, parameters, *shares):
             for side in [-1, 1]
         ]
     ]
-    # The ratio's answer stays without a known tax family, or if the range of
-    # incomes includes a limit.
+    # 26 CFR 1.36B-1(d) counts only relatives who are on a return. Without a return,
+    # the ratio's answer stays if Medicaid counts other people than the tax unit.
+    claims = with_claims(np.zeros(person.count), np.ones(person.count)) > 0
+    expects = person.tax_unit("medicaid_expects_to_file", period)
+    on_return = claimed_elsewhere | claims | expects
+    same_people = (size == members) & (np.abs(lowest - income) < STORED_ERROR)
+    # It also stays without a known tax family, or if the range of incomes
+    # includes a limit.
     settled = claimed_elsewhere | person("is_aca_tax_family_member", period)
+    settled = settled & (on_return | same_people)
     for limit in limits(size):
         settled = settled & ((lowest > limit) == (highest > limit))
     return [
