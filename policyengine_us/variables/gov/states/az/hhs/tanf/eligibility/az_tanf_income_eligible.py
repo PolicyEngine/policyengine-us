@@ -22,18 +22,38 @@ class az_tanf_income_eligible(Variable):
         person = spm_unit.members
         children = person("az_tanf_child_only_payment_member", period)
         if np.any(children):
-            earned = spm_unit.sum(
-                person("az_tanf_earned_income_after_disregard_person", period)
-            )
-            care = spm_unit("az_tanf_dependent_care_deduction", period)
-            unearned = spm_unit.sum(person("az_tanf_unearned_income_person", period))
-            family_income = max_(earned - care, 0) + unearned
+            sources = parameters(period).gov.hhs.tanf.cash.income.sources
+            if getattr(sources, "earned", None) is None:
+                # Use the same historical source lists as the grant calculation.
+                sources = parameters("2010-07-01").gov.hhs.tanf.cash.income.sources
+
+            # § 46-292(P)(2) tests gross income before any grant deductions.
+            # Sum annual cents to avoid rounding each monthly twelfth.
+            year = period.this_year
+            gross_cents = np.zeros(len(children), dtype=np.float64)
+            for monthly, names in (
+                ("tanf_gross_earned_income", sources.earned),
+                ("tanf_gross_unearned_income", sources.unearned),
+            ):
+                reports = person.get_holder(monthly).get_input_periods(
+                    person.simulation.branch_name
+                )
+                if period in reports:
+                    reported = person(monthly, period).astype(np.float64)
+                    gross_cents += np.rint(reported * 100) * MONTHS_IN_YEAR
+                else:
+                    for name in names:
+                        amount = person(name, year).astype(np.float64)
+                        gross_cents += np.rint(amount * 100)
+            family_cents = spm_unit.sum(gross_cents)
+            annual_fpg = spm_unit("spm_unit_fpg", year).astype(np.float64)
             rate = parameters(period).gov.states.az.hhs.tanf.income.fpg_limit.non_parent
+            limit_cents = np.floor(np.rint(annual_fpg * 100) * rate)
             foster = person("az_tanf_kinship_foster_child", period)
             foster_only = ~spm_unit.any(children & ~foster)
             needy_family_test = where(
                 spm_unit.any(children),
-                foster_only | (family_income <= rate * fpg),
+                foster_only | (family_cents <= limit_cents),
                 needy_family_test,
             )
 

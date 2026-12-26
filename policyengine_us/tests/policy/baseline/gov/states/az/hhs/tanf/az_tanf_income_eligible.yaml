@@ -146,3 +146,62 @@
     # Payment standard (A1 for family of 3): ~$347
     # $197 < $347 (passes)
     az_tanf_income_eligible: true
+
+- name: An aunt earning exactly 130 percent of the guideline can apply for her niece
+  period: 2026-03
+  input: &relative_application
+    people:
+      aunt: &aunt {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}, employment_income_before_lsr: {2026: 23400}}
+      niece: &niece {age: {2026: 5}, az_tanf_child_only_applicant: {"2026-03": true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units:
+      family: {members: [aunt, niece], spm_unit_fpg: {2026: 18000}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  # $18,000 times 130% = $23,400 or $1,950 monthly. Only the niece gets aid.
+  output:
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: Monthly pay of $1,950.01 exceeds the gross limit
+  period: 2026-03
+  input:
+    <<: *relative_application
+    people:
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 23400.12}}
+      niece: *niece
+  output:
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: Monthly pay of $2,000 exceeds the limit before deductions
+  period: 2026-03
+  input:
+    <<: *relative_application
+    people:
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 24000}}
+      niece: *niece
+  output:
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: Annual pay one cent below the gross limit qualifies
+  period: 2026-03
+  input:
+    <<: *relative_application
+    people:
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 23399.99}}
+      niece: *niece
+  output:
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: Annual pay one cent above the gross limit fails
+  period: 2026-03
+  input:
+    <<: *relative_application
+    people:
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 23400.01}}
+      niece: *niece
+  output:
+    az_tanf_income_eligible: false
+    az_tanf: 0
