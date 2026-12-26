@@ -35,6 +35,9 @@ class ne_liheap_self_employment_income(Variable):
         p = parameters(period).gov.states.ne.dhhs.liheap
         income = 0
         countable = person("snap_countable_earner", period.first_month)
+        # 7 CFR 273.9(c)(3) excludes work-study pay only. Active business
+        # profits and equipment gains still follow the pupil exclusion in (c)(7).
+        business_countable = ~person("snap_excluded_child_earner", period.first_month)
         for source in p.earned_income_sources:
             # Every earned source but wages is self-employment.
             if source == "employment_income":
@@ -51,7 +54,13 @@ class ne_liheap_self_employment_income(Variable):
                 farm_loss = max_(-person("farm_operations_income", period), 0)
                 net_gain = max_(gain - person.tax_unit.sum(farm_loss * filer), 0)
                 amount = filer * net_gain / max_(person.tax_unit.sum(filer), 1)
-            amount = amount * countable
+            if source in (
+                "ne_liheap_active_partnership_s_corp_income",
+                "other_net_gain_person",
+            ):
+                amount = amount * business_countable
+            else:
+                amount = amount * countable
             income = income + max_(amount, 0)
         share = person("ne_liheap_income_share", period)
         return spm_unit.sum(income * share)

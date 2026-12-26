@@ -149,6 +149,23 @@
     ne_liheap_earned_income: [20_000, 20_000]
     ne_liheap_gross_income: [17_000, 20_000]
 
+# 7 CFR 273.9(c)(3) excludes work-study pay. Business income and
+# allowable farm losses still count. Wages retain the shared SNAP exclusion.
+- name: Case 8, unrelated business income and losses during work study.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [23, 23, 23, 23]
+    is_federal_work_study_participant: [true, true, true, true]
+    s_corp_income: [7_000, 0, 0, 0]
+    other_net_gain: [0, 7_000, 0, 0]
+    farm_operations_income: [0, 0, -7_000, 0]
+    ne_liheap_allowable_farm_loss: [0, 0, 7_000, 0]
+    employment_income: [0, 0, 0, 7_000]
+  output:
+    ne_liheap_earned_income: [7_000, 7_000, 0, 0]
+    ne_liheap_farm_loss: [0, 0, 7_000, 0]
+
 # 7 CFR 273.11(a)(2)(i). The last gain is split between spouses before
 # the calculation, but the full $8,000 loss belongs to just one of them.
 - name: Case 10, equipment gains cover operating losses before the zero floor.

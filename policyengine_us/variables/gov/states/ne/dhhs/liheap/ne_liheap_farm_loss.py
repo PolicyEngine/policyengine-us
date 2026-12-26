@@ -15,6 +15,8 @@ class ne_liheap_farm_loss(Variable):
     )
     defined_for = StateCode.NE
     reference = (
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(3)",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(7)",
         # 475 NAC 3-002.04(B)(iv), text in effect from July 28, 2026 (page 38).
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=38",
         # 475 NAC 3-002.04(B)(i)(4), text in effect for FY2026 (pages 44-45).
@@ -38,9 +40,9 @@ class ne_liheap_farm_loss(Variable):
             gain >= total, filer_loss, gain * filer_loss / where(total > 0, total, 1)
         )
         loss = max_(min_(allowable, schedule_f_loss) - used, 0)
-        # A loss follows the member's other farm income: a student under 18's
-        # is left out, and an excluded member's is prorated.
-        countable = person("snap_countable_earner", period.first_month)
+        # A farm loss is unrelated to work-study pay (7 CFR 273.9(c)(3)).
+        # Exclude qualifying pupils under (c)(7) and prorate excluded members.
+        countable = ~person("snap_excluded_child_earner", period.first_month)
         share = person("ne_liheap_income_share", period)
         meets_threshold = person("ne_liheap_farm_meets_proceeds_threshold", period)
         return spm_unit.sum(loss * meets_threshold * countable * share)
