@@ -1,0 +1,17 @@
+description: New Hampshire sets this as the first month of summer vacation, when older children return to full-time service under the Child Care Scholarship Program.
+values:
+  # The rule names summer vacation without dates, and each district sets its own
+  # calendar. North Hampton planned its last day of school in 2026 for June 12.
+  2024-04-30: 7
+
+metadata:
+  unit: month
+  period: month
+  label: New Hampshire CCAP full-time override start month
+  reference:
+    - title: He-C 6910.03(z), Definitions ("Full-time override")
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html
+    - title: RSA 189:1, Days of School
+      href: https://gc.nh.gov/rsa/html/XV/189/189-1.htm
+    - title: North Hampton School calendar, June 2026 (last day of school)
+      href: https://www.northhamptonschool.nh.gov/calendar/monthly/2026/06

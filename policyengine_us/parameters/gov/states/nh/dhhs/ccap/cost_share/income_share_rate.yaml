@@ -6,7 +6,7 @@ brackets:
     amount:
       2024-01-01: 0  # Steps 1-2: no income-based share
   - threshold:
-      2024-01-01: 1.3801  # > 138% FPG
+      2024-01-01: 1.38  # > 138% FPG
     amount:
       2024-01-01: 0.07  # Step 3: 7% of family income
 

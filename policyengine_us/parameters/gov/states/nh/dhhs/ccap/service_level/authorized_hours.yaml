@@ -10,7 +10,7 @@ brackets:
     amount:
       2024-01-01: 1  # HALF_TIME
   - threshold:
-      2024-01-01: 31  # "31 or more hours"
+      2024-01-01: 31  # Greater than 30 hours, once rounded up to a whole number
     amount:
       2024-01-01: 0  # FULL_TIME
 
@@ -21,7 +21,9 @@ metadata:
   period: year
   label: New Hampshire CCAP service level hour thresholds
   reference:
-    - title: He-C 6910.07(o)
+    - title: He-C 6910.07(n) and (p), Non-Financial Eligibility Requirements
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html
+    - title: He-C 6910.07(o) (July 2020)
       href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.07
     - title: BCDHSC Form 2533, Maximum Weekly Standard Rates (August 2024)
       href: https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/documents2/bcdhsc-form-2533.pdf#page=2

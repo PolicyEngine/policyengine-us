@@ -261,3 +261,126 @@
     nh_ccap_service_level: [FULL_TIME, HALF_TIME]
     nh_ccap_disability_supplement: [0, 75]
     nh_ccap: 758.33
+
+- name: Older children of full-time parents return to full-time service in July and August
+  period: 2026-07
+  input:
+    people:
+      first_parent:
+        age: {2026: 34}
+        weekly_hours_worked: {2026: 40}
+      nine_year_old:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+      seven_year_old:
+        age: {2026: 7}
+        is_tax_unit_dependent: {2026: true}
+      six_year_old:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+      four_year_old:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+      second_parent:
+        age: {2026: 34}
+        weekly_hours_worked: {2026: 30}
+      ten_year_old:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      first:
+        members: [first_parent, nine_year_old, seven_year_old, six_year_old, four_year_old]
+      second:
+        members: [second_parent, ten_year_old]
+    tax_units:
+      first:
+        members: [first_parent, nine_year_old, seven_year_old, six_year_old, four_year_old]
+      second:
+        members: [second_parent, ten_year_old]
+    households:
+      first:
+        members: [first_parent, nine_year_old, seven_year_old, six_year_old, four_year_old]
+        state_code: {2026: NH}
+      second:
+        members: [second_parent, ten_year_old]
+        state_code: {2026: NH}
+  output:
+    # He-C 6910.03(z) covers children of at least 79 months. Seven years are
+    # 84 months and six years are 72. Thirty hours are half-time.
+    nh_ccap_service_level:
+      2026-06: [FULL_TIME, HALF_TIME, HALF_TIME, HALF_TIME, FULL_TIME, HALF_TIME, HALF_TIME]
+      2026-07: [FULL_TIME, FULL_TIME, FULL_TIME, HALF_TIME, FULL_TIME, HALF_TIME, HALF_TIME]
+      2026-08: [FULL_TIME, FULL_TIME, FULL_TIME, HALF_TIME, FULL_TIME, HALF_TIME, HALF_TIME]
+      2026-09: [FULL_TIME, HALF_TIME, HALF_TIME, HALF_TIME, FULL_TIME, HALF_TIME, HALF_TIME]
+
+- name: The summer override starts at 79 months
+  period: 2026-07
+  input:
+    state_code: {2026: [NH, NH, NH]}
+    age: {2026: [6, 6, 6]}
+    # 79 months, one day before 79 months and 72 months on July 1.
+    # 79 / 12 and (79 - 1 / 31) / 12.
+    monthly_age: [6.5833333333, 6.5806451613, 6]
+    nh_ccap_eligible_child: [true, true, true]
+    nh_ccap_authorized_activity_hours: [40, 40, 40]
+  output:
+    nh_ccap_service_level: [FULL_TIME, HALF_TIME, HALF_TIME]
+
+- name: The first summer under the April 2024 rule has the override
+  period: 2024-07
+  input:
+    people:
+      parent:
+        age: {2024: 34}
+        weekly_hours_worked: {2024: 40}
+      child:
+        age: {2024: 9}
+        is_tax_unit_dependent: {2024: true}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2024: NH}}
+  output:
+    # The dated rule starts in May 2024. April keeps full-time service.
+    nh_ccap_service_level:
+      2024-04: [FULL_TIME, FULL_TIME]
+      2024-05: [FULL_TIME, HALF_TIME]
+      2024-07: [FULL_TIME, FULL_TIME]
+      2024-09: [FULL_TIME, HALF_TIME]
+
+- name: Self-employed parents need net income for full-time hours to get the summer override
+  period: 2026-07
+  input:
+    people:
+      first_parent:
+        age: {2026: 34}
+        weekly_hours_worked: {2026: 40}
+        self_employment_income: {2026: 30_000}
+      first_child:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+      second_parent:
+        age: {2026: 34}
+        weekly_hours_worked: {2026: 40}
+        self_employment_income: {2026: 9_000}
+      second_child:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    tax_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: {2026: NH}}
+      second: {members: [second_parent, second_child], state_code: {2026: NH}}
+  output:
+    # He-C 6910.07(o)(2): 30,000 / 12 / 4.33 / 7.25 = 79.6 hours, full-time.
+    # 9,000 / 12 / 4.33 / 7.25 = 23.9 hours. The reported 40 hours count only
+    # in the first two years, so the second child stays at half-time service.
+    nh_ccap_service_level:
+      2026-06: [FULL_TIME, HALF_TIME, FULL_TIME, HALF_TIME]
+      2026-07: [FULL_TIME, FULL_TIME, FULL_TIME, HALF_TIME]
