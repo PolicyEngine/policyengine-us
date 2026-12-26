@@ -111,8 +111,10 @@ class or_itemized_deductions(Variable):
             reduction = section_68_reduction_given_itemized_deductions(
                 tax_unit, period, parameters, total
             )
-            filer_share = np.ones_like(total)
+            filer_share = np.ones_like(total, dtype=np.float64)
             mask = total > 0
-            filer_share[mask] = 1 - reduction[mask] / total[mask]
+            filer_share[mask] = 1 - np.divide(
+                reduction[mask], total[mask], dtype=np.float64
+            )
             allowed_share = where(gift_correction != 0, filer_share, allowed_share)
         return deductions * allowed_share
