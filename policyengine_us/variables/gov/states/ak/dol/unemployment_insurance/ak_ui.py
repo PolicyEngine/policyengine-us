@@ -167,6 +167,10 @@ class ak_ui(Variable):
       model takes them off the maximum benefit. Count each week in the year in
       which it ends, because a week can't be claimed before its end (8 AAC
       85.102(g)).
+    - In weeks_unemployed, count only weeks that end within 52 weeks of the start
+      day; later weeks belong to a new claim (AS 23.20.520(4); 8 AAC 85.100(f)).
+      The model does not check this. The benefit year has 53 weeks if a new claim
+      would otherwise share a quarter with this claim's base period.
     - A claim has one waiting week in its benefit year (AS 23.20.375(b) and AS
       23.20.520(22)). If the start day is -6 or earlier, that week was over
       before January 1, so the model takes off none. For 2027, the last such

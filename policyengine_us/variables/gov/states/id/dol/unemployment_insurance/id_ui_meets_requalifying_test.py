@@ -19,9 +19,10 @@ class id_ui_meets_requalifying_test(Variable):
     A claimant not paid in the prior benefit year, the default, meets the test
     whatever the other inputs say. The amount multiplied is the prior year's,
     not the new claim's. If the earlier amount is missing, use the
-    highest maximum in force before this calendar year. Pay from any work counts, so the
-    test reads the larger of the insured-wages and any-work inputs. Amounts
-    are compared in whole cents. id_ui says what to enter.
+    highest maximum in force before this calendar year. A claim that began last
+    year (a negative start day) then fails the test. Pay from any work counts,
+    so the test reads the larger of the insured-wages and any-work inputs.
+    Amounts are compared in whole cents. id_ui says what to enter.
     """
     definition_period = YEAR
     defined_for = StateCode.ID
@@ -42,7 +43,13 @@ class id_ui_meets_requalifying_test(Variable):
             ),
         )
         maximum = parameters.gov.states.id.dol.unemployment_insurance.wba.maximum
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
         has_requalified = meets_prior_amount_test(
-            pay, p.requalifying_wba_multiple, prior_wba, maximum, period.start.year
+            pay,
+            p.requalifying_wba_multiple,
+            prior_wba,
+            maximum,
+            period.start.year,
+            start_day=start_day,
         )
         return ~paid_in_prior_benefit_year | has_requalified

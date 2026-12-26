@@ -63,7 +63,10 @@ class ms_ui(Variable):
       allows for good cause, enter the corrected amount; no text applies that
       to this test, so this is the model's choice. If you leave the prior
       amount at zero, the test uses the highest weekly maximum in force
-      before this calendar year. Enter the actual amount if pay falls short.
+      before this calendar year. Enter the actual amount if pay falls short, or
+      if the claim began last year and
+      unemployment_insurance_benefit_year_start_day is negative. Such a claim
+      gets nothing without it, because the claim may have used up its benefits.
     - Wages to count: pay for covered work done since that year began,
       part-time work while drawing benefits included. Include commissions,
       bonuses and the cash value of noncash pay for such work (§ 71-5-11

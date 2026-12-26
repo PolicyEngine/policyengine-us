@@ -96,7 +96,10 @@ class nv_ui(Variable):
       the law does not settle which applies; using the last one is the model's
       choice. If you leave the prior
       amount at zero, the test uses the highest weekly maximum in force
-      before this calendar year. Enter the actual amount if pay falls short.
+      before this calendar year. Enter the actual amount if pay falls short, or
+      if the claim began last year and
+      unemployment_insurance_benefit_year_start_day is negative. Such a claim
+      gets nothing without it, because the claim may have used up its benefits.
     - Pay to count: pay for any work done since that year began, in any state,
       whether or not unemployment insurance covers the job. Include federal
       work, part-time work while drawing benefits, a job that began before

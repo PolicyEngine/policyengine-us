@@ -24,7 +24,8 @@ class sc_ui_meets_requalifying_test(Variable):
     A claimant not paid in an earlier benefit year, the default, meets the test
     whatever the other inputs say. The amount multiplied is the earlier year's,
     not the new claim's. If the earlier amount is missing, use the
-    highest maximum in force before this calendar year. Wages are compared in whole cents.
+    highest maximum in force before this calendar year. A claim that began last
+    year (a negative start day) then fails the test. Wages are compared in whole cents.
     """
     definition_period = YEAR
     defined_for = StateCode.SC
@@ -47,7 +48,13 @@ class sc_ui_meets_requalifying_test(Variable):
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )
         maximum = parameters.gov.states.sc.dew.unemployment_insurance.wba.max_amount
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
         has_requalified = meets_prior_amount_test(
-            wages, p.requalifying_wba_multiple, prior_wba, maximum, period.start.year
+            wages,
+            p.requalifying_wba_multiple,
+            prior_wba,
+            maximum,
+            period.start.year,
+            start_day=start_day,
         )
         return ~paid_in_prior_benefit_year | has_requalified

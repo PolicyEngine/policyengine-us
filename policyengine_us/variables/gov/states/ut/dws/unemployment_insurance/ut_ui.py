@@ -93,7 +93,9 @@ class ut_ui(Variable):
       the new one it computes. Enter the full prior amount, before any cut for
       earnings. If you leave it at zero, the model uses the lower of the new amount
       and the highest maximum in force before this calendar year. Runs
-      before 2026 use the new amount. That is
+      before 2026 use the new amount. So does a claim that began last year, if
+      unemployment_insurance_benefit_year_start_day is negative, because it
+      may have used up its benefits. That is
       the model's choice, and it can make the test too strict but never too
       easy. If the state corrected an amount, enter the corrected one, or the
       corrected wages behind the new one; the law does not settle that case, so

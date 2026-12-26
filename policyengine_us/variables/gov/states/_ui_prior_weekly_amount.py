@@ -20,12 +20,21 @@ def highest_prior_maximum(maximum, year):
     return maximum(f"{year}-01-01") if highest is None else highest
 
 
-def meets_prior_amount_test(pay, multiple, prior, maximum, year, new=None):
-    """With no reported amount, require enough pay for every possible prior award."""
+def meets_prior_amount_test(
+    pay, multiple, prior, maximum, year, new=None, start_day=None
+):
+    """With no reported amount, require enough pay for every possible prior award.
+
+    A negative start day says that the claim began last year, so it may have used up
+    its benefits. With no reported amount, such a claim fails the test. In Utah, which
+    passes the new claim's amount, it needs enough pay for that amount.
+    """
     ceiling = highest_prior_maximum(maximum, year)
     if new is not None:
         ceiling = np.minimum(ceiling, new)
         prior = np.minimum(prior, new)
+    if start_day is not None:
+        ceiling = np.where(start_day < 0, 0 if new is None else new, ceiling)
 
     pay_cents = whole_cents(pay)
     ceiling_cents = whole_cents(ceiling)

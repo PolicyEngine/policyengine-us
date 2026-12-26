@@ -215,7 +215,8 @@
         nv_ui_monetarily_eligible: false
         nv_ui: 0
 
-# Two repeat claims with the same entries. The first began on January 4, 2026: there is
+# Two repeat claims with the same entries and no start day.
+# The first began on January 4, 2026: there is
 # no waiting week, so the law pays 8 x $400 = $3,200.
 # The second began on March 2, 2025. It was used up by August 30, 2025,
 # after 26 weeks x $400 = $10,400, so the law pays nothing in 2026. The model
@@ -237,3 +238,28 @@
     nv_ui_weekly_benefit_amount: [400, 400]
     nv_ui_maximum_benefit_amount: [10_400, 10_400]
     nv_ui: [3_200, 3_200]
+
+# The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
+# 2025, day -304 of 2026. That claim was used up by August 30, 2025, so the law pays
+# nothing in 2026. Person 1 leaves out the earlier weekly amount and gets nothing.
+# Person 2 enters it: 3 x $400 = $1,200 <= $5,000. The model gives each year a new
+# maximum (issue #12887), so person 2 gets $3,200. Person 3 claims from January 4, 2026,
+# day 4: there is no waiting week, so the law pays 8 x $400 = $3,200.
+- name: 8 weeks in 2026, start day entered, claims from March 2025 and January 2026
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [NV, NV, NV]
+    nv_ui_high_quarter_wages: [10_000, 10_000, 10_000]
+    nv_ui_base_period_wages: [31_200, 31_200, 31_200]
+    nv_ui_quarters_with_wages: [4, 4, 4]
+    weeks_unemployed: [8, 8, 8]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [0, 400, 0]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-304, -304, 4]
+  output:
+    nv_ui_meets_requalifying_test: [false, true, true]
+    nv_ui_weekly_benefit_amount: [0, 400, 400]
+    nv_ui_maximum_benefit_amount: [0, 10_400, 10_400]
+    nv_ui: [0, 3_200, 3_200]

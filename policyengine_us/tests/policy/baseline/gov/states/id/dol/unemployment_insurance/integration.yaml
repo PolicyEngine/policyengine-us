@@ -43,7 +43,8 @@
         state_code: ID
   output:
     id_ui: 500
-# Two repeat claims with the same entries. The first began on January 4, 2026: after a
+# Two repeat claims with the same entries and no start day.
+# The first began on January 4, 2026: after a
 # waiting week the law pays 7 x $500 = $3,500.
 # The second began on March 2, 2025. It was used up by May 17, 2025,
 # after 10 weeks x $500 = $5,000, so the law pays nothing in 2026. The model
@@ -64,3 +65,27 @@
     id_ui_weekly_benefit_amount: [500, 500]
     id_ui_maximum_benefit_amount: [5_000, 5_000]
     id_ui: [3_500, 3_500]
+
+# The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
+# 2025, day -304 of 2026. That claim was used up by May 17, 2025, so the law pays
+# nothing in 2026. Person 1 leaves out the earlier weekly amount and gets nothing.
+# Person 2 enters it: 6 x $500 = $3,000 <= $5,000. The model gives each year a new
+# maximum (issue #12887), so person 2 gets $3,500. Person 3 claims from January 4, 2026,
+# day 4: after a waiting week the law pays 7 x $500 = $3,500.
+- name: 8 weeks in 2026, start day entered, claims from March 2025 and January 2026
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [ID, ID, ID]
+    id_ui_high_quarter_wages: [13_000, 13_000, 13_000]
+    id_ui_base_period_wages: [26_000, 26_000, 26_000]
+    weeks_unemployed: [8, 8, 8]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [0, 500, 0]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-304, -304, 4]
+  output:
+    id_ui_meets_requalifying_test: [false, true, true]
+    id_ui_weekly_benefit_amount: [500, 500, 500]
+    id_ui_maximum_benefit_amount: [5_000, 5_000, 5_000]
+    id_ui: [0, 3_500, 3_500]

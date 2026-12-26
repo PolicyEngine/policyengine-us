@@ -18,8 +18,9 @@ class ut_ui_meets_requalifying_test(Variable):
     the earlier year must have paid benefits; the model follows
     R994-403-104g(3), which lifts the test if it paid none. With no earlier
     amount, use the lower of the new amount and the highest maximum in force
-    before this calendar year. Runs before 2026 use the new amount. Compare
-    whole cents. ut_ui says what to enter.
+    before this calendar year. Runs before 2026, and claims that began last year
+    (a negative start day), use the new amount. Compare whole cents. ut_ui says
+    what to enter.
     """
 
     value_type = bool
@@ -50,6 +51,7 @@ class ut_ui_meets_requalifying_test(Variable):
             if period.start.year >= 2026
             else wba.max_amount
         )
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
         has_requalified = meets_prior_amount_test(
             wages,
             p.requalifying_wba_multiple,
@@ -57,5 +59,6 @@ class ut_ui_meets_requalifying_test(Variable):
             maximum,
             period.start.year,
             new_wba,
+            start_day,
         )
         return ~paid_in_prior_benefit_year | has_requalified

@@ -1,10 +1,26 @@
+import numpy as np
 from policyengine_core.parameters import Parameter
 
 from policyengine_us.system import system
 
 from policyengine_us.variables.gov.states._ui_prior_weekly_amount import (
     highest_prior_maximum,
+    meets_prior_amount_test,
 )
+
+
+def test_a_negative_start_day_needs_the_reported_or_the_new_amount():
+    maximum = Parameter("maximum", {"2025-01-01": 350})
+    days = np.array([-304, -1, 0, 1, 4, -304, -304])
+    prior = np.array([0, 0, 0, 0, 0, 300, 300], dtype=np.float32)
+    pay = np.array([1e5, 1e5, 2_800, 2_800, 2_799.99, 2_400, 2_399.99])
+    passes = meets_prior_amount_test(pay, 8, prior, maximum, 2026, start_day=days)
+    assert passes.tolist() == [False, False, True, True, False, True, False]
+    # With the new amount of 400: 8 x 400 = 3,200.
+    new = np.full(7, 400, dtype=np.float32)
+    pay = np.array([3_200, 3_199.99, 2_800, 2_800, 2_799.99, 2_400, 2_399.99])
+    passes = meets_prior_amount_test(pay, 8, prior, maximum, 2026, new, days)
+    assert passes.tolist() == [True, False, True, True, False, True, False]
 
 
 def test_prior_maximum_includes_midyear_increases_and_survives_a_cut():

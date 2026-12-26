@@ -13,9 +13,12 @@ class unemployment_insurance_benefits_already_paid(Variable):
         "a negative day. Count benefits for a week that ended before the period "
         "even if the state paid them later. Leave out the benefits of an earlier "
         "benefit year. Enter zero if no week was paid. The default, -1, means "
-        "that no amount is entered. A value set for one year does not carry over "
-        "to later years. A direct input that PolicyEngine cannot derive from "
-        "annual data. Only Alaska uses it, for some repeat claims (see ak_ui)."
+        "that no amount is entered. It has no effect unless the start day is "
+        "negative. In weeks_unemployed, count only weeks that end within 52 weeks "
+        "of the start day; later weeks belong to a new claim. A value set for one "
+        "year does not carry over to later years. A direct input that "
+        "PolicyEngine cannot derive from annual data. Only Alaska uses it, for "
+        "some repeat claims (see ak_ui)."
     )
     unit = USD
     definition_period = YEAR

@@ -390,7 +390,8 @@
     ut_ui_weekly_benefit_amount: [792, 792]
     ut_ui: [3_960, 3_960]
 
-# Two repeat claims with the same entries. The first began on January 4, 2026: after a
+# Two repeat claims with the same entries and no start day.
+# The first began on January 4, 2026: after a
 # waiting week the law pays 7 x $806 = $5,642.
 # The second began on March 2, 2025. It was used up by May 31, 2025,
 # after 12 weeks x $777 = $9,324, so the law pays nothing in 2026. The model
@@ -413,3 +414,30 @@
     ut_ui_weekly_benefit_amount: [806, 806]
     ut_ui_maximum_benefit_amount: [8_866, 8_866]
     ut_ui: [5_642, 5_642]
+
+# The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
+# 2025, day -304 of 2026. That claim was used up by May 31, 2025, so the law pays
+# nothing in 2026. Person 1 leaves out the earlier weekly amount. The claim may be used
+# up, so the test takes the new amount: 6 x $806 = $4,836 > $4,700, and nothing is paid.
+# Person 2 enters $777: 6 x $777 = $4,662 <= $4,700. The model gives each year a new
+# maximum (issue #12887), so person 2 gets $5,642. Person 3 claims from January 4, 2026,
+# day 4: after a waiting week the law pays 7 x $806 = $5,642. Person 4 has person 1's
+# claim and pay of $4,836, which meets the test at the new amount.
+- name: 8 weeks in 2026, start day entered, claims from March 2025 and January 2026
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [22_100, 22_100, 22_100, 22_100]
+    ut_ui_base_period_wages: [34_800, 34_800, 34_800, 34_800]
+    ut_ui_quarters_with_wages: [2, 2, 2, 2]
+    weeks_unemployed: [8, 8, 8, 8]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [0, 777, 0, 0]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_700, 4_700, 4_700, 4_836]
+    unemployment_insurance_benefit_year_start_day: [-304, -304, 4, -304]
+  output:
+    ut_ui_meets_requalifying_test: [false, true, true, true]
+    ut_ui_weekly_benefit_amount: [806, 806, 806, 806]
+    ut_ui_maximum_benefit_amount: [0, 8_866, 8_866, 8_866]
+    ut_ui: [0, 5_642, 5_642, 5_642]
