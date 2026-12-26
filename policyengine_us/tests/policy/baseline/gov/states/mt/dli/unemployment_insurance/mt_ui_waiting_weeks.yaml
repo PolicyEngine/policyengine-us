@@ -638,3 +638,122 @@
     mt_ui_benefits_already_paid: [0, 0, 0, 0, 0, 767]
     mt_ui_waiting_weeks: [0, 1, 1, 1, 1, 0]
     mt_ui: [5_369, 4_602, 4_824, 4_824, 4_602, 5_369]
+
+- name: Case 11, last year entered without anyone's pay since the earlier paid year.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 1, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2027: 9_000}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 1, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2027: 9_000}
+      person3:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 1, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2027: 4_700}
+      person4:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 13, 2027: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2027: 4_700}
+      person5:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 0, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2027: 9_000}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The claims of Case 10, but nobody has the pay since the earlier paid benefit year entered
+    # for 2026. A blank isn't a zero: nothing shows whether the claimant had earned 4,602 by
+    # the weeks of 2026. So a claim with a week out of work in 2026 gets what a blank start day
+    # gives.
+    # The first has one week in 2026. The law gives 7 x 767 = 5,369 if it was the waiting week,
+    # and 6 x 767 = 4,602 if not. A blank start day gives 6 x 804 = 4,824. The second also
+    # leaves out the earlier paid benefit year, as the third claim of Case 10.
+    # The third has 4,700 of pay since, less than January's 4,824. A blank start day gives
+    # nothing. But the first week of a claim is never paid, so the whole maximum is left, and the
+    # claim gets at least the 6 weeks after a waiting week: 4,602.
+    # The fourth has 13 weeks in each year. If it had earned enough by the weeks of 2026, they
+    # paid all of its 12 x 767 = 9,204. A blank start day gives nothing, and so does the law then.
+    # The fifth was not out of work in 2026. So nothing was paid, and the waiting week is in 2027:
+    # 4,602.
+    mt_ui_benefits_already_paid: [0, 0, 0, 0, 0]
+    mt_ui_waiting_weeks: [1, 1, 1, 1, 1]
+    mt_ui: [4_824, 4_824, 4_602, 0, 4_602]
+
+- name: Case 12, the claims of Case 11 with that pay entered, zero included.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 1, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 9_000, 2027: 9_000}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 1, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 0, 2027: 9_000}
+      person3:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 1, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_700, 2027: 4_700}
+      person4:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 13, 2027: 13}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_700, 2027: 4_700}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The first, third and fourth claims of Case 11 with that pay entered for 2026 too, and the
+    # first again with zero entered. The first had earned enough by its week of 2026, so that was
+    # the waiting week: 7 x 767 = 5,369. With zero it had not, so the waiting week is in 2027: 6 x
+    # 767 = 4,602. The third served the week in 2026 too: 5,369. The fourth was paid 9,204 in
+    # 2026, and nothing is left.
+    mt_ui_benefits_already_paid: [0, 0, 0, 9_204]
+    mt_ui_waiting_weeks: [0, 1, 0, 0]
+    mt_ui: [5_369, 4_602, 5_369, 0]

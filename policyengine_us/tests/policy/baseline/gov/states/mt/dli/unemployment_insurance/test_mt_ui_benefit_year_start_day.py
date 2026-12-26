@@ -91,7 +91,7 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
         ({}, True),
         # An earlier paid benefit year can't be new within one claim.
         ({"unemployment_insurance_received_in_prior_benefit_year": False}, False),
-        # A new claim has a new base period, so its wages differ.
+        # Different wages rule out the same base period.
         ({"mt_ui_high_quarter_wages": 13_999}, False),
         ({"mt_ui_second_high_quarter_wages": 12_999}, False),
         ({"mt_ui_base_period_wages": 39_999}, False),

@@ -9,9 +9,10 @@
 # Montana until the expiration of the current benefit year" (39-51-201(3)). A blank start day
 # last year reads as January 1. Then the claim is the same only if the three wage inputs are
 # the same in both years, no earlier paid benefit year is new this year (Case 5), and last
-# year's weeks_unemployed fit between the claim's first day and January 1 (Case 10). If it
-# is, last year has the minimum and maximum of the claim's own first day (Cases 6 and 7). Last
-# year describes a claim only if its weeks_unemployed is entered, zero included (Cases 8 and 9).
+# year's weeks_unemployed fit between the claim's first day and January 1 (Cases 10 and 11).
+# If it is, last year has the minimum and maximum of the claim's own first day (Cases 6 and 7).
+# Last year describes a claim only if its weeks_unemployed is entered, zero included (Cases 8
+# and 9).
 #
 # In Cases 1 to 3, everyone has 29,000 in the best quarter, 18,000 in the next and 47,000 in
 # all. 1.9% x 47,000 = 893, held to the maximum of 767 for a claim of June 14, 2026. 47,000
@@ -462,8 +463,9 @@
     # The first came after a paid benefit year, with 4,700 of pay since. That is more than 6 x
     # 767 = 4,602, so it was paid all of its 9,204 in 2026, for 12 of 13 weeks out of work.
     # January's test asks for 6 x 804 = 4,824, so a blank start day gives nothing. That is right.
-    # The second is a first claim: 6 x 804 = 4,824. The lawful amount depends on 2026: 7 x 767 =
-    # 5,369 if the waiting week was served then, and 6 x 767 = 4,602 if not.
+    # The second is a first claim: 6 x 804 = 4,824. The lawful amount depends on 2026. If at least
+    # seven full payments of its 9,204 are left, it is 7 x 767 = 5,369 if the waiting week was
+    # served in 2026, and 6 x 767 = 4,602 if not. If fewer are left, it is what is left.
     mt_ui_benefits_already_paid: [0, 0]
     mt_ui_waiting_weeks: [1, 1]
     mt_ui: [0, 4_824]
@@ -579,3 +581,40 @@
     mt_ui_benefits_already_paid: [0, 0, 3_591, 0, 0]
     mt_ui_waiting_weeks: [1, 1, 0, 1, 1]
     mt_ui: [4_617, 4_617, 5_130, 19_296, 19_296]
+
+- name: Case 11, the same wages on two claims a year apart, and 13 weeks before the second.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 13, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2027: -61}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 47_000, 2027: 47_000}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 13, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: -60, 2027: -61}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 47_000, 2027: 47_000}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # Two claims of Sunday, November 1, 2026, 61 days before January 1, 2027, with the wages of
+    # Case 7: 804 a week and at most 9,648. Both came after a paid benefit year, with the same
+    # wages in both years. 61 / 7 is 8.7, so the claim can have 9 weeks by January 1. 13 don't
+    # fit, so 2026 describes the claim of November 2, 2025, and its payments don't come off the
+    # new maximum. The first gets what a blank start day gives, 6 x 804 = 4,824. The second
+    # enters the older claim's day and gets the same. The law gives 4,824 too, if the claimant had
+    # a job from November 1 to December 31, so that the waiting week is in 2027.
+    mt_ui_benefits_already_paid: [0, 0]
+    mt_ui_waiting_weeks: [1, 1]
+    mt_ui: [4_824, 4_824]

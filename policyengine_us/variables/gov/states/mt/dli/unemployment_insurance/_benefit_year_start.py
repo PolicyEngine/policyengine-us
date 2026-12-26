@@ -100,17 +100,43 @@ def continues_last_years_claim(person, period):
     return same_claim
 
 
+def leaves_out_pay_since(person, period):
+    """Return whether last year's inputs for each claim lack pay that its weeks need.
+
+    They give a week out of work after an earlier paid benefit year, but nobody in the
+    simulation has the pay since that year entered for last year, zero included. Then
+    nothing shows whether the claimant met the MCA 39-51-2107 test in those weeks.
+    """
+    same_claim = continues_last_years_claim(person, period)
+    last_year = period.last_year
+    pay_since = "unemployment_insurance_insured_wages_since_prior_benefit_year"
+    if not np.any(same_claim) or has_input_for_period(
+        person.simulation, pay_since, last_year
+    ):
+        return np.zeros_like(same_claim)
+    return (
+        same_claim
+        & person("unemployment_insurance_received_in_prior_benefit_year", last_year)
+        # An amount from an earlier year carries over.
+        & (person(pay_since, last_year) == 0)
+        & (person("weeks_unemployed", last_year) > 0)
+    )
+
+
 def shows_time_before_this_year(person, period):
     """Return whether the inputs show what happened to each claim before January 1.
 
     They do if the claim was paid by then, or if last year's inputs describe the
-    same claim, with wages that give it a weekly benefit amount.
+    same claim, with wages that give it a weekly benefit amount, and don't leave out
+    the pay since an earlier paid benefit year.
     """
     is_shown = person("mt_ui_benefits_already_paid", period) > 0
     same_claim = continues_last_years_claim(person, period)
     if np.any(same_claim):
         last_amount = person("mt_ui_weekly_benefit_amount", period.last_year)
-        is_shown = is_shown | (same_claim & (last_amount > 0))
+        is_shown = is_shown | (
+            same_claim & (last_amount > 0) & ~leaves_out_pay_since(person, period)
+        )
     return is_shown
 
 
@@ -173,13 +199,21 @@ def leaves_waiting_week_open(person, period, parameters):
     That is so if last year's inputs give a week out of work and no payment, but leave
     out the earlier paid benefit year that this year's inputs have. Nothing shows then
     whether the claimant met the MCA 39-51-2107 test by that week, as a waiting week
-    needs.
+    needs. It is also so if they give only that week and leave out the pay since the
+    earlier paid year. With more weeks, the claim may have been paid too.
     """
+    is_open = leaves_out_pay_since(person, period)
+    if np.any(is_open):
+        p = parameters(period).gov.states.mt.dli.unemployment_insurance
+        weeks_last_year = person("weeks_unemployed", period.last_year)
+        is_open = is_open & (weeks_last_year <= p.waiting_weeks)
     had_week = had_eligible_week_last_year(person, period, parameters)
-    if not np.any(had_week):
-        return had_week
+    if np.any(had_week):
+        is_open = is_open | (had_week & has_new_history(person, period))
+    if not np.any(is_open):
+        return is_open
     was_paid = person("mt_ui_benefits_already_paid", period) > 0
-    return had_week & has_new_history(person, period) & ~was_paid
+    return is_open & ~was_paid
 
 
 def read_at_claim_start(person, period, parameters, read):
