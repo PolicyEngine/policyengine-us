@@ -1210,7 +1210,7 @@
       mother: {person_id: 11, age: 38}
       child: {person_id: 12, parent_1_id: 11, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
       father: {person_id: 13, age: 40, is_veteran: true, own_children_in_household: 1}
-      new_wife: {person_id: 14, age: 39}
+      new_wife: {person_id: 14, age: 28}
       fathers_mother: {person_id: 15, age: 66}
       other_mother: {person_id: 21, age: 38}
       other_child: {person_id: 22, parent_1_id: 21, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
@@ -1473,7 +1473,7 @@
 # stepparent can be that young. It takes a report that no younger child at home
 # explains.
 
-- name: Stepfather of 24 who reports one child exempts a child of 14 without links, a brother of 24 who reports none does not
+- name: Stepfather of 24 who reports one child exempts a child of 14 without links, so does one entered as a father, a brother of 24 who reports none does not
   period: 2026-01
   input:
     people:
@@ -1482,9 +1482,13 @@
       stepchild: {person_id: 13, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
       brother: {person_id: 21, age: 24, is_veteran: true}
       sister: {person_id: 22, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_mother: {person_id: 31, age: 36}
+      second_stepfather: {person_id: 32, age: 24, is_veteran: true, is_father: true}
+      second_stepchild: {person_id: 33, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
     tax_units: &a_stepfather_and_a_brother
       home_1: {members: [mother, stepfather, stepchild]}
       home_2: {members: [brother, sister]}
+      home_3: {members: [second_mother, second_stepfather, second_stepchild]}
     families: *a_stepfather_and_a_brother
     spm_units: *a_stepfather_and_a_brother
     marital_units:
@@ -1492,13 +1496,18 @@
       person_1: {members: [stepchild]}
       person_2: {members: [brother]}
       person_3: {members: [sister]}
+      second_couple: {members: [second_mother, second_stepfather]}
+      person_4: {members: [second_stepchild]}
     households:
       home_1: {members: [mother, stepfather, stepchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_2: {members: [brother, sister], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [second_mother, second_stepfather, second_stepchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
     # Home 1: service waives the remaining 5 - 2 = 3 years, and Group III pays
     # three people $587 - $0 = $587. Home 2: 2 < 5 pays $0.
-    va_tanf: [587, 0]
+    # Home 3: the stepfather is entered as a father without a number of children,
+    # which stands for one child: $587.
+    va_tanf: [587, 0, 587]
 
 - name: Child of 3 beside a child of 14 explains the one child whom a veteran of 24 reports, not two
   period: 2026-01
