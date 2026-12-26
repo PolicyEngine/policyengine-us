@@ -1,0 +1,67 @@
+# Minn. Stat. 256P.06, subd. 2(a) exempts caregivers under 20
+# enrolled at least half time starting August 2016.
+- name: Only the parent attending college half time gets the full cash grant.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      student:
+        age: 19
+        own_children_in_household: 1
+        is_part_time_college_student: true
+        employment_income_before_lsr: 12_000
+      baby: {age: 0}
+      nonstudent:
+        age: 19
+        own_children_in_household: 1
+        employment_income_before_lsr: 12_000
+      infant: {age: 0}
+    spm_units:
+      first: {members: [student, baby]}
+      second: {members: [nonstudent, infant]}
+    households:
+      first_home: {members: [student, baby], state_code: MN}
+      second_home: {members: [nonstudent, infant], state_code: MN}
+  output:
+    # Exempt: $0 counts, so cash is $1,114 - $453 food = $661.
+    # Otherwise ($12,000 / 12 - $65) / 2 = $467.50 counts.
+    # Cash is $1,114 * 1.1 - $467.50 - $453 = $304.90.
+    mn_mfip_countable_earned_income: [0, 467.5]
+    mn_mfip: [661, 304.90]
+    mn_mfip_has_exempt_student_earnings: [true, false, false, false]
+
+- name: A half-time student's wages count starting the month she turns 20.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 19
+        monthly_age: {2026-01: 19, 2026-02: 20}
+        own_children_in_household: 1
+        is_part_time_college_student: true
+        employment_income_before_lsr: 12_000
+      baby: {age: 0}
+    spm_units:
+      unit: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: MN}
+  output:
+    # Same two-person standards and $1,000 monthly wages as above.
+    mn_mfip_countable_earned_income: {2026-01: 0, 2026-02: 467.5}
+    mn_mfip: {2026-01: 661, 2026-02: 304.90}
+
+- name: At 19 only the parent qualifies as a full-time student from August 2016.
+  period: 2016
+  input:
+    people:
+      parent: {age: 19, own_children_in_household: 1, is_full_time_student: true}
+      baby: {age: 0, is_full_time_student: false}
+      nonparent: {age: 19, is_full_time_student: true}
+    households:
+      home: {members: [parent, baby, nonparent], state_code: MN}
+  output:
+    # Both students are past the minor age limit. Only the parent is a caregiver.
+    mn_mfip_has_exempt_student_earnings:
+      2016-07: [false, false, false]
+      2016-08: [true, false, false]

@@ -34,10 +34,6 @@ KNOWN = {
         ("nc_tanf_countable_resources", "receives_ssi"),
         ("nc_tanf_household_size", "receives_ssi"),
     },
-    "SSI counts in the application month, October for fuel and June for cooling": {
-        ("va_eap_disabled", "receives_ssi"),
-        ("va_eap_income_eligible", "receives_ssi"),
-    },
     "A mistake: the law counts prison in any part of the calendar year": {
         ("ok_stc_exemptions", "is_incarcerated"),
     },
