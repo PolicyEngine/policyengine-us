@@ -1166,3 +1166,384 @@
   output:
     la_ccap_activity_eligible: [true, true]
     la_ccap: [924, 924]
+
+- name: Pay half a cent short beside a long decimal of hours fails.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    # 128.030517578125 x 52 x $7.25 = $48,267.505127, and the first two parents
+    # earn $48,267.49 and $48,267.50. The third earns $48,267.51. The $3 copay
+    # applies at 72.3% of the median: $924 - $3 x 22 = $858.
+    people:
+      first_parent:
+        <<: &long_decimal_worker
+          age: {2026: 32}
+          weekly_hours_worked_before_lsr: {2026: 128.030517578125}
+          self_employment_income: {2026: 10_000}
+        employment_income: {2026: 38_267.49}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *long_decimal_worker
+        employment_income: {2026: 38_267.50}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *long_decimal_worker
+        employment_income: {2026: 38_267.51}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [false, false, true]
+    la_ccap: [0, 0, 858]
+
+- name: Pay with more than two decimals gets no more than half a cent.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 32}
+        # The two sources add up to $48,267.50, and 128.030517578125 x 52 x
+        # $7.25 = $48,267.505127.
+        weekly_hours_worked_before_lsr: {2026: 128.030517578125}
+        employment_income: {2026: 24_133.748046875}
+        self_employment_income: {2026: 24_133.751953125}
+      child: *activity_toddler
+  output: *activity_fails
+
+- name: Cents from two sources add up exactly at more than 128 hours a week.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    # 128.04 x 52 x $7.25 = $48,271.08, and the first parent earns one cent less.
+    # 136.6 x 52 x $7.25 = $51,498.20 = $18,118.87 + $33,379.33. The third
+    # parent earns one cent less than that.
+    people:
+      first_parent:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 128.04}
+        employment_income: {2026: 37_344.67}
+        self_employment_income: {2026: 10_926.40}
+      first_child: *activity_toddler
+      second_parent:
+        <<: &longest_hours_two_sources
+          age: {2026: 32}
+          weekly_hours_worked_before_lsr: {2026: 136.6}
+          self_employment_income: {2026: 33_379.33}
+        employment_income: {2026: 18_118.87}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *longest_hours_two_sources
+        employment_income: {2026: 18_118.86}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [false, true, false]
+    # $51,498.20 / 12 is 77.2% of the median for two: $924 - $8 x 22.
+    la_ccap: [0, 748, 0]
+
+- name: Hours a month entered to five decimals a week keep the minimum wage.
+  period: 2026-02
+  input:
+    # 160 x 12 / 52 = 36.923076..., entered as 36.92308. 160 x 12 x $7.25 =
+    # $13,920. The second parent earns one cent less.
+    people:
+      without_entry:
+        <<: &hours_to_five_decimals
+          age: {2026: 32}
+          weekly_hours_worked_before_lsr: {2026: 36.92308}
+        employment_income: {2026: 13_920}
+      first_child: *activity_toddler
+      with_entry:
+        <<: *hours_to_five_decimals
+        employment_income: {2026: 13_919.99}
+      second_child: *activity_toddler
+    <<: *two_families
+  output:
+    la_ccap_activity_eligible: [true, false]
+    la_ccap: [924, 0]
+
+- name: A response that keeps the rate of pay keeps exactly the minimum wage from two sources.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 32}
+        # 49 x 52 x $7.25 = $18,473 = $16,625.70 + $1,847.30. Hours and pay rise
+        # by 3%.
+        weekly_hours_worked_before_lsr: {2026: 49}
+        weekly_hours_worked_behavioural_response: {2026: 1.47}
+        employment_income_before_lsr: {2026: 16_625.70}
+        self_employment_income_before_lsr: {2026: 1_847.30}
+        labor_supply_behavioral_response: {2026: 554.19}
+        employment_income_behavioral_response: {2026: 498.771}
+        self_employment_income_behavioral_response: {2026: 55.419}
+      child: *activity_toddler
+  output: *activity_passes
+
+- name: A response that moves the rate of pay is tested on the hours and the pay after it.
+  period: 2026-02
+  input:
+    # The first parent goes from 30 hours and $12,000 to 40 hours and $14,000,
+    # under 40 x 52 x $7.25 = $15,080. The second goes from 40 hours and $14,000
+    # to 30 hours and $12,000, above 30 x 52 x $7.25 = $11,310. The third goes
+    # from 40 hours and $16,000 to 38 hours and $14,000, under $14,326.
+    people:
+      first_parent:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 30}
+        weekly_hours_worked_behavioural_response: {2026: 10}
+        self_employment_income_before_lsr: {2026: 12_000}
+        labor_supply_behavioral_response: {2026: 2_000}
+        self_employment_income_behavioral_response: {2026: 2_000}
+      first_child: *activity_toddler
+      second_parent:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        weekly_hours_worked_behavioural_response: {2026: -10}
+        self_employment_income_before_lsr: {2026: 14_000}
+        labor_supply_behavioral_response: {2026: -2_000}
+        self_employment_income_behavioral_response: {2026: -2_000}
+      second_child: *activity_toddler
+      third_parent:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        weekly_hours_worked_behavioural_response: {2026: -2}
+        self_employment_income_before_lsr: {2026: 16_000}
+        labor_supply_behavioral_response: {2026: -2_000}
+        self_employment_income_behavioral_response: {2026: -2_000}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [false, true, false]
+    la_ccap: [0, 924, 0]
+
+- name: Farm income takes no part in a labor supply response, so the rate of pay can fall.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 32}
+        # Before: 30 hours and $6,000 + $6,000, above $11,310. After: a third more
+        # hours and wages, 40 hours and $8,000 + $6,000, under $15,080.
+        weekly_hours_worked_before_lsr: {2026: 30}
+        weekly_hours_worked_behavioural_response: {2026: 10}
+        employment_income_before_lsr: {2026: 6_000}
+        labor_supply_behavioral_response: {2026: 2_000}
+        employment_income_behavioral_response: {2026: 2_000}
+        farm_operations_income: {2026: 6_000}
+      child: *activity_toddler
+  output: *activity_fails
+
+- name: With a special needs child, one entry of 30 hours can hide too few paid hours.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    # Each parent works 30 hours a week, earns $14,000 in a business and loses
+    # $5,000 on a farm. With 14 hours in the business the rule gives $0, and with
+    # 16 it gives $1,164.24. Without the entry they look the same.
+    people:
+      without_entry: &thirty_hours_in_one_entry
+        <<: *special_needs_parent
+        weekly_hours_worked_before_lsr: {2026: 30}
+      first_child: *special_needs_toddler
+      fourteen_hours:
+        <<: *thirty_hours_in_one_entry
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 14}
+      second_child: *special_needs_toddler
+      sixteen_hours:
+        <<: *thirty_hours_in_one_entry
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 16}
+      third_child: *special_needs_toddler
+    tax_units:
+      first: {members: [without_entry, first_child]}
+      second: {members: [fourteen_hours, second_child]}
+      third: {members: [sixteen_hours, third_child]}
+    spm_units:
+      first: {members: [without_entry, first_child]}
+      second: {members: [fourteen_hours, second_child]}
+      third: {members: [sixteen_hours, third_child]}
+    households:
+      first: {members: [without_entry, first_child], state_code: {2026: LA}}
+      second: {members: [fourteen_hours, second_child], state_code: {2026: LA}}
+      third: {members: [sixteen_hours, third_child], state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [true, false, true]
+    la_ccap: [1_164.24, 0, 1_164.24]
+
+- name: In 2016, 25 hours are enough for an adult whose place the inputs do not show.
+  period: 2016-02
+  input:
+    # The parent works the 30 hours of the 2016 rule. The other adult works 25.
+    # A brother is outside the household, so the rule pays. The child's father
+    # counts and needs 30 hours. Without ids they look the same.
+    people:
+      parent: &works_40_in_2016
+        person_id: {2016: 1}
+        age: {2016: 34}
+        weekly_hours_worked_before_lsr: {2016: 40}
+        employment_income: {2016: 16_640}
+      child: &toddler_in_2016
+        person_id: {2016: 2}
+        age: {2016: 2}
+        childcare_hours_per_week: {2016: 40}
+        pre_subsidy_childcare_expenses: {2016: 15_600}
+      other: &works_25_in_2016
+        person_id: {2016: 3}
+        age: {2016: 30}
+        weekly_hours_worked_before_lsr: {2016: 25}
+        employment_income: {2016: 10_400}
+      second_parent:
+        <<: *works_40_in_2016
+        person_id: {2016: 4}
+      second_child:
+        <<: *toddler_in_2016
+        person_id: {2016: 5}
+        parent_1_id: {2016: 4}
+        parent_2_id: {2016: 6}
+      father:
+        <<: *works_25_in_2016
+        person_id: {2016: 6}
+      third_parent:
+        <<: *works_40_in_2016
+        person_id: {2016: 7}
+      third_child:
+        <<: *toddler_in_2016
+        person_id: {2016: 8}
+        parent_1_id: {2016: 7}
+        parent_2_id: {2016: 99}
+      brother:
+        <<: *works_25_in_2016
+        person_id: {2016: 9}
+    tax_units:
+      first: {members: [parent, child]}
+      first_other: {members: [other]}
+      second: {members: [second_parent, second_child]}
+      second_other: {members: [father]}
+      third: {members: [third_parent, third_child]}
+      third_other: {members: [brother]}
+    spm_units:
+      first: {members: [parent, child, other]}
+      second: {members: [second_parent, second_child, father]}
+      third: {members: [third_parent, third_child, brother]}
+    households:
+      first: {members: [parent, child, other], state_code: {2016: LA}}
+      second: {members: [second_parent, second_child, father], state_code: {2016: LA}}
+      third: {members: [third_parent, third_child, brother], state_code: {2016: LA}}
+  output:
+    la_ccap_activity_eligible: [true, false, true]
+
+- name: In 2016, an adult who claims the child needs 30 hours unless ids name the parent.
+  period: 2016-02
+  absolute_error_margin: 0.01
+  input:
+    # In each home one adult claims the child and works 25 hours. The other adult
+    # works 40. In the first home the other adult is the child's parent and lives
+    # with a brother who claims the child, so the rule pays. In the second home
+    # the adult who claims the child is the parent, so the rule gives $0. Without
+    # ids they look the same. Ids settle the third home, which is like the first.
+    people:
+      claims_the_child:
+        <<: *works_25_in_2016
+        person_id: {2016: 1}
+      child: *toddler_in_2016
+      parent:
+        <<: *works_40_in_2016
+        person_id: {2016: 3}
+      second_parent:
+        <<: *works_25_in_2016
+        person_id: {2016: 4}
+      second_child:
+        <<: *toddler_in_2016
+        person_id: {2016: 5}
+      brother:
+        <<: *works_40_in_2016
+        person_id: {2016: 6}
+      third_claims_the_child:
+        <<: *works_25_in_2016
+        person_id: {2016: 7}
+      third_child:
+        <<: *toddler_in_2016
+        person_id: {2016: 8}
+        parent_1_id: {2016: 9}
+        parent_2_id: {2016: 99}
+      third_parent:
+        <<: *works_40_in_2016
+        person_id: {2016: 9}
+    tax_units:
+      first: {members: [claims_the_child, child]}
+      first_other: {members: [parent]}
+      second: {members: [second_parent, second_child]}
+      second_other: {members: [brother]}
+      third: {members: [third_claims_the_child, third_child]}
+      third_other: {members: [third_parent]}
+    spm_units:
+      first: {members: [claims_the_child, child, parent]}
+      second: {members: [second_parent, second_child, brother]}
+      third: {members: [third_claims_the_child, third_child, third_parent]}
+    households:
+      first: {members: [claims_the_child, child, parent], state_code: {2016: LA}}
+      second: {members: [second_parent, second_child, brother], state_code: {2016: LA}}
+      third:
+        members: [third_claims_the_child, third_child, third_parent]
+        state_code: {2016: LA}
+  output:
+    la_ccap_activity_eligible: [false, false, true]
+
+- name: Hours a month entered to four decimals a week keep the minimum wage.
+  period: 2026-02
+  input:
+    # 140 x 12 / 52 = 32.307692..., entered as 32.3077. 140 x 12 x $7.25 =
+    # $12,180, and 32.3077 x 52 x $7.25 = $12,180.0029. The second parent earns
+    # one cent less. 100 x 12 / 52 = 23.076923..., entered as 23.07693. 100 x 12 x
+    # $7.25 = $8,700, and 23.07693 x 52 x $7.25 = $8,700.0026.
+    people:
+      first_parent:
+        <<: &hours_to_four_decimals
+          age: {2026: 32}
+          weekly_hours_worked_before_lsr: {2026: 32.3077}
+        employment_income: {2026: 12_180}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *hours_to_four_decimals
+        employment_income: {2026: 12_179.99}
+      second_child: *activity_toddler
+      third_parent:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 23.07693}
+        employment_income: {2026: 8_700}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [true, false, true]
+    la_ccap: [924, 0, 924]
+
+- name: Exactly the minimum wage from two sources qualifies when the parts are not whole cents.
+  period: 2026-02
+  input:
+    # 20 x 52 x $7.25 = $7,540, a third of it wages and two thirds from a
+    # business. 38.82 x 52 x $7.25 = $14,635.14 = $7,077.16 + $7,557.98. The third
+    # parent earns one cent less than that.
+    people:
+      first_parent:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 2_513.333333}
+        self_employment_income: {2026: 5_026.666667}
+      first_child: *activity_toddler
+      second_parent:
+        <<: &two_sources_in_cents
+          age: {2026: 32}
+          weekly_hours_worked_before_lsr: {2026: 38.82}
+          self_employment_income: {2026: 7_557.98}
+        employment_income: {2026: 7_077.16}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *two_sources_in_cents
+        employment_income: {2026: 7_077.15}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [true, true, false]
+    la_ccap: [924, 924, 0]

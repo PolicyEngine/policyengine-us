@@ -16,7 +16,8 @@ class la_ccap_minimum_wage_weekly_hours(Variable):
         "that pays enough: annual totals do not say which hours were paid. Leave "
         "unset to estimate qualifying hours from annual earnings, weeks worked, "
         "and usual weekly hours. With less than twice the required hours in all, "
-        "the estimate takes a business loss off other business earnings."
+        "the estimate takes a business loss off other business earnings, and a "
+        "person in the home who is outside the household counts too."
     )
     default_value = -1
     defined_for = StateCode.LA

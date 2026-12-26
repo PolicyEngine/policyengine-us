@@ -2,11 +2,20 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
+from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours import (
+    has_unclear_hours,
+)
 
 
-def half_storage_step(amount):
-    """The most that storing an amount in 32 bits can move it."""
-    return np.spacing(np.abs(amount).astype(np.float32)).astype(float) / 2
+def as_entered(amount):
+    """An amount stored in 32 bits, and the most that storage can have moved it.
+
+    An amount entered with two decimals is read exactly.
+    """
+    half_step = np.spacing(np.abs(amount).astype(np.float32)).astype(float) / 2
+    two_decimals = np.round(amount, 2)
+    exact = np.abs(amount - two_decimals) <= half_step
+    return where(exact, two_decimals, amount), where(exact, 0, half_step)
 
 
 def amount_before_response(person, variable, response, year):
@@ -64,53 +73,78 @@ class la_ccap_activity_eligible(Variable):
         hours = person("weekly_hours_worked", year)
         weeks = person("weeks_worked", year)
         weeks = where(weeks > 0, weeks, WEEKS_IN_YEAR)
-        # A labor supply response changes hours in proportion to wages and to
-        # self-employment and service business income, so judge the rate of pay
-        # before it. Farm income and partnership earnings do not take part in
-        # the response, so beside them it can move the rate of pay.
-        usual_hours = amount_before_response(
+        # The rate of pay is the one after a labor supply response. The response
+        # changes hours in proportion to wages and to self-employment and service
+        # business income. If that leaves the rate as it was, test the hours and
+        # the pay before it, which are rounded once less. Farm income and
+        # partnership earnings take no part in it, so beside them it can move the
+        # rate, and the hours and the pay after it are tested.
+        #
+        # In this test, a loss counts as no pay and takes nothing from the pay of
+        # other work. Hours are not split by source, so the hours spent in the
+        # losing business still raise the minimum. The two groups below keep the
+        # test that takes a loss off other business income.
+        hours_before = amount_before_response(
             person,
             "weekly_hours_worked",
             "weekly_hours_worked_behavioural_response",
             year,
         )
-        # Hours and pay are stored in 32 bits. Allow the most that this can
-        # move them, so that pay at exactly the minimum wage passes: half a
-        # storage step of the hours, at the minimum wage for the year, plus
-        # half a step of each source of pay. Half a step is at most 1/2^24 of
-        # an amount, and 168 hours a week at $7.25 pay 168 x 52 x $7.25 =
-        # $63,336 a year. So for pay near the minimum, the allowance is at most
-        # 2 x $63,336 / 2^24 = $0.0076, under a cent for any hours up to 168.
-        allowance = half_storage_step(usual_hours) * weeks * gov.dol.minimum_wage
-        annual_pay = 0
-        has_loss = False
+        pay_before, pay_after = [], []
+        total_before = total_after = 0
         for source in p.income.wage_sources + p.income.self_employment_sources:
+            after = person(source, year).astype(float)
+            before = after
             if source in PRE_RESPONSE_INPUTS:
-                pay = amount_before_response(
+                before = amount_before_response(
                     person, source, f"{source}_behavioral_response", year
                 )
-            else:
-                pay = person(source, year).astype(float)
-            # A loss counts as no pay, so it does not reduce the pay from
-            # other work. Hours are not split by source, so the hours spent
-            # in the losing business still raise the minimum.
-            has_loss = has_loss | (pay < 0)
-            pay = max_(pay, 0)
+            pay_before.append(max_(before, 0))
+            pay_after.append(max_(after, 0))
+            total_before = total_before + pay_before[-1]
+            total_after = total_after + pay_after[-1]
+        same_rate = (hours_before > 0) & np.isclose(
+            total_after * hours_before,
+            total_before * hours.astype(float),
+            rtol=1e-6,
+            atol=0,
+        )
+        # Hours and pay are stored in 32 bits. Amounts with two decimals are read
+        # as entered. For a longer decimal of pay, allow what storage can have
+        # moved it, which is under half a cent a year for pay near $7.25 an hour.
+        # $0.000001 covers the last digits of the sums.
+        paid_hours, moved = as_entered(where(same_rate, hours_before, hours))
+        long_decimal = moved > 0
+        minimum_pay = paid_hours * weeks * gov.dol.minimum_wage
+        annual_pay = stored_pay = 0
+        allowance = 1e-6
+        for before, after in zip(pay_before, pay_after):
+            stored = where(same_rate, before, after)
+            pay, moved = as_entered(stored)
             annual_pay = annual_pay + pay
-            allowance = allowance + half_storage_step(pay)
-        # Neither side is rounded: weekly hours can be a long decimal, as in
-        # 160 hours a month, and rate x hours can have a fraction of a cent.
-        minimum_pay = usual_hours * weeks * gov.dol.minimum_wage
-        meets_wage_floor = annual_pay >= minimum_pay - allowance
+            stored_pay = stored_pay + stored
+            allowance = allowance + moved
+        # Weekly hours from hours a month are longer decimals, which people round.
+        # For those, pay can fall short by up to half a cent a year, as in the test
+        # of the two groups below.
+        meets_wage_floor = where(
+            long_decimal,
+            np.round(stored_pay - minimum_pay, 2) >= 0,
+            annual_pay >= minimum_pay - allowance,
+        )
         # In two groups a business loss still offsets the adult's other business
         # income, because the inputs do not settle the case. In the first, they
-        # do not show who is in the household. In the second, an adult with a
+        # do not show who is in the household. A person aged 18 or older who is
+        # another member of it shows that too. In the second, an adult with a
         # loss works less than twice the required hours in all, so neither kind
         # of work need have the required hours.
         # la_ccap_minimum_wage_weekly_hours settles the second.
         required = spm_unit.project(required_hours)
-        unclear_home = spm_unit.project(spm_unit.any(possible_spouse))
-        unclear_hours = has_loss & (usual_hours < 2 * required)
+        grown_member = (role == role.possible_values.OTHER_MEMBER) & ~person(
+            "is_child", year
+        )
+        unclear_home = spm_unit.project(spm_unit.any(possible_spouse | grown_member))
+        unclear_hours = has_unclear_hours(person, period, parameters, required)
         wages = add(person, year, p.income.wage_sources).astype(float)
         business = max_(add(person, year, p.income.self_employment_sources), 0)
         gap = wages + business - hours.astype(float) * weeks * gov.dol.minimum_wage
@@ -119,6 +153,25 @@ class la_ccap_activity_eligible(Variable):
         )
         estimated_hours = where(meets_wage_floor, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
+        # The rule asked for 30 hours until December 2016. An adult whose place the
+        # inputs do not show, and who does not claim a child in care, may well be
+        # outside the household. So before 2017 the lower hours of the later rule
+        # apply to that adult.
+        if period.start.year < 2017:
+            later = parameters("2017-01-01").gov.states.la.ldoe.ccap.activity
+            later_hours = where(
+                has_special_needs_child,
+                later.special_needs_weekly_hours,
+                later.weekly_hours,
+            )
+            claims_care = person.tax_unit.any(
+                person("la_ccap_monthly_days", period) > 0
+            )
+            required = where(
+                possible_spouse & ~claims_care,
+                spm_unit.project(later_hours),
+                required,
+            )
         meets_work_requirement = countable_hours >= required
         meets = meets_work_requirement | student | disabled
         failing_adults = spm_unit.sum(is_head_or_spouse & ~meets)
