@@ -39705,3 +39705,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-wa:wccc-copay-at-exactly-25-percent
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective October 1, 2026.
+  question: Is a family at exactly 25 percent of state median income charged a copay?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.804(3)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.804
+  - kind: instructions
+    citation: DCYF Copay Calculation Table, October 1, 2026, page 1, family size 12
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/copay_calculation_table.pdf#page=1
+  readings:
+    statute: The first paid band starts at or above 25 percent.
+    other: The table includes $4,588 in the zero copay column for a family of twelve.
+  example: For twelve people, $146,816 times 1.50 divided by 12 gives $18,352 monthly. At $4,588 the share is exactly 25 percent and the statutory copay is $104.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11622
+  state: unreviewed
+  note: The scale includes the threshold in the band it starts.
