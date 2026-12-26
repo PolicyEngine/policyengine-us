@@ -201,7 +201,8 @@ class mt_ui(Variable):
       model takes off what the claim was paid before January 1: the amount in
       mt_ui_benefits_already_paid_reported or, if none is entered, its own
       Montana benefit for the year before, when that year is entered too and
-      describes the same claim.
+      describes the same claim. Enter that year's start day as well.
+      mt_ui_benefits_already_paid says how the model reads a blank one.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week

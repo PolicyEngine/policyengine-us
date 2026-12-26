@@ -59,8 +59,52 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
     days = {year: day, year - 1: last_years_day}
 
     def person(variable, period):
-        return np.array([days[period.start.year]], dtype=np.int32)
+        if variable == "unemployment_insurance_benefit_year_start_day":
+            return np.array([days[period.start.year]], dtype=np.int32)
+        # The claim history and the wages are the same in both years.
+        return np.array([False])
 
     assert continues_last_years_claim(person, make_period(year)).tolist() == [
         same_claim
+    ]
+
+
+@pytest.mark.parametrize(
+    ("last_years_input", "fits_one_claim"),
+    [
+        ({}, True),
+        # An earlier paid benefit year can't be new within one claim.
+        ({"unemployment_insurance_received_in_prior_benefit_year": False}, False),
+        # A new claim has a new base period, so its wages differ.
+        ({"mt_ui_high_quarter_wages": 13_999}, False),
+        ({"mt_ui_second_high_quarter_wages": 12_999}, False),
+        ({"mt_ui_base_period_wages": 39_999}, False),
+    ],
+)
+def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
+    last_years_input, fits_one_claim
+):
+    # A claim of November 8, 2026, in three copies. Last year's day is blank, or it is
+    # that day, or November 9, 2025, which is 52 weeks before.
+    start_day = "unemployment_insurance_benefit_year_start_day"
+    this_year = {
+        "unemployment_insurance_received_in_prior_benefit_year": True,
+        "mt_ui_high_quarter_wages": 14_000,
+        "mt_ui_second_high_quarter_wages": 13_000,
+        "mt_ui_base_period_wages": 40_000,
+    }
+    inputs = {2027: this_year, 2026: {**this_year, **last_years_input}}
+    days = {2027: [-54, -54, -54], 2026: [0, 312, -53]}
+
+    def person(variable, period):
+        year = period.start.year
+        if variable == start_day:
+            return np.array(days[year], dtype=np.int32)
+        return np.array([inputs[year][variable]] * 3)
+
+    # Only a blank day needs the other inputs.
+    assert continues_last_years_claim(person, make_period(2027)).tolist() == [
+        fits_one_claim,
+        True,
+        False,
     ]
