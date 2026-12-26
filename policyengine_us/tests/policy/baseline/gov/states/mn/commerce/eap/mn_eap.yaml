@@ -289,3 +289,75 @@
     mn_eap_countable_income: [4_200, 7_800]
     mn_eap_pay_share: [0.439, 0.439]
     mn_eap: [659, 746]
+
+# FFY2026 takes applications from October 1, 2025 to June 1, 2026 and counts
+# the month before, so MFIP's October 2026 increase isn't in this award.
+# Wages of $1,500 a month count as $717.50 for MFIP. The FFY2026 cash is
+# $1,886.50 - $717.50 - $829 = $340 a month, or $4,080 a year ($368.80 from
+# October 2026). Income: $18,000 + $4,080 = $22,080 against $5,999 x 12 =
+# $71,988. Share: 0.439 - 0.331 x 0.3067178 / 0.896 = 0.3256924. Benefit:
+# 0.3256924 x $1,800 = $586.25 -> $586. The year's average cash gives $585.
+- name: Case 10, a working family's October MFIP increase isn't in the year's earlier award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 18_000
+      person2:
+        age: 3
+      person3:
+        age: 4
+      person4:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MN
+  output:
+    mn_eap_mfip_cash: 4_080
+    mn_eap_countable_income: 22_080
+    mn_eap: 586
+
+# The entered $5,000 counts: $23,000 / $71,988 = 0.3194977. Share: 0.439 -
+# 0.331 x 0.3194977 / 0.896 = 0.3209713. Benefit: $577.75 -> $578.
+- name: Case 11, an entered TANF amount counts as entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 18_000
+      person2:
+        age: 3
+      person3:
+        age: 4
+      person4:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_800
+        tanf: 5_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MN
+  output:
+    mn_eap_mfip_cash: 5_000
+    mn_eap_countable_income: 23_000
+    mn_eap: 578

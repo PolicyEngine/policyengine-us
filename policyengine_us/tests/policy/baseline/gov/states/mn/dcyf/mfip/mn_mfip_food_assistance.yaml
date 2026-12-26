@@ -1,0 +1,324 @@
+# October 2026 standards for four people: $910 cash and $853 food (51 SR 472).
+# The SNAP maximum for four is $1,023, the standard deduction $229.
+
+# No income: the full cash and food portions, $886 + $829 until September 2026
+# and $910 + $853 from October. Ordinary SNAP would pay $842 and $874.
+- name: Case 1, a renter family of four on MFIP gets the published food portion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        rent: 6_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+      child3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        spm_unit_cash_assets: 500
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: MN
+  output:
+    mn_mfip: {2026-09: 886, 2026-10: 910}
+    mn_mfip_food_assistance: {2026-09: 829, 2026-10: 853}
+    snap: {2026-09: 829, 2026-10: 853}
+
+# Without MFIP the family gets ordinary SNAP: no income, so the $1,023 maximum.
+- name: Case 2, the same family without MFIP keeps ordinary SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        rent: 6_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+      child3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        takes_up_tanf_if_eligible: false
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: MN
+  output:
+    mn_mfip_food_assistance: {2026-10: 0}
+    snap: {2026-10: 1_023}
+
+# The October 2026 cash increase doesn't reach back: $778 + $652 = $1,430, the
+# standard for three people, in each month until September 2026.
+- name: Case 3, the October cash increase leaves the food of earlier months alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 31
+        rent: 4_932
+      child1:
+        age: 2
+      child2:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MN
+  output:
+    mn_mfip: {2026-01: 778, 2026-09: 778, 2026-10: 799}
+    snap: {2026-01: 652, 2026-09: 652, 2026-10: 671}
+
+# Wages of $900 a month count as ($900 - $65) x 50% = $417.50. The grant is
+# $1,617 - $417.50 = $1,199.50, of which $671 is food and $528.50 cash.
+- name: Case 4, wages reduce the cash part before the food part.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_800
+        rent: 6_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MN
+  output:
+    mn_mfip: {2026-10: 528.5}
+    mn_mfip_food_assistance: {2026-10: 671}
+    snap: {2026-10: 671}
+
+# Wages of $2,600 a month count as $1,267.50. The grant is $1,939.30 -
+# $1,267.50 = $671.80, less than the $853 food portion, so all of it is food.
+# Ordinary SNAP would pay $1,023 - $556 = $467.
+- name: Case 5, a family with higher wages gets only food from MFIP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 31_200
+        rent: 6_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+      child3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: MN
+  output:
+    mn_mfip: {2026-10: 0}
+    mn_mfip_food_assistance: {2026-10: 671.8}
+    snap: {2026-10: 671.8}
+
+# Wages of $4,000 a month count as $1,967.50, above the $1,939.30 family wage
+# level. SNAP: $4,000 - $800 - $229 = $2,971, 30% is $892, $1,023 - $892 = $131.
+- name: Case 6, a family above the family wage level keeps ordinary SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 48_000
+        rent: 6_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+      child3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: MN
+  output:
+    mn_mfip_food_assistance: {2026-10: 0}
+    snap: {2026-10: 131}
+
+# MFIP leaves an SSI recipient out of the grant (142G.17, subd. 3), so the
+# published food portion for three people doesn't fit this family.
+# Ordinary SNAP: $783.25 average TANF cash + $994 SSI - $217 = $1,560, 30% is
+# $468, $808 - $468 = $340.
+- name: Case 7, a family with a child on SSI keeps the ordinary SNAP calculation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        rent: 6_000
+      child1:
+        age: 8
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MN
+  output:
+    mn_mfip_food_assistance: {2026-10: 0}
+    snap: {2026-10: 340}
+
+# An entry of 0 for tanf says that the family isn't on MFIP.
+- name: Case 8, a family entered without TANF keeps ordinary SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 31_200
+        rent: 6_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+      child3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        tanf: 0
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: MN
+  output:
+    mn_mfip_food_assistance: {2026-10: 0}
+    snap: {2026-10: 467}
+
+# MFIP leaves an undocumented parent out of the grant (142G.11, subd. 1(d)), but
+# the model sizes the grant by everybody. So this family gets ordinary SNAP for the
+# two children: $783.25 average TANF cash - $217 = $566, 30% is $170, $562 - $170
+# = $392. A refugee can be in the grant. That family gets the food portion for
+# three people, although SNAP doesn't cover the parent (142G.11, subd. 2).
+- name: Case 9, a family with an undocumented parent keeps ordinary SNAP, a refugee's family gets the food portion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      undocumented_parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      child1:
+        age: 3
+      child2:
+        age: 4
+      refugee_parent:
+        age: 30
+        immigration_status: REFUGEE
+      child3:
+        age: 3
+      child4:
+        age: 4
+    tax_units:
+      undocumented_tax_unit:
+        members: [undocumented_parent, child1, child2]
+      refugee_tax_unit:
+        members: [refugee_parent, child3, child4]
+    spm_units:
+      undocumented_spm_unit:
+        members: [undocumented_parent, child1, child2]
+      refugee_spm_unit:
+        members: [refugee_parent, child3, child4]
+    households:
+      undocumented_household:
+        members: [undocumented_parent, child1, child2]
+        state_code: MN
+      refugee_household:
+        members: [refugee_parent, child3, child4]
+        state_code: MN
+  output:
+    mn_mfip_food_assistance: {2026-10: [0, 671]}
+    snap: {2026-10: [392, 671]}
+
+# Unemployment benefits of $1,000 a month leave $1,470 - $1,000 = $470 of the
+# grant, all of it food. SNAP pays more: $1,000 - $217 = $783, 30% is $235,
+# $808 - $235 = $573. The family gets the larger amount, not both.
+- name: Case 10, a family with food only from MFIP gets SNAP where that is more.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        unemployment_compensation: 12_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MN
+  output:
+    mn_mfip: {2026-10: 0}
+    mn_mfip_food_assistance: {2026-10: 470}
+    snap: {2026-10: 573}

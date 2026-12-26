@@ -1,9 +1,9 @@
 description: Minnesota provides this food portion of the Transitional Standard under the Minnesota Family Investment Program.
-# MFIP is a combined cash+food program. This parameter models the food portion
-# of the Transitional Standard. It is used internally to compute the full
-# Transitional Standard (cash + food) for FWL and benefit calculations per
-# MN Stat. 142G.17, Subd. 5 & 7. The food portion is then subtracted from
-# the final benefit because PolicyEngine models SNAP separately.
+# MFIP pays cash and food in one grant. This is the food portion of the
+# Transitional Standard. With the cash portion it makes the full standard behind
+# the Family Wage Level and the grant (Minn. Stat. 142G.17, subds. 5 to 7). A
+# family on MFIP gets the food part of the grant instead of SNAP. The snap
+# variable holds it, from mn_mfip_food_assistance.
 
 metadata:
   propagate_metadata_to_children: true
@@ -40,7 +40,8 @@ metadata:
     - title: Minnesota State Register, October 5, 2026 (51 SR 472) - Notice of MFIP Transitional Standard for October 1, 2026
       href: https://mn.gov/admin/assets/SR51_14_tcm36-770357.pdf#page=8
 
-# Food portion values track federal SNAP maximum allotments, adjusted annually.
+# The state adjusts the food portion when SNAP changes (142G.17, subd. 6). It is
+# lower than the SNAP maximum: $853 against $1,023 for four from October 2026.
 # Pre-2016 simulations use backward-extrapolated 2016 values.
 1:
   2016-10-01: 172

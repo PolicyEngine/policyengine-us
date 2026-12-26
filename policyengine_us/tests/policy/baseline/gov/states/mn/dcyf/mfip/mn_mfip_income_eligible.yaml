@@ -67,3 +67,54 @@
     # FWL for 2: $1,195.7
     # 1,467.50 < 1195.7 = false
     mn_mfip_income_eligible: false
+
+# Families of four from October 2026: the family wage level is $1,763 x 110% =
+# $1,939.30 a month, $23,271.60 a year, and income must be below it.
+# One earner: ($47,323.20 - $780) x 50% = $23,271.60, at the limit. A cent less
+# in wages leaves $23,271.595, below it.
+# Two earners: ($20,684.37 + $27,418.83 - 2 x $780) x 50% = $23,271.60.
+# A pension counts in full: $23,271.60 is at the limit, $23,271.59 below it.
+- name: Case 4, income at the family wage level isn't below it.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income: 47_323.20}
+      a2: {age: 8}
+      a3: {age: 9}
+      a4: {age: 10}
+      b1: {age: 35, employment_income: 47_323.19}
+      b2: {age: 8}
+      b3: {age: 9}
+      b4: {age: 10}
+      c1: {age: 35, employment_income: 20_684.37}
+      c2: {age: 36, employment_income: 27_418.83}
+      c3: {age: 9}
+      c4: {age: 10}
+      d1: {age: 35, employment_income: 20_684.37}
+      d2: {age: 36, employment_income: 27_418.82}
+      d3: {age: 9}
+      d4: {age: 10}
+      e1: {age: 35, pension_income: 23_271.60}
+      e2: {age: 8}
+      e3: {age: 9}
+      e4: {age: 10}
+      f1: {age: 35, pension_income: 23_271.59}
+      f2: {age: 8}
+      f3: {age: 9}
+      f4: {age: 10}
+    spm_units:
+      a: {members: [a1, a2, a3, a4]}
+      b: {members: [b1, b2, b3, b4]}
+      c: {members: [c1, c2, c3, c4]}
+      d: {members: [d1, d2, d3, d4]}
+      e: {members: [e1, e2, e3, e4]}
+      f: {members: [f1, f2, f3, f4]}
+    households:
+      ha: {members: [a1, a2, a3, a4], state_code: MN}
+      hb: {members: [b1, b2, b3, b4], state_code: MN}
+      hc: {members: [c1, c2, c3, c4], state_code: MN}
+      hd: {members: [d1, d2, d3, d4], state_code: MN}
+      he: {members: [e1, e2, e3, e4], state_code: MN}
+      hf: {members: [f1, f2, f3, f4], state_code: MN}
+  output:
+    mn_mfip_income_eligible: {2026-10: [false, true, false, true, false, true]}

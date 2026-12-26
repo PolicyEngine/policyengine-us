@@ -1,0 +1,1 @@
+Pay Minnesota families on MFIP the food part of their MFIP grant instead of a separately calculated SNAP amount, deny MFIP at exactly the family wage level, and keep MFIP's October increase out of the same year's earlier energy assistance award.
