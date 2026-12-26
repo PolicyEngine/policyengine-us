@@ -328,3 +328,23 @@
     il_ccap_copay:
       2026-06: 835
       2026-07: 896
+
+- name: Case 27, two wages a cent below and at the start of a copay band.
+  period: 2026-07
+  input:
+    people:
+      below_parent1: {age: {2026: 34}, employment_income: {2026: 25_603.15}}
+      below_parent2: {age: {2026: 36}, employment_income: {2026: 67_564.84}}
+      at_step_parent1: {age: {2026: 34}, employment_income: {2026: 25_603.15}}
+      at_step_parent2: {age: {2026: 36}, employment_income: {2026: 67_564.85}}
+    spm_units:
+      below: {members: [below_parent1, below_parent2], spm_unit_size: {2026: 6}, il_ccap_eligible: true}
+      at_step: {members: [at_step_parent1, at_step_parent2], spm_unit_size: {2026: 6}, il_ccap_eligible: true}
+    households:
+      below_home: {members: [below_parent1, below_parent2], state_code: {2026: IL}}
+      at_step_home: {members: [at_step_parent1, at_step_parent2], state_code: {2026: IL}}
+  output:
+    # 12 * $7,764 = $93,168. The wages add up to $93,167.99 and $93,168.
+    # IL444-3455B, July 2026, Table A: a family of six pays $518 from $7,394
+    # through $7,763 and $543 from $7,764.
+    il_ccap_copay: [518, 543]
