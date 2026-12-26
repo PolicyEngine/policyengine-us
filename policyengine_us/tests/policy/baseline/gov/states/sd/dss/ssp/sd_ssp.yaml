@@ -816,3 +816,19 @@
     sd_ssp:
       2025-01: 1_359.55
       2025-07: 1_359.55
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: SD
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 26_400
+  output:
+    # 26,400 / 12 = 2,200 care cost, then 2,200 - 994 = 1,206.
+    sd_ssp_care:
+      2026-06: 0
+      2026-07: 2200
+      2026-08: 1206

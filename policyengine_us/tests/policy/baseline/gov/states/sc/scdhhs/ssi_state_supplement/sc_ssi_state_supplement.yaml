@@ -101,3 +101,31 @@
     # Total countable = $1 + $0 = $1
     # OSS = $21,648 - $1 = $21,647
     sc_ssi_state_supplement: 21_647
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: SC
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    is_in_residential_care_facility: true
+  output:
+    # 1,804 less no SSI in July, then 1,804 - 994 = 810.
+    sc_ssi_state_supplement:
+      2026-06: 0
+      2026-07: 1804
+      2026-08: 810
+
+- name: No supplied birth month keeps the full year of residential care payments.
+  period: 2026
+  input:
+    state_code: SC
+    age: 65
+    is_in_residential_care_facility: true
+  output:
+    # 12 x (1,804 - 994) = 9,720.
+    sc_ssi_state_supplement:
+      2026-01: 810
+      2026-12: 810
+      2026: 9_720

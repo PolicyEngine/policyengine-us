@@ -137,3 +137,19 @@
         state_code: IN
   output:
     in_ssp_rcap_eligible: true
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: IN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    in_resides_in_licensed_residential_facility: true
+    medicaid_enrolled_for_ssi_state_supplement: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    in_ssp_rcap_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

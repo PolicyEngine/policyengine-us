@@ -132,6 +132,7 @@ class ia_ssa_federal(Variable):
             individual_rate,
             couple_rate,
             federal_payment_rules=False,
+            federal_payment_timing=True,
         )
         # Only the blind member receives the ordinary categorical allowance.
         # DP/FLH couples share the combined payment without duplication.
