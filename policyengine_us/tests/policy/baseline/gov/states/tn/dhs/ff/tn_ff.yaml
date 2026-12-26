@@ -150,3 +150,275 @@
     # Deficit: $1,370 - $1,361 = $9
     # Benefit: $9 < $10 minimum → $0
     tn_ff: 0
+
+- name: A 70-year-old caretaker receives the differential grant
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 70
+        takes_up_ssi_if_eligible: false
+      child1:
+        age: 5
+      child2:
+        age: 7
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code: TN
+  output:
+    # Differential standard: $387 + $100 = $487.
+    # Grant: min($487, $1,549 - $0) = $487.
+    tn_ff_payment_standard: 487
+    tn_ff: 487
+
+- name: July 2021 replaces the December 2018 standard grant
+  period: 2021-06
+  input:
+    people:
+      caretaker:
+        age: {2021: 35}
+      child1:
+        age: {2021: 5}
+      child2:
+        age: {2021: 7}
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code: {2021: TN}
+  output:
+    # With zero income, the grant equals the standard in each month.
+    tn_ff_payment_standard:
+      2021-06: 277  # $1,066 x 26% = $277.16, rounded to $277.
+      2021-07: 387  # $1,549 x 25% = $387.25, rounded to $387.
+    tn_ff:
+      2021-06: 277
+      2021-07: 387
+
+- name: The differential supplement follows the December 2018 and July 2021 schedules
+  period: 2021-06
+  input:
+    people:
+      caretaker:
+        age: {2018: 70, 2021: 70}
+        takes_up_ssi_if_eligible: {2018: false, 2021: false}
+      child1:
+        age: {2018: 5, 2021: 5}
+      child2:
+        age: {2018: 7, 2021: 7}
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code: {2018: TN, 2021: TN}
+  output:
+    # The need standard exceeds the differential amount with zero income.
+    tn_ff:
+      2018-11: 232  # Databook note 10: $185 + $47 = $232.
+      2018-12: 327  # $277 + $50 = $327.
+      2021-06: 327  # $277 + $50 = $327.
+      2021-07: 487  # $387 + $100 = $487.
+
+- name: Only an included caretaker qualifies for the age differential
+  period: 2026-01
+  input:
+    people:
+      excluded: {age: 70, immigration_status: UNDOCUMENTED}
+      first: {age: 5, immigration_status: CITIZEN}
+      second: {age: 7, immigration_status: CITIZEN}
+      parent: {age: 70, takes_up_ssi_if_eligible: false, person_id: 4, immigration_status: CITIZEN}
+      student: {age: 18, person_id: 5, parent_1_id: 4, is_in_secondary_school: true, immigration_status: CITIZEN}
+    spm_units:
+      a: {members: [excluded, first, second]}
+      b: {members: [parent, student]}
+    households:
+      a: {members: [excluded, first, second], state_code: TN}
+      b: {members: [parent, student], state_code: TN}
+  output:
+    # DHS 23.18 ¶3(a) and 23.03 p. 2: $343 + $0 and $343 + $100.
+    tn_ff_eligible: [true, true]
+    tn_ff: [343, 443]
+    tn_ff_payment_standard: [343, 443]
+
+- name: A secondary student does not block a caretaker exactly age 65
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 65, takes_up_ssi_if_eligible: false}
+      student: {age: 18, is_in_secondary_school: true}
+    households:
+      home: {members: [parent, student], state_code: TN}
+  output:
+    tn_ff: 443  # $343 + $100
+
+- name: Differential grant with countable income of $1061.99
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    takes_up_ssi_if_eligible: false
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1061.99
+  output:
+    # $1,549 - $1061.99 = $487.01, capped at $487 and payable from $10.
+    tn_ff: 487
+
+- name: Differential grant with countable income of $1062.00
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    takes_up_ssi_if_eligible: false
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1062.00
+  output:
+    # $1,549 - $1062.00 = $487.00, capped at $487 and payable from $10.
+    tn_ff: 487
+
+- name: Differential grant with countable income of $1062.01
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    takes_up_ssi_if_eligible: false
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1062.01
+  output:
+    # $1,549 - $1062.01 = $486.99, capped at $487 and payable from $10.
+    tn_ff: 486.99
+
+- name: Differential grant with countable income of $1538.99
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    takes_up_ssi_if_eligible: false
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1538.99
+  output:
+    # $1,549 - $1538.99 = $10.01, capped at $487 and payable from $10.
+    tn_ff: 10.01
+
+- name: Differential grant with countable income of $1539.00
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    takes_up_ssi_if_eligible: false
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1539.00
+  output:
+    # $1,549 - $1539.00 = $10.00, capped at $487 and payable from $10.
+    tn_ff: 10
+
+- name: Differential grant with countable income of $1539.01
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    takes_up_ssi_if_eligible: false
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1539.01
+  output:
+    # $1,549 - $1539.01 = $9.99, capped at $487 and payable from $10.
+    tn_ff: 0
+
+- name: A caretaker on SSI leaves two children in the differential grant group
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 70}
+      first: {age: 5}
+      second: {age: 7}
+    households:
+      home: {members: [caretaker, first, second], state_code: TN}
+  output:
+    ssi: [994, 0, 0]
+    tn_ff_is_assistance_unit_member: [false, true, true]
+    tn_ff_is_included_caretaker: [false, false, false]
+    tn_ff: 443  # $343 + $100
+
+- name: Two caretakers on joint SSI leave a one-child group
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70}
+      second: {age: 66}
+      child: {age: 5}
+    households:
+      home: {members: [first, second, child], state_code: TN}
+  output:
+    ssi: [745.5, 745.5, 0]
+    tn_ff: 344  # $244 + $100
+
+- name: A disabled parent on SSI qualifies the children regardless of age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, is_ssi_disabled: true}
+      first: {age: 5}
+      second: {age: 7}
+    households:
+      home: {members: [parent, first, second], state_code: TN}
+  output:
+    ssi: [994, 0, 0]
+    tn_ff: 443
+
+- name: Only the SSI exclusion gives a one-child group the differential
+  period: 2026-01
+  input:
+    people:
+      older: {age: {2019: 70, 2026: 70}, immigration_status: {2019: CITIZEN, 2026: CITIZEN}}
+      first: {age: {2019: 5, 2026: 5}, immigration_status: {2019: CITIZEN, 2026: CITIZEN}}
+      excluded: {age: {2019: 70, 2026: 70}, immigration_status: {2019: UNDOCUMENTED, 2026: UNDOCUMENTED}}
+      second: {age: {2019: 5, 2026: 5}, immigration_status: {2019: CITIZEN, 2026: CITIZEN}}
+    spm_units:
+      a: {members: [older, first]}
+      b: {members: [excluded, second]}
+    households:
+      a: {members: [older, first], state_code: {2019: TN, 2026: TN}}
+      b: {members: [excluded, second], state_code: {2019: TN, 2026: TN}}
+  output:
+    tn_ff:
+      2019-07: [203, 153]  # Table II.A.5, $153 + $50 or $153 alone.
+      2026-01: [344, 244]
+
+- name: A child reporting SSI leaves an included parent at the standard grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, receives_ssi: true}
+    households:
+      home: {members: [parent, child], state_code: TN}
+  output:
+    tn_ff_is_assistance_unit_member: [true, false]
+    tn_ff: 244
+
+- name: A missing size uses the people in that family
+  period: 2026-01
+  input:
+    people:
+      first: {age: 35}
+      a: {age: 5}
+      second: {age: 35}
+      b: {age: 5}
+    spm_units:
+      one: {members: [first, a], spm_unit_size: 2}
+      two: {members: [second, b]}
+    households:
+      one: {members: [first, a], state_code: TN}
+      two: {members: [second, b], state_code: TN}
+  output:
+    tn_ff: [343, 343]
