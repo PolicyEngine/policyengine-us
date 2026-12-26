@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.ccap.eligibility.nj_ccap_income_eligible import (
+    supplied,
+)
+from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_countable_income import (
+    annual_income_cents,
+)
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_time_category import (
     NJCCAPTimeCategory,
 )
@@ -21,6 +27,22 @@ class nj_ccap_copay(Variable):
         countable_income = spm_unit("nj_ccap_representative_income", period)
         fpg = spm_unit("spm_unit_fpg", period)
         fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
+        if not (
+            supplied(spm_unit, "nj_ccap_representative_income", period)
+            or supplied(spm_unit, "nj_ccap_countable_income", period)
+        ):
+            # A monthly amount in 32 bits can miss the start of a bracket by a
+            # cent a year. So choose the bracket from the yearly cents and the
+            # yearly guideline in 64 bits, as the income test does. Reports and
+            # temporary increases stay monthly.
+            reported = spm_unit("nj_ccap_reported_representative_income", period)
+            countable = spm_unit("nj_ccap_countable_income", period)
+            use_monthly = (reported >= 0) | (countable_income != countable)
+            annual = annual_income_cents(spm_unit, period, parameters)
+            annual_fpg = spm_unit("spm_unit_fpg", period.this_year)
+            annual_fpg_cents = annual_fpg.astype(np.float64) * 100
+            annual_ratio = where(annual_fpg > 0, annual / annual_fpg_cents, 0)
+            fpl_ratio = where(use_monthly, fpl_ratio, annual_ratio)
 
         person = spm_unit.members
         is_eligible_child = person("nj_ccap_eligible_child", period)
