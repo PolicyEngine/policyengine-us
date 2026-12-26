@@ -48,6 +48,16 @@ class ne_liheap_self_employment_income(Variable):
                 loss = max_(-person("self_employment_income", period), 0) + max_(
                     -person("sstb_self_employment_income", period), 0
                 )
+                # Only farms below the proceeds threshold need this offset.
+                # ne_liheap_farm_loss already offsets qualifying losses.
+                meets_threshold = person(
+                    "ne_liheap_farm_meets_proceeds_threshold", period
+                )
+                loss = (
+                    loss
+                    + max_(-person("farm_operations_income", period), 0)
+                    * ~meets_threshold
+                )
                 total_loss = person.tax_unit.sum(loss * filer)
                 amount = amount - total_loss / max_(person.tax_unit.sum(filer), 1)
             # 7 CFR 273.9(b)(1)(ii) includes roomer and boarder payments

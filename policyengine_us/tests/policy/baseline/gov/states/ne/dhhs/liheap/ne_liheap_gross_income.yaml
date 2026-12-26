@@ -232,3 +232,25 @@
     ne_liheap_earned_income: [25_000, 35_000, 26_000]
     ne_liheap_gross_income: [25_000, 35_000, 26_000]
     ne_liheap: [0, 0, 550]
+
+- name: Case 8, a small farm loss reduces equipment gains but no other income.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [45, 45, 45]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    social_security_disability: [12_000, 12_000, 12_000]
+    farm_operations_income: [-8_000, -8_000, -8_000]
+    ne_liheap_farm_meets_proceeds_threshold: [false, true, false]
+    other_net_gain: [9_500, 9_500, 0]
+  output:
+    # 7 CFR 273.11(a)(2)(i)-(ii). Both farms count $1,500 net gain.
+    # Without a gain the small farm cannot offset disability income.
+    ne_liheap_earned_income: [1_500, 1_500, 0]
+    ne_liheap_gross_income: [13_500, 13_500, 12_000]
+    ne_liheap: [550, 550, 550]
