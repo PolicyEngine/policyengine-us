@@ -1,0 +1,12 @@
+description: Minnesota sets this amount as the smallest monthly grant, cash and food together, that makes a family eligible under the Minnesota Family Investment Program.
+
+values:
+  1998-01-01: 1
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota MFIP minimum grant
+  reference:
+    - title: Minn. Stat. 142G.16, subd. 2 - the result of the computations must be at least $1
+      href: https://www.revisor.mn.gov/statutes/cite/142G.16#stat.142G.16.2

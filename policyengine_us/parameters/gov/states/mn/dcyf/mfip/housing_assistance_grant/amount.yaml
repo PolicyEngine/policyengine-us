@@ -1,0 +1,26 @@
+description: Minnesota provides this monthly housing assistance grant under the Minnesota Family Investment Program.
+
+values:
+  0000-01-01: 0
+  2015-07-01: 110
+  2024-10-01: 114
+  2025-10-01: 117
+  # Adjusted as the law says: $117 x 321.9 / 313.7, the average CPI-U of 2025 and
+  # 2024, is $120.06.
+  2026-10-01: 120
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota MFIP housing assistance grant
+  reference:
+    - title: Minn. Stat. 142G.32, subd. 1(a) and (b) - housing assistance grant and its yearly CPI-U adjustment
+      href: https://www.revisor.mn.gov/statutes/cite/142G.32#stat.142G.32.1
+    - title: Minn. Stat. 256J.35 (2023), paragraph (a) - $110 from July 1, 2015
+      href: https://www.revisor.mn.gov/statutes/2023/cite/256J.35
+    - title: Minnesota DHS Combined Manual changes, October 2024 - section 0013.03.09, from $110 to $114
+      href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-067957.pdf#page=23
+    - title: Minnesota DHS Combined Manual changes, October 2025 - section 0013.03.09, $117
+      href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-072967.pdf#page=6
+    - title: Federal Reserve Bank of Minneapolis - yearly average CPI-U
+      href: https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1913-

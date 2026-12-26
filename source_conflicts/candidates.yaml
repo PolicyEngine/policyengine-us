@@ -30295,6 +30295,34 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13014
   state: unreviewed
+- id: us-mn:mfip-housing-grant-child-only-cases
+  program: mfip
+  years:
+    from: 2015
+    type: calendar
+    note: The housing assistance grant started on July 1, 2015.
+  question: Does a family get the MFIP housing assistance grant if only its children are in the MFIP unit, because its only parent gets SSI or is undocumented?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes section 142G.32, subdivision 1(a)(2), with section 142G.01, subdivision 8
+    url: https://www.revisor.mn.gov/statutes/cite/142G.32#stat.142G.32.1
+  - kind: manual
+    citation: Minnesota Combined Manual 0013.03.09, MFIP housing assistance grant, issue date 07/2026, PDF page 373
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-086994.pdf#page=373
+  - kind: agency-practice
+    citation: Minnesota DHS, MFIP and DWP characteristics of cases and people, December 2017 (DHS-4219T), PDF page 11
+    url: https://www.lrl.mn.gov/docs/2020/other/200398.pdf#page=11
+  readings:
+    statute: A child-only case, a unit that "does not include a caregiver, but only includes a minor child", gets no grant.
+    other: The manual excludes only units of relative caregivers who aren't in the grant themselves. The state's report says that 58 percent of child-only cases get the grant.
+  example: In October 2026 a parent on SSI with one child and no other income gets no housing assistance grant under the statute, and $120 a month under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/housing_assistance_grant/mn_mfip_housing_assistance_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13241
+  state: unreviewed
 - id: us-wi:school-property-credit-lookup-tables
   program: school-property-tax-credit
   years:

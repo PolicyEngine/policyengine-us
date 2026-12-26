@@ -32,8 +32,16 @@ class snap_federal_allotment_before_eligibility(Variable):
         uplift = larger_unit & np.isin(allotment, p.low_allotment_uplift)
         allotment = allotment + uplift
         # Minn. Stat. 142G.26, subd. 3: nobody gets both SNAP and MFIP's food
-        # portion for a month. A family with MFIP cash gets the food portion. One
-        # whose income leaves only food from MFIP gets the larger of the two.
+        # portion for a month. A family with MFIP cash, the housing assistance
+        # grant included, gets the food portion. One whose income leaves only
+        # food from MFIP gets the larger of the two.
         mfip_food = spm_unit("mn_mfip_food_assistance", period)
-        gets_mfip_cash = (mfip_food > 0) & (spm_unit("mn_mfip", period) > 0)
+        mfip_cash = add(
+            spm_unit, period, ["mn_mfip", "mn_mfip_housing_assistance_grant"]
+        )
+        gets_mfip_cash = (mfip_food > 0) & (mfip_cash > 0)
+        # The year's tanf amount can hold the housing assistance grant of other
+        # months. SNAP doesn't count it in a month without MFIP cash.
+        without_grant = spm_unit("mn_mfip_snap_without_housing_grant", period)
+        allotment = max_(allotment, without_grant)
         return where(gets_mfip_cash, mfip_food, max_(allotment, mfip_food))

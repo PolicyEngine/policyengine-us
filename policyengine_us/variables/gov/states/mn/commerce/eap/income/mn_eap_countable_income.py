@@ -73,9 +73,9 @@ class mn_eap_countable_income(Variable):
         )
         gifts = spm_unit.sum(max_(person("financial_assistance", period), 0))
         counted_gifts = where(gifts / MONTHS_IN_YEAR >= p.gift_minimum, gifts, 0)
-        # The Diversionary Work Program, MFIP housing assistance grants, Housing
-        # Support, tribal per capita payments, irregular income, jury pay,
-        # inheritances and lump sums have no input.
+        # The Diversionary Work Program, Housing Support, tribal per capita
+        # payments, irregular income, jury pay, inheritances and lump sums have
+        # no input.
         # Child support, capital gains, student aid, Minnesota Supplemental Aid,
         # foster care, tax refunds and SNAP are not counted.
         mfip = spm_unit("mn_eap_mfip_cash", period)

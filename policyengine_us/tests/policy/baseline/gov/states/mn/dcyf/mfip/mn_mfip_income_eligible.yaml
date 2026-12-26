@@ -118,3 +118,44 @@
       hf: {members: [f1, f2, f3, f4], state_code: MN}
   output:
     mn_mfip_income_eligible: {2026-10: [false, true, false, true, false, true]}
+
+# Three people from October 2026: the family wage level is $1,470 x 110% =
+# $1,617. The wages count as ($39,587.76 - $780) x 50% / 12 = $1,616.99, below it.
+# An entered monthly amount replaces them, whether it is the total or a part.
+- name: Case 5, an entered monthly amount counts as entered.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income: 39_587.76}
+      a2: {age: 5}
+      a3: {age: 7}
+      b1: {age: 35, employment_income: 39_587.76}
+      b2: {age: 5}
+      b3: {age: 7}
+    spm_units:
+      a: {members: [a1, a2, a3], mn_mfip_countable_income_for_eligibility: {2026-10: 1_617}}
+      b: {members: [b1, b2, b3], mn_mfip_countable_income_for_eligibility: {2026-10: 1_616.99}}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+  output:
+    mn_mfip_income_eligible: {2026-10: [false, true], 2026-11: [true, true]}
+
+- name: Case 6, an entered part of the monthly income counts as entered.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 5}
+      a3: {age: 7}
+      b1: {age: 35}
+      b2: {age: 5}
+      b3: {age: 7}
+    spm_units:
+      a: {members: [a1, a2, a3], mn_mfip_countable_unearned_income: {2026-10: 1_617}}
+      b: {members: [b1, b2, b3], mn_mfip_countable_unearned_income: {2026-10: 1_616.99}}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+  output:
+    mn_mfip_income_eligible: {2026-10: [false, true]}

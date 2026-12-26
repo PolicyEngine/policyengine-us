@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import mfip_grant
+from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import (
+    has_member_outside_grant,
+    mfip_grant,
+)
 
 
 class mn_mfip_food_assistance(Variable):
@@ -43,10 +46,6 @@ class mn_mfip_food_assistance(Variable):
             mfip_grant(spm_unit, period, parameters),
             spm_unit("mn_mfip_food_portion", period),
         )
-        person = spm_unit.members
-        outside_grant = (person("ssi", period) > 0) | ~person(
-            "is_citizen_or_legal_immigrant", year
-        )
         on_mfip = spm_unit("tanf", year) > 0
         if not has_input_for_period(spm_unit.simulation, "tanf", year):
             # A family whose income leaves no cash in any month has no tanf. It
@@ -54,4 +53,5 @@ class mn_mfip_food_assistance(Variable):
             food_only = spm_unit("mn_mfip", period) == 0
             takes_up = spm_unit("takes_up_tanf_if_eligible", year)
             on_mfip = on_mfip | (food_only & takes_up)
-        return where(on_mfip & ~spm_unit.any(outside_grant), food, 0)
+        outside_grant = has_member_outside_grant(spm_unit, period)
+        return where(on_mfip & ~outside_grant, food, 0)

@@ -8,10 +8,11 @@ from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._child_support_pai
 
 def yearly_sum(person, sources, period):
     """Each source's stored yearly amount in 64-bit to the nearest cent, added up."""
-    return sum(
-        np.round(person(source, period.this_year).astype(np.float64), 2)
-        for source in sources
-    )
+    total = 0
+    for source in sources:
+        amount = person(source, period.this_year).astype(np.float64)
+        total = total + np.round(amount, 2)
+    return total
 
 
 def twelve_months(population, variable, period):

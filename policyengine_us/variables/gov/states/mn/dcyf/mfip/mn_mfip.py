@@ -15,4 +15,7 @@ class mn_mfip(Variable):
         # The cash part of the grant. The food part, mn_mfip_food_assistance,
         # is paid first and counts under SNAP.
         food = spm_unit("mn_mfip_food_portion", period)
-        return max_(mfip_grant(spm_unit, period, parameters) - food, 0)
+        cash = mfip_grant(spm_unit, period, parameters) - food
+        # Where income uses up the cash part exactly, 32-bit amounts can leave a
+        # tiny remainder. Less than a cent a month isn't a payment.
+        return where(np.round(cash.astype(np.float64), 3) >= 0.01, cash, 0)
