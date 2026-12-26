@@ -1041,9 +1041,11 @@
       family: {members: [a, b, c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
   output:
     # CC-229: 301811.99 - 162567.99 = 139244, the exit limit for four.
-    # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
-    nj_ccap_income_eligible: true
-    nj_ccap: 419.82
+    # 301811.99 is stored as 301812, like a wage a cent higher. The model cannot
+    # tell the two families apart, so the monthly comparison decides.
+    # By the schedule: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
+    nj_ccap_income_eligible: false
+    nj_ccap: 0
 
 - name: A temporary SSI increase for twelve people at and a cent above the February 2026 exit limit.
   period: 2026
@@ -1197,30 +1199,128 @@
       2024-11: *after2
       2024-12: *after2
 
-- name: A wage above 4194304 dollars and a loss at and a cent above the April 2026 exit limit.
-  period: 2026-04
+- name: A wage that is stored for the September 2024 exit limit and for the cent above it.
+  period: 2024-09
   absolute_error_margin: 0.01
   input:
     people:
-      a: {age: {2026: 34}, employment_income: {2026: 4194304.26}, interest_income: {2026: 0.11}, weekly_hours_worked_before_lsr: {2026: 40}}
-      b: {age: {2026: 35}, self_employment_income: {2026: -4055060.37}, weekly_hours_worked_before_lsr: {2026: 40}}
-      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
-      d: {age: {2026: 34}, employment_income: {2026: 4194304.26}, interest_income: {2026: 0.12}, weekly_hours_worked_before_lsr: {2026: 40}}
-      e: {age: {2026: 35}, self_employment_income: {2026: -4055060.37}, weekly_hours_worked_before_lsr: {2026: 40}}
-      f: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      a: {age: {2024: 34}, employment_income: {2024: 131183.98}, weekly_hours_worked_before_lsr: {2024: 40}}
+      b: {age: {2024: 35}, employment_income: {2024: 1000.02}, weekly_hours_worked_before_lsr: {2024: 40}}
+      c: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      d: {age: {2024: 34}, employment_income: {2024: 131183.99}, weekly_hours_worked_before_lsr: {2024: 40}}
+      e: {age: {2024: 35}, employment_income: {2024: 1000.02}, weekly_hours_worked_before_lsr: {2024: 40}}
+      f: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: LICENSED_CENTER}
     tax_units:
       equal: {members: [a, b, c]}
       high: {members: [d, e, f]}
     households:
-      equal: {members: [a, b, c], state_code: {2026: NJ}}
-      high: {members: [d, e, f], state_code: {2026: NJ}}
+      equal: {members: [a, b, c], state_code: {2024: NJ}}
+      high: {members: [d, e, f], state_code: {2024: NJ}}
     spm_units:
-      equal: {members: [a, b, c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
-      high: {members: [d, e, f], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      equal: {members: [a, b, c], spm_unit_size: {2024: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      high: {members: [d, e, f], spm_unit_size: {2024: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
   output:
-    # CC-229: the exit limit for four is 139244.
-    # 4194304.26 - 4055060.37 + 0.11 = 139244.00, and 0.12 gives 139244.01.
-    # 4194304.26 is stored as 4194304.50. 4194304.25 lies exactly half way to
-    # the next number below, but it is stored as 4194304.00, so it doesn't count.
-    # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
-    nj_ccap: [419.82, 0]
+    # CC-229 (02/24): the exit limit for four is 132184. 131183.98 and 131183.99 are
+    # both stored as 131183.984375, and 131183.98 + 1000.02 = 132184.
+    # The model cannot tell the two families apart, so the monthly comparison decides.
+    # By the schedule the first family would get 12000 / 12 - 132184 * 3% / 12 = 669.54.
+    nj_ccap_income_eligible: [false, false]
+    nj_ccap: [0, 0]
+
+- name: A wage that is stored for the April 2023 entry limit and for the cent above it.
+  period: 2023-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2023: 34}, employment_income: {2023: 138126.59}, weekly_hours_worked_before_lsr: {2023: 40}}
+      b: {age: {2023: 35}, employment_income: {2023: 4113.41}, weekly_hours_worked_before_lsr: {2023: 40}}
+      c: {age: {2023: 0}, is_tax_unit_dependent: {2023: true}, immigration_status: {2023: CITIZEN}, childcare_hours_per_week: {2023: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      d: {age: {2023: 34}, employment_income: {2023: 138126.60}, weekly_hours_worked_before_lsr: {2023: 40}}
+      e: {age: {2023: 35}, employment_income: {2023: 4113.41}, weekly_hours_worked_before_lsr: {2023: 40}}
+      f: {age: {2023: 0}, is_tax_unit_dependent: {2023: true}, immigration_status: {2023: CITIZEN}, childcare_hours_per_week: {2023: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      equal: {members: [a, b, c]}
+      high: {members: [d, e, f]}
+    households:
+      equal: {members: [a, b, c], state_code: {2023: NJ}}
+      high: {members: [d, e, f], state_code: {2023: NJ}}
+    spm_units:
+      equal: {members: [a, b, c], spm_unit_size: {2023: 12}, nj_ccap_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: {2023: 12000}}
+      high: {members: [d, e, f], spm_unit_size: {2023: 12}, nj_ccap_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: {2023: 12000}}
+  output:
+    # The 2023 guideline for twelve is 14580 + 11 * 5140 = 71120, and twice that is
+    # 142240 = 138126.59 + 4113.41. Both wages are stored as 138126.59375.
+    # The model cannot tell the two families apart, so the monthly comparison decides.
+    # By the schedule the first family would get 12000 / 12 = 1000.
+    nj_ccap_income_eligible: [false, false]
+    nj_ccap: [0, 0]
+
+- name: A wage that is stored for the April 2025 entry limit and for the cent above it.
+  period: 2025-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 34}, employment_income: {2025: 140597.40}, weekly_hours_worked_before_lsr: {2025: 40}}
+      b: {age: {2025: 35}, employment_income: {2025: 702.60}, weekly_hours_worked_before_lsr: {2025: 40}}
+      c: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      d: {age: {2025: 34}, employment_income: {2025: 140597.41}, weekly_hours_worked_before_lsr: {2025: 40}}
+      e: {age: {2025: 35}, employment_income: {2025: 702.60}, weekly_hours_worked_before_lsr: {2025: 40}}
+      f: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      equal: {members: [a, b, c]}
+      high: {members: [d, e, f]}
+    households:
+      equal: {members: [a, b, c], state_code: {2025: NJ}}
+      high: {members: [d, e, f], state_code: {2025: NJ}}
+    spm_units:
+      equal: {members: [a, b, c], spm_unit_size: {2025: 11}, nj_ccap_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+      high: {members: [d, e, f], spm_unit_size: {2025: 11}, nj_ccap_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+  output:
+    # The 2025 guideline for eleven is 15650 + 10 * 5500 = 70650, and twice that is
+    # 141300 = 140597.40 + 702.60. Both wages are stored as 140597.40625.
+    # The model cannot tell the two families apart, so the monthly comparison decides.
+    # By the schedule the first family would get 12000 / 12 - 141300 * 2% / 12 = 764.50.
+    nj_ccap_income_eligible: [false, false]
+    nj_ccap: [0, 0]
+
+- name: A wage that is stored for two cents above the February 2026 exit limit for twelve people.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 174774.74}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 35}, employment_income: {2026: 27216.28}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      high: {members: [a, b, c]}
+    households:
+      high: {members: [a, b, c], state_code: {2026: NJ}}
+    spm_units:
+      high: {members: [a, b, c], spm_unit_size: {2026: 12}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229 (2025-2026): the exit limit for twelve is 201991.
+    # 174774.73 and 174774.74 are both stored as 174774.734375. With 27216.28 they
+    # give 201991.01 and 201991.02. Both exceed the limit, so the family gets no aid.
+    nj_ccap_income_eligible: false
+    nj_ccap: 0
+
+- name: A temporary SSI increase for four people at the February 2026 exit limit.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 104670.99}, ssi: {2026-01: 0, 2026-02: 900, 2026-03: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 35}, employment_income: {2026: 30000.01}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: {2026: NJ}}
+    spm_units:
+      family: {members: [a, b, c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: {2026-01: true, 2026-02: true, 2026-03: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229 (2025-2026): 104670.99 + 30000.01 = 134671, the exit limit for four.
+    # Plan p. 26: temporary increases do not affect eligibility or copayments.
+    # Plan p. 41, 3%: 12000 / 12 - 134671 * 3% / 12 = 663.3225.
+    nj_ccap_income_eligible: true
+    nj_ccap: 663.32

@@ -32,25 +32,11 @@ class nj_ccap_copay(Variable):
         # Copayments follow the income schedule, which changes on March 1
         # (DFDI 25-02-04, p. 2). So January and February use its guideline too.
         guideline = schedule_guideline(spm_unit, period, parameters)
-        guideline_cents = guideline * 100
-        if before_new_schedule(period, parameters):
-            entered = entered_income_cents(countable_income)
-            fpl_ratio = where(guideline > 0, entered / guideline_cents, 0)
-        else:
-            fpg = spm_unit("spm_unit_fpg", period)
-            fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
-        if not (
-            supplied(spm_unit, "nj_ccap_representative_income", period)
-            or supplied(spm_unit, "nj_ccap_countable_income", period)
-        ):
-            # A monthly amount in 32 bits can miss the start of a bracket by a
-            # cent a year. So choose the bracket from the yearly cents and the
-            # yearly guideline in 64 bits, as the income test does.
-            annual, use_monthly = representative_income_cents(
-                spm_unit, period, parameters
-            )
-            annual_ratio = where(guideline > 0, annual / guideline_cents, 0)
-            fpl_ratio = where(use_monthly, fpl_ratio, annual_ratio)
+        fpg = spm_unit("spm_unit_fpg", period)
+        monthly_ratio = where(fpg > 0, countable_income / fpg, 0)
+
+        def yearly_ratio(cents):
+            return where(guideline > 0, cents / (guideline * 100), 0)
 
         person = spm_unit.members
         is_eligible_child = person("nj_ccap_eligible_child", period)
@@ -78,21 +64,42 @@ class nj_ccap_copay(Variable):
         n_ft = spm_unit.sum(is_paying_child & is_ft)
         has_second_child = n_paying >= 2
 
-        # First child rate: use FT rate if any child is FT, else PT
-        first_child_rate = where(
-            n_ft > 0,
-            p.first_child_ft_rate.calc(fpl_ratio),
-            p.first_child_pt_rate.calc(fpl_ratio),
-        )
+        def rate(fpl_ratio):
+            # First child rate: use FT rate if any child is FT, else PT
+            first_child_rate = where(
+                n_ft > 0,
+                p.first_child_ft_rate.calc(fpl_ratio),
+                p.first_child_pt_rate.calc(fpl_ratio),
+            )
 
-        # Second child rate: FT only if 2+ FT children, otherwise PT
-        second_child_rate = where(
-            n_ft >= 2,
-            p.second_child_ft_rate.calc(fpl_ratio),
-            p.second_child_pt_rate.calc(fpl_ratio),
-        )
+            # Second child rate: FT only if 2+ FT children, otherwise PT
+            second_child_rate = where(
+                n_ft >= 2,
+                p.second_child_ft_rate.calc(fpl_ratio),
+                p.second_child_pt_rate.calc(fpl_ratio),
+            )
+            return first_child_rate + where(has_second_child, second_child_rate, 0)
 
-        total_rate = first_child_rate + where(has_second_child, second_child_rate, 0)
+        total_rate = rate(monthly_ratio)
+        if before_new_schedule(period, parameters):
+            total_rate = rate(yearly_ratio(entered_income_cents(countable_income)))
+        if not (
+            supplied(spm_unit, "nj_ccap_representative_income", period)
+            or supplied(spm_unit, "nj_ccap_countable_income", period)
+        ):
+            # A monthly amount in 32 bits can miss the start of a bracket by a
+            # cent a year. So choose the bracket from the yearly cents and the
+            # yearly guideline in 64 bits, as the income test does.
+            lowest, highest, use_monthly = representative_income_cents(
+                spm_unit, period, parameters
+            )
+            annual_rate = rate(yearly_ratio(lowest))
+            # If the stored amounts can stand for cents on both sides of the
+            # start, the monthly amount decides, with this year's guideline.
+            decided = annual_rate == rate(yearly_ratio(highest))
+            annual_rate = where(decided, annual_rate, rate(monthly_ratio))
+            total_rate = where(use_monthly, total_rate, annual_rate)
+
         # CPS children are copay-exempt (N.J.A.C. 10:15-9.1).
         has_cps_child = spm_unit.any(
             is_eligible_child & person("receives_or_needs_protective_services", period)

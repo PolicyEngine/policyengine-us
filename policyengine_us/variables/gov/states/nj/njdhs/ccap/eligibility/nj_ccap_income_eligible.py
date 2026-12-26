@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_countable_income import (
-    annual_income_cents,
+    annual_income,
 )
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_smi import (
     annual_exit_limit,
@@ -41,16 +41,17 @@ def representative_income_cents(spm_unit, period, parameters):
     countable = spm_unit("nj_ccap_countable_income", period)
     representative = spm_unit("nj_ccap_representative_income", period)
     use_monthly = reported >= 0
-    annual = annual_income_cents(spm_unit, period, parameters)
+    lowest, highest, _ = annual_income(spm_unit, period, parameters)
     increase = ~use_monthly & (representative != countable)
     if increase.any():
         before = period.offset(-1)
         if supplied(spm_unit, "nj_ccap_countable_income", before):
             use_monthly = use_monthly | increase
         else:
-            usual = annual_income_cents(spm_unit, before, parameters)
-            annual = where(increase, usual, annual)
-    return annual, use_monthly
+            usual_lowest, usual_highest, _ = annual_income(spm_unit, before, parameters)
+            lowest = where(increase, usual_lowest, lowest)
+            highest = where(increase, usual_highest, highest)
+    return lowest, highest, use_monthly
 
 
 class nj_ccap_income_eligible(Variable):
@@ -99,5 +100,11 @@ class nj_ccap_income_eligible(Variable):
         ):
             return monthly_eligible
 
-        annual, use_monthly = representative_income_cents(spm_unit, period, parameters)
-        return where(use_monthly, monthly_eligible, annual <= limit_cents)
+        lowest, highest, use_monthly = representative_income_cents(
+            spm_unit, period, parameters
+        )
+        # If the stored amounts can stand for a cent at the limit and for a cent
+        # above it, the yearly cents don't decide. Then the monthly amounts do.
+        eligible = lowest <= limit_cents
+        undecided = eligible & (highest > limit_cents)
+        return where(use_monthly | undecided, monthly_eligible, eligible)
