@@ -1,3 +1,17 @@
+## [2.283.2] - 2026-12-26
+
+### Fixed
+
+- Apply Rhode Island's published fiscal year 2027 Low Income Home Energy Assistance Program grants for delivered fuels ($683 to $895) from October 2026.
+
+
+## [2.283.1] - 2026-12-26
+
+### Fixed
+
+- Correct Illinois I-PASS Assist eligibility to use the Tollway's published income guidelines for 2021 through 2026 and include qualifying nonresident Illinois taxpayers.
+
+
 ## [2.283.0] - 2026-12-26
 
 ### Added
