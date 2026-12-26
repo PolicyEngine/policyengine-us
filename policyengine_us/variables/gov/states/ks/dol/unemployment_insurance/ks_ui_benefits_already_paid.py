@@ -22,7 +22,8 @@ class ks_ui_benefits_already_paid(Variable):
     weeks apart, because a benefit year lasts "one full year" and the next one
     begins on the Sunday of the week of the next claim (44-703(d)). A blank start
     day reads as January 1, so enter the day, and the state, for both years. If
-    the year before is not entered either, it is zero.
+    the year before is not entered either, it is zero, and ks_ui says what the
+    claim gets.
     """
 
     value_type = float

@@ -1,8 +1,9 @@
 # A claim needs one unpaid waiting week, and it "occurs within the benefit year that
 # includes the week for which the claimant is claiming benefits" (K.S.A. 44-705(d)(1)). So a
 # claim that served it in 2026 does not serve another in 2027. If the entries do not show
-# that the week was served, the model takes it out of weeks_unemployed in 2027, and the week
-# has to be counted there.
+# that the week was served, the model takes it out of weeks_unemployed in 2027. If they also
+# show no payment and no claim in 2026, the claim gets what a blank start day gives, but no
+# more than its own amounts pay for all its weeks.
 #
 # Everyone was paid 17,200 and 15,300 in two quarters, 32,500 in all. 4.25% x 17,200 = 731.
 # A claim of June 7, 2026 is held to the maximum of 637, and 32,500 >= 30 x 637 = 19,110. The
@@ -106,13 +107,16 @@
         members: [person1, person2, person3, person4, person5]
         state_code: {2026: KS, 2027: KS}
   output:
-    # The first two are the first claimant above with only 2027 entered. With 8 weeks the
-    # model takes one out: 7 x 224 = 1,568. With the waiting week of 2026 counted too, 9
-    # weeks pay the 8 x 224 = 1,792 due. The third enters that nothing was paid, which does
-    # not show a waiting week. The fourth had no week out of work in 2026. The fifth earned
-    # the weekly amount in those weeks, so they were not weeks of unemployment. The last
-    # three get 4 x 637 = 2,548.
+    # The first is the first claimant above with only 2027 entered. Nothing shows the waiting
+    # week, so it gets what a blank start day gives. At 663 a week with 572 of earnings pays
+    # 663 - (572 - 25% x 663) = 256.75, cut to 256: 7 x 256 = 1,792. That is just what its
+    # own amounts pay for all 8 weeks, 8 x 224. The second has 9 weeks: 8 x 256 = 2,048 is
+    # held to 9 x 224 = 2,016. The third enters that nothing was paid, which does not show a
+    # waiting week: 4 x 663 = 2,652, between 4 x 637 = 2,548 and 5 x 637 = 3,185. The fourth
+    # had no week out of work in 2026. The fifth earned the weekly amount in those weeks, so
+    # they were not weeks of unemployment. For these two, 2026 is entered and shows that the
+    # week was not served: 4 x 637 = 2,548.
     ks_ui_waiting_weeks: [1, 1, 1, 1, 1]
     ks_ui:
       2026: [0, 0, 0, 0, 0]
-      2027: [1_568, 1_792, 2_548, 2_548, 2_548]
+      2027: [1_792, 2_016, 2_652, 2_548, 2_548]

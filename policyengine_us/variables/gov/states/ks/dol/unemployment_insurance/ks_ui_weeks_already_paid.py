@@ -12,11 +12,12 @@ class ks_ui_weeks_already_paid(Variable):
     ks_ui_max_weeks. It is zero if ks_ui_benefits_already_paid is.
 
     The model counts the weeks it paid itself the year before, when that year's
-    inputs describe the same claim. If an amount is entered in
-    ks_ui_benefits_already_paid_reported, this is at least the fewest weeks that
-    can have paid it, at the full weekly benefit amount. Partial payments take more
-    weeks. If last year's inputs are not entered, count in weeks_unemployed only
-    the weeks for which the claim can still be paid.
+    inputs describe the same claim. If a smaller amount is entered in
+    ks_ui_benefits_already_paid_reported, it counts only the weeks that paid it.
+    With an entered amount, this is at least the fewest weeks that can have paid
+    it, at the full weekly benefit amount. Partial payments take more weeks. If
+    the amount is entered without last year's inputs, count in weeks_unemployed
+    only the weeks for which the claim can still be paid.
     """
 
     value_type = int
@@ -38,7 +39,10 @@ class ks_ui_weeks_already_paid(Variable):
         # over from it.
         if np.any(same_claim):
             last_year = period.last_year
-            paid = person("ks_ui", last_year)
+            # An entered amount replaces the model's own, so a smaller one takes
+            # fewer weeks.
+            paid_by_model = person("ks_ui", last_year)
+            paid = where(is_entered, min_(paid_by_model, already_paid), paid_by_model)
             payable = person("ks_ui_weekly_payable", last_year)
             # A last payment that the maximum cuts short still takes a week.
             weeks_last_year = np.ceil(paid / where(payable > 0, payable, 1))

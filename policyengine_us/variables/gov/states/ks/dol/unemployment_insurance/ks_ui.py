@@ -1,4 +1,21 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
+    shows_time_before_this_year,
+)
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    with_blank_start_day,
+)
+
+# Kansas's variables that depend on the day the benefit year began, each after the
+# ones it reads.
+READ_THE_START_DAY = (
+    "ks_ui_weekly_benefit_amount_with_all_wages",
+    "ks_ui_meets_requalifying_test",
+    "ks_ui_weekly_benefit_amount",
+    "ks_ui_monetarily_eligible",
+    "ks_ui_weekly_payable",
+    "ks_ui_maximum_benefit_amount",
+)
 
 
 class ks_ui(Variable):
@@ -263,13 +280,18 @@ class ks_ui(Variable):
     - Benefits and weeks: the model takes off what the claim was paid before
       January 1. That is the amount in ks_ui_benefits_already_paid_reported or,
       if none is entered, its own Kansas benefit for the year before, when that
-      year is entered too and describes the same claim. With neither, it gives
-      the full maximum again and can overpay. ks_ui_weeks_already_paid says how
-      it counts the weeks.
-    - Waiting week: the model does not take it a second time if the entries show
-      that the claim served it before January 1. If they don't,
-      ks_ui_waiting_weeks is 1. Then count the week in weeks_unemployed, even if
-      the claim served it before January 1.
+      year is entered too and describes the same claim. ks_ui_weeks_already_paid
+      says how it counts the weeks.
+    - The waiting week counts as served by January 1 only if something shows it:
+      a payment before then, or last year's inputs with a week out of work in
+      which the claimant was eligible. If nothing does, the model takes the week
+      this year. Count it in weeks_unemployed if ks_ui_waiting_weeks is 1, and
+      enter last year's weeks_unemployed if it was served then.
+    - With neither the amount paid nor last year's inputs, the model can't tell
+      whether the week was served or what is left of the maximum. The claim then
+      gets what a blank start day would give it, but no more than its own amounts
+      pay for all its weeks. The same goes for an entered payment of zero, but
+      then it gets no less than its own amounts pay after a waiting week.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
@@ -320,7 +342,8 @@ class ks_ui(Variable):
     - For a claim that continues from the year before, enter the number of days
       from that Sunday to January 1, as a negative number. For a benefit year
       that began May 31, 2026, enter -215 for 2027. That claim keeps $159 and
-      $637. The model goes back 366 days at most.
+      $637, if the amount paid or last year's inputs are entered too, as the part
+      above says. The model goes back 366 days at most.
     - Left blank, the day is January 1. Then claims filed from July 5, 2026 are
       run for 2026 on $159 and $637, and claims filed earlier in 2026 are run
       for 2027 on $165 and $663. A weekly benefit amount between the two limits
@@ -391,15 +414,37 @@ class ks_ui(Variable):
     )
 
     def formula(person, period, parameters):
+        weeks_unemployed = person("weeks_unemployed", period)
         waiting_weeks = person("ks_ui_waiting_weeks", period)
-        weeks = max_(person("weeks_unemployed", period) - waiting_weeks, 0)
+        weeks = max_(weeks_unemployed - waiting_weeks, 0)
         # § 44-704(j) expressly limits the count of benefit weeks, and § 44-704(g)
         # limits the total. Both are for the whole benefit year, so what the claim
         # was paid before this year comes off them.
+        max_weeks = person("ks_ui_max_weeks", period)
         weeks_already_paid = person("ks_ui_weeks_already_paid", period)
-        weeks_left = max_(person("ks_ui_max_weeks", period) - weeks_already_paid, 0)
+        weeks_left = max_(max_weeks - weeks_already_paid, 0)
         already_paid = person("ks_ui_benefits_already_paid", period)
         mba = person("ks_ui_maximum_benefit_amount", period)
         left_to_pay = max_(mba - already_paid, 0)
         payable = person("ks_ui_weekly_payable", period)
-        return min_(min_(weeks, weeks_left) * payable, left_to_pay)
+        benefit = min_(min_(weeks, weeks_left) * payable, left_to_pay)
+
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
+        is_unknown = start_day < 0
+        if np.any(is_unknown):
+            is_unknown = is_unknown & ~shows_time_before_this_year(person, period)
+        if not np.any(is_unknown):
+            return benefit
+        # Nothing shows whether these claims served the waiting week or were paid
+        # before this year. They get what a blank start day gives, held between the
+        # least and the most that their own amounts can give.
+        blank = with_blank_start_day(person, period, parameters, READ_THE_START_DAY)
+        blank_benefit = min_(
+            min_(weeks, max_weeks) * blank["ks_ui_weekly_payable"],
+            blank["ks_ui_maximum_benefit_amount"],
+        )
+        most = min_(min_(weeks_unemployed, max_weeks) * payable, mba)
+        # With zero entered as paid, only the waiting week is unknown.
+        is_entered = person("ks_ui_benefits_already_paid_reported", period) >= 0
+        least = where(is_entered, benefit, 0)
+        return where(is_unknown, min_(max_(blank_benefit, least), most), benefit)

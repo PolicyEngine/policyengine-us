@@ -8,8 +8,8 @@ class ks_ui_waiting_weeks(Variable):
     documentation = """
     Unpaid waiting weeks that the model takes out of weeks_unemployed this year. A
     claim needs one, and it "occurs within the benefit year" (K.S.A.
-    44-705(d)(1)). If this is 1, count the waiting week in weeks_unemployed, even
-    if the claim served it before January 1.
+    44-705(d)(1)). Count the waiting week in weeks_unemployed if this is 1. If it
+    was served last year, enter last year's weeks_unemployed.
 
     It is 1 for a claim that begins this year, or whose
     unemployment_insurance_benefit_year_start_day is blank. For a claim that began
@@ -20,7 +20,7 @@ class ks_ui_waiting_weeks(Variable):
     - Last year's inputs describe the same claim, with the waiting week in
       weeks_unemployed and a ks_ui_weekly_payable above zero.
 
-    If they don't show it, it is 1.
+    If they don't show it, it is 1, and ks_ui says what the claim gets.
     """
 
     value_type = int

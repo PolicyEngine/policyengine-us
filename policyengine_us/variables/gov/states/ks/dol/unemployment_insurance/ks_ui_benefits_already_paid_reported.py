@@ -12,10 +12,9 @@ class ks_ui_benefits_already_paid_reported(Variable):
     amount entered here, zero included, replaces that figure. Enter it for each
     year: it does not carry over.
 
-    An amount above zero also shows that the claim served its waiting week. If
-    neither this nor last year's inputs show that, the model takes a waiting week
-    out of weeks_unemployed. So count that week in weeks_unemployed, even if the
-    claim served it before January 1.
+    An amount above zero also shows that the claim served its waiting week. Zero
+    does not. If last year's inputs don't show it either, ks_ui says what the claim
+    gets.
     """
 
     value_type = float
