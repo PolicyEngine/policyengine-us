@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states._ui_continuing_claims import (
 )
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     continues_last_years_claim,
+    read_last_year,
 )
 
 
@@ -21,12 +22,16 @@ class ks_ui_benefits_already_paid(Variable):
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because a benefit year lasts "one full year" and the next one
     begins on the Sunday of the week of the next claim (44-703(d)). Enter the
-    day, and the state, for both years. Last year's day reads as January 1 if it
-    is blank. Then that year's inputs describe the same claim only if these are
-    the same in both years: ks_ui_high_quarter_wages, ks_ui_base_period_wages,
-    ks_ui_quarters_with_wages and the claim history. If the year before is not
-    entered either, or describes another claim, it is zero, and ks_ui says what
-    the claim gets.
+    day, the state and weeks_unemployed for both years, zero weeks included. If
+    nobody in the simulation has weeks or ks_ui entered for last year, that year
+    describes no claim. Last year's day reads as January 1 if it is blank. Then
+    that year's inputs describe the same claim only if these are the same in both
+    years: ks_ui_high_quarter_wages, ks_ui_base_period_wages,
+    ks_ui_quarters_with_wages and the claim history. If they are, the model works
+    last year's benefit out with the amounts of the claim's own first day. A
+    payment entered in ks_ui without last year's wages also counts, if this year's
+    inputs give no earlier benefit year. If the year before is not entered either,
+    or describes another claim, it is zero, and ks_ui says what the claim gets.
     """
 
     value_type = float
@@ -45,7 +50,9 @@ class ks_ui_benefits_already_paid(Variable):
             person,
             period,
             continues_last_years_claim(person, period),
-            read_benefit=lambda _: person("ks_ui", period.last_year),
+            read_benefit=lambda claims: read_last_year(
+                person, period, parameters, "ks_ui", claims
+            ),
             already_paid="ks_ui_benefits_already_paid",
             entered="ks_ui_benefits_already_paid_reported",
         )

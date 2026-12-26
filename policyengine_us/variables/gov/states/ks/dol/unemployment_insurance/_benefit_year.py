@@ -1,51 +1,146 @@
 import numpy as np
 
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
     fits_one_claim,
+    has_new_history,
     is_last_years_claim,
+)
+from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    read_last_year as read_claims_last_year,
 )
 
 # K.S.A. 44-703(d): a benefit year lasts "one full year". So one that is still running on
 # January 1 began at most 366 days before.
 LONGEST_BENEFIT_YEAR_DAYS = 366
 
+# The inputs that say whether an earlier benefit year came before the claim. Either is
+# enough.
+EARLIER_YEAR = (
+    "unemployment_insurance_has_prior_benefit_year",
+    "unemployment_insurance_received_in_prior_benefit_year",
+)
+
+# The claim history ends on the day the claim was filed, as ks_ui says.
+CLAIM_HISTORY = (
+    *EARLIER_YEAR,
+    "unemployment_insurance_insured_wages_since_prior_benefit_year",
+    "unemployment_insurance_wages_since_prior_benefit_year",
+)
+
 # Inputs that stay the same for one claim. "[T]he first day of an individual's benefit
-# year" sets the base period (K.S.A. 44-703(b)). The claim history ends on the day the
-# claim was filed, as ks_ui says.
+# year" sets the base period (K.S.A. 44-703(b)).
 CLAIM_INPUTS = (
     "ks_ui_high_quarter_wages",
     "ks_ui_base_period_wages",
     "ks_ui_quarters_with_wages",
-    "unemployment_insurance_has_prior_benefit_year",
-    "unemployment_insurance_received_in_prior_benefit_year",
-    "unemployment_insurance_insured_wages_since_prior_benefit_year",
-    "unemployment_insurance_wages_since_prior_benefit_year",
+    *CLAIM_HISTORY,
 )
+
+# The wages left if the claim history takes some away.
+WAGES_LEFT = (
+    "ks_ui_high_quarter_wages_after_removal",
+    "ks_ui_base_period_wages_after_removal",
+    "ks_ui_quarters_with_wages_after_removal",
+)
+
+# Kansas's variables that depend on the day the benefit year began, each after the
+# ones it reads.
+READ_THE_START_DAY = (
+    "ks_ui_weekly_benefit_amount_with_all_wages",
+    "ks_ui_meets_requalifying_test",
+    "ks_ui_weekly_benefit_amount",
+    "ks_ui_monetarily_eligible",
+    "ks_ui_weekly_payable",
+    "ks_ui_maximum_benefit_amount",
+)
+
+
+def fits_last_years_inputs(person, period):
+    """Return whether last year's inputs without a start day fit each claim.
+
+    They do if the CLAIM_INPUTS are the same in both years. They also do if last year
+    has a payment entered in ks_ui without the wages behind it, and this year's inputs
+    give no earlier benefit year. Then no other claim can have been paid.
+    """
+    last_year = period.last_year
+    had_earlier_year = person(EARLIER_YEAR[0], period) | person(EARLIER_YEAR[1], period)
+    has_only_a_payment = (person("ks_ui", last_year) > 0) & (
+        person("ks_ui_high_quarter_wages", last_year) <= 0
+    )
+    return fits_one_claim(person, period, CLAIM_INPUTS) | (
+        has_only_a_payment & ~had_earlier_year
+    )
+
+
+def has_weeks_entered(person, year):
+    """Return whether anybody in the simulation has weeks_unemployed entered, zero
+    included."""
+    return has_input_for_period(person.simulation, "weeks_unemployed", year)
+
+
+def is_year_entered(person, year):
+    """Return whether anybody's inputs give the weeks out of work or the benefit."""
+    return has_weeks_entered(person, year) or has_input_for_period(
+        person.simulation, "ks_ui", year
+    )
 
 
 def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
-    If last year's start day is blank, the CLAIM_INPUTS must be the same in both years.
+    They describe no claim if nobody in the simulation has weeks_unemployed or ks_ui
+    entered for last year. If last year's start day is blank, the other inputs must fit
+    the claim (see fits_last_years_inputs).
     """
     return is_last_years_claim(
         person,
         period,
         LONGEST_BENEFIT_YEAR_DAYS,
-        fits=lambda *claim: fits_one_claim(*claim, CLAIM_INPUTS),
-        is_entered=lambda *_: True,
+        fits=fits_last_years_inputs,
+        is_entered=is_year_entered,
     )
 
 
-def shows_time_before_this_year(person, period):
+def read_last_year(person, period, parameters, name, same_claim):
+    """Return last year's ``name``, right for claims that run over from last year.
+
+    ``same_claim`` marks them. A claim keeps the limits of the day it began (K.S.A.
+    44-704(c), (d) and (e)), so a blank start day last year doesn't change them. Its
+    history ends on the day it was filed, so a history that is entered only for this
+    year counts for last year too, with the wages it leaves.
+    """
+    return read_claims_last_year(
+        person,
+        period,
+        parameters,
+        name,
+        same_claim,
+        "KS",
+        (
+            *READ_THE_START_DAY,
+            "ks_ui_benefits_already_paid",
+            "ks_ui_weeks_already_paid",
+            "ks_ui_waiting_weeks",
+            "ks_ui",
+        ),
+        LONGEST_BENEFIT_YEAR_DAYS,
+        (*CLAIM_HISTORY, *WAGES_LEFT),
+        has_new_history(person, period, EARLIER_YEAR),
+    )
+
+
+def shows_time_before_this_year(person, period, parameters):
     """Return whether the inputs show what happened to each claim before January 1.
 
     They do if the claim was paid by then, or if last year's inputs describe the
-    same claim, with wages that meet the wage tests.
+    same claim, with its weeks out of work and wages that meet the wage tests.
     """
     is_shown = person("ks_ui_benefits_already_paid", period) > 0
     same_claim = continues_last_years_claim(person, period)
-    if np.any(same_claim):
-        was_eligible = person("ks_ui_monetarily_eligible", period.last_year)
+    if np.any(same_claim) and has_weeks_entered(person, period.last_year):
+        was_eligible = read_last_year(
+            person, period, parameters, "ks_ui_monetarily_eligible", same_claim
+        )
         is_shown = is_shown | (same_claim & was_eligible)
     return is_shown

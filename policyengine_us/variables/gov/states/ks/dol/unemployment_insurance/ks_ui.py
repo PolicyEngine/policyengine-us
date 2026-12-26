@@ -1,20 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
+    READ_THE_START_DAY,
     shows_time_before_this_year,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     with_blank_start_day,
-)
-
-# Kansas's variables that depend on the day the benefit year began, each after the
-# ones it reads.
-READ_THE_START_DAY = (
-    "ks_ui_weekly_benefit_amount_with_all_wages",
-    "ks_ui_meets_requalifying_test",
-    "ks_ui_weekly_benefit_amount",
-    "ks_ui_monetarily_eligible",
-    "ks_ui_weekly_payable",
-    "ks_ui_maximum_benefit_amount",
 )
 
 
@@ -281,8 +271,10 @@ class ks_ui(Variable):
       January 1. That is the amount in ks_ui_benefits_already_paid_reported or,
       if none is entered, its own Kansas benefit for the year before, when that
       year is entered too and describes the same claim. Enter that year's start
-      day as well. ks_ui_benefits_already_paid says how the model reads a blank
-      one, and ks_ui_weeks_already_paid says how it counts the weeks.
+      day as well, and its weeks_unemployed, even if that is zero. If nobody in
+      the simulation has weeks or a benefit entered for that year, it describes
+      no claim. ks_ui_benefits_already_paid says how the model reads a blank
+      day, and ks_ui_weeks_already_paid says how it counts the weeks.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week
@@ -296,7 +288,9 @@ class ks_ui(Variable):
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
-      claim's own benefit year as an earlier one.
+      claim's own benefit year as an earlier one. If an earlier benefit year is
+      entered only for the new year, the model reads the new year's history and
+      wages left for the old year too, because it is one claim.
     - Enter all six wage inputs again for the new year:
       ks_ui_high_quarter_wages, ks_ui_base_period_wages,
       ks_ui_quarters_with_wages, ks_ui_high_quarter_wages_after_removal,
@@ -433,7 +427,9 @@ class ks_ui(Variable):
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
         is_unknown = start_day < 0
         if np.any(is_unknown):
-            is_unknown = is_unknown & ~shows_time_before_this_year(person, period)
+            is_unknown = is_unknown & ~shows_time_before_this_year(
+                person, period, parameters
+            )
         if not np.any(is_unknown):
             return benefit
         # Nothing shows whether these claims served the waiting week or were paid

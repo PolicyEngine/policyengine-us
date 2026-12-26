@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     continues_last_years_claim,
+    read_last_year,
 )
 
 
@@ -41,9 +42,13 @@ class ks_ui_weeks_already_paid(Variable):
             last_year = period.last_year
             # An entered amount replaces the model's own, so a smaller one takes
             # fewer weeks.
-            paid_by_model = person("ks_ui", last_year)
+            paid_by_model = read_last_year(
+                person, period, parameters, "ks_ui", same_claim
+            )
             paid = where(is_entered, min_(paid_by_model, already_paid), paid_by_model)
-            payable = person("ks_ui_weekly_payable", last_year)
+            payable = read_last_year(
+                person, period, parameters, "ks_ui_weekly_payable", same_claim
+            )
             # A last payment that the maximum cuts short still takes a week. If last
             # year's ks_ui is entered without the wages behind it, count the fewest
             # weeks that can have paid it.
