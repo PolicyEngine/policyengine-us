@@ -185,3 +185,57 @@
     # has no rule for pregnancy: min(floor(0.60 * $581), $260) = $260.
     ms_tanf_eligible: [false, true]
     ms_tanf: [0, 260]
+
+- name: A stepfather's full-time work doesn't end the grant when the child's ids name only the mother.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 36, person_id: 1}
+      home_1_husband:
+        age: 40
+        person_id: 2
+        employment_income_before_lsr: 2_532
+        weekly_hours_worked_before_lsr: 24
+      home_1_daughter:
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_1_child: {age: 6, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_mother: {age: 36, person_id: 5}
+      home_2_husband:
+        age: 40
+        person_id: 6
+        employment_income_before_lsr: 2_532
+        weekly_hours_worked_before_lsr: 24
+      home_2_daughter:
+        age: 18
+        person_id: 7
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 15_000
+      home_2_child: {age: 6, person_id: 8, parent_1_id: 5, parent_2_id: 6, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_husband]}
+      home_1_marital_2: {members: [home_1_daughter]}
+      home_1_marital_3: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother, home_2_husband]}
+      home_2_marital_2: {members: [home_2_daughter]}
+      home_2_marital_3: {members: [home_2_child]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_husband, home_1_daughter, home_1_child]}
+      home_2_return: {members: [home_2_mother, home_2_husband, home_2_daughter, home_2_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_husband, home_1_daughter, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_husband, home_2_daughter, home_2_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_husband, home_1_daughter, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_husband, home_2_daughter, home_2_child], state_code: MS}
+  output:
+    # The husband works 24 * 52 / 12 = 104 hours a month.
+    # Home 1: he isn't the child's parent. Of his $211, $121 counts, and
+    # min(floor(0.60 * ($581 - $121)), $260) = $260.
+    # Home 2: the ids name him as a parent, and both parents can work.
+    ms_tanf_is_deprived_of_parental_support: [true, true, true, true, true, true, true, false]
+    ms_tanf: [260, 0]

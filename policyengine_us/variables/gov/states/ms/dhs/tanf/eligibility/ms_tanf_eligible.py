@@ -31,7 +31,7 @@ class ms_tanf_eligible(Variable):
         # relative on SSI or a grown child. Then a child qualifies only if deprived
         # of parental support, and a pregnant adult doesn't, because the manual has
         # no rule for her. The model doesn't test this for other families.
-        somebody_left = spm_unit.any(
+        somebody_left = person.spm_unit.any(
             person("is_related_to_head_or_spouse", year)
             & person("is_citizen_or_legal_immigrant", year)
             & ~in_unit
