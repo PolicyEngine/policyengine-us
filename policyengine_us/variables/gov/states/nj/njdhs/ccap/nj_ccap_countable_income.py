@@ -21,7 +21,11 @@ class nj_ccap_countable_income(Variable):
 
 def cents(amount):
     # Recover cents per person and source before any addition or proration.
-    return np.rint(amount.astype(np.float64) * 100)
+    # From $131,072, several whole cents can share one 32-bit number. Take the
+    # lowest, so that a family at a limit never counts as above it.
+    value = amount.astype(np.float64)
+    lowest = np.ceil((value - np.spacing(amount) / 2) * 100)
+    return min_(np.rint(value * 100), lowest)
 
 
 def annual_income_cents(spm_unit, period, parameters):

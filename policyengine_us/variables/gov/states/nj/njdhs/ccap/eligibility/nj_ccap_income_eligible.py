@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_countable_income import (
     annual_income_cents,
-    cents,
 )
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_smi import (
     annual_exit_limit,
@@ -41,9 +40,10 @@ class nj_ccap_income_eligible(Variable):
             guideline = spm_unit("spm_unit_fpg", year)
         initial_limit = guideline.astype(np.float64) * p.fpl_rate.initial_eligibility
         enrolled = spm_unit("nj_ccap_enrolled", period)
-        if supplied(spm_unit, "nj_ccap_smi", period):
+        limit_entered = supplied(spm_unit, "nj_ccap_smi", period)
+        if limit_entered:
             entered_limit = spm_unit("nj_ccap_smi", period).astype(np.float64)
-            exit_limit = cents(entered_limit * MONTHS_IN_YEAR) / 100
+            exit_limit = entered_limit * MONTHS_IN_YEAR
         else:
             exit_limit = annual_exit_limit(spm_unit, period, parameters)
         # The federal ceiling also binds applicants. Without a state table the
@@ -51,16 +51,21 @@ class nj_ccap_income_eligible(Variable):
         if p.exit_limit.amount.thresholds:
             initial_limit = min_(initial_limit, exit_limit)
         income_limit = where(enrolled, exit_limit, initial_limit)
-        # Truncate fractional cents on the ceiling. It is a yearly amount, so
-        # monthly amounts are multiplied by 12 before they are rounded. $8,000
-        # a year is $666.67 a month, but 12 * $666.67 is $8,000.04.
+        # Truncate fractional cents on the yearly ceiling.
         limit_cents = np.floor(np.round(income_limit * 100, 8))
+        # The representative income and an entered exit limit are monthly amounts
+        # in 32 bits. Twelve times one can miss the yearly amount by a cent:
+        # $201,991 / 12 is stored as $16,832.583984, and 12 times that rounds to
+        # $201,991.01. So compare monthly amounts, both stored in 32 bits.
+        monthly_limit = (income_limit / MONTHS_IN_YEAR).astype(np.float32)
         representative = spm_unit("nj_ccap_representative_income", period)
-        monthly = cents(representative.astype(np.float64) * MONTHS_IN_YEAR)
-        if supplied(spm_unit, "nj_ccap_representative_income", period) or supplied(
-            spm_unit, "nj_ccap_countable_income", period
+        monthly_eligible = representative <= monthly_limit
+        if (
+            limit_entered
+            or supplied(spm_unit, "nj_ccap_representative_income", period)
+            or supplied(spm_unit, "nj_ccap_countable_income", period)
         ):
-            return monthly <= limit_cents
+            return monthly_eligible
 
         # Reports and isolated spikes use a representative monthly amount. In
         # the month of a spike, that is the float32 total of the month before,
@@ -69,4 +74,4 @@ class nj_ccap_income_eligible(Variable):
         countable = spm_unit("nj_ccap_countable_income", period)
         use_monthly = (reported >= 0) | (representative != countable)
         annual = annual_income_cents(spm_unit, period, parameters)
-        return where(use_monthly, monthly, annual) <= limit_cents
+        return where(use_monthly, monthly_eligible, annual <= limit_cents)

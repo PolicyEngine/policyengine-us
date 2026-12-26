@@ -906,3 +906,121 @@
     # CC-236: 12000 / 12 - 43280 * 4% / 12 = 855.7333.
     nj_ccap_income_eligible: true
     nj_ccap: 855.73
+
+- name: A temporary SSI increase for twelve and thirteen people at the February 2026 exit limits.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 30}, employment_income: {2026: 201991}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      c: {age: {2026: 5}, ssi: {2026-01: 0, 2026-02: 600, 2026-03: 0}, is_tax_unit_dependent: {2026: true}}
+      d: {age: {2026: 30}, employment_income: {2026: 210406}, weekly_hours_worked_before_lsr: {2026: 40}}
+      e: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      f: {age: {2026: 5}, ssi: {2026-01: 0, 2026-02: 600, 2026-03: 0}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      twelve: {members: [a, b, c]}
+      thirteen: {members: [d, e, f]}
+    households:
+      twelve: {members: [a, b, c], state_code: {2026: NJ}}
+      thirteen: {members: [d, e, f], state_code: {2026: NJ}}
+    spm_units:
+      twelve: {members: [a, b, c], spm_unit_size: {2026: 12}, nj_ccap_enrolled: {2026-01: true, 2026-02: true, 2026-03: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      thirteen: {members: [d, e, f], spm_unit_size: {2026: 13}, nj_ccap_enrolled: {2026-01: true, 2026-02: true, 2026-03: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229 (2025-2026): 201991 for twelve, 201991 + 8415 = 210406 for thirteen.
+    # Plan p. 26: temporary increases do not affect eligibility or copayments.
+    # Plan p. 41, 3%: 12000 / 12 - 201991 * 3% / 12 = 495.0225.
+    # 12000 / 12 - 210406 * 3% / 12 = 473.985.
+    nj_ccap_income_eligible: [true, true]
+    nj_ccap: [495.02, 473.99]
+
+- name: A temporary SSI increase for twelve people at the February 2025 exit limit.
+  period: 2025-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 30}, employment_income: {2025: 199504}, weekly_hours_worked_before_lsr: {2025: 40}}
+      b: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      c: {age: {2025: 5}, ssi: {2025-01: 0, 2025-02: 600, 2025-03: 0}, is_tax_unit_dependent: {2025: true}}
+    tax_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: {2025: NJ}}
+    spm_units:
+      family: {members: [a, b, c], spm_unit_size: {2025: 12}, nj_ccap_enrolled: {2025-01: true, 2025-02: true, 2025-03: true}, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+  output:
+    # CC-229 (2024-2025): the exit limit for twelve is 199504.
+    # Plan p. 41, 3%: 12000 / 12 - 199504 * 3% / 12 = 501.24.
+    nj_ccap_income_eligible: true
+    nj_ccap: 501.24
+
+- name: Countable income entered for the year at the February 2026 exit limit for twelve people.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      family: {members: [a, b]}
+    households:
+      family: {members: [a, b], state_code: {2026: NJ}}
+    spm_units:
+      family: {members: [a, b], spm_unit_size: {2026: 12}, nj_ccap_enrolled: true, nj_ccap_countable_income: {2026: 201991}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229 (2025-2026): the exit limit for twelve is 201991.
+    # Plan p. 41, 3%: 12000 / 12 - 201991 * 3% / 12 = 495.0225.
+    nj_ccap_income_eligible: true
+    nj_ccap: 495.02
+
+- name: An exit limit entered for the year for two and for twelve people.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 30}, employment_income: {2026: 84962}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      c: {age: {2026: 30}, employment_income: {2026: 84962.01}, weekly_hours_worked_before_lsr: {2026: 40}}
+      d: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      e: {age: {2026: 30}, employment_income: {2026: 214724}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      equal: {members: [a, b]}
+      high: {members: [c, d]}
+      twelve: {members: [e, f]}
+    households:
+      equal: {members: [a, b], state_code: {2026: NJ}}
+      high: {members: [c, d], state_code: {2026: NJ}}
+      twelve: {members: [e, f], state_code: {2026: NJ}}
+    spm_units:
+      equal: {members: [a, b], nj_ccap_enrolled: true, nj_ccap_smi: {2026: 84962}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      high: {members: [c, d], nj_ccap_enrolled: true, nj_ccap_smi: {2026: 84962}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      twelve: {members: [e, f], spm_unit_size: {2026: 12}, nj_ccap_enrolled: true, nj_ccap_smi: {2026: 214724}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # A family at the entered limit stays, and a family a cent above it does not.
+    # CC-236, 5%: 12000 / 12 - 84962 * 5% / 12 = 645.9917.
+    # 12000 / 12 - 214724 * 5% / 12 = 105.3167.
+    nj_ccap_income_eligible: [true, false, true]
+    nj_ccap: [645.99, 0, 105.32]
+
+- name: Two earners at the April 2026 exit limit when one wage shares its 32-bit number with the next cent.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 39}, employment_income: {2026: 135000.51}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 40}, employment_income: {2026: 4243.49}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: {2026: NJ}}
+    spm_units:
+      family: {members: [a, b, c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229: 135000.51 + 4243.49 = 139244, the exit limit for four.
+    # 135000.51 and 135000.52 are both stored as 135000.515625.
+    # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
+    nj_ccap_income_eligible: true
+    nj_ccap: 419.82
