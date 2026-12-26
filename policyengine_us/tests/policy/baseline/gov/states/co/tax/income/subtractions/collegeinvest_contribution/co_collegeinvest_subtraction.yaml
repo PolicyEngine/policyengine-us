@@ -74,7 +74,7 @@
         members: [parent, child]
         state_code: CO
   output:
-    # Only the parent's count applies: min(35,000, 1 * 26,200) = 26,200.
+    # Only the parent's payment and count apply: min(30,000, 1 * 26,200) = 26,200.
     co_collegeinvest_subtraction: 26_200
 
 - name: Negative contributions cannot offset other Colorado subtractions
@@ -207,3 +207,71 @@
   output:
     # min(payment, 2 * 39,200) caps the subtraction at 78,400.
     co_collegeinvest_subtraction: [78_399.99, 78_400, 78_400]
+
+- name: A dependent's payment cannot use the parent's unused limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 150_000
+        count_529_contribution_beneficiaries: 2
+        investment_in_529_plan_indv: 26_200
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+        investment_in_529_plan_indv: 26_200
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # The parent paid $13,100 for each of two beneficiaries.
+    co_collegeinvest_subtraction: 26_200
+
+- name: A negative payment cannot reduce the other spouse's payment
+  period: 2026
+  input:
+    people:
+      first:
+        investment_in_529_plan_indv: 35_000
+      second:
+        investment_in_529_plan_indv: -5_000
+    tax_units:
+      unit:
+        members: [first, second]
+        filing_status: JOINT
+    households:
+      home:
+        members: [first, second]
+        state_code: CO
+  output:
+    co_collegeinvest_subtraction: 35_000
+
+- name: An entered return total stands even when it equals all members' payments
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        investment_in_529_plan_indv: 10_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        investment_in_529_plan_indv: 8_000
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 18_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_collegeinvest_subtraction: 18_000

@@ -13,7 +13,8 @@ class co_collegeinvest_subtraction(Variable):
         "The joint limit applies to the couple together. A beneficiary funded "
         "by both spouses counts once, so enter that beneficiary in "
         "count_529_contribution_beneficiaries for one spouse only. A "
-        "dependent's count is left out."
+        "dependent's count and payments are left out. An entered tax unit "
+        "total replaces individual payments."
     )
     definition_period = YEAR
     reference = (
@@ -25,7 +26,13 @@ class co_collegeinvest_subtraction(Variable):
     defined_for = StateCode.CO
 
     def formula(tax_unit, period, parameters):
-        investment_amount = tax_unit("investment_in_529_plan", period)
+        if has_input_for_period(tax_unit.simulation, "investment_in_529_plan", period):
+            investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
+        else:
+            person = tax_unit.members
+            payments = person("investment_in_529_plan_indv", period).astype(float)
+            filers = ~person("is_tax_unit_dependent", period)
+            investment_amount = tax_unit.sum(max_(payments.round(2), 0) * filers)
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution
@@ -33,4 +40,4 @@ class co_collegeinvest_subtraction(Variable):
             tax_unit, period, ["count_529_contribution_beneficiaries"]
         )
         cap = p.max_amount[tax_unit("filing_status", period)] * max_(beneficiaries, 1)
-        return min_(max_(investment_amount, 0), cap)
+        return min_(investment_amount, cap)
