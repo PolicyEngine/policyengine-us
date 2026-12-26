@@ -1,3 +1,10 @@
+## [2.284.6] - 2026-12-26
+
+### Changed
+
+- Clarified that Ohio households should report PIPP Plus enrollment only for the utility that supplies their main heat. Enrollment for electricity alone does not reduce HEAP payments for a gas-heated home.
+
+
 ## [2.284.5] - 2026-12-26
 
 ### Fixed
