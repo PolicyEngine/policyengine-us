@@ -157,3 +157,72 @@
     ssi_qualifying_quarters_earnings: 39
   output:
     ca_marin_general_relief: 387
+
+- name: One spouse's SSI ends in January and the other's CAPI starts in February
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 40
+        ca_capi_person:
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+      second:
+        age: 42
+        ssi:
+          2026-01: 300
+    households:
+      household:
+        members: [first, second]
+        in_marin: true
+    families:
+      family:
+        members: [first, second]
+        is_married: true
+    spm_units:
+      unit:
+        members: [first, second]
+        ca_capi_eligible: true
+        spm_unit_paycheck_withholdings: 0
+  output:
+    ca_marin_general_relief:
+      2026-01: 87  # Only one spouse qualifies, 387 - 300.
+      2026-02: 336  # Both qualify, 636 - 300.
+      2026-12: 336
+
+- name: January SSI reduces the couple's grant only in January
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 40
+      second:
+        age: 42
+        ssi:
+          2026-01: 300
+    households:
+      household:
+        members: [first, second]
+        in_marin: true
+    families:
+      family:
+        members: [first, second]
+        is_married: true
+    spm_units:
+      unit:
+        members: [first, second]
+        spm_unit_paycheck_withholdings: 0
+  output:
+    ca_marin_general_relief:
+      2026-01: 87  # Only one spouse qualifies, 387 - 300.
+      2026-02: 636
+      2026-12: 636
