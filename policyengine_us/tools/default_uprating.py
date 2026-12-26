@@ -142,6 +142,19 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "wa_pte_assessor_approved_value",
 }
 
+# An uprater scales an earlier dated input into later periods. Without an
+# uprater or calculate_output, Core carries the latest input forward.
+NO_DEFAULT_UPRATING_DATED_FLOWS = {
+    # Missouri deducts each recovery in the month the board withholds it.
+    "railroad_benefits_overpayment_withheld",
+    # Railroad lump sums belong to the period entered.
+    "railroad_benefits_retroactive_lump_sum",
+    "railroad_benefits_nonretroactive_lump_sum",
+    "railroad_benefits_lump_sum_received",
+    # DC CCSP deducts nonrecurrent payments in the year entered.
+    "dc_ccsp_nonrecurrent_railroad_benefits",
+}
+
 
 # Data-year amounts are flows stated for one past year, so no index may move
 # them when a file is extended or a later year is calculated.
@@ -165,6 +178,7 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in NO_DEFAULT_UPRATING_DATED_FLOWS
             and variable.name not in DATA_YEAR_AMOUNTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))

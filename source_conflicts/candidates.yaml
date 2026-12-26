@@ -24562,6 +24562,38 @@ candidates:
   state: unreviewed
   note: PE-US follows the statute and the 2026 instructions; va_low_income_tax_credit_agi_eligible.py tests family_agi
     <= fpg, so a family exactly at the guideline qualifies.
+- id: us-va:ccsp-lump-sum-income
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Does Virginia's Child Care Subsidy Program leave every lump sum out of income, as its guidance manual says,
+    or only the lump sums its regulation names?
+  sources:
+  - kind: regulation
+    citation: 8 VAC 20-790-40(H)
+    url: https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/
+  - kind: manual
+    citation: Virginia Child Care Subsidy Program Guidance Manual (May 3, 2023) section 3.4 F(13)
+    url: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=60
+  readings:
+    statute: No statute is supplied; 8 VAC 20-790-40(H) "includes all earned and unearned income received by the family
+      except the following" and, among lump sums, lists "Lump sum child support arrears payments" and "Lump sum
+      insurance payments". Other lump sums count.
+    other: Manual section 3.4 F(13) leaves out "All lump sum payments".
+  example: A family with $24,000 of wages and $18,000 of railroad benefits, of which $6,000 is a retroactive lump sum
+    and $3,000 another lump sum, has $2,750 a month of countable income under the manual. Counting the whole $18,000
+    under the regulation, spread over the year, gives $3,500 a month.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/ccsp/income/countable_income/unearned_sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10764
+  state: open
+  note: The model follows the manual for railroad lump sums. Cases 10 and 11 of va_ccsp_countable_income.yaml pin that
+    reading. PolicyEngine has recorded no ruling. The first year is that of the manual's date and of the model's income
+    list. TheAxiomFoundation/rulespec-us#2142 quotes both texts.
 - id: us-va:snap-child-support-exclusion
   program: snap
   years:
