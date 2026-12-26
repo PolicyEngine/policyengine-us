@@ -538,3 +538,22 @@
     ar_liheap_countable_income: [29_520, 29_532, 38_604, 38_616, 38_604, 38_616, 56_772, 56_784]
   output:
     ar_liheap_matrix_amount: [87, 80, 66, 0, 70, 66, 67, 66]
+
+# FFY 2026 manual section 6.1 (page 73): the primary fuel's matrix sets the benefit "unless the applicant
+# requests their benefit be applied totally to their secondary energy source", which then sets
+# it. FFY 2027 matrices, row 0-69, column 1&2: Electric 266, Propane 437, Natural Gas 339, Fuel
+# Oil 442 (also kerosene), Wood & Other 318. NONE and UNSPECIFIED make no request. The propane
+# household that asks for electricity gets the Electric amount.
+- name: Case 21, a request to be paid on the secondary heating fuel uses that fuel's matrix.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AR, AR, AR, AR, AR, AR, AR]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, PROPANE]
+    ar_liheap_requested_secondary_heating_type: [NONE, UNSPECIFIED, PROPANE, NATURAL_GAS, FUEL_OIL,
+      KEROSENE, WOOD, ELECTRICITY]
+    ar_liheap_household_size: [1, 1, 1, 1, 1, 1, 1, 1]
+    ar_liheap_countable_income: [0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ar_liheap_matrix_amount: [266, 266, 437, 339, 442, 442, 318, 266]

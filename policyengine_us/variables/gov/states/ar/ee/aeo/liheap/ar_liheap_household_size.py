@@ -10,11 +10,13 @@ class ar_liheap_household_size(Variable):
     documentation = (
         "Number of citizens and qualified noncitizens in the household. Other "
         "members' otherwise countable income remains included in full. The "
-        "FFY 2025 manual's composition rule is corroborated by the current "
+        "FFY 2026 manual's composition rule is corroborated by the current "
         "rights statement of a state-designated LIHEAP subgrantee."
     )
     reference = (
-        # FFY 2025 manual sections 4.4-4.4.1; no FY2026 manual was found.
+        # FFY 2026 manual sections 4.4-4.4.1.
+        "https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=43",
+        # FFY 2025 manual sections 4.4-4.4.1, the same rule.
         "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=52",
         # Current operator's rights statement, item 9; no revision date shown.
         "https://www.cscdc.net/rights-responsibilities-of-liheap-applicants/",

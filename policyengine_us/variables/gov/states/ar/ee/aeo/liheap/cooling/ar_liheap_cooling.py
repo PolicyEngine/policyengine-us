@@ -9,8 +9,10 @@ class ar_liheap_cooling(Variable):
     label = "Arkansas LIHEAP summer regular cooling benefit"
     defined_for = "ar_liheap_cooling_eligible"
     reference = (
-        # FFY 2025 manual section 6.1: the Electricity Matrix is "used for both
-        # Winter and Summer Regular Assistance". No FY2026 manual was found.
+        # FFY 2026 manual section 6.1: the Electricity Matrix is "used for both
+        # Winter and Summer Regular Assistance".
+        "https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=73",
+        # FFY 2025 manual section 6.1, the same rule.
         "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=78",
         # FY2027 Electric matrix, headed "(WINTER & SUMMER)".
         # PDF pages 1-2

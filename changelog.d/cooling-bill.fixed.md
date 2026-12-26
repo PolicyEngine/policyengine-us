@@ -1,0 +1,1 @@
+Pay Louisiana, Georgia and Arkansas LIHEAP cooling to households with their own electric bill, without a separately reported cooling cost, and let Arkansas households report a request to be paid on their secondary heating fuel and other medical deductions from Social Security.

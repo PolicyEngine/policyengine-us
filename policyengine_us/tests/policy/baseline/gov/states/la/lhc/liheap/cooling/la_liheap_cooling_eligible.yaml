@@ -2,7 +2,8 @@
 # share their requirements (Section 3.6, page 33), responsibility covers "heating and
 # cooling costs" (Section 3.6 E, page 41), and a cooling utility allowance greater
 # than the bill makes a subsidized household ineligible unless a member is 60 or
-# older (Section 4.1 C, pages 46-47). Wages of 15,080 are full-time work at the
+# older (Section 4.1 C, pages 46-47). A copy of the energy bill shows responsibility
+# (page 42), so an electric bill needs no separate cooling cost. Wages of 15,080 are full-time work at the
 # federal 7.25 minimum wage, under the FFY2026 size-one limit of 30,618; electricity
 # of 1,740 is 145 a month, near the EIA 2024 Louisiana average residential bill of
 # 140.96 a month.
@@ -135,7 +136,7 @@
     # test fails (Section 4.1 C.1).
     la_liheap_cooling_eligible: [false]
 
-- name: Case 8, a renter who pays the utilities separately and has no cooling cost is ineligible.
+- name: Case 8, a renter who pays the utilities separately and has no electric bill or cooling cost is ineligible.
   period: 2026
   input:
     state_code: [LA]
@@ -150,6 +151,41 @@
     rent: [12_768]
     receives_housing_assistance: [false]
   output:
-    # The rent does not include energy costs and there is no cooling cost, so
-    # the responsibility test fails; the household is not subsidized.
+    # The rent does not include energy costs, and there is no electric bill or
+    # cooling cost, so the responsibility test fails; the household is not
+    # subsidized.
     la_liheap_cooling_eligible: [false]
+
+- name: Case 9, any electric bill of the household's own shows responsibility, whatever the heating fuel.
+  period: 2026
+  input:
+    state_code: [LA, LA, LA, LA]
+    age: [40, 40, 40, 40]
+    employment_income_before_lsr: [15_080, 15_080, 15_080, 15_080]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, UNSPECIFIED, NATURAL_GAS]
+    gas_expense: [900, 900, 0, 900]
+    has_cooling_expense: [false, false, false, false]
+    # No bill, a cent, and 145 a month twice.
+    pre_subsidy_electricity_expense: [0, 0.01, 1_740, 1_740]
+  output:
+    # The first household pays only for gas, and "the primary source of energy
+    # for cooling is electricity" (Section 4.1, page 43).
+    la_liheap_cooling_eligible: [false, true, true, true]
+
+- name: Case 10, a subsidized household with only an electric bill needs a bill above its utility allowance.
+  period: 2026
+  input:
+    state_code: [LA, LA, LA, LA]
+    # The last member is 60, and applicants 60 or older are exempt from the
+    # allowance test (Section 4.1 C.1, page 46).
+    age: [40, 40, 40, 60]
+    employment_income_before_lsr: [15_080, 15_080, 15_080, 15_080]
+    receives_housing_assistance: [true, true, true, true]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    has_cooling_expense: [false, false, false, false]
+    pre_subsidy_electricity_expense: [1_739.99, 1_740, 1_740.01, 1_739.99]
+    # A utility allowance of 145 a month.
+    hud_utility_allowance: [1_740, 1_740, 1_740, 1_740]
+  output:
+    # Energy cost -0.01, 0 and 0.01; the 60-year-old's is the whole bill.
+    la_liheap_cooling_eligible: [false, false, true, true]

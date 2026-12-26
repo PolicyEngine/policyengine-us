@@ -599,3 +599,46 @@
     ar_liheap_eligible: [true, true]
     ar_liheap_matrix_amount: [0, 0]
     ar_liheap: [0, 0]
+
+# FY2026 size one: the chart's monthly limit is $2,347. Social Security 31_200 less Part B
+# 2_434.80 is 28_765.20. Another medical deduction of 595.19, 595.20 and 595.21 leaves 28_170.01,
+# 28_170.00 and 28_169.99, or 2_347.501, 2_347.50 and 2_347.499 a month, which round to 2_348,
+# 2_348 and 2_347 (FFY 2026 manual page 49). The Natural Gas row 2130-2347 pays 68 for 1&2.
+- name: Case 21, a medical deduction taken from Social Security brings a retiree under the income limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AR, AR]
+    age: [70, 70, 70]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0]
+    ar_tea: [0, 0, 0]
+    social_security: [31_200, 31_200, 31_200]
+    medicare_part_b_premium: [2_434.8, 2_434.8, 2_434.8]
+    ar_liheap_other_medical_deductions: [595.19, 595.2, 595.21]
+    is_medicaid_eligible: [false, false, false]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900, 900]
+  output:
+    ar_liheap_countable_income: [28_176, 28_176, 28_164]
+    ar_liheap: [0, 0, 68]
+
+# FFY 2027 row 0-69, column 1&2. The household heats mainly with electricity, has a propane
+# heater, and asks for its whole winter benefit on propane: 437 in place of 266. Summer pays
+# electric benefits only (FFY 2026 manual section 2.1, page 20), so the cooling grant stays 266.
+- name: Case 22, a request to be paid on propane changes the winter benefit and not the summer grant.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AR]
+    age: [45, 45]
+    immigration_status: [CITIZEN, CITIZEN]
+    ssi: [0, 0]
+    ar_tea: [0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    pre_subsidy_electricity_expense: [1_800, 1_800]
+    bottled_gas_expense: [600, 600]
+    ar_liheap_requested_secondary_heating_type: [NONE, PROPANE]
+  output:
+    ar_liheap: [266, 437]
+    ar_liheap_cooling: [266, 266]

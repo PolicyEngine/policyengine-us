@@ -1354,7 +1354,7 @@ programs:
         variable: ar_liheap
         parameter_prefix: gov.states.ar.ee.aeo.liheap
         verified_years: "2025-2027"
-        notes: FY2025-FY2027 regular heating matrices and income limits are checked; income rules follow the FFY 2025 manual (no later manual was found), and other years are unverified. Summer cooling is the separate Arkansas LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2025-FY2027 regular heating matrices and income limits are checked, and the income rules against the FFY 2025 and FFY 2026 manuals (no FFY 2027 manual was found); other years are unverified. A household can ask to be paid on its secondary heating fuel. Leaves out income Arkansas counts that has no input of its own (adoption assistance, foster care payments, HUD utility payments, housing allowances paid as compensation, inheritances, jury duty pay, royalties, cryptocurrency, crowd-funding, executor fees and Trade Adjustment Assistance). Summer cooling is the separate Arkansas LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
       - state: AR
         status: partial
         name: Arkansas LIHEAP cooling
@@ -1362,7 +1362,7 @@ programs:
         variable: ar_liheap_cooling
         parameter_prefix: gov.states.ar.ee.aeo.liheap
         verified_years: "2025-2027"
-        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on the electric bill or, for unsubsidized renters, through utilities included in rent. Summer crisis and equipment are out of scope.
+        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on the household's own electric bill or, for unsubsidized renters, through utilities included in rent. The income test is heating's and leaves out the same income. Does not exclude a subsidized household whose utility allowance or stipend covers its whole bill, because no input says which bills the subsidy can pay. Summer crisis and equipment are out of scope.
       - state: AZ
         status: partial
         name: Arizona LIHEAP
@@ -1402,7 +1402,7 @@ programs:
         variable: ga_liheap
         parameter_prefix: gov.states.ga.dfcs.liheap
         verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular heating, with the published fuel matrix and the bundled-utility rental payment. Regular cooling is the separate Georgia LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2025-FY2026 regular heating, with the published fuel matrix and the bundled-utility rental payment. Leaves out income Georgia counts that has no input of its own (royalties, payments from mortgage or sales contracts, military allotments, training and Job Corps allowances, blood sales and irregular income). Counts roomer and boarder payments entered as rental income in full, without the $30 and $70 a month Georgia excludes. FY2027 uses the FY2026 matrix and its Level I income cutoffs, because no FY2027 matrix was found. Regular cooling is the separate Georgia LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
       - state: GA
         status: partial
         name: Georgia LIHEAP cooling
@@ -1410,7 +1410,7 @@ programs:
         variable: ga_liheap_cooling
         parameter_prefix: gov.states.ga.dfcs.liheap
         verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. Crisis cooling and air-conditioner purchase are out of scope.
+        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test, for households with their own electric bill or cooling costs, or with all utilities in unsubsidized rent. The income test leaves out the income listed in the Georgia LIHEAP entry. FY2027 uses the FY2026 matrix and its Level I income cutoffs, because no FY2027 matrix was found. Crisis cooling and air-conditioner purchase are out of scope.
       - state: HI
         status: partial
         name: Hawaii LIHEAP
@@ -1548,7 +1548,7 @@ programs:
         variable: la_liheap
         parameter_prefix: gov.states.la.lhc.liheap
         verified_years: "2026"
-        notes: FY2026 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
+        notes: FY2026 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. Leaves out income Louisiana counts that has no input of its own (royalties, jury duty pay, military family allotments, training stipends and informal income). The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
       - state: LA
         status: partial
         name: Louisiana LIHEAP cooling
@@ -1556,7 +1556,7 @@ programs:
         variable: la_liheap_cooling
         parameter_prefix: gov.states.la.lhc.liheap
         verified_years: "2026"
-        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with cooling costs or utilities included in rent. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
+        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with their own electric bill or cooling costs, or with utilities included in rent. The income test leaves out the income listed in the Louisiana LIHEAP entry. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
       - state: MD
         status: partial
         name: Maryland MEAP

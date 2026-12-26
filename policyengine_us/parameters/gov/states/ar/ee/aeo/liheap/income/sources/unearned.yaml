@@ -15,6 +15,11 @@ description: Arkansas uses these sources as unearned income under the Low Income
 # (page 168). Appendix F also excludes irregular income that does not exceed
 # $90 in a three-month period (page 162); annual inputs cannot identify such
 # receipts, so they are counted.
+# The FFY 2026 manual counts the same sources (Appendix F, pages 154-167) and
+# adds housing allowances paid as compensation, such as a minister's (page 160),
+# which have no input. It excludes VA Aid and Attendance (page 154), which
+# veterans_benefits cannot separate, so it is counted when reported there. Its
+# Appendix E counts HUD utility payments of $50.00 or more (page 153).
 values:
   2024-10-01:
     - total_unemployment_compensation
@@ -66,5 +71,7 @@ metadata:
       href: https://liheapch.acf.gov/docs/2025/state-plans/AR_Plan_2025.pdf#page=5
     - title: "Arkansas FFY 2025 LIHEAP Policy and Procedures Manual, Appendices E and F #page 155-163,165-168"
       href: https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=155
+    - title: "Arkansas FFY 2026 LIHEAP Policy and Procedures Manual, Appendices E and F #page 153-167"
+      href: https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=153
     - title: Arkansas LIHEAP Application LIHEAP 9495 R 11/2025, Section III Household Income
       href: https://www.adeq.state.ar.us/energy/assistance/pdfs/fillable_aeo-9495_liheap-long-application.pdf#page=2
