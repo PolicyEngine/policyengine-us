@@ -504,6 +504,37 @@ candidates:
     no published federal approval, refusal or finding on HB 302, so the condition for $490 isn''t shown to be met. A
     department notice of a higher 2027 maximum would reopen this. The model doesn''t yet apply the yearly increase in
     any year, so its amounts after 2027 follow neither reading.'
+- id: us-al:2021-recomputed-eitc-amounts
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Does Alabama recompute the earned income credit using the indexed 2021 amounts or the 2020 tables?
+  sources:
+  - kind: statute
+    citation: Alabama Act 2022-37 §1
+    url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2022RS/PrintFiles/HB231-Enr.pdf#page=2
+  - kind: statute
+    citation: 26 USC §32(j)
+    url: https://www.law.cornell.edu/uscode/text/26/32#j
+  - kind: guidance
+    citation: Rev. Proc. 2020-45 §3.07(1)
+    url: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
+  - kind: worksheet
+    citation: 2021 Alabama Form 40 Federal Income Tax Deduction Worksheet, Part II, line 8b
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40abk.pdf#page=20
+  readings:
+    statute: Apply the Code in effect on December 31, 2020, including its inflation adjustments for 2021.
+    other: Use the 2020 EIC worksheets and tables with 2021 income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/pinned_tbs.py
+    - policyengine_us/variables/gov/states/al/tax/income/deductions/federal_income_tax/al_federal_income_tax_deduction.py
+    prs: []
+  state: unreviewed
+
 - id: us-al:federal-tax-deduction-credit-list
   program: income-tax
   years:
@@ -540,6 +571,40 @@ candidates:
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
     the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked. From 2022 the
     list reads the federal total of refundable credits in place of the credits' names.
+- id: us-al:vehicle-loan-interest-phaseout
+  program: income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does federal modified AGI or Alabama AGI phase out the vehicle loan interest deduction?
+  sources:
+  - kind: statute
+    citation: Ala. Code §40-18-15(a)(2)
+    url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: regulation
+    citation: Ala. Admin. Code r. 810-3-15-.03(1)
+    url: https://admincode.legislature.state.al.us/api/chapter/810-3-15#page=3
+  - kind: statute
+    citation: 26 U.S.C. 163(h)(4)(C)
+    url: https://uscode.house.gov/us/usc/t26/s163/#h-4-C
+  - kind: instructions
+    citation: 2025 Alabama Form 40 booklet, Schedule A line 11c, Qualified Vehicle Loan Interest Worksheet, line 3
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=31
+  readings:
+    statute: Alabama limits interest to the amount allowable for federal income tax purposes.
+      Section 163 uses federal modified AGI to reduce the capped interest.
+    other: The worksheet starts with Form 40 line 10, Alabama AGI. It uses the same $10,000 cap
+      and $200 reduction for each $1,000 or fraction above $100,000 ($200,000 jointly).
+  example: A single filer with $4,000 of interest, $105,000 of federal modified AGI and $90,000
+    of Alabama AGI can deduct $3,000 federally. The worksheet allows $4,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/al/tax/income/deductions/itemized/al_investment_interest.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13113
+  state: unreviewed
 - id: us-al:ira-deduction-income-limit
   program: income-tax
   years:
@@ -2627,6 +2692,77 @@ candidates:
     gives $20, and the plan''s $3 caps it. Which reading applies is not settled. Below 101% the state plan waives the
     emergency copayment when the child is admitted to the hospital and section 320.1 doesn''t, so an admitted child owes
     nothing; the model has no admission input and charges the emergency copayment on every visit.'
+- id: us-co:chp-plus-mco-copays-below-rule-schedule
+  program: chip
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Colorado CHP+ member owe the full statewide copayment when the member's managed care plan
+    charges less?
+  sources:
+  - kind: statute
+    citation: C.R.S. 25.5-8-107(1)(c), 2025 title 25.5, PDF page 456
+    url: https://olls.info/crs/crs2025-title-25.5.pdf#page=456
+  - kind: regulation
+    citation: 10 CCR 2505-3 section 320.1, pages 22 to 25
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12687&fileName=10%20CCR%202505-3#page=22
+  - kind: guidance
+    citation: HCPF Denver Health CHP+ contract 23-176731A5, Exhibit B-4 section 11.10.1, PDF page 80
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=80
+  - kind: guidance
+    citation: HCPF Denver Health CHP+ contract 23-176731A5, Exhibit H, Covered Services and Copayments, PDF page 168
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=168
+  - kind: guidance
+    citation: HCPF responses to Joint Budget Committee questions for FY 2026-27, question 103, page 109
+    url: https://web.archive.org/web/20260822054659id_/https://hcpf.colorado.gov/sites/hcpf/files/FY26-27%20HCPF%20JBC%20Hearing%20Question%20Responses-B.pdf#page=109
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, October 2021, Spanish
+    url: https://web.archive.org/web/20240627021414id_/https://www.denverhealthmedicalplan.org/sites/default/files/2021-10/CHP%2B%20Member%20Handbook_2021_SPA_v2_508_10-29-21.pdf
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, February 2024, PDF page 38
+    url: https://web.archive.org/web/20240715084140id_/https://www.denverhealthmedicalplan.org/sites/default/files/2024-02/CHP%2B%20Member%20Handbook_2024_Eng_Final_508_2-28-24.pdf#page=38
+  - kind: guidance
+    citation: Denver Health CHP+ Member Handbook, June 2025 revision, PDF page 39
+    url: https://web.archive.org/web/20260104082103id_/https://www.denverhealthmedicalplan.org/sites/default/files/resources/document/CHP%2B%20Member%20Handbook_2024_Eng_508_6-25-25.pdf#page=39
+  - kind: guidance
+    citation: Kaiser Permanente CHP+ Evidence of Coverage, July 2024, page 16
+    url: https://web.archive.org/web/20240630144028id_/https://healthy.kaiserpermanente.org/content/dam/kporg/final/documents/health-plan-documents/coverage-information/chp-plus-eoc-co-en.pdf#page=16
+  - kind: guidance
+    citation: Rocky Mountain Health Plans CHP+ Member Handbook, August 2023, pages 18 to 20
+    url: https://web.archive.org/web/20240216173549id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=18
+  - kind: guidance
+    citation: Rocky Mountain Health Plans CHP+ Member Handbook, January 2025, pages 21 and 22
+    url: https://web.archive.org/web/20260424070803id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=21
+  - kind: guidance
+    citation: Rocky Mountain Health Plans Care Provider Manual, April 2026, PDF page 66
+    url: https://www.uhcprovider.com/content/dam/provider/docs/public/admin-guides/comm-plan/CO-RMHP-Care-Provider-Manual.pdf#page=66
+  readings:
+    statute: The department must design and implement a structure of copayments due to providers of managed
+      health-care plans. The statute does not set the amounts.
+    regulation: Section 320.1 says the listed copayments "shall be due for enrollees at the time of service".
+      Read as fixed charges, the full amounts apply regardless of plan.
+    other: Section 11.10.1 authorizes the contractor to charge up to the amounts in Exhibit H. HCPF reports that
+      the plans "each have their own copay structure" and that Denver Health and Kaiser collect no copays.
+      The member documents give the amounts the plans charge, including zero.
+  example: In 2024 a Denver Health child at 175% of the poverty line has $300 in each of nine services. Fixed
+    charges of $30 ER, $20 urgent care, $15 ambulance, $20 inpatient, four times $5 and a $6.50 mean prescription
+    copay total $111.50, leaving $2,588.50 of savings. Denver Health charges $0, leaving $2,700.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/managed_care_limit.yaml
+    - policyengine_us/variables/gov/states/co/hcpf/chp/co_chp.py
+    - policyengine_us/tests/policy/baseline/gov/states/co/hcpf/chp/co_chp.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12144
+  state: ruled
+  note: HCPF's reading fits the statutory delegation. The statewide schedule supplies the default and ceiling.
+    Use a lower amount only when the member's plan is specified. For Rocky Mountain's no-copay level the member
+    handbooks give $0 for emergency care, which controls over the provider manual's $3. Cases 21 through 25 in
+    co_chp.yaml, "Rocky Mountain inpatient and ER copays in 2025" and "Different CHP+ medical plans and copay
+    levels in one calculation" cover the lower charges, fallback and ceiling. The income bands are a separate
+    question in us-co:chp-plus-copay-income-bands. Section 320.1(C) starts the $5 office and $30 ER band at
+    151% of poverty, Exhibit H at 157%. The annual calculation uses 157% in 2023 and 156% from 2024.
 - id: us-co:claim-of-right-subtraction-practice
   program: income-tax
   years:
@@ -4290,7 +4426,7 @@ candidates:
     url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
   readings:
     statute: Section 178 raises the application limit to 225% of FPL and the upper limit at redetermination to 325% of FPL on October 1, 2026. The dated DSS income table gives the same percentages.
-    other: The handbook gives a 185% application limit and a 200% phase-out ceiling. The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
+    other: The handbook gives a 185% application limit and describes Tier 2 as "Income over 200% of the FPL". The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
   example: A family of two applying in October 2026 with monthly countable income of $4,059 meets the 225% limit in the Act and DSS table. The handbook's 185% limit applied to the $1,804 monthly poverty guideline would give $3,337 after whole-dollar rounding.
   pe_us:
     follows: statute
@@ -6831,6 +6967,50 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12136
   state: ruled
   note: The statute names no tax year, so the model counts the tax unit's dependents in the year it computes. It therefore also counts a child born in the claim year before the claim, whom no preceding-year return could have claimed. The readings agree for a claimant who claimed the same dependents on the preceding year's return.
+- id: us-id:chip-premium-income-tiers
+  program: chip
+  years:
+    from: 2015
+    type: calendar
+  question: At what income levels do Idaho's $10 and $15 monthly CHIP premiums per child begin?
+  sources:
+  - kind: regulation
+    citation: IDAPA 16.03.18.200.01 and .02, 2015 archive, page 4, which the rule's own note dates to March 29, 2010
+    url: https://adminrules.idaho.gov/rules/2015%20Archive/16/0318.pdf#page=4
+  - kind: regulation
+    citation: IDAPA 16.03.18.200.01 and .02, 2024 archive, page 3, through June 30, 2025
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/2024%20Archive/16/160318.pdf#page=3
+  - kind: statute
+    citation: Idaho HB 345 (2025), section 2 (Idaho Code 56-2203(2)(c)), page 2, and section 10 (repeal of IDAPA 16.03.18), page 10
+    url: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0345.pdf#page=2
+  - kind: plan
+    citation: Idaho CHIP State Plan ID-21-0006, sections 8.2.1 and 8.2.3, PDF pages 114-115
+    url: https://www.medicaid.gov/CHIP/Downloads/ID/ID-21-0006.pdf#page=114
+  - kind: guidance
+    citation: Idaho DHW, Idaho Medicaid and CHIP Public Schedule of Premiums and Cost-sharing Requirements, October 28, 2025, SCHIP row, page 1
+    url: https://publicdocuments.dhw.idaho.gov/WebLink/ElectronicFile.aspx?docid=19934&dbid=0&repo=PUBLIC-DOCUMENTS#page=1
+  readings:
+    statute: IDAPA 16.03.18.200 and the DHW schedule charge $10 above 133% through 150% of the federal poverty
+      guideline and $15 above 150% through 185%. Idaho Code 56-2203(2)(c) refers to existing Medicaid cost-sharing
+      without specifying income bands.
+    other: CHIP State Plan section 8.2.1 charges $10 above 142% of the federal poverty level and adds $5 for dental
+      services at or above 150%, for a total of $15 at exactly 150%.
+  example: In 2026 an Idaho parent and one CHIP-eligible child with $30,296 of income are at 140% of the $21,640
+    poverty guideline. The DHW schedule charges $10 x 12 = $120 a year. The State Plan charges $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/id/hhs/chip/premium/per_child.yaml
+    - policyengine_us/variables/gov/states/id/hhs/chip/id_chip_premium.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12156
+  state: open
+  note: >-
+    PolicyEngine has recorded no ruling. The proposed reading, which the model follows from 2015, is the regulation
+    and then the DHW schedule. The regulation governed until HB 345 section 10 voided it on July 1, 2025. Since then
+    no statute or rule specifies the bands, so the administering agency's published schedule would break the tie.
+    State Plan section 8.2.3 (PDF page 115) says, "The Department complies with the requirements of 42CFR 447.57 by
+    posting a public schedule on its website at healthandwelfare.idaho.gov."
 - id: us-ia:ui-requalifying-other-state-work
   program: unemployment-insurance
   years:
@@ -7357,6 +7537,71 @@ candidates:
     component (31) and an unearned component (38), which cannot represent a cell that departs from that sum. Issue
     10471, which encodes the full 21 x 21 table, will make PE-US follow the ruling. The other 440 cells of the
     regulation and the chart agree.'
+- id: us-il:ipass-assist-2023-guideline-year
+  program: ipass-assist
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Which federal poverty guidelines set the Illinois Tollway I-PASS Assist income limit in 2023?
+  sources:
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist summary, updated June 10, 2023, Eligibility Criteria (PDF page 1)
+    url: https://agency.illinoistollway.com/documents/20184/1344218/2023-06_IPASS%20Assist%20One%20Pager.pdf/11051bbf-1809-6d1b-de08-90ba3d931b23#page=1
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications, archived June 29, 2023
+    url: https://web.archive.org/web/20230629133120/https://illinoistollway.com/assist
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications, archived June 24, 2022
+    url: https://web.archive.org/web/20220624012516/https://illinoistollway.com/assist
+  readings:
+    statute: No statutory guideline year is supplied. The dated summary gives $13,590 for one person, matching
+      the 2022 guidelines.
+    other: The June 2023 qualifications page gives $12,880 for one person, matching the 2021 guidelines.
+  example: A single Illinois resident earning $33,975 with no SNAP or TANF meets the summary's limit of
+    $13,590 x 2.5 = $33,975 but exceeds the web page's limit of $12,880 x 2.5 = $32,200.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/il/tollway/ipass_assist/eligibility/fpg_year_lag.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12169
+  state: ruled
+  note: Ruled 2026-12-18. The dated June 10, 2023 summary governs 2023. No statute sets the guideline year, and the
+    June 29, 2023 web table repeats the amounts shown in June 2022. Both tables come from the Tollway, and neither
+    says which table governed applications.
+- id: us-il:ipass-assist-2026-six-person-limit
+  program: ipass-assist
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Is the Illinois Tollway I-PASS Assist income limit for a household of six in 2026 the printed $104,875 or
+    250% of the $43,150 guideline, $107,875?
+  sources:
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist fact sheet, updated May 21, 2026, Qualifications and Eligibility Criteria
+      table (PDF page 1)
+    url: https://agency.illinoistollway.com/documents/d/guest/2026-05_ipass-assist-one-pager-english#page=1
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications
+    url: https://agency.illinoistollway.com/assist
+  readings:
+    statute: No statute is supplied. The fact sheet's table prints $104,875 for a household of six.
+    other: Both sources limit household income to 250% of the federal poverty guidelines, and the table's rows for one
+      to five people each equal 250% of their guideline. For six, $43,150 x 2.5 = $107,875.
+  example: A six-person Illinois household with $107,875 of income and no SNAP or TANF is eligible under the 250% rule
+    and over the printed $104,875 limit.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/il/tollway/ipass_assist/eligibility/fpg_year_lag.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/il/tollway/ipass_assist/il_ipass_assist_income_eligible.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12169
+  state: ruled
+  note: Ruled 2026-12-18. PE-US applies the stated 250% rule to every household size, so six people get $107,875 (Case
+    20 in il_ipass_assist_income_eligible.yaml). The printed cell reads as an arithmetic slip in one row of the table.
 - id: us-il:joint-childless-eitc-dependency-skip
   program: income-tax
   years:
@@ -12006,6 +12251,30 @@ candidates:
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
+- id: us-me:529-subtraction-income-limit
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Can a filer with federal AGI of exactly the limit take the subtraction?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. § 5122(2)(YY)
+    url: https://legislature.maine.gov/statutes/36/title36sec5122.html
+  - kind: guidance
+    citation: NextGen 529 Maine State Tax Deduction
+    url: https://www.nextgenforme.com/maine-state-tax-deduction/
+  readings:
+    statute: The subtraction is denied only when federal AGI exceeds the limit, so a filer at exactly
+      $100,000 ($200,000 joint or head of household) qualifies.
+    other: The plan page requires earnings below those amounts, so the same filer does not qualify.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13113
+  state: unreviewed
 - id: us-me:childless-eitc-age-cap
   program: income-tax
   years:
@@ -12355,6 +12624,29 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
+- id: us-mi:reciprocal-public-pension-private-cap
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does a reciprocal state's public pension reduce the tier one private pension limit?
+  sources:
+  - kind: statute
+    citation: MCL 206.30(1)(f)(i), (ii), (iv) and (9)(a)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30
+  - kind: form
+    citation: Michigan 2025 Form 4884, Section A, lines 12 through 16
+    url: https://www.legislature.mi.gov/Publications/TaxpayerGuide.pdf#page=32
+  readings:
+    statute: Subparagraph (iv) reduces the limit for pensions under (i) but omits reciprocal pensions under (ii).
+    other: Line 13 subtracts all public benefits on line 12 from the remaining limit for private benefits.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mi/tax/income/deductions/retirement/tier_one/mi_retirement_benefits_deduction_tier_one_amount.py
+    prs: []
+  state: unreviewed
 - id: us-mi:fip-earned-income-disregard-cap
   program: tanf
   years:
@@ -13168,7 +13460,7 @@ candidates:
     In 2023, the Legislature moved the exclusion from paragraph (c)(3) to (d)(3), effective for tax years beginning after December 31, 2022.
     We confirmed every final M1SA from 2019 through 2026; no year in that range remained unreachable.
     The final 2026 M1SA moves gambling losses to line 26 and protects only lines 4, 13, and 22 in the line 28 worksheets.
-    The baseline excludes wagering_losses_deduction at mn_itemized_deductions.py lines 68 and 71; the Walz reform does so at mn_walz_hf1938.py lines 136 and 139.
+    The exempt_deds lists in mn_itemized_deductions.py and mn_walz_hf1938.py exclude wagering_losses_deduction from the limitation.
 - id: us-mn:amt-charitable-contribution-floor
   program: income-tax
   years:
@@ -13469,14 +13761,26 @@ candidates:
   - kind: manual
     citation: Missouri LIHEAP Policy and Procedure Manual (October 2025), Renter Household Payment
     url: https://dss.mo.gov/sites/mydss/files/media/pdf/2025/10/liheap-policy-procedure-manual.pdf#page=63
+  - kind: manual
+    citation: Missouri LIHEAP Policy and Procedure Manual (September 2026), Renter Household Payment
+    url: https://dss.mo.gov/sites/mydss/files/media/pdf/2026/09/liheap-policy-procedure-manual.pdf#page=87
+  - kind: plan
+    citation: Missouri FFY2022 LIHEAP State Plan, section 2.3 (8%)
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/MO_Plan_2022.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2023 LIHEAP State Plan, section 2.3 (16%)
+    url: https://liheapch.acf.gov/docs/2023/state-plans/MO_Plan_2023.pdf#page=8
   - kind: plan
     citation: Missouri FFY2026 LIHEAP State Plan, section 2.3
     url: https://liheapch.acf.gov/docs/2026/state-plans/MO_Plan_2026.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2027 LIHEAP State Plan (accepted), section 2.3
+    url: https://liheapch.acf.gov/docs/2027/state-plans/MO_Plan_2027.pdf#page=8
   readings:
     statute: The rule pays no more than 8% of annual rent, not to exceed the maximum Energy Assistance payment;
       RSMo 660.115.2 limits Utilicare renter payments to the lesser of 8% of annual rent or $100.
-    other: The manual and the FFY2024-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
-      the household's size, income and energy source.
+    other: The manual and the FFY2023-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
+      the household's size, income and energy source. The FFY2017-FFY2022 plans pay 8%.
   example: In FFY2026, a renter household paying $500 a month ($6,000 a year) with propane heat in the rent
     receives $480 (8%) under the rule, $495 (16% is $960, capped at propane) under the manual and $100 under the
     Utilicare limit.
@@ -13489,8 +13793,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10438
   state: ruled
   note: 'Ruled 2026-10-21: apply the rule''s 8% of annual rent, capped at the amount for the household''s fuel (the
-    manual''s reading of the maximum Energy Assistance payment). RSMo 660.115.2 is read as limited to payments
-    from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal LIHEAP funds.'
+    manual''s reading of the maximum Energy Assistance payment). Reviewed 2026-12-25 with the
+    FFY2023-FFY2027 plans and the September 2026 manual, and kept: section (13) sets the ceiling itself, and the
+    June 2025 copy of the rule shows no amendment after May 30, 2017, while section (14), which also prints income
+    ranges and a payment table, sets payments using metrics established by the division. RSMo 660.115.2 is read as limited to payments from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal
+    LIHEAP funds.'
 - id: us-mo:liheap-rule-income-ranges-and-payments
   program: liheap
   years:
@@ -14316,6 +14623,61 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11293
   state: unreviewed
   note: PE-US applies the federal limit, after its phase-down, to the real estate taxes that remain once state income tax is removed. The 2018 and 2022-2024 instructions carry the same $10,000 sentence without a line number, and the code before this pull request also limited real estate tax alone.
+- id: us-ms:medicaid-parent-additional-person-limit
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Above eight people, does Mississippi's monthly Medicaid income limit for parents and caretaker relatives rise
+    by $78 for each additional person, as the note under the state's income chart reads literally, or by $78 plus the
+    growth of the five-point disregard, as the approved state plan and 42 CFR 435.603(d)(4) read together?
+  sources:
+  - kind: statute
+    citation: 42 USC 1396a(e)(14)(I), Treatment of portion of modified adjusted gross income
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4), Application of modified adjusted gross income (MAGI)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2
+  - kind: plan
+    citation: 'Mississippi approved Medicaid state plan pages S14-1, AFDC Income Standards (TN 13-0019-MM1, approved 12/31/2013),
+      and S10-1, MAGI-Based Income Methodologies (TN 13-0021-MM3, approved 01/10/2014), effective 01/01/2014 #page 3,39'
+    url: https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=3
+  - kind: manual
+    citation: 'Mississippi DOM Eligibility Policy and Procedures Manual Appendix A-3, MAGI Income Limits, 2026 and 2019
+      tables #page 1,8'
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Appendix%20A-3%20MAGI%20Income%20Limits.%202014%20to%20present.pdf#page=1
+  - kind: guidance
+    citation: Mississippi DOM Income Limits for Medicaid & CHIP Programs, effective March 1, 2026
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility/MAGI%20Income%20Limits%202026.website%20version.pdf#page=1
+  readings:
+    statute: By $78 plus the growth of the disregard, about $102 a person in 2026. Section 1396a(e)(14)(I) takes the dollar
+      equivalent of 5 percentage points of the poverty line off income, and 42 CFR 435.603(d)(4) takes "5 percentage points
+      of the Federal poverty level for the applicable family size", as state plan page S10-1 does, so the disregard grows
+      with the household. State plan page S14-1 sets the standard before the disregard at $775 for eight people, with
+      an additional incremental amount of $78.
+    other: By $78 only. The chart says the disregard "is reflected in the amounts shown below". Its row for parents ends
+      at $1,007 for eight people, and the note under it says "For more than 8 members, add $78 for each additional person."
+      Added to $1,007, the $78 leaves the disregard at the amount for eight people.
+  example: In 2026 a single parent with 20 dependent children has a limit of $2,329 a month under the state plan and the
+    regulation ($775 + 13 x $78 + $540) and $2,021 under the chart's note ($1,007 + 13 x $78). At $2,200 a month the parent
+    is under the first limit and over the second.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/dom/medicaid/parent/ms_medicaid_parent_income_limit.py
+    - policyengine_us/parameters/gov/states/ms/dom/medicaid/parent/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12151
+  state: unreviewed
+  note: 'The state''s own manual reads the $78 as PolicyEngine does. For 2026, Appendix A-3 prints limits with the disregard
+    of $1,109, $1,211, $1,312 and $1,414 for sizes 9 to 12, where the chart''s note gives $1,085, $1,163, $1,241 and $1,319.
+    It lists the disregard to use for sizes 13 to 20, and its 2019 page adds the $78 "to the State Set Income Limit", the
+    column before the disregard. The chart''s own row rises by $101 or $102 a person through size eight. The amounts to
+    add under the chart''s five other tables leave out the five points too. Appendix A-3 prints no disregard above size
+    20, so PolicyEngine takes it from the poverty guideline there. The size-21 cases of ms_medicaid_parent_income_limit.yaml
+    pin this reading. The state''s charts for earlier
+    years were not read, but PolicyEngine applies this reading from 2017. Whether the Axiom corpus holds these texts was
+    not checked, and no captures were added, because the state''s site could not be reached.'
 - id: us-ms:liheap-110-percent-poverty-floor
   program: liheap
   years:
@@ -15872,6 +16234,77 @@ candidates:
   state: ruled
   note: PE-US applies the statutory schedule. The rates in the code for claims filed from January 2026, July 2026 and January
     2027 (3.7%, 3.7667% and 3.5%) all give 12 weeks, so the readings agree until the average rate exceeds 5.5%.
+- id: us-nc:special-assistance-work-expenses-at-65
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Can a North Carolina Special Assistance worker aged 65 or older who received Social Security disability but
+    no SSI in the month before turning 65 deduct impairment-related work expenses, although 10A NCAC 71P .0905 adopts
+    the SSI income rules of 42 U.S.C. 1382a, which ask for SSI in that month?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(4)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_4
+  - kind: regulation
+    citation: 20 CFR 416.1112(c)(6)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1112
+  - kind: regulation
+    citation: 10A NCAC 71P .0905
+    url: null
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (revised June 2026), SA-3210 IV.B.4.b (PDF page 186)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=186
+  readings:
+    statute: 10A NCAC 71P .0905 determines eligibility "using the income rules governing the SSI Program found in
+      Title XVI of the Social Security Act as codified in 42 U.S.C. 1382a, which is hereby incorporated by reference
+      including all subsequent amendments and editions". From age 65, 42 U.S.C. 1382a(b)(4)(B) allows the exclusion to
+      a disabled worker who "received benefits under this subchapter (or aid under a State plan approved under section
+      1352 or 1382 of this title) for the month before the month in which he attained age 65". Subchapter XVI is SSI.
+      20 CFR 416.1112(c)(6) asks that the worker "received SSI as a disabled individual (or received disability payments
+      under a former State plan)" for that month.
+    other: SA-3210 IV.B.4.b(3) allows the exclusion to a worker "Age 65 or older" who "received SSI or RSDI as a disabled
+      person in the month prior to becoming age 65". RSDI includes Social Security disability benefits.
+  example: In October 2026 an adult care home resident aged 66 who isn't blind has $600 a month of wages, $920 of Social
+    Security and a verified $50 work expense. In the month before turning 65 the worker received Social Security
+    disability and no SSI. Under the statute countable income is 920 - 20 + (600 - 65) / 2 = $1,167.50 and the payment
+    is $300. Under the manual countable income is 920 - 20 + (600 - 65 - 50) / 2 = $1,142.50 and the payment is $325.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_countable_income.py
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_irwe_age_65_continuation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11511
+  state: unreviewed
+  note: The model can't tell which benefit a worker received before 65. It reads nc_sa_irwe_age_65_continuation, an input
+    whose documentation asks for SSI or aid under an earlier state plan. The North Carolina rule is served only over
+    http, at
+    http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16.
+- id: us-nc:special-assistance-first-month-income-ceiling
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Can a resident whose countable income equals the published rate plus the personal needs allowance receive a prorated first payment?
+  sources:
+  - kind: statute
+    citation: North Carolina G.S. 108A-41(b)(2), page 1
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-41.pdf#page=1
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (June 2026), SA-3220 II.E, III.C and IV (PDF pages 207, 209-211)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=207
+  readings:
+    statute: Countable income "shall not exceed" the published rate plus the allowance. Equality passes the income test.
+    other: The manual denies eligibility when the rounded full-month grant is zero, even when the first payment would be prorated without subtracting income.
+  example: In October 2026, $1,487 of Social Security less $20 equals $1,467, the $1,397 basic rate plus $70. The manual test pays zero. At the inclusive ceiling, 15 days at $45.06 plus $70 gives $745.90, rounded to $746.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11511
+  state: unreviewed
 - id: us-nd:liheap-child-earnings-exclusion
   program: liheap
   years:
@@ -23505,6 +23938,49 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-recognizable-needs-equality
+  program: tanf
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Texas TANF recipient family whose countable income equals the recognizable needs amount pass the
+    recognizable needs test?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2), effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.402, effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-402
+  - kind: manual
+    citation: Texas Works Handbook A-1341, revision 21-3, effective July 1, 2021
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet (January 2008), page 3, Step 4, line 15
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) passes a household whose income after deductions "is equal to or less than the
+      recognizable needs amount." Section 372.402 likewise requires countable income "at or below" the limits in
+      section 372.408. Income equal to the amount passes.
+    other: The handbook finds the household eligible "if an unmet need of one cent or more remains", and line 15 of
+      the form asks whether the household has an unmet need of one cent or more. Income equal to the amount leaves no
+      unmet need and fails.
+  example: In October 2026, two parents and two children who receive TANF have $1,751 of monthly wages. Countable income
+    is $1,751 - $120 - $1,400 = $231, the recognizable needs amount. The family receives $477 - $231 = $246 under the
+    regulation and nothing under the handbook and the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11337
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality
+    does. The entry starts in federal fiscal year 2027 because the model applies the published chart to recipients from
+    October 1, 2026. New applicants keep the earlier comparison, which this entry does not cover. The case "Recipient
+    income may equal the recognizable needs amount but not exceed it by a cent" in tx_tanf_recognizable_needs_test.yaml
+    pins the reading. Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load
+    as text. The sources'' text is not captured under source_conflicts/sources yet.'
 - id: us-ut:ccap-size-ten-special-needs-income-limit
   program: child-care-assistance
   years:
@@ -23774,6 +24250,45 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D. It names Cuban and Haitian entrants, Amerasians and citizens of the Freely Associated States as both qualified and eligible, and apart from them only permanent residents as qualified. It mentions battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
+- id: us-ut:qualified-exempt-equitable-adjustments
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Do Utah Code 59-10-115 equitable adjustments count toward the qualified taxpayer exemption?
+  sources:
+  - kind: statute
+    citation: Utah Code 59-10-104.1(1)(a) and (2), effective January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
+  - kind: statute
+    citation: Utah Code 59-10-103(1)(z)(i)(B)
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10_1800010118000101.pdf#page=4
+  - kind: statute
+    citation: Utah Code 59-10-115(2)
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S115_2016051020160510.pdf
+  - kind: worksheet
+    citation: 2026 draft TC-40 instructions dated December 22, 2026, line 19 worksheet step 1 and lines 3, 6 and 7
+    url: https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
+  readings:
+    statute: Section 59-10-104.1 limits modifications for the exemption to additions and subtractions required by
+      section 59-10-114. The definition of state taxable income separately includes section 59-10-115 adjustments.
+    other: Step 1 of the draft worksheet uses TC-40 line 7, which includes equitable adjustments reported in the
+      additions or subtractions on lines 3 and 6.
+  example: A single filer under age 65 with $16,100 in federal AGI and a $10,000 equitable addition qualifies under
+    the statute because modified AGI equals the $16,100 basic standard deduction. Using line 7 would compare $26,100
+    with $16,100 and deny the exemption.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/tax/income/ut_income_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11913
+  state: ruled
+  note: The December 22, 2026 draft keeps the October 20 draft's instruction to use line 7 in step 1.
+    The model applies section 59-10-115 adjustments to taxable income only. The exemption uses federal AGI
+    modified by section 59-10-114 additions and subtractions. An equitable addition also stays out of the
+    modified adjusted gross income that reduces the retirement, Social Security and child tax credits. Utah Code
+    59-10-1019(1)(e), 59-10-1042(1)(d) and 59-10-1047(1)(d) count only section 59-10-114 additions there.
 - id: us-ut:taxpayer-credit-income-tax-paid-and-reported
   program: income-tax
   years:
@@ -24012,6 +24527,31 @@ candidates:
     a filer can be claimed, not whether one is, and either claimable spouse bars a joint return (va_refundable_eitc_if_claimed.py,
     va_non_refundable_eitc_if_claimed.py, va_low_income_tax_credit_eligible.py). Ruled in October 2026 to use claimability;
     verify the guidance and distinguish this wording conflict from mixed-spouse allocation.'
+- id: us-va:tanf-service-member-citizenship
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Can a citizen service member exempt a qualified child from the Virginia TANF five-year wait?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. § 1613(b)(2)(C)
+    url: https://uscode.house.gov/us/usc/t8/s1613/#b-2
+  - kind: manual
+    citation: VDSS TANF Manual Chapter 200, 201.7 A.2.d and Appendix II, page 9
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=65
+  readings:
+    statute: A qualified unmarried dependent child can qualify through a parent on active duty regardless of the parent's citizenship.
+    other: The manual requires a qualified alien service member.
+  example: In January 2026 an eight-year-old permanent resident in Arlington two years after entry lives with a citizen parent on active duty. With no income the statute yields $489 and the manual yields $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11546
+  state: unreviewed
+  note: The manual also covers lawfully residing relatives of qualified alien service members.
 - id: us-va:eap-cooling-subsidized-heat-in-rent
   program: liheap
   years:
@@ -24087,6 +24627,38 @@ candidates:
   state: unreviewed
   note: PE-US follows the statute and the 2026 instructions; va_low_income_tax_credit_agi_eligible.py tests family_agi
     <= fpg, so a family exactly at the guideline qualifies.
+- id: us-va:ccsp-lump-sum-income
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Does Virginia's Child Care Subsidy Program leave every lump sum out of income, as its guidance manual says,
+    or only the lump sums its regulation names?
+  sources:
+  - kind: regulation
+    citation: 8 VAC 20-790-40(H)
+    url: https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/
+  - kind: manual
+    citation: Virginia Child Care Subsidy Program Guidance Manual (May 3, 2023) section 3.4 F(13)
+    url: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=60
+  readings:
+    statute: No statute is supplied; 8 VAC 20-790-40(H) "includes all earned and unearned income received by the family
+      except the following" and, among lump sums, lists "Lump sum child support arrears payments" and "Lump sum
+      insurance payments". Other lump sums count.
+    other: Manual section 3.4 F(13) leaves out "All lump sum payments".
+  example: A family with $24,000 of wages and $18,000 of railroad benefits, of which $6,000 is a retroactive lump sum
+    and $3,000 another lump sum, has $2,750 a month of countable income under the manual. Counting the whole $18,000
+    under the regulation, spread over the year, gives $3,500 a month.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/ccsp/income/countable_income/unearned_sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10764
+  state: open
+  note: The model follows the manual for railroad lump sums. Cases 10 and 11 of va_ccsp_countable_income.yaml pin that
+    reading. PolicyEngine has recorded no ruling. The first year is that of the manual's date and of the model's income
+    list. TheAxiomFoundation/rulespec-us#2142 quotes both texts.
 - id: us-va:snap-child-support-exclusion
   program: snap
   years:
@@ -24112,6 +24684,140 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows Virginia's regulation; verify the federal-fiscal-2024 report against the contemporaneous rule.
+- id: us-va:tanf-child-support-disregard
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: What monthly child support disregard applies to Virginia TANF eligibility and payment from October 2008?
+  sources:
+  - kind: statute
+    citation: 2008 Virginia Appropriation Act (HB 30, Chapter 879), Item 340(B)
+    url: https://budget.lis.virginia.gov/item/2008/1/HB30/Chapter/1/340/
+  - kind: statute
+    citation: 2025 Virginia Appropriation Act (HB 1600, Chapter 725), Item 327(B)
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/327/
+  - kind: regulation
+    citation: 22VAC40-295-50(B)(23)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.4, PDF page 61
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61
+  readings:
+    statute: Disregard up to $100 of monthly child support in determining cash assistance eligibility and amounts.
+      The act doesn't leave out arrears.
+    other: The regulation disregards the first $50 of monthly child or spousal support. The manual applies the $100
+      only to current support.
+  example: In January 2011, $150 of monthly child support contributes $50 of income under the appropriation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_support.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_child_support_disregard.py
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: unreviewed
+  note: The Virginia DSS 2010–2012 Strategic Plan, PDF page 116, dates the increase to October 1, 2008.
+- id: us-va:tanf-spousal-support-disregard
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+    note: From October 2008, when the child support disregard rose to $100.
+  question: Does Virginia TANF disregard any spousal support that is not paid under the same order as child support?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(B)(23)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: statute
+    citation: 2025 Virginia Appropriation Act (HB 1600, Chapter 725), Item 327(B)
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/327/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.4, PDF pages 61 and 73-74
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61
+  readings:
+    statute: The regulation still disregards the first $50 of monthly child or spousal support. The act raises the
+      amount to $100 for child support and says nothing about spousal support. Each dollar counts once, so the
+      family gets the larger of the two disregards.
+    other: The manual counts separate spousal support in full. Spousal support paid with child support shares the
+      $100 disregard.
+  example: In January 2026, a parent and child in Arlington with $60 of monthly alimony and no other income get $479
+    under the regulation and $429 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_or_spousal_support.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_child_support_disregard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: Neither the regulation nor the act says how the two amounts combine. PolicyEngine gives the larger, never the
+    sum. PolicyEngine has recorded no ruling.
+- id: us-va:tanf-student-earnings-at-18
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+    note: From July 2019, the date of the oldest manual page found with this rule.
+  question: Does Virginia TANF disregard the earnings of a full-time secondary student who is 18?
+  sources:
+  - kind: statute
+    citation: Va. Code § 63.2-602(A)(1), as amended by 2019 Virginia Acts of Assembly, Chapter 376
+    url: https://legacylis.virginia.gov/cgi-bin/legp604.exe?191+ful+CHAP0376
+  - kind: regulation
+    citation: 22VAC40-295-50(D) and the definition of "Child" in 22VAC40-295-10
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 32-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=32
+  readings:
+    statute: The statute makes a full-time secondary student who is 18 an eligible child and says nothing about
+      the student's earnings. The regulation, from 2004, disregards a student's earnings only under 18, although
+      its definition of a child already reached some students who are 18.
+    other: The manual disregards the earnings of an eligible child who is a student, and from age 18 until 19 it
+      requires full-time attendance.
+  example: In January 2026, a parent in Arlington whose 18-year-old attends secondary school full-time and earns
+    $1,000 a month gets $489 under the manual and $0 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/student_earnings_age_limit.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: ruled
+  note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
+    Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
+    children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
+- id: us-va:tanf-student-earnings-without-relative
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a student under 18 who does not live with a parent or relative?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.3, PDF page 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51
+  readings:
+    statute: No statute settles it. The regulation leaves out only a student who is the head of household. It does
+      not define that term.
+    other: The manual disregards the earnings of an eligible child who is a student, and an eligible child lives with
+      a parent or relative.
+  example: In January 2026, a 17-year-old student in Arlington with a 19-year-old spouse who heads the household, and
+    a baby, earns $600 a month. The wages do not count under the regulation and count under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: PolicyEngine reads the head of household as the head of the student's own SPM unit. It has recorded no ruling.
 - id: us-va:tanf-up-standards-below-tanf
   program: tanf
   years:
@@ -24146,6 +24852,34 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:aabd-ep-2025-full-care-couple-maximum
+  program: aabd-ep
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: What is Vermont's 2025 full Essential Person payment maximum for an independently living couple?
+  sources:
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-04, P-2740B, PDF page 3
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=3
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-26, P-2740B, PDF page 12
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-26.pdf#page=12
+  readings:
+    statute: 33 V.S.A. § 1307 leaves the amount to agency determination. AABD Rule 2784(C) provides for a couple increment.
+    other: Bulletin 25-04 lists $1,731.25 in its schedule effective January 2025. Bulletin 25-26 lists $1,739.64 in its retrospective 2025 column.
+  example: At $1,600 in monthly countable income, the 2025 schedule pays $65.50 per spouse. The retrospective column would pay $69.50 per spouse.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/aabd/ep/couple_increment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11515
+  state: unreviewed
+  note: The model uses the schedule effective January 2025. Its $175.45 increment also yields both published 2025 partial maxima.
+    The full-care rows are captured in source_conflicts/sources/us-vt/aabd-ep-bulletin-25-04-p3.txt and
+    source_conflicts/sources/us-vt/aabd-ep-bulletin-25-26-p12.txt.
 - id: us-va:ui-new-employer-rate-2018-pool-charge
   program: unemployment-insurance
   years:
@@ -24600,6 +25334,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10254
   state: unreviewed
   note: The earlier rule editions were not compared.
+- id: us-vt:reach-up-asset-limit-effective-date
+  program: tanf
+  years:
+    from: 2017
+    to: 2018
+    type: calendar
+  question: Did Vermont's $9,000 Reach Up asset limit begin in July 2017 or in May 2018?
+  sources:
+  - kind: statute
+    citation: Vermont Act 29 (2017), sections 2 and 4, physical pages 2–4
+    url: https://legislature.vermont.gov/Documents/2018/Docs/ACTS/ACT029/ACT029%20As%20Enacted.pdf#page=2
+  - kind: rulemaking
+    citation: Vermont Secretary of State rule notice 18P001, Summary and Economic Impact
+    url: https://secure.vermont.gov/SOS/rules/display.php?r=538
+  - kind: form
+    citation: Vermont FFY 2026 TANF Caseload Reduction Report, Resource Limit Increase, physical page 2
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/ACF-202-Overall-2026.pdf#page=2
+  readings:
+    statute: Act 29 raises the limit from $2,000 to $9,000 effective July 1, 2017.
+    other: The state's later federal caseload report gives May 8, 2018 as the implementation date for the same increase.
+  example: A family with $5,000 in countable assets qualifies from July 2017 under the Act, but only from May 2018
+    under the caseload report.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/reach_up/resources/limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11107
+  state: ruled
+  note: The statute governs the modeled cutoff. The 2018 rule notice agrees, because it says the department put the increase into operation on July 1, 2017. The case "Case 5, the asset limit rises in July 2017." checks a unit with $5,000 in countable cash before and after July 1. The primary text captures are in source_conflicts/sources/us-vt/.
 - id: us-vt:renter-credit-booklet-income-limit-errors
   program: renter-credit
   years:
@@ -25363,6 +26127,57 @@ candidates:
   note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
     conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
     the current federal cdcc_rate, as Schedule WI-2441 does.
+- id: us-wa:wccc-high-school-parent-copay-age
+  program: child-care-assistance
+  years:
+    from: 2021
+    type: calendar
+    note: Effective October 18, 2021, the date of the first rule text with an age limit.
+  question: Does the Working Connections Child Care copayment waiver for a parent attending high school end at age 21?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.814(1) and (3)(c)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814
+  - kind: regulation
+    citation: WAC 110-15-0075(5)(a)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: A parent of any age who is attending high school is eligible, and the department "may not require a copayment". Only equivalency training has the age limit of 21.
+    regulation: The department waives copayments for eligible consumers "age 21 years or younger who attend high school or are working towards completing a high school equivalency certificate".
+  example: In January 2026 a parent age 22 attends high school, has one child and earns $28,000. With an $800 monthly bill the statute pays $800. The rule charges the $65 copayment and pays $735.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/copay/wa_wccc_copay_waived.py
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/teen_parent_age_limit.yaml
+    prs: []
+  state: unreviewed
+- id: us-wa:wccc-snap-eligible-or-receiving
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective November 1, 2024.
+  question: Does a family that is eligible for SNAP but doesn't receive it meet the Working Connections Child Care income test?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.802(3)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.802
+  - kind: regulation
+    citation: WAC 110-15-0065(3) and 110-15-0075(3)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: The income test is met when the applicant is in an assistance unit "eligible for or receiving" federal or state food benefits.
+    regulation: Only "active recipients" of SNAP are income eligible.
+  example: In January 2026 a parent with one child earns $57,000, above the $56,839.70 application limit. If the family is eligible for SNAP and doesn't receive it, the statute finds the income test met and the rule doesn't.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/eligibility/wa_wccc_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11624
+  state: unreviewed
+  note: The model applies the statute to SNAP eligibility that is entered. It doesn't use the SNAP eligibility that it calculates, because that calculation deducts child care costs after this subsidy.
 - id: us-wa:rca-approved-full-time-education
   program: refugee-cash-assistance
   years:
@@ -32220,6 +33035,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. The screen anchors the CSRA to the couple's first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A)-(B).
+- id: us-ky:ssp-income-equal-to-standard
+  program: ssp
+  question: Does a Kentucky State Supplementation applicant meet the income test when income exactly equals the payment standard?
+  sources:
+  - kind: regulation
+    citation: 921 KAR 2:015 section 4(1)(b), PDF page 2
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15376/document.engrossed.pdf#page=2
+  - kind: manual
+    citation: Kentucky CHFS Operation Manual Volume V, MS 2000 D, PDF page 40
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=40
+  readings:
+    regulation: The applicant must have "insufficient income to meet the payment standards" and therefore fails the test at equality.
+    other: The manual accepts income "equal to or less than" the payment standard.
+  example: In January 2026 a personal care home resident with $616 of other income and $994 of SSI meets the $1,610 standard exactly. Both readings give a zero payment. The manual does not establish a separate allowance at zero payment.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ky/dcbs/ssp/ky_ssp_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11477
+  state: unreviewed
+  note: The model follows the regulation by requiring a positive shortfall for eligibility and gives no personal needs allowance at equality. The choice remains unreviewed.
 - id: us-ky:medicaid-ltss-spousal-refusal-premarital-only
   program: medicaid-ltss
   years:
@@ -33994,6 +34831,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute (42 U.S.C. section 1382a(b)(4)(A)), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved Virginia State Plans VA-23-0004 and VA-24-0004 govern over manual text DMAS S0820.535; Virginia honors both medicaid_ltss_received_blind_payments_before_age_65 and va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65 for post-65 BWE.
+- id: us-va:tanf-secondary-school-completion
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+  question: Must an 18-year-old full-time secondary student expect to finish before age 19 to qualify for Virginia TANF?
+  sources:
+  - kind: statute
+    citation: Virginia Code § 63.2-602(A)(1), as amended by 2019 Acts chapter 376
+    url: https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/
+  - kind: regulation
+    citation: 22VAC40-295-10, definition of Child
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section10/
+  readings:
+    statute: A full-time secondary student younger than 19 meets the school test without a completion deadline.
+    other: The regulation requires expected completion before the nineteenth birthday.
+  example: An 18-year-old full-time student expecting to graduate at 19 meets the statutory test and fails the regulatory test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_is_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11546
+  state: unreviewed
+  note: The current formula already uses the statute. A project lead determination is pending.
 - id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
   program: medicaid-ltss
   years:
@@ -35565,6 +36427,48 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12190
   state: ruled
   note: PolicyEngine uses the schedule's $806, the one published figure within the statutory range. The US DOL Significant Provisions of State UI Laws, July 2026, page 5, also lists $806. The FAQ gave $801 in Internet Archive captures of January 22, July 2 and November 2, 2026. DWS's Benefit Schedule computation page (https://jobs.utah.gov/UI/Employer/Public/Questions/TaxableWageBase.aspx, still showing 2007) derives the maximum weekly benefit, the monetary requirement and the taxable wage base from one average annual wage.
+- id: us-ut:qualified-exempt-senior-deduction
+  program: income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does the federal enhanced deduction for seniors increase Utah's qualified taxpayer exemption threshold
+    for 2025 through 2028?
+  sources:
+  - kind: statute
+    citation: Utah Code 59-10-104.1, text before January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_1800010118000101.pdf
+  - kind: statute
+    citation: Utah Code 59-10-104.1(1)(b), (1)(c) and (2), effective January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
+  - kind: statute
+    citation: 26 U.S.C. 151(d)(5)(A) and (C)
+    url: https://uscode.house.gov/us/usc/t26/s151/#d-5-A
+  - kind: worksheet
+    citation: 2025 TC-40 instructions, line 21 Qualified Exempt Taxpayer Worksheet, steps 2-5
+    url: https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=11
+  - kind: worksheet
+    citation: December 22, 2026 draft TC-40 instructions, line 19 Qualified Exempt Taxpayer Worksheet, steps 2-5
+    url: https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
+  readings:
+    statute: Utah refers to the total exemption amount allowed under section 151. Reading that term narrowly
+      gives zero under section 151(d)(5)(A), leaving only the basic standard deduction.
+    other: Section 151(d)(5)(C) also allows a senior deduction for 2025 through 2028. Both worksheets include it
+      on line 3 from federal Schedule 1-A, line 37 for 2025 and line 43 for 2026, and add it to the basic standard
+      deduction on line 4.
+  example: In 2026 a single 66-year-old with $22,100 in taxable pension income exceeds $16,100 alone but
+    qualifies at $16,100 + $6,000 = $22,100. At $22,101 the filer exceeds both thresholds.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ut/tax/income/ut_income_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11913
+  state: ruled
+  note: Utah's reference to section 151 permits both readings. The Tax Commission's worksheets resolve the
+    ambiguity by including the senior deduction. The additional amounts for age or blindness under section
+    63(f) remain excluded.
 - id: us-ut:ui-2026-benefit-schedule-misprint
   program: unemployment-insurance
   years:
@@ -36248,6 +37152,51 @@ candidates:
   note: 'PolicyEngine follows S10: North Carolina''s value is 0 from 2014, and Case 18 of medicaid_household_pregnancies.yaml
     pins it. The plan page and the manual section written for pregnant women support the same choice. The example in MA-3306
     itself gives the parents of a pregnant daughter a household of 3 and the daughter 4.'
+- id: us-nc:special-assistance-blind-work-expenses
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Do a blind worker's expenses come off earned income after the one-half exclusion in North Carolina Special
+    Assistance, as in the SSI income rules of 42 U.S.C. 1382a that 10A NCAC 71P .0905 adopts, or before it?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_4
+  - kind: regulation
+    citation: 20 CFR 416.1112(c)(7) and (8)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1112
+  - kind: regulation
+    citation: 10A NCAC 71P .0905
+    url: null
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (revised June 2026), SA-3210 IV.B.4, IV.B.5 and IV.C (PDF pages
+      186-189)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=186
+  readings:
+    statute: 10A NCAC 71P .0905 determines eligibility "using the income rules governing the SSI Program found in
+      Title XVI of the Social Security Act as codified in 42 U.S.C. 1382a, which is hereby incorporated by reference
+      including all subsequent amendments and editions". For a blind worker, 42 U.S.C. 1382a(b)(4)(A) excludes the flat
+      amount "plus one-half of the remainder thereof" in clause (i) and then, in clause (ii), "an amount equal to any
+      expenses reasonably attributable to the earning of any income". 20 CFR 416.1112(c) lists the one-half exclusion as
+      (7) and a blind worker's expenses as (8).
+    other: SA-3210 IV.B.4 deducts "Impairment Related Work Expenses (IRWE)" and the next step is "Subtract ½ of the
+      remaining earned income". The section has no separate step for blind workers.
+  example: In October 2026 a blind adult care home resident aged 55 has $600 a month of wages, $920 of Social Security and
+    a verified $50 work expense. Under the statute countable income is 920 - 20 + (600 - 65) / 2 - 50 = $1,117.50 and the
+    payment is $350. Under the manual countable income is 920 - 20 + (600 - 65 - 50) / 2 = $1,142.50 and the payment is
+    $325.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11511
+  state: unreviewed
+  note: The statute reaches any expense of earning income. The model's inputs hold only impairment-related expenses, up to
+    their basic cost, so a blind worker's other work expenses are not deducted. The North Carolina rule is served only
+    over http, at
+    http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16.
 - id: us-nh:medicaid-pregnant-member-family-size
   program: medicaid
   years:
@@ -37959,6 +38908,433 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-nj:snap-budget-rounding
+  program: snap
+  years:
+    from: 2019
+    type: calendar
+  question: Does New Jersey round each step of the SNAP budget to whole dollars, as N.J.A.C. 10:87-6.16(c) says, or keep the cents of later steps, as its final agency decisions do?
+  sources:
+  - kind: regulation
+    citation: N.J.A.C. 10:87-6.16(b) and (c), New Jersey SNAP manual (PDF pages 268-269)
+    url: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: agency-practice
+    citation: R.J. v. Essex County Division of Welfare, OAL Dkt. No. HPW 01366-24, final agency decision, May 9, 2024 (PDF page 2)
+    url: https://www.nj.gov/humanservices/dfd/news/reports/2024_fads/rj-v-essex-cdw.pdf#page=2
+  - kind: agency-practice
+    citation: J.C. v. Hudson County Department of Family Services, OAL Dkt. No. HPW 08451-25, final agency decision, October 14, 2025 (PDF page 2)
+    url: https://nj.gov/humanservices/dfd/news/reports/pdf/FADs/2025/jc-v-hudson-cdfs.pdf#page=2
+  - kind: agency-practice
+    citation: M.Y. v. Essex County Division of Welfare, OAL Dkt. No. HPW 05899-19, final decision, 2019 (PDF page 3)
+    url: https://www.nj.gov/humanservices/dfd/news/reports/pdf/FADs/2019_fads/MYvESSEXCOUNTYDIVISIONOFWELFARE.pdf#page=3
+  readings:
+    statute: Subsection (c) has the agency round "those income and deduction amounts" to the nearest dollar "when calculating NJ SNAP gross income and benefit levels", and use the procedure "for both the work allowance and shelter cost deductions". Subsection (c)1 lists each kind of income, dependent care, child support, medical expenses and total shelter costs.
+    other: J.C. counts earnings of $1,099.09 as $1,099, and R.J. rounds medical expenses and total shelter costs, citing subsection (c)1. Both then keep the cents of the shelter deduction and net income, and J.C. those of 80 percent of earnings. M.Y. keeps the cents of every step until it takes 30 percent of net income.
+  example: "In J.C., earnings of $1,099 and other income of $1,864 leave net income of $1,480.80 and a benefit of $91 for two people. Rounded at each step, net income is $1,480 and the benefit is $92. In R.J. the shelter deduction is $1,456.50, or $1,457 rounded, and the household is over the net income limit either way. In M.Y. net income is $1,614.41, or $1,615 rounded, and the benefit is $429 either way."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/round_half_up_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule over the decisions. Each decision says it "is not to be interpreted as establishing any new mandatory policy or procedure", none discusses rounding the deductions, and the outcome is the same either way in all three (New Jersey's $95 minimum benefit applied in J.C.). Half of income keeps its 50 cents, as in R.J., because subsection (c)1 doesn't list it.
+- id: us-or:snap-medical-costs-threshold-rounding
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: Does an Oregon household with $35.01 to $35.49 of monthly medical costs get the SNAP standard medical deduction?
+  sources:
+  - kind: manual
+    citation: Oregon Programs Eligibility Notebook, July 2026, SNAP medical costs (PDF pages 253, 255 and 256)
+    url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=255
+  - kind: manual
+    citation: Oregon Programs Eligibility Notebook, July 2026, SNAP benefit calculation (PDF page 271)
+    url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=271
+  - kind: regulation
+    citation: Oregon OAR 461-160-0430(1)(d) (PDF page 2)
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0430.pdf#page=2
+  readings:
+    statute: The rule subtracts $35 from the total and gives a $170 deduction "For an amount greater than $0 but less than $170.01". The notebook's page 255 agrees, "Monthly expenses of at least $35.01 but not over $205 will result in the standard medical deduction".
+    other: Page 271 of the notebook says to "Add medical costs for all individuals before rounding and calculating the deduction." Costs of $35.39 would then count as $35 and earn nothing.
+  example: A 70-year-old with $35.39 of monthly medical costs gets the $170 deduction if the cents count, and none if the total rounds first.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/medical_costs/unrounded_test_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the rule, which counts cents, over the notebook's page on rounding.
+- id: us-il:snap-expense-totals-system-practice
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: Does Illinois drop the cents of a SNAP household's expense totals, as its manual says, when the manual also says that its eligibility system doesn't do it correctly?
+  sources:
+  - kind: manual
+    citation: Illinois IDHS WAG 13-02-00, Budgeting, Computing Gross and Net Monthly Income
+    url: https://www.dhs.state.il.us/page.aspx?item=16176
+  - kind: manual
+    citation: Illinois IDHS WAG 13-01-07, child support
+    url: https://www.dhs.state.il.us/page.aspx?item=16162
+  readings:
+    statute: The manual says to "drop cents from all figures before and after each calculation".
+    other: A note under it says "IES does not perform the calculation to drop cents from the total prior to deducting or excluding the expense from income correctly. A JIRA ticket has been created to fix this issue." IES is the state's eligibility system. The note doesn't say what it does instead.
+  example: Child care of $120.45 a month counts as $120 under the manual. The page doesn't give the system's figure.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the manual's rule, which the state calls correct, over a fault it says it will fix.
+- id: us-ma:snap-budget-rounding
+  program: snap
+  years:
+    from: 2017
+    type: calendar
+  question: Does Massachusetts round each step of the SNAP net income calculation to whole dollars, as 106 CMR 364.500 says, or keep cents until the last steps, as 106 CMR 364.600 and the department's example and calculator do?
+  sources:
+  - kind: regulation
+    citation: 106 CMR 364.500 (PDF page 12)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=12
+  - kind: regulation
+    citation: 106 CMR 364.600(A) and (B)(3) (PDF page 13)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=13
+  - kind: guidance
+    citation: Massachusetts Department of Transitional Assistance, How to Calculate SNAP Benefits, sample client scenario
+    url: https://www.mass.gov/info-details/how-to-calculate-snap-benefits
+  - kind: calculator
+    citation: Massachusetts Department of Transitional Assistance, Optimal Proration Calculator, revision 10.2026, sheet Optimal Calculation Table, cells B14, B17 and B18
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/resources/Optimal_Proration_Calculator.xlsm
+  readings:
+    statute: Section 364.500 sets out the steps to net monthly income and says to "Round down each income and allotment calculation that ends in .01 through .49 cents and round up each calculation that ends in .50 through .99 cents."
+    other: Section 364.600 finds the benefit from "monthly net income (using dollars and cents)". The department's example keeps a shelter deduction of $528.50 and net income of $1,504.50. Its calculator keeps the cents of income and the 20 percent deduction, then rounds the shelter deduction and net income to the nearest dollar.
+  example: "In the department's example, a household of three has $2,033 after its other deductions and $1,545 of shelter costs. Rounded, the shelter deduction is $529 and net income is $1,504. Both readings pay $356. A couple with $1,666.67 of wages and no shelter costs in October 2026 receives $226 with each step rounded, and $227 with cents kept until net income."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Section 364.500 is the specific rule for computing net income, so it controls. Once it applies, net income has no cents for section 364.600 to use. The rule doesn't say whether half of income rounds before it is subtracted from shelter costs. The department's calculator keeps its 50 cents and rounds the deduction, so the model does too.
+- id: us-tn:snap-budget-rounding
+  program: snap
+  years:
+    from: 2017
+    type: calendar
+  question: Does Tennessee round each step of the SNAP budget to the nearest dollar, as Rule 1240-01-04-.17(3) says, or drop the cents of income and of the final step, as its SNAP Policy Manual says?
+  sources:
+  - kind: regulation
+    citation: Tenn. Comp. R. & Regs. 1240-01-04-.17(3)
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17
+  - kind: manual
+    citation: Tennessee SNAP Policy Manual, effective July 13, 2017, Rounding Truncating Procedures (PDF page 131) and the budget example (PDF page 164)
+    url: https://www.tn.gov/content/dam/tn/human-services/documents/SNAP%20Manual.pdf#page=131
+  readings:
+    statute: The rule says "figures will be rounded to the nearest dollar. Such rounding shall occur at all steps in calculating income and budgeting except for the computation of individual shelter and medical costs", which "will not be rounded until the monthly amount is determined".
+    other: The manual says "Cents for all types of income will be truncated in the budget calculations" and cents of expenses are "included in the budget calculations and then dropped in the final budget step".
+  example: "Wages of $1,000.60 count as $1,001 under the rule and $1,000 under the manual. The manual's example has $201 of income and $180 of shelter costs, and prints net income of $121. The rule gives $122: half of $201 rounds to $101, so the deduction is $79."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/round_half_up_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the promulgated rule over the manual. The rule excepts only individual shelter and medical costs, so half of income rounds, though the manual's example keeps its 50 cents. The model reads "the monthly amount" as the total of the costs, not each one's.
+- id: us:snap-income-limit-after-rounding
+  program: snap
+  years:
+    from: 2005
+    type: calendar
+  question: When rounding lifts a household's income above a SNAP income limit that its actual income only meets, is the household over the limit?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: regulation
+    citation: N.J.A.C. 10:87-6.16(b) and (d), New Jersey SNAP manual (PDF pages 268-269)
+    url: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
+  readings:
+    statute: Section 2014(c) makes a household ineligible only if its income "exceeds" the limit, so one whose actual income is at the limit passes.
+    other: The state rounding rules compare rounded amounts. New Jersey's subsection (b) adds each person's income "after rounding" and uses that total "to determine the household's eligibility".
+  example: "A New Jersey couple with wages of $1,145.50 and $1,146.50 a month in January 2026 has $2,292, exactly the federal gross income limit for two people. Rounded first, the wages add to $2,293, a dollar over."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_income_helpers.py
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_test_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_net_test_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_income_standard_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income. The correction is made amount by amount. Income or a deduction that is entered directly, rather than worked out by the model, counts as entered, and the other amounts are still corrected. An excess under half a cent counts as none, because adding several people's yearly amounts divided by 12 can leave a fraction of a cent. Actual net income still uses the state's own test of who gets a standard medical deduction, so a household with a few cents over $35 of medical costs can lose that deduction and fail the net test.
+- id: us-fl:snap-social-security-cents
+  program: snap
+  years:
+    from: 2021
+    type: calendar
+  question: Does Florida keep the cents of Social Security benefits in the SNAP budget, as its rule says for every step, or drop them, as its manual says the eligibility system does?
+  sources:
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-1.603(1), version effective February 5, 2025
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-603
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual, passage 1820.0904.01 (PDF page 45)
+    url: https://ffic.myflfamilies.com/manual/1810.pdf#page=45
+  - kind: agency-practice
+    citation: Florida DCF Office of Appeal Hearings, final order in Appeal No. 22F-06226, July 27, 2022 (PDF pages 3 and 4)
+    url: https://www.doah.state.fl.us/FLAID/CFS/2022/CFS_22F-06226_02242023_080912.pdf#page=3
+  readings:
+    statute: The rule retains cents "at each level", "With the exception of the benefit reduction". The manual's food stamp passage, 1810.0904.01, also budgets Social Security "in dollars and cents". Florida took the sentence on cents out of the rule on October 21, 2026, so for later months the manual's passage is the only written rule.
+    other: The manual's cash assistance passage says "The system automatically drops the cents when calculating the budget for food stamps". In Appeal No. 22F-06226, benefits of $999.10 and $2,699.10 were budgeted as $3,698.
+  example: A retired couple with benefits of $999.10 and $2,699.10 a month has $3,698.20 of income under the rule and $3,698 in the agency's budget.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the rule over the system's practice, and from October 21, 2026 the manual's food stamp passage. The difference is under $1 of income for each benefit, so it seldom moves the allotment.
+- id: us-fl:snap-homeless-shelter-deduction-amount
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+  question: From October 2026, is Florida's SNAP homeless shelter deduction the $199 that its rule still prints, or the federal amount in force rounded to a whole dollar?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(e)(6)(D)(i)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#e-6-D-i
+  - kind: guidance
+    citation: SNAP FY2027 Cost-of-Living Adjustments memo (PDF page 6)
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=6
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-1.603(4), effective October 21, 2026
+    url: https://flrules.org/gateway/ruleno.asp?id=65A-1.603
+  readings:
+    statute: The federal deduction for October 2026 on is $205.66, which rounds to $206.
+    other: Florida's rule, as amended on October 21, 2026, prints $199. That is the rounded federal amount of the year before, $198.99.
+  example: A homeless Florida household of three with $1,500 a month of wages in November 2026 gets $574 of SNAP with a $206 deduction, and $572 with $199.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/homeless_shelter/round_half_up_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Rounds the federal amount in force to $206, as Michigan and Wisconsin print it for the same months. Florida's figure is read as last year's amount that wasn't updated.
+- id: us:snap-income-equal-to-limit
+  program: snap
+  years:
+    from: 2019
+    type: calendar
+  question: Does a household whose income equals a SNAP income limit pass the test, as the federal statute says, or fail it, as Oregon's rule and Florida's manual say?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: Oregon OAR 461-160-0400(1) and (2), effective January 1, 2019
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf#page=1
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual, passages 2610.0104.03 (PDF page 8) and 2610.0104.04 (PDF page 9)
+    url: https://ffic.myflfamilies.com/manual/2600.pdf#page=8
+  - kind: regulation
+    citation: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025
+    url: https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf
+  - kind: calculator
+    citation: Wisconsin DHS, FoodShare Overpayment Calculator, F-16030A, lines 23 and 40
+    url: https://www.dhs.wisconsin.gov/forms/f1/f16030a.xlsx
+  readings:
+    statute: Section 2014(c) makes a household ineligible if its income "exceeds" the limit.
+    other: Oregon's rule makes the group ineligible "If the income equals or exceeds the limit", for both gross and net income. Florida's manual says "If the gross income is equal to or exceeds the gross income limit, the assistance group is ineligible", and says the same of net income. Wisconsin's overpayment calculator passes only income below each limit. Oregon's broad-based categorical eligibility needs countable income that "is less than 200 percent of the federal poverty level".
+  example: A couple in Oregon or Florida with exactly $2,292 of gross income in January 2026 meets the federal gross income test under the statute and fails it under the state's wording.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_gross_income_test.py
+    - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_net_income_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. The model lets income exactly at that limit pass too, so that one test applies in every state.
+- id: us-oh:snap-deduction-rounding
+  program: snap
+  years:
+    from: 2023
+    type: calendar
+  question: Ohio's SNAP rounding rule doesn't mention the 20 percent deduction or half of income. Do their cents drop, or only the cents of what is left after each is subtracted?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-4-31(S) and (T), effective April 1, 2026 (PDF pages 8-10)
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=8
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4110163, December 18, 2026 (PDF pages 4-6)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/12/Decisions/4110163_SH_Decision_20261218.pdf#page=4
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4031958, March 26, 2026 (PDF page 4)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/3/Decisions/4031958_SH_Decision_20260326.pdf#page=4
+  readings:
+    statute: Paragraph (T) drops the cents of monthly income and of total costs. It doesn't mention the 20 percent deduction or half of income.
+    other: Decision 4110163 subtracts the 20 percent deduction with its cents and drops the cents of what is left. It subtracts half of income with its 50 cents and drops the cents of the shelter deduction, as decision 4097723 does. Decisions 4031958 and 3739493 drop the cents of the 20 percent deduction instead, and 4031958 those of half of income.
+  example: "In decision 4110163, wages of $1,803 less $360.60 count as $1,442, and $1,193 of shelter costs less $612.50 gives a $580 deduction. The benefit is $112. In decision 4031958, 20 percent of $1,489 is $297.80 and the deduction is $297."
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/remaining_earnings_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: The rule is silent and the decisions differ, so the model follows the newest one, 4110163. It applies that method to every year. In decision 4031958 both methods give a benefit of $548.
+- id: us-oh:snap-total-shelter-costs-rounding
+  program: snap
+  years:
+    from: 2023
+    type: calendar
+  question: Does Ohio drop the cents of a SNAP household's total shelter costs before it subtracts half of income, as its rule says, or keep them until the deduction, as some hearing decisions do?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-4-31(T), effective April 1, 2026 (PDF pages 9-10)
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=9
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-4-31(T), effective October 1, 2024 (PDF page 12)
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20241001.pdf#page=12
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4097723, November 6, 2026 (PDF page 8)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/11/Decisions/4097723_SH_Decision_20261106.pdf#page=8
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 3739493, April 5, 2023 (PDF page 8)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2023/4/Decisions/3739493_SH_Decision_20230405.pdf#page=8
+  readings:
+    statute: The rule says "The cents will be dropped from the total cost prior to determining the AG's net monthly income." Until March 2026 it said "from the total medical and shelter costs prior to determining the medical and shelter deductions". Decision 3739493 does so, counting $1,883.13 as $1,883.
+    other: Decision 4097723 subtracts half of income from $1,050.83 of shelter costs, then drops the cents of the deduction.
+  example: "In decision 4097723, $1,050.83 less $660.50 gives a $390 deduction. With the cents of the total dropped first it is $389. The benefit is $282 either way."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/drop_cents_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule over the decisions that keep these cents. Half of income then keeps its 50 cents, and the cents of the deduction drop (us-oh:snap-deduction-rounding).
+- id: us-co:snap-income-rounding-before-september-2024
+  program: snap
+  years:
+    from: 2017
+    to: 2024
+    type: calendar
+  question: Before August 30, 2024, did Colorado round monthly income and the earned income deduction to the nearest dollar, as its rule said, or keep their cents, as the rulemaking that removed those words suggests?
+  sources:
+  - kind: regulation
+    citation: 10 CCR 2506-1, sections 4.402(A)(2), 4.407(A) and 4.407.2(A), version effective November 30, 2023 (PDF pages 83, 105 and 106)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=83
+  - kind: rulemaking
+    citation: Colorado eDocket 2024-00206, statement of basis and purpose, adopted July 12, 2024 and effective August 30, 2024 (PDF pages 4 and 19-22)
+    url: https://www.sos.state.co.us/CCR/Upload/AGORequest/BasisAndPurposeAttachment2024-00206.pdf#page=4
+  readings:
+    statute: The rule in force through August 29, 2024 says "Monthly income amounts shall be rounded to the nearest dollar amounts." It rounds total monthly income and the 20 percent deduction the same way. The version effective July 1, 2017 has the same words.
+    other: The 2024 rulemaking removes those sentences as "Incorrect language". It says its changes to the allotment calculation bring the rules "into alignment with federal regulations and CBMS system calculations of SNAP benefit allotments". CBMS is the state's eligibility system. The rulemaking doesn't say how the system treated the cents of income.
+  example: In January 2024, wages of $2,000.60 a month count as $2,001 under the rule then in force and $2,000.60 if cents are kept.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/medical_costs/unrounded_test_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule for months before September 2024 and keeps cents after it was removed. The old rule doesn't mention dependent care, child support, half of income, the shelter deduction or the homeless deduction, which it prints as $179.66. The model rounds those too, as 7 CFR 273.10(e)(1)(ii)(A) does. It tests medical costs against $35 with their cents, because 4.407.61 converts them "using exact dollars and cents". The versions effective September 7, 2018 and December 30, 2019 also said to round 30 percent of net income down. 7 CFR 273.10(e)(2)(ii)(A) has a state round it up or round the benefit down, which come to the same. The model rounds it up in every state.
+- id: us-la:snap-gross-income-excess-under-one-dollar
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Louisiana household fail the SNAP gross income test when its income is over the limit by less than a dollar?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: manual
+    citation: Louisiana Family Support policy manual, B-640-SNAP, October 1, 2026 (PDF page 1)
+    url: https://public.powerdms.com/LADCFS/documents/399187#page=1
+  readings:
+    statute: Section 2014(c) makes a household ineligible if its income "exceeds" the limit. It doesn't say how cents count. The regulation lets a state round each income calculation or use its cash assistance procedure.
+    other: The manual says "A household subject to the gross income eligibility standard is ineligible if gross income exceeds the limit by one dollar or more." The same page calls the 200 percent limit for broad-based categorical eligibility a gross income eligibility standard. E-280-SNAP, effective November 15, 2026, says only that income "exceeds 200% of the FPL".
+  example: A couple with $2,292.99 of gross income in January 2026 is 99 cents over the $2,292 limit. It passes under the manual, and fails if the cents count.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/gross_limit_excess/states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/gross_limit_excess/ineligible_amount.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_income_standard_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Federal law sets the limit and leaves the rounding of income to the state, so the manual's line is read as Louisiana's rounding for this test. The model keeps the cents of income and of the limit, and denies the household when the difference is a dollar or more. It applies this to every year, and to both the 130 and the 200 percent limit. Louisiana measures the dollar from its printed limit, such as $4,554 for three people from October 2026, and the model from the exact $4,553.33 (us:snap-bbce-income-chart-rounding). So the model denies income from $4,554.33, and the manual from $4,555. It differs from us:snap-income-equal-to-limit, where a state fails income that only equals the limit, which the statute doesn't allow.
+- id: us:snap-income-rounding-before-adding
+  program: snap
+  years:
+    from: 2005
+    type: calendar
+  question: In Massachusetts and Pennsylvania, does each person's monthly income round before it is added to the household's, or does the household's total round once?
+  sources:
+  - kind: regulation
+    citation: 106 CMR 364.500 (PDF page 12)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=12
+  - kind: regulation
+    citation: 55 Pa. Code 501.9(c)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
+  - kind: manual
+    citation: Pennsylvania SNAP Handbook 568.12
+    url: null
+  readings:
+    statute: Both rules round "each income and allotment calculation", and Pennsylvania's "will be applied to all calculations". Neither says whether one person's monthly income is such a calculation.
+    other: Pennsylvania's handbook rounds "each monthly income or deduction calculation", which could mean each person's income or the household's total.
+  example: A couple with wages of $1,000.60 and $500.60 a month has $1,501 of earned income if the total of $1,501.20 rounds once, and $1,502 if each wage rounds first.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_earned_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Where a rule doesn't say, the model adds first, then rounds total earned income and total unearned income once each. The rules of the other states that round say to round each amount, or their manuals do. Pennsylvania's handbook is served only over http, at http://services.dpw.state.pa.us/oimpolicymanuals/snap/568_Computing_Eligibility_and_Benefit_Amount/568_1_General_Policy.htm.
 - id: us-md:ui-requalifying-dependents-allowance
   program: unemployment-insurance
   years:
@@ -38244,3 +39620,88 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13037
   state: unreviewed
   note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
+- id: us:snap-limited-utility-allowance-one-bill
+  program: snap
+  years:
+    from: 2014
+    type: calendar
+  question: Must a household pay for two utilities to qualify for a limited allowance that covers at least two utilities?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.9(d)(6)(iii)(A)(3)
+    url: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5), chapter of January 1, 2014
+    url: https://www.legis.iowa.gov/docs/iac/chapter/01-01-2014.441.65.pdf#page=4
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5), chapter of February 19, 2025
+    url: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 48, revised October 13, 2023
+    url: https://hhs.iowa.gov/media/3635/download#page=13
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 57, revised February 13, 2026
+    url: https://hhs.iowa.gov/media/3997/download#page=62
+  - kind: regulation
+    citation: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2016
+    url: https://dos.ny.gov/system/files/documents/2019/11/092816.pdf#page=90
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
+    url: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=26
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 15-4, effective October 1, 2015
+    url: https://web.archive.org/web/20220119202907/https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 24-4
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6, March 1 to September 30, 2020
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O442/O442-6_%283_1_20_to_9_30_20%29_Shelter_Cost_Deduction_SNAP.htm
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6, effective July 1, 2026
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
+  - kind: manual
+    citation: Louisiana manual B-650, sections B-654-2 to B-654-4, effective October 1, 2026, pages 6 and 7
+    url: https://public.powerdms.com/LADCFS/documents/398997#page=6
+  readings:
+    federal-regulation: The federal regulation says the allowance "must include expenses for at least two utilities". Reading this as a household eligibility test requires two bills.
+    states: Iowa, Massachusetts, New York, Texas and Utah apply the minimum to the costs covered by the standard. One non-phone utility qualifies a household without heating or cooling costs.
+  example: In October 2024 a Texas household paying only for water gets the $390 basic allowance under the handbook and a $0 individual allowance under a two-bill test.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_utility_allowance_type.py
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/one_bill.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+- id: us-ks:ccap-size-11-may-2026-family-share
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective May 1, 2026.
+  question: Which family share applies at the printed start of the size-11 band above 180 percent of poverty?
+  sources:
+  - kind: instructions
+    citation: Kansas DCF May 2026 implementation memo, Child Care I
+    url: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2026_05_01_ccfpl_increase.html
+  - kind: form
+    citation: Kansas KEESM Appendix F-1, May 2026, page 1, family size 11
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1
+  readings:
+    instructions: Applying the memo's 3 percent rate to the printed band start of $10,917.01 yields $327.5103, rounded to $328.
+    form: F-1 prints $309 through $10,917 and $327 from $10,917.01.
+  example: At $10,917.01 a family of eleven pays the printed $327. The calculated base of $10,914.01 times 3 percent gives $327.4203, rounded to $327.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/ccap/ks_ccap_family_share.py
+    - policyengine_us/parameters/gov/states/ks/dcf/ccap/family_share/size_11_180_bound.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11492
+  state: unreviewed
+  note: The model follows the printed fee and transition. Both readings come from agency publications.

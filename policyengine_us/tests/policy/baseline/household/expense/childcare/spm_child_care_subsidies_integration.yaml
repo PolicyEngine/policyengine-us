@@ -394,10 +394,11 @@
     # 20,000 - 2,704.
     spm_unit_capped_work_childcare_expenses: 17_296
     # Level bills are 20,000 / 12. January has no subsidy.
-    # October's bill is 20,000 / 12 - 2,704 / 3.
+    # October's bill is 20,000 / 12 - 2,704 / 3. Tennessee rounds each month's
+    # 1,666.67 and 765.33 to the nearest dollar.
     snap_dependent_care_deduction:
-      2024-01: 1_666.67
-      2024-10: 765.33
+      2024-01: 1_667
+      2024-10: 765
 
 - name: Tennessee SNAP respects repeal of the annual state subsidy
   period: 2024
@@ -406,12 +407,13 @@
     <<: *tennessee_october
     gov.abolitions.tn_child_care_subsidies: true
   output:
-    # Repeal leaves the full 20,000 bill. Each month costs 20,000 / 12.
+    # Repeal leaves the full 20,000 bill. Each month costs 20,000 / 12 =
+    # 1,666.67, which Tennessee rounds to 1,667.
     child_care_subsidies: 0
     childcare_expenses: 20_000
     snap_dependent_care_deduction:
-      2024-01: 1_666.67
-      2024-10: 1_666.67
+      2024-01: 1_667
+      2024-10: 1_667
 
 - name: Texas enters the 2024 list using the model's East Texas copay fallback
   period: 2024
@@ -505,9 +507,10 @@
   output:
     child_care_subsidies: 2_704
     spm_unit_capped_work_childcare_expenses: 20_000
-    # Use 20,000 / 12 from annual reported payments.
+    # Use 20,000 / 12 = 1,666.67 from annual reported payments. Tennessee
+    # rounds it to 1,667.
     snap_dependent_care_deduction:
-      2024-01: 1_666.67
+      2024-01: 1_667
 
 - name: Texas reported payments retain the full SNAP deduction
   period: 2024
@@ -547,3 +550,96 @@
     hud_adjusted_income: 24_000
     # The SPM keeps 0 + min(5,000, 24,000) from the reported payment.
     spm_unit_capped_work_childcare_expenses: 5_000
+
+- name: Colorado, a zero total leaves the family outside CCCAP paying the full bill
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_518
+        child_care_subsidies: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # Adams County would pay $44.24 x 260 - $1,518 = $9,984.40.
+    # Outside CCCAP, 3.128(T) does not bar the $2,497.60 above the rate.
+    # Both expenses are $14,000 - $0 paid - $0 absorbed.
+    co_child_care_subsidies: 9_984.40
+    household_child_care_subsidies: 0
+    child_care_charges_providers_absorb: 0
+    regular_child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
+    spm_unit_capped_work_childcare_expenses: 14_000
+
+- name: Colorado, SNAP for a family outside CCCAP that reports no subsidy
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+        rent: 9_600
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_518
+        child_care_subsidies: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # 7 CFR 273.9(d)(4) deducts what the family pays, here the whole bill.
+    # Before this rule, the model gave $11,502.40 and $4,989.
+    # A family in CCCAP whose real fee uses up the payment has the same entries.
+    # Its right amounts are $11,502.40 and $4,989 (next case).
+    childcare_expenses: 14_000
+    snap: 6_108
+
+- name: Colorado, SNAP for a family in CCCAP whose fee uses up the payment
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+        rent: 9_600
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_518
+        co_child_care_subsidies: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # CCCAP bars the $2,497.60 above the county rate, so the family owes
+    # $11,502.40. Entering 0 here, and not in the total, says that.
+    childcare_expenses: 11_502.40
+    snap: 4_989

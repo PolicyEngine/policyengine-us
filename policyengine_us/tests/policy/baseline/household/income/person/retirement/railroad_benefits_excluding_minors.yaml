@@ -1,0 +1,26 @@
+- name: Case 1, a child has none and an adult keeps theirs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        railroad_benefits: 12_000
+      teen:
+        age: 17
+        railroad_benefits: 4_800
+      young_adult:
+        age: 18
+        railroad_benefits: 4_800
+    tax_units:
+      tax_unit:
+        members: [parent, teen, young_adult]
+    spm_units:
+      spm_unit:
+        members: [parent, teen, young_adult]
+    households:
+      household:
+        members: [parent, teen, young_adult]
+        state_code: OH
+  output:
+    railroad_benefits_excluding_minors: [12_000, 0, 4_800]
