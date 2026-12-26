@@ -465,8 +465,8 @@
   output:
     # Form 4684 lines 11 and 17 with Montana AGI:
     # (30,000 - 100) - 10% x 100,000 = 19,900, counted once.
-    # Adding the federal deduction of 30,000 - 10% x 100,000 = 20,000 for
-    # each spouse would give 19,900 + 2 x 20,000 = 59,900.
+    # Adding the federal deduction of (30,000 - 100) - 10% x 100,000 = 19,900
+    # for each spouse would give 19,900 + 2 x 19,900 = 59,700.
     mt_itemized_deductions_joint: [19_900, 0]
     # Wages of 60,000 + 40,000, with no Montana additions or subtractions.
     mt_agi_joint: 100_000
