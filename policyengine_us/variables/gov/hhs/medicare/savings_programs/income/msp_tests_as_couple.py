@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spo
     msp_countable_amounts,
     msp_spouse_income,
     msp_spouses_combine_income,
+    msp_yearly_incomes,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
@@ -45,10 +46,16 @@ class msp_tests_as_couple(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         spouse = _ssi_spouse_index(person, year)
-        spouse_earned, spouse_unearned = msp_spouse_income(person, period, spouse)
+        earned, unearned = msp_yearly_incomes(person, year, parameters)
+        spouse_earned, spouse_unearned = msp_spouse_income(
+            person, period, spouse, earned, unearned
+        )
         p = parameters(period).gov.ssa.ssi.amount
         rate_difference = (p.couple - p.individual) * MONTHS_IN_YEAR
-        spouse_income_is_deemed = spouse_earned + spouse_unearned > rate_difference
+        # To the cent, so that income equal to the difference isn't deemed.
+        spouse_income_is_deemed = (
+            np.round(spouse_earned + spouse_unearned - rate_difference, 2) > 0
+        )
         split_by_facility = person("ssi_claim_is_joint", year) & ~person(
             "ssi_couple_computation_applies", period
         )

@@ -1780,3 +1780,161 @@
     # $2,093 (2016 Medicare Trustees, Table IV.B9).
     part_d_lis_deemed_in_second_half: {2010: true}
     part_d_lis: 2_093
+
+# The next five cases are one household: a senior in Texas with $5,000 in savings.
+# 2025: $20,400 - $240 = $20,160 is in the QI band ($18,780 up to $21,127.50) and
+# under the subsidy's $23,475. 2026: $34,000 - $240 = $33,760 is over $23,940, so
+# only a payment from July to December 2025 leaves Extra Help in 2026.
+
+- name: Spring payments in days that use up the yearly total leave nothing for July.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 20_400, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {2025: 370, "day:2025-04-01:91": 370}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # April to June have 91 days. $370 - $370 = $0 has no month, although a third
+    # of $370 is $123.33 to the cent and 3 x $123.33 = $369.99. 42 CFR
+    # 423.773(c)(2)(i) ends the subsidy with 2025.
+    part_d_lis_deemed_in_second_half: {2025: [false]}
+    part_d_lis: {2025: [1_226], 2026: [0]}
+
+- name: Spring payments in days that use up a longer run leave nothing for July.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 20_400, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {"month:2025-04:4": 370, "day:2025-04-01:91": 370}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # April to July: $370 - $370 = $0 is left for July.
+    part_d_lis_deemed_in_second_half: {2025: [false]}
+    part_d_lis: {2025: [1_226], 2026: [0]}
+
+- name: Spring payments in days a cent below the yearly total leave that cent undated.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 20_400, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {2025: 370.01, "day:2025-04-01:91": 370}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # $370.01 - $370 = $0.01 has no month, and July eligibility dates it
+    # (42 CFR 423.773(c)(2)(ii)).
+    part_d_lis_deemed_in_second_half: {2025: [true]}
+    part_d_lis: {2025: [1_226], 2026: [1_254]}
+
+- name: Six months in days that use up the yearly total leave nothing for July.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 20_400, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {2025: 200, "day:2025-01-01:181": 200}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # January to June have 181 days. $200 - $200 = $0 has no month, although a
+    # sixth of $200 is $33.33 to the cent and 6 x $33.33 = $199.98.
+    part_d_lis_deemed_in_second_half: {2025: [false]}
+    part_d_lis: {2025: [1_226], 2026: [0]}
+
+- name: Seven months in days that use up the yearly total include July.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 20_400, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {2025: 200, "day:2025-01-01:212": 200}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # January to July have 212 days, so July is paid.
+    part_d_lis_deemed_in_second_half: {2025: [true]}
+    part_d_lis: {2025: [1_226], 2026: [1_254]}
+
+# In the next four, income is over both limits in both years: $34,000 - $240 =
+# $33,760 against $23,475 and $23,940. Only a payment brings Extra Help.
+
+- name: One cent for July to September counts in each month when entered in days.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 34_000, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {"day:2025-07-01:92": 0.01}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # July to September have 92 days. A third of a cent is above $0, as it is for
+    # "month:2025-07:3", so 42 CFR 423.773(c)(2)(ii) applies.
+    part_d_lis_deemed_in_second_half: {2025: [true]}
+    part_d_lis: {2025: [1_226], 2026: [1_254]}
+
+- name: One cent for April to June entered in days ends with the year.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 34_000, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {"day:2025-04-01:91": 0.01}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # Months 4 to 6 are in 42 CFR 423.773(c)(2)(i).
+    part_d_lis_deemed_in_second_half: {2025: [false]}
+    part_d_lis: {2025: [1_226], 2026: [0]}
+
+- name: A cent that June's own payment leaves counts from July to September.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 34_000, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {2025-06: 185, "day:2025-06-01:122": 185.01}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # June to September have 122 days. $185.01 - $185 = $0.01 is for July to
+    # September.
+    part_d_lis_deemed_in_second_half: {2025: [true]}
+    part_d_lis: {2025: [1_226], 2026: [1_254]}
+
+- name: June's own payment can use up an amount for June to September in days.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 34_000, 2026: 34_000}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+        msp: {2025-06: 185, "day:2025-06-01:122": 185}
+    households:
+      household: {members: [senior], state_code: {2025: TX, 2026: TX}}
+  output:
+    # $185 - $185 = $0 is left for July to September.
+    part_d_lis_deemed_in_second_half: {2025: [false]}
+    part_d_lis: {2025: [1_226], 2026: [0]}

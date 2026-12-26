@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_income_limit import (
+    msp_annual_fpg,
+)
 
 
 class msp_fpg(Variable):
@@ -26,16 +29,4 @@ class msp_fpg(Variable):
     """
 
     def formula(person, period, parameters):
-        # MSP uses individual (1 person) or couple (2 persons) FPG,
-        # not the full SPM unit size.
-        # Note: These are raw FPL values. Published limits are $20 higher
-        # because we apply the $20 exclusion to income (msp_countable_income)
-        # rather than adding it to the threshold.
-        tests_as_couple = person("msp_tests_as_couple", period)
-        state_group = person.household("state_group_str", period)
-        p = parameters(period).gov.hhs.fpg
-        p1 = p.first_person[state_group]
-        pn = p.additional_person[state_group]
-        individual_fpg = p1
-        couple_fpg = p1 + pn
-        return where(tests_as_couple, couple_fpg, individual_fpg) / MONTHS_IN_YEAR
+        return msp_annual_fpg(person, period, parameters) / MONTHS_IN_YEAR

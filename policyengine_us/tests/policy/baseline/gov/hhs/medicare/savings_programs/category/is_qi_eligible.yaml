@@ -105,3 +105,65 @@
   output:
     is_qi_eligible:
       2026-01: true
+
+# 2021 guideline for one person: $12,880. 120% is $15,456 and 135% is $17,388.
+- name: Case 8, income of exactly 135% FPL in 2021 is not QI eligible, and a cent less is.
+  period: 2021
+  input:
+    people:
+      cent_under:
+        age: 74
+        social_security: 17_627.99
+      at_limit:
+        age: 74
+        social_security: 17_628
+      two_sources_at_limit:
+        age: 74
+        social_security: 10_601.68
+        pension_income: 7_026.32
+      wages_cent_under:
+        age: 74
+        employment_income: 35_795.99
+      wages_at_limit:
+        age: 74
+        employment_income: 35_796
+    marital_units:
+      marital_unit_1: {members: [cent_under]}
+      marital_unit_2: {members: [at_limit]}
+      marital_unit_3: {members: [two_sources_at_limit]}
+      marital_unit_4: {members: [wages_cent_under]}
+      marital_unit_5: {members: [wages_at_limit]}
+    tax_units:
+      tax_unit_1: {members: [cent_under]}
+      tax_unit_2: {members: [at_limit]}
+      tax_unit_3: {members: [two_sources_at_limit]}
+      tax_unit_4: {members: [wages_cent_under]}
+      tax_unit_5: {members: [wages_at_limit]}
+    spm_units:
+      spm_unit_1: {members: [cent_under]}
+      spm_unit_2: {members: [at_limit]}
+      spm_unit_3: {members: [two_sources_at_limit]}
+      spm_unit_4: {members: [wages_cent_under]}
+      spm_unit_5: {members: [wages_at_limit]}
+    households:
+      household_1:
+        members: [cent_under]
+        state_code: TX
+      household_2:
+        members: [at_limit]
+        state_code: TX
+      household_3:
+        members: [two_sources_at_limit]
+        state_code: TX
+      household_4:
+        members: [wages_cent_under]
+        state_code: TX
+      household_5:
+        members: [wages_at_limit]
+        state_code: TX
+  output:
+    # 17,628 - 240 = 17,388, and 10,601.68 + 7,026.32 = 17,628.
+    # (35,796 - 240 - 780) / 2 = 17,388, and a cent less of wages is half a cent
+    # less of countable income.
+    is_qi_eligible:
+      2021-07: [true, false, false, true, false]

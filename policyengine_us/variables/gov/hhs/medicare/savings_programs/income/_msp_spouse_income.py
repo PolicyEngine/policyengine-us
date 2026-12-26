@@ -4,6 +4,29 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 )
 
 
+def to_cents(amount: ArrayLike) -> ArrayLike:
+    # A 32-bit number holds every cent up to $131,072.
+    return np.round(np.asarray(amount).astype(float), 2)
+
+
+def msp_yearly_incomes(person: Population, year: Period, parameters) -> tuple:
+    # A person's yearly earned and unearned SSI income in 64 bits. The sources and
+    # their total are stored in 32 bits, which can leave the total a fraction of a
+    # cent off, so this adds the sources. A total that isn't their sum stands:
+    # somebody entered it, or pretax health premiums came off.
+    p = parameters(year).gov.ssa.ssi.income.sources
+
+    def income(total, sources):
+        stored = person(total, year)
+        by_source = sum(to_cents(add(person, year, [source])) for source in sources)
+        return where(np.abs(stored - by_source) < 0.05, by_source, to_cents(stored))
+
+    return (
+        income("ssi_earned_income", p.earned),
+        income("ssi_unearned_income", p.unearned),
+    )
+
+
 def msp_spouse_value(values: ArrayLike, spouse: ArrayLike) -> ArrayLike:
     # Each person's spouse's value, or zero for a person with no spouse. The
     # spouse is the row from _ssi_spouse_index, not the rest of the marital unit,
@@ -23,7 +46,13 @@ def msp_spouses_combine_income(
     return is_medicare_eligible & msp_spouse_value(is_medicare_eligible, spouse)
 
 
-def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> tuple:
+def msp_spouse_income(
+    person: Population,
+    period: Period,
+    spouse: ArrayLike,
+    earned: ArrayLike,
+    unearned: ArrayLike,
+) -> tuple:
     # An ineligible spouse's annual earned and unearned income after allocations
     # for ineligible children, which come off unearned income first (20 CFR
     # 416.1163(a) and (b)). Any spouse who is not eligible for SSI is an
@@ -32,22 +61,15 @@ def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> 
     # deemed from that spouse. Each spouse must be eligible for SSI (20 CFR
     # 416.1801(c); POMS SI 00501.154 A.1), not only aged, blind or disabled:
     # uncapped_ssi above zero adds the income test that is_ssi_eligible leaves
-    # out.
-    year = period.this_year
+    # out. The person's own yearly incomes come from msp_yearly_incomes.
     spouse_eligible_for_ssi = msp_spouse_value(
         person("uncapped_ssi", period) > 0, spouse
     )
-    spouse_earned = where(
-        spouse_eligible_for_ssi,
-        0,
-        msp_spouse_value(person("ssi_earned_income", year), spouse),
-    )
+    spouse_earned = where(spouse_eligible_for_ssi, 0, msp_spouse_value(earned, spouse))
     spouse_unearned = where(
-        spouse_eligible_for_ssi,
-        0,
-        msp_spouse_value(person("ssi_unearned_income", year), spouse),
+        spouse_eligible_for_ssi, 0, msp_spouse_value(unearned, spouse)
     )
-    allocations = (
+    allocations = to_cents(
         person("ssi_spousal_deeming_child_allocations", period) * MONTHS_IN_YEAR
     )
     earned_left = max_(spouse_earned - max_(allocations - spouse_unearned, 0), 0)
@@ -63,15 +85,14 @@ def msp_countable_amounts(
     # a couple. msp_countable_income picks one; msp_tests_as_couple compares the
     # first two (20 CFR 416.1163(e)(2)).
     year = period.this_year
-    earned_income = person("ssi_earned_income", year)
-    unearned_income = person("ssi_unearned_income", year)
+    earned_income, unearned_income = msp_yearly_incomes(person, year, parameters)
     is_medicare_eligible = person("is_medicare_eligible", year)
     both_medicare_eligible = is_medicare_eligible & msp_spouse_value(
         is_medicare_eligible, spouse
     )
 
-    blind_or_disabled_working_student_exclusion = person(
-        "ssi_blind_or_disabled_working_student_exclusion", year
+    blind_or_disabled_working_student_exclusion = to_cents(
+        person("ssi_blind_or_disabled_working_student_exclusion", year)
     )
     personal_earned_income = max_(
         earned_income - blind_or_disabled_working_student_exclusion,
@@ -88,13 +109,13 @@ def msp_countable_amounts(
     # Code 120.335(a)(1)); SSI and Mississippi allow one per couple.
     # Floor each kind of income: a self-employment loss earns no exemption
     # and does not offset unearned income.
-    own_monthly_income = max_(person("ssi_earned_income", period), 0) + max_(
-        person("ssi_unearned_income", period), 0
-    )
+    own_monthly_income = (
+        max_(earned_income, 0) + max_(unearned_income, 0)
+    ) / MONTHS_IN_YEAR
     excludes_contributions = p.state_general_exclusion_excludes_contributions[
         state
     ].astype(bool)
-    contributions = add(person, period, p.contribution_sources)
+    contributions = to_cents(add(person, year, p.contribution_sources)) / MONTHS_IN_YEAR
     qualifying_income = where(
         excludes_contributions,
         max_(own_monthly_income - contributions, 0),
@@ -121,7 +142,7 @@ def msp_countable_amounts(
     )
 
     spouse_earned_income, spouse_unearned_income = msp_spouse_income(
-        person, period, spouse
+        person, period, spouse, earned_income, unearned_income
     )
     personal_countable_income = _apply_ssi_exclusions(
         personal_earned_income,
