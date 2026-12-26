@@ -1,1 +1,1 @@
-Use the supplied birth month and day to start age-based SSI eligibility and payments in the correct months for individual claims, and apply the same age test to affected state benefits.
+Use a supplied birth month and optional birth day to time age-based SSI eligibility and selected state benefits for individual claims. Delay the first SSI payment and federally administered supplements in Iowa, Montana, Nevada, New Jersey, Vermont and most California cases until the following month from September 1996.
