@@ -9,6 +9,8 @@ class ne_liheap_self_employment_income(Variable):
     label = "Nebraska LIHEAP self-employment income before any farm loss"
     defined_for = StateCode.NE
     reference = (
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(3)",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(7)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(i)",
         # 475 NAC 3-002.02(A)(ii) (page 28) and 3-002.04(B) (pages 37-38),
         # text in effect from July 28, 2026.
@@ -29,6 +31,7 @@ class ne_liheap_self_employment_income(Variable):
         # modeled.
         p = parameters(period).gov.states.ne.dhhs.liheap
         income = 0
+        countable = person("snap_countable_earner", period.first_month)
         for source in p.earned_income_sources:
             # Every earned source but wages is self-employment.
             if source == "employment_income":
@@ -46,7 +49,10 @@ class ne_liheap_self_employment_income(Variable):
                 )
                 total_loss = person.tax_unit.sum(loss * filer)
                 amount = amount - total_loss / max_(person.tax_unit.sum(filer), 1)
+            # Student pay exclusions do not remove rent reclassified as
+            # earned under 475 NAC 3-002.02(A)(ii).
+            if source != "ne_liheap_room_and_board_income":
+                amount = amount * countable
             income = income + max_(amount, 0)
-        countable = person("snap_countable_earner", period.first_month)
         share = person("ne_liheap_income_share", period)
-        return spm_unit.sum(income * countable * share)
+        return spm_unit.sum(income * share)

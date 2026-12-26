@@ -207,3 +207,26 @@
     ne_liheap_household_size: 1
     # 4,000 + 6,000 * 1 / 2 = 7,000.
     ne_liheap_gross_income: 7_000
+
+# 475 NAC 3-002.02(A)(ii), page 28, and 7 CFR 273.9(c)(3), (7).
+- name: Case 7, student pay exclusions leave roomer and boarder rent countable.
+  period: 2027
+  input:
+    people:
+      p1: {age: 21, is_federal_work_study_participant: true, roomer_income: 25_000, rental_income: 25_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p2: {age: 22, employment_income: 26_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p3: {age: 21, is_federal_work_study_participant: true, roomer_income: 9_000, rental_income: 9_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p4: {age: 45, employment_income: 26_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      p5: {age: 17, is_in_k12_school: true, boarder_income: 9_000, rental_income: 9_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      s1: {members: [p1], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      s2: {members: [p2, p3], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      s3: {members: [p4, p5], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      h1: {members: [p1], state_code: NE}
+      h2: {members: [p2, p3], state_code: NE}
+      h3: {members: [p4, p5], state_code: NE}
+  output:
+    ne_liheap_earned_income: [25_000, 35_000, 35_000]
+    ne_liheap_gross_income: [25_000, 35_000, 35_000]
+    ne_liheap: [0, 0, 0]
