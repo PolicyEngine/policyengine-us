@@ -20,11 +20,18 @@ class il_aabd_financial_eligible_person(Variable):
         total_needs = person("il_aabd_need_standard_person", period)
         own_income = person("il_aabd_countable_income", period)
         budgeted_income = person("il_aabd_budgeted_income", period)
-        # Compare the grant in cents so float32 subtraction cannot deny $1.
-        shortfall = total_needs - budgeted_income
+        shortfall = total_needs.astype(np.float64) - budgeted_income
         receives_diversion = budgeted_income > own_income
+        if not receives_diversion.any():
+            return asset_eligible & (shortfall >= 0)
+
+        minimum = parameters(period).gov.states.il.dhs.aabd.payment.diversion_minimum
+        # The transfer and budget can lose float32 steps at the scale of need.
+        # Bound that error below one annual cent without rounding the grant.
+        steps = 4 * np.spacing(total_needs.astype(np.float32))
+        storage_error = min_(steps, 0.005 / MONTHS_IN_YEAR)
         income_eligible = where(
-            receives_diversion, round_(shortfall, 2) >= 1, shortfall >= 0
+            receives_diversion, minimum - shortfall <= storage_error, shortfall >= 0
         )
 
         # An applicant who diverts excess to a spouse eligible for a grant
