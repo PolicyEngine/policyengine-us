@@ -1864,3 +1864,37 @@
     # $1,500 - 7% of $4,500.
     ne_child_care_subsidy_income_eligible: true
     ne_child_care_subsidy: 1185
+
+- name: A resident adult father's wages put the separate family over the limit.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 12000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      father: {age: {2024: 20}, person_id: {2024: 3}, employment_income: {2024: 72000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, father, baby]}
+    households:
+      home: {members: [grandparent, parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $6,000 exceeds $3,981.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0
+
+- name: A resident father pays the fee on his own wages without the grandparent.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 12000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      father: {age: {2024: 20}, person_id: {2024: 3}, employment_income: {2024: 30000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, father, baby]}
+    households:
+      home: {members: [grandparent, parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $2,500.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 325

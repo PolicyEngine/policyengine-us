@@ -43,7 +43,13 @@ class ne_child_care_subsidy_family_member(Variable):
         if not np.any(separate_family):
             return person.filled_array(True)
 
-        family = minor_parent | through_first | through_second
+        # Both parents of each child belong, even if only one is a minor
+        # living with their own parent (392 NAC 2-006).
+        children = through_first | through_second
+        parents = np.concatenate(
+            (first[children & first_local], second[children & second_local])
+        )
+        family = children | (np.bincount(parents, minlength=person.count) > 0)
         # One award covers all payable bills in this unit. Keep a common
         # income test and fee if a child outside this family also has a bill.
         charge = person("ne_child_care_subsidy_covered_charge", period)
