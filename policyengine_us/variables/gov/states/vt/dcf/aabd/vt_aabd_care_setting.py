@@ -35,6 +35,7 @@ class vt_aabd_care_setting(Variable):
     differ by whether the home is enrolled in Medicaid to provide assistive
     community care: enrolled is RESIDENTIAL_CARE_LEVEL_III, not enrolled is
     RESIDENTIAL_CARE_LEVEL_III_LIMITED_NURSING. Put spouses who no longer live
-    together in separate marital units, even if neither has income: SSI treats
-    two spouses in one marital unit as a couple.
+    together in separate households or separate marital units, even if neither
+    has income: SSI treats two spouses in one marital unit and one household as
+    a couple.
     """
