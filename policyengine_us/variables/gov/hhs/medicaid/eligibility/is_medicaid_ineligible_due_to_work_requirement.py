@@ -9,6 +9,18 @@ class is_medicaid_ineligible_due_to_work_requirement(Variable):
     reference = "https://www.congress.gov/bill/119th-congress/house-bill/1/text"
 
     def formula(person, period, parameters):
+        barred = person("medicaid_work_requirement_blocks_ordinary_coverage", period)
+        return barred & (person("medicaid_transitional_coverage_fraction", period) == 0)
+
+
+class medicaid_work_requirement_blocks_ordinary_coverage(Variable):
+    value_type = bool
+    entity = Person
+    label = "Medicaid work requirement bars coverage outside reported family months"
+    definition_period = YEAR
+    reference = "https://www.congress.gov/bill/119th-congress/house-bill/1/text"
+
+    def formula(person, period, parameters):
         federal_applies = person("is_medicaid_work_requirement_in_effect", period)
         has_federal_work_requirement = federal_applies.any()
         ar_p = parameters(period).gov.states.ar.dhs.medicaid.work_requirements
