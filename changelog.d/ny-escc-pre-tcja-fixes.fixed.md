@@ -1,1 +1,0 @@
-Base New York's Empire State Child Credit on the pre-2018 federal Child Tax Credit in every tax year from 2028, including 2036 and later. Give the $100-per-child minimum to filers whose federal adjusted gross income equals the phase-out threshold.
