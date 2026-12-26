@@ -231,3 +231,54 @@
     tx_ccs_family_size: 3
     tx_ccs_countable_income: 3_000
     tx_ccs_work_requirement_eligible: false
+
+- name: A teen's own family size uses the new median from October 2025
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: {2025: 40}, person_id: {2025: 1}}
+      teen:
+        age: {2025: 17}
+        person_id: {2025: 2}
+        parent_1_id: {2025: 1}
+        is_in_secondary_school: {2025: true}
+        weekly_hours_worked_before_lsr: {2025: 40}
+        employment_income: {2025: 61_200}
+      child: {age: {2025: 2}, parent_1_id: {2025: 2}}
+    spm_units:
+      family: {members: [grandparent, teen, child]}
+    households:
+      home: {members: [grandparent, teen, child], state_code: {2025: TX}}
+  output:
+    tx_ccs_family_size: {2025-09: 2, 2025-10: 2}
+    # $61,200 / 12 = $5,100. The limit for two is $4,971.43 in September and
+    # $108,284 * 0.68 * 0.85 / 12 = $5,215.68 in October. September's limit
+    # for three, $103,213 * 0.84 * 0.85 / 12 = $6,141.17, would let them in.
+    tx_ccs_income_eligible: {2025-09: false, 2025-10: true}
+    # $5,100 is 83% of $6,136.09, so the 7% cap applies: $5,100 * 0.07 = $357.
+    tx_ccs_copay: {2025-09: 0, 2025-10: 357}
+
+- name: A teen's copayment uses their own family size and the new median from October 2026
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: {2026: 40}, person_id: {2026: 1}}
+      teen:
+        age: {2026: 17}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 34_344}
+      child: {age: {2026: 2}, parent_1_id: {2026: 2}}
+    spm_units:
+      family: {members: [grandparent, teen, child]}
+    households:
+      home: {members: [grandparent, teen, child], state_code: {2026: TX}}
+  output:
+    tx_ccs_family_size: {2026-09: 2, 2026-10: 2}
+    # The amounts for two on $2,862 a month: 5.0407% on the $6,136.09 median
+    # in September, 4.9313% on $6,360.21 in October.
+    tx_ccs_copay: {2026-09: 144.27, 2026-10: 141.13}

@@ -114,9 +114,13 @@
         state_code: TX
   output:
     # Oct-Dec 2026 BCY 2027 daily rate (+$2.20/day × 21 days × 3 mo = +$138.60).
-    child_care_subsidies: 6_153.09
-    # 14,000 - 6,153.09.
-    spm_unit_capped_work_childcare_expenses: 7_846.91
+    # TWC moves to the new state median income each October. On $2,500 a month,
+    # the copay falls from $116.19 (median $108,284 x 0.68 / 12) to $113.80
+    # ($112,239 x 0.68 / 12), so the subsidy gains 3 x $2.391 = $7.17:
+    # $6,153.09 + $7.17 = $6,160.26.
+    child_care_subsidies: 6_160.26
+    # 14,000 - 6,160.26.
+    spm_unit_capped_work_childcare_expenses: 7_839.74
 
 - name: Alaska, a subsidy the SPM left out before
   period: 2026
@@ -449,9 +453,12 @@
   output:
     # Anderson County uses the model's statewide fallback. TWC's December
     # 2024 waiver request (p. 2) dates the statewide phase-in to January 2025.
-    child_care_subsidies: 5_793.01
-    # 20,000 - 5,793.01.
-    spm_unit_capped_work_childcare_expenses: 14_206.99
+    # On $2,000 a month, the copay falls in October 2024 from $88.45 (state
+    # median income $94,466 x 0.68 / 12) to $84.23 ($103,213 x 0.68 / 12), so
+    # the subsidy gains 3 x $4.2189 = $12.657: $5,793.006 + $12.657 = $5,805.66.
+    child_care_subsidies: 5_805.66
+    # 20,000 - 5,805.66.
+    spm_unit_capped_work_childcare_expenses: 14_194.34
 
 - name: DC reported payments retain the full SNAP and HUD deductions
   period: 2024
