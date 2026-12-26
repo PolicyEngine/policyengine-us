@@ -433,20 +433,20 @@
   period: 2026-10
   input:
     people:
-      A_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      A_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 20}
-      B_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      B_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      C_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      C_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      A_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      A_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 20}}
+      B_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      B_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      C_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      C_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER}
     spm_units:
-      A: {members: [A_parent1, A_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      B: {members: [B_parent1, B_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      C: {members: [C_parent1, C_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      A: {members: [A_parent1, A_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      B: {members: [B_parent1, B_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      C: {members: [C_parent1, C_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      A: {members: [A_parent1, A_child1], state_code: UT}
-      B: {members: [B_parent1, B_child1], state_code: UT}
-      C: {members: [C_parent1, C_child1], state_code: UT}
+      A: {members: [A_parent1, A_child1], state_code: {2026: UT}}
+      B: {members: [B_parent1, B_child1], state_code: {2026: UT}}
+      C: {members: [C_parent1, C_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [442, 826, 826]
 
@@ -455,12 +455,12 @@
   period: 2026-09
   input:
     people:
-      D_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      D_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 20}
+      D_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      D_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 20}}
     spm_units:
-      D: {members: [D_parent1, D_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      D: {members: [D_parent1, D_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      D: {members: [D_parent1, D_child1], state_code: UT}
+      D: {members: [D_parent1, D_child1], state_code: {2026: UT}}
   output:
     ut_ccap: 509
 
@@ -470,32 +470,32 @@
   period: 2026-10
   input:
     people:
-      E1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      E1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 14.9}
-      E2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      E2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 15}
-      E3_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      E3_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 22.9}
-      E4_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      E4_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 23}
-      E5_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      E5_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 31.9}
-      E6_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      E6_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 32}
+      E1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      E1_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 14.9}}
+      E2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      E2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 15}}
+      E3_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      E3_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 22.9}}
+      E4_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      E4_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 23}}
+      E5_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      E5_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 31.9}}
+      E6_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      E6_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 32}}
     spm_units:
-      E1: {members: [E1_parent1, E1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      E2: {members: [E2_parent1, E2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      E3: {members: [E3_parent1, E3_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      E4: {members: [E4_parent1, E4_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      E5: {members: [E5_parent1, E5_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      E6: {members: [E6_parent1, E6_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      E1: {members: [E1_parent1, E1_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      E2: {members: [E2_parent1, E2_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      E3: {members: [E3_parent1, E3_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      E4: {members: [E4_parent1, E4_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      E5: {members: [E5_parent1, E5_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      E6: {members: [E6_parent1, E6_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      E1: {members: [E1_parent1, E1_child1], state_code: UT}
-      E2: {members: [E2_parent1, E2_child1], state_code: UT}
-      E3: {members: [E3_parent1, E3_child1], state_code: UT}
-      E4: {members: [E4_parent1, E4_child1], state_code: UT}
-      E5: {members: [E5_parent1, E5_child1], state_code: UT}
-      E6: {members: [E6_parent1, E6_child1], state_code: UT}
+      E1: {members: [E1_parent1, E1_child1], state_code: {2026: UT}}
+      E2: {members: [E2_parent1, E2_child1], state_code: {2026: UT}}
+      E3: {members: [E3_parent1, E3_child1], state_code: {2026: UT}}
+      E4: {members: [E4_parent1, E4_child1], state_code: {2026: UT}}
+      E5: {members: [E5_parent1, E5_child1], state_code: {2026: UT}}
+      E6: {members: [E6_parent1, E6_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [262, 442, 442, 644, 644, 826]
 
@@ -504,16 +504,16 @@
   period: 2026-10
   input:
     people:
-      F1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      F1_child1: {age: 2, ut_ccap_provider_type: LICENSE_EXEMPT_HOME, childcare_hours_per_week: 15}
-      F2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      F2_child1: {age: 3, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: 23}
+      F1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      F1_child1: {age: {2026: 2}, ut_ccap_provider_type: LICENSE_EXEMPT_HOME, childcare_hours_per_week: {2026: 15}}
+      F2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      F2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: {2026: 23}}
     spm_units:
-      F1: {members: [F1_parent1, F1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      F2: {members: [F2_parent1, F2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      F1: {members: [F1_parent1, F1_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      F2: {members: [F2_parent1, F2_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      F1: {members: [F1_parent1, F1_child1], state_code: UT}
-      F2: {members: [F2_parent1, F2_child1], state_code: UT}
+      F1: {members: [F1_parent1, F1_child1], state_code: {2026: UT}}
+      F2: {members: [F2_parent1, F2_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [180, 504]
 
@@ -522,16 +522,16 @@
   period: 2026-10
   input:
     people:
-      G1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      G1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 1.8}
-      G2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      G2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 1.9}
+      G1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      G1_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 1.8}}
+      G2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      G2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 1.9}}
     spm_units:
-      G1: {members: [G1_parent1, G1_child1], spm_unit_pre_subsidy_childcare_expenses: 1200}
-      G2: {members: [G2_parent1, G2_child1], spm_unit_pre_subsidy_childcare_expenses: 1200}
+      G1: {members: [G1_parent1, G1_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 1200}}
+      G2: {members: [G2_parent1, G2_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 1200}}
     households:
-      G1: {members: [G1_parent1, G1_child1], state_code: UT}
-      G2: {members: [G2_parent1, G2_child1], state_code: UT}
+      G1: {members: [G1_parent1, G1_child1], state_code: {2026: UT}}
+      G2: {members: [G2_parent1, G2_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [0, 26]
 
@@ -541,23 +541,23 @@
   period: 2026-10
   input:
     people:
-      H1_parent1: {age: 30, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 32400}
-      H1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      H1_child2: {age: 8, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 0}
-      H2_parent1: {age: 30, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 32400}
-      H2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      H2_child2: {age: 8, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 20}
-      H3_parent1: {age: 30, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 32400}
-      H3_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
-      H3_child2: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+      H1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 32400}}
+      H1_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      H1_child2: {age: {2026: 8}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 0}}
+      H2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 32400}}
+      H2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      H2_child2: {age: {2026: 8}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 20}}
+      H3_parent1: {age: {2026: 30}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 32400}}
+      H3_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER}
+      H3_child2: {age: {2026: 8}, ut_ccap_provider_type: LICENSED_CENTER}
     spm_units:
-      H1: {members: [H1_parent1, H1_child1, H1_child2], spm_unit_pre_subsidy_childcare_expenses: 8400}
-      H2: {members: [H2_parent1, H2_child1, H2_child2], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      H3: {members: [H3_parent1, H3_child1, H3_child2], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      H1: {members: [H1_parent1, H1_child1, H1_child2], spm_unit_pre_subsidy_childcare_expenses: {2026: 8400}}
+      H2: {members: [H2_parent1, H2_child1, H2_child2], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      H3: {members: [H3_parent1, H3_child1, H3_child2], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      H1: {members: [H1_parent1, H1_child1, H1_child2], state_code: UT}
-      H2: {members: [H2_parent1, H2_child1, H2_child2], state_code: UT}
-      H3: {members: [H3_parent1, H3_child1, H3_child2], state_code: UT}
+      H1: {members: [H1_parent1, H1_child1, H1_child2], state_code: {2026: UT}}
+      H2: {members: [H2_parent1, H2_child1, H2_child2], state_code: {2026: UT}}
+      H3: {members: [H3_parent1, H3_child1, H3_child2], state_code: {2026: UT}}
   output:
     ut_ccap: [677, 851, 972]
 
@@ -567,20 +567,20 @@
   period: 2026-10
   input:
     people:
-      I1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      I1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 20, ut_ccap_special_needs_approved: true}
-      I2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      I2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 20, ut_ccap_special_needs_approved: true}
-      I3_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      I3_child1: {age: 1, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: 20, ut_ccap_special_needs_approved: true}
+      I1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      I1_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 20}, ut_ccap_special_needs_approved: true}
+      I2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      I2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 20}, ut_ccap_special_needs_approved: true}
+      I3_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      I3_child1: {age: {2026: 1}, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: {2026: 20}, ut_ccap_special_needs_approved: true}
     spm_units:
-      I1: {members: [I1_parent1, I1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      I2: {members: [I2_parent1, I2_child1], spm_unit_pre_subsidy_childcare_expenses: 7200}
-      I3: {members: [I3_parent1, I3_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      I1: {members: [I1_parent1, I1_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      I2: {members: [I2_parent1, I2_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 7200}}
+      I3: {members: [I3_parent1, I3_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      I1: {members: [I1_parent1, I1_child1], state_code: UT}
-      I2: {members: [I2_parent1, I2_child1], state_code: UT}
-      I3: {members: [I3_parent1, I3_child1], state_code: UT}
+      I1: {members: [I1_parent1, I1_child1], state_code: {2026: UT}}
+      I2: {members: [I2_parent1, I2_child1], state_code: {2026: UT}}
+      I3: {members: [I3_parent1, I3_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [631, 526, 631]
 
@@ -590,32 +590,32 @@
   period: 2026-10
   input:
     people:
-      J1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, self_employment_income: 11000}
-      J1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      J2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, self_employment_income: 15079}
-      J2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      J3_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, self_employment_income: 15080}
-      J3_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      K_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 8000, self_employment_income: 7500}
-      K_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      L1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 9000}
-      L1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      L2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 9000, weeks_worked: 26}
-      L2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      J1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, self_employment_income: {2026: 11000}}
+      J1_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      J2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, self_employment_income: {2026: 15079}}
+      J2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      J3_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, self_employment_income: {2026: 15080}}
+      J3_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      K_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 8000}, self_employment_income: {2026: 7500}}
+      K_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      L1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 9000}}
+      L1_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      L2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 9000}, weeks_worked: {2026: 26}}
+      L2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
     spm_units:
-      J1: {members: [J1_parent1, J1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      J2: {members: [J2_parent1, J2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      J3: {members: [J3_parent1, J3_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      K: {members: [K_parent1, K_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      L1: {members: [L1_parent1, L1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      L2: {members: [L2_parent1, L2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      J1: {members: [J1_parent1, J1_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      J2: {members: [J2_parent1, J2_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      J3: {members: [J3_parent1, J3_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      K: {members: [K_parent1, K_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      L1: {members: [L1_parent1, L1_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      L2: {members: [L2_parent1, L2_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      J1: {members: [J1_parent1, J1_child1], state_code: UT}
-      J2: {members: [J2_parent1, J2_child1], state_code: UT}
-      J3: {members: [J3_parent1, J3_child1], state_code: UT}
-      K: {members: [K_parent1, K_child1], state_code: UT}
-      L1: {members: [L1_parent1, L1_child1], state_code: UT}
-      L2: {members: [L2_parent1, L2_child1], state_code: UT}
+      J1: {members: [J1_parent1, J1_child1], state_code: {2026: UT}}
+      J2: {members: [J2_parent1, J2_child1], state_code: {2026: UT}}
+      J3: {members: [J3_parent1, J3_child1], state_code: {2026: UT}}
+      K: {members: [K_parent1, K_child1], state_code: {2026: UT}}
+      L1: {members: [L1_parent1, L1_child1], state_code: {2026: UT}}
+      L2: {members: [L2_parent1, L2_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [0, 0, 900, 900, 0, 900]
 
@@ -625,17 +625,17 @@
   period: 2026-10
   input:
     people:
-      M1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      M1_parent2: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 15, self_employment_income: 5654}
-      M1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
-      M2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
-      M2_parent2: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 15, self_employment_income: 5655}
-      M2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      M1_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      M1_parent2: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 15}, self_employment_income: {2026: 5654}}
+      M1_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+      M2_parent1: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36000}}
+      M2_parent2: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 15}, self_employment_income: {2026: 5655}}
+      M2_child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
     spm_units:
-      M1: {members: [M1_parent1, M1_parent2, M1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
-      M2: {members: [M2_parent1, M2_parent2, M2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      M1: {members: [M1_parent1, M1_parent2, M1_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      M2: {members: [M2_parent1, M2_parent2, M2_child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
     households:
-      M1: {members: [M1_parent1, M1_parent2, M1_child1], state_code: UT}
-      M2: {members: [M2_parent1, M2_parent2, M2_child1], state_code: UT}
+      M1: {members: [M1_parent1, M1_parent2, M1_child1], state_code: {2026: UT}}
+      M2: {members: [M2_parent1, M2_parent2, M2_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [0, 807]
