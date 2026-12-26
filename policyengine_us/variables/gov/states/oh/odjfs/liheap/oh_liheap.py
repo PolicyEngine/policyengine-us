@@ -106,22 +106,15 @@ class oh_liheap(Variable):
         multiplier = where(targeted, targeting.multiplier, 1)
         central_award = base * fuel_ratio
         award = central_award * regional_factor * multiplier
-        # In the 2021, 2023 and FY2026 matrices, Table 2A pays a share of
-        # the targeted award for central oil/kerosene and coal/wood households.
-        # All other PIPP columns, including propane, subtract the offset
-        # based on the central non-targeted award (Tables 2A-2C).
-        pipp = payment.pipp_plus
-        uses_targeted_share = (
-            central
-            & targeted
-            & np.isin(heating_type.decode_to_str(), pipp.targeted_fuels)
+        # Use the same central, non-targeted offset for every fuel. Table 2A
+        # prints 25% of the targeted award for central oil, kerosene, coal
+        # and wood, while Appendix XXI ties the discount to the main heating
+        # source. See us-oh:heap-pipp-main-heating-source (unresolved).
+        pipp_reduction = where(
+            spm_unit("oh_pipp_plus_enrolled", period),
+            payment.pipp_plus.reduction_rate * central_award,
+            0,
         )
-        pipp_award = where(
-            uses_targeted_share,
-            award * pipp.targeted_rate,
-            award - pipp.reduction_rate * central_award,
-        )
-        award = where(spm_unit("oh_pipp_plus_enrolled", period), pipp_award, award)
         # Unpriced fuel or an explicit UNKNOWN or non-Ohio county returns an
         # unsupported zero, not a finding of legal ineligibility: SOLAR and OTHER have no workbook
         # column, and UNSPECIFIED pays $0 (see #9754 for the default fuel).
@@ -136,4 +129,4 @@ class oh_liheap(Variable):
         # rounding matches the other printed fuel calculations; do not round a
         # component before the regional and targeted adjustments or the PIPP
         # reduction. An unsupported zero award stays zero for PIPP households.
-        return np.floor(max_(award, 0) + 0.5)
+        return np.floor(max_(award - pipp_reduction, 0) + 0.5)

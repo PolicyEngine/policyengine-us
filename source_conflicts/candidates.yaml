@@ -19543,7 +19543,7 @@ candidates:
   readings:
     statute: No statutory rule supplied. Appendix XXI says "Enrolled in the Percentage of Income Payment Plan Plus
       for your main heating source", excluding oil, kerosene, coal and wood.
-    other: All three matrices print discounted columns for those fuels. The FAQ says "those on both HEAP and
+    other: Table 2A in all three matrices prints 25% of the targeted award for those central households. The FAQ says "those on both HEAP and
       PIPP receive a 75% HEAP reduction".
   pe_us:
     follows: unknown
@@ -19552,8 +19552,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13193
   state: unreviewed
-  note: The model follows the printed columns for any reported enrollment. The same question arises for gas
-    heating with PIPP Plus on electricity alone.
+  note: For every fuel and region, reported enrollment reduces the award by 75% of the central non-targeted
+    payment. Whether to reduce it when enrollment covers only another utility remains open, including for
+    gas heating with PIPP Plus on electricity alone.
 - id: us-oh:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
