@@ -7,7 +7,9 @@ class or_tanf_late_pregnancy(Variable):
     label = "Meets the Oregon TANF late pregnancy requirement"
     documentation = (
         "Whether the month is at most one calendar month before the month of "
-        "the expected due date, or Oregon waives that requirement."
+        "the expected due date, or Oregon waives that requirement. Only when "
+        "the due date is missing, use the ninth month of pregnancy as an "
+        "estimate of when the timing requirement is met."
     )
     definition_period = MONTH
     reference = (
@@ -30,4 +32,8 @@ class or_tanf_late_pregnancy(Variable):
             person("or_tanf_late_pregnancy_waiver", period)
             & p.domestic_violence_waiver_in_effect
         )
-        return near_due_month | waived
+        no_due_date = due_date == np.datetime64(date.max)
+        ninth_month = person("is_pregnant", period.this_year) & (
+            person("current_pregnancy_month", period) >= p.month_without_due_date
+        )
+        return near_due_month | waived | (no_due_date & ninth_month)

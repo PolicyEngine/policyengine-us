@@ -9,7 +9,10 @@ class or_tanf_pregnancy_due_date(Variable):
     documentation = (
         "Enter the expected due date in each month the person is pregnant. "
         "A date also says that the person is pregnant that month. Leave it "
-        "blank in months after the pregnancy ends."
+        "blank in months after the pregnancy ends. An entered date takes "
+        "precedence over the pregnancy month. Without a date, enter "
+        "is_pregnant and current_pregnancy_month, resetting the month to "
+        "zero after pregnancy ends."
     )
     definition_period = MONTH
     reference = (

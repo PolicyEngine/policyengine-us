@@ -313,6 +313,30 @@
     or_tanf_eligible: {2024-11: false, 2024-12: true, 2025-01: true}
     or_tanf: {2024-11: 0, 2024-12: 339, 2025-01: 339}
 
+- name: Ninth month of pregnancy without a due date qualifies
+  # The one-person standard less zero income gives $339 - $0 = $339.
+  period: 2026-01
+  input:
+    state_code: OR
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month: 9
+  output:
+    or_tanf_eligible: true
+    or_tanf: 339
+
+- name: Eighth month of pregnancy without a due date is too early
+  # Without a dependent child or a waiver, the grant is $0.
+  period: 2026-01
+  input:
+    state_code: OR
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month: 8
+  output:
+    or_tanf_eligible: false
+    or_tanf: 0
+
 - name: Pregnancy-only eligibility ends when pregnancy ends
   # The pregnancy ends in June with no dependent child in the filing group.
   # May and June each pay $339 - $0. July pays $0, so annual TANF is 2 x $339.
@@ -322,7 +346,7 @@
     age: 30
     immigration_status: CITIZEN
     is_pregnant: true
-    current_pregnancy_month: {2024-05: 8, 2024-06: 9}
+    current_pregnancy_month: {2024-05: 8, 2024-06: 9, 2024-07: 0}
     or_tanf_pregnancy_due_date:
       2024-05: "2024-06-20"
       2024-06: "2024-06-20"
