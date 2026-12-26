@@ -1,0 +1,1 @@
+Corrected Florida Temporary Cash Assistance shelter tiers for families experiencing homelessness or living in shelters, families reporting monthly rent or subsidies, and homeowners with or without a mortgage. The calculation now preserves annual cents at the $50 monthly boundary.
