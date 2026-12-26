@@ -1,3 +1,10 @@
+## [2.283.3] - 2026-12-26
+
+### Fixed
+
+- From 2027, Colorado's Old Age Pension and state supplement no longer count a spouse or parent as on Medicaid in the months before a first application, unless current coverage or an earlier renewal is entered.
+
+
 ## [2.283.2] - 2026-12-26
 
 ### Fixed
