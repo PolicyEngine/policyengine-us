@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ne.dhhs.adc.income.ne_adc_countable_earned_income import (
-    calculate_ne_adc_net_earned_income,
-)
 
 
 class ne_adc_maximum_benefit(Variable):
@@ -22,15 +19,13 @@ class ne_adc_maximum_benefit(Variable):
         countable_earned = spm_unit("ne_adc_countable_earned_income", period)
         return _maximum_from_gap(spm_unit, period, countable_earned)
 
-    def formula_2015_08_30(spm_unit, period, parameters):
+    def formula_2015_09_01(spm_unit, period, parameters):
         # LB607 first applies to a full monthly budget in September 2015.
-        p = parameters(period).gov.states.ne.dhhs.adc.income
+        p = parameters(period).gov.states.ne.dhhs.adc.income.earned_income_disregard
         countable_earned = where(
             spm_unit("is_tanf_enrolled", period),
             spm_unit("ne_adc_countable_earned_income", period),
-            calculate_ne_adc_net_earned_income(
-                spm_unit, period, p.earned_income_disregard.ongoing
-            ),
+            add(spm_unit, period, ["tanf_gross_earned_income"]) * (1 - p.ongoing),
         )
         return _maximum_from_gap(spm_unit, period, countable_earned)
 
