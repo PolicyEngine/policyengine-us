@@ -55,3 +55,14 @@
       claimant:
         # weekly payable $32 * 19 payable weeks = $608, capped at 12 * $35 = $420; weeks are not separately capped.
         la_ui: 420
+
+- name: Base wages exactly one and a half times the high quarter
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 800.38
+    la_ui_base_period_wages: 1_200.57
+    weeks_unemployed: 10
+  output:
+    # The waiting week leaves 9 weeks at the $35 minimum.
+    la_ui: 315
