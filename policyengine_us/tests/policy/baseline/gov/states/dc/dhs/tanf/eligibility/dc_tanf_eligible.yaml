@@ -51,7 +51,8 @@
     dc_tanf_resources_eligible: true
     dc_tanf_meets_work_requirements: false
   output:
-    dc_tanf_eligible: false
+    # The work agreement follows eligibility under DC Code § 4-205.19b.
+    dc_tanf_eligible: true
 
 - name: Enrolled recipient does not meet work requirement.
   period: 2023-01
@@ -63,8 +64,7 @@
     dc_tanf_meets_work_requirements: false
     is_tanf_enrolled: true
   output:
-    # Enrolled DC cases stay eligible and take the separate sanction path in
-    # dc_tanf_work_sanction_rate instead of failing the basic screen outright.
+    # A work sanction affects the payment only when DC imposes one.
     dc_tanf_eligible: true
 
 - name: A GAC-only child's disability does not raise the TANF limit

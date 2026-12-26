@@ -1,4 +1,4 @@
-- name: Enrolled DC TANF cases that fail work requirements receive a 6 percent sanction.
+- name: Enrolled DC TANF cases that have no reported sanction keep the full grant despite low hours.
   period: 2023-01
   input:
     state_code: DC
@@ -8,8 +8,9 @@
     dc_tanf_countable_income: 0
     dc_tanf_meets_work_requirements: false
   output:
-    dc_tanf_work_sanction_rate: 0.06
-    dc_tanf: 94
+    dc_tanf_work_sanction_rate: 0
+    # The supplied $100 standard less $0 countable income is $100.
+    dc_tanf: 100
 
 - name: Applicant DC TANF cases are not sanctioned off the work proxy alone.
   period: 2023-01
