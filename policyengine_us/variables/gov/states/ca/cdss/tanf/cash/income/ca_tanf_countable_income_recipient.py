@@ -11,7 +11,7 @@ def yearly_income(spm_unit, period, sources, total, *parts):
     precision can lose it. So each member's amounts are rounded to the cent and
     added in double precision. ``total`` is the variable that holds the family's
     total, and ``parts`` are the variables that it adds. If someone entered one of
-    them, the total counts as it is.
+    them, or a reform changed one, the total counts as it is.
     """
     if any(is_set_directly(spm_unit, period, name) for name in (total, *parts)):
         return np.round(spm_unit(total, period).astype(float), 2)

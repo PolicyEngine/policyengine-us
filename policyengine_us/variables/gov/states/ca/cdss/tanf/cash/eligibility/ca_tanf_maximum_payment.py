@@ -1,19 +1,18 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.general import has_input_for_period, reform_changed_variable
 
 
 def is_set_directly(spm_unit, year, name):
-    """Whether someone entered this amount for the year or a reform neutralized it.
+    """Whether someone entered this amount for the year or a reform changed it.
 
     Core records each input. The size of an amount can't show that it was entered.
+    A reform can abolish or neutralize the variable, or give it another formula.
     """
     simulation = spm_unit.simulation
-    if simulation.tax_benefit_system.variables[name].is_neutralized:
-        return True
     return any(
         has_input_for_period(simulation, name, period)
         for period in (year, *year.get_subperiods(MONTH))
-    )
+    ) or reform_changed_variable(simulation.tax_benefit_system, name, year)
 
 
 def monthly_maximum_payment(spm_unit, month, parameters):

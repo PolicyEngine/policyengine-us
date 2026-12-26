@@ -36,7 +36,8 @@ class ca_tanf_grant_before_minimum(Variable):
         # MPP 44-315.32 takes the MAP of the payment month, and an increase
         # reaches every family in the month it takes effect (ACL 26-66). The
         # yearly variable is twelve times January's MAP, so add what the MAP has
-        # risen since January. An entered amount applies evenly to each month.
+        # risen since January. An amount that was entered, or that a reform
+        # changed, applies evenly to each month.
         maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
         if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
             january_maximum = monthly_maximum_payment(
