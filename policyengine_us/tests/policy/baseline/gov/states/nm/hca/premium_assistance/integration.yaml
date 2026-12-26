@@ -12,7 +12,7 @@
 # each scenario asserts the intermediate values so a reviewer can follow the
 # arithmetic:
 #   target% = NM schedule keyed on aca_magi_fraction (base band only)
-#   benchmark = slcsp_annual * (1.1 if aca_magi_fraction <= 2.0 else 1.0)
+#   benchmark = slcsp_annual * (1.1 if aca_magi / aca_fpg <= 2.0 else 1.0)
 #   base amount = max(0, benchmark - aca_ptc - target% * aca_magi)
 #   MIH amount  = max(0, slcsp_annual - aca_ptc - 0.085 * aca_magi)
 #
@@ -35,6 +35,8 @@
         members: [person1]
         tax_unit_is_filer: true
         aca_magi: 22_500
+        # The case's arithmetic assumes a $15,000 prior-year guideline.
+        aca_fpg: 15_000
         aca_magi_fraction: 1.50
         slcsp: 6_000
         aca_ptc: 3_500
@@ -128,6 +130,8 @@
         members: [person1, person2, person3, person4]
         tax_unit_is_filer: true
         aca_magi: 93_900
+        # The case's arithmetic assumes a $31,300 prior-year guideline.
+        aca_fpg: 31_300
         aca_magi_fraction: 3.00
         slcsp: 18_000
         aca_ptc: 8_000
@@ -243,6 +247,7 @@
         members: [person1]
         tax_unit_is_filer: true
         aca_magi: 39_125
+        aca_fpg: 15_650
         aca_magi_fraction: 2.50
         slcsp: 6_000
         aca_ptc: 2_500
@@ -271,6 +276,8 @@
         members: [person1]
         tax_unit_is_filer: true
         aca_magi: 39_000
+        # The case's arithmetic assumes a $15,600 prior-year guideline.
+        aca_fpg: 15_600
         aca_magi_fraction: 2.50
         slcsp: 0
         aca_ptc: 0
@@ -300,6 +307,8 @@
         members: [person1]
         tax_unit_is_filer: true
         aca_magi: 39_125
+        # Pinned to the 2025 guideline so the inputs match the PY2026 Scenario 3.
+        aca_fpg: 15_650
         aca_magi_fraction: 2.50
         slcsp: 6_000
         aca_ptc: 2_500
@@ -316,10 +325,11 @@
 - name: Scenario 11, MIH couple with one premium-payer (base gate vs MIH gate).
   # No member is is_aca_ptc_eligible -> base band fails. person1 pays_aca_premium
   # so tax_unit.any(pays_aca_premium) is true and filing is joint (not separate)
-  # -> MIH eligible. magi_frac 4.20 > 4.0.
+  # -> MIH eligible. 420% of the 2025 two-person guideline ($21,150) is 88_830;
+  # ratio 4.20 > 4.0.
   # target% schedule clamps to the top band -> 0.085 (unused in MIH; MIH uses the
-  # flat 0.085 mih.rate). amount = max(0, 12_000 - 0 - 0.085*66_000)
-  # = 12_000 - 5_610 = 6_390.
+  # flat 0.085 mih.rate). amount = max(0, 12_000 - 0 - 0.085*88_830)
+  # = 12_000 - 7_550.55 = 4_449.45.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -339,7 +349,7 @@
         members: [person1, person2]
         filing_status: JOINT
         tax_unit_is_filer: true
-        aca_magi: 66_000
+        aca_magi: 88_830
         aca_magi_fraction: 4.20
         slcsp: 12_000
         aca_ptc: 0
@@ -351,7 +361,7 @@
     nm_premium_assistance_eligible: false
     nm_premium_assistance_mih_eligible: true
     nm_premium_assistance_target_contribution_percentage: 0.085
-    nm_premium_assistance: 6_390
+    nm_premium_assistance: 4_449.45
 
 # ---- Derived-from-raw-income scenario ----
 # Unlike every scenario above, this one does NOT inject aca_magi,
@@ -442,9 +452,9 @@
     nm_premium_assistance: 2_600
 
 - name: Scenario 14, exactly 200% FPL in 2027 -> gross-up NOT applied (strict <).
-  # magi_frac 2.00 is NOT < 2.0 in PY2027, so the gross-up is off and the plain
-  # benchmark applies. amount = 6_000 - 4_000 = 2_000. Same inputs as Scenario 13
-  # except the year; the 600 drop is exactly the withdrawn 10% gross-up.
+  # Use the same income and guideline as Scenario 13: 31_300 / 15_650 = 2.00.
+  # PY2027 requires a ratio below 2.00, so the benchmark stays at 6_000.
+  # Amount = 6_000 - 4_000 = 2_000.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -457,6 +467,7 @@
         members: [person1]
         tax_unit_is_filer: true
         aca_magi: 31_300
+        aca_fpg: 15_650
         aca_magi_fraction: 2.00
         slcsp: 6_000
         aca_ptc: 4_000
@@ -468,3 +479,222 @@
     nm_premium_assistance_eligible: true
     nm_premium_assistance_mih_eligible: false
     nm_premium_assistance: 2_000
+
+- name: Scenario 15, a single filer at exactly 400% FPL gets base assistance.
+  # The federal and state contribution rates are 9.96% and 8.5%. The federal
+  # credit is 8_000 - 0.0996 * 62_600 = 1_765.04. The state award is
+  # 8_000 - 1_765.04 - 0.085 * 62_600 = 913.96.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_600
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    is_aca_ptc_eligible: true
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 913.96
+
+- name: Scenario 16, a single filer just above 400% FPL gets MIH assistance.
+  # MIH amount = 8_000 - 0.085 * 62_600.47 = 2_678.96 to the nearest cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_600.47
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    is_aca_ptc_eligible: false
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: true
+    nm_premium_assistance: 2_678.96
+
+- name: Scenario 17, a single filer with a zero poverty guideline gets no award.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_700
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        aca_fpg: 0
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0
+
+- name: Scenario 18, a joint return one cent above the reformed 401% cutoff gets MIH assistance.
+  # The cutoff is 4.01 * 21_150 = 84_811.50. Federal eligibility ends at 400%.
+  # MIH amount = 12_000 - 0.085 * 84_811.51 = 4_791.02 to the nearest cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.01
+    people:
+      person1:
+        age: 40
+        employment_income: 84_811.51
+        pays_aca_premium: true
+      person2:
+        age: 40
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    aca_fpg: 21_150
+    is_aca_ptc_eligible: [false, false]
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: true
+    nm_premium_assistance: 4_791.02
+
+- name: Scenario 19, a joint return at the reformed 401% cutoff does not get MIH assistance.
+  # 4.01 * 21_150 = 84_811.50. MIH starts above that amount. The federal
+  # ceiling is 4 * 21_150 = 84_600, so the base gate also fails and the award is zero.
+  period: 2026
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.01
+    people:
+      person1:
+        age: 40
+        employment_income: 84_811.50
+        pays_aca_premium: true
+      person2:
+        age: 40
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    aca_fpg: 21_150
+    is_aca_ptc_eligible: [false, false]
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0
+
+- name: Scenario 20, a zero guideline with a supplied zero ratio gets no award.
+  # With no federal eligibility, the base gate fails. The supplied 0 is not
+  # above 4, so MIH also fails and the award is zero.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_700
+        pays_aca_premium: true
+        is_aca_ptc_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        aca_fpg: 0
+        aca_ptc: 0
+        nm_premium_assistance_fpl_ratio: 0
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0
+
+- name: Scenario 21, MIH at $62,631.30 with the reformed 400.2% floor.
+  # 4.002 * 15_650 = 62_631.30. MIH requires income above that amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.002
+    people:
+      person1:
+        age: 40
+        employment_income: 62_631.30
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0
+
+- name: Scenario 22, MIH at $62,631.31 with the reformed 400.2% floor.
+  # 62_631.31 is one cent above 4.002 * 15_650.
+  # 8_000 - 0.085 * 62_631.31 = 2_676.34 to the nearest cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.002
+    people:
+      person1:
+        age: 40
+        employment_income: 62_631.31
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: true
+    nm_premium_assistance: 2_676.34
