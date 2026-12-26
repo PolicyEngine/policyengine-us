@@ -631,7 +631,7 @@
     il_ccap_income_eligible: {2025-07: [false, true]}
     il_ccap: {2025-07: [0, 927]}
 
-- name: Case 16, assets over the limit count for the family unless its own assets are entered.
+- name: Case 16, assets over the limit count for the family.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -639,23 +639,34 @@
       mother: {age: 32, employment_income: 12_000, is_tax_unit_head_or_spouse: true}
       child: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
       partner: {age: 34, employment_income: 6_000, is_tax_unit_head_or_spouse: true}
-      other_mother: {age: 32, employment_income: 12_000, is_tax_unit_head_or_spouse: true}
-      other_child: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
-      other_partner: {age: 34, employment_income: 6_000, is_tax_unit_head_or_spouse: true}
     spm_units:
       unit: {members: [mother, child, partner], spm_unit_assets: 1_200_000}
-      other_unit: {members: [other_mother, other_child, other_partner], spm_unit_assets: 1_200_000, il_ccap_family_assets: {2026-07: 0}}
     tax_units:
       return: {members: [mother, child]}
       partner_return: {members: [partner]}
-      other_return: {members: [other_mother, other_child]}
-      other_partner_return: {members: [other_partner]}
     households:
       home: {members: [mother, child, partner], state_code: IL, county_str: COOK_COUNTY_IL}
-      other_home: {members: [other_mother, other_child, other_partner], state_code: IL, county_str: COOK_COUNTY_IL}
   output:
-    # Home 1 is right if the partner is the child's father, or if the assets
-    # are the mother's. If he is no parent, he isn't in the family, the law
-    # gives $1,339 a month, and $0 is $16,068 a year too little. Home 2 enters
-    # the family's own assets: $67 * 20 = $1,340, less the $1 copay.
-    il_ccap: {2026-07: [0, 1_339]}
+    # This is right if the partner is the child's father, or if the assets are
+    # the mother's. If he is no parent, he isn't in the family, the law gives
+    # $1,339 a month, and $0 is $16,068 a year too little.
+    il_ccap: {2026-07: 0}
+
+- name: Case 17, the family's own assets are entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, employment_income: 12_000, is_tax_unit_head_or_spouse: true}
+      child: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      partner: {age: 34, employment_income: 6_000, is_tax_unit_head_or_spouse: true}
+    spm_units:
+      unit: {members: [mother, child, partner], spm_unit_assets: 1_200_000, il_ccap_family_assets: {2026-07: 0}}
+    tax_units:
+      return: {members: [mother, child]}
+      partner_return: {members: [partner]}
+    households:
+      home: {members: [mother, child, partner], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # The same family as in case 16: $67 * 20 = $1,340, less the $1 copay.
+    il_ccap: {2026-07: 1_339}
