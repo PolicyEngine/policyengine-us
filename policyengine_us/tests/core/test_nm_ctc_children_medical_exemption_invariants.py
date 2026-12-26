@@ -28,8 +28,9 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
 6. Reference exemption: `nm_medical_expense_exemption` equals $3,000 for each
    filer (not a dependent) aged 65 or older whose own premiums, eligible
    long-term care premiums and other expenses, plus an equal share of the
-   dependents' care, are more than $28,000 (NMSA 7-2-5.9(A)). So it never
-   exceeds 2 x $3,000. The reference works in half-cents from the household's
+   dependents' care, are more than $28,000 (NMSA 7-2-5.9(A)), if the return's
+   expenses allow that many payments of $28,000.01. So it never exceeds
+   2 x $3,000. The reference works in half-cents from the household's
    inputs. It takes the model's assumptions about who paid, and its federal
    limits on long-term care premiums, as given.
 7. Moved payments: when some of one spouse's other expenses move to the other,
@@ -405,10 +406,14 @@ def _reference_exemption(unit, year):
         return 0
     # NMSA 7-2-5.9(A): "any individual sixty-five years of age or older" whose
     # own payments "exceed" $28,000.
-    return EXEMPTION * sum(
-        adult["age"] >= 65 and paid > 2 * 100 * MIN_EXPENSES
-        for adult, paid in zip(unit["adults"], _filer_payments(unit, year))
+    limit = 2 * 100 * MIN_EXPENSES
+    own = _filer_payments(unit, year)
+    count = sum(
+        adult["age"] >= 65 and paid > limit for adult, paid in zip(unit["adults"], own)
     )
+    # Shares in half a cent can put both spouses over $28,000 when no two
+    # whole-cent payments could: each exemption needs $28,000.01.
+    return EXEMPTION * min(count, sum(own) // (limit + 2))
 
 
 def _reference_exemption_with_payer_facts(unit, year, subtotal, reports):
@@ -437,8 +442,8 @@ def _reference_exemption_with_payer_facts(unit, year, subtotal, reports):
         count([paid + balance * (i == j) for i, paid in enumerate(own)])
         for j in range(len(own))
     )
-    # Each exemption needs its own expenses above $28,000.
-    return EXEMPTION * min(best, sum(total > k * limit for k in (1, 2)))
+    # Each exemption needs its own expenses of at least $28,000.01.
+    return EXEMPTION * min(best, total // (limit + 2))
 
 
 def _describe(unit):

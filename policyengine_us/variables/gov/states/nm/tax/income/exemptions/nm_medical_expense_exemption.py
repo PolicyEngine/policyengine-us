@@ -83,8 +83,9 @@ class nm_medical_expense_exemption(Variable):
         )
         from_inputs = min_(
             tax_unit.sum(qualifies) + tax_unit.any(qualifies_with_balance & ~qualifies),
-            # Each exemption needs its own expenses above the threshold.
-            where(total > threshold, 1, 0) + where(total > 2 * threshold, 1, 0),
+            # Each exemption needs its own expenses, a cent or more above the
+            # threshold.
+            np.floor(total / (threshold + 1)),
         )
 
         # Only reports for this tax year establish who paid the expenses.
