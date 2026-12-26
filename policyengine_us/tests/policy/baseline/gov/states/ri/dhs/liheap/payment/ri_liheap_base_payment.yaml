@@ -295,3 +295,17 @@
     is_in_public_housing: [false, false, true, true, false, true]
   output:
     ri_liheap_base_payment: [683, 683, 683, 683, 559, 668]
+
+# No FY2028 chart exists yet. Later years carry the FY2027 grants forward as an estimate:
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/RI_BenefitMatrix_2027.pdf#page=1
+- name: Case 17, 2028 delivered fuel amounts carry the FY2027 chart forward.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: [RI, RI, RI, RI, RI]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL]
+    fuel_oil_expense: [10, 10, 10, 10, 10]
+    ri_liheap_household_size: [1, 1, 1, 1, 1]
+    ri_liheap_income_band: [1, 2, 3, 4, 5]
+  output:
+    ri_liheap_base_payment: [895, 837, 782, 732, 683]
