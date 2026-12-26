@@ -1,3 +1,10 @@
+## [2.283.0] - 2026-12-26
+
+### Added
+
+- Check each pull request's formulas against the rules that country packages share, and list the package's source checks in `rules/registry.toml`.
+
+
 ## [2.282.3] - 2026-12-26
 
 ### Changed
