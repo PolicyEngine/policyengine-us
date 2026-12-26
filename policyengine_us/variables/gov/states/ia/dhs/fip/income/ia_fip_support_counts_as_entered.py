@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
     gross_income,
     income_left,
+    second_parent_is_presumed,
     support_may_be_for_others,
 )
 
@@ -26,7 +27,14 @@ class ia_fip_support_counts_as_entered(Variable):
         "The other leaves it with the person it is entered on. The first is used "
         "only if it isn't higher in any income test, because the second then gives "
         "too little whoever the support is for. Entering the support on the child "
-        "it is for settles it."
+        "it is for settles it. The same goes for a caretaker outside the group "
+        "when parent ids show that only some of the children in the group are the "
+        "caretaker's. Those are two families, and the model computes one grant for "
+        "the home, so no entry settles that. The second count also applies when "
+        "someone at home gets or pays support and only the shared tax unit roles "
+        "make a second person a parent. A child whose parents both live at home "
+        "gets no support, so that person may be a stepparent, a partner or a grown "
+        "child. The parent ids settle it."
     )
 
     def formula_2010_07_01(spm_unit, period, parameters):
@@ -43,4 +51,7 @@ class ia_fip_support_counts_as_entered(Variable):
             ]
 
         higher = [usual > entered for usual, entered in zip(tests(False), tests(True))]
-        return support_may_be_for_others(spm_unit, period) & np.any(higher, axis=0)
+        may_be_for_others = support_may_be_for_others(spm_unit, period)
+        return second_parent_is_presumed(spm_unit, period) | (
+            may_be_for_others & np.any(higher, axis=0)
+        )

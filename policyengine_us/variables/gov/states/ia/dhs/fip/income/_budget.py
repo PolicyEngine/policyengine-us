@@ -96,7 +96,9 @@ def support_may_be_for_others(spm_unit, period):
     """Homes where support entered on a caretaker may be for someone outside the grant.
 
     Support for a child at home who is outside the eligible group doesn't count
-    (manual 4-E, page 48), and the entry doesn't show which child it is for.
+    (manual 4-E, page 48), and the entry doesn't show which child it is for. The
+    model's one group can also hold two families, such as a relative's own child and
+    the nieces the relative cares for. Those are separate groups (manual 4-C, page 56).
     """
     person = spm_unit.members
     support = monthly_amount(person, "child_support_received", period)
@@ -108,8 +110,35 @@ def support_may_be_for_others(spm_unit, period):
         ~grouped & (child | ~caretaker) & younger_at_home(person, period, receives)
     )
     # If a reported role or parent ids let in every child, the support counts.
-    let_in = child_called_unrelated(person, period)
-    return spm_unit.any(outside) & spm_unit.any(child & grouped & ~let_in)
+    in_grant = child & grouped & ~child_called_unrelated(person, period)
+    # Parent ids can show that only some of the children in the group are theirs.
+    theirs = names_parent(person, period, receives & ~grouped)
+    not_theirs = spm_unit.any(in_grant & theirs) & spm_unit.any(in_grant & ~theirs)
+    return (spm_unit.any(outside) | not_theirs) & spm_unit.any(in_grant)
+
+
+def second_parent_is_presumed(spm_unit, period):
+    """Homes with support where only the tax unit roles make someone a parent.
+
+    A child whose parents both live at home gets no support, so that person may be
+    a stepparent, a partner or a grown child. The parent ids show it.
+    """
+    person = spm_unit.members
+    role = person("ia_fip_caretaker_role", period)
+    r = role.possible_values
+    reported = person("ia_fip_reported_caretaker_role", period)
+    child = person("ia_fip_child_has_caretaker", period)
+    presumed = (
+        (role == r.PARENT)
+        & (reported == reported.possible_values.NOT_REPORTED)
+        & (sum_of_own_children(person, period, child) == 0)
+    )
+    support = add(person, period, ["child_support_received", "child_support_expense"])
+    return (
+        spm_unit.any(presumed)
+        & (spm_unit.sum(role != r.NONE) > 1)
+        & (spm_unit.sum(support) > 0)
+    )
 
 
 def child_called_unrelated(person, period):

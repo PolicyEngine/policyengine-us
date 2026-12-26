@@ -318,6 +318,62 @@
     ia_fip_eligible_group_size: [2, 2, 2, 1, 3]
     ia_fip: [361, 361, 361, 183, 426]
 
+- name: A reported role lets in every child when all of them are entered as unrelated
+  # Iowa Code 239B.1(13) lists second cousins, and not a friend's child.
+  # needy: a needy relative and two children of 8 and 6, both entered as unrelated. If both are her
+  # second cousins, three people get $426. If only one is, the law gives $361 for two people. The
+  # entries are the same, and the model pays $426 for both homes.
+  # needy_related: only the child of 8 is hers, and the input says so. Two people: $361.
+  # outside: the same children with a relative outside the grant. $361 for two children, and $183 by
+  # law if only one is hers. outside_related: the input says that only one is hers. $183.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      relative1: {age: 35, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      cousin1: {age: 8, is_related_to_head_or_spouse: false}
+      other1: {age: 6, is_related_to_head_or_spouse: false}
+      relative2: {age: 35, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      cousin2: {age: 8, is_related_to_head_or_spouse: true}
+      other2: {age: 6, is_related_to_head_or_spouse: false}
+      relative3: {age: 35, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      cousin3: {age: 8, is_related_to_head_or_spouse: false}
+      other3: {age: 6, is_related_to_head_or_spouse: false}
+      relative4: {age: 35, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      cousin4: {age: 8, is_related_to_head_or_spouse: true}
+      other4: {age: 6, is_related_to_head_or_spouse: false}
+    marital_units:
+      m1: {members: [relative1]}
+      m2: {members: [cousin1]}
+      m3: {members: [other1]}
+      m4: {members: [relative2]}
+      m5: {members: [cousin2]}
+      m6: {members: [other2]}
+      m7: {members: [relative3]}
+      m8: {members: [cousin3]}
+      m9: {members: [other3]}
+      m10: {members: [relative4]}
+      m11: {members: [cousin4]}
+      m12: {members: [other4]}
+    tax_units:
+      needy: {members: [relative1, cousin1, other1]}
+      needy_related: {members: [relative2, cousin2, other2]}
+      outside: {members: [relative3, cousin3, other3]}
+      outside_related: {members: [relative4, cousin4, other4]}
+    spm_units:
+      needy: {members: [relative1, cousin1, other1]}
+      needy_related: {members: [relative2, cousin2, other2]}
+      outside: {members: [relative3, cousin3, other3]}
+      outside_related: {members: [relative4, cousin4, other4]}
+    households:
+      needy: {members: [relative1, cousin1, other1], state_code: IA}
+      needy_related: {members: [relative2, cousin2, other2], state_code: IA}
+      outside: {members: [relative3, cousin3, other3], state_code: IA}
+      outside_related: {members: [relative4, cousin4, other4], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [3, 2, 2, 1]
+    ia_fip: [426, 361, 361, 183]
+
 - name: A partner's own child joins only as a half-sibling
   # Rule 441-41.28(1)"a": the group is all dependent children who are siblings of whole
   # or half blood, and their parents. The partners aren't married.
