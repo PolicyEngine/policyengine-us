@@ -27946,12 +27946,12 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10022
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
-  note: PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
+  note: "PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
     (tools/section_911.py), which tests only the Form 2555 line 36, 42 and 43 exclusions when leaf inputs are supplied,
     so a filer who claims only the section 911(c)(4) housing deduction (line 50) keeps the refundable credit and completes
     Credit Limit Worksheet B (ctc_credit_limit_worksheet_b_applies.py). The legacy aggregates still count as an exclusion.
     The EITC keeps the broader section 32(c)(1)(C) test in elects_section_911_exclusion. Register the entry and add
-    the marker once #10297 is on main.
+    the marker once #10297 is on main."
 - id: us:catch-up-deferrals-after-402g1c-repeal
   program: income-tax
   years:
@@ -28196,10 +28196,10 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
-  note: PE-US follows the statute through 2020; the parameter turns the bar off from 2021, when ARPA section 9622 struck
+  note: "PE-US follows the statute through 2020; the parameter turns the bar off from 2021, when ARPA section 9622 struck
     the subparagraph. P.L. 105-206 section 6021(b)(2) added the bar as (c)(1)(G), effective as if included in section
     11111 of the Revenue Reconciliation Act of 1990, and P.L. 108-311 redesignated it (F). Register the entry and add
-    the marker once #10297 is on main.
+    the marker once #10297 is on main."
 - id: us:eitc-rental-real-estate-basket
   program: income-tax
   years:
@@ -28261,11 +28261,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10194
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
-  note: PE-US follows the statute. The estate_royalty_income input (Schedule K-1 (Form 1041) box 5 royalties, net of
+  note: "PE-US follows the statute. The estate_royalty_income input (Schedule K-1 (Form 1041) box 5 royalties, net of
     their allocable deductions) forms the section 32(i)(2)(C) basket in eitc_relevant_investment_income, floored at
     zero and kept apart from the passive basket, so these royalties count although Worksheet 1 line 8 reads only Schedule
     E line 23b. Where rental real estate goes is a separate reading (us:eitc-rental-real-estate-basket). Register the
-    entry and add the marker once #10297 is on main.
+    entry and add the marker once #10297 is on main."
 - id: us:exchange-tax-filer-claimable-spouse
   program: premium-tax-credit
   years:
@@ -28463,10 +28463,10 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10137
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: open
-  note: PE-US follows the statute. For 2018 to 2025, a joint return's unearned income test for a claimable spouse is
+  note: "PE-US follows the statute. For 2018 to 2025, a joint return's unearned income test for a claimable spouse is
     the section 63(c)(5)(A) amount alone, with no addition for age or blindness (tax_unit_is_required_to_file.py,
     statutory_joint_test). Other filing statuses, and every return from 2026, keep Table 2's addition. Register the
-    entry and add the marker once #10297 is on main.
+    entry and add the marker once #10297 is on main."
 - id: us:filing-requirement-2026-statute-over-chart-b
   program: income-tax
   years:
@@ -34310,18 +34310,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does a Wyoming institutional applicant who dies before completing 30 consecutive days of institutionalization qualify for the 300% special income limit under Wyoming EOM POL M1001A #4 and M1001D #3, or require 30 consecutive days under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236?
+  question: "Does a Wyoming institutional applicant who dies before completing 30 consecutive days of institutionalization qualify for the 300% special income limit under Wyoming EOM POL M1001A #4 and M1001D #3, or require 30 consecutive days under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236?"
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236
     url: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_ii_V
   - kind: manual
-    citation: Wyoming Medicaid Eligibility Online Manual POL M1001A #4 and POL M1001D #3
+    citation: "Wyoming Medicaid Eligibility Online Manual POL M1001A #4 and POL M1001D #3"
     url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
   readings:
     statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236 condition the 300% special income group on being in a medical institution for not less than 30 consecutive days.
-    other: Wyoming EOM POL M1001A #4 and M1001D #3 treat an individual who dies prior to completing 30 days in an institution as meeting the 30-day requirement.
-  example: A Wyoming nursing-facility resident with $2,500 monthly income who dies on day 12 is outside the 30-consecutive-day institutional setting (setting=UNKNOWN -> UNMODELED) under the federal statute versus deemed eligible under POL M1001A #4.
+    other: "Wyoming EOM POL M1001A #4 and M1001D #3 treat an individual who dies prior to completing 30 days in an institution as meeting the 30-day requirement."
+  example: "A Wyoming nursing-facility resident with $2,500 monthly income who dies on day 12 is outside the 30-consecutive-day institutional setting (setting=UNKNOWN -> UNMODELED) under the federal statute versus deemed eligible under POL M1001A #4."
   pe_us:
     follows: statute
     code:
