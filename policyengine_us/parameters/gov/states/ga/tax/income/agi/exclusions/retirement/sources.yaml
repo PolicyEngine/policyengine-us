@@ -20,7 +20,8 @@ values:
   - dividend_income
   - rental_income # royalties included in the rental income
   - ga_retirement_exclusion_countable_capital_gains
-  - alimony_income  
+  # Ga. Comp. R. & Regs. 560-7-4-.02(3), Schedule 1, page 2, line 8.
+  - taxable_alimony_income
   - taxable_pension_income
   - taxable_ira_distributions
   - taxable_401k_distributions

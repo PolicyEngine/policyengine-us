@@ -159,6 +159,38 @@
     # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
     taxable_alimony_income: 0
 
+- name: Georgia counts only taxable alimony in the retirement exclusion.
+  period: 2024
+  input:
+    people:
+      modified:
+        age: 67
+        is_tax_unit_head: true
+        employment_income: 40_000
+        taxable_private_pension_income: 30_000
+        divorce_year: 2017
+        alimony_income: 6_000
+        alimony_agreement_adopts_repeal: true
+      unchanged:
+        age: 67
+        is_tax_unit_head: true
+        employment_income: 40_000
+        taxable_private_pension_income: 30_000
+        divorce_year: 2017
+        alimony_income: 6_000
+        alimony_agreement_adopts_repeal: false
+    tax_units:
+      first: {members: [modified]}
+      second: {members: [unchanged]}
+    households:
+      first: {members: [modified], state_code: GA}
+      second: {members: [unchanged], state_code: GA}
+  output:
+    taxable_alimony_income: [0, 6_000]
+    # IT-511 Schedule 1: $5,000 of earnings + $30,000 pension + taxable alimony.
+    ga_retirement_exclusion: [35_000, 41_000]
+    ga_taxable_income: [23_000, 23_000]
+
 - name: 2019 agreement in 2019 with the repeal flag true.
   period: 2019
   input:
