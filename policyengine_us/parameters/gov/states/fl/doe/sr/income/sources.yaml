@@ -1,9 +1,7 @@
 description: Florida counts these gross family income sources under the School Readiness program.
-# TANF cash assistance is intentionally NOT counted: State Plan s. 2.2.4.c lists
-# "Public assistance" but leaves it unchecked, and Fla. Stat. 1002.81(7) excludes
-# only food-stamp and federal housing assistance. Counting `tanf` (an SPMUnit
-# YEAR variable) would also reintroduce the CCAP<->TANF circular dependency. SSI,
-# a person-level income source, is counted. Matches the ME/WV CCAP convention.
+# Florida checks "Public assistance" in State Plan section 2.2.4.c.
+# Leave TANF out because cash aid and child care subsidies depend on each
+# other. SSI is counted.
 values:
   2025-10-01:
     # employment_income already includes tips, so tip_income is not listed
@@ -15,6 +13,11 @@ values:
     - social_security_retirement
     - social_security_disability
     - social_security_survivors
+    # Use gross benefits once, including any tax-exempt portion.
+    - disability_benefits
+    - survivor_benefits
+    - railroad_benefits
+    - pfml_benefits
     - ssi
     - total_unemployment_compensation
     - workers_compensation
@@ -26,6 +29,10 @@ values:
     - rental_income
     - military_retirement_income
     - veterans_benefits
+    - financial_assistance
+    - gi_cash_assistance
+    - gambling_winnings
+    - miscellaneous_income
     # Eligibility and copay use gross family income with no School Readiness
     # disregards (6M-4.400 FAQ Q6: criteria are household income, household size,
     # and authorized hours). Additional gross-income types named in policy but
@@ -37,6 +44,10 @@ metadata:
   period: year
   label: Florida School Readiness countable income sources
   reference:
+    - title: Florida Statutes section 1002.81(7), Family income
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1002/Sections/1002.81.html
+    - title: Florida CCDF State Plan 2025-2027, section 2.2.4.c
+      href: https://cdn.fldoe.org/file/20628/2025-2027CCDFStatePlan.pdf#page=29
     - title: Fla. Admin. Code 6M-4.400, Required Parent Copayment FAQ Q6 (gross family income)
       href: https://www.elcduval.org/wp-content/uploads/2025/07/Rule-6M-4.400_Frequently-Asked-Questions.pdf#page=1
     - title: Fla. Admin. Code 6M-4.200 School Readiness Eligibility Provisions

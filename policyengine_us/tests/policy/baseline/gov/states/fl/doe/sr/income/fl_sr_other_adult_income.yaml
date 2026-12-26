@@ -1,0 +1,352 @@
+- name: Case 1, new couple with employer disability benefits.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 43_888.42
+        disability_benefits: 3_600
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        age: 32
+        employment_income: 12_796.23
+        weekly_hours_worked_before_lsr: 20
+      preschooler:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, preschooler, child]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, spouse, preschooler, child]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+  output:
+    # 60,284.65 exceeds entry (56,684.65) but is below exit (87,603.55).
+    fl_sr_countable_income: 5_023.72
+    is_fl_sr_eligible: false
+    fl_sr: 0
+
+- name: Case 2, enrolled couple with employer disability benefits.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 43_888.42
+        disability_benefits: 3_600
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        age: 32
+        employment_income: 12_796.23
+        weekly_hours_worked_before_lsr: 20
+      preschooler:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, preschooler, child]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, spouse, preschooler, child]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+  output:
+    # 60,284.65 exceeds entry (56,684.65) but is below exit (87,603.55).
+    fl_sr_countable_income: 5_023.72
+    is_fl_sr_eligible: true
+    # Monthly benefit is 20 days x $28 less the 6% fee.
+    fl_sr_copay: 301.42
+    fl_sr: 258.58
+
+- name: Case 3, new couple without employer disability benefits.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 43_888.42
+        disability_benefits: 0
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        age: 32
+        employment_income: 12_796.23
+        weekly_hours_worked_before_lsr: 20
+      preschooler:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, preschooler, child]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, spouse, preschooler, child]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+  output:
+    # 43,888.42 + 12,796.23 = 56,684.65, exactly 55% of 103,063.
+    fl_sr_countable_income: 4_723.72
+    is_fl_sr_eligible: true
+    # Monthly benefit is 20 days x $28 less the 4% fee.
+    fl_sr_copay: 188.95
+    fl_sr: 371.05
+
+- name: Case 4, enrolled couple without employer disability benefits.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 43_888.42
+        disability_benefits: 0
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        age: 32
+        employment_income: 12_796.23
+        weekly_hours_worked_before_lsr: 20
+      preschooler:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, preschooler, child]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, spouse, preschooler, child]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+  output:
+    # 43,888.42 + 12,796.23 = 56,684.65, exactly 55% of 103,063.
+    fl_sr_countable_income: 4_723.72
+    is_fl_sr_eligible: true
+    # Monthly benefit is 20 days x $28 less the 4% fee.
+    fl_sr_copay: 188.95
+    fl_sr: 371.05
+
+- name: Case 5, enrolled parent above the higher fee threshold.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 57_500
+        disability_benefits: 3_600
+        weekly_hours_worked_before_lsr: 40
+      sibling:
+        age: 7
+      preschooler:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, sibling, preschooler, child]
+    spm_units:
+      spm_unit:
+        members: [parent, sibling, preschooler, child]
+        fl_sr_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, sibling, preschooler, child]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+  output:
+    # (57,500 + 3,600) x 6% / 12 = 305.50.
+    fl_sr_countable_income: 5_091.67
+    is_fl_sr_eligible: true
+    # Monthly benefit is 20 days x $28 less the 6% fee.
+    fl_sr_copay: 305.50
+    fl_sr: 254.50
+
+- name: Case 6, adult survivor benefits.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        survivor_benefits: 3_600
+      child:
+        age: 4
+        survivor_benefits: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # Only the adult's $3,600 counts, divided by 12.
+    fl_sr_countable_income: 300
+
+- name: Case 7, adult railroad benefits.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        railroad_benefits: 3_600
+      child:
+        age: 4
+        railroad_benefits: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # Only the adult's $3,600 counts, divided by 12.
+    fl_sr_countable_income: 300
+
+- name: Case 8, adult pfml benefits.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        pfml_benefits: 3_600
+      child:
+        age: 4
+        pfml_benefits: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # Only the adult's $3,600 counts, divided by 12.
+    fl_sr_countable_income: 300
+
+- name: Case 9, adult financial assistance.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        financial_assistance: 3_600
+      child:
+        age: 4
+        financial_assistance: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # Only the adult's $3,600 counts, divided by 12.
+    fl_sr_countable_income: 300
+
+- name: Case 10, adult gi cash assistance.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        gi_cash_assistance: 3_600
+      child:
+        age: 4
+        gi_cash_assistance: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # Only the adult's $3,600 counts, divided by 12.
+    fl_sr_countable_income: 300
+
+- name: Case 11, adult gambling winnings.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        gambling_winnings: 3_600
+      child:
+        age: 4
+        gambling_winnings: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # Only the adult's $3,600 counts, divided by 12.
+    fl_sr_countable_income: 300
+
+- name: Case 12, adult miscellaneous income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        miscellaneous_income: 3_600
+      child:
+        age: 4
+        miscellaneous_income: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # Only the adult's $3,600 counts, divided by 12.
+    fl_sr_countable_income: 300
