@@ -6310,6 +6310,32 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
+- id: us-hi:child-care-subsidy-poverty-waiver
+  program: child-care-subsidies
+  years:
+    from: 2025
+    to: 2027
+    type: federal-fiscal
+  question: Does the poverty waiver apply above the Exhibit II zero-fee band?
+  sources:
+  - kind: regulation
+    citation: HAR 17-798.3-14 and Exhibit II, PDF pp. 35 and 73
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=35
+  - kind: plan
+    citation: Hawaii FFY 2025–2027 CCDF State Plan, sliding fee table and section 3.3.1, pp. 37 and 39
+    url: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=37
+  readings:
+    statute: Exhibit II ends the zero-fee band for two at $1,621. The plan table first charges a fee at $1,622.
+    other: Section 3.3.1 waives the fee for families at or below 100% of the federal poverty level.
+  example: A family of two with $1,880 monthly income in 2025 owes $37.60 at the 2% tier or nothing under the waiver.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/hi/bessd/ccap/copay/hi_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11603
+  state: unreviewed
+  note: Apply the waiver after selecting the printed tier. Exhibit II labels the zero-fee column 0-100% FPG.
 - id: us-hi:child-care-subsidy-initial-income-limit
   program: child-care-subsidies
   years:
