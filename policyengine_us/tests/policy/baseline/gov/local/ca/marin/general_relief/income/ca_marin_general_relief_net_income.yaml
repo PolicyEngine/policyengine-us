@@ -99,7 +99,8 @@
     ca_capi_person: [386.99, 387, 387.01, 387.01]
     spm_unit_paycheck_withholdings: [0, 0, 0, 0]
   output:
-    # Only payable CAPI counts. Section II.I includes equality.
+    # Only payable CAPI counts. The 2025 standards, Section 3.2.1,
+    # delay aid only when income exceeds the maximum grant.
     ca_marin_general_relief_net_income: [386.99, 387, 387.01, 0]
     ca_marin_general_relief_income_eligible: [true, true, false, true]
     # Section III.F, max(387 - monthly income, 0).
@@ -136,7 +137,8 @@
         ca_capi_eligible: true
         spm_unit_paycheck_withholdings: 0
   output:
-    # Section 4.6.1 adds both payments. Section II.I includes equality.
+    # The 2025 standards pool both payments (Section 4.6.1) and
+    # allow income equal to the maximum grant (Section 3.2.1).
     ca_marin_general_relief_income_eligible:
       2026-01: true
       2026-02: true
