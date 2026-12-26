@@ -24552,6 +24552,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
   note: The manual also covers lawfully residing relatives of qualified alien service members.
+- id: us-va:tanf-adjusted-compact-resident
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does a Compact of Free Association resident who becomes a permanent resident keep the exemption from the Virginia TANF five-year wait?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. §§ 1613(b)(3) and 1612(b)(2)(G)
+    url: https://uscode.house.gov/us/usc/t8/s1613/#b-3
+  - kind: manual
+    citation: VDSS TANF Manual Chapter 200, 201.7 A.3
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=30
+  readings:
+    statute: The exemption covers a person who lawfully resides in a State in accordance with the Compacts. The text does not address a later change to permanent residence.
+    other: The manual evaluates a person who becomes a permanent resident under the original status. Its list of statuses does not name Compact residents.
+  example: In January 2026 a 10-year-old in Arlington entered under the Compacts two years earlier and became a permanent resident in 2026. With no income the original status yields $489 for parent and child. A new five-year wait yields $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13245
+  state: unreviewed
 - id: us-va:eap-cooling-subsidized-heat-in-rent
   program: liheap
   years:
@@ -34855,7 +34879,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
-  note: The current formula already uses the statute. A project lead determination is pending.
+  note: The formula follows the statute since PR 11546, which added the full-time condition. A project lead determination is pending.
 - id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
   program: medicaid-ltss
   years:
