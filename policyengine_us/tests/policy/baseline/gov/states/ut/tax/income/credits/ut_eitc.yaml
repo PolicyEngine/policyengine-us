@@ -25,3 +25,76 @@
     ut_income_tax_before_non_refundable_credits: 1000000
   output:
     ut_eitc: 150
+
+- name: Utah high school filer aged 20 in 2021, the year before the state credit
+  # 2022 S.B. 59, section 7: "a taxable year beginning on or after January 1,
+  # 2022".
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        is_in_k12_school: true
+        employment_income: 10_000
+    tax_units:
+      unit_1:
+        members: [filer]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [filer]
+        state_code: UT
+  output:
+    # Federal: min($10,000 x 15.3%, $1,502).
+    eitc: 1_502
+    ut_eitc_potential: 0
+    ut_eitc: 0
+
+- name: Utah parent with one child and $30,000 of wages in 2021, with state tax left
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+      child:
+        age: 5
+    tax_units:
+      unit_1:
+        members: [parent, child]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [parent, child]
+        state_code: UT
+  output:
+    # Federal: $3,618 - 15.98% x ($30,000 - $19,520) = $1,943.30.
+    eitc: 1_943.296
+    ut_eitc_potential: 0
+    ut_eitc: 0
+
+- name: Utah filer aged 30 without children in 2022, the first year of the state credit
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 10_000
+    tax_units:
+      unit_1:
+        members: [filer]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [filer]
+        state_code: UT
+  output:
+    # Federal: $560 - 7.65% x ($10,000 - $9,160) = $495.74; 15% = $74.36.
+    eitc: 495.74
+    ut_eitc_potential: 74.361
