@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
 
 
+def definition(person, source):
+    """Return the variable that holds a source."""
+    return person.entity.get_variable(source)
+
+
 def whole_cents(person, source, period):
     """Return each person's yearly amount of a source in whole cents, in 64 bits.
 
@@ -12,7 +17,7 @@ def whole_cents(person, source, period):
     # From $131,072 two cents can share a stored amount: count the lower one.
     lower = cents - 0.01
     cents = where(lower.astype(np.float32) == stored, lower, cents)
-    parts = person.entity.get_variable(source).adds
+    parts = definition(person, source).adds
     if not isinstance(parts, list) or has_input_for_period(
         person.simulation, source, period
     ):
@@ -64,7 +69,7 @@ class fl_sr_countable_income(Variable):
         # such as SSI specific to the month being tested.
         annual_income = np.zeros(person.count, dtype=np.float64)
         for source in sources:
-            if person.entity.get_variable(source).definition_period == YEAR:
+            if definition(person, source).definition_period == YEAR:
                 amount = whole_cents(person, source, period.this_year)
             else:
                 monthly_amount = person(source, period).astype(np.float64)
