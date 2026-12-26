@@ -550,3 +550,259 @@
     # Capped: min(983.625, 1,250) = 983.625
     # Subsidy: 983.625 - 75 = 908.625
     ct_c4k: 908.63
+
+- name: Case A, center rate below bill.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 22800
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_provider_type: CENTER
+        ct_c4k_provider_accredited: false
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 57
+    # 253 * 4.3 - 57 = 1,030.90
+    ct_c4k: 1_030.90
+
+- name: Case B, bill below rate.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 22800
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_provider_type: CENTER
+        ct_c4k_provider_accredited: false
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 57
+    # 800 - 57 = 743.00
+    ct_c4k: 743.00
+
+- name: Case C1, bill just below monthly ceiling.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 22800
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_provider_type: CENTER
+        ct_c4k_provider_accredited: false
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 13044
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 57
+    # 1,087 - 57 = 1,030.00
+    ct_c4k: 1_030.00
+
+- name: Case C2, bill between old and new ceilings.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 22800
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_provider_type: CENTER
+        ct_c4k_provider_accredited: false
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 13080
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 57
+    # min(1,090, 253 * 4.3) - 57 = 1,030.90
+    ct_c4k: 1_030.90
+
+- name: Case D, relative care with no fee.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18000
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_provider_type: RELATIVE
+        ct_c4k_provider_accredited: false
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 0
+    # 268 * 4.3 = 1,152.40
+    ct_c4k: 1_152.40
+
+- name: Case E, two children with different care levels.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 22800
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_provider_type: CENTER
+        ct_c4k_provider_accredited: false
+      sibling:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        ct_c4k_provider_type: CENTER
+        ct_c4k_provider_accredited: false
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 0
+    # (253 + 114) * 4.3 = 1,578.10
+    ct_c4k: 1_578.10
+
+- name: Case F, special needs supplement.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 22800
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_provider_type: CENTER
+        ct_c4k_provider_accredited: false
+        is_disabled: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 57
+    # 253 * 1.25 * 4.3 - 57 = 1,302.875
+    ct_c4k: 1_302.875
+
+- name: Case G, continuing recipient whose fee exceeds the rate.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 72000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 5
+        ct_c4k_provider_type: RELATIVE
+        ct_c4k_provider_accredited: false
+        is_enrolled_in_ccdf: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_family_fee: 420
+    # max(80 * 4.3 - 420, 0) = 0
+    ct_c4k: 0
