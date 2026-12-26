@@ -1,25 +1,29 @@
 """California's CalEITC asks the filer and any spouse for a taxpayer number.
 
-R&TC 17052 follows IRC 32, and 32(m) asks for a Social Security number that is
-valid for work. From 2020, R&TC 17052(p) takes any Social Security number or an
-individual taxpayer identification number (ITIN). On a joint return both
-spouses need one: "Do you, and your spouse/RDP if filing a joint return, have a
-valid SSN or federal ITIN?" (2020 FTB 3514 instructions and 2024 FTB 3514
-booklet, Step 1; the 2019 instructions ask both for a number valid for work).
+R&TC 17052 follows IRC 32. Section 32(m) asks for a Social Security number,
+other than one issued only to get a federally funded benefit. No input says why
+a number was issued, so the model counts the numbers that are valid for work
+(meets_eitc_identification_requirements). From 2020, R&TC 17052(p) takes any
+Social Security number or a federal individual taxpayer identification number
+(ITIN). On a joint return both spouses need one: "Do you, and your spouse/RDP if
+filing a joint return, have a valid SSN or federal ITIN?" (2020 FTB 3514
+instructions and 2024 FTB 3514 booklet, Step 1). The 2019 instructions ask both
+for a Social Security number that allows them to work.
 
-For every pair of numbers that a filer and spouse can hold, and for households
-drawn by Hypothesis:
+NUMBERS lists the kinds of number the model tells apart. For every pair of them
+that a filer and spouse can hold, every kind that a child can hold, and
+households drawn by Hypothesis:
 
-1. Through 2019, the filers pass exactly when they meet the federal rule, which
-   takes only numbers valid for work.
-2. From 2020, they pass exactly when each has a number of any kind, and then get
-   the CalEITC they would get with numbers valid for work.
+1. Through 2019, the filers pass exactly when they meet the model's federal
+   rule, which takes only numbers valid for work.
+2. From 2020, they pass exactly when each has a Social Security number or an
+   ITIN, and then get the CalEITC they would get with numbers valid for work.
 3. A filer who loses their number gets no CalEITC, so the loss never raises it.
 
-Children's numbers vary too. They set the child count and never decide whether
-the filers pass. The filers are 35 and have only wages, below the income limit,
-so nothing but their numbers can make them ineligible. Everyone has a has_tin
-entry, which keeps Core from filling in its default, true.
+Children's numbers set the child count and never decide whether the filers
+pass. The filers are 35 and have only wages, below the income limit, so nothing
+but their numbers can make them ineligible. Everyone has a has_tin entry, which
+keeps Core from filling in its default, true.
 """
 
 import numpy as np
@@ -36,12 +40,15 @@ NUMBERS = {
         "immigration_status": "LEGAL_PERMANENT_RESIDENT",
         "has_tin": True,
     },
+    "work_permit_ssn": {"ssn_card_type": "NON_CITIZEN_VALID_EAD", "has_tin": True},
     "nonwork_ssn": {"ssn_card_type": "OTHER_NON_CITIZEN", "has_tin": True},
     "itin": {"ssn_card_type": "NONE", "has_tin": True},
     "none": {"ssn_card_type": "NONE", "has_tin": False},
 }
-VALID_FOR_WORK = {"citizen_ssn", "green_card_ssn"}
-VARIANTS = ("as_drawn", "valid_for_work", "one_lost")
+VALID_FOR_WORK = {"citizen_ssn", "green_card_ssn", "work_permit_ssn"}
+# The filers' numbers as drawn, and three changes to them. A filer without a
+# spouse loses their number in both of the last two.
+VARIANTS = ("as_drawn", "valid_for_work", "head_lost", "spouse_lost")
 OUTPUTS = (
     "ca_eitc",
     "ca_eitc_eligible",
@@ -56,19 +63,18 @@ household = st.fixed_dictionaries(
             st.tuples(number, st.integers(1, 12_000)), min_size=1, max_size=2
         ),
         "children": st.lists(number, max_size=3),
-        # Which filer loses their number in the "one_lost" variant.
-        "loser": st.integers(0, 1),
     }
 )
 EVERY_PAIR = [
     {
         "filers": [(head, 2_000)] + ([(spouse, 1_000)] if spouse else []),
         "children": ["citizen_ssn"],
-        "loser": i % 2,
     }
-    for i, (head, spouse) in enumerate(
-        (head, spouse) for head in NUMBERS for spouse in (None, *NUMBERS)
-    )
+    for head in NUMBERS
+    for spouse in (None, *NUMBERS)
+]
+EVERY_CHILD = [
+    {"filers": [("citizen_ssn", 2_000)], "children": [child]} for child in NUMBERS
 ]
 
 
@@ -76,8 +82,10 @@ def _filer_numbers(household, variant):
     numbers = [held for held, _ in household["filers"]]
     if variant == "valid_for_work":
         return ["citizen_ssn"] * len(numbers)
-    if variant == "one_lost":
-        numbers[household["loser"] % len(numbers)] = "none"
+    if variant == "head_lost":
+        numbers[0] = "none"
+    if variant == "spouse_lost":
+        numbers[-1] = "none"
     return numbers
 
 
@@ -144,7 +152,7 @@ def _simulate(year, households):
     suppress_health_check=[HealthCheck.too_slow],
 )
 @given(households=st.lists(household, min_size=1, max_size=10))
-@example(households=EVERY_PAIR)
+@example(households=EVERY_PAIR + EVERY_CHILD)
 def test_filer_and_spouse_need_an_accepted_number(year, households):
     results = _simulate(year, households)
     credit = results["ca_eitc"]
@@ -166,6 +174,7 @@ def test_filer_and_spouse_need_an_accepted_number(year, households):
         credit["as_drawn"], np.where(passes, credit["valid_for_work"], 0), atol=0.01
     )
 
-    assert not eligible["one_lost"].any()
-    assert (credit["one_lost"] == 0).all()
-    assert (credit["one_lost"] <= credit["as_drawn"]).all()
+    for lost in ("head_lost", "spouse_lost"):
+        assert not eligible[lost].any()
+        assert (credit[lost] == 0).all()
+        assert (credit[lost] <= credit["as_drawn"]).all()
