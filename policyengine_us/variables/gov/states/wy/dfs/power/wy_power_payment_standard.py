@@ -8,6 +8,9 @@ class wy_power_payment_standard(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        # W.S. 42-2-106(b) and DFS Manual Section 905(B)(1)(b).
+        "https://wyoleg.gov/statutes/compress/title42.pdf#page=16",
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
         "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-ii-power-income-limits/",
         "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/",
     )
@@ -17,8 +20,14 @@ class wy_power_payment_standard(Variable):
         p = parameters(period).gov.states.wy.dfs.power.payment_standard
         unit_size = spm_unit("spm_unit_size", period.this_year)
         capped_size = min_(unit_size, p.max_unit_size)
-        shelter_qualified = spm_unit("wy_power_shelter_qualified", period)
-        # Per Section 905: Two payment schedules based on shelter status
+        # Section 905(B)(1)(b), code R, puts units in government-subsidized
+        # housing on the shelter-disqualified schedule even if they pay rent.
+        in_subsidized_housing = spm_unit(
+            "receives_housing_assistance", period.this_year
+        )
+        shelter_qualified = (
+            spm_unit("wy_power_shelter_qualified", period) & ~in_subsidized_housing
+        )
         # Per Table II: Sizes 7-12 have same payment standard
         return where(
             shelter_qualified,
