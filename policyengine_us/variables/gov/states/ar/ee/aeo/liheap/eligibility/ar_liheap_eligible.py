@@ -10,7 +10,13 @@ class ar_liheap_eligible(Variable):
     # Plan question 1.4 and sections 2.1-2.3: no categorical income bypass or
     # asset test; direct or indirect heating burden required.
     # PDF pages 5, 9-10
-    reference = "https://liheapch.acf.gov/docs/2026/state-plans/AR_Plan_2026.pdf#page=5"
+    reference = (
+        "https://liheapch.acf.gov/docs/2026/state-plans/AR_Plan_2026.pdf#page=5",
+        # Manual sections 4.8.1 and 6.1, PDF pages 54, 73
+        "https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=54",
+        # FFY 2025 manual, PDF pages 63, 78
+        "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=63",
+    )
 
     def formula(spm_unit, period, parameters):
         size = spm_unit("ar_liheap_household_size", period)
@@ -27,11 +33,27 @@ class ar_liheap_eligible(Variable):
         # a verified excess charge. The general responsibility flag cannot
         # substitute for this surcharge. Unsubsidized rent needs no extra bill.
         rent_responsibility = ~subsidized | (expense > 0)
-        # A direct bill or obligation counts through has_heating_expense, which
-        # defaults to a positive primary-fuel bill with heat not in rent. An
-        # explicit false (for example, a bill fully reimbursed through a utility
-        # allowance, FY2026 plan item 2.3, page 10) is respected. Verification
-        # is not modeled.
+        # The default flag only checks the primary fuel. A bill for the
+        # requested secondary heater also establishes direct responsibility
+        # unless the household explicitly supplied the flag for this year.
+        if period not in spm_unit.simulation._get_set_input_periods(
+            "has_heating_expense"
+        ):
+            secondary = spm_unit("ar_liheap_requested_secondary_heating_type", period)
+            fuels = secondary.possible_values
+            for kind, bill in (
+                (fuels.ELECTRICITY, "pre_subsidy_electricity_expense"),
+                (fuels.NATURAL_GAS, "gas_expense"),
+                (fuels.PROPANE, "bottled_gas_expense"),
+                (fuels.FUEL_OIL, "fuel_oil_expense"),
+                (fuels.KEROSENE, "fuel_oil_expense"),
+                (fuels.WOOD, "wood_expense"),
+                (fuels.COAL, "coal_expense"),
+                (fuels.OTHER, "other_heating_fuel_expense"),
+            ):
+                has_expense = has_expense | (
+                    (secondary == kind) & (spm_unit(bill, period) > 0)
+                )
         heating_responsibility = where(heat_in_rent, rent_responsibility, has_expense)
         return (
             (size > 0)

@@ -662,3 +662,38 @@
   output:
     ar_liheap_countable_income: 28_176
     ar_liheap: 0
+
+# Sections 4.8.1 and 6.1. The FY2027 propane row for zero income pays
+# 437 for one person. Neither a request alone nor an unrelated bill suffices.
+- name: Case 24, free wood and a paid secondary propane heater qualify for winter assistance.
+  period: 2027
+  input:
+    state_code: [AR, AR, AR]
+    age: [45, 45, 45]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0]
+    ar_tea: [0, 0, 0]
+    heating_type: [WOOD, WOOD, WOOD]
+    wood_expense: [0, 0, 0]
+    bottled_gas_expense: [600, 0, 600]
+    ar_liheap_requested_secondary_heating_type: [PROPANE, PROPANE, NATURAL_GAS]
+  output:
+    ar_liheap_eligible: [true, false, false]
+    ar_liheap: [437, 0, 0]
+
+- name: Case 25, explicit denial of heating costs overrides the requested propane bill.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: WOOD
+    wood_expense: 0
+    bottled_gas_expense: 600
+    ar_liheap_requested_secondary_heating_type: PROPANE
+    has_heating_expense: false
+  output:
+    ar_liheap_eligible: false
+    ar_liheap: 0
