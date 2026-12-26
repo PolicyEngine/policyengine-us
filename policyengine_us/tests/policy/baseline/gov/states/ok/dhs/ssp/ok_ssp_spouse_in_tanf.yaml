@@ -300,7 +300,7 @@
         employment_income: 25_829.88
       spouse:
         age: 40
-        employment_income: 10_800.12
+        employment_income: 7_200
         ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
@@ -313,7 +313,7 @@
         members: [claimant, spouse]
         state_code: OK
   output:
-    # The spouse's 10_800.12 of wages is ignored.
+    # The spouse's 600 monthly wages are below the Schedule IX limit and ignored.
     # 25_829.88 / 12 is 2_152.49 and rounds to 2_152: 1_034 - (2_152 - 85) / 2 = 0.50 a month.
     ok_ssp: [6, 0]
 
@@ -327,7 +327,7 @@
         employment_income: 25_830
       spouse:
         age: 40
-        employment_income: 10_800.12
+        employment_income: 7_200
         ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
@@ -340,7 +340,7 @@
         members: [claimant, spouse]
         state_code: OK
   output:
-    # The spouse's 10_800.12 of wages is ignored.
+    # The spouse's 600 monthly wages are below the Schedule IX limit and ignored.
     # 25_830 / 12 is 2_152.50 and rounds to 2_153: 1_034 - (2_153 - 85) / 2 = 0.
     ok_ssp: [0, 0]
 
@@ -354,7 +354,7 @@
         employment_income: 25_830.12
       spouse:
         age: 40
-        employment_income: 10_800.12
+        employment_income: 7_200
         ok_ssp_included_in_tanf_benefit: true
     marital_units:
       couple:
@@ -367,7 +367,7 @@
         members: [claimant, spouse]
         state_code: OK
   output:
-    # The spouse's 10_800.12 of wages is ignored.
+    # The spouse's 600 monthly wages are below the Schedule IX limit and ignored.
     # 25_830.12 / 12 is 2_152.51 and rounds to 2_153: 1_034 - (2_153 - 85) / 2 = 0.
     ok_ssp: [0, 0]
 
@@ -718,3 +718,280 @@
   output:
     # 1_034 - 20 + (1_200 - 65) / 2 = 1_581.50, above 1_532.
     ok_ssp: [0, 0]
+
+# Cases 27-33: own income before SSI is at most the individual federal rate.
+# The individual standard exceeds that rate by 40 a month.
+
+- name: Case 27, aged spouse in TANF and claimant receiving 516 monthly Social Security.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 6_192
+      spouse:
+        age: 66
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0]
+
+- name: Case 28, aged spouse in TANF and claimant receiving 600 monthly Social Security.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 7_200
+      spouse:
+        age: 66
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0]
+
+- name: Case 29, aged spouse in TANF and claimant receiving 800 monthly Social Security.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 9_600
+      spouse:
+        age: 66
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0]
+
+- name: Case 30, aged spouse in TANF and claimant receiving 1000 monthly Social Security.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_000
+      spouse:
+        age: 66
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0]
+
+- name: Case 31, aged spouse in TANF and claimant receiving 1014 monthly Social Security.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_168
+      spouse:
+        age: 66
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0]
+
+- name: Case 32, disabled couple with spouse and child in TANF.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+        meets_ssi_disability_criteria: true
+        social_security_disability: 9_600
+      spouse:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ok_ssp_included_in_tanf_benefit: true
+      child:
+        age: 10
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0, 0]
+
+- name: Case 33, aged spouse in TANF under the 2027 individual rate.
+  period: 2027
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 66
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0]
+
+- name: Case 34, aged couple without TANF keeps the couple payment.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 7_200
+      spouse:
+        age: 66
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    families:
+      family:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: OK
+  output:
+    ok_ssp: [480, 480]
+
+- name: Case 35, only the child receives TANF and no spouse income funds the grant.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 40
+        employment_income: 14_400
+      child:
+        age: 10
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    ok_ssp: [0, 0, 0]
+
+- name: Case 36, child outside TANF qualifies for the allocation.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 40
+        employment_income: 14_400
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0, 0]
+
+- name: Case 37, both spouse and child receive TANF so spouse earnings are ignored.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 12_408
+      spouse:
+        age: 40
+        employment_income: 14_400
+        ok_ssp_included_in_tanf_benefit: true
+      child:
+        age: 10
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    ok_ssp: [240, 0, 0]
