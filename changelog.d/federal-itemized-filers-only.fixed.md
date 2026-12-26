@@ -1,1 +1,1 @@
-Exclude dependents’ own real estate taxes and charitable gifts from the filers’ federal itemized deductions.
+Exclude dependents’ own real estate taxes and charitable gifts from the filers’ federal itemized deductions. Use the filers’ taxes for Nebraska’s income tax adjustment and their gifts for Delaware’s spousal allocation and the Massachusetts, Arkansas and Wisconsin deductions.
