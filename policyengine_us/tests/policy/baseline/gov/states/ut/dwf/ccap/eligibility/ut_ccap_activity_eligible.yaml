@@ -20,6 +20,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 15
+        employment_income: 5_655  # $7.25 x 15 x 52
         own_children_in_household: 1
       person2:
         age: 5
@@ -60,10 +61,12 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 30
+        employment_income: 11_310  # $7.25 x 30 x 52
         own_children_in_household: 1
       person2:
         age: 28
         weekly_hours_worked_before_lsr: 15
+        employment_income: 5_655  # $7.25 x 15 x 52
         own_children_in_household: 1
       person3:
         age: 5
@@ -159,6 +162,7 @@
         age: 17
         own_children_in_household: 1
         weekly_hours_worked_before_lsr: 40
+        employment_income: 15_080  # $7.25 x 40 x 52
       person2:
         age: 1
     spm_units:
@@ -182,6 +186,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 20
+        employment_income: 7_540  # $7.25 x 20 x 52
         own_children_in_household: 1
       person2:
         age: 28
@@ -267,6 +272,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 20
+        employment_income: 7_540  # $7.25 x 20 x 52
         is_disabled: true
         own_children_in_household: 1
       person2:
@@ -298,6 +304,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 15
+        employment_income: 5_655  # $7.25 x 15 x 52
         own_children_in_household: 1
       person2:
         age: 5
@@ -328,6 +335,7 @@
         age: 40
         own_children_in_household: 0
         weekly_hours_worked_before_lsr: 20
+        employment_income: 7_540  # $7.25 x 20 x 52
       person2:
         age: 5
     spm_units:
@@ -365,3 +373,20 @@
     # The caretaker client faces the same hour minimums as a parent
     # (R986-700-709): 10 hours fall short of the 15-hour bar.
     ut_ccap_activity_eligible: false
+
+- name: Round each annual amount to cents before testing the wage floor.
+  period: 2026-10
+  input:
+    people:
+      below: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 15079.99}
+      at: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 15080, self_employment_income: -1000}
+      mixed: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, sstb_self_employment_income: 5080, farm_operations_income: 5000, partnership_self_employment_net_earnings: 5000}
+    spm_units:
+      first: {members: [below]}
+      second: {members: [at]}
+      third: {members: [mixed]}
+    households:
+      household: {members: [below, at, mixed], state_code: UT}
+  output:
+    # 40 x 52 x 7.25 = 15080. Losses do not offset wages.
+    ut_ccap_activity_eligible: [false, true, true]

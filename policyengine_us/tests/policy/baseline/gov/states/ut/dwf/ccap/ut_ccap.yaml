@@ -241,10 +241,12 @@
         age: 30
         own_children_in_household: 1
         weekly_hours_worked_before_lsr: 40
+        employment_income: 15_080  # $7.25 x 40 x 52
       person2:
         age: 28
         own_children_in_household: 1
         weekly_hours_worked_before_lsr: 40
+        employment_income: 15_080  # $7.25 x 40 x 52
       person3:
         age: 7
         ut_ccap_provider_type: LICENSE_EXEMPT_HOME
@@ -581,3 +583,59 @@
       I3: {members: [I3_parent1, I3_child1], state_code: UT}
   output:
     ut_ccap: [631, 526, 631]
+
+- name: J to L, annual wages and net business income.
+  # 40 x 52 x 7.25 = 15080. J3 and K (8000 + 7500) qualify.
+  # L2 needs 40 x 26 x 7.25 = 7540. Each qualifier gets 900 - 0.
+  period: 2026-10
+  input:
+    people:
+      J1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, self_employment_income: 11000}
+      J1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      J2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, self_employment_income: 15079}
+      J2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      J3_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, self_employment_income: 15080}
+      J3_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      K_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 8000, self_employment_income: 7500}
+      K_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      L1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 9000}
+      L1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      L2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 9000, weeks_worked: 26}
+      L2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    spm_units:
+      J1: {members: [J1_parent1, J1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      J2: {members: [J2_parent1, J2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      J3: {members: [J3_parent1, J3_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      K: {members: [K_parent1, K_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      L1: {members: [L1_parent1, L1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      L2: {members: [L2_parent1, L2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      J1: {members: [J1_parent1, J1_child1], state_code: UT}
+      J2: {members: [J2_parent1, J2_child1], state_code: UT}
+      J3: {members: [J3_parent1, J3_child1], state_code: UT}
+      K: {members: [K_parent1, K_child1], state_code: UT}
+      L1: {members: [L1_parent1, L1_child1], state_code: UT}
+      L2: {members: [L2_parent1, L2_child1], state_code: UT}
+  output:
+    ut_ccap: [0, 0, 900, 900, 0, 900]
+
+- name: M, each parent must earn the minimum wage.
+  # 15 x 52 x 7.25 = 5655. Only M2 passes. 41655 / 12 - 300 =
+  # 3171.25, Table 4 copay 93. Table 3 pays 900 - 93 = 807.
+  period: 2026-10
+  input:
+    people:
+      M1_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
+      M1_parent2: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 15, self_employment_income: 5654}
+      M1_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      M2_parent1: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 36000}
+      M2_parent2: {age: 30, own_children_in_household: 1, weekly_hours_worked_before_lsr: 15, self_employment_income: 5655}
+      M2_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    spm_units:
+      M1: {members: [M1_parent1, M1_parent2, M1_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      M2: {members: [M2_parent1, M2_parent2, M2_child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      M1: {members: [M1_parent1, M1_parent2, M1_child1], state_code: UT}
+      M2: {members: [M2_parent1, M2_parent2, M2_child1], state_code: UT}
+  output:
+    ut_ccap: [0, 807]

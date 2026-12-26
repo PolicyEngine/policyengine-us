@@ -8,7 +8,9 @@ class ut_ccap_activity_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.UT
     reference = (
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-700-709"
+        "https://rules.utah.gov/wp-content/uploads/b20251101.pdf#page=65",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/300_Participation_Requirements/330-2_ESCC_Participation.htm",
+        "https://rules.utah.gov/wp-content/uploads/uac20_01.pdf#page=280",
     )
 
     def formula(spm_unit, period, parameters):
@@ -24,15 +26,37 @@ class ut_ccap_activity_eligible(Variable):
         # that weekly_hours_worked (before_lsr + behavioral response) creates
         # in reform runs.
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
+        year = period.this_year
+        weeks_worked = person("weeks_worked", year)
+        weeks = where(weeks_worked > 0, weeks_worked, WEEKS_IN_YEAR)
+        # Manual 330-2 applies the wage floor to each working parent.
+        # Annual records give one combined rate. Net losses cannot offset wages.
+        wages = np.round(person("employment_income", year).astype(float), 2)
+        profit = sum(
+            np.round(person(source, year).astype(float), 2)
+            for source in (
+                "self_employment_income",
+                "sstb_self_employment_income",
+                "partnership_self_employment_net_earnings",
+                "farm_operations_income",
+            )
+        )
+        earnings = max_(wages, 0) + max_(profit, 0)
+        minimum_wage = parameters(period).gov.dol.minimum_wage
+        meets_floor = (
+            np.round(
+                earnings.astype(float) - hours.astype(float) * weeks * minimum_wage, 2
+            )
+            >= 0
+        )
+        hours = where(meets_floor, hours, 0)
         client_count = spm_unit.sum(is_client)
         lowest_client_hours = spm_unit.min(where(is_client, hours, np.inf))
         highest_client_hours = spm_unit.max(where(is_client, hours, 0))
         # A single parent must be employed an average of at least 15 hours
         # per week (R986-700-709(2)(a)(i)); in a two-parent household, one
         # parent must average at least 30 hours per week and the other at
-        # least 15 (R986-700-709(2)(b)(i)(A)). The requirement that earnings
-        # equal at least the minimum wage for the hours worked
-        # (R986-700-709(2)) is not modeled.
+        # least 15 (R986-700-709(2)(b)(i)(A)).
         single_parent_eligible = highest_client_hours >= p.single_parent_min_hours
         both_parents_working_eligible = (
             highest_client_hours >= p.two_parent_second_min_hours
