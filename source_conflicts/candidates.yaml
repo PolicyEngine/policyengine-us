@@ -23653,6 +23653,7 @@ candidates:
     - policyengine_us/variables/gov/states/tx/tanf/income/unearned/tx_tanf_applied_income.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11337
+    - https://github.com/PolicyEngine/policyengine-us/pull/13207
   state: ruled
   note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md. The entry starts in federal fiscal year
     2016 because the handbook revision that it compares took effect on October 1, 2015. Both sources take off the needs of

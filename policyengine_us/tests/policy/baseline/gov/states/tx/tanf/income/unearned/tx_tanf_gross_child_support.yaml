@@ -1,0 +1,121 @@
+# Texas Works Handbook A-1326.2: ongoing child support "is considered as income to the
+# children, even if someone else living in the home receives it".
+- name: Child support counts as the child's income if a parent on SSI collects it.
+  period: 2026-10
+  input:
+    people:
+      a_parent: &parent_with_150 {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true, child_support_received: {2026: 1_800}}
+      a_child: &child {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      b_parent: {<<: *parent_with_150, child_support_received: {2026: 1_680}}
+      b_child: *child
+      c_parent: {<<: *parent_with_150, child_support_received: {2026: 1_560}}
+      c_child: *child
+      d_parent: &parent_on_ssi {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true}
+      d_child: {<<: *child, child_support_received: {2026: 1_800}}
+      e_parent: *parent_on_ssi
+      e_child: {<<: *child, child_support_received: {2026: 1_680}}
+      f_parent: *parent_on_ssi
+      f_child: {<<: *child, child_support_received: {2026: 1_560}}
+    tax_units:
+      a: {members: &family_a [a_parent, a_child]}
+      b: {members: &family_b [b_parent, b_child]}
+      c: {members: &family_c [c_parent, c_child]}
+      d: {members: &family_d [d_parent, d_child]}
+      e: {members: &family_e [e_parent, e_child]}
+      f: {members: &family_f [f_parent, f_child]}
+    spm_units:
+      a: {members: *family_a, is_tanf_enrolled: true}
+      b: {members: *family_b, is_tanf_enrolled: true}
+      c: {members: *family_c, is_tanf_enrolled: true}
+      d: {members: *family_d, is_tanf_enrolled: true}
+      e: {members: *family_e, is_tanf_enrolled: true}
+      f: {members: *family_f, is_tanf_enrolled: true}
+    households:
+      a: {members: *family_a, state_code: {2026: TX}}
+      b: {members: *family_b, state_code: {2026: TX}}
+      c: {members: *family_c, state_code: {2026: TX}}
+      d: {members: *family_d, state_code: {2026: TX}}
+      e: {members: *family_e, state_code: {2026: TX}}
+      f: {members: *family_f, state_code: {2026: TX}}
+  output:
+    tx_tanf_gross_child_support: [150, 0, 140, 0, 130, 0, 0, 150, 0, 140, 0, 130]
+    # The limit for one child is $64 and the largest grant is $132. 150 - 75 = 75 and
+    # 140 - 75 = 65 are over the limit. 130 - 75 = 55 and 132 - 55 = 77.
+    tx_regular_tanf: [0, 0, 77, 0, 0, 77]
+
+# "When two or more children receive child support from the same father and one child
+# receives Supplemental Security Income, the payment is always prorated."
+- name: Support for several children is split, and the part of a child on SSI does not count.
+  period: 2026-10
+  input:
+    people:
+      a_parent: {<<: *parent_on_ssi, child_support_received: {2026: 3_120}}
+      a_child: *child
+      a_sister: &sister_on_ssi {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, receives_ssi: true}
+      b_parent: {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, child_support_received: {2026: 3_600}}
+      b_child: *child
+      b_sister: *sister_on_ssi
+      c_parent: {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, child_support_received: {2026: 1_200}}
+      c_child: *sister_on_ssi
+      # The ids show that the child on SSI is the mother's and the other one is not.
+      d_mother: {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 41}, child_support_received: {2026: 3_600}}
+      d_husband: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 42}}
+      d_child: {<<: *sister_on_ssi, person_id: {2026: 43}, parent_1_id: {2026: 41}}
+      d_stepchild: {<<: *child, person_id: {2026: 44}, parent_1_id: {2026: 42}}
+    tax_units:
+      a: {members: &with_sister_a [a_parent, a_child, a_sister]}
+      b: {members: &with_sister_b [b_parent, b_child, b_sister]}
+      c: {members: &only_child_on_ssi [c_parent, c_child]}
+      d: {members: &stepfamily [d_mother, d_husband, d_child, d_stepchild]}
+    spm_units:
+      a: {members: *with_sister_a, is_tanf_enrolled: true}
+      b: {members: *with_sister_b, is_tanf_enrolled: true}
+      c: {members: *only_child_on_ssi, is_tanf_enrolled: true}
+      d: {members: *stepfamily, is_tanf_enrolled: true}
+    households:
+      a: {members: *with_sister_a, state_code: {2026: TX}}
+      b: {members: *with_sister_b, state_code: {2026: TX}}
+      c: {members: *only_child_on_ssi, state_code: {2026: TX}}
+      d: {members: *stepfamily, state_code: {2026: TX}}
+  output:
+    # a: 260 / 2 = 130. b: 300 / 2 = 150. c and d: all of it is for the child on SSI.
+    tx_tanf_gross_child_support: [130, 0, 0, 150, 0, 0, 0, 0, 0, 0, 0, 0]
+    # a: 130 - 75 = 55 and 132 - 55 = 77. b: 150 - 75 = 75 and 336 - 75 = 261.
+    # c: the grant for the parent alone. d: for two parents and one child.
+    tx_regular_tanf: [77, 261, 162, 425]
+
+- name: The TANF amounts are the same if the model calculates the SSI.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_parent: &disabled_parent {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, meets_ssi_disability_criteria: {2026: true}, child_support_received: {2026: 1_800}}
+      a_child: *child
+      b_parent: {<<: *disabled_parent, child_support_received: {2026: 1_680}}
+      b_child: *child
+      c_parent: {<<: *disabled_parent, child_support_received: {2026: 1_560}}
+      c_child: *child
+      d_parent: {<<: *disabled_parent, child_support_received: {2026: 3_120}}
+      d_child: *child
+      d_sister: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, meets_ssi_disability_criteria: {2026: true}}
+    tax_units:
+      a: {members: &calculated_a [a_parent, a_child]}
+      b: {members: &calculated_b [b_parent, b_child]}
+      c: {members: &calculated_c [c_parent, c_child]}
+      d: {members: &calculated_d [d_parent, d_child, d_sister]}
+    spm_units:
+      a: {members: *calculated_a, is_tanf_enrolled: true}
+      b: {members: *calculated_b, is_tanf_enrolled: true}
+      c: {members: *calculated_c, is_tanf_enrolled: true}
+      d: {members: *calculated_d, is_tanf_enrolled: true}
+    households:
+      a: {members: *calculated_a, state_code: {2026: TX}}
+      b: {members: *calculated_b, state_code: {2026: TX}}
+      c: {members: *calculated_c, state_code: {2026: TX}}
+      d: {members: *calculated_d, state_code: {2026: TX}}
+  output:
+    # The model takes the support, less $20, off the parent's SSI: 994 - 130 = 864,
+    # 994 - 120 = 874, 994 - 110 = 884 and 994 - 240 = 754.
+    ssi: [864, 0, 874, 0, 884, 0, 754, 0, 994]
+    tx_tanf_gross_child_support: [150, 0, 140, 0, 130, 0, 130, 0, 0]
+    tx_regular_tanf: [0, 0, 77, 77]

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_gross_earned_income import (
-    counted_income,
-)
 
 
 class tx_tanf_child_support_deduction(Variable):
@@ -24,8 +21,6 @@ class tx_tanf_child_support_deduction(Variable):
     def formula(spm_unit, period, parameters):
         # Up to $75/month in child support can be deducted per household
         p = parameters(period).gov.states.tx.tanf.income
-        child_support = spm_unit.sum(
-            counted_income(spm_unit.members, period, ["child_support_received"])
-        )
+        child_support = add(spm_unit, period, ["tx_tanf_gross_child_support"])
 
         return min_(child_support, p.deductions.child_support)

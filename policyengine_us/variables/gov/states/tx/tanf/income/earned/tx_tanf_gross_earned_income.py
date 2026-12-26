@@ -22,15 +22,17 @@ class tx_tanf_gross_earned_income(Variable):
     entity = Person
     label = "Texas TANF gross earned income"
     documentation = (
-        "Earnings before deductions. Zero for a person who receives SSI, and for a "
+        "Earnings before deductions. Zero for a person who receives SSI, for a "
         "parent disqualified by immigration status, whose earnings are in "
-        "tx_tanf_applied_income."
+        "tx_tanf_applied_income, and for an adult with such a status whom parent "
+        "ids rule out as a parent."
     )
     unit = USD
     definition_period = MONTH
     reference = (
         "https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits",
         "https://www.law.cornell.edu/regulations/texas/1-TAC-372-601",
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-403",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-404",
     )
     defined_for = StateCode.TX
@@ -44,4 +46,6 @@ class tx_tanf_gross_earned_income(Variable):
         sources = parameters(period).gov.states.tx.tanf.income.sources.earned
         # tx_tanf_applied_income counts a disqualified parent's earnings.
         applied = person("tx_tanf_immigration_disqualified_parent", period)
-        return where(applied, 0, counted_income(person, period, sources))
+        # § 372.403 does not list other adults outside the certified group.
+        not_counted = person("tx_tanf_immigration_disqualified_non_parent", period)
+        return where(applied | not_counted, 0, counted_income(person, period, sources))

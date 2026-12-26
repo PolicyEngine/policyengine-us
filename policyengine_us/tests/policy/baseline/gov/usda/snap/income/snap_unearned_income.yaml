@@ -461,6 +461,39 @@
   output:
     snap_unearned_income: 200
 
+# The calculated total is 3 * 173 = 519, the amount that the first family enters.
+- name: An entered yearly TANF total counts a twelfth in September if it equals the calculated total
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input: &entered_totals
+    people:
+      a_parent: &worker {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_196}}
+      a_child: &child_of_three {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      b_parent: *worker
+      b_child: *child_of_three
+    spm_units:
+      a: {members: &first_family [a_parent, a_child], is_tanf_enrolled: {2026-10: true}, tanf: {2026: 519}}
+      b: {members: &second_family [b_parent, b_child], is_tanf_enrolled: {2026-10: true}, tanf: {2026: 520}}
+    tax_units:
+      a: {members: *first_family}
+      b: {members: *second_family}
+    households:
+      a: {members: *first_family, state_code: {2026: TX}}
+      b: {members: *second_family, state_code: {2026: TX}}
+  output:
+    snap_unearned_income: [43.25, 43.3333]
+    # 1,346.40 + 43.25 - 209 = 1,180.65, rounded to 1,181. 30% rounds up to 355. 546 - 355.
+    snap: [191, 191]
+
+- name: An entered yearly TANF total counts a twelfth in October if it equals the calculated total
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: *entered_totals
+  output:
+    snap_unearned_income: [43.25, 43.3333]
+    # 1,346.40 + 43.25 - 217 = 1,172.65, rounded to 1,173. 30% rounds up to 352. 562 - 352.
+    snap: [210, 210]
+
 - name: A Texas family that does not take up TANF has none in its SNAP income
   period: 2026-10
   absolute_error_margin: 0.001
