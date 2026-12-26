@@ -103,17 +103,17 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
-    age: 70
-    weekly_hours_worked_before_lsr: 0
-    social_security_retirement: 15_000
-    rent: 7_806
-    state_code: KY
-    heating_type: NATURAL_GAS
-    heat_expense_included_in_rent: true
-    water_expense: 504
-    sewage_expense: 276
-    ky_liheap: 0
-    ky_liheap_cooling: 0
+    age: {2025: 69, 2026: 70}
+    weekly_hours_worked_before_lsr: {2025: 0, 2026: 0}
+    social_security_retirement: {2025: 15_000, 2026: 15_000}
+    rent: {2025: 7_806, 2026: 7_806}
+    state_code: {2025: KY, 2026: KY}
+    heating_type: {2025: NATURAL_GAS, 2026: NATURAL_GAS}
+    heat_expense_included_in_rent: {2025: true, 2026: true}
+    water_expense: {2025: 504, 2026: 504}
+    sewage_expense: {2025: 276, 2026: 276}
+    ky_liheap: {2026: 0}
+    ky_liheap_cooling: {2026: 0}
   output:
     has_snap_qualifying_energy_assistance:
       2026-01: false
