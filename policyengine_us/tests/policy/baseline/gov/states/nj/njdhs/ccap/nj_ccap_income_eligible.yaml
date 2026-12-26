@@ -1196,3 +1196,31 @@
       2024-10: *after2
       2024-11: *after2
       2024-12: *after2
+
+- name: A wage above 4194304 dollars and a loss at and a cent above the April 2026 exit limit.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 4194304.26}, interest_income: {2026: 0.11}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 35}, self_employment_income: {2026: -4055060.37}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      d: {age: {2026: 34}, employment_income: {2026: 4194304.26}, interest_income: {2026: 0.12}, weekly_hours_worked_before_lsr: {2026: 40}}
+      e: {age: {2026: 35}, self_employment_income: {2026: -4055060.37}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      equal: {members: [a, b, c]}
+      high: {members: [d, e, f]}
+    households:
+      equal: {members: [a, b, c], state_code: {2026: NJ}}
+      high: {members: [d, e, f], state_code: {2026: NJ}}
+    spm_units:
+      equal: {members: [a, b, c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      high: {members: [d, e, f], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229: the exit limit for four is 139244.
+    # 4194304.26 - 4055060.37 + 0.11 = 139244.00, and 0.12 gives 139244.01.
+    # 4194304.26 is stored as 4194304.50. 4194304.25 lies exactly half way to
+    # the next number below, but it is stored as 4194304.00, so it doesn't count.
+    # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
+    nj_ccap: [419.82, 0]

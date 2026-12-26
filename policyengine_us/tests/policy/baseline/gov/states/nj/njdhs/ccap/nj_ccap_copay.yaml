@@ -790,6 +790,46 @@
     # 1000 - 105445.27 * 2% / 12 = 824.2579. 1000 - 105445.29 * 3% / 12 = 736.3868.
     nj_ccap: [824.26, 736.39]
 
+- name: Income entered for the year at the start of the upper copay bracket for eight people in February 2025.
+  period: 2025-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 34}, weekly_hours_worked_before_lsr: {2025: 40}}
+      b: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: {2025-02: LICENSED_CENTER}}
+    tax_units:
+      family: {members: [a, b]}
+    households:
+      family: {members: [a, b], state_code: {2025: NJ}}
+    spm_units:
+      family: {members: [a, b], spm_unit_size: {2025: 8}, nj_ccap_enrolled: {2025-02: true}, nj_ccap_countable_income: {2025: 105445.28}, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+  output:
+    # The 2024 guideline for eight is 52720 and 2.0001 * 52720 = 105445.272, so
+    # 105445.28 is the first cent in the upper bracket. Its stored month differs
+    # from that of 105445.27. Plan p. 41, 3%:
+    # 12000 / 12 - 105445.28 * 3% / 12 = 736.3868.
+    nj_ccap: 736.39
+
+- name: Income entered for the year a cent below the upper copay bracket for twelve people in February 2025.
+  period: 2025-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 34}, weekly_hours_worked_before_lsr: {2025: 40}}
+      b: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: {2025-02: LICENSED_CENTER}}
+    tax_units:
+      family: {members: [a, b]}
+    households:
+      family: {members: [a, b], state_code: {2025: NJ}}
+    spm_units:
+      family: {members: [a, b], spm_unit_size: {2025: 12}, nj_ccap_enrolled: {2025-02: true}, nj_ccap_countable_income: {2025: 148487.42}, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+  output:
+    # The 2024 guideline for twelve is 74240 and 2.0001 * 74240 = 148487.424, so
+    # 148487.42 is still in the lower bracket. 148487.43 has the same stored
+    # month, and the lower amount counts. Plan p. 41, 2%:
+    # 12000 / 12 - 148487.42 * 2% / 12 = 752.5210.
+    nj_ccap: 752.52
+
 - name: A temporary increase after an entered month around the start of the upper copay bracket.
   period: 2026
   absolute_error_margin: 0.01

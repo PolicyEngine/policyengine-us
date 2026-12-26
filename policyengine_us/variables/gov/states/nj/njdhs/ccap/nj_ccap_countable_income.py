@@ -38,15 +38,13 @@ def cents(amount):
 
 def entered_income_cents(monthly):
     # Recover the yearly cents behind a monthly amount that someone entered. An
-    # amount entered for the year is stored in 32 bits before and after the
-    # division by 12, so one month can stand for two yearly amounts a cent
-    # apart. Take the lower one, as cents() does.
+    # amount entered for the year is divided by 12 in 64 bits, and the month is
+    # stored in 32 bits. From $8,192 a month, two yearly amounts a cent apart
+    # can have the same stored month. Take the lower one, as cents() does.
     nearest = np.rint(monthly.astype(np.float64) * MONTHS_IN_YEAR * 100)
     lower = (nearest - 1) / 100
-    from_year = lower.astype(np.float32) / MONTHS_IN_YEAR
-    from_month = (lower / MONTHS_IN_YEAR).astype(np.float32)
-    shared = (from_year == monthly) | (from_month == monthly)
-    return where(shared, nearest - 1, nearest)
+    lower_month = (lower / MONTHS_IN_YEAR).astype(np.float32)
+    return where(lower_month == monthly, nearest - 1, nearest)
 
 
 def annual_income_cents(spm_unit, period, parameters):
