@@ -1,0 +1,8 @@
+Source: Nebraska DHHS Title 392 Child Care Subsidy guidance
+URL: https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=6
+Retrieved: 2026-12-01
+SHA-256 of retrieved PDF: 9aaad5e2e7e0624679dec91f4abf6b63f896e186abf9539d70d9f3d98c372e88
+Kind: guidance
+Extraction: Excerpt from the redetermination instructions on PDF page 6.
+
+At redetermination, if a family’s income does not exceed 200% FPL, TCC is reauthorized

@@ -85,16 +85,17 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        ne_child_care_subsidy_countable_income: 200
+        ne_child_care_subsidy_gross_income: 200
         ne_child_care_subsidy_eligible: true
-        spm_unit_fpg: 100
+        ne_child_care_subsidy_fpg: 100
         spm_unit_pre_subsidy_childcare_expenses: 50
     households:
       household:
         members: [parent, child]
         state_code: NE
   output:
-    # $50 annual expense less the 7% historical family fee.
+    # $200 / 12 gross exceeds ceil($100 / 12) each month.
+    # $50 annual expenses less 7% * $200 is $36.
     ne_child_care_subsidy: 36
 
 - name: Case 6, an unreported care schedule falls back to billed expenses.
@@ -482,10 +483,13 @@
   period: 2025-09
   absolute_error_margin: 0.01
   input: &at_fpg
-    <<: *no_provider
+    state_code: {2025: NE}
+    age: {2025: 4}
+    ne_child_care_subsidy_eligible: true
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 1_200}
     ne_child_care_subsidy_provider_type: CENTER
-    spm_unit_fpg: {2025: 12_000}
-    ne_child_care_subsidy_countable_income: 1_000
+    ne_child_care_subsidy_fpg: 1_000
+    ne_child_care_subsidy_gross_income: {2025: 12_000}
   output:
     # $1,000 equals the monthly guideline. The fee is $0 and the bill is $100.
     ne_child_care_subsidy: 100
@@ -495,7 +499,7 @@
   absolute_error_margin: 0.01
   input:
     <<: *at_fpg
-    ne_child_care_subsidy_countable_income: 1_001
+    ne_child_care_subsidy_gross_income: {2025: 12_012}
   output:
     # $100 - 7% x $1,001 = $29.93.
     ne_child_care_subsidy: 29.93
@@ -505,7 +509,7 @@
   absolute_error_margin: 0.01
   input:
     <<: *at_fpg
-    ne_child_care_subsidy_countable_income: 1_500
+    ne_child_care_subsidy_gross_income: {2025: 18_000}
   output:
     # $100 - 7% x $1,500 is below zero.
     ne_child_care_subsidy: 0
@@ -1724,3 +1728,238 @@
   output:
     # $13.50 * 10 * 52 / 12 * 1.25 = $731.25, for the first child's hours only.
     ne_child_care_subsidy: 731.25
+
+- name: A verified unborn child makes the historical subsidy fee-free.
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        employment_income: {2024: 24_000}
+        ne_child_care_subsidy_verified_unborn_children: 1
+      infant:
+        age: {2024: 0}
+        immigration_status: {2024: CITIZEN}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 6_000}
+    households:
+      home:
+        members: [parent, infant]
+        state_code: {2024: NE}
+  output:
+    # $2,000 gross is below $25,820 / 12, so the fee is $0.
+    # $6,000 / 12 in expenses less $0 is a $500 monthly subsidy.
+    ne_child_care_subsidy_fpg: 2_151.67
+    ne_child_care_subsidy_family_fee: 0
+    ne_child_care_subsidy: 500
+
+- name: A grandparent's wages do not reduce the minor parent's subsidy.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 44}, person_id: {2024: 1}, employment_income: {2024: 12_000}}
+      parent:
+        age: {2024: 17}
+        person_id: {2024: 2}
+        parent_1_id: {2024: 1}
+        employment_income: {2024: 12_000}
+        is_tax_unit_head_or_spouse: {2024: true}
+      infant: {age: {2024: 0}, person_id: {2024: 3}, parent_1_id: {2024: 2}, immigration_status: {2024: CITIZEN}}
+    spm_units:
+      family:
+        members: [grandparent, parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 6_000}
+    households:
+      home: {members: [grandparent, parent, infant], state_code: {2024: NE}}
+  output:
+    # $12,000 / 12 < ceil($20,440 / 12), so $6,000 / 12 - $0 = $500.
+    ne_child_care_subsidy_family_fee: 0
+    ne_child_care_subsidy: 500
+
+- name: A baby's monthly age leaves the adult parent's annual age intact.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 24000}}
+      parent: {age: {2024: 30}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 12000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, monthly_age: {2024-11: 0}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $3,000.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 290
+
+- name: A monthly age in another household leaves the adult parent's age intact.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 24000}}
+      parent: {age: {2024: 30}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 12000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      neighbor: {age: {2024: 30}, monthly_age: {2024-11: 30}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+      nearby: {members: [neighbor], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $3,000.
+    ne_child_care_subsidy_income_eligible: [true, true]
+    ne_child_care_subsidy: [290, 0]
+
+- name: An outside covered bill keeps the whole family above the income limit.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 120000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      sibling: {age: {2024: 4}, parent_1_id: {2024: 1}, pre_subsidy_childcare_expenses: {2024: 12000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby, sibling]}
+    households:
+      home: {members: [grandparent, parent, baby, sibling], state_code: {2024: NE}}
+  output:
+    # $10,000 exceeds the four-person limit.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0
+
+- name: A shared income test leaves both bills fee free.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 24000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      sibling: {age: {2024: 4}, parent_1_id: {2024: 1}, pre_subsidy_childcare_expenses: {2024: 12000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby, sibling]}
+    households:
+      home: {members: [grandparent, parent, baby, sibling], state_code: {2024: NE}}
+  output:
+    # $2,000 is below the fee threshold for four.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 1500
+
+- name: An outside covered bill keeps the 18-year-old and grandparent in one test.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 12000}}
+      parent: {age: {2024: 18}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 42000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      sibling: {age: {2024: 4}, parent_1_id: {2024: 1}, pre_subsidy_childcare_expenses: {2024: 12000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby, sibling]}
+    households:
+      home: {members: [grandparent, parent, baby, sibling], state_code: {2024: NE}}
+  output:
+    # $1,500 - 7% of $4,500.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 1185
+
+- name: A resident adult father's wages put the separate family over the limit.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 12000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      father: {age: {2024: 20}, person_id: {2024: 3}, employment_income: {2024: 72000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, father, baby]}
+    households:
+      home: {members: [grandparent, parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $6,000 exceeds $3,981.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0
+
+- name: A resident father pays the fee on his own wages without the grandparent.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 12000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}}
+      father: {age: {2024: 20}, person_id: {2024: 3}, employment_income: {2024: 30000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, father, baby]}
+    households:
+      home: {members: [grandparent, parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $2,500.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 325
+
+- name: A student parent's earnings exceed the limit without a tax role.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 60000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 48000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+  output:
+    # $4,000 exceeds $3,152.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0
+
+- name: A student parent's wages set the fee without a tax role.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 36000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 24000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $2,000.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 360
+
+- name: Two wages at the initial income limit qualify.
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2024: 30}, person_id: {2024: 2}, employment_income: {2024: 10013.24}}
+      father: {age: {2024: 30}, person_id: {2024: 3}, employment_income: {2024: 37758.76}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [parent, father, baby]}
+    households:
+      home: {members: [parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $47,772 / 12 = $3,981. Subtract 7% from the $500 bill.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 221.33
+
+- name: Two wages one monthly cent above the initial limit fail.
+  period: 2024-11
+  input:
+    people:
+      parent: {age: {2024: 30}, person_id: {2024: 2}, employment_income: {2024: 10013.24}}
+      father: {age: {2024: 30}, person_id: {2024: 3}, employment_income: {2024: 37758.88}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [parent, father, baby]}
+    households:
+      home: {members: [parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $47,772.12 / 12 = $3,981.01 exceeds $3,981.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0

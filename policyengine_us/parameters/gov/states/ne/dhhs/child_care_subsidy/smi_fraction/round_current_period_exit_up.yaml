@@ -1,0 +1,12 @@
+description: Nebraska rounds the 85 percent state median income limit for ongoing Child Care Subsidy eligibility up to the whole dollar.
+values:
+  0001-01-01: false
+  2026-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Nebraska Child Care Subsidy rounds the ongoing income limit up
+  reference:
+    - title: Nebraska DHHS Title 392 Child Care Subsidy Guidance, October 2026 income limits
+      href: https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=6

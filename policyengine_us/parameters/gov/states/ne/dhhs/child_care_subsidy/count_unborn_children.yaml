@@ -1,0 +1,14 @@
+description: Nebraska includes unborn children in the Child Care Subsidy family size when pregnancy is verified.
+values:
+  0001-01-01: false
+  2017-01-09: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Nebraska Child Care Subsidy includes verified unborn children
+  reference:
+    - title: 392 NAC 2-006.04, Unborn Child
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=11
+    - title: Nebraska DHHS Child Care Subsidy Program Manual, 392 NAC 3-001 (January 2017 revision)
+      href: https://dhhs.ne.gov/Documents/Title-392-Complete.pdf#page=8
