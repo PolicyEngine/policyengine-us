@@ -441,6 +441,27 @@
     # No concurrent receipt, so min(30,000, 13,170) = 13,170.
     mn_public_pension_subtraction: 13_170
 
+- name: Former basic county correctional officer awaiting Social Security in 2024
+  period: 2024
+  input:
+    state_code: MN
+    age: 57
+    taxable_public_pension_income: 24_000
+  output:
+    # No Social Security payments for this service, so the full pension qualifies.
+    mn_public_pension_subtraction: 13_170
+
+- name: Former basic county correctional officer awaiting Social Security in 2025
+  period: 2025
+  input:
+    state_code: MN
+    age: 58
+    taxable_public_pension_income: 24_000
+    # Of 240 months, 48 were basic. The covered share is 24,000 * 192 / 240.
+    taxable_public_pension_income_from_ss_covered_service: 19_200
+  output:
+    mn_public_pension_subtraction: 4_800
+
 - name: A never-basic coordinated member reports coverage even in 2024
   period: 2024
   input:
