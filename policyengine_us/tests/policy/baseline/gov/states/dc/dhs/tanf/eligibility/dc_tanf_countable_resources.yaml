@@ -18,3 +18,33 @@
     household_vehicles_value: 12_000
   output:
     dc_tanf_countable_resources: 500
+
+- name: A total entered for one unit leaves the other unit's own accounts in place
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      unrelated_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 1_000}
+      parent_2: {age: {2026: 40}, bank_account_assets: {2026: 3_001}}
+      unrelated_child_2:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 1_000}
+    spm_units:
+      unit: {members: [parent, unrelated_child], spm_unit_cash_assets: {2026: 9_000}}
+      unit_2: {members: [parent_2, unrelated_child_2]}
+    tax_units:
+      tax_unit: {members: [parent, unrelated_child]}
+      tax_unit_2: {members: [parent_2, unrelated_child_2]}
+    households:
+      home: {members: [parent, unrelated_child], state_code: {2026: DC}}
+      home_2: {members: [parent_2, unrelated_child_2], state_code: {2026: DC}}
+  output:
+    # The entered total less the unrelated child's own: $9,000 - $1,000 = $8,000.
+    # The second unit entered no total, so the parent's $3,001 counts.
+    dc_tanf_countable_resources: [8_000, 3_001]

@@ -1,6 +1,18 @@
 from policyengine_us.model_api import *
 
 
+def dc_cash_assets(person, period):
+    """Each person's own savings, with every account to the cent."""
+    # This list must mirror spm_unit_cash_assets.adds, which TANF reads when a
+    # total is entered for the whole SPM unit.
+    accounts = ["bank_account_assets", "stock_assets", "bond_assets"]
+    # Add in float64, because float32 loses the cents of large amounts.
+    return sum(
+        np.round(person(account, period.this_year).astype(np.float64), 2)
+        for account in accounts
+    )
+
+
 class dc_gac_countable_resources(Variable):
     value_type = float
     entity = SPMUnit
@@ -20,11 +32,6 @@ class dc_gac_countable_resources(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        # This list must mirror spm_unit_cash_assets.adds, because TANF counts
-        # the rest of that total.
-        assets = add(
-            spm_unit.members,
-            period.this_year,
-            ["bank_account_assets", "stock_assets", "bond_assets"],
-        )
-        return spm_unit.sum(assets * spm_unit.members("dc_gac_eligible_child", period))
+        person = spm_unit.members
+        savings = dc_cash_assets(person, period)
+        return spm_unit.sum(savings * person("dc_gac_eligible_child", period))
