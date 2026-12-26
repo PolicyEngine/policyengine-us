@@ -1,3 +1,10 @@
+## [2.278.3] - 2026-12-26
+
+### Fixed
+
+- Apply New York, Louisiana, Kansas and Arizona pension exclusions according to the share of public pension income paid by another state.
+
+
 ## [2.278.2] - 2026-12-26
 
 ### Fixed
