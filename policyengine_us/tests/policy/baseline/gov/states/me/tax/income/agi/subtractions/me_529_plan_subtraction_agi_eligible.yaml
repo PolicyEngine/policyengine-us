@@ -1,0 +1,45 @@
+- name: Wages and interest at Maine's income limits for the 529 subtraction
+  # 36 MRSA 5122(2)(YY) denies the subtraction when federal AGI exceeds $100,000
+  # on a single return or $200,000 on a joint return.
+  # $70,000.01 + $29,999.99 = $100,000.00. $70,000.01 + $30,000.00 = $100,000.01.
+  # $119,000.01 + $1,000.00 + $79,999.99 = $200,000.00, and one cent more.
+  # $150,000.01 + $49,999.99 = $200,000.00.
+  period: 2025
+  input:
+    people:
+      p1: {is_tax_unit_head: true, age: 40, employment_income: 70_000.01, taxable_interest_income: 29_999.99}
+      p2: {is_tax_unit_head: true, age: 40, employment_income: 70_000.01, taxable_interest_income: 30_000}
+      p3: {is_tax_unit_head: true, age: 40, employment_income: 119_000.01, taxable_interest_income: 1_000}
+      p4: {is_tax_unit_spouse: true, age: 40, employment_income: 79_999.99}
+      p5: {is_tax_unit_head: true, age: 40, employment_income: 119_000.01, taxable_interest_income: 1_000}
+      p6: {is_tax_unit_spouse: true, age: 40, employment_income: 80_000}
+      p7: {is_tax_unit_head: true, age: 40, employment_income: 150_000.01}
+      p8: {is_tax_unit_spouse: true, age: 40, employment_income: 49_999.99}
+    tax_units:
+      t1: {members: [p1], filing_status: SINGLE}
+      t2: {members: [p2], filing_status: SINGLE}
+      t3: {members: [p3, p4], filing_status: JOINT}
+      t4: {members: [p5, p6], filing_status: JOINT}
+      t5: {members: [p7, p8], filing_status: JOINT}
+    households:
+      h1: {members: [p1], state_code: ME}
+      h2: {members: [p2], state_code: ME}
+      h3: {members: [p3, p4], state_code: ME}
+      h4: {members: [p5, p6], state_code: ME}
+      h5: {members: [p7, p8], state_code: ME}
+  output:
+    me_529_plan_subtraction_agi_eligible: [true, false, true, false, true]
+
+- name: An entered federal AGI decides Maine's 529 income limit
+  # The household enters $200,000 of federal AGI, which does not exceed the limit.
+  period: 2025
+  input:
+    people:
+      p1: {is_tax_unit_head: true, age: 40, employment_income: 130_000}
+      p2: {is_tax_unit_spouse: true, age: 40, employment_income: 90_000}
+    tax_units:
+      t1: {members: [p1, p2], filing_status: JOINT, adjusted_gross_income: 200_000}
+    households:
+      h1: {members: [p1, p2], state_code: ME}
+  output:
+    me_529_plan_subtraction_agi_eligible: true

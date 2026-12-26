@@ -193,3 +193,148 @@
     count_529_contribution_beneficiaries: 1
   output:
     me_529_plan_subtraction: 0
+
+- name: Maine 529 subtraction in 2015 - one beneficiary
+  # 36 MRSA 5122(2)(Y) allowed min(contributions, $250) for one beneficiary
+  # through tax year 2015: $125, $250, $250 and $250. The last household has none.
+  period: 2015
+  input:
+    people:
+      p1: {is_tax_unit_head: true, age: 35, employment_income: 50_000, investment_in_529_plan_indv: 125, count_529_contribution_beneficiaries: 1}
+      p2: {is_tax_unit_head: true, age: 35, employment_income: 50_000, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      p3: {is_tax_unit_head: true, age: 35, employment_income: 50_000, investment_in_529_plan_indv: 250.01, count_529_contribution_beneficiaries: 1}
+      p4: {is_tax_unit_head: true, age: 35, employment_income: 50_000, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      p5: {is_tax_unit_head: true, age: 35, employment_income: 50_000}
+    tax_units:
+      t1: {members: [p1], filing_status: SINGLE}
+      t2: {members: [p2], filing_status: SINGLE}
+      t3: {members: [p3], filing_status: SINGLE}
+      t4: {members: [p4], filing_status: SINGLE}
+      t5: {members: [p5], filing_status: SINGLE}
+    households:
+      h1: {members: [p1], state_code: ME}
+      h2: {members: [p2], state_code: ME}
+      h3: {members: [p3], state_code: ME}
+      h4: {members: [p4], state_code: ME}
+      h5: {members: [p5], state_code: ME}
+  output:
+    me_529_plan_subtraction: [125, 250, 250, 250, 0]
+    me_agi: [49_875, 49_750, 49_750, 49_750, 50_000]
+
+- name: Maine 529 subtraction in 2015 - several beneficiaries
+  # Two and three beneficiaries with $250 each: $500 and $750. The third
+  # couple paid $730, $10 and $10, so $480 is above the cap: $750 - $480 = $270.
+  period: 2015
+  input:
+    people:
+      p1: {is_tax_unit_head: true, age: 40, employment_income: 90_000, investment_in_529_plan_indv: 500, count_529_contribution_beneficiaries: 2}
+      p2: {is_tax_unit_spouse: true, age: 40}
+      p3: {is_tax_unit_head: true, age: 40, employment_income: 90_000, investment_in_529_plan_indv: 750, count_529_contribution_beneficiaries: 3}
+      p4: {is_tax_unit_spouse: true, age: 40}
+      p5: {is_tax_unit_head: true, age: 40, employment_income: 90_000, investment_in_529_plan_indv: 750, count_529_contribution_beneficiaries: 3}
+      p6: {is_tax_unit_spouse: true, age: 40}
+      p7: {is_tax_unit_head: true, age: 40, employment_income: 90_000}
+      p8: {is_tax_unit_spouse: true, age: 40}
+    tax_units:
+      t1: {members: [p1, p2], filing_status: JOINT}
+      t2: {members: [p3, p4], filing_status: JOINT}
+      t3: {members: [p5, p6], filing_status: JOINT, me_529_plan_contributions_above_cap: 480}
+      t4: {members: [p7, p8], filing_status: JOINT}
+    households:
+      h1: {members: [p1, p2], state_code: ME}
+      h2: {members: [p3, p4], state_code: ME}
+      h3: {members: [p5, p6], state_code: ME}
+      h4: {members: [p7, p8], state_code: ME}
+  output:
+    me_529_plan_subtraction: [500, 750, 270, 0]
+
+- name: Maine 529 subtraction in 2015 - income limits
+  # The law denied the $250 only when federal AGI exceeded $100,000 on a single
+  # return or $200,000 on a joint return.
+  period: 2015
+  input:
+    people:
+      p1: {is_tax_unit_head: true, age: 40, employment_income: 99_999.99, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      p2: {is_tax_unit_head: true, age: 40, employment_income: 100_000, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      p3: {is_tax_unit_head: true, age: 40, employment_income: 100_000.01, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      p4: {is_tax_unit_head: true, age: 40, employment_income: 120_000.01, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      p5: {is_tax_unit_spouse: true, age: 40, employment_income: 79_999.99}
+      p6: {is_tax_unit_head: true, age: 40, employment_income: 120_000.01, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      p7: {is_tax_unit_spouse: true, age: 40, employment_income: 80_000}
+    tax_units:
+      t1: {members: [p1], filing_status: SINGLE}
+      t2: {members: [p2], filing_status: SINGLE}
+      t3: {members: [p3], filing_status: SINGLE}
+      t4: {members: [p4, p5], filing_status: JOINT}
+      t5: {members: [p6, p7], filing_status: JOINT}
+    households:
+      h1: {members: [p1], state_code: ME}
+      h2: {members: [p2], state_code: ME}
+      h3: {members: [p3], state_code: ME}
+      h4: {members: [p4, p5], state_code: ME}
+      h5: {members: [p6, p7], state_code: ME}
+  output:
+    me_529_plan_subtraction: [250, 250, 0, 250, 0]
+
+- name: No Maine 529 subtraction in 2016
+  # PL 2015, c. 267, sections DD-12 and DD-34, repealed the $250 subtraction
+  # for tax years beginning on or after January 1, 2016.
+  period: 2016
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    adjusted_gross_income: 50_000
+    investment_in_529_plan_indv: 250
+    count_529_contribution_beneficiaries: 1
+  output:
+    me_529_plan_subtraction: 0
+
+- name: Maine 529 subtraction with uneven contributions
+  # The $1,000 cap applies to each beneficiary. $1,500 and $300:
+  # $1,000 + $300 = $1,300. $3,700, $100, $100 and $100: $1,000 + $300 = $1,300.
+  # $900 and $900, with nothing above the cap: $1,800.
+  period: 2025
+  input:
+    people:
+      p1: {is_tax_unit_head: true, age: 40, employment_income: 80_000, investment_in_529_plan_indv: 1_800, count_529_contribution_beneficiaries: 2}
+      p2: {is_tax_unit_head: true, age: 40, employment_income: 100_000, investment_in_529_plan_indv: 4_000, count_529_contribution_beneficiaries: 4}
+      p3: {is_tax_unit_head: true, age: 40, employment_income: 80_000, investment_in_529_plan_indv: 1_800, count_529_contribution_beneficiaries: 2}
+    tax_units:
+      t1: {members: [p1], filing_status: SINGLE, me_529_plan_contributions_above_cap: 500}
+      t2: {members: [p2], filing_status: SINGLE, me_529_plan_contributions_above_cap: 2_700}
+      t3: {members: [p3], filing_status: SINGLE}
+    households:
+      h1: {members: [p1], state_code: ME}
+      h2: {members: [p2], state_code: ME}
+      h3: {members: [p3], state_code: ME}
+  output:
+    me_529_plan_subtraction: [1_300, 1_300, 1_800]
+
+- name: Maine 529 subtraction - two earners at the joint income limit
+  # The law denies the $1,000 only when federal AGI exceeds $200,000.
+  # $120,000.01 + $79,999.98 = $199,999.99. $120,000.01 + $79,999.99 = $200,000.00.
+  # $120,000.01 + $80,000.00 = $200,000.01. The last couple also has $200,000.01:
+  # $125,000.01 of wages less $5,000.00 of 401(k) contributions, and $80,000.00.
+  period: 2025
+  input:
+    people:
+      p1: {is_tax_unit_head: true, age: 40, employment_income: 120_000.01, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      p2: {is_tax_unit_spouse: true, age: 40, employment_income: 79_999.98}
+      p3: {is_tax_unit_head: true, age: 40, employment_income: 120_000.01, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      p4: {is_tax_unit_spouse: true, age: 40, employment_income: 79_999.99}
+      p5: {is_tax_unit_head: true, age: 40, employment_income: 120_000.01, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      p6: {is_tax_unit_spouse: true, age: 40, employment_income: 80_000}
+      p7: {is_tax_unit_head: true, age: 40, employment_income: 125_000.01, traditional_401k_contributions: 5_000, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      p8: {is_tax_unit_spouse: true, age: 40, employment_income: 80_000}
+    tax_units:
+      t1: {members: [p1, p2], filing_status: JOINT}
+      t2: {members: [p3, p4], filing_status: JOINT}
+      t3: {members: [p5, p6], filing_status: JOINT}
+      t4: {members: [p7, p8], filing_status: JOINT}
+    households:
+      h1: {members: [p1, p2], state_code: ME}
+      h2: {members: [p3, p4], state_code: ME}
+      h3: {members: [p5, p6], state_code: ME}
+      h4: {members: [p7, p8], state_code: ME}
+  output:
+    me_529_plan_subtraction: [1_000, 1_000, 0, 0]
