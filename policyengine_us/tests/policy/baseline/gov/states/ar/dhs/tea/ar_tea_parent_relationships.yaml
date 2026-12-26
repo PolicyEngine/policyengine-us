@@ -96,12 +96,12 @@
     ar_tea_unit_member: [true, true, false]
     ar_tea: 162
 
-# 41 - 30 = 11, so she can't be his own child. Three members get $204.
+# Her two ids name parents who live elsewhere, so she isn't his own child. Three members get $204.
 - name: A father of 41 without wages is missing from the ids of a mother of 30
   period: 2026-01
   input:
     people:
-      mother: {age: 30, person_id: 1}
+      mother: {age: 30, person_id: 1, parent_1_id: 91, parent_2_id: 92}
       child: {age: 7, person_id: 2, parent_1_id: 1}
       father: {age: 41, person_id: 3, own_children_in_household: 1}
     tax_units:
@@ -637,13 +637,13 @@
   output:
     ar_tea: 162
 
-# 17 is less than half of 40. The child's own wages are left out: $162 for two.
+# The child's id names the parent, so they aren't spouses. The child's own wages are left out: $162 for two.
 - name: A parent of 40 and a working child of 17 are entered in one marital unit
   period: 2026-01
   input:
     people:
-      parent: {age: 40}
-      child: {age: 17, tanf_gross_earned_income: 750}
+      parent: {age: 40, person_id: 1}
+      child: {age: 17, person_id: 2, parent_1_id: 1, tanf_gross_earned_income: 750}
     tax_units:
       t1: {members: [parent, child]}
     marital_units:
@@ -676,15 +676,14 @@
   output:
     ar_tea: 204
 
-# 45 - 34 = 11, so the mother can't be his own child, and he is the child's father. His
-# wages count: $0. A stepgrandmother of 45 who reports the mother as her own child has
-# the same entries. By law her wages don't count and the family gets $162.
-- name: A father of 45 lives with a mother of 34 who has no ids
+# Her two ids name parents who live elsewhere, so she isn't his own child, and he is the child's
+# father. His $2,000 x 80% = $1,600 is above $513.
+- name: A father of 45 lives with a mother of 34 whose parents live elsewhere
   period: 2024-01
   input:
     people:
       father: {age: 45, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
-      mother: {age: 34, person_id: 1}
+      mother: {age: 34, person_id: 1, parent_1_id: 91, parent_2_id: 92}
       child: {age: 9, person_id: 2, parent_1_id: 1}
     tax_units:
       t1: {members: [father]}
@@ -977,4 +976,214 @@
       home: {members: [aunt, mother, child, stepdaughter], state_code: AR}
   output:
     ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
+
+# The same family without her ids. A stepparent of 41 who reports the mother as an own child has the same
+# entries and isn't in the unit. So he gets no part of the grant: $162 for two. By the rule it is $204.
+- name: A father of 41 without wages lives with a mother of 30 who has no ids
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      father: {age: 41, person_id: 3, own_children_in_household: 1}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, father]}
+    households:
+      home: {members: [mother, child, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# Without her ids a stepgrandmother of 45 who reports the mother as her own child has the same entries, and
+# her wages don't count. So his don't count either: $162 for two. By the rule it is $0.
+- name: A father of 45 lives with a mother of 34 who has no ids
+  period: 2024-01
+  input:
+    people:
+      father: {age: 45, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 34, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [father]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [father]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [father, mother, child]}
+    households:
+      home: {members: [father, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea: 162
+
+# The child's second id settles it too: $0.
+- name: A father of 45 is the second id of the child of a mother of 34 who has no ids
+  period: 2024-01
+  input:
+    people:
+      father: {age: 45, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 34, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, parent_2_id: 3}
+    tax_units:
+      t1: {members: [father]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [father]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [father, mother, child]}
+    households:
+      home: {members: [father, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 0
+
+# Spouses of 40 and 17 have the same entries, and a couple without a child gets nothing. So this family gets
+# nothing until an id names the parent. By the rule it is $162.
+- name: A parent of 40 and a working child of 17 are entered in one marital unit without ids
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 17, tanf_gross_earned_income: 750}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 0
+
+# 15 is less than half of 40, and nobody of 15 can marry in Arkansas. The child's wages are left out: $162 for two.
+- name: A parent of 40 and a working child of 15 are entered in one marital unit without ids
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 15, tanf_gross_earned_income: 750}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 162
+
+# He is one year older, and her only id names her father elsewhere. She can be his stepchild: $162 for two.
+- name: A stepfather of 37 reports the mother of 36 as his own child
+  period: 2024-01
+  input:
+    people:
+      stepgrandfather: {age: 37, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 1_500}
+      mother: {age: 36, person_id: 1, parent_1_id: 91}
+      child: {age: 10, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [stepgrandfather]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [stepgrandfather]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [stepgrandfather, mother, child]}
+    households:
+      home: {members: [stepgrandfather, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea: 162
+
+# The brothers share a parent id, so the brother isn't the father's own child. Three members get $204.
+- name: A father of 40 lives with his brother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 42, person_id: 1}
+      child: {age: 6, person_id: 2, parent_1_id: 1}
+      father: {age: 40, person_id: 3, parent_1_id: 97, own_children_in_household: 1}
+      uncle: {age: 30, person_id: 4, parent_1_id: 97}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+      t3: {members: [uncle]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+      m4: {members: [uncle]}
+    spm_units:
+      unit: {members: [mother, child, father, uncle]}
+    households:
+      home: {members: [mother, child, father, uncle], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true, false]
+    ar_tea: 204
+
+# The ids of the child on SSI name both, so the mother isn't his own child. He reports two children. The second
+# one is the child of 4 whose second id is left out. Three members get $204.
+- name: A father of 40 shares a child on SSI with a mother of 33
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 33, person_id: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      child_on_ssi: {age: 7, person_id: 4, parent_1_id: 1, parent_2_id: 3, receives_ssi: {2024: true}}
+      father: {age: 40, person_id: 3, own_children_in_household: 2}
+    tax_units:
+      t1: {members: [mother, child, child_on_ssi]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [child_on_ssi]}
+      m4: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, child_on_ssi, father]}
+    households:
+      home: {members: [mother, child, child_on_ssi, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, true]
+    ar_tea: 204
+
+# He is only nine years older than the stepson, who has one id. The stepson can be the reported child, so the
+# partner's $1,500 doesn't count: $162 for two.
+- name: A partner of 25 reports a stepson of 16 on SSI
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 26, person_id: 1}
+      child: {age: 3, person_id: 2, parent_1_id: 1}
+      partner: {age: 25, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 1_500}
+      stepson: {age: 16, person_id: 4, parent_1_id: 95, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [partner, stepson]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [partner]}
+      m4: {members: [stepson]}
+    spm_units:
+      unit: {members: [mother, child, partner, stepson]}
+    households:
+      home: {members: [mother, child, partner, stepson], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
     ar_tea: 162

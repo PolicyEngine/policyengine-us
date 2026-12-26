@@ -312,8 +312,8 @@
     ar_tea_countable_income: 300
     ar_tea: 81
 
-# The rules don't say how to divide one payment. The model takes equal parts: $300 / 2 = $150 is for the
-# child in the unit, within $223. The part of the child on SSI doesn't count. One member gets $81.
+# The entry doesn't show whose support the $300 is. It may be for the child on SSI, whose income doesn't count.
+# So it doesn't count until it is entered on each child. One member gets $81.
 - name: Support entered on a parent on SSI is for a child and a child on SSI in 2022
   period: 2022-01
   input:
@@ -332,10 +332,10 @@
     households:
       home: {members: [parent, child, child_on_ssi], state_code: AR}
   output:
-    ar_tea_countable_income: 150
+    ar_tea_countable_income: 0
     ar_tea: 81
 
-# $12,312 / 12 / 2 = $513, just at the limit.
+# The entry doesn't show whose support it is, so it doesn't count.
 - name: Half of the support entered on a parent on SSI is at the limit in 2024
   period: 2024-01
   input:
@@ -354,10 +354,11 @@
     households:
       home: {members: [parent, child, child_on_ssi], state_code: AR}
   output:
-    ar_tea_countable_income: 513
+    ar_tea_countable_income: 0
     ar_tea: 81
 
-# $12,336 / 12 / 2 = $514, above $513.
+# The entry doesn't show whose support it is, so it doesn't count. If half is for the child in the unit, the
+# lawful amount is $0. If all of it is for the child on SSI, it is $81.
 - name: Half of the support entered on a parent on SSI is above the limit in 2024
   period: 2024-01
   input:
@@ -376,8 +377,8 @@
     households:
       home: {members: [parent, child, child_on_ssi], state_code: AR}
   output:
-    ar_tea_countable_income: 514
-    ar_tea: 0
+    ar_tea_countable_income: 0
+    ar_tea: 81
 
 # 20 CAR § 502-506(a)(1): the income of the child on SSI doesn't count. One member gets $81.
 - name: Support entered on the child on SSI does not count in 2022
@@ -493,3 +494,92 @@
   output:
     ar_tea_countable_income: 300
     ar_tea: 0
+
+# $6,156 / 12 = $513, just at the limit. The support of the child on SSI doesn't count.
+- name: Each child's support is entered on the child and is at the limit in 2024
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 37, receives_ssi: {2024: true}}
+      child: {age: 8, child_support_received: {2024: 6_156}}
+      child_on_ssi: {age: 5, receives_ssi: {2024: true}, child_support_received: {2024: 6_156}}
+    tax_units:
+      t1: {members: [parent, child, child_on_ssi]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [parent, child, child_on_ssi]}
+    households:
+      home: {members: [parent, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea_countable_income: 513
+    ar_tea: 81
+
+# $6,168 / 12 = $514, above $513.
+- name: Each child's support is entered on the child and is above the limit in 2024
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 37, receives_ssi: {2024: true}}
+      child: {age: 8, child_support_received: {2024: 6_168}}
+      child_on_ssi: {age: 5, receives_ssi: {2024: true}, child_support_received: {2024: 6_168}}
+    tax_units:
+      t1: {members: [parent, child, child_on_ssi]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [parent, child, child_on_ssi]}
+    households:
+      home: {members: [parent, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea_countable_income: 514
+    ar_tea: 0
+
+# $1,800 / 12 = $150, within $223. The support of the child on SSI doesn't count.
+- name: Each child's support is entered on the child in 2022
+  period: 2022-01
+  input:
+    people:
+      parent: {age: 37, receives_ssi: {2022: true}}
+      child: {age: 8, child_support_received: {2022: 1_800}}
+      child_on_ssi: {age: 5, receives_ssi: {2022: true}, child_support_received: {2022: 1_800}}
+    tax_units:
+      t1: {members: [parent, child, child_on_ssi]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [child_on_ssi]}
+    spm_units:
+      unit: {members: [parent, child, child_on_ssi]}
+    households:
+      home: {members: [parent, child, child_on_ssi], state_code: AR}
+  output:
+    ar_tea_countable_income: 150
+    ar_tea: 81
+
+# The second child is a resident under a Compact of Free Association and joins the unit in March 2024. Until then
+# nothing shows whose support the $1,200 is: $81 for one. From March it is for both children and above $513.
+- name: Support entered on a parent on SSI counts from the month in which both children are in the unit
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 37, receives_ssi: {2024: true}, child_support_received: {2024: 14_400}}
+      child: {age: 8}
+      other_child: {age: 5, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      t1: {members: [parent, child, other_child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other_child]}
+    spm_units:
+      unit: {members: [parent, child, other_child]}
+    households:
+      home: {members: [parent, child, other_child], state_code: AR}
+  output:
+    ar_tea_countable_income: {2024-02: 0, 2024-03: 1_200}
+    ar_tea: {2024-02: 81, 2024-03: 0}

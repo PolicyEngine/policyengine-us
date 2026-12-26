@@ -1,6 +1,18 @@
+from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
+
+
+def grant_is_known_by_month(spm_unit, period, parameters):
+    """Whether TANF cash is Arkansas's calculated grant, which goes by month."""
+    arkansas = spm_unit.household("state_code_str", period) == "AR"
+    yearly_entries = {"tanf", "tanf_if_takes_up", "is_tanf_recipient_paid_or_withheld"}
+    if arkansas.any() and _payment_decides(
+        spm_unit, period.this_year, yearly_entries, parameters
+    ):
+        return np.zeros_like(arkansas)
+    return arkansas
 
 
 def tanf_cash_this_month(spm_unit, period, parameters):
@@ -11,12 +23,22 @@ def tanf_cash_this_month(spm_unit, period, parameters):
     March receives nothing in January. An amount entered for the year doesn't say
     which months it covers, so it counts in every month.
     """
-    year = period.this_year
-    receives = spm_unit("is_tanf_recipient_paid_or_withheld", year)
-    arkansas = spm_unit.household("state_code_str", period) == "AR"
-    yearly_entries = {"tanf", "tanf_if_takes_up", "is_tanf_recipient_paid_or_withheld"}
-    if not arkansas.any() or _payment_decides(
-        spm_unit, year, yearly_entries, parameters
-    ):
+    receives = spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
+    by_month = grant_is_known_by_month(spm_unit, period, parameters)
+    if not by_month.any():
         return receives
-    return receives & (~arkansas | (spm_unit("ar_tea", period) > 0))
+    return receives & (~by_month | (spm_unit("ar_tea", period) > 0))
+
+
+def tanf_income_this_month(spm_unit, period, parameters):
+    """The TANF cash that counts as SNAP income this month.
+
+    7 CFR 273.10(c)(2)(i) counts income "only in the month it is expected to be
+    received, unless the income is averaged". A calculated Arkansas grant counts in the
+    months that have it. Other TANF is yearly, so each month has a twelfth.
+    """
+    twelfth = add(spm_unit, period, ["tanf"])
+    by_month = grant_is_known_by_month(spm_unit, period, parameters)
+    if not by_month.any():
+        return twelfth
+    return where(by_month & (twelfth > 0), spm_unit("ar_tea", period), twelfth)
