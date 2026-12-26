@@ -1,1 +1,1 @@
-Applied Utah's dated participation caps and minimum care hours to standard and approved special-needs child care assistance, and dropped cents from charges before issuing benefits.
+Utah child care assistance now applies part-time payment tiers, the eight-hour minimum need, the count of children in care, and the minimum-wage test for parents' work.

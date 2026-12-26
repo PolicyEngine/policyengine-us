@@ -30779,16 +30779,16 @@ candidates:
     manual-weekly: Section 620-1 starts the higher weekly tiers at 15, 23, and 32 hours for all providers.
     converted-monthly: Using the section 620-1 multiplier of 4.3 and Table 5 monthly starts, 15 and 23 weekly hours are 64.5 and 98.9 monthly hours, below 64.7 and 99.4. At 32 weekly hours, 137.6 is also below the 138.4 monthly start. Table 13's licensed-center monthly ranges overlap at 98.4 to 99.3 hours.
     table-weekly: Table 5 starts tier 2 at 15.1 for FFN and commercial preschool and at 15 otherwise. Tier 3 starts at 23 for licensed centers and 23.1 otherwise. Tier 4 starts at 32. Table 13 starts the higher weekly tiers at 15, 23, and 32.
-  example: An October 2026 two-year-old in FFN care at 15 weekly hours has a $165 cap under Table 5's weekly starts or a $254 cap under the general manual's weekly starts.
+  example: In October 2026 a two-year-old in home-based care at exactly 15 weekly hours has a $254 cap.
   pe_us:
-    follows: conflicting-source
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_hours.yaml
     - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11498
   state: unreviewed
-  note: The model uses the provider-specific tables' weekly starts because its input is weekly. It extends the lower tier up to the next printed start and applies the separate monthly minimum under R986-700-702.
+  note: Table 5 leaves exactly 15 and 23 weekly hours unassigned in some rows. Section 620-1 fills those gaps and Table 13 agrees. The model starts the tiers at 15, 23 and 32 hours for every provider.
 - id: us-ut:ccap-participation-unit-cost
   program: child-care-assistance
   years:
@@ -30797,8 +30797,14 @@ candidates:
   question: Does the participation limit use exact approved hours at the regulatory unit cost or the agency's published tier schedule?
   sources:
   - kind: regulation
-    citation: Utah Administrative Code R986-700-713(3), PDF page 6
-    url: https://jobs.utah.gov/occ/provider/r986700.pdf#page=6
+    citation: Utah Administrative Code R986-700-713(3), filing 57546, PDF page 67
+    url: https://rules.utah.gov/wp-content/uploads/b20251101.pdf#page=67
+  - kind: regulation
+    citation: 45 CFR 98.45(m)(3)(i)
+    url: https://www.ecfr.gov/current/title-45/section-98.45
+  - kind: guidance
+    citation: Utah CCDF State Plan FFY 2025-2027, sections 4.3.3 and 4.4.2, PDF pages 62 and 64
+    url: https://jobs.utah.gov/occ/ccdfplan.pdf#page=62
   - kind: manual
     citation: Utah DWS Eligibility Policy Manual section 620-1, Participation Maximum
     url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
@@ -30821,7 +30827,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11498
   state: unreviewed
-  note: The model uses the monthly amounts DWS publishes for its eligibility system, subject to the local market limit. It does not model a separate exact-hours payment calculation.
+  note: The federal rule requires part-time and full-time rates instead of hourly payments unless the state demonstrates an exception. Utah's State Plan identifies the third limit as the part-time or full-time tier. The model uses the published tier amounts subject to the market and provider limits.
 - id: us-mn:mfip-dependent-care-deduction-order
   program: mfip
   years:
