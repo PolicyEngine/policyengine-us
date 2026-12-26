@@ -191,6 +191,19 @@
     ga_retirement_exclusion: [35_000, 41_000]
     ga_taxable_income: [23_000, 23_000]
 
+- name: California excludes alimony received under a new 2026 agreement.
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 50_000
+    divorce_year: 2026
+    alimony_income: 6_000
+  output:
+    taxable_alimony_income: 0
+    # California FTB, Alimony: only the wages enter state AGI.
+    ca_agi: 50_000
+
 - name: 2019 agreement in 2019 with the repeal flag true.
   period: 2019
   input:
