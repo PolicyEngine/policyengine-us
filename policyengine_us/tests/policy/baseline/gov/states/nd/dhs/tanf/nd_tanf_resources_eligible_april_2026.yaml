@@ -519,3 +519,37 @@
     # $300,000 comes off: $15,000 and $15,001 are left.
     nd_tanf_resources_eligible: [true, false, true, false]
     nd_tanf: [739, 0, 739, 0]
+
+- name: A cent or a quarter entered only for the unit counts beside entered savings.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_at_the_limit {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner1: &partner_with_800_000 {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 800_000}}
+      child1: *child_with_two_ids
+      mother2: *mother_at_the_limit
+      partner2: &partner_with_20_000 {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 20_000}}
+      child2: *child_with_two_ids
+      mother3: *mother_at_the_limit
+      partner3: *partner_with_20_000
+      child3: *child_with_two_ids
+    spm_units:
+      a_quarter_more: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 815_000.25}}
+      a_cent_more: {members: [mother2, partner2, child2], spm_unit_cash_assets: {2026: 35_000.01}}
+      nothing_more: {members: [mother3, partner3, child3], spm_unit_cash_assets: {2026: 35_000}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+  output:
+    # The partner's savings come off: $15,000.25, $15,000.01 and $15,000 are left. The
+    # limit is $15,000.
+    nd_tanf_resources_eligible: [false, false, true]
+    nd_tanf: [0, 0, 739]

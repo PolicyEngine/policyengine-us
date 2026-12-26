@@ -1,9 +1,11 @@
 from policyengine_us.model_api import *
 
 
-# The unit's total is stored in single precision, so it can differ from the sum of its
-# members' assets by a few storage steps.
+# The unit's total is stored in single precision. One that the model adds up can differ
+# from the sum of its members' assets by a few storage steps, an entered one by half a
+# step.
 MAX_STORAGE_STEPS = 4
+MAX_STORAGE_STEPS_ENTERED = 0.5
 
 
 class nd_tanf_resources_eligible(Variable):
@@ -37,7 +39,11 @@ class nd_tanf_resources_eligible(Variable):
         )
         total = spm_unit("spm_unit_cash_assets", year)
         unit_only = total.astype(np.float64) - spm_unit.sum(own_assets)
-        storage_error = MAX_STORAGE_STEPS * np.spacing(np.abs(total))
+        entered = has_input_for_period(
+            spm_unit.simulation, "spm_unit_cash_assets", year
+        )
+        steps = MAX_STORAGE_STEPS_ENTERED if entered else MAX_STORAGE_STEPS
+        storage_error = steps * np.spacing(np.abs(total))
         unit_only = where(np.abs(unit_only) <= storage_error, 0, unit_only)
         cash_assets = spm_unit.sum(where(outside, 0, own_assets)) + unit_only
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
