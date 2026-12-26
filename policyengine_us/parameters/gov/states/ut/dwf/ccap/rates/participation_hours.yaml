@@ -17,23 +17,19 @@ tier_3:
   2024-10-01: 23
 tier_4:
   2024-10-01: 32
-standard_ffn_or_preschool_tier_2:
-  2024-10-01: 15
-  2026-10-01: 15.1
-standard_noncenter_tier_3:
-  2024-10-01: 23
-  2026-10-01: 23.1
 minimum_monthly_hours:
   metadata:
     period: month
     reference:
-      - title: Utah Admin. Code R986-700-702(3)
-        href: https://jobs.utah.gov/occ/provider/r986700.pdf#page=2
+      - title: Utah Admin. Code R986-700-702(5)(b)
+        href: https://rules.utah.gov/wp-content/uploads/b20260515.pdf#page=282
+      - title: Utah Administrative Code R986-700-702, January 2020
+        href: https://rules.utah.gov/wp-content/uploads/uac20_01.pdf#page=277
   values:
-    2024-10-01: 8
+    2020-01-01: 8
 weeks_per_month:
   metadata:
     unit: week
     period: month
   values:
-    2024-10-01: 4.3
+    2020-01-01: 4.3

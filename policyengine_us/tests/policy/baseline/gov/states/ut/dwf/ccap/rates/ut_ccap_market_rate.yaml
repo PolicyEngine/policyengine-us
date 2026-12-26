@@ -254,6 +254,7 @@
         childcare_hours_per_week: {"2026": 32}
         ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
       no_reported_hours:
+        pre_subsidy_childcare_expenses: {2026: 12000}
         age: {"2026": 1}
         ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
     households:
@@ -271,13 +272,13 @@
     ut_ccap_market_rate:
       # September Table 5 tiers: 20 >= 15, 15 >= 15, 23 >= 23,
       # 14.9 < 15, and 31.9 < 32. Full time: min(902, 900) = 900.
-      # Unreported hours use the $1,230 Table 3 market cap.
+      # An individual bill without hours uses the $1,230 Table 3 market cap.
       2026-09: [618, 304, 429, 248, 619, 900, 1_230]
-      # October Table 5: 15 < 15.1 and 23 < 23.1 for FFN and preschool.
+      # Section 620-1 places 15 in tier 2 and 23 in tier 3.
       # The other five children stay in their September tiers or fallback.
-      2026-10: [516, 165, 254, 212, 511, 900, 1_230]
+      2026-10: [516, 254, 353, 212, 511, 900, 1_230]
 
-- name: Reported zero and missing hours differ within one household.
+- name: A sibling schedule makes both zero and omitted hours count as no care.
   period: 2026-10
   input:
     people:
@@ -285,34 +286,23 @@
       missing: {age: {2026: 3}}
       below_minimum: {age: {2026: 3}, childcare_hours_per_week: {2026: 1.8}}
       above_minimum: {age: {2026: 3}, childcare_hours_per_week: {2026: 1.9}}
+    spm_units:
+      unit: {members: [no_care, missing, below_minimum, above_minimum]}
     households:
       household:
         members: [no_care, missing, below_minimum, above_minimum]
         state_code: {2026: UT}
   output:
     # Default licensed center. Known monthly hours: 0, 7.74, and 8.17.
-    # Below eight pays $0, tier 1 caps at $336, missing uses Table 3's $900.
-    ut_ccap_market_rate: [0, 900, 0, 336]
+    # Only 1.9 x 4.3 reaches eight hours. Table 5 tier 1 caps at $336.
+    ut_ccap_market_rate: [0, 0, 0, 336]
 
-- name: Approved weekly need changes by month and overrides reported hours.
-  period: 2026-10
-  input:
-    state_code: {2026: UT}
-    age: {2026: 3}
-    childcare_hours_per_week: {2026: 40}
-    ut_ccap_approved_weekly_hours: {2026-10: 20, 2026-11: 32, 2026-12: 0}
-  output:
-    # Table 5 assigns $516 at tier 2 and $900 at tier 4.
-    # October's uncapped rule calculation is 20 * 4.3 * 900 / 137.6 = $562.50.
-    # Zero approved hours in December falls below the eight-hour minimum.
-    ut_ccap_market_rate: {2026-10: 516, 2026-11: 900, 2026-12: 0}
-
-- name: October Table 5 uses the provider's printed weekly tier starts.
+- name: Section 620-1 fills the gaps in October Table 5.
   period: 2026-10
   input:
     people:
-      ffn: {age: {2026: 2}, childcare_hours_per_week: {2026: 15.1}, ut_ccap_provider_type: LICENSE_EXEMPT_HOME}
-      preschool: {age: {2026: 2}, childcare_hours_per_week: {2026: 23.1}, ut_ccap_provider_type: LICENSED_COMMERCIAL_PRESCHOOL}
+      ffn: {age: {2026: 2}, childcare_hours_per_week: {2026: 15}, ut_ccap_provider_type: LICENSE_EXEMPT_HOME}
+      preschool: {age: {2026: 2}, childcare_hours_per_week: {2026: 23}, ut_ccap_provider_type: LICENSED_COMMERCIAL_PRESCHOOL}
       exempt_center: {age: {2026: 4}, childcare_hours_per_week: {2026: 23}, ut_ccap_provider_type: LICENSE_EXEMPT_CENTER}
       family_home: {age: {2026: 6}, childcare_hours_per_week: {2026: 23}, ut_ccap_provider_type: LICENSED_FAMILY_HOME}
       center: {age: {2026: 3}, childcare_hours_per_week: {2026: 23}, ut_ccap_provider_type: LICENSED_CENTER}
@@ -321,9 +311,8 @@
         members: [ffn, preschool, exempt_center, family_home, center]
         state_code: {2026: UT}
   output:
-    # Table 5 starts tiers 2 and 3 at 15.1 and 23.1 in the first two rows.
-    # At 23, only the licensed center starts tier 3. The others use tier 2.
-    ut_ccap_market_rate: [254, 353, 325, 367, 718]
+    # Table 5 tier 2 at 15, tier 3 at 23 for each remaining provider.
+    ut_ccap_market_rate: [254, 353, 453, 511, 718]
 
 - name: Approved special-needs care uses the dated Table 13 schedule.
   period: 2026-10

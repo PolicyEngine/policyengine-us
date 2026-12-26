@@ -1,5 +1,3 @@
-from numpy import signbit
-
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ut.dwf.ccap.rates.ut_ccap_age_group import (
     UTCCAPAgeGroup,
@@ -18,7 +16,7 @@ class ut_ccap_market_rate(Variable):
         "https://jobs.utah.gov/occ/provider/r986700.pdf#page=2",
         "https://jobs.utah.gov/occ/provider/r986700.pdf#page=6",
         "https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm",
-        "https://jobs.utah.gov/occ/ccdfplan.pdf#page=61",
+        "https://jobs.utah.gov/occ/ccdfplan.pdf#page=62",
     )
 
     def formula(person, period, parameters):
@@ -38,30 +36,10 @@ class ut_ccap_market_rate(Variable):
         age_group = person("ut_ccap_age_group", period)
         special_needs = person("ut_ccap_special_needs_approved", period)
 
-        approved_hours = person("ut_ccap_approved_weekly_hours", period)
-        reported_hours = person("childcare_hours_per_week", period.this_year)
-        weekly_hours = where(approved_hours == -1, reported_hours, approved_hours)
-        unreported_hours = (
-            (approved_hours == -1) & (reported_hours == 0) & signbit(reported_hours)
-        )
-
+        hours = person("ut_ccap_weekly_care_hours", period)
         thresholds = p.participation_hours
-        types = provider_type.possible_values
-        ffn_or_preschool = (provider_type == types.LICENSE_EXEMPT_HOME) | (
-            provider_type == types.LICENSED_COMMERCIAL_PRESCHOOL
-        )
-        tier_2 = where(
-            ffn_or_preschool & ~special_needs,
-            thresholds.standard_ffn_or_preschool_tier_2,
-            thresholds.tier_2,
-        )
-        tier_3 = where(
-            (provider_type != types.LICENSED_CENTER) & ~special_needs,
-            thresholds.standard_noncenter_tier_3,
-            thresholds.tier_3,
-        )
         tier = select(
-            [weekly_hours < tier_2, weekly_hours < tier_3],
+            [hours < thresholds.tier_2, hours < thresholds.tier_3],
             ["1", "2"],
             default="3",
         )
@@ -78,13 +56,5 @@ class ut_ccap_market_rate(Variable):
             special_needs, special_needs_rates["4"], standard_market_rate
         )
         part_time_cap = where(special_needs, special_needs_rates[tier], standard_cap)
-        monthly_hours = weekly_hours * thresholds.weeks_per_month
-        return select(
-            [
-                unreported_hours,
-                monthly_hours < thresholds.minimum_monthly_hours,
-                weekly_hours < thresholds.tier_4,
-            ],
-            [market_rate, 0, min_(part_time_cap, market_rate)],
-            default=market_rate,
-        )
+        full_time = (hours == 0) | (hours >= thresholds.tier_4)
+        return where(full_time, market_rate, min_(part_time_cap, market_rate))

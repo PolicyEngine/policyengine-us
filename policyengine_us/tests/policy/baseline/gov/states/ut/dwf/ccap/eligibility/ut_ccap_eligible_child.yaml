@@ -149,3 +149,20 @@
         state_code: {2026: UT}
   output:
     ut_ccap_eligible_child: [true, false]
+
+- name: G, weekly and daily schedules straddle eight monthly hours.
+  period: 2026-10
+  input:
+    people:
+      short: {age: 3, childcare_hours_per_week: 1.8}
+      daily: {age: 3, childcare_days_per_week: 1, childcare_hours_per_day: 1.9}
+      billed: {age: 8, pre_subsidy_childcare_expenses: 1200}
+      absent: {age: 8}
+    spm_units:
+      unit: {members: [short, daily, billed, absent]}
+    households:
+      household: {members: [short, daily, billed, absent], state_code: UT}
+  output:
+    # 1.8 x 4.3 = 7.74 < 8 <= 8.17 = 1.9 x 4.3. Only a separate
+    # positive bill establishes care for a sibling with no schedule.
+    ut_ccap_eligible_child: [false, true, true, false]
