@@ -1,4 +1,4 @@
-description: PolicyEngine applies this share of the federal poverty guideline as an income disregard in every year of the North Carolina, South Dakota, Tennessee and Virginia parent and caretaker relative Medicaid routes.
+description: PolicyEngine applies this share of the federal poverty guideline as an income disregard when calculating parent and caretaker relative Medicaid income limits from base standards.
 values:
   2013-01-01: 0
   2014-01-01: 0.05
