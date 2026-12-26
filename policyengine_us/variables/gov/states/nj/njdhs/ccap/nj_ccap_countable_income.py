@@ -47,5 +47,6 @@ def annual_income_cents(spm_unit, period, parameters):
         if spm_unit.entity.get_variable(source).definition_period == YEAR:
             annual += cents(person(source, period.this_year))
         else:
-            annual += cents(person(source, period)) * MONTHS_IN_YEAR
+            monthly = person(source, period).astype(np.float64)
+            annual += cents(monthly * MONTHS_IN_YEAR)
     return spm_unit.sum(annual)

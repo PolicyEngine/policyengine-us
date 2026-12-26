@@ -831,3 +831,78 @@
       2021-02: [false, false, false]
       2021-03: [true, true, false]
       2021-04: [true, true, false]
+
+- name: Yearly wages and SSI at and three cents above the April 2026 entry limit.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 30}, employment_income: {2026: 35280}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, ssi: {2026: 8000}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+      c: {age: {2026: 30}, employment_income: {2026: 33280.03}, weekly_hours_worked_before_lsr: {2026: 40}}
+      d: {age: {2026: 0}, ssi: {2026: 10000}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      equal: {members: [a, b]}
+      high: {members: [c, d]}
+    households:
+      equal: {members: [a, b], state_code: {2026: NJ}}
+      high: {members: [c, d], state_code: {2026: NJ}}
+    spm_units:
+      equal: {members: [a, b], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      high: {members: [c, d], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229: the entry limit for two is 43280 = 35280 + 8000.
+    # 33280.03 + 10000 = 43280.03 exceeds it.
+    # CC-236: 12000 / 12 - 43280 * 4% / 12 = 855.7333.
+    nj_ccap_income_eligible: [true, false]
+    nj_ccap: [855.73, 0]
+
+- name: A temporary SSI increase at and two cents above the April 2026 exit limits.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 39}, employment_income: {2026: 100000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 40}, employment_income: {2026: 39244}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-03: LICENSED_CENTER, 2026-04: LICENSED_CENTER}}
+      d: {age: {2026: 5}, ssi: {2026-03: 0, 2026-04: 900, 2026-05: 0}, is_tax_unit_dependent: {2026: true}}
+      e: {age: {2026: 30}, employment_income: {2026: 88516.02}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 0}, ssi: {2026-03: 0, 2026-04: 900, 2026-05: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-03: LICENSED_CENTER, 2026-04: LICENSED_CENTER}}
+    tax_units:
+      equal: {members: [a, b, c, d]}
+      high: {members: [e, f]}
+    households:
+      equal: {members: [a, b, c, d], state_code: {2026: NJ}}
+      high: {members: [e, f], state_code: {2026: NJ}}
+    spm_units:
+      equal: {members: [a, b, c, d], nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      high: {members: [e, f], nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229: the exit limits are 139244 for four and 88516 for two.
+    # Plan p. 26: temporary increases do not affect eligibility or copayments.
+    # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
+    nj_ccap_income_eligible:
+      2026-03: [true, false]
+      2026-04: [true, false]
+    nj_ccap:
+      2026-03: [419.82, 0]
+      2026-04: [419.82, 0]
+
+- name: Countable income entered for the year at the April 2026 entry limit.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: LICENSED_CENTER}
+    tax_units:
+      family: {members: [a, b]}
+    households:
+      family: {members: [a, b], state_code: {2026: NJ}}
+    spm_units:
+      family: {members: [a, b], nj_ccap_countable_income: {2026: 43280}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229: the entry limit for two is 43280.
+    # CC-236: 12000 / 12 - 43280 * 4% / 12 = 855.7333.
+    nj_ccap_income_eligible: true
+    nj_ccap: 855.73

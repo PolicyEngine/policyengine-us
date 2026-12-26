@@ -42,7 +42,8 @@ class nj_ccap_income_eligible(Variable):
         initial_limit = guideline.astype(np.float64) * p.fpl_rate.initial_eligibility
         enrolled = spm_unit("nj_ccap_enrolled", period)
         if supplied(spm_unit, "nj_ccap_smi", period):
-            exit_limit = cents(spm_unit("nj_ccap_smi", period)) * MONTHS_IN_YEAR / 100
+            entered_limit = spm_unit("nj_ccap_smi", period).astype(np.float64)
+            exit_limit = cents(entered_limit * MONTHS_IN_YEAR) / 100
         else:
             exit_limit = annual_exit_limit(spm_unit, period, parameters)
         # The federal ceiling also binds applicants. Without a state table the
@@ -50,18 +51,20 @@ class nj_ccap_income_eligible(Variable):
         if p.exit_limit.amount.thresholds:
             initial_limit = min_(initial_limit, exit_limit)
         income_limit = where(enrolled, exit_limit, initial_limit)
-        # Truncate fractional cents on the ceiling. Annualizing monthly
-        # cents is equivalent to comparing them to the floored monthly limit.
+        # Truncate fractional cents on the ceiling. It is a yearly amount, so
+        # monthly amounts are multiplied by 12 before they are rounded. $8,000
+        # a year is $666.67 a month, but 12 * $666.67 is $8,000.04.
         limit_cents = np.floor(np.round(income_limit * 100, 8))
         representative = spm_unit("nj_ccap_representative_income", period)
-        monthly = cents(representative) * MONTHS_IN_YEAR
+        monthly = cents(representative.astype(np.float64) * MONTHS_IN_YEAR)
         if supplied(spm_unit, "nj_ccap_representative_income", period) or supplied(
             spm_unit, "nj_ccap_countable_income", period
         ):
             return monthly <= limit_cents
 
-        # Reports and isolated spikes use a representative monthly amount.
-        # Ordinary earnings must never pass through a float32 monthly total.
+        # Reports and isolated spikes use a representative monthly amount. In
+        # the month of a spike, that is the float32 total of the month before,
+        # ordinary earnings included. Otherwise earnings stay in yearly cents.
         reported = spm_unit("nj_ccap_reported_representative_income", period)
         countable = spm_unit("nj_ccap_countable_income", period)
         use_monthly = (reported >= 0) | (representative != countable)
