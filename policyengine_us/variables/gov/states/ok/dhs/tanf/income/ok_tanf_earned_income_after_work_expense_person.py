@@ -11,6 +11,6 @@ class ok_tanf_earned_income_after_work_expense_person(Variable):
     defined_for = StateCode.OK
 
     def formula(person, period, parameters):
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("ok_tanf_gross_earned_income_person", period)
         work_expense = person("ok_tanf_work_expense_person", period)
         return max_(gross_earned - work_expense, 0)

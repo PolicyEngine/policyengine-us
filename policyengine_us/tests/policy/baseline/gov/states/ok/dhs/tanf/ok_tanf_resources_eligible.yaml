@@ -1,9 +1,9 @@
 # Unit tests for Oklahoma TANF resources eligibility
-# The model's resource limit is $1,000.
+# Schedule IX.C allows up to $2,250 per case from July 2023.
 # OAC 340:10-3-57(a)(1) excludes resources of parents who receive SSP.
 # https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564
 
-- name: Resources below $1,000 limit
+- name: Resources below $2,250 limit
   period: 2024-01
   input:
     people:
@@ -22,7 +22,7 @@
   output:
     ok_tanf_resources_eligible: true
 
-- name: Resources at exact $1,000 limit
+- name: Resources at the former $1,000 limit
   period: 2024-01
   input:
     people:
@@ -41,7 +41,7 @@
   output:
     ok_tanf_resources_eligible: true
 
-- name: Resources above $1,000 limit
+- name: Resources of $1,500 under Schedule IX.C
   period: 2024-01
   input:
     people:
@@ -58,7 +58,8 @@
         members: [adult, child]
         state_code: OK
   output:
-    ok_tanf_resources_eligible: false
+    # Schedule IX.C allows $1,500 because it is below $2,250.
+    ok_tanf_resources_eligible: true
 
 - name: No resources
   period: 2024-01
@@ -106,7 +107,7 @@
         members: [first_parent, second_parent, older_child, younger_child]
         state_code: OK
   output:
-    # $2,500 - ($1,500 + $1,000) = $0, under the $1,000 modeled limit.
+    # $2,500 - ($1,500 + $1,000) = $0, under the $2,250 modeled limit.
     ok_tanf_resources_eligible: true
     # Schedule IX-B pays $205 - $0 countable income = $205 for two children.
     # https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
@@ -132,5 +133,370 @@
         state_code: OK
   output:
     # $2,200 total - $1,500 attributed to the excluded parent = $700.
-    # The remaining resources are under the $1,000 modeled limit.
+    # The remaining resources are under the $2,250 modeled limit.
     ok_tanf_resources_eligible: true
+
+- name: January 2026 family of two with $1,500 in savings
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets:
+          2026: 1_500
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    # $1,500 <= $2,250. Schedule IX.A sets the grant at $225 - $0 income.
+    ok_tanf_payment_standard: 225
+    ok_tanf_resources_eligible: true
+    ok_tanf_eligible: true
+    ok_tanf: 225
+
+- name: July 2026 family of nine at and above the vehicle equity boundary
+  period: 2026-07
+  input:
+    people: &large_ok_tanf_family
+      parent:
+        age: {2026: 37}
+      child1:
+        age: {2026: 15}
+      child2:
+        age: {2026: 13}
+      child3:
+        age: {2026: 11}
+      child4:
+        age: {2026: 9}
+      child5:
+        age: {2026: 7}
+      child6:
+        age: {2026: 5}
+      child7:
+        age: {2026: 3}
+      child8:
+        age: {2026: 1}
+    spm_units: &large_ok_tanf_unit
+      spm_unit:
+        members: &large_ok_tanf_members [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+    households: &large_ok_tanf_household
+      household:
+        members: *large_ok_tanf_members
+        state_code: {2026: OK}
+    axes:
+      - - name: household_vehicles_equity
+          min: 7_250
+          max: 7_251
+          count: 2
+          period: 2026
+  output:
+    # $7,250 - $5,000 = $2,250, so the grant is $650 - $0 income.
+    # $7,251 - $5,000 = $2,251, so the family is over the limit.
+    ok_tanf_payment_standard: [650, 650]
+    ok_tanf_resources_eligible: [true, false]
+    ok_tanf_eligible: [true, false]
+    ok_tanf: [650, 0]
+
+- name: July 2026 family of nine at the cash reserve limit
+  period: 2026-07
+  input:
+    people:
+      <<: *large_ok_tanf_family
+      parent:
+        age: {2026: 37}
+        bank_account_assets:
+          2026: 2_250
+    spm_units: *large_ok_tanf_unit
+    households: *large_ok_tanf_household
+  output:
+    # $2,250 <= $2,250. Schedule IX.A sets the grant at $650 - $0 income.
+    ok_tanf_payment_standard: 650
+    ok_tanf_resources_eligible: true
+    ok_tanf_eligible: true
+    ok_tanf: 650
+
+- name: July 2026 cash and countable vehicle equity together exceed the limit
+  period: 2026-07
+  input:
+    people:
+      <<: *large_ok_tanf_family
+      parent:
+        age: {2026: 37}
+        bank_account_assets:
+          2026: 1_000
+    spm_units: *large_ok_tanf_unit
+    households:
+      household:
+        members: *large_ok_tanf_members
+        state_code: {2026: OK}
+        household_vehicles_equity:
+          2026: 6_251
+  output:
+    # $1,000 + ($6,251 - $5,000) = $2,251, so the family is over the limit.
+    ok_tanf_payment_standard: 650
+    ok_tanf_resources_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Enter countable equity directly for two automobiles
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 30}}
+    spm_units:
+      case:
+        members: [adult]
+        ok_tanf_countable_vehicle_equity: 3_000
+    households:
+      home:
+        members: [adult]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 7_000}
+  output:
+    # max($4,000 - $5,000, $0) + $3,000 = $3,000 > $2,250.
+    ok_tanf_resources_eligible: false
+
+- name: Household vehicle equity cannot be allocated between two cases
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 30}}
+      child_a: {age: {2026: 5}}
+      parent_b: {age: {2026: 30}}
+      child_b: {age: {2026: 5}}
+    spm_units:
+      case_a: {members: [parent_a, child_a]}
+      case_b:
+        members: [parent_b, child_b]
+    households:
+      home:
+        members: [parent_a, child_a, parent_b, child_b]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 12_000}
+  output:
+    # Neither case covers the entire household.
+    ok_tanf_resources_eligible: [true, true]
+
+- name: The automobile exclusion applies under the former reserve limit
+  period: 2023-06
+  input:
+    people:
+      adult: {age: {2023: 30}}
+    households:
+      home: &ok_reserve_home
+        members: [adult]
+        state_code: {2023: OK, 2026: OK}
+    axes:
+      - - name: household_vehicles_equity
+          min: 6_000
+          max: 6_000.01
+          count: 2
+          period: 2023
+  output:
+    # $6,000 - $5,000 = $1,000. One cent more exceeds the $1,000 limit.
+    ok_tanf_resources_eligible: [true, false]
+
+- name: Round the combined cash and vehicle reserve to cents
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        bank_account_assets: {2026: 650.46}
+        stock_assets: {2026: 299.64}
+    households:
+      home:
+        <<: *ok_reserve_home
+        household_vehicles_equity: {2026: 6_250}
+    axes:
+      - - name: bond_assets
+          min: 49.90
+          max: 49.91
+          count: 2
+          period: 2026
+  output:
+    # $650.46 + $299.64 + $49.90 + ($6,250 - $5,000) = $2,250.
+    # With $49.91 in bonds, the reserve is $2,250.01.
+    ok_tanf_resources_eligible: [true, false]
+
+- name: Negative equity and equity equal to the exclusion add zero
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        bank_account_assets: {2026: 2_250}
+    households:
+      home: *ok_reserve_home
+    axes:
+      - - name: household_vehicles_equity
+          min: -100
+          max: 5_000
+          count: 2
+          period: 2026
+  output:
+    # max(equity - $5,000, $0) is $0 for either car. The reserve is $2,250.
+    ok_tanf_resources_eligible: [true, true]
+
+- name: An overdraft cannot offset countable vehicle equity
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        bank_account_assets: {2026: -100}
+    households:
+      home:
+        <<: *ok_reserve_home
+        household_vehicles_equity: {2026: 7_300}
+  output:
+    # max(-$100, $0) + ($7,300 - $5,000) = $2,300 > $2,250.
+    ok_tanf_resources_eligible: false
+
+- name: Round split cash accounts at the former reserve limit
+  period: 2023-06
+  input:
+    people:
+      adult:
+        age: {2023: 30}
+        bank_account_assets: {2023: 650.46}
+        stock_assets: {2023: 299.64}
+    households:
+      home: *ok_reserve_home
+    axes:
+      - - name: bond_assets
+          min: 49.90
+          max: 49.91
+          count: 2
+          period: 2023
+  output:
+    # $650.46 + $299.64 + $49.90 = $1,000. With $49.91, the total is $1,000.01.
+    ok_tanf_resources_eligible: [true, false]
+
+- name: January 2024 Schedule IX.C includes equality
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 5}
+    spm_units:
+      case: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OK}
+    axes:
+      - - name: spm_unit_cash_assets
+          period: 2024
+          min: 2_250
+          max: 2_251
+          count: 2
+  output:
+    ok_tanf_resources_eligible: [true, false]
+
+- name: Savings below the former limit
+  period: 2026-07
+  input: &ok_family
+    people:
+      parent: {age: {2026: 34}, bank_account_assets: {2026: 900}}
+      child: {age: {2023: 5, 2026: 5, 2027: 5}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      case: {members: [parent, child], is_tanf_enrolled: {2023-06: false, 2023-07: false, 2026-07: false, 2027-01: false}}
+    households:
+      home: {members: [parent, child], state_code: {2023: OK, 2026: OK, 2027: OK}}
+  output: &ok_full_grant
+    ok_tanf_resources_eligible: true
+    ok_tanf: 225
+
+- name: Savings above the former limit in July 2026
+  period: 2026-07
+  input: &ok_savings
+    <<: *ok_family
+    people:
+      parent: {age: &ok_parent_age {2023: 34, 2026: 34, 2027: 34}, bank_account_assets: {2023: 1_250, 2026: 1_250, 2027: 1_250}}
+      child: {age: {2023: 5, 2026: 5, 2027: 5}}
+  output: *ok_full_grant
+
+- name: June 2023 retains the former modeled limit
+  period: 2023-06
+  input: *ok_savings
+  output:
+    ok_tanf_resources_eligible: false
+    ok_tanf: 0
+
+- name: July 2023 Schedule IX.C allows $1,250
+  period: 2023-07
+  input: *ok_savings
+  output: *ok_full_grant
+
+- name: January 2027 Schedule IX.C still allows $1,250
+  period: 2027-01
+  input: *ok_savings
+  output: *ok_full_grant
+
+- name: A cent above the savings boundary disqualifies the case
+  period: 2026-07
+  input:
+    <<: *ok_family
+    people:
+      parent: {age: *ok_parent_age}
+      child: {age: {2026: 5}}
+    axes:
+      - - name: bank_account_assets
+          period: 2026
+          min: 2_250
+          max: 2_250.01
+          count: 2
+  output: &ok_boundary
+    ok_tanf_resources_eligible: [true, false]
+    ok_tanf: [225, 0]
+
+- name: One car with $2,250 or $2,251 after the exclusion
+  period: 2026-07
+  input:
+    <<: *ok_family
+    people:
+      parent: {age: *ok_parent_age}
+      child: {age: {2026: 5}}
+    axes:
+      - - name: household_vehicles_equity
+          period: 2026
+          min: 7_250
+          max: 7_251
+          count: 2
+  output: *ok_boundary
+
+- name: Savings of $1,250 leave $1,000 for countable vehicle equity
+  period: 2026-07
+  input:
+    <<: *ok_savings
+    axes:
+      - - name: household_vehicles_equity
+          period: 2026
+          min: 6_000
+          max: 6_001
+          count: 2
+  output: *ok_boundary
+
+- name: A car owned by a parent receiving SSI does not count against the child
+  period: 2026-07
+  input:
+    <<: *ok_family
+    people:
+      parent: {age: *ok_parent_age, receives_ssi: true}
+      child: {age: {2026: 5}}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 20_000}
+  output:
+    ok_tanf_countable_vehicle_equity: 0
+    ok_tanf_resources_eligible: true
+    ok_tanf: 104

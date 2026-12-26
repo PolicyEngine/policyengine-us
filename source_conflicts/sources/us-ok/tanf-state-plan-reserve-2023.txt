@@ -1,0 +1,10 @@
+Source: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf
+Retrieved: 2026-11-30
+Source PDF SHA-256: b1d66c3452f518e3c511e938a5f04a3de1ce41a6e879867b1b95862c0828bec8
+Extraction: pdftotext -layout, with line wraps removed.
+
+Resources, printed page 7 (PDF page 8)
+Eligibility is limited to families whose available resources total less than $2,250. The values of the primary residence and equity in the primary vehicle up to $5000 are excluded.
+
+Attachment A, Appendix C-1, 7/1/2023, Schedule IX.C, printed page 5 (PDF page 27)
+C. Maximum Reserve: The countable reserve must be equal to or less than $2,250 per TANF case. Non-liquid resources, excluding the home and $5,000 equity in one automobile, cannot exceed $2,250.
