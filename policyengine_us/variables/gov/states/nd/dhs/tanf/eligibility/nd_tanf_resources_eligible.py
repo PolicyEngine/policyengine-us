@@ -31,9 +31,9 @@ class nd_tanf_resources_eligible(Variable):
         # Add up each member's assets in double precision. Beside $300,000 of somebody
         # who is left out, the unit's total can lose the cent that decides.
         year = period.this_year
-        own_assets = sum(
-            person(asset, year).astype(np.float64)
-            for asset in ["bank_account_assets", "stock_assets", "bond_assets"]
+        bank_accounts = person("bank_account_assets", year).astype(np.float64)
+        own_assets = (
+            bank_accounts + person("stock_assets", year) + person("bond_assets", year)
         )
         total = spm_unit("spm_unit_cash_assets", year)
         unit_only = total.astype(np.float64) - spm_unit.sum(own_assets)
