@@ -227,22 +227,41 @@
     me_ui_meets_requalifying_test: false
     me_ui: 0
 
-- name: Benefit year start day -222 in 2027 with 5 weeks claimed
+- name: Benefit year start day -229 in 2027, every filing day before June 1
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 30900
+    weeks_unemployed: 18
+    unemployment_insurance_benefit_year_start_day: -229
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # May 17, 2026 is a Sunday, 229 days before 2027. The last filing day is May 30.
+    # 5,100 >= 8 x 623 = 4,984. The yearly maximum is 30,900 / 3 = 10,300. The 17
+    # payable weeks reach it at the claim's own 623 and at 649.
+    me_ui_meets_requalifying_test: true
+    me_ui: 10300
+
+- name: Benefit year start day -222 in 2027 with 21 weeks claimed
   period: 2027
   input:
     state_code: ME
     me_ui_high_quarter_wages: 15400
     me_ui_second_high_quarter_wages: 15400
     me_ui_base_period_wages: 33800
-    weeks_unemployed: 5
+    weeks_unemployed: 21
     unemployment_insurance_benefit_year_start_day: -222
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
   output:
-    # May 24, 2026 is 222 days before 2027. 5,100 >= 8 x 623 = 4,984.
-    # Payment still uses four weeks at the 2027 rate of 649.
-    me_ui_meets_requalifying_test: true
-    me_ui: 2596
+    # May 24, 2026 is a Sunday, 222 days before 2027. Filed that week, the claim needs
+    # 8 x 623 = 4,984. Mailed with a postmark from June 1 to June 6, it needs
+    # 8 x 649 = 5,192. The inputs do not show the day.
+    me_ui_meets_requalifying_test: false
+    me_ui: 0
 
 - name: Benefit year start day -215 in 2027, a week with filing days on both sides of June 1
   period: 2027

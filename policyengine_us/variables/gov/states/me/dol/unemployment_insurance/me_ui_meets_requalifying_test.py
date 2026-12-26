@@ -73,5 +73,11 @@ class me_ui_meets_requalifying_test(Variable):
             parameters,
             "2023-06-01",
             meets_requirement,
-            by_filing_day=True,
+            # A benefit year begins on the Sunday of the filing week or, for a
+            # mailed claim, on "The Sunday of the week prior to the week in which
+            # the envelope containing his initial claim is postmarked if the
+            # claimant last worked during that prior week" (Rules 12-172, ch. 3,
+            # § 1(G)(3)). The postmark week ends 13 days after the start.
+            last_filing_day=13,
+            maximum="gov.states.me.dol.unemployment_insurance.wba.max_amount",
         )
