@@ -1,6 +1,30 @@
 from policyengine_us.model_api import *
 
 
+def whole_cents(person, source, period):
+    """Return each person's yearly amount of a source in whole cents, in 64 bits.
+
+    Storing an amount in 32 bits moves it a fraction of a cent. Counting whole
+    cents keeps these errors from adding up across sources and people.
+    """
+    stored = person(source, period)
+    cents = np.round(stored.astype(np.float64), 2)
+    # From $131,072 two cents can share a stored amount: count the lower one.
+    lower = cents - 0.01
+    cents = where(lower.astype(np.float32) == stored, lower, cents)
+    parts = person.entity.get_variable(source).adds
+    if not isinstance(parts, list) or has_input_for_period(
+        person.simulation, source, period
+    ):
+        return cents
+    # The model adds the parts of a source, such as taxable and tax-exempt
+    # pensions, in 32 bits, which can move the sum by a cent. Add their cents.
+    total = sum(whole_cents(person, part, period) for part in parts)
+    # Keep the stored amount if it isn't the sum of the parts, as when a reform
+    # abolishes a source.
+    return where(np.abs(total - stored) < 0.1, total, cents)
+
+
 class fl_sr_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -40,20 +64,11 @@ class fl_sr_countable_income(Variable):
         # such as SSI specific to the month being tested.
         annual_income = np.zeros(person.count, dtype=np.float64)
         for source in sources:
-            yearly = person.entity.get_variable(source).definition_period == YEAR
-            amount = person(source, period.this_year if yearly else period).astype(
-                np.float64
-            )
-            if not yearly:
-                amount = amount * MONTHS_IN_YEAR
-            # Storing an amount in 32 bits moves it a fraction of a cent. Count
-            # whole cents, so these errors do not add up across the family. From
-            # $131,072 two cents can share a stored amount: count the lower one.
-            # A source that adds two parts in 32 bits, such as a pension, can
-            # already be a cent off when it totals more than $65,536.
-            cents = np.round(amount, 2)
-            lower = cents - 0.01
-            amount = where(lower.astype(np.float32) == amount, lower, cents)
+            if person.entity.get_variable(source).definition_period == YEAR:
+                amount = whole_cents(person, source, period.this_year)
+            else:
+                monthly_amount = person(source, period).astype(np.float64)
+                amount = np.round(monthly_amount * MONTHS_IN_YEAR, 2)
             exclude_for_student = qualifying_student & (source in earned_sources)
             annual_income += where(is_adult & ~exclude_for_student, amount, 0)
         return spm_unit.sum(annual_income) / MONTHS_IN_YEAR

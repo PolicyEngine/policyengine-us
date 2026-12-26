@@ -24,6 +24,8 @@ class is_fl_sr_income_eligible(Variable):
         income_limit = monthly_smi * rate
         # Fla. Stat. 1002.81(6): income may not exceed the limit. Countable
         # income adds whole cents in 64 bits, so income a cent above the limit
-        # fails. Rounding clears only the remainder of the division by 12.
+        # fails, unless one source is $131,072 or more: 32 bits can store two
+        # neighbouring cents as one amount there, and the lower cent counts.
+        # Rounding clears only the remainder of the division by 12.
         excess = (countable_income - income_limit) * MONTHS_IN_YEAR
         return np.round(excess, 6) <= 0
