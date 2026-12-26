@@ -1,3 +1,10 @@
+## [2.281.2] - 2026-12-26
+
+### Fixed
+
+- Corrected Wisconsin's school property tax credit for two kinds of household: a parent who pays $7,200 of rent and enters only rent without heat gets $216.00, not $172.80, and a parent aged 17 who pays $7,200 of rent with heat and files with a dependent child gets $172.80, not $0.
+
+
 ## [2.281.1] - 2026-12-26
 
 ### Fixed
