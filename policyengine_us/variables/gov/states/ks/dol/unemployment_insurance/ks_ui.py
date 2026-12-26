@@ -14,8 +14,8 @@ class ks_ui(Variable):
     earned wages for insured work in an amount equal to at least eight times
     the claimant's current weekly benefit amount" (K.S.A. 44-705(e)). So a
     claimant with an earlier benefit year who earns eight times the amount
-    keeps all the wages. One who falls short loses some, and the claim rests on
-    the wages left.
+    keeps all the wages. One who falls short loses any wages earned in that
+    period, and the claim rests on the wages left.
 
     A second rule covers a claimant whose earlier year paid benefits. The model
     asks for pay from some work since that year began, because federal law
@@ -275,6 +275,8 @@ class ks_ui(Variable):
       of equal quarters can come out a cent above their sum. The model allows
       for that. ks_ui_second_high_quarter_wages grows too, but no formula reads
       it.
+    - Enter unemployment_insurance_benefit_year_start_day again too, as a
+      negative number. It does not carry over. The next part explains.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -293,17 +295,23 @@ class ks_ui(Variable):
       came before, or for the separation-pay exception above.
 
     Minimum and maximum weekly benefit amounts. Each July 1 the law changes
-    both. It fixes them for a claim when its benefit year begins (44-704(c) and
-    (d)), so new amounts apply to benefit years that begin on or after July 1.
-    In 2026 the first of those began on Sunday, July 5. The model uses the
-    January 1 amounts all year, and Kansas does not read
-    unemployment_insurance_benefit_year_start_day. So claims filed from July 5,
-    2026 are run for 2026 on $159 and $637, not $165 and $663, and claims filed
-    earlier in 2026 are run for 2027 on $165 and $663, not $159 and $637. A
-    weekly benefit amount between the two limits in both years does not depend
-    on them. With a weekly benefit amount at a limit in both years, the first
-    group wrongly meets a test, and the second wrongly misses it, in the first
-    two ranges below:
+    both. It fixes them for a claim when its benefit year begins (44-704(c),
+    (d) and (e)), so new amounts apply to benefit years that begin on or after
+    July 1. In 2026 the first of those began on Sunday, July 5. The model reads
+    both on the day in unemployment_insurance_benefit_year_start_day:
+    - For a benefit year that begins in the year being modeled, enter its first
+      day, a Sunday, as a day of the year: 186 for July 5, 2026. That claim
+      gets $165 and $663, not $159 and $637.
+    - For a claim that continues from the year before, enter the number of days
+      from that Sunday to January 1, as a negative number. For a benefit year
+      that began May 31, 2026, enter -215 for 2027. That claim keeps $159 and
+      $637. The model goes back 366 days at most.
+    - Left blank, the day is January 1. Then claims filed from July 5, 2026 are
+      run for 2026 on $159 and $637, and claims filed earlier in 2026 are run
+      for 2027 on $165 and $663. A weekly benefit amount between the two limits
+      in both years does not depend on them. With a weekly benefit amount at a
+      limit in both years, the first group wrongly meets a test, and the second
+      wrongly misses it, in the ranges in the next two points.
     - The eight-times test: $5,096.00 to $5,303.99 of wages since the earlier
       claim at the maximum, or $1,272.00 to $1,319.99 at the minimum. The
       claimant then keeps, or loses, the earlier wages by mistake.
@@ -312,18 +320,21 @@ class ks_ui(Variable):
       example, a claimant who falls short and has $2,400 left in each of two
       quarters, $4,800 in all, meets 30 x $159 = $4,770 but not 30 x $165 =
       $4,950. If the claim is filed from July 5, 2026, the law pays nothing,
-      but the model pays it in 2026. If it was filed earlier in 2026, the model
-      wrongly refuses it in 2027.
+      but with the day blank the model pays it in 2026. If it was filed earlier
+      in 2026, with the day blank the model wrongly refuses it in 2027.
     - A weekly benefit amount that is at the limit in only one of the two years
       has narrower ranges. The same happens around every other July 1.
     - A claim filed July 1 to 4, 2026 has a benefit year that began on Sunday,
-      June 28. Its base period is January to December 2025, not April 2025 to
-      March 2026. Its minimum is $159, from the maximum "effective as of the
-      beginning" of that year (44-704(d)). Its maximum is not settled.
+      June 28, which is day 179. Its base period is January to December 2025,
+      not April 2025 to March 2026. Its minimum is $159, from the maximum
+      "effective as of the beginning" of that year (44-704(d)). Its maximum is
+      not settled.
       44-704(c) applies the new $663 "only to those claims filed in that
       period", which starts July 1. But 44-704(c) and (e) both pay the maximum
       "in effect when the benefit year to which the claim relates was first
-      established", which points to $637.
+      established", which points to $637. The state's notice in the Kansas
+      Register gives $165 and $663 to new claims filed on or after July 1. The
+      model uses the benefit year's $159 and $637.
     - The unemployment rate that sets the maximum weeks is also fixed when the
       benefit year begins, but every rate in the model gives 16 weeks.
 
@@ -332,8 +343,7 @@ class ks_ui(Variable):
     waivers for specified closures; non-monetary eligibility;
     disqualifications; pension, severance, separation-pay and workers'
     compensation offsets; Extended Benefits and training extensions; shared
-    work; and benefit-year timing, meaning amounts fixed when a benefit year
-    begins and weeks or benefits already used before January 1.
+    work; and weeks or benefits already used before January 1.
 
     Microsimulation limitation: wage, quarter, weekly-earnings,
     weeks-unemployed and claim-history inputs default to 0 or false and are not
@@ -350,6 +360,8 @@ class ks_ui(Variable):
     reference = (
         "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html",
         "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html",
+        # Kansas Register, Doc. No. 054254: amounts for claims from July 1, 2026
+        "https://rules.ks.gov/api/policy-library-public/collections/29b1a920-facc-44b1-89b2-a5ef675bf1bc/policies/0df07f6b-2266-46bd-8990-972d1140fe24/document/67035ebc-7a09-4b84-8803-3654beabce65",
         # K.S.A. 44-703 and 44-714
         "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html",
         "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0014.html",

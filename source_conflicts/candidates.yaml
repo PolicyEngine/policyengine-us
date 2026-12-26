@@ -37638,6 +37638,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12969
   state: unreviewed
   note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Kansas sets them only in the eight-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work, and that self-employment can be. No section of the Kansas Employment Security Law, K.S.A. 44-701 to 44-777, states the work condition, and none says that the whole act must be read to conform to federal law. We could not open the claimant handbook. Under 44-703(d) such a claim may still be valid and start a benefit year; the law does not settle that. The example counts the commissions as earned when the work was done. If a commission is instead earned when its pay period ends, the $3,000 is lost, only one quarter is left, and the worker gets nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The sixth claimant of Case 37 of ks_ui_meets_requalifying_test.yaml has the wages in the example and an earlier year that paid nothing, and gets $3,825. The twelfth and the last have the same wages and a paid year, and get nothing. Case 47 adds paid claimants with work since, and Case 52 one without it who also loses some wages.'
+- id: us-ks:ui-weekly-limits-claims-filed-early-july
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Which minimum and maximum weekly benefit amounts apply to a Kansas unemployment claim filed on or after July 1 in a benefit year that began on the Sunday before July 1?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-704(c), (d) and (e), maximum and minimum weekly benefit amounts
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+  - kind: statute
+    citation: K.S.A. 44-703(d), benefit year
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Notice of Maximum and Minimum Weekly Benefit Amounts, Kansas Register, Vol. 43, Issue 22, May 30, 2024, Doc. No. 052162
+    url: https://sos.ks.gov/publications/Register/Volume-43/Issues/Issue-22/05-30-24-52162.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Notice of Maximum and Minimum Weekly Benefit Amounts, Kansas Register, Vol. 45, Issue 24, June 11, 2026, Doc. No. 054254
+    url: https://rules.ks.gov/api/policy-library-public/collections/29b1a920-facc-44b1-89b2-a5ef675bf1bc/policies/0df07f6b-2266-46bd-8990-972d1140fe24/document/67035ebc-7a09-4b84-8803-3654beabce65
+  readings:
+    statute: The amounts in force when the benefit year began, before July 1. The minimum is 25% of the maximum "effective as of the beginning of the individual's benefit year". Claims at the maximum are paid the maximum "in effect when the benefit year to which the claim relates was first established". A benefit year begins on "the Sunday of the first week for which such individual files a valid claim". But 44-704(c) also says that a new maximum applies "only to those claims filed in that period", the 12 months from July 1.
+    guidance: The new amounts. The notice gives $663 and $165 to "new claims filed on or after July 1, 2026 and before July 1, 2027". The 2024 notice has the same words for July 1, 2024, a Monday.
+  example: 'A claimant files a first claim on Wednesday, July 1, 2026. The benefit year began on Sunday, June 28. The base period, January to December 2025, holds $30,000 in three quarters, $20,000 of it in the highest. 4.25% of $20,000 is $850, above either maximum. The claimant is out of work for 10 weeks with no earnings, one of them the unpaid waiting week. On the benefit year''s maximum the claimant gets 9 × $637 = $5,733. On the notice''s maximum it is 9 × $663 = $5,967.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: unreviewed
+  note: 'The code reads both amounts on the day the benefit year began, which users enter. The question arises only for claims filed from July 1 to the Saturday after it. The words about the minimum settle it. For the maximum, two sentences of 44-704(c) point different ways, and 44-704(e) repeats the one about the benefit year.'
 - id: us-ca:sf-caap-eight-person-paes-grant
   program: ca_sf_caap
   years:
@@ -38558,7 +38590,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: ruled
-  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
 - id: us-mt:ui-requalifying-start-date
   program: unemployment-insurance
   years:
@@ -38589,7 +38621,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: unreviewed
-  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
+  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:

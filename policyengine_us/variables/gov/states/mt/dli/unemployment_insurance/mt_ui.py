@@ -17,15 +17,16 @@ class mt_ui(Variable):
     benefits work "like a checking account", so a partial claimant keeps
     drawing reduced payments until the maximum benefit amount is used up.
 
-    One claim per year. Each set of inputs describes one claim whose benefit
-    year the simulated calendar year covers, starting from the full maximum
-    benefit amount with a fresh waiting week (DLI: "There is only one Waiting
-    Week per Benefit Year").
+    One claim per year. Each set of inputs describes one claim, starting from
+    the full maximum benefit amount. The model takes the unpaid waiting week out
+    of weeks_unemployed, except for a claim that continues from the year before
+    (DLI: "There is only one Waiting Week per Benefit Year").
 
     Weeks and earnings. weeks_unemployed counts weeks of unemployment as
-    39-51-2101 defines them, including the waiting week: weeks with no work
-    and no wages, and weeks of reduced hours for lack of work with wages
-    below twice the weekly benefit amount. The caller applies the hours
+    39-51-2101 defines them, including the waiting week unless the claim
+    continues from the year before: weeks with no work and no wages, and weeks
+    of reduced hours for lack of work with wages below twice the weekly benefit
+    amount. The caller applies the hours
     condition and the 40-hour rule (39-51-2101(1)(b)(i) and (2)), since
     PolicyEngine has no weekly-hours input. mt_ui_gross_weekly_earnings holds
     the countable earnings of one representative claimed week and applies to
@@ -174,11 +175,14 @@ class mt_ui(Variable):
       cause (ARM 24.40.803(2) and (3)).
 
     Claims that continue past January 1, and later claims. Each calendar year
-    is worked out on its own. The model charges a new waiting week and gives a
-    new maximum benefit in each one, whatever the claim has already used. So a
-    claim that began the previous year can be paid one week too little here if
-    its waiting week was already served, or overpaid by the amount already
-    drawn when the maximum benefit amount binds.
+    is worked out on its own. For a claim that began the year before, enter
+    unemployment_insurance_benefit_year_start_day as a negative number (see When
+    the benefit year began). The claim then keeps its minimum, its maximum and
+    its average annual wage, and the model takes no waiting week from
+    weeks_unemployed. If the claim serves its waiting week only in the new year,
+    leave that week out. The model gives the full maximum benefit again in each
+    year, whatever the claim has already drawn. So enter only as many weeks as
+    the balance still pays. With more, the model can overpay.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
@@ -187,8 +191,10 @@ class mt_ui(Variable):
       mt_ui_base_period_wages again for the new year, all three. Unlike the
       claim history, they grow with incomes when carried over, which can raise
       the weekly benefit amount and both amounts in the test for a later
-      benefit year, and change the base-period tests. The new year's minimum
-      and maximum weekly benefit amounts apply either way (see July timing).
+      benefit year, and change the base-period tests.
+    - Enter unemployment_insurance_benefit_year_start_day again too. It does not
+      carry over. Left blank, it makes a continuing claim one that begins in the
+      new year, with that year's minimum and maximum and a new waiting week.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and mt_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -203,23 +209,36 @@ class mt_ui(Variable):
       apply: each keeps the last value entered. Set the history inputs to false
       and zero only if Montana paid no benefits in any earlier year.
 
-    July timing. The minimum and maximum weekly benefit amounts and the
-    average annual wage change each July 1 for benefit years commencing on or
-    after that date. Each parameter is dated at its true July 1 effective
-    date, and a YEAR run reads the values in force on January 1, so a July
-    change applies from the next calendar year. In 2026 the first benefit
-    year under the new values begins Sunday, July 5. For claims beginning
-    July 5 through December 27, 2026, a 2026 run uses the July 2025 values
-    ($228 minimum, $767 maximum, $59,106.64 average annual wage) instead of
-    the July 2026 values ($239, $804, $61,987.12). It understates the weekly
+    When the benefit year began. The minimum and maximum weekly benefit amounts
+    and the average annual wage change each July 1 for benefit years commencing
+    on or after that date, and a claim keeps the amounts it began with. The
+    statute dates the maximum that way (39-51-2201(3)). The model reads the
+    minimum and the average annual wage on the same day, because the department
+    works out a claim once (39-51-2402(1)). The day is the first of the benefit
+    year, the Sunday of the week in which the claim is filed (39-51-201(3)).
+    Enter it in unemployment_insurance_benefit_year_start_day:
+    - For a benefit year that begins in the simulated year, enter its day of
+      that year. In 2026, June 28 is day 179 and has the July 2025 values ($228
+      minimum, $767 maximum, $59,106.64 average annual wage). July 5 is day 186
+      and has the July 2026 values ($239, $804, $61,987.12).
+    - For a benefit year that began the year before, enter the number of days
+      from its first day to January 1, as a negative number. One that began on
+      June 7, 2026 is -208 in 2027.
+    - Left blank, the day is January 1 of the simulated year.
+    The July 2023 values are the first in the model, and an earlier start reads
+    them too.
+
+    With the day left blank, these claims get wrong amounts. For claims
+    beginning July 5 through December 27, 2026, a 2026 run uses the July 2025
+    values instead of the July 2026 values. It understates the weekly
     minimum by $11 and the maximum by $37, up to $264 and $888 over 24 full
     weeks; it pays some claims that the July 2026 floors would deny, with
     base period wages from about $4,137.47 to $4,339.09 (ratio test) or
     $29,553.32 to $30,993.55 (50% test); and at the minimum it pays nothing
     for a week with earnings of $456 to $477.99, which the $239 minimum's
-    higher earnings limit would pay. A 2027 run applies the July 2026 values.
-    The test for a later benefit year moves with the weekly minimum and
-    maximum, and pay in these ranges gets the wrong answer:
+    higher earnings limit would pay. The test for a later benefit year moves
+    with the weekly minimum and maximum, and with the day left blank, pay in
+    these ranges gets the wrong answer:
     - Claims that begin July 5 through December 27, 2026, in a 2026 run: the
       model wrongly pays a returning claimant with $1,368.00 to $1,433.99 at
       the minimum or $4,602.00 to $4,823.99 at the maximum.
@@ -280,8 +299,9 @@ class mt_ui(Variable):
     Microsim limitation: the wage inputs feeding this program (base period and
     quarterly wages, weekly earnings) and the claim history inputs default to 0
     or false and are not imputed in the national dataset, so the program is
-    inert in dataset runs and produces nonzero benefits only when those inputs
-    are supplied through the household calculator.
+    inert in dataset runs. It pays only when the base period and quarterly wages
+    are supplied through the household calculator. Weekly earnings and the claim
+    history can stay at their defaults.
     """
 
     value_type = float
@@ -332,6 +352,9 @@ class mt_ui(Variable):
         maximum_benefit_amount = person("mt_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
         # MCA 39-51-2104(1)(c): the first week of total unemployment is an
-        # unpaid waiting week.
-        weeks_paid = max_(weeks_unemployed - p.waiting_weeks, 0)
+        # unpaid waiting week. A benefit year has one, so a claim that continues
+        # from the year before, whose start day is negative, serves no new one.
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
+        waiting_weeks = where(start_day < 0, 0, p.waiting_weeks)
+        weeks_paid = max_(weeks_unemployed - waiting_weeks, 0)
         return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
