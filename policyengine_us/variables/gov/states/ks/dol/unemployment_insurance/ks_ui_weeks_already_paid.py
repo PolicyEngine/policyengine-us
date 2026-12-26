@@ -44,8 +44,11 @@ class ks_ui_weeks_already_paid(Variable):
             paid_by_model = person("ks_ui", last_year)
             paid = where(is_entered, min_(paid_by_model, already_paid), paid_by_model)
             payable = person("ks_ui_weekly_payable", last_year)
-            # A last payment that the maximum cuts short still takes a week.
-            weeks_last_year = np.ceil(paid / where(payable > 0, payable, 1))
+            # A last payment that the maximum cuts short still takes a week. If last
+            # year's ks_ui is entered without the wages behind it, count the fewest
+            # weeks that can have paid it.
+            weekly = where(payable > 0, payable, weekly_benefit_amount)
+            weeks_last_year = np.ceil(paid / weekly)
             earlier_weeks = person("ks_ui_weeks_already_paid", last_year)
             weeks = where(
                 same_claim, max_(weeks, weeks_last_year + earlier_weeks), weeks

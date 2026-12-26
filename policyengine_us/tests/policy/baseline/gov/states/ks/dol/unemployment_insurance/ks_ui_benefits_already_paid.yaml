@@ -471,3 +471,35 @@
     ks_ui:
       2026: [0, 0, 6_933, 0, 0, 0, 0]
       2027: [3_185, 6_933, 0, 0, 6_933, 3_822, 825]
+
+- name: Case 8, last year's benefit itself is entered, with and without the wages behind it.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui: {2026: 1_700}
+        ks_ui_high_quarter_wages: {2027: 10_000}
+        ks_ui_base_period_wages: {2027: 30_000}
+        ks_ui_quarters_with_wages: {2027: 3}
+        weeks_unemployed: {2027: 10}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person2:
+        ks_ui: {2026: 1_700}
+        ks_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        ks_ui_base_period_wages: {2026: 30_000, 2027: 30_000}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        weeks_unemployed: {2026: 5, 2027: 10}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # The weekly amount is 4.25% x 10,000 = 425, for at most 16 weeks: 6,800. Kansas paid 1,700
+    # in 2026, which is 4 weeks. So 12 weeks and 5,100 are left, and 10 weeks pay 4,250. For
+    # the first, 2026 holds no wages, so the model counts the fewest weeks that can have paid
+    # the 1,700.
+    ks_ui_benefits_already_paid: [1_700, 1_700]
+    ks_ui_weeks_already_paid: [4, 4]
+    ks_ui: [4_250, 4_250]
