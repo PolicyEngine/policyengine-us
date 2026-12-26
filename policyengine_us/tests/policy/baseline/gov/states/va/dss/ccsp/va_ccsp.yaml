@@ -164,7 +164,7 @@
         immigration_status: CITIZEN
       sibling:
         age: 13
-        va_ccsp_child_age_at_determination: 13
+        va_ccsp_child_aged_out_during_certification: false
         is_tax_unit_dependent: true
         childcare_attending_days_per_month: 20
         immigration_status: CITIZEN
@@ -272,7 +272,7 @@
         immigration_status: {2024: CITIZEN}
       sibling:
         age: {2024: 13}
-        va_ccsp_child_age_at_determination: 12
+        va_ccsp_child_aged_out_during_certification: true
         is_tax_unit_dependent: {2024: true}
         childcare_attending_days_per_month: {2024: 20}
         immigration_status: {2024: CITIZEN}
@@ -450,7 +450,7 @@
         immigration_status: {2024: CITIZEN}
       sibling:
         age: {2024: 13.5}
-        va_ccsp_child_age_at_determination: 12
+        va_ccsp_child_aged_out_during_certification: true
         is_tax_unit_dependent: {2024: true}
         childcare_attending_days_per_month: {2024: 20}
         immigration_status: {2024: CITIZEN}
@@ -503,3 +503,44 @@
   output:
     # 21.67 × $30 = $650.10, below the $1,000 bill with no copay.
     va_ccsp: 650.10
+
+- name: Only the family reporting a thirteenth birthday during certification qualifies.
+  period: 2026-01
+  input:
+    people:
+      parent1: &parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 12_000
+        immigration_status: CITIZEN
+      child1: &child
+        age: 13
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        immigration_status: CITIZEN
+      parent2: *parent
+      child2:
+        <<: *child
+        va_ccsp_child_aged_out_during_certification: true
+    tax_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+    spm_units:
+      first: &unit
+        members: [parent1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+      second:
+        <<: *unit
+        members: [parent2, child2]
+    households:
+      first: &household
+        members: [parent1, child1]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      second:
+        <<: *household
+        members: [parent2, child2]
+  output:
+    # Only the second child qualifies for 20 × $30 less the $5 copay.
+    va_ccsp: [0, 595]

@@ -21,11 +21,8 @@ class va_ccsp_child_eligible(Variable):
         # supervision shares the incapacity ceiling.
         court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(is_disabled | court_supervision, p.disabled_child, p.child)
-        age_at_determination = person("va_ccsp_child_age_at_determination", period)
-        turned_13_during_certification = (np.floor(age) == p.child) & (
-            age_at_determination < p.child
-        )
-        age_eligible = (age < age_limit) | turned_13_during_certification
+        aged_out = person("va_ccsp_child_aged_out_during_certification", period)
+        age_eligible = (age < age_limit) | (aged_out & (age < age_limit + 1))
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
