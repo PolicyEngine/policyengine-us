@@ -632,7 +632,7 @@
     mt_tanf_countable_income: [0, 0]
     mt_tanf: [725, 725]
 
-- name: Pregnancy alone qualifies in months seven through nine and ends after birth.
+- name: Pregnancy alone qualifies in months six through nine and ends after birth.
   period: 2026-01
   input:
     state_code: {2026: MT}
@@ -644,9 +644,9 @@
     current_pregnancy_month: {2026-01: 5, 2026-02: 6, 2026-03: 7, 2026-04: 8, 2026-05: 9, 2026-06: 0}
   output:
     # TANF 201-1 p. 4 and TANF 001 p. 2. One person, $425 - $0.
-    mt_tanf: {2026-01: 0, 2026-02: 0, 2026-03: 425, 2026-04: 425, 2026-05: 425, 2026-06: 0}
+    mt_tanf: {2026-01: 0, 2026-02: 425, 2026-03: 425, 2026-04: 425, 2026-05: 425, 2026-06: 0}
 
-- name: Month six and an unknown month are distinct for Montana and Florida.
+- name: Month five and an unknown month are distinct for Montana and Florida.
   period: 2026-10
   input:
     people:
@@ -656,7 +656,7 @@
         is_tax_unit_head_or_spouse: {2026: true}
         weekly_hours_worked: {2026: 35}
         is_pregnant: {2026: true}
-        current_pregnancy_month: 6
+        current_pregnancy_month: 5
       unknown:
         age: {2026: 30}
         immigration_status: {2026: CITIZEN}
@@ -675,7 +675,7 @@
         is_tax_unit_head_or_spouse: {2026: true}
         weekly_hours_worked: {2026: 35}
         is_pregnant: {2026: true}
-        current_pregnancy_month: 7
+        current_pregnancy_month: 6
     spm_units:
       a: {members: [early]}
       b: {members: [unknown]}
@@ -692,13 +692,13 @@
       c: {members: [florida], state_code: {2026: FL}}
       d: {members: [late], state_code: {2026: MT}}
   output:
-    # Only Montana assumes the last trimester for an unknown month.
+    # Only Montana assumes pregnancy qualifies for an unknown month.
     mt_tanf_demographic_eligible_person: [false, true, false, true]
     fl_tca_pregnancy_eligible: [false, false, false, false]
     # TANF 001 p. 2, $425 for each eligible adult alone.
     mt_tanf: [0, 425, 0, 425]
 
-- name: Earnings reduce a pregnancy-only grant starting in month seven.
+- name: Earnings reduce a pregnancy-only grant starting in month six.
   period: 2026-10
   input:
     state_code: {2026: MT}
@@ -708,7 +708,7 @@
     weekly_hours_worked: {2026: 35}
     is_pregnant: {2026: true}
     employment_income_before_lsr: {2026: 3_600}
-    current_pregnancy_month: {2026-09: 6, 2026-10: 7}
+    current_pregnancy_month: {2026-09: 5, 2026-10: 6}
   output:
     # ($3,600 / 12 - $200) x 0.75 = $75. $425 - $75 = $350.
     mt_tanf_countable_income: 75
@@ -725,14 +725,14 @@
         is_tax_unit_head_or_spouse: {2023: true}
         weekly_hours_worked: {2023: 35}
         is_pregnant: {2023: true}
-        current_pregnancy_month: {2023-06: 6, 2023-07: 6}
+        current_pregnancy_month: {2023-06: 5, 2023-07: 5}
       late:
         age: {2023: 30}
         immigration_status: {2023: CITIZEN}
         is_tax_unit_head_or_spouse: {2023: true}
         weekly_hours_worked: {2023: 35}
         is_pregnant: {2023: true}
-        current_pregnancy_month: {2023-06: 7, 2023-07: 7}
+        current_pregnancy_month: {2023-06: 6, 2023-07: 6}
     tax_units:
       a: {members: [early]}
       b: {members: [late]}
@@ -746,7 +746,7 @@
     # June uses $10,890 x 0.33 / 12 = $299.475. July uses TANF 001 p. 2.
     mt_tanf: {2023-06: [0, 299.475], 2023-07: [0, 425]}
 
-- name: An eight-year-old qualifies the family in pregnancy month six.
+- name: An eight-year-old qualifies the family in pregnancy month five.
   period: 2026-10
   input:
     people:
@@ -756,7 +756,7 @@
         is_tax_unit_head_or_spouse: {2026: true}
         weekly_hours_worked: {2026: 35}
         is_pregnant: {2026: true}
-        current_pregnancy_month: 6
+        current_pregnancy_month: 5
       child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
     tax_units:
       family: {members: [adult, child]}

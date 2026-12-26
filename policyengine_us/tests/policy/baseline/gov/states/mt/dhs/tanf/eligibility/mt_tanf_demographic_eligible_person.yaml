@@ -54,15 +54,15 @@
   output:
     mt_tanf_demographic_eligible_person: false
 
-- name: Month six stops qualifying on the January 2015 model start date.
+- name: Month five stops qualifying on the January 2015 model start date.
   period: 2015-01
   input:
     state_code: {2014: MT, 2015: MT}
     is_pregnant: {2014: true, 2015: true}
-    current_pregnancy_month: {2014-12: 6, 2015-01: 6}
+    current_pregnancy_month: {2014-12: 5, 2015-01: 5}
     mt_tanf_eligible_child: {2014-12: false, 2015-01: false}
     mt_tanf_immigration_status_eligible_person: {2014-12: true, 2015-01: true}
     ssi: {2014-12: 0, 2015-01: 0}
   output:
-    # TANF 201-1 p. 4, last trimester starts in month 7.
+    # TANF 201-1 p. 4, month 6 is three months before month 9.
     mt_tanf_demographic_eligible_person: {2014-12: true, 2015-01: false}

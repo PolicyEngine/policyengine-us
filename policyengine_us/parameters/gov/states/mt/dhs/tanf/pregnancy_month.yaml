@@ -1,10 +1,8 @@
-description: Montana provides the Temporary Assistance for Needy Families program based on pregnancy alone starting in this month of pregnancy.
+description: Montana provides the Temporary Assistance for Needy Families program based on pregnancy alone from the third month before the expected month of birth.
 values:
-  # The manual calls these months the last trimester, which starts in month 7,
-  # as in gov.states.wi.dcf.works.placement.arp_pregnancy_month_threshold.
-  # The rule counts back from the calendar month of the due date, so for
-  # some due dates it can reach the end of month 6.
-  2009-07-01: 7
+  # Month nine stands in for the expected month of birth, as in Delaware's
+  # parameter. The rule starts in the third month before it, so in month six.
+  2009-07-01: 6
 metadata:
   unit: month
   period: month

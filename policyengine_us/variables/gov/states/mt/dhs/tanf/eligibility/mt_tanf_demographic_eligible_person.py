@@ -7,8 +7,11 @@ class mt_tanf_demographic_eligible_person(Variable):
     definition_period = MONTH
     label = "Eligible person for Montana Temporary Assistance for Needy Families (TANF) based on demographics"
     documentation = (
-        "Without current_pregnancy_month, the model takes a pregnant person "
-        "to be in the last trimester. is_in_foster_care stands for a placement "
+        "Pregnancy alone qualifies from the third month before the expected month of birth. "
+        "Month 9 represents the expected month of birth. If no positive "
+        "current_pregnancy_month is reported for the year, the model assumes "
+        "a pregnant person meets this condition. "
+        "is_in_foster_care stands for a placement "
         "that pays foster care and isn't a temporary absence; leave it false "
         "for an unpaid or temporary placement."
     )
