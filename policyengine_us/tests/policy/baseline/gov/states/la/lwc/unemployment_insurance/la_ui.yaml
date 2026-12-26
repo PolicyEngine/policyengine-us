@@ -56,7 +56,23 @@
         # weekly payable $32 * 19 payable weeks = $608, capped at 12 * $35 = $420; weeks are not separately capped.
         la_ui: 420
 
-- name: Benefit year start day -4 in 2026 with 13 weeks claimed
+- name: Benefit year start day -11 in 2026 with 13 weeks claimed
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 13
+    unemployment_insurance_benefit_year_start_day: -11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
+  output:
+    # The claim began on Sunday, December 21, 2025.
+    # 6 x 275 = 1,650 is lower than 3/13 of 15,000. Pay 12 x 282.
+    la_ui_meets_requalifying_test: true
+    la_ui: 3384
+
+- name: Benefit year start day -4 in 2026, a week with filing days in two years
   period: 2026
   input:
     state_code: LA
@@ -67,7 +83,22 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
   output:
-    # 6 x 275 = 1,650 is lower than 3/13 of 15,000. Pay 12 x 282.
+    # December 28, 2025 is a Sunday. Filed by December 31, the claim needs 6 x 275 = 1,650.
+    # Filed from January 1, it needs 6 x 282 = 1,692. The inputs do not show the day.
+    la_ui_meets_requalifying_test: false
+    la_ui: 0
+
+- name: Benefit year start day -4 in 2026, enough pay on every filing day
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 13
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1692
+  output:
     la_ui_meets_requalifying_test: true
     la_ui: 3384
 
@@ -79,7 +110,7 @@
     la_ui_base_period_wages: 30000
     la_ui_gross_weekly_earnings: 270
     weeks_unemployed: 2
-    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_benefit_year_start_day: -11
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
   output:

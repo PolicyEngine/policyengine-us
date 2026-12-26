@@ -172,8 +172,10 @@ class me_ui(Variable):
     June 1, 2026 has $7,494.72, $2,498.24 and $649.
     For requalification, a March 2026 start entered in 2027 still requires
     at most 8 x $623 = $4,984. A June 1, 2026 start entered in 2026 can
-    require 8 x $649 = $5,192. Use the start as a proxy for filing when
-    the two dates differ.
+    require 8 x $649 = $5,192. The benefit year begins on the Sunday of the
+    week of filing. So a claim with a start on Sunday, May 31, 2026 can have
+    been filed that day or from June 1. The inputs don't show which, and
+    where it matters the claim keeps the January 1 result.
 
     Not modeled: alternate and extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based

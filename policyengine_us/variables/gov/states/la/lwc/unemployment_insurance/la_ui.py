@@ -160,7 +160,9 @@ class la_ui(Variable):
     2026 has a weekly benefit amount $1 to $7 too high if its base-period wages
     are $27,600 or more. With a 2025 start entered, the test
     uses the lower of three-thirteenths of the high quarter and at most
-    6 x $275 = $1,650.
+    6 x $275 = $1,650. A claim with a start on Sunday, December 28, 2025 can
+    have been filed in either year. The inputs don't show which, and where it
+    matters the claim keeps the January 1 result.
 
     Not modeled: non-monetary eligibility; disqualifications other than the
     test for a later benefit year in R.S. 23:1601(9), such as the separate work

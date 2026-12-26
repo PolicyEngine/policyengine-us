@@ -227,7 +227,24 @@
     me_ui_meets_requalifying_test: false
     me_ui: 0
 
-- name: Benefit year start day -215 in 2027 with 5 weeks claimed
+- name: Benefit year start day -222 in 2027 with 5 weeks claimed
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 33800
+    weeks_unemployed: 5
+    unemployment_insurance_benefit_year_start_day: -222
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # May 24, 2026 is 222 days before 2027. 5,100 >= 8 x 623 = 4,984.
+    # Payment still uses four weeks at the 2027 rate of 649.
+    me_ui_meets_requalifying_test: true
+    me_ui: 2596
+
+- name: Benefit year start day -215 in 2027, a week with filing days on both sides of June 1
   period: 2027
   input:
     state_code: ME
@@ -239,10 +256,11 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
   output:
-    # May 31, 2026 is 215 days before 2027. 5,100 >= 8 x 623 = 4,984.
-    # Payment still uses four weeks at the 2027 rate of 649.
-    me_ui_meets_requalifying_test: true
-    me_ui: 2596
+    # May 31, 2026 is a Sunday, 215 days before 2027. Filed that day, the claim needs
+    # 8 x 623 = 4,984. Filed from June 1, it needs 8 x 649 = 5,192. The inputs do not
+    # show the day.
+    me_ui_meets_requalifying_test: false
+    me_ui: 0
 
 - name: Benefit year start day -214 in 2027 with 5 weeks claimed
   period: 2027

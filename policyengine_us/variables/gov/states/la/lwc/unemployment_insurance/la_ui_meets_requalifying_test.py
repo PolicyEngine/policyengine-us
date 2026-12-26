@@ -81,4 +81,5 @@ class la_ui_meets_requalifying_test(Variable):
             parameters,
             "2025-01-01",
             meets_requirement,
+            by_filing_day=True,
         )

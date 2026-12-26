@@ -73,4 +73,5 @@ class me_ui_meets_requalifying_test(Variable):
             parameters,
             "2023-06-01",
             meets_requirement,
+            by_filing_day=True,
         )
