@@ -2194,6 +2194,40 @@
     # 72,000 - 14,600 = 57,400. 504.50 + 4.9% x 41,400.
     nm_income_tax: 2_533.10
 
+- name: 2024 a filer of 16 with two married dependents of 17, one has gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 4_800
+      spouse_of_dependent:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [filer, dependent, spouse_of_dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      couple:
+        members: [dependent, spouse_of_dependent]
+    households:
+      household:
+        members: [filer, dependent, spouse_of_dependent]
+        state_code: NM
+  output:
+    # The entered status isn't joint, so the couple aren't the filers. The gains
+    # aren't the filer's.
+    nm_net_capital_gains_deduction: 0
+    # 72,000 - 14,600 = 57,400. 504.50 + 4.9% x 41,400.
+    nm_income_tax: 2_533.10
+
 - name: 2024 siblings of 17 and 15, the older has gains just below and at the exemption amount
   period: 2024
   absolute_error_margin: 0.01

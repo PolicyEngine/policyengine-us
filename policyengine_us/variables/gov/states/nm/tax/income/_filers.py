@@ -41,10 +41,12 @@ def filers_marked_as_dependents(tax_unit, period):
         & marital_unit.any(first)
         & (marital_unit.min(tax_unit_id) == marital_unit.max(tax_unit_id))
     )
-    # A couple files a joint return. The model works out another status for two
-    # spouses under 18 unless it is entered.
+    # Two spouses under 18 can file a joint return, for which the model works out
+    # another status unless it is entered. If another status is entered, they
+    # aren't the return's filers: they can be a younger filer's dependents.
     any_couple = tax_unit.any(couple)
-    two_filers = any_couple & (joint | ~(has_adult | separate))
+    status_entered = has_input_for_period(tax_unit.simulation, "filing_status", period)
+    two_filers = any_couple & (joint | ~(has_adult | separate | status_entered))
     # Without that marital unit, another member of a joint return can be the
     # spouse or, in the year a spouse died, a dependent (IRS Publication 501:
     # "you can file a joint return for yourself and your deceased spouse").
