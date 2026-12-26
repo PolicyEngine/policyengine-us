@@ -77,6 +77,7 @@ class dependent_gross_income(Variable):
     def formula(person, period, parameters):
         sources = parameters(period).gov.irs.gross_income.sources
         gross_income = dependent_positive_income(person, period, parameters)
+        gross_income += person("dependent_gross_income_expense_add_back", period)
 
         if "taxable_social_security" in sources:
             gross_income += person("dependent_taxable_social_security", period)

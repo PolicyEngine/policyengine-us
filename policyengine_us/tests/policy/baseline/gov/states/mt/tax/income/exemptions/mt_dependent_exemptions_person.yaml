@@ -888,3 +888,31 @@
     eitc_child_count: 0
     eitc: 0
     mt_dependent_exemptions_person: [0, 2_960]
+
+- name: Montana counts gross rent up to and including the 2023 exemption amount
+  period: 2023
+  input:
+    people:
+      filer_at: {age: 45, is_tax_unit_head: true}
+      parent_at:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        rental_income: 2_000
+        expenses_deducted_from_business_and_rental_income: 960
+      filer_above: {age: 45, is_tax_unit_head: true}
+      parent_above:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        rental_income: 2_000
+        expenses_deducted_from_business_and_rental_income: 960.01
+    tax_units:
+      at: {members: [filer_at, parent_at]}
+      above: {members: [filer_above, parent_above]}
+    households:
+      at_home: {members: [filer_at, parent_at], state_code: MT}
+      above_home: {members: [filer_above, parent_above], state_code: MT}
+  output:
+    # MCA 15-30-2114(5)(a)(i) and 2023 Form 2, line 16. Only $2,960.01 exceeds $2,960.
+    mt_dependent_exemptions_person: [0, 2_960, 0, 0]

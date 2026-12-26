@@ -1,0 +1,1 @@
+Count reported business and rental expenses and jury pay turned over to an employer in the federal qualifying relative income test and Montana's dependent exemption test through 2023. Preserve net income for taxable Social Security and Montana's elderly homeowner or renter credit. Clarify which receipts to leave out and how to report a surviving spouse's grown child.

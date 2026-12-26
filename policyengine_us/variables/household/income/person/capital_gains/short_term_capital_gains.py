@@ -6,7 +6,12 @@ class short_term_capital_gains(Variable):
     entity = Person
     label = "short-term capital gains"
     unit = USD
-    documentation = "Net gains made from sales of assets held for one year or less(losses are expressed as negative gains)."
+    documentation = (
+        "Net gains made from sales of assets held for one year or less "
+        "(losses are expressed as negative gains). "
+        "Leave out gain on the sale of a main home excluded from gross income "
+        "under IRC 121."
+    )
     definition_period = YEAR
     reference = dict(
         title="26 U.S. Code § 1222(1)",
