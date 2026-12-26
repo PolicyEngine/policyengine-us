@@ -557,26 +557,26 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 22800
+        age: {2026: 30}
+        employment_income: {2026: 22800}
       child:
-        age: 4
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
     spm_units:
       unit:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 18000
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}
     tax_units:
       tax_unit:
         members: [parent, child]
     households:
       household:
         members: [parent, child]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 57
     # 253 * 4.3 - 57 = 1,030.90
@@ -588,26 +588,26 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 22800
+        age: {2026: 30}
+        employment_income: {2026: 22800}
       child:
-        age: 4
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
     spm_units:
       unit:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 9600
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
     tax_units:
       tax_unit:
         members: [parent, child]
     households:
       household:
         members: [parent, child]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 57
     # 800 - 57 = 743.00
@@ -619,26 +619,26 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 22800
+        age: {2026: 30}
+        employment_income: {2026: 22800}
       child:
-        age: 4
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
     spm_units:
       unit:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 13044
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 13044}
     tax_units:
       tax_unit:
         members: [parent, child]
     households:
       household:
         members: [parent, child]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 57
     # 1,087 - 57 = 1,030.00
@@ -650,26 +650,26 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 22800
+        age: {2026: 30}
+        employment_income: {2026: 22800}
       child:
-        age: 4
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
     spm_units:
       unit:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 13080
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 13080}
     tax_units:
       tax_unit:
         members: [parent, child]
     households:
       household:
         members: [parent, child]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 57
     # min(1,090, 253 * 4.3) - 57 = 1,030.90
@@ -681,26 +681,26 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 18000
+        age: {2026: 30}
+        employment_income: {2026: 18000}
       child:
-        age: 4
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
         ct_c4k_provider_type: RELATIVE
         ct_c4k_provider_accredited: false
     spm_units:
       unit:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 18000
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}
     tax_units:
       tax_unit:
         members: [parent, child]
     households:
       household:
         members: [parent, child]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 0
     # 268 * 4.3 = 1,152.40
@@ -712,32 +712,32 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 22800
+        age: {2026: 30}
+        employment_income: {2026: 22800}
       child:
-        age: 4
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
       sibling:
-        age: 8
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 20
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 20}
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
     spm_units:
       unit:
         members: [parent, child, sibling]
-        spm_unit_pre_subsidy_childcare_expenses: 24000
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24000}
     tax_units:
       tax_unit:
         members: [parent, child, sibling]
     households:
       household:
         members: [parent, child, sibling]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 0
     # (253 + 114) * 4.3 = 1,578.10
@@ -749,27 +749,27 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 22800
+        age: {2026: 30}
+        employment_income: {2026: 22800}
       child:
-        age: 4
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
-        is_disabled: true
+        is_disabled: {2026: true}
     spm_units:
       unit:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 18000
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}
     tax_units:
       tax_unit:
         members: [parent, child]
     households:
       household:
         members: [parent, child]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 57
     # 253 * 1.25 * 4.3 - 57 = 1,302.875
@@ -781,27 +781,27 @@
   input:
     people:
       parent:
-        age: 30
-        employment_income: 72000
+        age: {2026: 30}
+        employment_income: {2026: 72000}
       child:
-        age: 10
-        is_tax_unit_dependent: true
-        childcare_hours_per_week: 5
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 5}
         ct_c4k_provider_type: RELATIVE
         ct_c4k_provider_accredited: false
-        is_enrolled_in_ccdf: true
+        is_enrolled_in_ccdf: {2026: true}
     spm_units:
       unit:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 6000
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6000}
     tax_units:
       tax_unit:
         members: [parent, child]
     households:
       household:
         members: [parent, child]
-        state_code: CT
-        county_str: NEW_LONDON_COUNTY_CT
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
   output:
     ct_c4k_family_fee: 420
     # max(80 * 4.3 - 420, 0) = 0
