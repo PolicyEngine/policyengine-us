@@ -1329,8 +1329,8 @@ programs:
         full_name: Alabama Low Income Home Energy Assistance Program
         variable: al_liheap
         parameter_prefix: gov.states.al.adeca.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating with the HUD allowance deduction and the funded IIJA supplement. Regular Cooling is a separate entry; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating with the HUD allowance deduction and the IIJA supplement funded through FY2026. Regular Cooling is a separate entry; crisis, weatherization and equipment assistance are out of scope.
       - state: AL
         status: partial
         name: Alabama LIHEAP cooling
@@ -1369,8 +1369,8 @@ programs:
         full_name: Arizona Low Income Home Energy Assistance Program
         variable: az_liheap
         parameter_prefix: gov.states.az.des.liheap
-        verified_years: "2026"
-        notes: FY2026 Standard benefit covering heating and cooling bills from the point-based benefit matrix. Crisis assistance, water for evaporative cooling and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 Standard benefit covering heating and cooling bills from the point-based benefit matrix. Crisis assistance, water for evaporative cooling and weatherization are out of scope.
       - state: CA
         status: partial
         name: California utility HEAP
@@ -1507,8 +1507,8 @@ programs:
         full_name: Iowa Low Income Home Energy Assistance Program
         variable: ia_liheap
         parameter_prefix: gov.states.ia.hhs.liheap
-        verified_years: "2026"
-        notes: FY2026 Regular Assistance heating benefit from the points matrix, with a flat amount for households that buy propane or fuel oil. Iowa has no regular cooling payment, and cooling help comes only through crisis Emergency Cooling; crisis assistance and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 Regular Assistance heating benefit from the points matrix, with a flat amount for households that buy propane or fuel oil. Iowa has no regular cooling payment, and cooling help comes only through crisis Emergency Cooling; crisis assistance and weatherization are out of scope.
       - state: IN
         status: partial
         name: Indiana EAP
@@ -1547,16 +1547,16 @@ programs:
         full_name: Louisiana Low Income Home Energy Assistance Program
         variable: la_liheap
         parameter_prefix: gov.states.la.lhc.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
       - state: LA
         status: partial
         name: Louisiana LIHEAP cooling
         full_name: Louisiana Low Income Home Energy Assistance Program cooling assistance
         variable: la_liheap_cooling
         parameter_prefix: gov.states.la.lhc.liheap
-        verified_years: "2026"
-        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with cooling costs or utilities included in rent. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with cooling costs or utilities included in rent. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
       - state: MD
         status: partial
         name: Maryland MEAP

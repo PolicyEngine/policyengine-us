@@ -15,9 +15,9 @@ class ia_liheap(Variable):
         "kerosene) households that buy the fuel themselves. A household whose "
         "heat is included in its rent receives the matrix amount whatever the "
         "building's fuel. "
-        "The benefit does not depend on the heating bill. Verified for FY2026; "
-        "earlier years use model parameter backfilling and are unverified "
-        "historical estimates. Crisis assistance, cooling, heating equipment "
+        "The benefit does not depend on the heating bill. Verified for FY2026 "
+        "and FY2027; earlier years use model parameter backfilling and are "
+        "unverified historical estimates. Crisis assistance, cooling, heating equipment "
         "repair and weatherization are out of scope."
     )
     defined_for = "ia_liheap_eligible"

@@ -48,3 +48,19 @@
     al_liheap_household_size: [7, 8, 9, 10, 11, 12, 13, 14, 15]
   output:
     al_liheap_income_limit: [71_016, 79_080, 87_150, 95_220, 103_290, 111_360, 119_430, 127_500, 135_570]
+
+# ADECA's FY27 Summarized Eligibility Requirements print maximum monthly gross income of 1,995, 2,705, 3,415, 4,125,
+# 4,835, 5,545, 6,255, 6,965, 7,675, 8,385, 9,095, 9,805, 10,515, 11,225 and 11,935 for sizes 1-15. Each is 150% of the
+# 2026 guideline ($15,960 plus $5,680 per additional person) divided by 12, a whole dollar at every size.
+# https://adeca.alabama.gov/wp-content/uploads/FY27-LIHEAP-Summarized-Eligibility.pdf#page=1
+- name: Case 4, all fifteen FY2027 monthly limits are annualized.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AL, AL, AL, AL, AL, AL, AL, AL, AL, AL, AL, AL, AL, AL, AL]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE,
+      PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+    al_liheap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  output:
+    al_liheap_income_limit: [23_940, 32_460, 40_980, 49_500, 58_020, 66_540, 75_060, 83_580, 92_100, 100_620,
+      109_140, 117_660, 126_180, 134_700, 143_220]
