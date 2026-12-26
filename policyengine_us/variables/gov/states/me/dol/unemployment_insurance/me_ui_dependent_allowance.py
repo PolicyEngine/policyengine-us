@@ -18,14 +18,6 @@ class me_ui_dependent_allowance(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dol.unemployment_insurance
         tax_unit = person.tax_unit
-        age = person("age", period)
-        dependent = person("is_tax_unit_dependent", period)
-        student = person("is_full_time_student", period)
-        qualifying = dependent & (
-            (age < p.dependents.child_age_limit)
-            | (student & (age < p.dependents.student_age_limit))
-        )
-        count = tax_unit.sum(qualifying)
         # A parent claims benefits when monetarily eligible, unemployed past
         # the waiting week, and earning less than the WBA plus the excess
         # earnings cap. The test reads inputs, not me_ui_weekly_payable,
@@ -49,6 +41,20 @@ class me_ui_dependent_allowance(Variable):
         claimant = where(head_claiming, head, spouse & claiming)
         return where(
             claimant,
-            min_(count * p.dependents.amount, wba * p.dependents.wba_cap),
+            child_allowance(person, period, p),
             0,
         )
+
+
+def child_allowance(person, period, p):
+    tax_unit = person.tax_unit
+    wba = person("me_ui_weekly_benefit_amount", period)
+    age = person("age", period)
+    dependent = person("is_tax_unit_dependent", period)
+    student = person("is_full_time_student", period)
+    qualifying = dependent & (
+        (age < p.dependents.child_age_limit)
+        | (student & (age < p.dependents.student_age_limit))
+    )
+    count = tax_unit.sum(qualifying)
+    return min_(count * p.dependents.amount, wba * p.dependents.wba_cap)

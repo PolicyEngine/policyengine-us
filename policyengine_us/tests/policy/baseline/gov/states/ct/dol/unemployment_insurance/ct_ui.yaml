@@ -322,3 +322,406 @@
     # 703 - 702 = 1 per week. At 721 the model would pay 19.
     # Keep the existing zero until payment uses the claim rate too.
     ct_ui: 0
+
+- name: Three shared children pass to the spouse after one paid week
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 26
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: CT
+  output:
+    # Spouse gets 18746 regular + 25 x 45.
+    ct_ui_paid_weeks: [1, 26, 0, 0, 0]
+    ct_ui: [766, 19871, 0, 0, 0]
+
+- name: Both claims pay for one week
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: CT
+  output:
+    # Spouse gets 721 regular + 0 x 45.
+    ct_ui_paid_weeks: [1, 1, 0, 0, 0]
+    ct_ui: [766, 721, 0, 0, 0]
+
+- name: The spouse receives one more payment
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 2
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: CT
+  output:
+    # Spouse gets 1442 regular + 1 x 45.
+    ct_ui_paid_weeks: [1, 2, 0, 0, 0]
+    ct_ui: [766, 1487, 0, 0, 0]
+
+- name: The spouse exhausts regular benefits before unemployment ends
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 35
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: CT
+  output:
+    # Spouse gets 18746 regular + 25 x 45.
+    ct_ui_paid_weeks: [1, 26, 0, 0, 0]
+    ct_ui: [766, 19871, 0, 0, 0]
+
+- name: One shared child passes to the spouse
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 2
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: CT
+  output:
+    # Spouse gets 1442 regular + 1 x 15.
+    ct_ui_paid_weeks: [1, 2, 0]
+    ct_ui: [736, 1457, 0]
+
+- name: No children qualify
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 2
+        person_id: 2
+        employment_income: 10000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: CT
+  output:
+    # Spouse gets 1442 regular + 1 x 0.
+    ct_ui_paid_weeks: [1, 2]
+    ct_ui: [721, 1442]
+
+- name: The head fails the earlier benefit year wage test
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 2
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: CT
+  output:
+    # Spouse gets 1442 regular + 2 x 45.
+    ct_ui_paid_weeks: [0, 2, 0, 0, 0]
+    ct_ui: [0, 1532, 0, 0, 0]
+
+- name: Partial payments use the spouse’s own cap and rounding
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 1300
+        ct_ui_second_high_quarter_wages: 1300
+        ct_ui_base_period_wages: 2600
+        weeks_unemployed: 2
+        person_id: 2
+        employment_income: 10000
+        ct_ui_gross_weekly_earnings: 15
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3, ct_ui_in_loco_parentis_claimant_id: 2}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+      child4: {age: 9, is_tax_unit_dependent: true, person_id: 6}
+      child5: {age: 10, is_tax_unit_dependent: true, person_id: 7}
+      child6: {age: 11, is_tax_unit_dependent: true, person_id: 8}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3, child4, child5, child6]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5, child6]
+        state_code: CT
+  output:
+    # Rate 1300 / 26 = 50, less 10 for earnings. One assigned child
+    # then five dependents capped at 50. Total 40 + 15 + 40 + 50.
+    ct_ui_paid_weeks: [1, 2, 0, 0, 0, 0, 0, 0]
+    ct_ui: [796, 145, 0, 0, 0, 0, 0, 0]
+
+- name: A child assigned to the head never passes to the spouse
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 2
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3, ct_ui_in_loco_parentis_claimant_id: 1}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: CT
+  output:
+    # Spouse gets 1442 regular + 1 x 30.
+    ct_ui_paid_weeks: [1, 2, 0, 0, 0]
+    ct_ui: [766, 1472, 0, 0, 0]
+
+- name: A child assigned to the spouse counts toward five
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 1
+        person_id: 1
+        employment_income: 10000
+        unemployment_insurance_benefit_year_start_day: -99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3550
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        ct_ui_high_quarter_wages: 25000
+        ct_ui_second_high_quarter_wages: 24000
+        ct_ui_base_period_wages: 49000
+        weeks_unemployed: 2
+        person_id: 2
+        employment_income: 10000
+      child1: {age: 6, is_tax_unit_dependent: true, person_id: 3, ct_ui_in_loco_parentis_claimant_id: 2}
+      child2: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      child3: {age: 8, is_tax_unit_dependent: true, person_id: 5}
+      child4: {age: 9, is_tax_unit_dependent: true, person_id: 6}
+      child5: {age: 10, is_tax_unit_dependent: true, person_id: 7}
+      child6: {age: 11, is_tax_unit_dependent: true, person_id: 8}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3, child4, child5, child6]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5, child6]
+        state_code: CT
+  output:
+    # Spouse gets 1442 regular + 1 x 75 + 15 during overlap.
+    ct_ui_paid_weeks: [1, 2, 0, 0, 0, 0, 0, 0]
+    ct_ui: [796, 1532, 0, 0, 0, 0, 0, 0]

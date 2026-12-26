@@ -294,3 +294,291 @@
     # 623 - (747 - 128) = 4. At 649 the model would pay 30.
     # Keep the existing zero until payment uses the claim rate too.
     me_ui: 0
+
+- name: Three shared children pass to the spouse after one paid week
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 27
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # Spouse exhausts round(33800 / 3) = 11267 on payment 18.
+    # Spouse gets 11267 regular + 17 x 75.
+    me_ui_paid_weeks: [1, 18, 0, 0, 0]
+    me_ui: [724, 12542, 0, 0, 0]
+
+- name: Both claims pay for one week
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # Spouse gets 649 regular + 0 x 75.
+    me_ui_paid_weeks: [1, 1, 0, 0, 0]
+    me_ui: [724, 649, 0, 0, 0]
+
+- name: The spouse receives one more payment
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 3
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # Spouse gets 1298 regular + 1 x 75.
+    me_ui_paid_weeks: [1, 2, 0, 0, 0]
+    me_ui: [724, 1373, 0, 0, 0]
+
+- name: The spouse exhausts regular benefits before unemployment ends
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 36
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # Spouse exhausts round(33800 / 3) = 11267 on payment 18.
+    # Spouse gets 11267 regular + 17 x 75.
+    me_ui_paid_weeks: [1, 18, 0, 0, 0]
+    me_ui: [724, 12542, 0, 0, 0]
+
+- name: One shared child passes to the spouse
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 3
+      child1: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # Spouse gets 1298 regular + 1 x 25.
+    me_ui_paid_weeks: [1, 2, 0]
+    me_ui: [674, 1323, 0]
+
+- name: No children qualify
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 3
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: ME
+  output:
+    # Spouse gets 1298 regular + 1 x 0.
+    me_ui_paid_weeks: [1, 2]
+    me_ui: [649, 1298]
+
+- name: The head fails the earlier benefit year wage test
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 3
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # Spouse gets 1298 regular + 2 x 75.
+    me_ui_paid_weeks: [0, 2, 0, 0, 0]
+    me_ui: [0, 1448, 0, 0, 0]
+
+- name: Partial payments use the spouse’s own cap and rounding
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 2530
+        me_ui_second_high_quarter_wages: 2530
+        me_ui_base_period_wages: 7590
+        weeks_unemployed: 3
+        me_ui_gross_weekly_earnings: 128.25
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+      child4: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3, child4]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4]
+        state_code: ME
+  output:
+    # Spouse rate 2530 / 22 = 115. After earnings, floor(114.75) = 114.
+    # Later payment is floor(114.75 + 0.75 x 115) = 201.
+    me_ui_paid_weeks: [1, 2, 0, 0, 0, 0]
+    me_ui: [749, 315, 0, 0, 0, 0]

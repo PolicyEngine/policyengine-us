@@ -1,4 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    spouse_weeks_after_head,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
+    child_allowance,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_payable import (
+    weekly_with_allowance,
+)
 
 
 class me_ui(Variable):
@@ -7,6 +16,9 @@ class me_ui(Variable):
 
     The maximum benefit amount caps regular benefits only; dependents'
     benefits are paid on top for each week a regular benefit is paid.
+
+    The head claims shared children first. With simultaneous starts the
+    spouse can claim them for paid weeks after the head's last payment.
 
     Later benefit years. "[A]n individual may not receive benefits in a
     benefit year unless, subsequent to the beginning of the next preceding
@@ -184,9 +196,7 @@ class me_ui(Variable):
     of the allowance to the claimant's natural-born, adopted and step-children
     (tax-unit dependents stand in for them, and the model has no
     relationship-to-claimant input); which parent filed first when both
-    parents claim; the week-by-week shift of the allowance to the other parent
-    when spells of unequal length overlap (the head keeps it for the year if
-    claiming at all, otherwise a claiming spouse gets it); Extended Benefits,
+    parents claim; Extended Benefits,
     training extensions, and work sharing.
 
     Microsimulation limitation: the quarterly/base-period wage, weekly
@@ -238,10 +248,13 @@ class me_ui(Variable):
         regular = person("me_ui_weekly_regular_payable", period)
         dependents_paid = payable - regular
         mba = person("me_ui_maximum_benefit_amount", period)
-        weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
-        # Dependents' benefits stop once regular benefits reach the maximum
-        # benefit amount, which takes ceil(MBA / weekly regular) payments.
-        has_regular = regular > 0
-        weeks_to_exhaust = np.ceil(mba / where(has_regular, regular, 1))
-        paid_weeks = where(has_regular, min_(weeks, weeks_to_exhaust), 0)
-        return min_(regular * weeks, mba) + dependents_paid * paid_weeks
+        paid_weeks = person("me_ui_paid_weeks", period)
+        later_weeks = spouse_weeks_after_head(person, period, paid_weeks)
+        # Round the spouse's reduced benefit together with the allowance.
+        allowance = child_allowance(person, period, p)
+        later_payable = weekly_with_allowance(person, period, p.partial, allowance)
+        return (
+            min_(regular * paid_weeks, mba)
+            + dependents_paid * paid_weeks
+            + (later_payable - payable) * later_weeks
+        )

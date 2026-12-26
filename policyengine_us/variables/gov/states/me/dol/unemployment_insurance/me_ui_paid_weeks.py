@@ -1,0 +1,29 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
+
+
+class me_ui_paid_weeks(Variable):
+    documentation = """
+    Weeks with regular Maine UI payments, including the last payment
+    that exhausts the balance. For shared children the model assumes both
+    claims start together and the head claims first. The spouse gets the
+    allowance for paid weeks beyond the head's. Less overlap can entitle
+    the family to more weeks of allowances.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Maine UI weeks with regular benefits"
+    unit = "week"
+    definition_period = YEAR
+    defined_for = "me_ui_monetarily_eligible"
+    reference = "https://www.legislature.maine.gov/statutes/26/title26sec1191.html"
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.me.dol.unemployment_insurance
+        weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
+        regular = person("me_ui_weekly_regular_payable", period)
+        maximum = person("me_ui_maximum_benefit_amount", period)
+        payable = whole_cents(regular) > 0
+        until_exhausted = np.ceil(maximum / where(payable, regular, 1))
+        return where(payable, min_(weeks, until_exhausted), 0)

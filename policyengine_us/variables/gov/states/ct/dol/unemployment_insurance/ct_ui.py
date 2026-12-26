@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    spouse_weeks_after_head,
+)
+from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_dependent_allowance import (
+    capped_allowance,
+)
 
 
 class ct_ui(Variable):
@@ -9,6 +15,10 @@ class ct_ui(Variable):
     minimum and maximum (§ 31-231a), the dependency allowance (§ 31-234), total
     and partial weekly benefits (§§ 31-228, 31-229), the benefit year
     (§ 31-230(a)) and the maximum benefit amount (§ 31-231b).
+
+    Assuming simultaneous starts, the head claims shared children first
+    and the spouse claims them in paid weeks after the head's last payment.
+    A child's designation and the nonworking spouse rule stay unchanged.
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, with constant weekly earnings, starting from the
@@ -291,20 +301,19 @@ class ct_ui(Variable):
         weekly_payable = person("ct_ui_weekly_payable", period)
         dependent_allowance = person("ct_ui_dependent_allowance", period)
         maximum_benefit_amount = person("ct_ui_maximum_benefit_amount", period)
-        # No waiting week. § 31-230(a): only weeks within the 52-week benefit
-        # year are paid; guard against negative weeks.
-        weeks_claimed = clip(
-            person("weeks_unemployed", period), 0, p.benefit_year_weeks
+        paid_weeks = person("ct_ui_paid_weeks", period)
+        benefits = min_(weekly_payable * paid_weeks, maximum_benefit_amount)
+        later_weeks = spouse_weeks_after_head(person, period, paid_weeks)
+        # Designated children already count against both limits. Add only
+        # shared children withheld because the head also received benefits.
+        head = person("is_tax_unit_head", period)
+        head_paid = person.tax_unit.any(head & (paid_weeks > 0))
+        shared = person("ct_ui_shared_children", period)
+        later_allowance = capped_allowance(
+            person,
+            period,
+            p.dependents,
+            dependent_allowance + shared * p.dependents.amount,
         )
-        # § 31-231b separately caps the dollar total of benefits in the
-        # benefit year.
-        benefits = min_(weekly_payable * weeks_claimed, maximum_benefit_amount)
-        # § 31-234: the allowance is paid for each week in which a benefit is
-        # payable, which ends once the maximum benefit amount is used up.
-        weeks_until_exhausted = np.ceil(
-            maximum_benefit_amount / max_(weekly_payable, 1)
-        )
-        weeks_with_benefit = where(
-            weekly_payable > 0, min_(weeks_claimed, weeks_until_exhausted), 0
-        )
-        return benefits + dependent_allowance * weeks_with_benefit
+        extra = where(head_paid, later_allowance - dependent_allowance, 0)
+        return benefits + dependent_allowance * paid_weeks + extra * later_weeks
