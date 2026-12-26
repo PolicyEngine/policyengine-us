@@ -1,1 +1,1 @@
-Correct North Dakota TANF countable real estate equity and grants after a yearly report expires, and test each co-owning family's share against its own resource limit.
+Correct North Dakota TANF countable real estate equity and grants after a yearly report expires, keep parents of a common minor child together, and count only families that pass their own cash and property limits when sharing land. Include secondary students aged 18 when identifying families.
