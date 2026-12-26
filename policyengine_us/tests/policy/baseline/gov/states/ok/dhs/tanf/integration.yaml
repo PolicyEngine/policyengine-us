@@ -295,18 +295,18 @@
   period: 2026-07
   input: &ok_student_family
     people:
-      parent: {age: 37}
+      parent: {age: {2026: 37}}
       child:
-        age: 16
-        is_full_time_student: true
-        weekly_hours_worked: 8
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked: {2026: 8}
         tanf_gross_earned_income: 360
     tax_units:
       family: {members: [parent, child]}
     spm_units:
       case: {members: [parent, child], is_tanf_enrolled: false}
     households:
-      home: {members: [parent, child], state_code: OK}
+      home: {members: [parent, child], state_code: {2026: OK}}
   output:
     ok_tanf_gross_earned_income_person: [0, 0]
     ok_tanf: 225
@@ -316,11 +316,11 @@
   input:
     <<: *ok_student_family
     people:
-      parent: {age: 37}
+      parent: {age: {2026: 37}}
       child:
-        age: 16
-        is_full_time_student: true
-        weekly_hours_worked: 8
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked: {2026: 8}
         tanf_gross_earned_income: 1_000
   output:
     # The gross test compares $0 to $499 times 1.85.
@@ -332,8 +332,8 @@
   input:
     <<: *ok_student_family
     people:
-      parent: {age: 37, weekly_hours_worked: 8, tanf_gross_earned_income: 360}
-      child: {age: 16, is_full_time_student: true}
+      parent: {age: {2026: 37}, weekly_hours_worked: {2026: 8}, tanf_gross_earned_income: 360}
+      child: {age: {2026: 16}, is_full_time_student: {2026: true}}
   output:
     # $225 - ($360 - $120) / 2 = $105.
     ok_tanf_gross_earned_income_person: [360, 0]
@@ -344,12 +344,12 @@
   input:
     <<: *ok_student_family
     people:
-      parent: {age: 37}
+      parent: {age: {2026: 37}}
       child:
-        age: 18
-        is_tax_unit_dependent: true
-        is_full_time_college_student: true
-        is_in_secondary_school: false
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_college_student: {2026: true}
+        is_in_secondary_school: {2026: false}
         tanf_gross_earned_income: 360
   output:
     ok_tanf_gross_earned_income_person: [0, 360]
@@ -359,8 +359,8 @@
   input:
     <<: *ok_student_family
     people:
-      parent: {age: 17, is_full_time_student: true, tanf_gross_earned_income: 360}
-      child: {age: 1}
+      parent: {age: {2026: 17}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 360}
+      child: {age: {2026: 1}}
   output:
     is_tax_unit_head: [true, false]
     ok_tanf_gross_earned_income_person: [360, 0]
