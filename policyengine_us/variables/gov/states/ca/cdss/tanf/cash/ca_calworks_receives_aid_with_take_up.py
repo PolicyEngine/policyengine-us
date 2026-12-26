@@ -24,4 +24,9 @@ class ca_calworks_receives_aid_with_take_up(Variable):
 
     def formula(spm_unit, period, parameters):
         receives_aid = receives_calworks_aid(spm_unit, period, "tanf", parameters)
-        return receives_aid & ~spm_unit("ca_tanf_has_other_adult", period)
+        # A paid grant qualifies the family through tanf. So only a withheld grant
+        # depends on the unit's adults.
+        withheld = receives_aid & (spm_unit("tanf", period) <= 0)
+        if not np.any(withheld):
+            return receives_aid
+        return receives_aid & ~(withheld & spm_unit("ca_tanf_has_other_adult", period))
