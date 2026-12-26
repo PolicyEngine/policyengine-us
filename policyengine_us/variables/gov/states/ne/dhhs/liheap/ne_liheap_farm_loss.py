@@ -12,10 +12,9 @@ class ne_liheap_farm_loss(Variable):
         "offsets a farm loss against other countable income when a tax return "
         "shows it and the farm's gross proceeds are $1,000 or more a year. "
         "farm_operations_income is the Schedule F amount on the tax return. The "
-        "model has no input for gross proceeds and assumes that a farm with a "
-        "Schedule F loss meets the $1,000 test. A Schedule F loss also includes "
-        "depreciation, which the rule does not allow as a cost, so the offset "
-        "can be too large."
+        "proceeds test defaults to true unless reported otherwise. A Schedule F "
+        "loss can include depreciation, which the rule does not allow as a "
+        "cost, so the offset can be too large."
     )
     defined_for = StateCode.NE
     reference = (
@@ -33,4 +32,5 @@ class ne_liheap_farm_loss(Variable):
         # is left out, and an excluded member's is prorated.
         countable = person("snap_countable_earner", period.first_month)
         share = person("ne_liheap_income_share", period)
-        return spm_unit.sum(loss * countable * share)
+        meets_threshold = person("ne_liheap_farm_meets_proceeds_threshold", period)
+        return spm_unit.sum(loss * meets_threshold * countable * share)

@@ -556,3 +556,26 @@
     ne_liheap_gross_income: [26000, 26000, 19500]
     ne_liheap: [0, 0, 400]
     ne_liheap_cooling: [0, 0, 525]
+
+# 475 NAC 3-002.04(B)(iv). $999.99, $1,000 and $1,000.01 imply no, yes and yes.
+# Qualifying loss leaves $23,000 gross and $17,000 after the wage disregard.
+- name: Case 21, only farms meeting the gross proceeds test can offset a loss.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    employment_income: [30000, 30000, 30000]
+    farm_operations_income: [-7000, -7000, -7000]
+    ne_liheap_farm_meets_proceeds_threshold: [false, true, true]
+  output:
+    ne_liheap_farm_loss: [0, 7000, 7000]
+    ne_liheap_gross_income: [30000, 23000, 23000]
+    ne_liheap: [0, 400, 400]
+    ne_liheap_cooling: [0, 525, 525]
