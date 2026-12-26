@@ -293,6 +293,27 @@
     self_employment_income: 4_000
     tip_income: 3_000
     self_employment_tip_income: 3_000
+    reported_qualified_business_tips: 3_000
   output:
+    # The sole proprietorship paid the tips, as reported:
     # min(3,000, 4,000 - 282.59) = 3,000. The S corporation has the plan.
     hi_tip_income_deduction: 3_000
+
+- name: Hawaii takes the health plan off the shared limit without a reported amount.
+  period: 2026
+  input:
+    state_code: HI
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 54_000
+    s_corp_shareholder_medicare_wages: 50_000
+    health_insurance_premiums: 4_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    is_self_employed: true
+    self_employment_income: 4_000
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+  output:
+    # max(0, 4,000 - 282.59 - 4,000) = 0. The S corporation may have paid the tips.
+    hi_tip_income_deduction: 0

@@ -23,10 +23,11 @@ class self_employment_tip_income(Variable):
         "business has its own limit, but this input doesn't say which "
         "business paid the tips. The model limits the tips of a person with "
         "one business to its profit after its own deductions. Several "
-        "businesses share one limit: all profits less all deductions. That "
-        "can be more or less than the law allows. A person whose own "
-        "specified service business makes a profit can't count business tips "
-        "at all. In both cases, enter reported_qualified_business_tips."
+        "businesses share one limit: the reported profits less all "
+        "deductions. That can be more or less than the law allows. A person "
+        "whose own specified service business makes a profit can't count "
+        "business tips at all. In both cases, enter "
+        "reported_qualified_business_tips."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/224#c",
