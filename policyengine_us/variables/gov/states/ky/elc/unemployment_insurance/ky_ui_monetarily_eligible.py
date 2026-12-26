@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    reading_error_cents,
+    whole_cents,
+)
 
 
 class ky_ui_monetarily_eligible(Variable):
@@ -26,10 +31,31 @@ class ky_ui_monetarily_eligible(Variable):
         total = person("ky_ui_base_period_wages", period)
         last_two = person("ky_ui_last_two_quarters_wages", period)
         wba = person("ky_ui_weekly_benefit_amount", period)
-        return (
+        high_cents = whole_cents(high)
+        total_cents = whole_cents(total)
+        # Keep the dollar comparisons where storage can lose a whole cent.
+        base_passes = where(
+            (reading_error_cents(high) > 0) | (reading_error_cents(total) > 0),
             (high >= p.high_quarter_minimum)
             & (total >= p.base_period_to_high_quarter_multiplier * high)
-            & (total - high >= p.outside_high_quarter_minimum)
-            & (last_two >= p.last_two_quarters_wba_multiplier * wba)
+            & (total - high >= p.outside_high_quarter_minimum),
+            (high_cents >= whole_cents(p.high_quarter_minimum))
+            & reaches_multiple(
+                total_cents, p.base_period_to_high_quarter_multiplier, high_cents
+            )
+            & (total_cents - high_cents >= whole_cents(p.outside_high_quarter_minimum)),
+        )
+        last_two_passes = where(
+            (reading_error_cents(last_two) > 0) | (reading_error_cents(wba) > 0),
+            last_two >= p.last_two_quarters_wba_multiplier * wba,
+            reaches_multiple(
+                whole_cents(last_two),
+                p.last_two_quarters_wba_multiplier,
+                whole_cents(wba),
+            ),
+        )
+        return (
+            base_passes
+            & last_two_passes
             & person("ky_ui_meets_requalifying_test", period)
         )

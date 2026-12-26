@@ -24,3 +24,35 @@
   period: 2026
   input: {state_code: KY, ky_ui_high_quarter_wages: 1_500, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 311}
   output: {ky_ui_monetarily_eligible: false}
+
+- name: Exactly $1,500 outside the high quarter after subtracting cents
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 1_500.13
+    ky_ui_base_period_wages: 3_000.13
+    ky_ui_last_two_quarters_wages: 312
+  output:
+    ky_ui_monetarily_eligible: true
+
+- name: Half a cent short below the storage limit
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 87_380.55
+    ky_ui_base_period_wages: 131_070.82
+    ky_ui_last_two_quarters_wages: 6_000
+  output:
+    # 1.5 * $87,380.55 = $131,070.825.
+    ky_ui_monetarily_eligible: false
+
+- name: Exact multiple above the storage limit
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 87_381.40
+    ky_ui_base_period_wages: 131_072.10
+    ky_ui_last_two_quarters_wages: 6_000
+  output:
+    # 1.5 * $87,381.40 = $131,072.10, which reads back as $131,072.09.
+    ky_ui_monetarily_eligible: true
