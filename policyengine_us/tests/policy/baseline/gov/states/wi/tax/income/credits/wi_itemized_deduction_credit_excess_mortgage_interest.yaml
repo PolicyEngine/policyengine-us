@@ -1,0 +1,251 @@
+- name: Wisconsin allows qualifying home equity interest omitted from federal interest
+  period: 2026
+  input:
+    state_code: WI
+    age: 40
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 50_000
+    home_mortgage_interest: 5_000
+    deductible_mortgage_interest: 0
+  output:
+    # IRC 163(h)(3)(C) without (F). All $50,000 qualifies, $5,000 x 5%.
+    interest_deduction: 0
+    wi_itemized_deduction_credit: 250
+
+- name: Wisconsin leaves federal interest unchanged before 2026
+  period: 2025
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 200_000
+    home_mortgage_interest: 5_000
+  output:
+    # No Wisconsin adjustment, $5,000 x 5%.
+    wi_itemized_deduction_credit_potential: 250
+
+- name: Wisconsin shares the equity limit between both homes
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 100_000
+    second_home_non_acquisition_debt: 100_000
+    home_mortgage_interest: 2_500
+    second_residence_mortgage_interest: 2_500
+  output:
+    # $5,000 x $100,000 / $200,000 x 5%.
+    interest_deduction: 5_000
+    wi_itemized_deduction_credit_potential: 125
+
+- name: Wisconsin halves the home equity limit for separate returns
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 100_000
+    home_mortgage_interest: 5_000
+  output:
+    # $5,000 x $50,000 / $100,000 x 5%.
+    wi_itemized_deduction_credit_potential: 125
+
+- name: Wisconsin limits home equity debt to the home's remaining value
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_mortgage_balance: 80_000
+    primary_residence_value: 100_000
+    first_home_non_acquisition_debt: 45_000
+    home_mortgage_interest: 5_000
+  output:
+    # $20,000 room. $5,000 x ($80,000 + $20,000) / $125,000 x 5%.
+    wi_itemized_deduction_credit_potential: 200
+
+- name: Wisconsin equity debt of $99999.99 for a single return
+  absolute_error_margin: 0.0000000001
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 99999.99
+    home_mortgage_interest: 5_000
+  output:
+    # All interest qualifies, $5,000 - $5,000 = $0.
+    wi_itemized_deduction_credit_excess_mortgage_interest: 0
+
+- name: Wisconsin equity debt of $100000.00 for a single return
+  absolute_error_margin: 0.0000000001
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 100000.00
+    home_mortgage_interest: 5_000
+  output:
+    # All interest qualifies, $5,000 - $5,000 = $0.
+    wi_itemized_deduction_credit_excess_mortgage_interest: 0
+
+- name: Wisconsin equity debt of $100000.01 for a single return
+  absolute_error_margin: 0.0000000001
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 100000.01
+    home_mortgage_interest: 5_000
+  output:
+    # $5,000 x (100000 / 100000.0078125 - 1) using stored debt.
+    wi_itemized_deduction_credit_excess_mortgage_interest: -0.00039062498
+
+- name: Wisconsin equity debt of $49999.99 for a separate return
+  absolute_error_margin: 0.0000000001
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 49999.99
+    home_mortgage_interest: 5_000
+  output:
+    # All interest qualifies, $5,000 - $5,000 = $0.
+    wi_itemized_deduction_credit_excess_mortgage_interest: 0
+
+- name: Wisconsin equity debt of $50000.00 for a separate return
+  absolute_error_margin: 0.0000000001
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 50000.00
+    home_mortgage_interest: 5_000
+  output:
+    # All interest qualifies, $5,000 - $5,000 = $0.
+    wi_itemized_deduction_credit_excess_mortgage_interest: 0
+
+- name: Wisconsin equity debt of $50000.01 for a separate return
+  absolute_error_margin: 0.0000000001
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 50000.01
+    home_mortgage_interest: 5_000
+  output:
+    # $5,000 x (50000 / 50000.01171875 - 1) using stored debt.
+    wi_itemized_deduction_credit_excess_mortgage_interest: -0.0011718747
+
+- name: Wisconsin excludes out-of-state second home purchase interest in 2025
+  period: 2025
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    second_home_is_out_of_state: true
+    second_residence_mortgage_interest: 5_000
+  output:
+    # All interest is attributed to purchase debt when balances are unknown.
+    wi_itemized_deduction_credit_potential: 0
+
+- name: Wisconsin excludes out-of-state second homes before applying the mortgage and section 68 limits
+  period: 2026
+  input:
+    people:
+      p1:
+        second_residence_mortgage_interest: 45_000
+      p2:
+        second_residence_mortgage_interest: 45_000
+    tax_units:
+      outside:
+        members: [p1]
+        second_home_is_out_of_state: true
+        second_home_mortgage_balance: 900_000
+        adjusted_gross_income: 4_000_000
+        salt: 0
+      inside:
+        members: [p2]
+        second_home_is_out_of_state: false
+        second_home_mortgage_balance: 900_000
+        adjusted_gross_income: 4_000_000
+        salt: 0
+    households:
+      h1:
+        members: [p1]
+        state_code: WI
+      h2:
+        members: [p2]
+        state_code: WI
+  output:
+    # Federal amount for both = $45,000 x 750/900. Wisconsin allows
+    # $0 or $45,000. Section 68 removes 80%, leaving 20% x 5%.
+    interest_deduction: [37_500, 37_500]
+    wi_itemized_deduction_credit_excess_mortgage_interest: [-37_500, 7_500]
+    wi_itemized_deduction_credit_section_68_reduction: [0, 36_000]
+    wi_itemized_deduction_credit_potential: [0, 450]
+
+- name: Both homes share the Wisconsin equity limit including out-of-state non-acquisition debt
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 100_000
+    home_mortgage_interest: 5_000
+    second_home_is_out_of_state: true
+    second_home_non_acquisition_debt: 200_000
+    second_residence_mortgage_interest: 8_000
+    second_residence_mortgage_points: 500
+  output:
+    # No purchase debt. $13,500 x $100,000 / $300,000 x 5%.
+    wi_itemized_deduction_credit_potential: 225
+
+- name: Wisconsin uses supplied federal interest when payments are missing
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    deductible_mortgage_interest: 5_000
+    first_home_non_acquisition_debt: 50_000
+  output:
+    # The entire loan qualifies, so $5,000 x 5%.
+    wi_itemized_deduction_credit_potential: 250
+
+- name: Wisconsin allows non-acquisition interest secured by an out-of-state second home
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    second_home_is_out_of_state: true
+    second_home_non_acquisition_debt: 50_000
+    second_residence_mortgage_interest: 3_000
+  output:
+    # No purchase debt, so $3,000 x 5%.
+    wi_itemized_deduction_credit_potential: 150
+
+- name: Wisconsin applies both debt limits before excluding out-of-state purchase interest
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_mortgage_balance: 600_000
+    second_home_mortgage_balance: 600_000
+    second_home_is_out_of_state: true
+    home_mortgage_interest: 30_000
+    second_residence_mortgage_interest: 30_000
+  output:
+    # $60,000 x 1,100,000 / 1,200,000 x 1/2 x 5%.
+    wi_itemized_deduction_credit_potential: 1_375
+
+- name: Wisconsin treats excess acquisition debt as home equity debt without another loan
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_mortgage_balance: 1_100_000
+    home_mortgage_interest: 66_000
+  output:
+    # The $100,000 excess qualifies as equity debt, so $66,000 x 5%.
+    wi_itemized_deduction_credit_potential: 3_300
