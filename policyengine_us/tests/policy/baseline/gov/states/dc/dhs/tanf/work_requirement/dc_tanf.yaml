@@ -1,0 +1,134 @@
+- name: A parent applying without paid work
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, weekly_hours_worked: {2026: 0}}
+      child1: {age: {2026: 3}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2026-10: false}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: DC}}
+  output:
+    dc_tanf: 803
+
+- name: An enrolled parent without paid work
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, weekly_hours_worked: {2026: 0}}
+      child1: {age: {2026: 3}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2026-10: true}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: DC}}
+  output:
+    dc_tanf: 803
+
+- name: A work sanction reduces only the adult share
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, weekly_hours_worked: {2026: 0}}
+      child1: {age: {2026: 3}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2026-10: true}
+        dc_tanf_work_sanction: {2026-10: true}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: DC}}
+  output:
+    # $803 × 94% = $754.82. From October 2027, $803 × 75% = $602.25.
+    dc_tanf_work_sanction_rate: 0.06
+    dc_tanf: 754.82
+
+- name: The higher sanction begins in October
+  period: 2027-10
+  input:
+    people:
+      parent: {age: {2027: 30}, weekly_hours_worked: {2027: 0}}
+      child1: {age: {2027: 3}}
+      child2: {age: {2027: 7}}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2027-10: true}
+        dc_tanf_work_sanction: {2027-09: true, 2027-10: true}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2027: DC}}
+  output:
+    # $803 × 94% = $754.82. From October 2027, $803 × 75% = $602.25.
+    dc_tanf_work_sanction_rate: {2027-09: 0.06, 2027-10: 0.25}
+    dc_tanf: {2027-09: 754.82, 2027-10: 602.25}
+
+- name: Two parents without paid work
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, weekly_hours_worked: {2026: 0}}
+      spouse: {age: {2026: 32}}
+      child1: {age: {2026: 3}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      family:
+        members: [parent, spouse, child1, child2]
+        is_tanf_enrolled: {2026-10: false}
+    households:
+      home: {members: [parent, spouse, child1, child2], state_code: {2026: DC}}
+  output:
+    dc_tanf: 983
+
+- name: A parent working ten hours a week with no earnings
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, weekly_hours_worked: {2026: 10}}
+      child1: {age: {2026: 3}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2026-10: false}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: DC}}
+  output:
+    dc_tanf: 803
+
+- name: A pregnant woman without paid work
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, is_pregnant: {2026: true}}
+    spm_units:
+      family:
+        members: [parent]
+        is_tanf_enrolled: {2026-10: false}
+    households:
+      home: {members: [parent], state_code: {2026: DC}}
+  output:
+    dc_tanf: 504
+
+- name: An applicant above the income limit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 12000}}
+      child1: {age: {2026: 3}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2026-10: false}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: DC}}
+  output:
+    # $1,000 monthly earnings less $160 exceeds the $803 standard.
+    dc_tanf_income_eligible: false
+    dc_tanf: 0

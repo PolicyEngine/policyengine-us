@@ -2,13 +2,15 @@ description: The District of Columbia sets this share as the work sanction reduc
 
 values:
   2017-10-01: 0.06
-  2026-10-01: 0.25
+  2027-10-01: 0.25
 
 metadata:
   unit: /1
   period: month
   label: DC TANF work sanction rate
   reference:
+    - title: DC Law 26-189 § 5063(a) - Effective date of the 25 percent sanction
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-189
     - title: DC Code § 4-205.19f(g) - TANF work requirement sanctions
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19f
     - title: DC Code § 4-205.18(e) - TANF sanction cap
