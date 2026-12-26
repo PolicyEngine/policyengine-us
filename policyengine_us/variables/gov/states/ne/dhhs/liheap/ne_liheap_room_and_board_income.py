@@ -8,10 +8,13 @@ class ne_liheap_room_and_board_income(Variable):
     unit = USD
     label = "Nebraska LIHEAP income from roomers and boarders"
     documentation = (
-        "Roomer payments are included in rental income. Boarder payments are "
-        "assumed to be included in self-employment income if it covers them, "
-        "and in rent otherwise. This cannot distinguish boarder rent received "
-        "by someone with enough unrelated self-employment income."
+        "Nebraska LIHEAP takes gross roomer and boarder receipts out of net "
+        "rent. With costs and other rental property, too much income can get "
+        "the 20% earned income disregard. Any nonzero self-employment income "
+        "is assumed to include boarder payments, so boarder rent gets no "
+        "disregard if that business is unrelated. Nebraska's boarder costs "
+        "(at least the SNAP maximum allotment for the boarders under 475 NAC "
+        "3-002.04(C)(ii), page 39) are not applied."
     )
     defined_for = StateCode.NE
     reference = (

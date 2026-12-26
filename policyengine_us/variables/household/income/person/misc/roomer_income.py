@@ -15,7 +15,14 @@ class roomer_income(Variable):
         "payments as rental_income for taxes and other programs. Massachusetts "
         "TCAP does not read rental_income, and Nebraska LIHEAP uses this input "
         "only to tell which part of rental_income is earned, so neither counts "
-        "the payments twice."
+        "the payments twice. "
+        "Nebraska LIHEAP takes gross roomer and boarder receipts out of net "
+        "rent. With costs and other rental property, too much income can get "
+        "the 20% earned income disregard. Any nonzero self-employment income "
+        "is assumed to include boarder payments, so boarder rent gets no "
+        "disregard if that business is unrelated. Nebraska's boarder costs "
+        "(at least the SNAP maximum allotment for the boarders under 475 NAC "
+        "3-002.04(C)(ii), page 39) are not applied."
     )
     unit = USD
     definition_period = YEAR
