@@ -6,10 +6,10 @@ class ms_tanf_gross_unearned_income(Variable):
     entity = Person
     label = "Mississippi TANF gross unearned income"
     documentation = (
-        "Child support entered on a parent who is left out of the case for SSI "
-        "or immigration status belongs to the child and counts in full. The "
-        "model takes it as paid for a child in the case. Enter support for "
-        "another child on that child."
+        "Child support entered on a parent or another caretaker who is left out "
+        "of the case for SSI or immigration status belongs to the child and "
+        "counts in full. The model takes it as paid for a child in the case. "
+        "Enter support for another child on that child."
     )
     unit = USD
     definition_period = MONTH
