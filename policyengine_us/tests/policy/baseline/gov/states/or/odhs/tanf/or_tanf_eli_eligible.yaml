@@ -45,3 +45,24 @@
     self_employment_income_before_lsr: 3_600
   output:
     or_tanf_eli_eligible: true
+
+- name: Wages of a parent outside the benefit group do not give ELI
+  # Only the undocumented parent has earnings, so the ordinary 3-person limit
+  # of $616 applies. $1,000 is over it.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 12_000}
+      older_child: {age: 8, immigration_status: CITIZEN}
+      younger_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+        is_tanf_enrolled: true
+        spm_unit_cash_assets: 0
+    households:
+      home: {members: [parent, older_child, younger_child], state_code: OR}
+  output:
+    or_tanf_eli_eligible: false
+    or_tanf_eligible: false
+    or_tanf: 0

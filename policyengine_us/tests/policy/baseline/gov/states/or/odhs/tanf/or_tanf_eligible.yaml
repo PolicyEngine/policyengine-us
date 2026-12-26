@@ -34,6 +34,27 @@
   output:
     or_tanf_eligible: false
 
+- name: Compact resident parent joins the citizen child when the monthly list includes the status
+  # OAR 461-120-0125(1)(m). Before March 9, 2024, only the child
+  # counts ($228). Afterward the two-person standard is $432.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: {2024: 30, 2025: 31}
+        immigration_status: {2024: COFA_RESIDENT, 2025: COFA_RESIDENT}
+      child:
+        age: {2024: 5, 2025: 6}
+        immigration_status: {2024: CITIZEN, 2025: CITIZEN}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2024: OR, 2025: OR}
+  output:
+    or_tanf: {2024-02: 228, 2024-10: 432, 2025-10: 432}
+
 - name: Not income eligible is not eligible
   period: 2024-01
   input:
@@ -88,3 +109,671 @@
         state_code: OR
   output:
     or_tanf_eligible: true
+
+- name: Subminimum grants affect eligibility starting in July 2022
+  # In both months, $432 - $422.50 = $9.50, below the $10 payment minimum.
+  # The $10 eligibility test applies starting in July.
+  period: 2022-06
+  input:
+    state_code:
+      2022: OR
+    is_demographic_tanf_eligible:
+      2022-06: true
+      2022-07: true
+    is_citizen_or_legal_immigrant:
+      2022: true
+    or_tanf_income_eligible:
+      2022-06: true
+      2022-07: true
+    or_tanf_resources_eligible:
+      2022-06: true
+      2022-07: true
+    or_tanf_payment_standard:
+      2022-06: 432
+      2022-07: 432
+    or_tanf_adjusted_income:
+      2022-06: 422.50
+      2022-07: 422.50
+  output:
+    or_tanf_eligible:
+      2022-06: true
+      2022-07: false
+    or_tanf:
+      2022-06: 0
+      2022-07: 0
+
+- name: Enrolled family qualifies at the $10 grant boundary
+  # Both $844 and $845 in monthly wages are below the $864 ELI limit.
+  # $432 - 50% × $844 = $10, so the family qualifies for $10.
+  # $432 - 50% × $845 = $9.50, so the family receives $0.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        immigration_status:
+          2026: CITIZEN
+      child:
+        age:
+          2026: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_cash_assets:
+          2026: 0
+        is_tanf_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OR
+    axes:
+      - - name: employment_income_before_lsr
+          count: 2
+          min: 10_128
+          max: 10_140
+          index: 0
+          period: "2026"
+  output:
+    or_tanf_income_eligible: [true, true]
+    or_tanf_eligible: [true, false]
+    or_tanf: [10, 0]
+
+- name: An exact ten dollars passes and a half cent below fails
+  # $432 - (50% × $599.20 + $122.40) = $10, so the family qualifies.
+  # $432 - (50% × $599.21 + $122.40) = $9.995, rounded down to $9.
+  # $9 is below the minimum, so the family is ineligible and receives $0.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        social_security_survivors: {2026: 1468.80}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OR}
+    axes:
+      - - name: employment_income_before_lsr
+          count: 2
+          min: 7190.40
+          max: 7190.52
+          index: 0
+          period: "2026"
+  output:
+    or_tanf_eligible: [true, false]
+    or_tanf: [10, 0]
+
+- name: First pregnancy qualifies starting the month before the due month
+  # June is the calendar month before the July due month.
+  # January and May are too early. In June and July, the grant is $339 - $0.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month:
+      2024-01: 3
+      2024-05: 7
+      2024-06: 8
+      2024-07: 9
+    or_tanf_pregnancy_due_date:
+      2024-01: "2024-07-20"
+      2024-05: "2024-07-20"
+      2024-06: "2024-07-20"
+      2024-07: "2024-07-20"
+  output:
+    or_tanf_eligible:
+      2024-01: false
+      2024-05: false
+      2024-06: true
+      2024-07: true
+    or_tanf:
+      2024-01: 0
+      2024-05: 0
+      2024-06: 339
+      2024-07: 339
+
+- name: Pregnancy timing applies in 2023 only to units without a child
+  # Oregon's rule had the due-month requirement by July 21, 2014. With no due
+  # date supplied, the childless unit gets $0 in both months.
+  # The unit with a dependent child receives $432 - $0 in both months.
+  period: 2023
+  input:
+    people:
+      adult:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: true
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month:
+          2023-08: 2
+          2023-09: 3
+      child:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      without_child:
+        members: [adult]
+      with_child:
+        members: [parent, child]
+    households:
+      first_household:
+        members: [adult]
+        state_code: OR
+      second_household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    spm_units:
+      without_child:
+        or_tanf_eligible:
+          2023-08: false
+          2023-09: false
+        or_tanf:
+          2023-08: 0
+          2023-09: 0
+      with_child:
+        or_tanf_eligible:
+          2023-08: true
+          2023-09: true
+        or_tanf:
+          2023-08: 432
+          2023-09: 432
+
+- name: July 1 due date opens eligibility in June
+  # May is two calendar months before July, even at pregnancy month eight.
+  # May pays $0. June and July each pay $339 - $0 = $339.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month: {2024-05: 8, 2024-06: 9}
+    or_tanf_pregnancy_due_date:
+      2024-05: "2024-07-01"
+      2024-06: "2024-07-01"
+      2024-07: "2024-07-01"
+  output:
+    or_tanf_eligible: {2024-05: false, 2024-06: true, 2024-07: true}
+    or_tanf: {2024-05: 0, 2024-06: 339, 2024-07: 339}
+
+- name: January due date opens eligibility the previous December
+  # December is one month before January. November pays $0, and December
+  # and January each pay $339 - $0 = $339.
+  period: 2024-01
+  input:
+    state_code: {2024: OR, 2025: OR}
+    age: {2024: 30, 2025: 31}
+    immigration_status: {2024: CITIZEN, 2025: CITIZEN}
+    is_pregnant: {2024: true, 2025: true}
+    current_pregnancy_month: {2024-11: 7, 2024-12: 8, 2025-01: 9}
+    or_tanf_pregnancy_due_date:
+      2024-11: "2025-01-15"
+      2024-12: "2025-01-15"
+      2025-01: "2025-01-15"
+  output:
+    or_tanf_eligible: {2024-11: false, 2024-12: true, 2025-01: true}
+    or_tanf: {2024-11: 0, 2024-12: 339, 2025-01: 339}
+
+- name: Ninth month of pregnancy without a due date qualifies
+  # The one-person standard less zero income gives $339 - $0 = $339.
+  period: 2026-01
+  input:
+    state_code: OR
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month: 9
+  output:
+    or_tanf_eligible: true
+    or_tanf: 339
+
+- name: Eighth month of pregnancy without a due date is too early
+  # Without a dependent child or a waiver, the grant is $0.
+  period: 2026-01
+  input:
+    state_code: OR
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month: 8
+  output:
+    or_tanf_eligible: false
+    or_tanf: 0
+
+- name: Pregnancy-only eligibility ends when pregnancy ends
+  # The pregnancy ends in June with no dependent child in the filing group.
+  # May and June each pay $339 - $0. July pays $0, so annual TANF is 2 x $339.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month: {2024-05: 8, 2024-06: 9, 2024-07: 0}
+    or_tanf_pregnancy_due_date:
+      2024-05: "2024-06-20"
+      2024-06: "2024-06-20"
+    takes_up_tanf_if_eligible: true
+  output:
+    or_tanf_eligible: {2024-05: true, 2024-06: true, 2024-07: false}
+    or_tanf: {2024-05: 339, 2024-06: 339, 2024-07: 0}
+    tanf_if_takes_up: {2024: 678}
+    tanf: {2024: 678}
+    or_liheap_countable_income: {2024: 678}
+
+- name: Domestic violence waiver opens the pregnancy route at month three
+  # January pays $339 - $0 with the waiver. February pays $0 without it.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month: {2024-01: 3}
+    or_tanf_late_pregnancy_waiver: {2024-01: true}
+  output:
+    or_tanf_eligible: {2024-01: true, 2024-02: false}
+    or_tanf: {2024-01: 339, 2024-02: 0}
+
+- name: Married pregnant minor living with spouse needs the pregnancy route
+  # The minor supplies no dependent-child route. May pays $0. June is one
+  # month before the July due month, so the two-person grant is $432 - $0.
+  period: 2024-01
+  input:
+    people:
+      pregnant:
+        age: 17
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: {2024-05: 4}
+        or_tanf_pregnancy_due_date:
+          2024-05: "2024-07-20"
+          2024-06: "2024-07-20"
+        is_tax_unit_spouse: true
+      spouse: {age: 20, immigration_status: CITIZEN, is_tax_unit_head: true}
+    tax_units:
+      tax_unit: {members: [spouse, pregnant]}
+    spm_units:
+      spm_unit: {members: [spouse, pregnant]}
+    households:
+      household: {members: [spouse, pregnant], state_code: OR}
+  output:
+    or_tanf_eligible: {2024-05: false, 2024-06: true}
+    or_tanf: {2024-05: 0, 2024-06: 432}
+
+- name: A partner's pregnancy month does not replace a due date
+  # No member has a late pregnancy or is a dependent child, so $0.
+  period: 2024-01
+  input:
+    people:
+      pregnant:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: {2024-05: -1}
+      partner:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: false
+        current_pregnancy_month: {2024-05: 9}
+    spm_units:
+      spm_unit: {members: [pregnant, partner]}
+    households:
+      household: {members: [pregnant, partner], state_code: OR}
+  output:
+    or_tanf_eligible: {2024-05: false}
+    or_tanf: {2024-05: 0}
+
+- name: At age 18 only the secondary student supplies the dependent-child route
+  # The unit with a student gets $432 - $0. In the other unit, the parent
+  # is too early for the pregnancy route and the grant is $0.
+  period: 2024-01
+  input:
+    people:
+      parent_a: &parent
+        age: 35
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: {2024-05: 3}
+        or_tanf_pregnancy_due_date: {2024-05: "2024-11-20"}
+      parent_b: *parent
+      student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, immigration_status: CITIZEN}
+      nonstudent: {age: 18, is_in_secondary_school: false, is_full_time_student: true, immigration_status: CITIZEN}
+    spm_units:
+      with_student: {members: [parent_a, student]}
+      without_student: {members: [parent_b, nonstudent]}
+    households:
+      household_a: {members: [parent_a, student], state_code: OR}
+      household_b: {members: [parent_b, nonstudent], state_code: OR}
+  output:
+    or_tanf_eligible: {2024-05: [true, false]}
+    or_tanf: {2024-05: [432, 0]}
+
+- name: Eligibility needs a benefit group member
+  # The parent receives SSI and the child does not meet the citizenship
+  # requirement, so nobody is in the benefit group.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, ssi: 800}
+      child: {age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_payment_standard: 0
+    or_tanf_eligible: false
+
+- name: June 2016 waives late pregnancy
+  # OAR 461-135-1200(2) waives timing. One adult receives $339 - $0 = $339.
+  period: 2016-06
+  input:
+    state_code: {2016: OR}
+    age: {2016: 30}
+    or_tanf_pregnancy_due_date: "2016-12-20"
+    or_tanf_late_pregnancy_waiver: true
+  output:
+    or_tanf_late_pregnancy: true
+    or_tanf_eligible: true
+    or_tanf: 339
+
+- name: December 2017 waives late pregnancy
+  # OAR 461-135-1200(2) waives timing. One adult receives $339 - $0 = $339.
+  period: 2017-12
+  input:
+    state_code: {2017: OR}
+    age: {2017: 30}
+    or_tanf_pregnancy_due_date: "2018-07-20"
+    or_tanf_late_pregnancy_waiver: true
+  output:
+    or_tanf_late_pregnancy: true
+    or_tanf_eligible: true
+    or_tanf: 339
+
+- name: January 2018 waives late pregnancy only for the applicant with the waiver
+  # OAR 461-135-1200(4) waives timing for the first household only.
+  # OAR 461-155-0030(5)(a), one adult: $339 - $0 adjusted income = $339.
+  period: 2018-01
+  input:
+    people:
+      waived: {age: 30, or_tanf_pregnancy_due_date: "2018-07-20", or_tanf_late_pregnancy_waiver: true}
+      ordinary: {age: 30, or_tanf_pregnancy_due_date: "2018-07-20", or_tanf_late_pregnancy_waiver: false}
+    spm_units:
+      first: {members: [waived]}
+      second: {members: [ordinary]}
+    households:
+      first: {members: [waived], state_code: OR}
+      second: {members: [ordinary], state_code: OR}
+  output:
+    or_tanf_late_pregnancy: [true, false]
+    or_tanf_eligible: [true, false]
+    or_tanf: [339, 0]
+
+- name: Oregon waived late pregnancy before the April 2023 restatement
+  # March and April both qualify under OAR 461-135-1200. Without the waiver,
+  # September is the first month for an October due date.
+  # OAR 461-155-0030(5)(a), one adult: $339 - $0 adjusted income = $339.
+  period: 2023-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    or_tanf_pregnancy_due_date:
+      2023-03: "2023-10-20"
+      2023-04: "2023-10-20"
+      2023-05: "2023-10-20"
+      2023-08: "2023-10-20"
+      2023-09: "2023-10-20"
+    or_tanf_late_pregnancy_waiver: {2023-03: true, 2023-04: true}
+  output:
+    or_tanf_eligible: {2023-03: true, 2023-04: true, 2023-05: false, 2023-08: false, 2023-09: true}
+    or_tanf: {2023-03: 339, 2023-04: 339, 2023-05: 0, 2023-08: 0, 2023-09: 339}
+
+- name: A nonstudent stops being a dependent child after turning 18
+  # The parent is too early for the pregnancy route. The child is 17 in May
+  # ($432) and 18 in July ($0).
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        is_pregnant: true
+        or_tanf_pregnancy_due_date: {2024-05: "2024-11-20", 2024-07: "2024-11-20"}
+      child:
+        age: 18
+        monthly_age: {2024-05: 17, 2024-07: 18}
+        immigration_status: CITIZEN
+        is_in_secondary_school: false
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_eligible: {2024-05: true, 2024-07: false}
+    or_tanf: {2024-05: 432, 2024-07: 0}
+
+- name: At age 18 a part-time secondary student is not a dependent child
+  # The parent is too early for the pregnancy route, so $0.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        is_pregnant: true
+        or_tanf_pregnancy_due_date: "2024-11-20"
+      child:
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_full_time_student: false
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_eligible: false
+    or_tanf: 0
+
+- name: A married minor is not a dependent child without entered tax roles
+  # The minor lives with a spouse, so only the pregnancy route is left, and
+  # January is six months before the due month.
+  period: 2024-01
+  input:
+    people:
+      applicant:
+        age: 17
+        immigration_status: CITIZEN
+        is_pregnant: true
+        or_tanf_pregnancy_due_date: "2024-07-20"
+      spouse: {age: 20, immigration_status: CITIZEN}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint_unit: {members: [applicant, spouse]}
+    spm_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OR}
+  output:
+    or_tanf_eligible: false
+    or_tanf: 0
+
+- name: A due date or a waiver alone says that the person is pregnant
+  # June is one month before the due month. May has only a waiver. Each pays $339.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    or_tanf_pregnancy_due_date: {2024-06: "2024-07-20"}
+    or_tanf_late_pregnancy_waiver: {2024-05: true}
+  output:
+    or_tanf_eligible: {2024-05: true, 2024-06: true, 2024-07: false}
+    or_tanf: {2024-05: 339, 2024-06: 339, 2024-07: 0}
+
+- name: Pregnancy timing and the ten-dollar minimum both apply
+  # September is two months before the November due month.
+  # October: $339 - 50% x $658 = $10. November: $339 - 50% x $659 = $9.50.
+  period: 2026-09
+  input:
+    state_code: {2026: OR}
+    age: {2026: 30}
+    immigration_status: {2026: CITIZEN}
+    is_pregnant: {2026: true}
+    or_tanf_pregnancy_due_date:
+      2026-09: "2026-11-20"
+      2026-10: "2026-11-20"
+      2026-11: "2026-11-20"
+    is_tanf_enrolled: {2026-09: true, 2026-10: true, 2026-11: true}
+    tanf_gross_earned_income: {2026-09: 658, 2026-10: 658, 2026-11: 659}
+  output:
+    or_tanf_eligible: {2026-09: false, 2026-10: true, 2026-11: false}
+    or_tanf: {2026-09: 0, 2026-10: 10, 2026-11: 0}
+
+- name: Eligibility needed a benefit group member before the ten-dollar minimum
+  # In January 2021 the grant size was not yet an eligibility test. The parent
+  # receives SSI and the child does not meet the citizenship requirement.
+  period: 2021-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, ssi: 700}
+      child: {age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_eligible: false
+
+- name: A married minor who is separated is a dependent child
+  # January is six months before the due month, so only the dependent-child
+  # route is open. The two-person standard is $432.
+  period: 2024-01
+  input:
+    people:
+      applicant:
+        age: 17
+        immigration_status: CITIZEN
+        is_pregnant: true
+        is_separated: true
+        or_tanf_pregnancy_due_date: "2024-07-20"
+      spouse: {age: 20, immigration_status: CITIZEN, is_separated: true}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint_unit: {members: [applicant, spouse]}
+    spm_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OR}
+  output:
+    or_tanf_eligible: true
+    or_tanf: 432
+
+- name: A group of nobody gets nothing and raises no error
+  period: 2026-01
+  input:
+    people:
+      ssi_parent: {age: 35, receives_ssi: true}
+      ssi_child: {age: 8, receives_ssi: true}
+      ssi_adult: {age: 40, receives_ssi: true}
+      or_parent: {age: 30}
+      or_child: {age: 5}
+      wa_parent: {age: 30}
+      wa_child: {age: 5}
+    marital_units:
+      ssi_parent: {members: [ssi_parent]}
+      ssi_child: {members: [ssi_child]}
+      ssi_adult: {members: [ssi_adult]}
+      or_parent: {members: [or_parent]}
+      or_child: {members: [or_child]}
+      wa_parent: {members: [wa_parent]}
+      wa_child: {members: [wa_child]}
+    tax_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    spm_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    households:
+      ssi_family: {members: [ssi_parent, ssi_child], state_code: OR}
+      ssi_single: {members: [ssi_adult], state_code: OR}
+      or_family: {members: [or_parent, or_child], state_code: OR}
+      wa_family: {members: [wa_parent, wa_child], state_code: WA}
+  output:
+    # The SSI recipients leave the need group (OAR 461-110-0530), so nobody is
+    # left to pay. The Oregon family of two gets the $432 standard.
+    or_tanf_need_group_size: [0, 0, 2, 0]
+    or_tanf_countable_income_eligible: [true, true, true, false]
+    or_tanf_adjusted_income_eligible: [true, true, true, false]
+    or_tanf_eligible: [false, false, true, false]
+    or_tanf: [0, 0, 432, 0]
+
+- name: A group of nobody gets nothing before the ten-dollar minimum too
+  period: 2021-01
+  input:
+    people:
+      ssi_parent: {age: 35, receives_ssi: true}
+      ssi_child: {age: 8, receives_ssi: true}
+      ssi_adult: {age: 40, receives_ssi: true}
+      or_parent: {age: 30}
+      or_child: {age: 5}
+      wa_parent: {age: 30}
+      wa_child: {age: 5}
+    marital_units:
+      ssi_parent: {members: [ssi_parent]}
+      ssi_child: {members: [ssi_child]}
+      ssi_adult: {members: [ssi_adult]}
+      or_parent: {members: [or_parent]}
+      or_child: {members: [or_child]}
+      wa_parent: {members: [wa_parent]}
+      wa_child: {members: [wa_child]}
+    tax_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    spm_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    households:
+      ssi_family: {members: [ssi_parent, ssi_child], state_code: OR}
+      ssi_single: {members: [ssi_adult], state_code: OR}
+      or_family: {members: [or_parent, or_child], state_code: OR}
+      wa_family: {members: [wa_parent, wa_child], state_code: WA}
+  output:
+    # The SSI recipients leave the need group (OAR 461-110-0530), so nobody is
+    # left to pay. The Oregon family of two gets the $432 standard.
+    or_tanf_need_group_size: [0, 0, 2, 0]
+    or_tanf_countable_income_eligible: [true, true, true, false]
+    or_tanf_adjusted_income_eligible: [true, true, true, false]
+    or_tanf_eligible: [false, false, true, false]
+    or_tanf: [0, 0, 432, 0]

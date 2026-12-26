@@ -1,5 +1,5 @@
 # Oregon TANF Benefit Amount (OAR 461-155-0030, OAR 461-165-0060)
-# Benefit = Payment Standard - Adjusted Income
+# Benefit = payment standard minus adjusted income after applicable proration.
 # Minimum benefit is $10; amounts below $10 are not issued
 
 - name: Ineligible household receives zero benefit
@@ -92,3 +92,288 @@
     or_tanf_adjusted_income: 0
   output:
     or_tanf: 339
+
+- name: Citizen child with an ineligible noncitizen parent receives the child-only grant
+  # One benefit-group member in a two-person household gives $228 - $0 = $228.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 0
+      child:
+        age: 5
+        immigration_status: CITIZEN
+        employment_income_before_lsr: 0
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_tanf: 228
+    or_tanf_adjusted_income: 0
+    or_tanf_eligible: true
+
+- name: Prorate the excluded parent's adjusted earnings
+  # $4,800 / 12 × 0.50 × (1 / 2) = $100. Grant: $228 - $100 = $128.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 4800}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 128}
+
+- name: Grant prorates only the ineligible noncitizen's income
+  # $400 wages leave $200 after the deduction. Prorate that to $100 (1 / 2).
+  # The child's $60 of unearned income counts in full. $228 - $100 - $60 = $68.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 4800}
+      child: {age: 5, immigration_status: CITIZEN, tanf_gross_unearned_income: 60}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 68}
+
+- name: Fractional grants round down before and after July 2023
+  # June: $432 - $421.50 = $10.50, rounded down to $10.
+  # July: $432 - $421.25 = $10.75, rounded down to $10.
+  period: 2023-06
+  input:
+    state_code:
+      2023: OR
+    or_tanf_eligible:
+      2023-06: true
+      2023-07: true
+    or_tanf_payment_standard:
+      2023-06: 432
+      2023-07: 432
+    or_tanf_adjusted_income:
+      2023-06: 421.50
+      2023-07: 421.25
+  output:
+    or_tanf:
+      2023-06: 10
+      2023-07: 10
+
+- name: An exact twenty dollar grant survives cent-valued income
+  # $432 - (50% × $599.20 + $112.40) = $20.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 7190.40}
+        social_security_survivors: {2026: 1348.80}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OR}
+  output:
+    or_tanf_eligible: true
+    or_tanf: 20
+
+- name: Clamp the grant at zero and at the payment standard
+  # $432 - (-$1) = $433, capped at $432.
+  # $432 - $432 = $0. $432 - $433 = -$1, floored at $0.
+  period: 2026-09
+  input:
+    state_code: {2026: OR}
+    or_tanf_eligible: {2026-09: true, 2026-10: true, 2026-11: true}
+    or_tanf_payment_standard: {2026-09: 432, 2026-10: 432, 2026-11: 432}
+    or_tanf_adjusted_income: {2026-09: -1, 2026-10: 432, 2026-11: 433}
+  output:
+    or_tanf: {2026-09: 432, 2026-10: 0, 2026-11: 0}
+
+- name: Exact ten and twenty dollar grants survive cent-valued income
+  # October: $432 - ($331.95 + 50% x $180.10) = $432 - $422 = $10.
+  # November: $432 - ($311.95 + 50% x $200.10) = $432 - $412 = $20.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        tanf_gross_earned_income: {2026-10: 180.10, 2026-11: 200.10}
+        tanf_gross_unearned_income: {2026-10: 331.95, 2026-11: 311.95}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-10: true, 2026-11: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: OR}}
+  output:
+    or_tanf_eligible: {2026-10: true, 2026-11: true}
+    or_tanf: {2026-10: 10, 2026-11: 20}
+
+- name: An SSI recipient's other income does not reduce the grant
+  # The parent leaves the need group, so the $230 doesn't count.
+  # One child in a 2-person household gives $228 - $0 = $228.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, ssi: 784, tanf_gross_unearned_income: 230}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_countable_income: 0
+    or_tanf_payment_standard: 228
+    or_tanf: 228
+
+- name: An SSI recipient's other income does not count toward the Exit Limit Increase
+  # The need group is the working parent and the child: $300 < $864.
+  # $432 - 50% x $300 = $282.
+  period: 2026-01
+  input:
+    people:
+      ssi_parent: {age: 35, ssi: 414, tanf_gross_unearned_income: 600}
+      working_parent: {age: 36, employment_income_before_lsr: 3600}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [ssi_parent, working_parent, child]
+        is_tanf_enrolled: true
+        spm_unit_cash_assets: 0
+    households:
+      home: {members: [ssi_parent, working_parent, child], state_code: OR}
+  output:
+    or_tanf_countable_income: 300
+    or_tanf_eli_income_eligible: true
+    or_tanf: 282
+
+- name: Each child's support disregard applies before proration
+  # Each child keeps $50. The other $100 belongs to the ineligible child and
+  # counts at 3 / 4 = $75. $506 - $75 = $431.
+  period: 2026-01
+  input:
+    people:
+      first_parent: {age: 32, immigration_status: CITIZEN}
+      second_parent: {age: 33, immigration_status: CITIZEN}
+      citizen_child: {age: 8, immigration_status: CITIZEN, child_support_received: 600}
+      ineligible_child: {age: 5, immigration_status: UNDOCUMENTED, child_support_received: 1800}
+    spm_units:
+      family:
+        members: [first_parent, second_parent, citizen_child, ineligible_child]
+        spm_unit_cash_assets: 0
+    households:
+      home:
+        members: [first_parent, second_parent, citizen_child, ineligible_child]
+        state_code: OR
+  output:
+    or_tanf_payment_standard: 506
+    or_tanf_child_support_disregard: 100
+    or_tanf: 431
+
+- name: Child-only grants use the benefit group and prorate the parent's income
+  # One child in a 2-person household gives $228.
+  # October: $228 - $219 = $9, below the $10 minimum.
+  # November, enrolled: countable $426 < $864. The parent's $424 counts at
+  # 1 / 2 = $212 and the child's $2 of wages at $1. $228 - $212 - $1 = $15.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: UNDOCUMENTED}
+        tanf_gross_unearned_income: {2026-10: 0, 2026-11: 424}
+      child:
+        age: {2026: 17}
+        immigration_status: {2026: CITIZEN}
+        tanf_gross_earned_income: {2026-10: 0, 2026-11: 2}
+        tanf_gross_unearned_income: {2026-10: 219, 2026-11: 0}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: {2026: 0}
+        is_tanf_enrolled: {2026-10: false, 2026-11: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: OR}}
+  output:
+    or_tanf_payment_standard: {2026-10: 228, 2026-11: 228}
+    or_tanf_eligible: {2026-10: false, 2026-11: true}
+    or_tanf: {2026-10: 0, 2026-11: 15}
+
+- name: A nonparent caretaker who stays out of the group leaves a child-only grant
+  # OAR 461-110-0530 leaves out a caretaker who "chooses not to be included in
+  # the need group". One child in a home of two gets $228.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, immigration_status: CITIZEN, or_tanf_excluded_caretaker: true}
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: OR}
+  output:
+    or_tanf_need_group_size: 1
+    or_tanf: 228
+
+- name: The pension of a caretaker who stays out of the group does not reduce the grant
+  # Her $300 a month leaves with her. The child still gets $228.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, immigration_status: CITIZEN, or_tanf_excluded_caretaker: true, pension_income: 3_600}
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: OR}
+  output:
+    or_tanf_countable_income: 0
+    or_tanf: 228
+
+- name: May 2018 prorates the ineligible parent's adjusted wages
+  # $4,800 / 12 × 50% = $200. One child in a home of two gets $228 - $200 × 1/2 = $128.
+  period: 2018-05
+  input:
+    people:
+      parent: {age: {2018: 30}, immigration_status: {2018: UNDOCUMENTED}, employment_income_before_lsr: {2018: 4_800}}
+      child: {age: {2018: 5}, immigration_status: {2018: CITIZEN}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2018: OR}}
+  output: {or_tanf: 128}
+
+- name: June 2019 excludes a parent receiving SSI
+  # One child in a home of two after excluding the parent gets $228 - $0 = $228.
+  period: 2019-06
+  input:
+    people:
+      parent: {age: {2019: 30}, receives_ssi: true, ssi: 0}
+      child: {age: {2019: 5}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2019: OR}}
+  output: {or_tanf: 228}

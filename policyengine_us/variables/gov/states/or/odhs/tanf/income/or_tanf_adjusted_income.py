@@ -16,6 +16,10 @@ class or_tanf_adjusted_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf.income
         countable_income = spm_unit("or_tanf_countable_income", period)
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        person = spm_unit.members
+        gross_earned = spm_unit.sum(
+            person("tanf_gross_earned_income", period)
+            * person("or_tanf_need_group_member", period)
+        )
         earned_income_disregard = gross_earned * p.earned_income_disregard_rate
         return max_(countable_income - earned_income_disregard, 0)

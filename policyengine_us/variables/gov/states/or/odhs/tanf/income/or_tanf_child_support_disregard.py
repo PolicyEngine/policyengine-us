@@ -12,8 +12,11 @@ class or_tanf_child_support_disregard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
-        child_support_received = add(spm_unit, period, ["child_support_received"])
         person = spm_unit.members
+        counts = person("or_tanf_need_group_member", period)
+        child_support_received = spm_unit.sum(
+            person("child_support_received", period) * counts
+        )
         age = person("age", period.this_year)
         is_child = age < p.age_threshold.minor_child
         num_children = spm_unit.sum(is_child)

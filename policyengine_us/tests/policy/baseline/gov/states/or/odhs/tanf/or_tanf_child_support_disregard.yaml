@@ -270,3 +270,52 @@
         state_code: OR
   output:
     or_tanf_child_support_disregard: 0
+
+- name: An SSI child still counts for the disregard of support recorded for the parent
+  # One child: 1 x $50 = $50. The need group is the parent alone:
+  # $339 - ($100 - $50) = $289.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, child_support_received: 1_200}
+      child: {age: 5, ssi: 500}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: 50
+    or_tanf: 289
+
+- name: An SSI child and another child both count for the disregard
+  # Two children: 2 x $50 = $100. The need group is the parent and one child:
+  # $432 - ($100 - $100) = $432.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, child_support_received: 1_200}
+      ssi_child: {age: 5, ssi: 500}
+      other_child: {age: 7}
+    spm_units:
+      family: {members: [parent, ssi_child, other_child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, ssi_child, other_child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: 100
+    or_tanf: 432
+
+- name: Support recorded for an SSI child is not counted or disregarded
+  # The child's $100 leaves with the child, so $0 is left to disregard.
+  # $339 - $0 = $339.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, ssi: 500, child_support_received: 1_200}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: 0
+    or_tanf: 339

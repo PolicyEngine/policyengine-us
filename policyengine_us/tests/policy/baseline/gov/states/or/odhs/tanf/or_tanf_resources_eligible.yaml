@@ -103,10 +103,10 @@
   period: 2026-01
   input:
     people:
-      parent_a: {age: 30, is_citizen_or_legal_immigrant: true}
-      child_a: {age: 5}
-      parent_b: {age: 31, is_citizen_or_legal_immigrant: true}
-      child_b: {age: 6}
+      parent_a: {age: 30, immigration_status: CITIZEN}
+      child_a: {age: 5, immigration_status: CITIZEN}
+      parent_b: {age: 31, immigration_status: CITIZEN}
+      child_b: {age: 6, immigration_status: CITIZEN}
     spm_units:
       family_a:
         members: [parent_a, child_a]

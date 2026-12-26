@@ -1,0 +1,50 @@
+# Oregon TANF child support disregard by person (OAR 461-145-0080)
+
+- name: Each child's own support uses the disregard first
+  # The unit's disregard is 2 x $50 = $100. Each child has at least $50.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32}
+      first_child: {age: 8, child_support_received: 600}
+      second_child: {age: 5, child_support_received: 1800}
+    spm_units:
+      family: {members: [parent, first_child, second_child]}
+    households:
+      home: {members: [parent, first_child, second_child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard_person: [0, 50, 50]
+
+- name: What the children do not use covers support recorded for the parent
+  # The unit's disregard is $100. The first child's $30 uses $30 of it and the
+  # other $70 covers the parent's $100.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, child_support_received: 1200}
+      first_child: {age: 8, child_support_received: 360}
+      second_child: {age: 5}
+    spm_units:
+      family: {members: [parent, first_child, second_child]}
+    households:
+      home: {members: [parent, first_child, second_child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard_person: [70, 30, 0]
+
+- name: Five children share the 200 dollar maximum
+  # Each child has $50 of support. The unit's disregard is $200: $40 each.
+  period: 2026-01
+  input:
+    people:
+      child_1: {age: 1, child_support_received: 600}
+      child_2: {age: 2, child_support_received: 600}
+      child_3: {age: 3, child_support_received: 600}
+      child_4: {age: 4, child_support_received: 600}
+      child_5: {age: 5, child_support_received: 600}
+      parent: {age: 32}
+    spm_units:
+      family: {members: [child_1, child_2, child_3, child_4, child_5, parent]}
+    households:
+      home: {members: [child_1, child_2, child_3, child_4, child_5, parent], state_code: OR}
+  output:
+    or_tanf_child_support_disregard_person: [40, 40, 40, 40, 40, 0]
