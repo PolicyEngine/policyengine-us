@@ -378,10 +378,11 @@
     # a: $63,529.79 - $4,488.24 + $22,244.82 - $1,571.55 + $660.18 =
     # $80,375.00.
     # b: $52,915.98 - $3,738.39 + $32,898.58 - $2,324.21 + $623.05 =
-    # $80,375.01.
+    # $80,375.01. The lines of Schedule SE give $3,738.40 and $80,375.00. The
+    # stored total, $80,375.00, decides.
     # c: $58,407.98 - $4,126.39 + $27,466.46 - $1,940.44 + $567.40 =
     # $80,375.01.
-    marketplace_csr_category: [AV_73, NONE, NONE]
+    marketplace_csr_category: [AV_73, AV_73, NONE]
 
 - name: Eight-person families around 250 percent of poverty
   period: 2026
@@ -505,3 +506,332 @@
     # down for immigration status.
     aca_ptc_below_fpl_immigration_exception: [true, false]
     marketplace_csr_category: [AV_94, NONE]
+
+- name: Households of one, two and four people exactly at 150 percent of poverty
+  period: 2026
+  input:
+    people:
+      a1: {age: 62, is_tax_unit_head: true, employment_income: 14_973.42, taxable_interest_income: 543.53, qualified_dividend_income: 7_958.05}
+      b1: {age: 62, is_tax_unit_head: true, employment_income: 12_925.40, taxable_interest_income: 254.23}
+      b2: {age: 41, is_tax_unit_spouse: true, employment_income: 18_545.37}
+      c1: {age: 62, is_tax_unit_head: true, taxable_public_pension_income: 21_163.21, taxable_private_pension_income: 17_419.13, taxable_interest_income: 266.42, tax_exempt_interest_income: 9_376.24}
+      c2: *spouse
+      c3: *child
+      c4: *child
+    tax_units:
+      a: {members: [a1], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+      b: {members: [b1, b2], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      c: {members: [c1, c2, c3, c4], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1], state_code: TX}
+      b: {members: [b1, b2], state_code: TX}
+      c: {members: [c1, c2, c3, c4], state_code: TX}
+  output:
+    # The poverty lines are $15,650, $21,150 and $32,150.
+    # a: $14,973.42 + $543.53 + $7,958.05 = $23,475.00.
+    # b: $12,925.40 + $18,545.37 + $254.23 = $31,725.00.
+    # c: $21,163.21 + $17,419.13 + $266.42 + $9,376.24 = $48,225.00. The
+    # stored total rounds to $48,225.01, in the 87 percent tier.
+    marketplace_csr_category: [AV_94, AV_94, AV_94]
+
+- name: Households of one, two and four people exactly at 200 percent of poverty
+  period: 2026
+  input:
+    people:
+      a1: {age: 62, is_tax_unit_head: true, employment_income: 22_555.87, taxable_private_pension_income: 8_699.80, taxable_interest_income: 44.33}
+      b1: {age: 62, is_tax_unit_head: true, taxable_public_pension_income: 18_521.13, taxable_private_pension_income: 16_511.21, taxable_interest_income: 226.92, tax_exempt_interest_income: 7_040.74}
+      b2: *spouse
+      c1: {age: 62, is_tax_unit_head: true, taxable_public_pension_income: 22_093.46, taxable_private_pension_income: 20_173.38, taxable_interest_income: 249.28, tax_exempt_interest_income: 21_783.88}
+      c2: *spouse
+      c3: *child
+      c4: *child
+    tax_units:
+      a: {members: [a1], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+      b: {members: [b1, b2], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      c: {members: [c1, c2, c3, c4], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1], state_code: TX}
+      b: {members: [b1, b2], state_code: TX}
+      c: {members: [c1, c2, c3, c4], state_code: TX}
+  output:
+    # a: $22,555.87 + $8,699.80 + $44.33 = $31,300.00.
+    # b: $18,521.13 + $16,511.21 + $226.92 + $7,040.74 = $42,300.00.
+    # c: $22,093.46 + $20,173.38 + $249.28 + $21,783.88 = $64,300.00.
+    # The stored totals of b and c round to a cent more, in the 73 percent tier.
+    marketplace_csr_category: [AV_87, AV_87, AV_87]
+
+- name: Households of one, two and four people exactly at 250 percent of poverty
+  period: 2026
+  input:
+    people:
+      a1: {age: 62, is_tax_unit_head: true, employment_income: 19_094.87, taxable_private_pension_income: 8_558.36, qualified_dividend_income: 11_324.23, taxable_interest_income: 147.54}
+      b1: {age: 62, is_tax_unit_head: true, taxable_public_pension_income: 25_814.21, taxable_private_pension_income: 17_922.13, taxable_interest_income: 360.17, tax_exempt_interest_income: 8_778.49}
+      b2: *spouse
+      c1: {age: 62, is_tax_unit_head: true, taxable_public_pension_income: 36_014.51, taxable_private_pension_income: 30_759.02, taxable_interest_income: 160.27, tax_exempt_interest_income: 13_441.20}
+      c2: *spouse
+      c3: *child
+      c4: *child
+    tax_units:
+      a: {members: [a1], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+      b: {members: [b1, b2], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      c: {members: [c1, c2, c3, c4], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1], state_code: TX}
+      b: {members: [b1, b2], state_code: TX}
+      c: {members: [c1, c2, c3, c4], state_code: TX}
+  output:
+    # a: $19,094.87 + $8,558.36 + $11,324.23 + $147.54 = $39,125.00.
+    # b: $25,814.21 + $17,922.13 + $360.17 + $8,778.49 = $52,875.00.
+    # c: $36,014.51 + $30,759.02 + $160.27 + $13,441.20 = $80,375.00.
+    # The stored totals of b and c round to a cent more, above the limit.
+    marketplace_csr_category: [AV_73, AV_73, AV_73]
+
+# The next nine cases enter a total, or a part that the model works out, or give a
+# filing child a deduction. The stored household income sets the lawful tier in
+# each. The other entries alone would give another one.
+- name: Entered gross income sets the tier at 100 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 15_649.91, irs_gross_income: 15_650}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # The entered $15,650 is the poverty line. The wages alone are nine cents
+    # below it, where there is no reduction.
+    marketplace_csr_category: AV_94
+
+- name: Entered gross income sets the tier above 200 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 31_300, irs_gross_income: 31_300.09}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # $15,650 x 2 = $31,300. The entered income is nine cents above it, the wages
+    # are at it.
+    marketplace_csr_category: AV_73
+
+- name: Entered taxable wages set the tier at 200 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 31_300.09, irs_employment_income: 31_300}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # The entered taxable wages are at the limit, the gross wages nine cents above.
+    marketplace_csr_category: AV_87
+
+- name: Entered deductions set the tier at 200 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 31_300.09}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER, above_the_line_deductions: 0.09}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # $31,300.09 - $0.09 = $31,300.00, at the limit.
+    marketplace_csr_category: AV_87
+
+- name: Entered taxable disability benefits set the tier above 200 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 31_300, taxable_disability_benefits: 0.09}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # $31,300.00 + $0.09 = $31,300.09, above the limit. 26 U.S.C. 105(a) taxes
+    # disability benefits that the employer paid for.
+    marketplace_csr_category: AV_73
+
+- name: Entered tax-exempt disability benefits don't count at 150 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 23_475, disability_benefits: 0.09, taxable_disability_benefits: 0}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # $15,650 x 1.5 = $23,475. 26 U.S.C. 104(a)(3) leaves the nine cents out.
+    marketplace_csr_category: AV_94
+
+- name: A filing child's savings withdrawal penalty brings income to 200 percent of poverty
+  period: 2026
+  input:
+    people:
+      a1: {age: 40, is_tax_unit_head: true, employment_income: 33_300}
+      a2: {age: 41, is_tax_unit_spouse: true}
+      a3: {age: 17, is_tax_unit_dependent: true, employment_income: 20_000.09, early_withdrawal_penalty: 0.09}
+    tax_units:
+      a: {members: [a1, a2, a3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1, a2, a3], state_code: TX}
+  output:
+    # $26,650 x 2 = $53,300. The child must file and deducts the penalty on their
+    # own return (26 U.S.C. 62(a)(9)): $33,300 + $20,000.09 - $0.09 = $53,300.00.
+    marketplace_csr_category: AV_87
+
+- name: A filing child's capital loss brings income to 200 percent of poverty
+  period: 2026
+  input:
+    people:
+      a1: {age: 40, is_tax_unit_head: true, employment_income: 33_300}
+      a2: {age: 41, is_tax_unit_spouse: true}
+      a3: {age: 17, is_tax_unit_dependent: true, employment_income: 20_000.09, short_term_capital_gains: -0.09}
+    tax_units:
+      a: {members: [a1, a2, a3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1, a2, a3], state_code: TX}
+  output:
+    # The child deducts the loss on their own return (26 U.S.C. 1211(b)):
+    # $33,300 + $20,000.09 - $0.09 = $53,300.00.
+    marketplace_csr_category: AV_87
+
+- name: A filing child's entered modified income puts the family above 250 percent of poverty
+  period: 2026
+  input:
+    people:
+      a1: {age: 40, is_tax_unit_head: true, employment_income: 46_625, medicaid_magi_person: 46_625}
+      a2: {age: 41, is_tax_unit_spouse: true}
+      a3: {age: 17, is_tax_unit_dependent: true, employment_income: 20_000, medicaid_magi_person: 20_000.09}
+    tax_units:
+      a: {members: [a1, a2, a3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1, a2, a3], state_code: TX}
+  output:
+    # $26,650 x 2.5 = $66,625. $46,625 + the entered $20,000.09 = $66,625.09.
+    marketplace_csr_category: NONE
+
+- name: Half of the self-employment tax can end a cent apart on Schedule SE
+  period: 2026
+  input:
+    people:
+      a1: {age: 40, is_tax_unit_head: true, self_employment_income: 67_956.80}
+      a2: {age: 41, is_tax_unit_spouse: true, self_employment_income: 17_418.20, taxable_interest_income: 1_031.56}
+      a3: *child
+      a4: *child
+      b1: {age: 40, is_tax_unit_head: true, self_employment_income: 59_167.56}
+      b2: {age: 41, is_tax_unit_spouse: true, self_employment_income: 22_518.23, taxable_interest_income: 4_460.13}
+      b3: *child
+      b4: *child
+      c1: {age: 40, is_tax_unit_head: true, self_employment_income: 62_908.09}
+      c2: {age: 41, is_tax_unit_spouse: true, self_employment_income: 22_466.91, taxable_interest_income: 1_031.56}
+      c3: *child
+      c4: *child
+    tax_units:
+      a: {members: [a1, a2, a3, a4], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      b: {members: [b1, b2, b3, b4], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      c: {members: [c1, c2, c3, c4], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1, a2, a3, a4], state_code: TX}
+      b: {members: [b1, b2, b3, b4], state_code: TX}
+      c: {members: [c1, c2, c3, c4], state_code: TX}
+  output:
+    # Schedule SE rounds on lines 4a, 10, 11 and 13. $32,150 x 2.5 = $80,375.
+    # a: half of the exact tax gives $67,956.80 - $4,801.00 + $17,418.20 -
+    # $1,230.56 + $1,031.56 = $80,375.00, the lines $4,800.99 and $80,375.01. The
+    # stored total, $80,375.01, decides.
+    # b: half of the exact tax gives $59,167.56 - $4,180.05 + $22,518.23 -
+    # $1,590.86 + $4,460.13 = $80,375.01, the lines $4,180.06 and $80,375.00. The
+    # stored total, $80,375.00, decides.
+    # c: both give $62,908.09 - $4,444.32 + $22,466.91 - $1,587.24 + $1,031.56 =
+    # $80,375.00. The stored total is a cent more.
+    marketplace_csr_category: [NONE, AV_73, AV_73]
+
+- name: 2014 coverage at and one cent above each limit
+  period: 2014
+  input:
+    people:
+      a: *enrollee
+      b: *enrollee
+      c: *enrollee
+      d: *enrollee
+      e: *enrollee
+      f: *enrollee
+      g: *enrollee
+      h: {<<: *enrollee, immigration_status: TPS}
+      i: {<<: *enrollee, immigration_status: REFUGEE, pays_aca_premium: false, person_receives_aca: false, is_aca_marketplace_enrollee: false, is_aca_ptc_eligible: false, is_aca_ptc_eligible_before_premium: false}
+    tax_units:
+      a: {<<: *single, members: [a], aca_magi: 11_490}
+      b: {<<: *single, members: [b], aca_magi: 17_235}
+      c: {<<: *single, members: [c], aca_magi: 17_235.01}
+      d: {<<: *single, members: [d], aca_magi: 22_980}
+      e: {<<: *single, members: [e], aca_magi: 22_980.01}
+      f: {<<: *single, members: [f], aca_magi: 28_725}
+      g: {<<: *single, members: [g], aca_magi: 28_725.01}
+      h: {<<: *single, members: [h], aca_magi: 9_200}
+      i: {<<: *single, members: [i], aca_magi: 8_000}
+    households:
+      a: {members: [a], state_code: TX}
+      b: {members: [b], state_code: TX}
+      c: {members: [c], state_code: TX}
+      d: {members: [d], state_code: TX}
+      e: {members: [e], state_code: TX}
+      f: {members: [f], state_code: TX}
+      g: {members: [g], state_code: TX}
+      h: {members: [h], state_code: TX}
+      i: {members: [i], state_code: TX}
+  output:
+    # $11,490 x 1.5 = $17,235, x 2 = $22,980 and x 2.5 = $28,725.
+    # h: under the poverty line with temporary protected status, 45 CFR
+    # 155.305(g)(2)(i).
+    # i: a refugee without coverage or the credit's conditions.
+    marketplace_csr_category: [AV_94, AV_94, AV_87, AV_87, AV_73, AV_73, NONE, AV_94, NONE]
+
+- name: 2014 immigration exception leaves out people whom Medicaid's status rules accept
+  period: 2014
+  input:
+    people:
+      a: {<<: *enrollee, immigration_status: REFUGEE}
+      b: {<<: *enrollee, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 6}
+      c: {<<: *enrollee, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      d: {<<: *enrollee, immigration_status: TPS, years_since_us_entry: 6}
+    tax_units:
+      a: {<<: *single, members: [a], aca_magi: 8_000}
+      b: {<<: *single, members: [b], aca_magi: 8_000}
+      c: {<<: *single, members: [c], aca_magi: 8_000}
+      d: {<<: *single, members: [d], aca_magi: 8_000}
+    households:
+      a: {members: [a], state_code: TX}
+      b: {members: [b], state_code: TX}
+      c: {members: [c], state_code: TX}
+      d: {members: [d], state_code: TX}
+  output:
+    # 8 U.S.C. 1613 bars qualified immigrants from Medicaid for five years, but not
+    # refugees. Temporary protected status isn't a qualified status (8 U.S.C.
+    # 1641(b)).
+    aca_ptc_below_fpl_immigration_exception: [false, false, true, true]
+    marketplace_csr_category: [NONE, NONE, AV_94, AV_94]
+
+- name: 2014 immigration exception follows an entered Medicaid status test
+  period: 2014
+  input:
+    people:
+      a: {<<: *enrollee, immigration_status: REFUGEE, is_medicaid_immigration_status_eligible: true, aca_advance_ptc_paid_on_eligible_estimate: true}
+      b: {<<: *enrollee, immigration_status: TPS, is_medicaid_immigration_status_eligible: false}
+    tax_units:
+      a: {<<: *single, members: [a], aca_magi: 8_000}
+      b: {<<: *single, members: [b], aca_magi: 8_000}
+    households:
+      a: {members: [a], state_code: TX}
+      b: {members: [b], state_code: TX}
+  output:
+    # a: advance payments on an eligible estimate are an exception of their own
+    # (26 CFR 1.36B-2(b)(6)).
+    aca_ptc_below_fpl_immigration_exception: [false, true]
+    aca_ptc_below_fpl_exception: [true, true]
