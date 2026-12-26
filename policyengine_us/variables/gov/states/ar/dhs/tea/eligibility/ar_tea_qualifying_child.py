@@ -39,8 +39,8 @@ class ar_tea_qualifying_child(Variable):
         )
         return (
             age_eligible
-            & lives_with_parent_or_relative(person, period, p.child_age_limit)
-            & person("ar_tea_immigration_status_eligible", period.this_year)
+            & lives_with_parent_or_relative(person, period, p)
+            & person("ar_tea_immigration_status_eligible", period)
             & ~receives_ssi(person, period)
             & ~outside_minor_parent_application(person, period)
         )

@@ -1,0 +1,766 @@
+# 7 CFR 273.8(e)(17) excludes the resources of "a household member who receives
+# SSI or PA benefits". The sibling is outside the TEA unit and receives none, and
+# 7 CFR 273.2(j)(2)(i) asks that "all members" receive them. $20,000 is above the
+# limit of $2,750.
+- name: A grown sibling outside the TEA unit has 20000 dollars
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 22, person_id: 3, parent_1_id: 1, bank_account_assets: 20_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap_countable_resources: 20_000
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# $3,000 + $162 = $3,162 is above the gross income limit for three, $2,694.
+- name: A grown sibling outside the TEA unit earns 3000 dollars a month
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 22, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 36_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# The sibling's $17,000 is above the limit of $2,750.
+- name: A sibling of 23 outside the TEA unit has 17000 dollars
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 33, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 0
+
+# $3,000 + $162 = $3,162 is above the gross income limit for three, $2,694.
+- name: A sibling of 23 outside the TEA unit earns 3000 dollars a month
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 37, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 36_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 0
+
+# The household passes the ordinary tests. $162 - $198 is below zero, so it gets
+# the maximum for three, $766.
+- name: A grown sibling outside the TEA unit has nothing
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 22, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 766
+
+# The parent isn't a SNAP member, and the child receives TEA. So everybody in the
+# SNAP household receives cash assistance.
+- name: An undocumented parent has 2900 dollars and a child on TEA
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, immigration_status: UNDOCUMENTED, bank_account_assets: 2_900}
+      child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 81
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
+
+# One member receives SSI and the other TEA.
+- name: A parent on SSI has a child on TEA
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, receives_ssi: true}
+      child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 81
+    meets_snap_categorical_eligibility: true
+
+# The entries show no parent, so the model finds no TEA unit. The family says that it
+# receives cash assistance, and that counts for everybody.
+- name: A family enters its cash assistance without saying whose child it is
+  period: 2024-01
+  input:
+    people:
+      adult: {age: 36, bank_account_assets: 2_900}
+      child: {age: 7}
+    tax_units:
+      t1: {members: [adult]}
+      t2: {members: [child]}
+    marital_units:
+      m1: {members: [adult]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: true}
+    households:
+      home: {members: [adult, child], state_code: AR}
+  output:
+    ar_tea: 0
+    snap_countable_resources: 0
+    meets_snap_categorical_eligibility: true
+
+# The child qualifies from March 2024 (Pub. L. 118-42, division G, section 209(f)). In January and February
+# nobody is authorized to receive TEA, so the sibling's $17,000 counts and is above $2,750. From March
+# the sibling is outside the TEA unit, and it counts too.
+- name: A grant that starts in March does not exempt savings in January
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: {2024-01: 0, 2024-02: 0, 2024-03: 162, 2024-12: 162}
+    snap_countable_resources: {2024-01: 17_000, 2024-02: 17_000, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: false, 2024-02: false, 2024-03: false}
+    snap: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-12: 0}
+
+# The same family with a sibling of 24 who has nothing.
+- name: A grant that starts in March does not exempt savings in January beside two siblings
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+      other_sibling: {age: 24, person_id: 4, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling, other_sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+      m4: {members: [other_sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling, other_sibling]}
+    households:
+      home: {members: [parent, child, sibling, other_sibling], state_code: AR}
+  output:
+    ar_tea: {2024-01: 0, 2024-02: 0, 2024-03: 162}
+    snap: {2024-01: 0, 2024-02: 0, 2024-03: 0}
+
+# In January the parent's $2,900 is above $2,750. From March both receive TEA.
+- name: A parent has 2900 dollars and a grant that starts in March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, bank_account_assets: 2_900}
+      child: {age: 9, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    snap_countable_resources: {2024-01: 2_900, 2024-02: 2_900, 2024-03: 0}
+    meets_snap_categorical_eligibility: {2024-01: false, 2024-02: false, 2024-03: true}
+    is_snap_eligible: {2024-01: false, 2024-02: false, 2024-03: true}
+
+# The family enters $1,620 of TANF for the year. That doesn't say which months it covers. In January the
+# model finds no TEA child and can't tell whom it covers, so it counts for everybody.
+- name: A family enters its TANF for the year in which a child qualifies from March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: {2024: 1_620}}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: {2024-01: 0, 2024-03: 162}
+    snap_countable_resources: {2024-01: 0, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: true, 2024-03: false}
+
+# The same for an amount entered in tanf_if_takes_up.
+- name: A family enters its TANF before take-up for the year in which a child qualifies from March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf_if_takes_up: {2024: 1_620}}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    snap_countable_resources: {2024-01: 0, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: true, 2024-03: false}
+
+# The family says that it receives TANF in January and not in February. That counts for everybody in January.
+- name: A family reports TANF in January and its grant starts in March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], receives_tanf: {2024-01: true, 2024-02: false}}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    snap_countable_resources: {2024-01: 0, 2024-02: 17_000, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: true, 2024-02: false, 2024-03: false}
+
+# 7 CFR 273.10(c)(2)(i) counts income "only in the month it is expected to be received". Until June there is no
+# grant, and $2,640 is within the gross limit of $2,694: $2,640 x 80% - $198 = $1,914, and $766 - $575 = $191.
+# From July the $204 counts: $204 - $198 = $6, and $766 - $2 = $764.
+- name: Wages stop in July and the grant starts
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, tanf_gross_earned_income: {2024-01: 2_640, 2024-02: 2_640, 2024-03: 2_640, 2024-04: 2_640, 2024-05: 2_640, 2024-06: 2_640, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 2_640, 2024-02: 2_640, 2024-03: 2_640, 2024-04: 2_640, 2024-05: 2_640, 2024-06: 2_640, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+      child: {age: 9}
+      other_child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child, other_child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other_child]}
+    spm_units:
+      unit: {members: [parent, child, other_child]}
+    households:
+      home: {members: [parent, child, other_child], state_code: AR}
+  output:
+    ar_tea: {2024-06: 0, 2024-07: 204}
+    snap_unearned_income: {2024-06: 0, 2024-07: 204}
+    meets_snap_categorical_eligibility: {2024-06: false, 2024-07: true}
+    snap: {2024-01: 191, 2024-06: 191, 2024-07: 764}
+
+# The same amounts the other way round.
+- name: Wages start in July and the grant stops
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, tanf_gross_earned_income: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 2_640, 2024-08: 2_640, 2024-09: 2_640, 2024-10: 2_640, 2024-11: 2_640, 2024-12: 2_640}, snap_earned_income_person: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 2_640, 2024-08: 2_640, 2024-09: 2_640, 2024-10: 2_640, 2024-11: 2_640, 2024-12: 2_640}}
+      child: {age: 9}
+      other_child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child, other_child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other_child]}
+    spm_units:
+      unit: {members: [parent, child, other_child]}
+    households:
+      home: {members: [parent, child, other_child], state_code: AR}
+  output:
+    ar_tea: {2024-06: 204, 2024-07: 0}
+    snap_unearned_income: {2024-06: 204, 2024-07: 0}
+    snap: {2024-06: 764, 2024-07: 191, 2024-09: 191}
+
+# An amount entered for the year doesn't say which months it covers. $1,224 / 12 = $102 counts in each month.
+- name: Wages stop in July and the family enters its TANF for the year
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 36, tanf_gross_earned_income: {2024-01: 2_640, 2024-02: 2_640, 2024-03: 2_640, 2024-04: 2_640, 2024-05: 2_640, 2024-06: 2_640, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 2_640, 2024-02: 2_640, 2024-03: 2_640, 2024-04: 2_640, 2024-05: 2_640, 2024-06: 2_640, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+      child: {age: 9}
+      other_child: {age: 7}
+    tax_units:
+      t1: {members: [parent, child, other_child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other_child]}
+    spm_units:
+      unit: {members: [parent, child, other_child], tanf: {2024: 1_224}}
+    households:
+      home: {members: [parent, child, other_child], state_code: AR}
+  output:
+    snap_unearned_income: {2024-06: 102, 2024-07: 102}
+    meets_snap_categorical_eligibility: {2024-06: true, 2024-07: true}
+
+# The child's second id is left out. If he is the father, he belongs to the TEA unit, everybody receives TEA, and
+# his savings don't count. If he is an uncle, his $2,900 is above $2,750. The entries are the same, so the
+# household counts as categorically eligible. $162 - $198 is below zero: the maximum for three, $766.
+- name: A man of 40 who may be the father has 2900 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3, bank_account_assets: 2_900}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea_may_be_unshown_parent: [false, false, true]
+    ar_tea: 162
+    meets_snap_categorical_eligibility: true
+    snap: 766
+
+# He is in the unit. $204 - $198 = $6, and $766 - $2 = $764.
+- name: The child's second id names a father of 40 with 2900 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 3}
+      man: {age: 40, person_id: 3, bank_account_assets: 2_900}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea: 204
+    meets_snap_categorical_eligibility: true
+    snap: 764
+
+# The uncle receives no TEA, so his $2,900 counts and is above $2,750.
+- name: The child's second id names a father elsewhere and an uncle has 2900 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 92}
+      man: {age: 40, person_id: 3, bank_account_assets: 2_900}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea_may_be_unshown_parent: [false, false, false]
+    ar_tea: 162
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# $3,000 is within TEA's limit, so a father would keep the grant.
+- name: A man of 40 who may be the father has 3000 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3, bank_account_assets: 3_000}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 766
+
+# With $3,000.01 a father would end the grant, and SNAP's limit is $2,750. The household fails either way.
+- name: A man of 40 who may be the father has a cent more than 3000 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3, bank_account_assets: 3_000.01}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea: 162
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# A father's wages end the grant, and $2,694 is just at the gross limit without it.
+- name: A man of 40 who may be the father earns 2694 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3, employment_income_before_lsr: 32_328}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea: 162
+    is_snap_eligible: true
+
+# $2,695 is above the gross limit without the grant too. The household fails either way.
+- name: A man of 40 who may be the father earns 2695 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3, employment_income_before_lsr: 32_340}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea: 162
+    is_snap_eligible: false
+    snap: 0
+
+# He can be the child's father or the mother's stepfather. The household counts as categorically eligible.
+- name: A man of 40 who reports one child has 2900 dollars beside a mother of 36 without ids
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3, own_children_in_household: 1, bank_account_assets: 2_900}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+    snap: 766
+
+# His own child is the cousin, so he isn't the father. His $2,900 is above $2,750.
+- name: A man of 40 reports one child, who is named by an id
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3, own_children_in_household: 1, bank_account_assets: 2_900}
+      cousin: {age: 12, person_id: 4, parent_1_id: 3, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man, cousin]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+      m4: {members: [cousin]}
+    spm_units:
+      unit: {members: [mother, child, man, cousin]}
+    households:
+      home: {members: [mother, child, man, cousin], state_code: AR}
+  output:
+    ar_tea_may_be_unshown_parent: [false, false, false, false]
+
+# Her ids show that she isn't in the unit. If he is the father, his savings don't count, and the four pass SNAP's
+# ordinary tests. $973 is the maximum for four.
+- name: A man of 40 who may be the father has 2900 dollars beside a grown half-sister
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 44, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 45, person_id: 3, bank_account_assets: 2_900}
+      sister: {age: 22, person_id: 4, parent_1_id: 1, parent_2_id: 91}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+      t3: {members: [sister]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+      m4: {members: [sister]}
+    spm_units:
+      unit: {members: [mother, child, man, sister]}
+    households:
+      home: {members: [mother, child, man, sister], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 973
+
+# The woman may be the mother's own mother, who belongs to the unit. So the household counts as categorically
+# eligible, as for a child whose id leaves a parent out: the maximum for three, $766.
+- name: A mother of 17 without ids lives with a woman of 56 who has 2900 dollars
+  period: 2024-01
+  input:
+    people:
+      woman: {age: 56, person_id: 1, bank_account_assets: 2_900}
+      mother: {age: 17, person_id: 2, own_children_in_household: 1}
+      baby: {age: 0, person_id: 3, parent_1_id: 2, parent_2_id: 93}
+    tax_units:
+      t1: {members: [woman]}
+      t2: {members: [mother, baby]}
+    marital_units:
+      m1: {members: [woman]}
+      m2: {members: [mother]}
+      m3: {members: [baby]}
+    spm_units:
+      unit: {members: [woman, mother, baby]}
+    households:
+      home: {members: [woman, mother, baby], state_code: AR}
+  output:
+    ar_tea_may_be_unshown_parent: [true, false, false]
+    ar_tea: 162
+    snap: 766
+
+# By the mother's wages the grant starts in July. If he is the father, it is another amount. So SNAP counts a twelfth
+# of the year's grant in each month: $162 x 6 / 12 = $81.
+- name: A grant starts in July beside a man who may be the father
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1, tanf_gross_earned_income: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      man: {age: 40, person_id: 3}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: true
+    ar_tea: {2024-06: 0, 2024-07: 162}
+    snap_unearned_income: {2024-06: 81, 2024-07: 81}
+
+# The child's second id names a father elsewhere. SNAP counts the grant in the months that have it.
+- name: A grant starts in July beside an uncle
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1, tanf_gross_earned_income: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+      child: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 92}
+      uncle: {age: 40, person_id: 3}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [uncle]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [uncle]}
+    spm_units:
+      unit: {members: [mother, child, uncle]}
+    households:
+      home: {members: [mother, child, uncle], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: false
+    ar_tea: {2024-06: 0, 2024-07: 162}
+    snap_unearned_income: {2024-06: 0, 2024-07: 162}
+
+# The sibling counts as a parent, because a young mother has the same entries. $204 x 6 / 12 = $102 counts in each month.
+- name: A grown sibling of 26 earns wages until June beside a child of 8 without ids
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 46, person_id: 1}
+      child: {age: 8, person_id: 2}
+      sibling: {age: 26, person_id: 3, parent_1_id: 1, tanf_gross_earned_income: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+    tax_units:
+      t1: {members: [parent, child, sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: true
+    ar_tea: {2024-06: 0, 2024-07: 204}
+    snap_unearned_income: {2024-06: 102, 2024-07: 102}
+
+# The sibling is outside the unit, and the grant is $162 all year.
+- name: A grown sibling of 26 earns wages until June beside a child of 8 whose id names the parent
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 46, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      sibling: {age: 26, person_id: 3, parent_1_id: 1, tanf_gross_earned_income: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}, snap_earned_income_person: {2024-01: 1_000, 2024-02: 1_000, 2024-03: 1_000, 2024-04: 1_000, 2024-05: 1_000, 2024-06: 1_000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+    tax_units:
+      t1: {members: [parent, child, sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea_family_is_unclear: false
+    ar_tea: {2024-06: 162, 2024-07: 162}
+    snap_unearned_income: {2024-06: 162, 2024-07: 162}

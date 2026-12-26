@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    tanf_income_this_month,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
     is_calculated,
@@ -18,6 +21,10 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
     person_total = person("snap_unearned_income_person", period)
     by_person = person_total * share
     by_unit = add(spm_unit, period, p.unearned_spm_unit)
+    if "tanf" in p.unearned_spm_unit:
+        # The sum above has a twelfth of the year's TANF.
+        tanf = tanf_income_this_month(spm_unit, period, parameters)
+        by_unit = by_unit + (tanf - add(spm_unit, period, ["tanf"]))
     each_income = rounding.each_income
     if np.any(each_income != KEEP_CENTS):
         person_each_income = spm_unit.project(each_income)
@@ -36,7 +43,7 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
             is_calculated(person_total, calculated_total), by_person + change, by_person
         )
         for source in p.unearned_spm_unit:
-            amount = add(spm_unit, period, [source])
+            amount = tanf if source == "tanf" else add(spm_unit, period, [source])
             by_unit = by_unit + (round_snap_amount(amount, each_income) - amount)
         by_person = round_snap_amount(by_person, person_each_income)
     return round_snap_amount(spm_unit.sum(by_person) + by_unit, rounding.amount)
@@ -51,6 +58,7 @@ class snap_unearned_income(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(2)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)",
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(c)(2)(i)",
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)",
     )
     unit = USD
