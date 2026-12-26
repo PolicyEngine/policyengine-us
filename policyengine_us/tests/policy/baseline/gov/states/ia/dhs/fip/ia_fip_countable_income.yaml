@@ -464,6 +464,156 @@
     ia_fip_countable_income: [0, 0, 0]
     ia_fip: [183, 183, 183]
 
+- name: Support that a parent pays doesn't come off the support received for a child
+  # Rule 441-41.27(4)"b" takes what a parent pays off the parent's own income. By manual
+  # 4-E, page 48, support received is income of the child. Each family is here twice: the
+  # support is entered on the mother, then on the child.
+  # large: she gets $450, pays $300 and has no income. $450 - $50 = $400 is above $361, so
+  # the grant is $0.
+  # small: she gets $300, pays $100 and has no income. $300 - $50 = $250. $361 - $250 = $111.
+  # wages: she earns $750, gets $150 and pays $100. $750 x 0.80 - $100 = $500, less 58% =
+  # $210. $210 + $150 - $50 = $310. $361 - $310 = $51.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 32, person_id: 1, child_support_received: 5_400, child_support_expense: 3_600}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      mother2: {age: 32, person_id: 3, child_support_expense: 3_600}
+      child2: {age: 8, person_id: 4, parent_1_id: 3, child_support_received: 5_400}
+      mother3: {age: 32, person_id: 5, child_support_received: 3_600, child_support_expense: 1_200}
+      child3: {age: 8, person_id: 6, parent_1_id: 5}
+      mother4: {age: 32, person_id: 7, child_support_expense: 1_200}
+      child4: {age: 8, person_id: 8, parent_1_id: 7, child_support_received: 3_600}
+      mother5: {age: 32, person_id: 9, employment_income_before_lsr: 9_000, child_support_received: 1_800, child_support_expense: 1_200}
+      child5: {age: 8, person_id: 10, parent_1_id: 9}
+      mother6: {age: 32, person_id: 11, employment_income_before_lsr: 9_000, child_support_expense: 1_200}
+      child6: {age: 8, person_id: 12, parent_1_id: 11, child_support_received: 1_800}
+    tax_units:
+      large_on_mother: {members: [mother1, child1]}
+      large_on_child: {members: [mother2, child2]}
+      small_on_mother: {members: [mother3, child3]}
+      small_on_child: {members: [mother4, child4]}
+      wages_on_mother: {members: [mother5, child5]}
+      wages_on_child: {members: [mother6, child6]}
+    spm_units:
+      large_on_mother: {members: [mother1, child1]}
+      large_on_child: {members: [mother2, child2]}
+      small_on_mother: {members: [mother3, child3]}
+      small_on_child: {members: [mother4, child4]}
+      wages_on_mother: {members: [mother5, child5]}
+      wages_on_child: {members: [mother6, child6]}
+    households:
+      large_on_mother: {members: [mother1, child1], state_code: IA}
+      large_on_child: {members: [mother2, child2], state_code: IA}
+      small_on_mother: {members: [mother3, child3], state_code: IA}
+      small_on_child: {members: [mother4, child4], state_code: IA}
+      wages_on_mother: {members: [mother5, child5], state_code: IA}
+      wages_on_child: {members: [mother6, child6], state_code: IA}
+  output:
+    ia_fip_countable_income: [400, 400, 250, 250, 310, 310]
+    ia_fip: [0, 0, 111, 111, 51, 51]
+
+- name: Support paid comes off the payer's own earnings and own other income only
+  # Rule 441-41.27(4)"b" and manual 4-E, pages 48 and 79. By page 2, the income of a needy
+  # relative in the group counts like a parent's.
+  # paid: $300 of Social Security - $120 paid = $180. None is received. $361 - $180 = $181.
+  # received: $250 is received and none is paid. $250 - $50 = $200. $361 - $200 = $161.
+  # recipient: a mother already on FIP earns $300, gets $450 and pays $300. $300 x 0.80 =
+  # $240, and all of it goes to the support she pays. $450 - $50 = $400 is above $361. $0.
+  # aunt: a needy aunt in the grant has no income, gets $450 and pays $300. Again $400 and $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 32, person_id: 1, social_security: 3_600, child_support_expense: 1_440}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      mother2: {age: 32, person_id: 3, child_support_received: 3_000}
+      child2: {age: 8, person_id: 4, parent_1_id: 3}
+      mother3: {age: 32, person_id: 5, employment_income_before_lsr: 3_600, child_support_received: 5_400, child_support_expense: 3_600}
+      child3: {age: 8, person_id: 6, parent_1_id: 5}
+      aunt: {age: 32, person_id: 7, child_support_received: 5_400, child_support_expense: 3_600, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      child4: {age: 8, person_id: 8}
+    tax_units:
+      paid: {members: [mother1, child1]}
+      received: {members: [mother2, child2]}
+      recipient: {members: [mother3, child3]}
+      aunt: {members: [aunt, child4]}
+    spm_units:
+      paid: {members: [mother1, child1]}
+      received: {members: [mother2, child2]}
+      recipient: {members: [mother3, child3], is_tanf_enrolled: true}
+      aunt: {members: [aunt, child4]}
+    households:
+      paid: {members: [mother1, child1], state_code: IA}
+      received: {members: [mother2, child2], state_code: IA}
+      recipient: {members: [mother3, child3], state_code: IA}
+      aunt: {members: [aunt, child4], state_code: IA}
+  output:
+    ia_fip_countable_income: [180, 200, 400, 400]
+    ia_fip: [181, 161, 0, 0]
+
+- name: Support entered on a mother on SSI doesn't show which child it is for
+  # Manual 4-E, pages 48 and 92: support is income of the child it is for, and it doesn't
+  # count for a child outside the group.
+  # ssi: $400 is entered on the mother, half of it for the child in the group and half for
+  # the child on SSI. $200 - $50 = $150. $183 - $150 = $33. A family whose $400 is only for
+  # the child on SSI has the same entries. The rule gives it $183, and the model pays $33.
+  # on_ssi_child: that $400 is entered on the child on SSI. $183 - $0 = $183.
+  # grown: $150 is entered on the mother, for her child of 8. $150 - $50 = $100. $183 -
+  # $100 = $83. A family whose $150 is only for the grown child has the same entries. The
+  # rule gives it $183, and the model pays $83.
+  # on_grown_child: that $150 is entered on the grown child. $183 - $0 = $183.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 45, person_id: 1, receives_ssi: true, child_support_received: 4_800}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      ssi1: {age: 6, person_id: 3, parent_1_id: 1, receives_ssi: true}
+      mother2: {age: 45, person_id: 4, receives_ssi: true}
+      child2: {age: 8, person_id: 5, parent_1_id: 4}
+      ssi2: {age: 6, person_id: 6, parent_1_id: 4, receives_ssi: true, child_support_received: 4_800}
+      mother3: {age: 45, person_id: 7, receives_ssi: true, child_support_received: 1_800}
+      child3: {age: 8, person_id: 8, parent_1_id: 7}
+      grown3: {age: 19, person_id: 9, parent_1_id: 7}
+      mother4: {age: 45, person_id: 10, receives_ssi: true}
+      child4: {age: 8, person_id: 11, parent_1_id: 10}
+      grown4: {age: 19, person_id: 12, parent_1_id: 10, child_support_received: 1_800}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [child1]}
+      m3: {members: [ssi1]}
+      m4: {members: [mother2]}
+      m5: {members: [child2]}
+      m6: {members: [ssi2]}
+      m7: {members: [mother3]}
+      m8: {members: [child3]}
+      m9: {members: [grown3]}
+      m10: {members: [mother4]}
+      m11: {members: [child4]}
+      m12: {members: [grown4]}
+    tax_units:
+      ssi: {members: [mother1, child1, ssi1]}
+      on_ssi_child: {members: [mother2, child2, ssi2]}
+      grown: {members: [mother3, child3]}
+      grown3: {members: [grown3]}
+      on_grown_child: {members: [mother4, child4]}
+      grown4: {members: [grown4]}
+    spm_units:
+      ssi: {members: [mother1, child1, ssi1]}
+      on_ssi_child: {members: [mother2, child2, ssi2]}
+      grown: {members: [mother3, child3, grown3]}
+      on_grown_child: {members: [mother4, child4, grown4]}
+    households:
+      ssi: {members: [mother1, child1, ssi1], state_code: IA}
+      on_ssi_child: {members: [mother2, child2, ssi2], state_code: IA}
+      grown: {members: [mother3, child3, grown3], state_code: IA}
+      on_grown_child: {members: [mother4, child4, grown4], state_code: IA}
+  output:
+    ia_fip_countable_income: [150, 0, 100, 0]
+    ia_fip: [33, 183, 83, 183]
+
 - name: The rules on child support start in July 2010
   # Rules 441-41.27(6)"u" and (4)"b" are in the July 14, 2010 edition of chapter 41.
   # received: $100 - $50 = $50. $361 - $50 = $311.

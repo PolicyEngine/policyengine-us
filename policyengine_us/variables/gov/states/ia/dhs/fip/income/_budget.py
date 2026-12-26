@@ -68,6 +68,20 @@ def support_by_recipient(person, period):
     return ~moves * support + parts(child & grouped) + parts(child & ~grouped)
 
 
+def countable_support(person, period, exemption):
+    """Monthly child support by the person whose income it is, after the exemption.
+
+    The first $50 a month is left out once for all the people whose income counts,
+    shared by what they receive. Anyone else has it on their own support.
+    """
+    support = support_by_recipient(person, period)
+    grouped = person("ia_fip_income_included", period)
+    received = where(grouped, person.spm_unit.sum(grouped * support), support)
+    exempt = min_(received, exemption)
+    share = support / where(received > 0, received, 1)
+    return support - exempt * share
+
+
 def support_paid(person, period, payments):
     """What a person pays each month to people outside the home."""
     return drop_third_digit(max_(add(person, period, payments), 0))
@@ -226,20 +240,28 @@ def budget_income(spm_unit, period, p, schedule, disregard=0):
     one_more = person.spm_unit.project(added_need(1))
     gross_earned, net_earned, gross_unearned = nonexempt_income(person, period, p)
     counted = person("ia_fip_income_included", period)
-    # Court-ordered child support that is paid comes off as well (441-41.27(4)"b").
-    earned, unearned = divert(
+    # Support entered on a parent or relative is income of the child it is for
+    # (manual 4-E, page 48). What is entered on a child is that child's own.
+    child = person("ia_fip_child_has_caretaker", period)
+    support = (counted & ~child) * countable_support(
+        person, period, p.income.child_support_exemption
+    )
+    # Court-ordered child support that is paid comes off as well (441-41.27(4)"b"),
+    # but only off the payer's own earnings and own other income.
+    earned, own_unearned = divert(
         counted * net_earned,
-        counted * gross_unearned,
+        counted * gross_unearned - support,
         support_paid(person, period, ["child_support_expense"])
         + parent * barred * one_more,
     )
+    unearned = own_unearned + support
 
     # Parents then divert income to the unmet needs of their own barred children.
     # A child's income meets only that child's needs. A child shared with a
     # stepparent belongs to the stepparent's unit, whose income comes first.
     # An unmarried companion who shares the barred child is found by parent ids.
     step_earned, step_unearned, step_unmet = stepparent_budget(person, period, p)
-    barred_child = person("ia_fip_child_has_caretaker", period) & barred
+    barred_child = child & barred
     child_income = gross_earned + gross_unearned
     fails, companion_left = companion_budget(
         person, period, p, schedule, disregard, barred_child

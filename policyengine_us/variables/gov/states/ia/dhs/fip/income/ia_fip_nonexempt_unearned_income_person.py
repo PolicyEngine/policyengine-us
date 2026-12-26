@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import monthly_amount
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
-    support_by_recipient,
+    countable_support,
 )
 
 
@@ -35,9 +35,4 @@ class ia_fip_nonexempt_unearned_income_person(Variable):
         p = parameters(period).gov.states.ia.dhs.fip.income
         other = [source for source in p.unearned if source != "child_support_received"]
         unearned = sum(monthly_amount(person, source, period) for source in other)
-        support = support_by_recipient(person, period)
-        grouped = person("ia_fip_income_included", period)
-        received = where(grouped, person.spm_unit.sum(grouped * support), support)
-        exempt = min_(received, p.child_support_exemption)
-        share = support / where(received > 0, received, 1)
-        return unearned + support - exempt * share
+        return unearned + countable_support(person, period, p.child_support_exemption)
