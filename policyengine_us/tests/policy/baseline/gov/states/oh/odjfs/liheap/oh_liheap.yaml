@@ -620,7 +620,7 @@
 # floor(floor(0.6 x 114,593) x 1.74) = floor(68,755 x 1.74) = 119,633, below the 2025
 # guideline 15,650 + 19 x 5,500 = 120,150. Income at 100% of the guideline exceeds the
 # printed limit but is below 1.1 x 120,150 = 132,165, so the household stays eligible:
-# 304 - 0.19 x 100 = 285. Income of exactly 132,165 is not below 110%
+# 304 - 0.19 x (120,150 x 60 / 119,633) = 292.55 -> 293. Income of exactly 132,165 is not below 110%
 # and fails.
 - name: Case 25, the federal 110 percent poverty floor keeps a large household eligible above the state median income limit.
   period: 2026
@@ -638,13 +638,13 @@
   output:
     oh_liheap_income_limit: [119_633, 119_633]
     oh_liheap_eligible: [true, false]
-    oh_liheap: [285, 0]
+    oh_liheap: [293, 0]
 
 # Threshold edge: 42 U.S.C. 8624(b)(2)(B) protects income "less than 110 percent" of the
 # guideline. Size 17 (set directly) in 2026: limit floor(68,755 x 1.65) = floor(113,445.75)
 # = 113,445; lagged 2025 guideline 15,650 + 16 x 5,500 = 103,650; floor
 # round(1.1 x 103,650, 2) = 114,015 (the unrounded float product is 114,015.00000000001).
-# 114,014.99 is 109.99999% of the guideline: 304 - 0.19 x 109.99999 = 283.10 -> 283
+# 114,014.99 is 60.30% of SMI: 304 - 0.19 x (114,014.99 x 60 / 113,445) = 292.54 -> 293
 # propane. Exactly 114,015 is not below the floor and fails; it would pass against the
 # unlagged 2026 guideline's floor, 1.1 x (15,960 + 16 x 5,680) = 117,524.
 - name: Case 26, threshold edge one cent below and at the federal 110 percent floor for a seventeen member household in 2026.
@@ -663,7 +663,7 @@
   output:
     oh_liheap_income_limit: [113_445, 113_445]
     oh_liheap_eligible: [true, false]
-    oh_liheap: [283, 0]
+    oh_liheap: [293, 0]
 
 # Countable Case 18's worker earns 22,880 (Ohio's 2026 $11.00 minimum wage x 2,080 hours)
 # and heats with gas in Franklin County; lagged 2025 guideline 15,650. No deduction:
@@ -826,7 +826,8 @@
     oh_liheap: [129, 75, 295, 325, 74, 129, 75]
 
 # Projecting the Guidelines' same-year SMI method to 2028 gives $99,924
-# for eight people. The capped gas payment is 275.5 x 0.6693565 = 184.41.
+# for eight people. At 58.84% to 60% of SMI, gas pays $196 after rounding.
+# The cent above the limit tests model precision. Ohio uses whole dollars.
 - name: Case 34, the projected 2028 eight-person limit includes income at the ceiling.
   period: 2028
   input:
@@ -843,4 +844,117 @@
   output:
     oh_liheap_income_limit: [99_924, 99_924, 99_924, 99_924]
     oh_liheap_eligible: [true, true, true, false]
-    oh_liheap: [184, 184, 184, 0]
+    oh_liheap: [196, 196, 196, 0]
+
+# Tables 3A and 3B: 90,000 x 60 / 96,944 = 55.70%, giving a base of
+# 293.42. Gas pays 196 and northern targeted propane pays 293.42 x 1.855.
+# For ten people, 60,000 x 60 / 99,007 is below 50%, so gas pays
+# 294.5 x 0.6693565.
+
+- name: Case 35, 9 people with central gas heat use the median income payment row.
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 45000}
+      p2: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 45000}
+      p3: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p4: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p5: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p6: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p7: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p8: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p9: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+    spm_units:
+      unit:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+    households:
+      home:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_household_size: 9
+    oh_liheap: 196
+
+- name: Case 36, 10 people with central gas heat use the minimum payment row.
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 30000}
+      p2: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 30000}
+      p3: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p4: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p5: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p6: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p7: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p8: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p9: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p10: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+    spm_units:
+      unit:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+    households:
+      home:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_household_size: 10
+    oh_liheap: 197
+
+- name: Case 37, 9 people with a four year old and northern propane heat use the median income payment row.
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 45000}
+      p2: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 45000}
+      p3: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p4: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p5: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p6: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p7: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p8: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p9: {age: 4, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+    spm_units:
+      unit:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9]
+        state_code: OH
+        county: ASHTABULA_COUNTY_OH
+  output:
+    oh_liheap_household_size: 9
+    oh_liheap: 544
+
+- name: Case 38, 8 people with central gas heat use the median income payment row.
+  period: 2027
+  input:
+    people:
+      p1: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 48000}
+      p2: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 48000}
+      p3: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p4: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p5: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p6: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p7: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      p8: {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+    spm_units:
+      unit:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+    households:
+      home:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_household_size: 8
+    oh_liheap: 196

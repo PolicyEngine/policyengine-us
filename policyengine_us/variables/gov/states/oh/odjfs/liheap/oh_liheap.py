@@ -43,7 +43,13 @@ class oh_liheap(Variable):
             year_lag=p.eligibility.fpg_year_lag,
         )
         income = spm_unit("oh_liheap_countable_income", period)
-        poverty_percentage = 100 * np.clip(
+        # Tables 3A and 3B use 100% SMI for large households. Recover
+        # that base from the state's limit before the federal floor applies.
+        uses_smi = size >= payment.minimum_smi_household_size
+        if np.any(uses_smi):
+            limit = spm_unit("oh_liheap_income_limit", period)
+            guideline = where(uses_smi, limit / p.eligibility.smi_rate, guideline)
+        income_percentage = 100 * np.clip(
             income / guideline,
             payment.formula.minimum_poverty_ratio,
             payment.formula.maximum_poverty_ratio,
@@ -53,13 +59,10 @@ class oh_liheap(Variable):
         # decreasing at 150%. The 2024-2025 coefficients are estimates from the
         # draft covers. The 2026 coefficients are from the full FY2026 matrix
         # and carry into 2027 as an estimate assuming unchanged funding.
-        # The FY2026 workbook's income tables (3A and 3B) list households of
-        # eight or more by percent of state median income; the formula uses
-        # percent of poverty for every size.
         # Annual income approximates the favorable 30-day/12-month comparison.
         # Guidelines still follow the requested year and state lag.
         base = max_(
-            payment.formula.intercept - payment.formula.slope * poverty_percentage,
+            payment.formula.intercept - payment.formula.slope * income_percentage,
             0,
         )
         heating_type = spm_unit("heating_type", period)

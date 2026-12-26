@@ -1,0 +1,23 @@
+description: Ohio uses state median income to select the Home Energy Assistance Program payment row starting at this household size.
+# In FY2026 Table 3A, the size-eight base implies the prior year's
+# $90,515 limit. Follow the application through size eight for that season.
+# Size nine uses $96,944 / 0.6. From FY2027, the Guidelines use SMI from eight.
+values:
+  2021-01-01: .inf
+  2025-07-01: 9
+  2026-07-01: 8
+metadata:
+  unit: person
+  period: year
+  label: Ohio HEAP minimum household size for state median income payment rows
+  reference:
+    - title: Ohio 2021 FINAL HEAP Benefit Matrix, Tables 3A and 3B
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=23
+    - title: Ohio 2023 FINAL LIHEAP Benefit Matrix, Tables 3A and 3B
+      href: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=23
+    - title: Ohio FY2026 draft LIHEAP Benefit Matrix, POV 50 TO 100 and POV 100 TO 200, Tables 3A and 3B
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx
+    - title: Ohio 2025-2026 Energy Assistance Programs Application, income guidelines
+      href: https://www.clevelandohio.gov/sites/clevelandohio/files/aging/Home%20repair%20Applications/2025-2026_HEAP_application_B_W.pdf#page=1
+    - title: Ohio 2026-2027 Energy Assistance Programs Guidelines, sections E-2.2 and E-2.3
+      href: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=8
