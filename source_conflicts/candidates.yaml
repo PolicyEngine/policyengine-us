@@ -29607,6 +29607,40 @@ candidates:
     parent ID names the filer and for whom parent_provides_over_half_of_support is true. It applies the ordinary
     dependent rules to anyone else in the tax unit. The 2017 proposal to conform the regulation isn't final.
 
+- id: us:qualified-tips-partner-statement
+  program: federal-income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Can a partner deduct qualified tips that the partnership received, up to the partnership's net income?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 224(a) and (c)
+    url: https://uscode.house.gov/us/usc/t26/s224/
+  - kind: rulemaking
+    citation: T.D. 10044, 91 FR 19026, 19035 (April 13, 2026), response to a comment on partners
+    url: https://www.federalregister.gov/documents/2026/04/13/2026-07104/occupations-that-customarily-and-regularly-received-tips-definition-of-qualified-tips
+  - kind: instructions
+    citation: 2025 Instructions for Form 1040, Schedule 1-A, line 5, net income limitation, page 104
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=104
+  readings:
+    statute: Section 224(a) allows only tips included on statements furnished to the individual. Treasury reads that to
+      leave out tips a person receives as a partner, because the payer's statement goes to the partnership.
+    other: The instructions limit tips from a trade or business to its net profit, and list the total of Schedule E,
+      lines 28(g) through 28(k), which holds partnership and S corporation income, as one such net profit.
+  example: In 2025 a single partner has $2,000 of net earnings on Schedule K-1 and $500 of tips paid through the
+    partnership. The deduction is $0 under Treasury's reading and $500 under the instructions.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/tip_income/tip_income_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13056
+  state: open
+  note: The model counts tips up to partnership and S corporation income, as the instructions do. The tips input doesn't
+    say who got the payer's statement. A partner who enters no tips gets no deduction.
+
 - id: us:qbi-minimum-deduction-rental-material-participation
   program: income-tax
   years:

@@ -277,3 +277,22 @@
   output:
     # 1,000 - (1,000 × 92.35% × 15.3% / 2) = 929.35.
     hi_tip_income_deduction: 929.35
+
+- name: Hawaii leaves another business's health plan out of the business limit.
+  period: 2026
+  input:
+    state_code: HI
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 54_000
+    s_corp_shareholder_medicare_wages: 50_000
+    health_insurance_premiums: 4_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    is_self_employed: true
+    self_employment_income: 4_000
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+  output:
+    # min(3,000, 4,000 - 282.59) = 3,000. The S corporation has the plan.
+    hi_tip_income_deduction: 3_000

@@ -1,0 +1,1 @@
+Keep one business's health insurance deduction or loss from lowering the tips deduction for another business's tips, and keep employee tips eligible when the person also earns a profit from a specified service business.

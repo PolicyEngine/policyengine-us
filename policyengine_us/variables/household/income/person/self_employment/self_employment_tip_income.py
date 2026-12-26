@@ -14,14 +14,20 @@ class self_employment_tip_income(Variable):
         "Reported business income must already include these tips. If you "
         "report $1,800 in business tips and zero business income, the "
         "deduction for those tips is zero. "
-        "Enter zero for employee tips only. A negative value means the split "
+        "Enter zero for employee tips only. Employee tips stay eligible when "
+        "the person's own specified service business makes a profit, but the "
+        "model needs this input to see them. A negative value means the split "
         "is unknown. In that case, a person with a business can count tips "
         "up to positive wages plus net business income. Tips alone remain "
         "eligible when no business is indicated. Under 26 USC 224(c), each "
         "business has its own limit. Because this input does not identify "
         "which business received the tips, the model uses the most the law "
-        "can allow across businesses: the sum of positive profits less the "
-        "person's shared business deductions, floored at zero."
+        "can allow across businesses: each kind of business's profit after "
+        "its own deductions, floored at zero and added up. That is too much "
+        "when the tips came from a business that earned less than the tips "
+        "while another business made a profit. A profit from the person's own "
+        "specified service business is the exception. The model then allows "
+        "no business tips, even if another business received them."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/224#c",
