@@ -143,6 +143,10 @@ class hi_ui(Variable):
     January 1. Payment still uses this year's weekly rate, which can be
     too high. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
+    For a continuing partial claim the model keeps a January 1 refusal
+    if opening the claim at the annual rate would more than double the
+    weekly benefit due after the earnings deduction. This limits payment
+    error until the model can pay at the claim rate.
 
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own: a remaining balance, benefits already paid or a

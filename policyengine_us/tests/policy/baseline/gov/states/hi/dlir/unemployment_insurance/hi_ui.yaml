@@ -206,3 +206,52 @@
     # 5 x 835 = 4,175. Payment still uses 26 x ceil(17,550 / 21) = 21,736.
     hi_ui_meets_requalifying_test: true
     hi_ui: 21736
+
+- name: Continuing partial claim keeps annual refusal when opening it would increase the error
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui_high_quarter_wages: 20_000
+    hi_ui_quarters_with_wages: 4
+    hi_ui_base_period_wages: 40_000
+    hi_ui_gross_weekly_earnings: 850
+    weeks_unemployed: 27
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+  output:
+    # 4,200 reaches 5 x 835 = 4,175, but 850 is not less than 835, so nothing is due.
+    # At 868 the model would pay 868 - (850 - 150) = 168 a week.
+    hi_ui_meets_requalifying_test: false
+    hi_ui: 0
+
+- name: Two claimants in one family, of whom only one enters a start day
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 17_550
+        hi_ui_quarters_with_wages: 2
+        hi_ui_base_period_wages: 32_000
+        hi_ui_gross_weekly_earnings: 500
+        weeks_unemployed: 27
+        unemployment_insurance_benefit_year_start_day: -4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_179
+      person2:
+        hi_ui_high_quarter_wages: 17_550
+        hi_ui_quarters_with_wages: 2
+        hi_ui_base_period_wages: 32_000
+        hi_ui_gross_weekly_earnings: 500
+        weeks_unemployed: 27
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_179
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Person 1 needs 5 x 835 = 4,175, and person 2 needs 5 x 836 = 4,180.
+    # 836 - (500 - 150) = 486 a week for 26 weeks.
+    hi_ui_meets_requalifying_test: [true, false]
+    hi_ui: [12_636, 0]

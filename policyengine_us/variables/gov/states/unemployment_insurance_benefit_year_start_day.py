@@ -25,7 +25,7 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "Louisiana and Maine set the maximum by the day of filing. If it "
         "changes within the first week of the claim and that decides the "
         "test, the claim keeps the January 1 result. "
-        "In Connecticut, Louisiana and Maine a continuing partial claim "
+        "In Hawaii, Connecticut, Louisiana and Maine a continuing partial claim "
         "keeps a January 1 refusal if paying at the annual rate could more "
         "than double the regular weekly benefit. Enter weeks_unemployed for "
         "the remaining weeks in this period, "

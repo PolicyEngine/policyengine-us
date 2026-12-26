@@ -52,15 +52,25 @@ class hi_ui_meets_requalifying_test(Variable):
             )
         )
 
+        earnings = whole_cents(max_(person("hi_ui_gross_weekly_earnings", period), 0))
+        annual = whole_cents(person("hi_ui_weekly_benefit_amount", period))
+        partial = parameters(period).gov.states.hi.dlir.unemployment_insurance.partial
+        excess_earnings = max_(earnings - whole_cents(partial.disregard), 0)
+
+        def payable(cents):
+            # As in hi_ui_weekly_payable, in cents.
+            benefit = np.ceil((cents - excess_earnings) / 100) * 100
+            return where(earnings < cents, benefit, 0)
+
         def meets_requirement(tree, undated):
             ui = tree.gov.states.hi.dlir.unemployment_insurance
             p = ui.eligibility
-            amount = (
-                person("hi_ui_weekly_benefit_amount", period)
-                if undated
-                else weekly_amount(person, period, ui.wba)
-            )
-            cents = whole_cents(amount)
+            cents = annual
+            if not undated:
+                claim = whole_cents(weekly_amount(person, period, ui.wba))
+                # Keep an annual denial if opening the claim would more
+                # than double the partial benefit.
+                cents = where(payable(annual) > 2 * payable(claim), annual, claim)
             meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
             return (cents > 0) & meets_multiple
 
