@@ -3289,3 +3289,48 @@
     ut_ui_meets_requalifying_test: [false, true, true]
     # 9 x 806 = 7254.
     ut_ui: [0, 7254, 7254]
+
+- name: Returning claimant in 2026 whose earlier claim began in 2025, earlier amount left out
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 21_100
+        ut_ui_base_period_wages: 33_400
+        ut_ui_quarters_with_wages: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_750
+        weeks_unemployed: 9
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # The earlier claim took effect on February 16, 2025, and this one on February 15,
+    # 2026. Paid 21,100 in October to December 2024, 10,550 from January 1 to February
+    # 15, 2025, 1,750 in July 2025 and 3,000 in November 2025, so 4,750 since the
+    # earlier claim began. The base period is October 2024 to September 2025: 21,100 +
+    # 10,550 + 1,750 = 33,400.
+    # The most the earlier claim could pay a week is $777: 6 x 777 = 4,662 <= 4,750. The
+    # new amount alone would ask for 6 x 806 = 4,836.
+    ut_ui_meets_requalifying_test: true
+    # 21,100 / 26 = 811.54, - 5 = 806.54 -> 806.
+    ut_ui_weekly_benefit_amount: 806
+    # .27 x 33,400 = 9,018, and 9,018 / 806 = 11 weeks. 8 paid weeks x 806 = 6,448.
+    ut_ui: 6_448
+
+- name: Returning claimant in 2025, earlier amount left out, tested on the new amount
+  period: 2025
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [22_100, 22_100]
+    ut_ui_base_period_wages: [34_800, 34_800]
+    ut_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_835.99, 4_836]
+    weeks_unemployed: [10, 10]
+  output:
+    # Runs before 2026 pay up to 806 and ask for 6 x 806 = 4,836. The maximums from
+    # 2015 to 2025 change neither.
+    ut_ui_meets_requalifying_test: [false, true]
+    ut_ui: [0, 7_254]

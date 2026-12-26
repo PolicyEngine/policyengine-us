@@ -1,1 +1,1 @@
-Pay qualifying repeat unemployment claims in Alaska, Idaho, Utah, Mississippi, South Carolina and Nevada when wages suffice for every possible prior weekly benefit amount.
+Pay qualifying repeat unemployment claims in Alaska, Idaho, Utah, Mississippi, South Carolina and Nevada when wages suffice for every possible prior weekly benefit amount. Utah payments for years before 2026 do not change: the model has no payment maximum for those years and still uses 2026's $806.

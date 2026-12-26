@@ -297,7 +297,7 @@
         ut_ui_monetarily_eligible: false
         ut_ui: 0
 
-- name: First claim at the 2025 maximum
+- name: First claim in 2025, paid by the 2026 maximum
   period: 2025
   input:
     state_code: UT
@@ -306,11 +306,12 @@
     ut_ui_quarters_with_wages: 2
     weeks_unemployed: 10
   output:
-    # The 2025 schedule ends at $777. 9 paid weeks x 777 = 6,993.
-    ut_ui_weekly_benefit_amount: 777
-    ut_ui: 6_993
+    # The model has no payment maximum before 2026 and uses 2026's: 9 x 806 = 7,254.
+    # The 2025 schedule ends at $777, so the law gives 9 x 777 = 6,993.
+    ut_ui_weekly_benefit_amount: 806
+    ut_ui: 7_254
 
-- name: First claim at the 2024 maximum
+- name: First claim in 2024, paid by the 2026 maximum
   period: 2024
   input:
     state_code: UT
@@ -319,13 +320,14 @@
     ut_ui_quarters_with_wages: 2
     weeks_unemployed: 14
   output:
-    # The 2024 schedule ends at $746. .27 x 33,156 = 8,952.12, and 8,952 / 746 = 12
-    # weeks. 12 x 746 = 8,952 is less than 13 paid weeks.
-    ut_ui_weekly_benefit_amount: 746
-    ut_ui_max_weeks: 12
-    ut_ui: 8_952
+    # Uses 2026's maximum. .27 x 33,156 = 8,952.12, and 8,952 / 806 = 11 weeks.
+    # 11 x 806 = 8,866 is less than 13 paid weeks. The 2024 schedule ends at $746, so
+    # the law gives 12 x 746 = 8,952.
+    ut_ui_weekly_benefit_amount: 806
+    ut_ui_max_weeks: 11
+    ut_ui: 8_866
 
-- name: First claim at the 2023 maximum for 26 weeks
+- name: First claim in 2023 for 27 weeks, paid by the 2026 maximum
   period: 2023
   input:
     state_code: UT
@@ -334,11 +336,12 @@
     ut_ui_quarters_with_wages: 4
     weeks_unemployed: 27
   output:
-    # The 2023 maximum is $712. 26 paid weeks x 712 = 18,512.
-    ut_ui_weekly_benefit_amount: 712
-    ut_ui: 18_512
+    # Uses 2026's maximum. 18,611 / 806 = 23 weeks, and 23 x 806 = 18,538. The 2023
+    # maximum is $712, so the law gives 26 x 712 = 18,512.
+    ut_ui_weekly_benefit_amount: 806
+    ut_ui: 18_538
 
-- name: First claim at the 2018 maximum for 26 weeks
+- name: First claim in 2018 for 27 weeks, paid by the 2026 maximum
   period: 2018
   input:
     state_code: UT
@@ -347,6 +350,42 @@
     ut_ui_quarters_with_wages: 4
     weeks_unemployed: 27
   output:
-    # The 2018 maximum is $543. 26 paid weeks x 543 = 14,118.
-    ut_ui_weekly_benefit_amount: 543
-    ut_ui: 14_118
+    # Uses 2026's maximum. 18,611 / 806 = 23 weeks, and 23 x 806 = 18,538. The 2018
+    # maximum is $543, so the law gives 26 x 543 = 14,118.
+    ut_ui_weekly_benefit_amount: 806
+    ut_ui: 18_538
+
+- name: 27 weeks in 2019, claim of December 30, 2018 and claim of January 2019
+  period: 2019
+  input:
+    # Two households with the same entries. The first served its waiting week in 2018.
+    # Without a payment maximum for either year, both are paid by 2026's.
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [18_954, 18_954]
+    ut_ui_base_period_wages: [40_500, 40_500]
+    ut_ui_quarters_with_wages: [4, 4]
+    weeks_unemployed: [27, 27]
+  output:
+    # 18,954 / 26 - 5 = 724. .27 x 40,500 = 10,935, and 10,935 / 724 = 15 weeks.
+    # 15 x 724 = 10,860.
+    # The law gives the first 20 x 543 = 10,860 and the second 19 x 560 = 10,640.
+    ut_ui_weekly_benefit_amount: [724, 724]
+    ut_ui: [10_860, 10_860]
+
+- name: 6 part-time weeks in 2023, claim of December 25, 2022 and claim of January 2023
+  period: 2023
+  input:
+    # As above, with the first household's waiting week served in 2022.
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [20_722, 20_722]
+    ut_ui_base_period_wages: [48_000, 48_000]
+    ut_ui_quarters_with_wages: [4, 4]
+    ut_ui_gross_weekly_earnings: [199, 199]
+    weeks_unemployed: [6, 6]
+  output:
+    # 20,722 / 26 - 5 = 792. Earnings of 199 are below .30 x 792 = 237.60, so each of
+    # 5 paid weeks gives 792: 5 x 792 = 3,960.
+    # The law gives the first 6 x 660 = 3,960, as 661 - (199 - 198.30) = 660.30, and the
+    # second 5 x 712 = 3,560.
+    ut_ui_weekly_benefit_amount: [792, 792]
+    ut_ui: [3_960, 3_960]
