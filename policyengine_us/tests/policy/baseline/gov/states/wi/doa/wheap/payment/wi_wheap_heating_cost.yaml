@@ -240,14 +240,14 @@
     # heat in rent were ignored.
     wi_wheap_heating_cost: 189
 
-# Period 2027 cases. FFY2026 proxy amounts carry into FFY2027 until Wisconsin
-# publishes a new proxy table. PY2027 WHEAP Manual 4.4.17 counts living rooms,
-# kitchens, dining rooms and bedrooms, up to nine rooms.
-# FFY2027 keeps the HE+ calculator's cap of 2 times the table amount. The PY27
-# manual, 2.3.1 item 3, repeats the PY26 wording (proxy at 75% of the average
-# cost, cap at two times the proxy), so the conflict is unchanged and
-# us-wi:liheap-proxy-cost-bounds applies its FFY2026 ruling to FFY2027. No
-# FFY2027 calculator was found.
+# Period 2027 cases use the FFY2027 HE+ Benefit Calculator, HT_Proxy A4:H28.
+# PY2027 WHEAP Manual 4.4.17 counts living rooms, kitchens, dining rooms and
+# bedrooms, up to nine rooms.
+# The FFY2027 calculator keeps the cap of 2 times the table amount and the
+# floor of 0.75 times it (Computation!C30 and C31). The PY27 manual, 2.3.1 item
+# 3, repeats the PY26 wording (proxy at 75% of the average cost, cap at two
+# times the proxy), so the conflict is unchanged and
+# us-wi:liheap-proxy-cost-bounds applies its FFY2026 ruling to FFY2027.
 
 - name: Case 11, heat included in rent uses the reported room count, not bedrooms.
   period: 2027
@@ -270,9 +270,9 @@
         # Bedroom, living room, kitchen and dining room.
         rooms: 4
   output:
-    # Apartment, natural gas: 116 + 68 x 4 = 388; 0.75 x 388 = 291.
-    # One bedroom alone would give 0.75 x (116 + 68 x 1) = 138.
-    wi_wheap_heating_cost: 291
+    # Apartment, natural gas: 114 + 97 x 4 = 502; 0.75 x 502 = 376.50.
+    # One bedroom alone would give 0.75 x (114 + 97 x 1) = 158.25.
+    wi_wheap_heating_cost: 376.5
 
 - name: Case 12, a direct payer below the proxy floor gets the floor for the reported room count.
   period: 2027
@@ -294,9 +294,9 @@
         bedrooms: 3
         rooms: 6
   output:
-    # Single family, natural gas: 354 + 60 x 6 = 714; floor 0.75 x 714 =
-    # 535.50 > 400. Three bedrooms alone would give a floor of 400.50.
-    wi_wheap_heating_cost: 535.5
+    # Single family, natural gas: 409 + 81 x 6 = 895; floor 0.75 x 895 =
+    # 671.25 > 400. Three bedrooms alone would give a floor of 489.
+    wi_wheap_heating_cost: 671.25
 
 - name: Case 13, no reported room count falls back to bedrooms.
   period: 2027
@@ -318,8 +318,8 @@
         bedrooms: 2
   output:
     # rooms defaults to 0 (not reported), so 2 bedrooms count 2 rooms.
-    # 297 + 65 x 2 = 427; 0.75 x 427 = 320.25 > 300.
-    wi_wheap_heating_cost: 320.25
+    # 358 + 94 x 2 = 546; 0.75 x 546 = 409.50 > 300.
+    wi_wheap_heating_cost: 409.5
 
 - name: Case 14, nine reported rooms sit at the cap and a cost equal to twice the proxy is kept.
   period: 2027
@@ -332,7 +332,7 @@
       spm_unit:
         members: [person1]
         heating_type: FUEL_OIL
-        heating_expense: 3_666
+        heating_expense: 4_326
         wi_wheap_dwelling_type: SINGLE_FAMILY
     households:
       household:
@@ -341,9 +341,9 @@
         bedrooms: 4
         rooms: 9
   output:
-    # Single family, fuel oil: 1,221 + 68 x 9 = 1,833; cap 2 x 1,833 = 3,666
+    # Single family, fuel oil: 1,182 + 109 x 9 = 2,163; cap 2 x 2,163 = 4,326
     # equals the cost.
-    wi_wheap_heating_cost: 3_666
+    wi_wheap_heating_cost: 4_326
 
 - name: Case 15, ten reported rooms count as nine.
   period: 2027
@@ -356,7 +356,7 @@
       spm_unit:
         members: [person1]
         heating_type: FUEL_OIL
-        heating_expense: 4_000
+        heating_expense: 5_000
         wi_wheap_dwelling_type: SINGLE_FAMILY
     households:
       household:
@@ -365,9 +365,9 @@
         bedrooms: 4
         rooms: 10
   output:
-    # Manual 4.4.17: enter nine for more than nine rooms. 1,221 + 68 x 9 =
-    # 1,833; cap 3,666 < 4,000. Ten rooms would give a cap of 3,802.
-    wi_wheap_heating_cost: 3_666
+    # Manual 4.4.17: enter nine for more than nine rooms. 1,182 + 109 x 9 =
+    # 2,163; cap 4,326 < 5,000. Ten rooms would give a cap of 4,544.
+    wi_wheap_heating_cost: 4_326
 
 - name: Case 16, a motel or camper counts one room even with a reported room count.
   period: 2027
@@ -380,7 +380,7 @@
       spm_unit:
         members: [person1]
         heating_type: PROPANE
-        heating_expense: 1_700
+        heating_expense: 1_800
         wi_wheap_dwelling_type: MOTEL_OR_CAMPER
     households:
       household:
@@ -389,8 +389,10 @@
         bedrooms: 1
         rooms: 3
   output:
-    # Manual 4.4.17: one room. Propane: 751 + 51 x 1 = 802; cap 1,604 < 1,700.
-    wi_wheap_heating_cost: 1_604
+    # Manual 4.4.17: one room. Propane: 809 + 74 x 1 = 883; cap 1,766 < 1,800.
+    # The FFY2027 rooming house, motel and hotel row matches the mobile home
+    # row; the FFY2026 row matched the apartment row.
+    wi_wheap_heating_cost: 1_766
 
 - name: Case 17, the cap of twice the proxy carries into the program year starting October 1, 2026.
   period: year:2026-10-01
@@ -411,5 +413,54 @@
         state_code: WI
         bedrooms: 2
   output:
-    # As in Case 3: mobile home, propane: 723 + 69 x 2 = 861; 2 x 861 = 1,722 < 2,400.
-    wi_wheap_heating_cost: 1_722
+    # Case 3's home with the FFY2027 row: mobile home, propane:
+    # 809 + 74 x 2 = 957; 2 x 957 = 1,914 < 2,400.
+    wi_wheap_heating_cost: 1_914
+
+- name: Case 18, electric heat above twice the FFY2027 proxy is capped after the baseload is removed.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        heating_expense: 2_400
+        wi_wheap_dwelling_type: APARTMENT
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+        bedrooms: 1
+        rooms: 2
+  output:
+    # Eligible cost 2,400 - 0.6 x 2,400 = 960. Apartment, electric:
+    # 91 + 142 x 2 = 375; cap 750 < 960.
+    wi_wheap_heating_cost: 750
+
+- name: Case 19, wood heat included in rent uses the FFY2027 wood-or-other row.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: WOOD
+        heating_expense: 0
+        heat_expense_included_in_rent: true
+        wi_wheap_dwelling_type: TWO_TO_FOUR_UNITS
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+        bedrooms: 1
+        rooms: 3
+  output:
+    # 2 to 4 units, wood and other: 530 + 139 x 3 = 947; 0.75 x 947 = 710.25.
+    wi_wheap_heating_cost: 710.25
