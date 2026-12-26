@@ -94,7 +94,7 @@
   output:
     mt_tanf_eligible: false
 
-- name: Case 5, does not meet work requirement.
+- name: Case 5, paid hours below the threshold do not disqualify the family.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
@@ -116,7 +116,9 @@
         members: [person1]
         state_code: MT
   output:
-    mt_tanf_eligible: false
+    # All four eligibility tests pass. With zero countable income,
+    # the January 2023 standard is $10,890 / 12 x 33% = $299.475.
+    mt_tanf_eligible: true
 
 - name: Eligible parent with only a barred child.
   period: 2026-01

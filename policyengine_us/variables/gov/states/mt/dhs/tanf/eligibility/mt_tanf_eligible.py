@@ -6,7 +6,14 @@ class mt_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Montana Temporary Assistance for Needy Families (TANF)"
     definition_period = MONTH
+    documentation = (
+        "Montana counts activities such as job search and training toward "
+        "a work plan. We assume compliance for applicants and recipients "
+        "because paid hours alone cannot establish noncompliance."
+    )
     reference = (
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF706.1.pdf#page=4",
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF710.1.pdf",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.206",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.228",
     )
@@ -25,11 +32,9 @@ class mt_tanf_eligible(Variable):
         income_eligible = spm_unit("mt_tanf_income_eligible", period)
         resources_eligible = spm_unit("mt_tanf_resources_eligible", period)
 
-        meets_work_requirements = spm_unit("mt_tanf_meets_work_requirements", period)
         return (
             demographic_eligible
             & has_assistance_unit_members
-            & meets_work_requirements
             & income_eligible
             & resources_eligible
         )
