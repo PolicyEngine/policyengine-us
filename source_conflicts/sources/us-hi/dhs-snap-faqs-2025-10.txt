@@ -1,0 +1,11 @@
+Source: https://humanservices.hawaii.gov/changes-to-able-bodied-adult-work-requirements-for-snap-faqs/
+Title, posting date and the question on ineligible non-citizens, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 8beda502f1742669d41a440a0239dea3aeb93c7adeb340bcfe4663d92279da8d
+
+Changes to Able-Bodied Adult Work Requirements for SNAP – FAQs
+
+Posted on Oct 9, 2025 in Featured, Main
+
+What if a household includes an ineligible non-citizen, how will this impact the household’s SNAP benefits?
+
+The ineligible non-citizen must still be reported as part of the household when applying or during recertification. The income of the ineligible non-citizen will be counted in full towards the household’s total income without any exclusions. The income will be treated as if it belongs to the eligible members when calculating the household’s eligibility and benefit amount.

@@ -32,8 +32,9 @@
     total_unemployment_compensation: 791.6667
     # 7 CFR 273.9(b)(2)(ii): unemployment compensation is unearned income.
     snap_unearned_income_person: 791.6667
-    snap_gross_income: 791.6667
-    # 791.67 - 209 standard deduction = 582.67 -> 583. No shelter deduction:
+    # Pennsylvania rounds the monthly total to the nearest dollar.
+    snap_gross_income: 792
+    # 792 - 209 standard deduction = 583. No shelter deduction:
     # from July 2025 (P.L. 119-21 section 10103) PA's deemed SUA needs an
     # elderly or disabled member, and this adult has no housing costs.
     snap_net_income: 583
@@ -178,9 +179,9 @@
     # 7 CFR 273.11(c)(2)(ii) counts the eligible share of person2's income:
     # 1 SNAP unit member / 2 household members = 0.5.
     snap_income_counted_share: [1, 0.5]
-    # 500 + 0.5 * 802.08 = 901.04.
-    snap_unearned_income: 901.0417
-    # 901.04 - 209 = 692.04 -> 692; no shelter deduction (see Case 1).
+    # 500 + 0.5 * 802.08 = 901.04, which Pennsylvania rounds to 901.
+    snap_unearned_income: 901
+    # 901 - 209 = 692; no shelter deduction (see Case 1).
     snap_net_income: 692
     # 1-person maximum allotment 298 - ceil(0.3 * 692 = 207.60) = 298 - 208 = 90.
     snap: 90

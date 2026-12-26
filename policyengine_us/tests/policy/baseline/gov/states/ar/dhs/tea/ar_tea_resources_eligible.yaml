@@ -95,3 +95,45 @@
   output:
     ar_tea_resources_eligible: false
     # 10,000 > 3,000 -> ineligible
+
+# Manual § 2270 counts the unit's resources. $1,500 + $1,800 - $1,800 = $1,500.
+- name: Bank assets solely owned by an excluded SSI child are disregarded
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, bank_account_assets: {2024: 1500}}
+      recipient: {age: 6, receives_ssi: true, bank_account_assets: {2024: 1800}}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, recipient, child]}
+    households:
+      home: {members: [parent, recipient, child], state_code: AR}
+  output:
+    ar_tea_resources_eligible: true
+    ar_tea: 162
+
+# A parent outside the unit who gets no SSI still counts: $3,001 > $3,000.
+- name: An undocumented parent's bank assets still count
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, bank_account_assets: {2024: 3001}}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_resources_eligible: false
+    ar_tea: 0
+
+# $798.28 + $2,187.62 + $14.10 = $3,000.00. Stored values add to a little more.
+- name: Three accounts that total exactly the resource limit pass
+  period: 2025-01
+  input:
+    state_code: AR
+    bank_account_assets: 798.28
+    stock_assets: 2_187.62
+    bond_assets: 14.10
+  output:
+    ar_tea_resources_eligible: true

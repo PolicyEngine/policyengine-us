@@ -8,9 +8,11 @@ class eitc_demographic_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-B",
         "https://uscode.house.gov/us/usc/t26/s32/#c-3-D",
         "https://www.congress.gov/117/bills/hr1319/BILLS-117hr1319enr.pdf#page=150",
-        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
+        # PDF pages 16, 18
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=16",
     )
 
     def formula(tax_unit, period, parameters):
@@ -40,4 +42,9 @@ class eitc_demographic_eligible(Variable):
         childless_eligible = (
             tax_unit("eitc_childless_age_eligible", period) & ~dependent_elsewhere
         )
-        return has_child | childless_eligible
+        # IRC 32(c)(1)(B): another taxpayer's qualifying child is not an
+        # eligible individual, with or without a qualifying child of their own.
+        qualifying_child_elsewhere = tax_unit(
+            "head_or_spouse_is_qualifying_child_of_another_taxpayer", period
+        )
+        return (has_child | childless_eligible) & ~qualifying_child_elsewhere
