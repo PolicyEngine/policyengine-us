@@ -46,7 +46,8 @@ class wa_eceap_family_income(Variable):
         "Social Security issued in a child's name, using is_child (age under "
         "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
-        "supplied amount is treated as verified countable income. The family "
+        "supplied amount is treated as verified countable income, except "
+        "for a child with a named parent or guardian. The family "
         "may have lived in another state in its income year. The monthly "
         "application assessment excludes income of unrelated placements."
     )

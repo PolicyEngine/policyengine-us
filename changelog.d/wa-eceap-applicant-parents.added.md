@@ -1,1 +1,1 @@
-Allow Washington ECEAP and Birth to Three applicants to report their own parents or guardians and family size for income eligibility.
+Allow Washington ECEAP and Birth to Three applicants to report their own parents or guardians and family size for income eligibility. From July 2021, assess children in or adopted from foster or kinship care as families of one and exclude unrelated placements from other children’s family size and income.
