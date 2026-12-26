@@ -1,0 +1,212 @@
+
+- name: A lone 18-year-old tax-unit head cannot be their own caretaker
+  period: 2026-10
+  input:
+    people:
+      student:
+        age: {2026: 18}
+        is_tax_unit_head: {2026: true}
+        pre_subsidy_rent: {2026: 7200}
+        az_tanf_student_meets_requirements: {"2026-10": true}
+    households:
+      home: {members: [student], state_code: {2026: AZ}}
+  # One adult head minus the student leaves zero caretakers and no grant.
+  output:
+    az_tanf_child_lives_with_caretaker: false
+    az_tanf_dependent_child: false
+    az_tanf_eligible: false
+    az_tanf: 0
+
+- name: An explicit negative deprivation finding applies with an incomplete link
+  period: 2026-10
+  input:
+    people:
+      first: {age: {2026: 30}, person_id: {2026: 1}, is_parent: {2026: true}}
+      second: {age: {2026: 30}, person_id: {2026: 2}, is_parent: {2026: true}}
+      child:
+        age: {2026: 5}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        az_tanf_child_has_parental_deprivation: {"2026-10": false}
+    spm_units:
+      family: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: {2026: AZ}}
+  # The supplied finding excludes the only child.
+  output:
+    az_tanf_eligible: false
+
+- name: A positive deprivation finding qualifies a child with two parents
+  period: 2026-10
+  input:
+    people:
+      first: {age: {2026: 35}, is_parent: {2026: true}}
+      second: {age: {2026: 34}, is_parent: {2026: true}}
+      child:
+        age: {2026: 5}
+        az_tanf_child_has_parental_deprivation: {"2026-10": true}
+    tax_units: {tax: {members: [first, second, child]}}
+    spm_units: {family: {members: [first, second, child]}}
+    households: {home: {members: [first, second, child], state_code: {2026: AZ}}}
+  output:
+    az_tanf_dependent_child: [false, false, true]
+
+- name: Mother and child on one return without shelter costs
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input: &mother_child
+    people:
+      mother: &mother {age: {2026: 30}}
+      child: &child {age: {2026: 5}}
+    tax_units: {tax: {members: [mother, child]}}
+    spm_units: {family: {members: [mother, child]}}
+    households: {home: {members: [mother, child], state_code: {2026: AZ}}}
+  # Two people without shelter costs receive $275.70 times 63%.
+  output:
+    az_tanf: 173.69
+
+- name: Grandmother files separately from mother and child
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input: &separate_returns
+    people:
+      mother: *mother
+      child: *child
+      other: {age: {2026: 60}}
+    tax_units:
+      tax: {members: [mother, child]}
+      separate: {members: [other]}
+    marital_units:
+      first: {members: [mother]}
+      second: {members: [other]}
+      third: {members: [child]}
+    spm_units: {family: {members: [mother, child, other]}}
+    households: {home: {members: [mother, child, other], state_code: {2026: AZ}}}
+  # Three people without shelter costs receive $347.10 times 63%.
+  output:
+    az_tanf: 218.67
+
+- name: Unmarried partner files separately
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input: &partners
+    <<: *separate_returns
+    people:
+      mother: *mother
+      child: *child
+      other: {age: {2026: 32}}
+  output:
+    az_tanf: 218.67
+
+- name: Married parents file separately
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input: &married
+    <<: *partners
+    marital_units:
+      couple: {members: [mother, other]}
+      minor: {members: [child]}
+  output:
+    az_tanf: 218.67
+
+- name: Two parents without child counts
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input: &joint
+    <<: *married
+    tax_units: {tax: {members: [mother, child, other]}}
+  output:
+    az_tanf: 218.67
+
+- name: Neither parent works and both report a child
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    <<: *joint
+    people:
+      mother: &first_parent {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      child: *child
+      other: &second_parent {age: {2026: 32}, own_children_in_household: {2026: 1}}
+  output:
+    az_tanf: 218.67
+
+- name: One of two parents is disabled
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    <<: *joint
+    people:
+      mother: {<<: *first_parent, is_disabled: {2026: true}}
+      child: *child
+      other: *second_parent
+  output:
+    az_tanf: 218.67
+
+- name: Grandmother pays rent and raises a child without parent links
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input: &grandmother_home
+    people:
+      grandmother: &grandmother {age: {2026: 60}, pre_subsidy_rent: {2026: 7200}}
+      child: *child
+    tax_units: {tax: {members: [grandmother, child]}}
+    spm_units: {family: {members: [grandmother, child]}}
+    households: {home: {members: [grandmother, child], state_code: {2026: AZ}}}
+  output:
+    az_tanf: 275.70
+
+- name: Grandmother still qualifies when the absent parent is identified
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    <<: *grandmother_home
+    people:
+      grandmother: *grandmother
+      child: {<<: *child, parent_1_id: {2026: 99}}
+  output:
+    az_tanf: 275.70
+
+- name: A full-time high school senior of 18 qualifies by default
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    <<: *mother_child
+    people:
+      mother: *mother
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+  output:
+    az_tanf: 173.69
+
+- name: A parent of 17 can care for a baby
+  period: 2026-03
+  input:
+    <<: *mother_child
+    people:
+      mother: {age: {2026: 17}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 0}}
+  output:
+    az_tanf_child_lives_with_caretaker: [false, true]
+
+- name: Monthly ages in one family preserve yearly ages in another
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: *mother
+      child: *child
+      parent: {<<: *mother, monthly_age: {"2026-03": 30}}
+      second: {<<: *child, monthly_age: {"2026-03": 5}}
+    tax_units:
+      first: {members: [mother, child]}
+      other: {members: [parent, second]}
+    spm_units:
+      first: {members: [mother, child]}
+      other: {members: [parent, second]}
+    households:
+      first: {members: [mother, child], state_code: {2026: AZ}}
+      other: {members: [parent, second], state_code: {2026: AZ}}
+  output:
+    az_tanf: [173.69, 173.69]

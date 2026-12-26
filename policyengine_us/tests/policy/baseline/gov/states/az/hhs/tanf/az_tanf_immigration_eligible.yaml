@@ -1,0 +1,54 @@
+
+- name: Continuous residence from October 1995 precedes September 1997 LPR adjustment
+  period: 1997-10
+  input:
+    state_code: {1997: AZ}
+    immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+    # October 1995 < August 22, 1996, despite only one month in status.
+    az_tanf_continuous_residence_start: {1997: "1995-10-01"}
+    years_since_us_entry: {1997: 2}
+    az_tanf_qualified_entry_date: {1997: "1997-09-01"}
+  output:
+    az_tanf_immigration_eligible: true
+
+- name: Only continuous presence before the cutoff waives the wait
+  period: 1997-10
+  input:
+    people:
+      before:
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        az_tanf_continuous_residence_start: {1997: "1996-08-21"}
+        az_tanf_qualified_entry_date: {1997: "1997-09-01"}
+      cutoff:
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        az_tanf_continuous_residence_start: {1997: "1996-08-22"}
+        az_tanf_qualified_entry_date: {1997: "1997-09-01"}
+      after:
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        az_tanf_continuous_residence_start: {1997: "1996-08-23"}
+        az_tanf_qualified_entry_date: {1997: "1997-09-01"}
+    households:
+      first: {members: [before], state_code: {1997: AZ}}
+      second: {members: [cutoff, after], state_code: {1997: AZ}}
+  output:
+    # One month in status is less than 60 months for both later entrants.
+    az_tanf_immigration_eligible: [true, false, false]
+
+- name: The Arizona immigration formula starts in August 1997
+  period: 1997-08
+  input:
+    state_code: {1997: AZ}
+    immigration_status: {1997: CITIZEN}
+  output:
+    az_tanf_immigration_eligible: {"1997-07": false, "1997-08": true}
+
+- name: A verified Ukrainian refugee-equivalent parole exception applies during short parole
+  period: 2022-06
+  input:
+    state_code: {2022: AZ}
+    immigration_status: {2022: TPS}
+    years_since_us_entry: {2022: 0.25}
+    az_tanf_immigration_bar_exception: {"2022-06": true}
+  output:
+    # Three months < 60. Only June has verified refugee-equivalent coverage.
+    az_tanf_immigration_eligible: {"2022-05": false, "2022-06": true, "2022-07": false}

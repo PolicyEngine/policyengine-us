@@ -1,0 +1,1 @@
+Corrected Arizona TANF eligibility and payments for mixed-status families, dependent children, and countable real estate. Applied the gross income limit before deductions when relatives apply only for children.
