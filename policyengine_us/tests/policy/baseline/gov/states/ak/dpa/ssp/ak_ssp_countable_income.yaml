@@ -56,6 +56,40 @@
     ak_ssp_countable_income: [1_380, 0, 1_062, 0, 1_280, 0]
     ak_ssp: [135, 0, 453, 0, 235, 0]
 
+- name: Medicaid nursing home resident excludes the spouse's pension at home
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      spouse: {age: 60, pension_income: 4_800}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp_countable_income: [30, 0]
+    ak_ssp_eligible: [true, false]
+    ak_ssp: [170, 0]
+
+- name: Known limit - claimant at home keeps the couple standard when the spouse enters care
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70}
+      spouse: {age: 60, pension_income: 4_800, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp_countable_income: [994, 0]
+    # The individual standard would pay $362 under 7 AAC 40.240(c)(3).
+    ak_ssp: [521, 0]
+
 - name: September after the annual working student allowance is spent
   period: 2026-09
   input:

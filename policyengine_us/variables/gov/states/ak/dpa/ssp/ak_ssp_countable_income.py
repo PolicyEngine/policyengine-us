@@ -54,8 +54,12 @@ class ak_ssp_countable_income(Variable):
             "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
         )
 
-        # Federal inputs already deduct support and child allocations. APA
-        # combines available cash even below the federal deeming threshold.
+        # 7 AAC 40.240(c)(3): a full month in long-term care separates
+        # the spouses even when they share a household in the input.
+        arrangement = person("ssi_federal_living_arrangement", period)
+        medical = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+        include_spouse = one_eligible & (_ssi_couple_total(person, year, medical) == 0)
+        # Federal inputs already deduct support and child allocations.
         spouse_earned = person(
             "ssi_earned_income_deemed_from_ineligible_spouse_monthly", period
         )
@@ -63,8 +67,8 @@ class ak_ssp_countable_income(Variable):
             "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", period
         )
         cash = _apply_ssi_exclusions_monthly(
-            earned + where(one_eligible, spouse_earned, 0),
-            unearned + where(one_eligible, spouse_unearned, 0),
+            earned + where(include_spouse, spouse_earned, 0),
+            unearned + where(include_spouse, spouse_unearned, 0),
             parameters,
             period,
         )
