@@ -646,3 +646,141 @@
     fl_sr_copay: 420
     # cap = 28 * 45 = 1_260 < 1_500 expense -> cap binds; benefit = 1_260 - 420 = 840
     fl_sr: 840
+
+- name: Seven applicants with taxable and tax-exempt pensions on each side of the 55% SMI limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 58, weekly_hours_worked_before_lsr: 20, taxable_pension_income: 62_000.01, tax_exempt_pension_income: 4_000}
+      child: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      sibling1: {age: 9}
+      sibling2: {age: 10}
+      sibling3: {age: 11}
+      sibling4: {age: 12}
+      sibling5: {age: 13}
+    tax_units:
+      family: {members: &pension_seven [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5]}
+    spm_units:
+      family: {members: *pension_seven, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: *pension_seven, state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 10_524.26
+          max: 10_524.27
+          count: 2
+  output:
+    # 62_000.01 + 4_000 + 10_524.26 = 76_524.27 < 103_063 * 1.35 * 0.55 =
+    # 76_524.2775 < 76_524.28. The limit rises on July 1, 2026.
+    is_fl_sr_income_eligible:
+      "2026-01": [true, false]
+      "2026-07": [true, true]
+    # min(12_000 / 12, 28 * 20) - 76_524.27 / 12 * 0.04 = 560 - 255.08 = 304.92.
+    fl_sr:
+      "2026-01": [304.92, 0]
+      "2026-07": [304.92, 304.92]
+      "2026": [3_659.03, 1_829.51]
+
+- name: Six applicants with taxable and tax-exempt pensions on each side of the 55% SMI limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &pension_six_people
+      parent: {age: 58, weekly_hours_worked_before_lsr: 20, taxable_pension_income: 62_000.01, tax_exempt_pension_income: 4_000}
+      child: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      sibling1: {age: 9}
+      sibling2: {age: 10}
+      sibling3: {age: 11}
+      sibling4: {age: 12}
+    tax_units: &pension_six_tax_units
+      family: {members: &pension_six [parent, child, sibling1, sibling2, sibling3, sibling4]}
+    spm_units: &pension_six_spm_units
+      family: {members: *pension_six, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households: &pension_six_households
+      home: {members: *pension_six, state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+    axes: &pension_six_wages
+      - - name: employment_income
+          period: "2026"
+          min: 8_823.72
+          max: 8_823.73
+          count: 2
+  output:
+    # 62_000.01 + 4_000 + 8_823.72 = 74_823.73 < 103_063 * 1.32 * 0.55 =
+    # 74_823.738 < 74_823.74.
+    is_fl_sr_income_eligible: [true, false]
+    # 560 - 74_823.73 / 12 * 0.04 = 560 - 249.41 = 310.59. From July 1, 2026 both
+    # amounts are below the limit.
+    fl_sr:
+      "2026-01": [310.59, 0]
+      "2026": [3_727.05, 1_863.53]
+
+- name: Six applicants with only a pension total on each side of the 55% SMI limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *pension_six_people
+      parent: {age: 58, weekly_hours_worked_before_lsr: 20, pension_income: 66_000.01}
+    tax_units: *pension_six_tax_units
+    spm_units: *pension_six_spm_units
+    households: *pension_six_households
+    axes: *pension_six_wages
+  output:
+    # 66_000.01 + 8_823.72 = 74_823.73, as in the case above.
+    is_fl_sr_income_eligible: [true, false]
+    fl_sr: [310.59, 0]
+
+- name: Four enrolled people with taxable and tax-exempt pensions at the 85% SMI limit
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 58, "2027": 59}
+        weekly_hours_worked_before_lsr: {"2026": 20, "2027": 20}
+        taxable_pension_income: {"2026": 62_000.01, "2027": 62_000.01}
+        tax_exempt_pension_income: {"2026": 4_000, "2027": 4_000}
+      child:
+        age: {"2026": 4, "2027": 4}
+        childcare_hours_per_day: {"2026": 8, "2027": 8}
+        childcare_attending_days_per_month: {"2026": 20, "2027": 20}
+      sibling1: {age: {"2026": 9, "2027": 10}}
+      sibling2: {age: {"2026": 10, "2027": 11}}
+    tax_units:
+      family: {members: &pension_four [parent, child, sibling1, sibling2]}
+    spm_units:
+      family:
+        members: *pension_four
+        fl_sr_enrolled: {"2026-06": true, "2026-07": true, "2027-01": true}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000, "2027": 12_000}
+    households:
+      home:
+        members: *pension_four
+        state_code: {"2026": FL, "2027": FL}
+        county_str: {"2026": MIAMI_DADE_COUNTY_FL, "2027": MIAMI_DADE_COUNTY_FL}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 25_903.69
+          max: 25_903.70
+          count: 2
+        - name: employment_income
+          period: "2027"
+          min: 25_903.69
+          max: 25_903.70
+          count: 2
+  output:
+    # 62_000.01 + 4_000 + 25_903.69 = 91_903.70 = 108_122 * 0.85, the limit from
+    # July 1, 2026. A cent more exceeds it. The limit before is 103_063 * 0.85 =
+    # 87_603.55.
+    is_fl_sr_income_eligible:
+      "2026-06": [false, false]
+      "2026-07": [true, false]
+      "2027-01": [true, false]
+    # 560 - 91_903.70 / 12 * 0.06 = 560 - 459.52 = 100.48.
+    fl_sr:
+      "2026-06": [0, 0]
+      "2026-07": [100.48, 0]
+      "2027-01": [100.48, 0]

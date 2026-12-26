@@ -22,13 +22,10 @@ class is_fl_sr_income_eligible(Variable):
         # through 85% SMI at redetermination.
         rate = where(enrolled, p.exit_smi_rate, p.entry_smi_rate)
         income_limit = monthly_smi * rate
-        # A supplied monthly amount has never passed through annual
-        # float32 storage. Allow only the last bit of SMI arithmetic.
-        if has_input_for_period(spm_unit.simulation, "fl_sr_countable_income", period):
-            return countable_income <= np.nextafter(income_limit, np.inf)
-
-        # Annual sources are stored as float32. Compare at that precision
-        # once, after combining all people and sources.
-        annual_income = (countable_income * MONTHS_IN_YEAR).astype(np.float32)
-        annual_limit = (income_limit * MONTHS_IN_YEAR).astype(np.float32)
-        return annual_income <= annual_limit
+        # Fla. Stat. 1002.81(6): income may not exceed the limit. Countable
+        # income adds whole cents in 64 bits, so income a cent above the limit
+        # fails, unless one source is $131,072 or more: 32 bits can store two
+        # neighbouring cents as one amount there, and the lower cent counts.
+        # Rounding clears only the remainder of the division by 12.
+        excess = (countable_income - income_limit) * MONTHS_IN_YEAR
+        return np.round(excess, 6) <= 0

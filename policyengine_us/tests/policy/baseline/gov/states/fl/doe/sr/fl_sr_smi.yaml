@@ -1,6 +1,7 @@
 # Florida School Readiness monthly SMI, pinned to the federal fiscal year
 # (which begins October 1). For a January simulation period the FFY of the
-# prior October applies: 2026-01 -> FFY2026 (instant 2025-10-01).
+# prior October applies: 2026-01 -> FFY2026 (instant 2025-10-01). From 2026 the
+# next FFY applies from July 1: 2026-07 -> FFY2027 (instant 2026-10-01).
 #
 # FL 4-person SMI @ 2025-10-01 = 103_063 (gov.hhs.smi.amount FL).
 # Size adjustment (gov.hhs.smi.household_size_adjustment):
