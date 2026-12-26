@@ -238,3 +238,85 @@
     # $18,000 > $15,000. The other shares are $0, $9,000 and $9,000.
     nd_tanf_family_resources_eligible: [false, true, true, true]
     nd_tanf_resources_eligible: [true, true]
+
+- name: Unmarried parents each claim one common child and exceed the four-person limit.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        person_id: {"2026": 1}
+      b:
+        age: {"2026": 7}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+      c:
+        age: {"2026": 33}
+        person_id: {"2026": 3}
+      d:
+        age: {"2026": 5}
+        person_id: {"2026": 4}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 0
+
+- name: One unmarried parent claims both common children and the same limit applies.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        person_id: {"2026": 1}
+      b:
+        age: {"2026": 7}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+      c:
+        age: {"2026": 33}
+        person_id: {"2026": 3}
+      d:
+        age: {"2026": 5}
+        person_id: {"2026": 4}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b, d]
+      second:
+        members: [c]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 0

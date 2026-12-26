@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 def family_heads(person, year):
@@ -10,12 +13,18 @@ def family_heads(person, year):
     marriage = person.marital_unit
     married_across_units = marriage.min(tax_id) != marriage.max(tax_id)
     child = person("is_child", year)
+    # Section 63(6) also requires no children in common living at home.
+    first, second = co_resident_parent_indices(person, year)
+    shared = child & (first >= 0) & (second >= 0) & (tax_id[first] != tax_id[second])
+    parent = np.zeros(person.count, dtype=bool)
+    parent[first[shared]] = True
+    parent[second[shared]] = True
     return (
         person("is_tax_unit_head", year)
         & ~child
         & tax.any(child)
         & (tax.min(unit) == tax.max(unit))
-        & ~tax.any(married_across_units)
+        & ~tax.any(married_across_units | parent)
     )
 
 
@@ -32,7 +41,9 @@ class nd_tanf_family_resources_eligible(Variable):
     label = "North Dakota TANF resource eligibility of a parent-child filing unit"
     documentation = (
         "Tests each independent parent-child tax unit in a shared SPM unit "
-        "against its own limit. The SPM unit still receives a single grant."
+        "against its own limit. Without parent IDs, unmarried parents in separate "
+        "tax units with children are treated as separate families. The SPM unit "
+        "still receives a single grant."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
