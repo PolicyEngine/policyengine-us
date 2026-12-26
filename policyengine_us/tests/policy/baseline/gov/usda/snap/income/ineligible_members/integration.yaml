@@ -161,10 +161,13 @@
         members: [person1, person2]
         housing_cost: 12_000
         childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
     households:
       household:
         members: [person1, person2]
-        state_code: TX
+        # Not Texas, where a prorated member with the only income pays every bill.
+        state_code: GA
   output:
     # With 2 household members and 1 prorated member paying per capita:
     # the eligible member's half counts in full and the prorated member's
@@ -424,10 +427,13 @@
         members: [person1, person2]
         housing_cost: 6_000
         snap_utility_allowance: 300
+        # The household does not receive cash assistance.
+        tanf: 0
     households:
       household:
         members: [person1, person2]
-        state_code: TX
+        # Not Texas, where a prorated member with the only income pays every bill.
+        state_code: GA
   output:
     snap_expense_counted_share: 0.75
     # Only the $500 monthly housing cost is prorated; the $300 standard
@@ -574,7 +580,8 @@
     households:
       household:
         members: [person1, person2, person3, person4, person5]
-        state_code: TX
+        # Not Texas, where a prorated member with the only income pays every bill.
+        state_code: GA
   output:
     # Household members exclude the student: 4; unit members exclude the
     # student, the prorated alien, and the sanctioned member: 2. The
@@ -1655,3 +1662,311 @@
     # $1,000 - $200 - $209 = $591. $600 - $295.50 = $304.50. $591 - $304.50 = $286.50,
     # rounded to $287; $298 - $87 = $211.
     snap: 211
+
+- name: Texas divides the rent entered for a citizen without income when only an undocumented worker has income.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        rent: 15_840
+      person2:
+        age: 37
+        employment_income: 43_200
+        employment_income_before_lsr: 43_200
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 57
+        immigration_status: UNDOCUMENTED
+      person4:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    # "If only the disqualified member has income, the expenses must be considered to
+    # be paid by that member" (Texas Works Handbook A-1362.3).
+    # $1,320 x 2/4.
+    snap_counted_housing_cost:
+      2026-09: 660
+      2026-10: 660
+    # September: $3,600 x 2/4 = $1,800; less $360 and $209 = $1,231. $660 - $615.50 =
+    # $44.50. $1,231 - $44.50 = $1,186.50, rounded to $1,187; $546 - $357 = $189.
+    # October: $1,223 - $48.50 = $1,174.50, rounded to $1,175; $562 - $353 = $209.
+    snap:
+      2026-09: 189
+      2026-10: 209
+
+- name: Texas divides the same rent when it is entered for the undocumented worker.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 37
+        employment_income: 43_200
+        employment_income_before_lsr: 43_200
+        immigration_status: UNDOCUMENTED
+        rent: 15_840
+      person3:
+        age: 57
+        immigration_status: UNDOCUMENTED
+      person4:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    snap_counted_housing_cost:
+      2026-09: 660
+      2026-10: 660
+    snap:
+      2026-09: 189
+      2026-10: 209
+
+- name: Texas divides the rent entered for a citizen of 68 without income who lives with an undocumented worker.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 68
+        takes_up_ssi_if_eligible: false
+        rent: 16_320
+      person2:
+        age: 43
+        employment_income: 37_800
+        employment_income_before_lsr: 37_800
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # September: $3,150 / 2 = $1,575; less $315 and $209 = $1,051. $1,360 / 2 = $680.
+    # $680 - $525.50 = $154.50. $1,051 - $154.50 = $896.50, rounded to $897;
+    # $298 - $270 = $28.
+    # October: $1,043 - $158.50 = $884.50, rounded to $885; $306 - $266 = $40.
+    snap:
+      2026-09: 28
+      2026-10: 40
+
+- name: Texas divides all of a housing cost without a named payer when only one of two undocumented parents has income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 30_000
+        employment_income_before_lsr: 30_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 7
+      person4:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        housing_cost: 14_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    # $1,200 x 2/4.
+    snap_counted_housing_cost: 600
+    # $2,500 x 2/4 = $1,250; less $250 and $209 = $791. $600 - $395.50 = $204.50.
+    # $791 - $204.50 = $586.50, rounded to $587; $546 - $177 = $369.
+    snap: 369
+
+- name: Texas divides all of a housing cost without a named payer when two undocumented parents have the only income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 15_000
+        employment_income_before_lsr: 15_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        employment_income: 15_000
+        employment_income_before_lsr: 15_000
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 7
+      person4:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        housing_cost: 14_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    # The handbook speaks of one member. The amount doesn't depend on which of them pays.
+    snap_counted_housing_cost: 600
+    snap: 369
+
+- name: Texas divides all of a child care bill when only an undocumented parent has income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # $200 x 2/3.
+    snap_dependent_care_deduction: 133.33
+    # $1,950 x 2/3 = $1,300; less $260, $209 and $133.33 = $697.67, rounded to $698;
+    # $546 - $210 = $336.
+    snap: 336
+
+- name: Texas counts all of the rent that a citizen pays when the household also gets cash assistance.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+        rent: 12_960
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 1_200
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # The undocumented parent doesn't have the only income.
+    snap_counted_housing_cost: 1_080
+    # $1,300 + $100 - $260 - $209 = $931. $1,080 - $465.50 = $614.50.
+    # $931 - $614.50 = $316.50, rounded to $317; $546 - $96 = $450.
+    snap: 450
+
+- name: Texas splits a mortgage evenly when a citizen and an undocumented member both have income.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 14_400
+        employment_income_before_lsr: 14_400
+        weekly_hours_worked_before_lsr: 35
+      person2:
+        age: 43
+        employment_income: 5_400
+        employment_income_before_lsr: 5_400
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mortgage_payments: 9_600
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $800 / 2 + $800 / 2 x 1/2.
+    snap_counted_housing_cost:
+      2026-09: 600
+      2026-10: 600
+    # September: $1,200 + $450 / 2 = $1,425; less $285 and $209 = $931. $600 - $465.50
+    # = $134.50. $931 - $134.50 = $796.50, rounded to $797; $298 - $240 = $58.
+    # October: $923 - $138.50 = $784.50, rounded to $785; $306 - $236 = $70.
+    snap:
+      2026-09: 58
+      2026-10: 70
+
+- name: Kansas counts all of the rent that a citizen without income pays when only the member with Temporary Protected Status has income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        immigration_status: TPS
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+        rent: 12_960
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # KEESM 6520 (2)(a) goes by who pays or is billed, and has no rule like the Texas one.
+    snap_counted_housing_cost: 1_080
+    # $1,300 - $260 - $209 = $831. $1,080 - $415.50 = $664.50. $831 - $664.50 = $166.50,
+    # rounded to $167; $546 - $51 = $495.
+    snap: 495

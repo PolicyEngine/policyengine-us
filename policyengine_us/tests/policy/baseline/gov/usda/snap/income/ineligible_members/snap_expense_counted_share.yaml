@@ -82,7 +82,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
-        # Nobody has income, so nothing limits the prorated member's part.
+        # Nobody has income, so the even split stays.
         tanf: 0
     households:
       household:
@@ -120,7 +120,7 @@
   output:
     snap_expense_counted_share: 1
 
-- name: Case 6, a prorated member with an eighth of the income is assumed to pay an eighth of the bill.
+- name: Case 6, a prorated member with an eighth of the income is assumed to pay a per capita half.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -143,9 +143,9 @@
         members: [person1, person2]
         state_code: TX
   output:
-    # The eighth is divided between the two members and the eligible member's part
-    # counts: 7/8 + 1/8 x 1/2 = 0.9375.
-    snap_expense_counted_share: 0.9375
+    # The prorated member's half is divided between the two members and the eligible
+    # member's part counts: 1/2 + 1/2 x 1/2 = 0.75.
+    snap_expense_counted_share: 0.75
 
 - name: Case 7, a prorated member with most of the income is assumed to pay a per capita half.
   period: 2026-01
@@ -171,10 +171,10 @@
         members: [person1, person2]
         state_code: TX
   output:
-    # 60% of the income is more than a per capita half: 1/2 + 1/2 x 1/2 = 0.75.
+    # 1/2 + 1/2 x 1/2 = 0.75.
     snap_expense_counted_share: 0.75
 
-- name: Case 8, two prorated parents with all of the income are still assumed to pay their per capita half.
+- name: Case 8, two prorated parents are assumed to pay their per capita half when one of them has income.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -190,6 +190,7 @@
       person3:
         age: 68
         immigration_status: CITIZEN
+        ssi: 6_000
       person4:
         age: 7
     spm_units:
@@ -200,8 +201,8 @@
         members: [person1, person2, person3, person4]
         state_code: TX
   output:
-    # The parents have at least half of the income together, though one has none:
-    # 1/2 + 1/2 x 2/4 = 0.75.
+    # The citizen has income too, so the Texas rule on a sole member with income
+    # doesn't apply: 1/2 + 1/2 x 2/4 = 0.75.
     snap_expense_counted_share: 0.75
 
 - name: Case 9, a prorated parent is still assumed to pay a per capita half when only the child has income.
@@ -249,3 +250,51 @@
         state_code: TX
   output:
     snap_expense_counted_share: 1
+
+- name: Case 11, in Texas a prorated member with the only income pays all of the bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The whole bill is divided between the two members, and the eligible member's
+    # part counts.
+    snap_expense_counted_share: 0.5
+
+- name: Case 12, in Tennessee a prorated member with the only income pays a per capita half.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TN
+  output:
+    snap_expense_counted_share: 0.75

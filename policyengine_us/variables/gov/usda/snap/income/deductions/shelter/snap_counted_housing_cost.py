@@ -10,7 +10,8 @@ class snap_counted_housing_cost(Variable):
         "Housing costs that count toward the SNAP shelter deduction, before "
         "the utility allowance. A bill that an ineligible member pays counts "
         "at that member's counted share, and a bill that an eligible member "
-        "pays counts in full."
+        "pays counts in full. In Texas a prorated member pays every bill if "
+        "no other household member has income."
     )
     unit = USD
     reference = (
@@ -26,10 +27,10 @@ class snap_counted_housing_cost(Variable):
         person = spm_unit.members
         # Only expenses "either paid by or billed to the ineligible members"
         # are prorated (7 CFR 273.11(c)(2)(iii)). Rent and property tax are
-        # entered for a person, so they count at that person's own share.
+        # entered for a person, so they count at that payer's share.
         paid = add(person, period, ["rent", "real_estate_taxes"])
         paid_by_members = spm_unit.sum(paid)
-        counted = spm_unit.sum(paid * person("snap_income_counted_share", period))
+        counted = spm_unit.sum(paid * person("snap_payer_counted_share", period))
         payer_share = counted / where(paid_by_members > 0, paid_by_members, 1)
         # The other costs, and a total that is entered directly, name no payer.
         total = add(spm_unit, period, ["housing_cost"])

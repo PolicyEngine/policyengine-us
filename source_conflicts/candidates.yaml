@@ -10456,9 +10456,10 @@ candidates:
     code:
     - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
     - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_expense_counted_share.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
     prs: []
   state: unreviewed
-  note: No statute is supplied. PolicyEngine follows the federal regulation, which 921 KAR 3:035, Section 5 names as the basis of its special rules, in every state. When the ineligible member pays the whole bill, both texts give the same amount. The manual editions revised August 1, 2010, April 1, 2021 and June 30, 2026 have the same rule. Captures of the regulation and the 2026 edition are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt and source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt.
+  note: No statute is supplied. PolicyEngine follows the federal regulation, which 921 KAR 3:035, Section 5 names as the basis of its special rules. When the ineligible member pays the whole bill, both texts give the same amount. PolicyEngine splits a bill that names no payer, such as a mortgage or child care, evenly over the members and divides only the ineligible member's part. It counts all of such a bill if the ineligible member has no income and a member who counts in full does. The manual editions revised August 1, 2010, April 1, 2021 and June 30, 2026 have the same rule as each other. Captures of the regulation and the 2026 edition are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt and source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
