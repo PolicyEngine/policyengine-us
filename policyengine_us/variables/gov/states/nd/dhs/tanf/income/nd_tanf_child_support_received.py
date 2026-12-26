@@ -13,8 +13,7 @@ class nd_tanf_child_support_received(Variable):
         "child support. "
         "An entry for one person sets everybody without an "
         "entry to 0, so enter it for each person in the run. "
-        "It counts from April 2026 unless nd_tanf_excluded_child_support covers "
-        "it. Before then the model leaves out all child support."
+        "It counts unless nd_tanf_excluded_child_support covers it."
     )
     unit = USD
     definition_period = MONTH

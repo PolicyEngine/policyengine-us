@@ -243,3 +243,34 @@
     nd_tanf_eligible: [true, false]
     # One caretaker: $523 - ($1,000 - $270) * 50% = $158.
     nd_tanf: [158, 0]
+
+- name: A pregnant caretaker qualifies when all her children receive SSI.
+  period: 2026-04
+  input:
+    people:
+      minor: {age: {2026: 17}, is_mother: {2026: true}, is_pregnant: {2026: true}}
+      baby1: &baby_on_ssi {age: {2026: 0}, ssi: 450}
+      baby2: &toddler_on_ssi {age: {2026: 1}, ssi: 450}
+      student: &student {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      baby3: *baby_on_ssi
+      baby4: *toddler_on_ssi
+      pregnant_student: {<<: *student, is_pregnant: {2026: true}}
+      baby5: *baby_on_ssi
+      baby6: *toddler_on_ssi
+    spm_units:
+      first: {members: [minor, baby1, baby2]}
+      second: {members: [student, baby3, baby4]}
+      third: {members: [pregnant_student, baby5, baby6]}
+    tax_units:
+      first_return: {members: [minor, baby1, baby2]}
+      second_return: {members: [student, baby3, baby4]}
+      third_return: {members: [pregnant_student, baby5, baby6]}
+    households:
+      first_home: {members: [minor, baby1, baby2], state_code: {2026: ND}}
+      second_home: {members: [student, baby3, baby4], state_code: {2026: ND}}
+      third_home: {members: [pregnant_student, baby5, baby6], state_code: {2026: ND}}
+  output:
+    # A household needs an eligible child, a pregnant woman, or an only child on
+    # SSI (N.D.A.C. 75-02-01.2-37(1)). One caretaker gets $523.
+    nd_tanf_eligible: [true, false, true]
+    nd_tanf: [523, 0, 523]

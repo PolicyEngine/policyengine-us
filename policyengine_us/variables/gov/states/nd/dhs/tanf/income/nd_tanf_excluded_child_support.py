@@ -9,8 +9,10 @@ class nd_tanf_excluded_child_support(Variable):
         "Part of the person's child support for the month that a child support "
         "agency disbursed, that is assigned to the Child Support Division, or "
         "that was used for a child outside the household. Count each dollar once, "
-        "even if more than one reason applies. From April 2026 the model takes "
-        "support as paid directly to the family unless it is entered here."
+        "even if more than one reason applies. The model takes support as paid "
+        "directly to the family unless it is entered here. Before April 2026, "
+        "support received before the case was authorized counted even if an agency "
+        "disbursed it, so leave it out here."
     )
     unit = USD
     definition_period = MONTH
@@ -18,6 +20,8 @@ class nd_tanf_excluded_child_support(Variable):
     reference = (
         "https://ndlegis.gov/admcode/arc202604399.pdf#page=242",
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_25.htm",
+        # Edition of October 2023, in force until March 2026
+        "https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2026/26.1/400_19_55_20_15_02.htm",
     )
 
     def formula(person, period, parameters):
