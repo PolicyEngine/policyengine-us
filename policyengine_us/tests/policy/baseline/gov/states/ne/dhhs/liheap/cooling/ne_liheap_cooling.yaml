@@ -440,9 +440,9 @@
     ne_liheap_cooling_eligible: [true, true]
     ne_liheap_cooling: [595, 335]
 
-# The one-person limit is $23,940. $14,000 of Social Security plus guaranteed income comes to
-# $23,939.99, $23,940.00 and $23,940.01: Tier 4 ($478) twice, then nothing.
-- name: Case 20, an electric bill and guaranteed income at the FY2027 one-person limit and a cent either side.
+# Without payer information, the pilot payments do not enter gross income.
+# All three households have $14,000 / $15,960 = 87.7% and an electric bill.
+- name: Case 20, guaranteed income of unknown origin leaves cooling in tier two.
   period: 2027
   input:
     state_code: [NE, NE, NE]
@@ -455,8 +455,9 @@
     tanf: [0, 0, 0]
     pre_subsidy_electricity_expense: [1_200, 1_200, 1_200]
   output:
-    ne_liheap_cooling_eligible: [true, true, false]
-    ne_liheap_cooling: [478, 478, 0]
+    ne_liheap_gross_income: [14_000, 14_000, 14_000]
+    ne_liheap_cooling_eligible: [true, true, true]
+    ne_liheap_cooling: [595, 595, 595]
 
 # A 70-year-old earns $30,000 and loses $15,000 farming: gross $15,000. The disregard is 20% of
 # the $30,000 of wages: 15,000 - 6,000 = 9,000, or 56.4% of $15,960, Tier 1 ($700).
