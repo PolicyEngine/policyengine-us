@@ -1,7 +1,9 @@
 description: PolicyEngine counts a person as the possible own child of someone at least this many years older when it looks for a child's other parent under the Arkansas Transitional Employment Assistance program.
 
 # This is the model's estimate and not an Arkansas rule. The youngest mothers in the
-# CDC's birth data are "10 – 12 years" old.
+# CDC's birth data are "10 – 12 years" old. An adult who reports an own child and is
+# fewer years older than the mother counts as the child's other parent. If the adult is
+# the mother's stepparent, name the adult in the mother's parent_1_id or parent_2_id.
 values:
   1997-07-01: 12
 

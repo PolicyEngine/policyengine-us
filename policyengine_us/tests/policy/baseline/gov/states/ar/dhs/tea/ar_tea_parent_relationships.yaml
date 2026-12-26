@@ -650,3 +650,51 @@
       home: {members: [husband, wife, baby], state_code: AR}
   output:
     ar_tea: 204
+
+# 45 - 34 = 11, so the mother can't be his own child, and he is the child's father. His
+# wages count: $0. A stepgrandmother of 45 who reports the mother as her own child has
+# the same entries. By law her wages don't count and the family gets $162.
+- name: A father of 45 lives with a mother of 34 who has no ids
+  period: 2024-01
+  input:
+    people:
+      father: {age: 45, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 34, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [father]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [father]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [father, mother, child]}
+    households:
+      home: {members: [father, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 0
+
+# The id on the mother settles it: $162 for two.
+- name: A stepgrandmother of 45 lives with a mother of 34 whose id names her
+  period: 2024-01
+  input:
+    people:
+      stepgrandmother: {age: 45, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 34, person_id: 1, parent_1_id: 3}
+      child: {age: 9, person_id: 2, parent_1_id: 1}
+    tax_units:
+      t1: {members: [stepgrandmother]}
+      t2: {members: [mother, child]}
+    marital_units:
+      m1: {members: [stepgrandmother]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [stepgrandmother, mother, child]}
+    households:
+      home: {members: [stepgrandmother, mother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea: 162
