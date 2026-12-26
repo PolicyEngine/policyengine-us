@@ -25,14 +25,26 @@ class nd_tanf_eligible(Variable):
         qualifies = person("is_person_demographic_tanf_eligible", period)
         is_child = qualifies & ~is_caretaker
         is_minor = person("age_in_month", period) < 18
-        # A child with two able parents at home isn't a dependent child.
+        # A child with two able parents at home isn't a dependent child. Such a child
+        # counts only where somebody else meets the requirement and nobody is left out
+        # (nd_tanf_budgets_stepfamily).
         meets_deprivation = person("nd_tanf_meets_deprivation_requirement", period)
-        dependent_child = is_child & meets_deprivation
+        left_out_child = person("nd_tanf_is_left_out_child", period)
+        counts = meets_deprivation | (
+            is_child
+            & ~left_out_child
+            & person.spm_unit.any(qualifies & meets_deprivation)
+        )
+        dependent_child = is_child & counts
         sole_child_on_ssi = (spm_unit.sum(dependent_child) == 1) & spm_unit.any(
             dependent_child & ssi & is_minor
         )
-        stepparent = person("nd_tanf_is_stepparent", period)
-        caretaker = spm_unit.any(is_caretaker & ~ssi & ~stepparent & immigration_status)
+        other_adult = person("nd_tanf_is_stepparent", period) | person(
+            "nd_tanf_is_outside_household", period
+        )
+        caretaker = spm_unit.any(
+            is_caretaker & ~ssi & ~other_adult & immigration_status
+        )
         # A young caretaker of children isn't the household's child.
         young_caretaker = (
             is_caretaker
@@ -40,10 +52,10 @@ class nd_tanf_eligible(Variable):
             & person.spm_unit.any(is_child)
         )
         demographic_eligible = demographic_eligible & (
-            spm_unit.any(qualifies & ~ssi & ~young_caretaker & meets_deprivation)
+            spm_unit.any(qualifies & ~ssi & ~young_caretaker & counts)
             | (sole_child_on_ssi & caretaker)
         )
-        left_out = ssi | stepparent | person("nd_tanf_is_left_out_child", period)
+        left_out = ssi | other_adult | left_out_child
         immigration_eligible = spm_unit.any(immigration_status & ~left_out)
         income_eligible = spm_unit("nd_tanf_income_eligible", period)
         resources_eligible = spm_unit("nd_tanf_resources_eligible", period)

@@ -12,13 +12,16 @@ class nd_tanf_resources_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nd.dhs.tanf.resources.limit
         # SSI recipients and their own assets stay out of the household
-        # (N.D.A.C. 75-02-01.2-37 and -40), and so does a left-out child. The
+        # (N.D.A.C. 75-02-01.2-37 and -40), and so do a left-out child and an adult
+        # outside the household. The
         # model doesn't know who owns the real estate, or assets entered only for
         # the unit, so those still count. A stepparent's assets count too
         # (400-19-55-05-20).
         person = spm_unit.members
-        outside = person("nd_tanf_receives_ssi", period) | person(
-            "nd_tanf_is_left_out_child", period
+        outside = (
+            person("nd_tanf_receives_ssi", period)
+            | person("nd_tanf_is_left_out_child", period)
+            | person("nd_tanf_is_outside_household", period)
         )
         own_assets = add(
             person,

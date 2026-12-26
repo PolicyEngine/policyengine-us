@@ -1,0 +1,410 @@
+# A parent and the parent's spouse are in the household (N.D.A.C. 75-02-01.2-37(2) and
+# TANF Manual 400-19-45-05). A caretaker who is neither isn't: a parent's unmarried
+# partner, a grown child, or a couple of relatives (N.D.A.C. 75-02-01.2-63(1)). Only
+# parent ids show this. An id that names nobody at home (99) shows a parent who lives
+# elsewhere.
+#
+# Standards from October 2025: one caretaker and one child $739. Two caretakers and one
+# child $962, two children $1,175. No caretaker and one child $366.
+
+- name: A partner who has only a common child with the mother isn't in the household.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother {age: {2026: 30}, person_id: {2026: 1}}
+      partner1: &earns_900 {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 10_800}}
+      child1: &hers {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      common1: &common {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      mother2: *mother
+      partner2: {<<: *earns_900, employment_income_before_lsr: {2026: 14_328}}
+      child2: *hers
+      common2: *common
+      mother3: *mother
+      partner3: {<<: *earns_900, employment_income_before_lsr: {2026: 24_000}}
+      child3: *hers
+      common3: *common
+      mother4: *mother
+      partner4: {<<: *earns_900, employment_income_before_lsr: {2026: 38_280}}
+      child4: *hers
+      common4: *common
+    spm_units:
+      he_earns_900: {members: [mother1, partner1, child1, common1]}
+      he_earns_1194: {members: [mother2, partner2, child2, common2]}
+      he_earns_2000: {members: [mother3, partner3, child3, common3]}
+      he_earns_3190: {members: [mother4, partner4, child4, common4]}
+    tax_units:
+      return_1: {members: [mother1, child1, common1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2, common2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3, common3]}
+      return_6: {members: [partner3]}
+      return_7: {members: [mother4, child4, common4]}
+      return_8: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1, common1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2, common2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3, common3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4, common4], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_outside_household:
+      [false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false]
+    # The common child lives with both able parents and isn't deprived.
+    nd_tanf_is_left_out_child:
+      [false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true]
+    # The mother and her child get $739, whatever he earns.
+    nd_tanf: [739, 739, 739, 739]
+
+- name: The partner stays out in every month.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1, employment_income_before_lsr: 6_000}
+      partner: {age: 32, person_id: 2, employment_income_before_lsr: 24_000}
+      child: {age: 8, person_id: 3, parent_1_id: 1}
+      common: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, partner, child, common]}
+    tax_units:
+      her_return: {members: [mother, child, common]}
+      his_return: {members: [partner]}
+    households:
+      home: {members: [mother, partner, child, common], state_code: ND}
+  output:
+    # The common child names him and the other child doesn't, so one id is enough for
+    # the other child. Her $500 - $180 = $320 counts at 50%, from July at 65%, and from
+    # October at 75%: $739 - $160, $739 - $208 and $739 - $240.
+    nd_tanf: {2026-01: 579, 2026-04: 579, 2026-07: 531, 2026-10: 499}
+
+- name: Without parent ids a partner and the common child stay in the grant.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_without_ids {age: {2026: 30}}
+      partner1: &partner_without_ids {age: {2026: 32}, employment_income_before_lsr: {2026: 10_800}}
+      child1: &eight {age: {2026: 8}}
+      common1: &two {age: {2026: 2}}
+      mother2: *mother_without_ids
+      partner2: {<<: *partner_without_ids, employment_income_before_lsr: {2026: 14_328}}
+      child2: *eight
+      common2: *two
+      mother3: *mother_without_ids
+      partner3: {<<: *partner_without_ids, employment_income_before_lsr: {2026: 24_000}}
+      child3: *eight
+      common3: *two
+      mother4: *mother_without_ids
+      partner4: {<<: *partner_without_ids, employment_income_before_lsr: {2026: 38_280}}
+      child4: *eight
+      common4: *two
+    spm_units:
+      he_earns_900: {members: [mother1, partner1, child1, common1]}
+      he_earns_1194: {members: [mother2, partner2, child2, common2]}
+      he_earns_2000: {members: [mother3, partner3, child3, common3]}
+      he_earns_3190: {members: [mother4, partner4, child4, common4]}
+    tax_units:
+      return_1: {members: [mother1, child1, common1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2, common2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3, common3]}
+      return_6: {members: [partner3]}
+      return_7: {members: [mother4, child4, common4]}
+      return_8: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1, common1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2, common2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3, common3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4, common4], state_code: {2026: ND}}
+  output:
+    # $1,175 less 36.5% of his wages. By law $739 if he is the father of the younger
+    # child only, and $0 if he is the father of both.
+    nd_tanf: [846, 739, 445, 10]
+
+- name: Two parents aren't in the household of a grown daughter with her own return.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_of_45 {age: {2026: 45}, person_id: {2026: 1}}
+      father1: &father_earns_900 {age: {2026: 46}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 10_800}}
+      son1: &son_of_8 {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      daughter1: &daughter_of_20 {age: {2026: 20}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      baby1: &her_baby {age: {2026: 1}, person_id: {2026: 5}, parent_1_id: {2026: 4}, parent_2_id: {2026: 99}}
+      mother2: *mother_of_45
+      father2: {<<: *father_earns_900, employment_income_before_lsr: {2026: 14_328}}
+      son2: *son_of_8
+      daughter2: *daughter_of_20
+      baby2: *her_baby
+      mother3: *mother_of_45
+      father3: {<<: *father_earns_900, employment_income_before_lsr: {2026: 24_000}}
+      son3: *son_of_8
+      daughter3: *daughter_of_20
+      baby3: *her_baby
+      mother4: *mother_of_45
+      father4: {<<: *father_earns_900, employment_income_before_lsr: {2026: 38_280}}
+      son4: *son_of_8
+      daughter4: *daughter_of_20
+      baby4: *her_baby
+    spm_units:
+      he_earns_900: {members: [mother1, father1, son1, daughter1, baby1]}
+      he_earns_1194: {members: [mother2, father2, son2, daughter2, baby2]}
+      he_earns_2000: {members: [mother3, father3, son3, daughter3, baby3]}
+      he_earns_3190: {members: [mother4, father4, son4, daughter4, baby4]}
+    tax_units:
+      return_1: {members: [mother1, father1, son1]}
+      return_2: {members: [daughter1, baby1]}
+      return_3: {members: [mother2, father2, son2]}
+      return_4: {members: [daughter2, baby2]}
+      return_5: {members: [mother3, father3, son3]}
+      return_6: {members: [daughter3, baby3]}
+      return_7: {members: [mother4, father4, son4]}
+      return_8: {members: [daughter4, baby4]}
+    households:
+      home_1: {members: [mother1, father1, son1, daughter1, baby1], state_code: {2026: ND}}
+      home_2: {members: [mother2, father2, son2, daughter2, baby2], state_code: {2026: ND}}
+      home_3: {members: [mother3, father3, son3, daughter3, baby3], state_code: {2026: ND}}
+      home_4: {members: [mother4, father4, son4, daughter4, baby4], state_code: {2026: ND}}
+  output:
+    # "If the parent is age 18 or older, the parent would qualify in their own right"
+    # (400-19-45-05). The son lives with two able parents. So the daughter and her baby
+    # get $739, whatever her father earns.
+    nd_tanf: [739, 739, 739, 739]
+
+- name: With a grown daughter as their dependent two parents and their son stay in the grant.
+  period: 2026-04
+  input:
+    people:
+      mother1: *mother_of_45
+      father1: *father_earns_900
+      son1: &dependent_son {<<: *son_of_8, is_tax_unit_dependent: {2026: true}}
+      daughter1: &dependent_daughter {<<: *daughter_of_20, is_tax_unit_dependent: {2026: true}}
+      baby1: &dependent_baby {<<: *her_baby, is_tax_unit_dependent: {2026: true}}
+      mother2: *mother_of_45
+      father2: {<<: *father_earns_900, employment_income_before_lsr: {2026: 14_328}}
+      son2: *dependent_son
+      daughter2: *dependent_daughter
+      baby2: *dependent_baby
+      mother3: *mother_of_45
+      father3: {<<: *father_earns_900, employment_income_before_lsr: {2026: 24_000}}
+      son3: *dependent_son
+      daughter3: *dependent_daughter
+      baby3: *dependent_baby
+      mother4: *mother_of_45
+      father4: {<<: *father_earns_900, employment_income_before_lsr: {2026: 38_280}}
+      son4: *dependent_son
+      daughter4: *dependent_daughter
+      baby4: *dependent_baby
+    spm_units:
+      he_earns_900: {members: [mother1, father1, son1, daughter1, baby1]}
+      he_earns_1194: {members: [mother2, father2, son2, daughter2, baby2]}
+      he_earns_2000: {members: [mother3, father3, son3, daughter3, baby3]}
+      he_earns_3190: {members: [mother4, father4, son4, daughter4, baby4]}
+    tax_units:
+      return_1: {members: [mother1, father1, son1, daughter1, baby1]}
+      return_2: {members: [mother2, father2, son2, daughter2, baby2]}
+      return_3: {members: [mother3, father3, son3, daughter3, baby3]}
+      return_4: {members: [mother4, father4, son4, daughter4, baby4]}
+    households:
+      home_1: {members: [mother1, father1, son1, daughter1, baby1], state_code: {2026: ND}}
+      home_2: {members: [mother2, father2, son2, daughter2, baby2], state_code: {2026: ND}}
+      home_3: {members: [mother3, father3, son3, daughter3, baby3], state_code: {2026: ND}}
+      home_4: {members: [mother4, father4, son4, daughter4, baby4], state_code: {2026: ND}}
+  output:
+    # The model takes only the head and spouse of a return as adult caretakers. So the
+    # grandparents stay in, and the son with them: $1,175 less 36.5% of the wages. By
+    # law the daughter and her baby get $739.
+    nd_tanf_budgets_stepfamily: [false, false, false, false]
+    nd_tanf: [846, 739, 445, 10]
+
+- name: Married grandparents aren't caretakers of a grandchild, also beside their own child.
+  period: 2026-04
+  input:
+    people:
+      grandmother1: &grandmother {age: {2026: 52}, person_id: {2026: 1}}
+      grandfather1: &grandfather_earns_900 {age: {2026: 53}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 10_800}}
+      own1: &own_child {age: {2026: 10}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # Both parents live elsewhere.
+      grandchild1: &grandchild {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 98}, parent_2_id: {2026: 99}}
+      grandmother2: *grandmother
+      grandfather2: {<<: *grandfather_earns_900, employment_income_before_lsr: {2026: 14_328}}
+      own2: *own_child
+      grandchild2: *grandchild
+      grandmother3: *grandmother
+      grandfather3: {<<: *grandfather_earns_900, employment_income_before_lsr: {2026: 24_000}}
+      own3: *own_child
+      grandchild3: *grandchild
+      grandmother4: *grandmother
+      grandfather4: {<<: *grandfather_earns_900, employment_income_before_lsr: {2026: 38_280}}
+      own4: *own_child
+      grandchild4: *grandchild
+      grandmother5: *grandmother
+      grandfather5: {<<: *grandfather_earns_900, employment_income_before_lsr: {2026: 24_000}}
+      grandchild5: *grandchild
+      # A single grandmother can be the caretaker.
+      grandmother6: *grandmother
+      grandchild6: *grandchild
+    spm_units:
+      he_earns_900: {members: [grandmother1, grandfather1, own1, grandchild1]}
+      he_earns_1194: {members: [grandmother2, grandfather2, own2, grandchild2]}
+      he_earns_2000: {members: [grandmother3, grandfather3, own3, grandchild3]}
+      he_earns_3190: {members: [grandmother4, grandfather4, own4, grandchild4]}
+      no_child_of_their_own: {members: [grandmother5, grandfather5, grandchild5]}
+      single_grandmother: {members: [grandmother6, grandchild6]}
+    tax_units:
+      return_1: {members: [grandmother1, grandfather1, own1, grandchild1]}
+      return_2: {members: [grandmother2, grandfather2, own2, grandchild2]}
+      return_3: {members: [grandmother3, grandfather3, own3, grandchild3]}
+      return_4: {members: [grandmother4, grandfather4, own4, grandchild4]}
+      return_5: {members: [grandmother5, grandfather5, grandchild5]}
+      return_6: {members: [grandmother6, grandchild6]}
+    households:
+      home_1: {members: [grandmother1, grandfather1, own1, grandchild1], state_code: {2026: ND}}
+      home_2: {members: [grandmother2, grandfather2, own2, grandchild2], state_code: {2026: ND}}
+      home_3: {members: [grandmother3, grandfather3, own3, grandchild3], state_code: {2026: ND}}
+      home_4: {members: [grandmother4, grandfather4, own4, grandchild4], state_code: {2026: ND}}
+      home_5: {members: [grandmother5, grandfather5, grandchild5], state_code: {2026: ND}}
+      home_6: {members: [grandmother6, grandchild6], state_code: {2026: ND}}
+  output:
+    # "[T]he relative is ineligible if the relative's spouse also lives in the home"
+    # (N.D.A.C. 75-02-01.2-63(1)). Their own child lives with two able parents. So the
+    # grandchild gets $366 alone, whatever they earn.
+    nd_tanf: [366, 366, 366, 366, 366, 739]
+
+- name: Who else is outside the household, and who isn't.
+  period: 2026-04
+  input:
+    people:
+      mother1: *mother
+      partner1: &partner_earns_2000 {<<: *earns_900, employment_income_before_lsr: {2026: 24_000}, child_support_expense: {2026: 3_600}}
+      child1: *hers
+      mother2: *mother
+      partner2: *partner_earns_2000
+      child2: &one_id {<<: *hers, parent_2_id: {2026: 0}}
+      mother3: {<<: *mother, age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      child3: *hers
+      son3:
+        age: {2026: 22}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        employment_income_before_lsr: {2026: 7_200}
+        child_support_expense: {2026: 2_400}
+      mother4: {<<: *mother, employment_income_before_lsr: {2026: 9_600}, child_support_expense: {2026: 1_200}}
+      partner4: *partner_earns_2000
+      child4: *hers
+      father5: *mother
+      pregnant_partner5: {age: {2026: 28}, person_id: {2026: 2}, is_pregnant: {2026: true}}
+      child5: *hers
+    spm_units:
+      two_ids: {members: [mother1, partner1, child1]}
+      one_id: {members: [mother2, partner2, child2]}
+      grown_son: {members: [mother3, child3, son3]}
+      mother_pays_support: {members: [mother4, partner4, child4]}
+      pregnant_partner: {members: [father5, pregnant_partner5, child5]}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [son3]}
+      return_7: {members: [mother4, child4]}
+      return_8: {members: [partner4]}
+      return_9: {members: [father5, child5]}
+      return_10: {members: [pregnant_partner5]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, child3, son3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4], state_code: {2026: ND}}
+      home_5: {members: [father5, pregnant_partner5, child5], state_code: {2026: ND}}
+  output:
+    # 1: $739. 2: the partner can be the child's father, so he stays a caretaker:
+    # $962 - $730 = $232. 3: $739 - ($1,000 - $270) * 50% = $374, without the son's
+    # wages. 4: the mother is the only caretaker then, so the $100 that she pays comes
+    # off: $739 - ($292 - $100) = $547. 5: the pregnant partner has a case of her own.
+    # The model pays one grant, so she stays in: $962. By law $739 and $523.
+    nd_tanf: [739, 232, 374, 547, 962]
+
+- name: The assets and the citizenship of somebody outside don't count.
+  period: 2026-04
+  input:
+    people:
+      mother1: *mother
+      partner1: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 20_000}}
+      child1: *hers
+      mother2: {<<: *mother, bank_account_assets: {2026: 15_001}}
+      partner2: {age: {2026: 32}, person_id: {2026: 2}}
+      child2: *hers
+      mother3: {<<: *mother, immigration_status: {2026: UNDOCUMENTED}}
+      partner3: {age: {2026: 32}, person_id: {2026: 2}}
+      child3: {<<: *hers, immigration_status: {2026: UNDOCUMENTED}}
+    spm_units:
+      his_assets: {members: [mother1, partner1, child1]}
+      her_assets: {members: [mother2, partner2, child2]}
+      only_he_is_a_citizen: {members: [mother3, partner3, child3]}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+  output:
+    # The limit for the mother and her child is $15,000.
+    nd_tanf_resources_eligible: [true, false, true]
+    nd_tanf: [739, 0, 0]
+
+- name: Homes in which nobody is left out.
+  period: 2026-04
+  input:
+    people:
+      mother1: *mother_of_45
+      stepfather1: &man_of_46 {age: {2026: 46}, person_id: {2026: 2}}
+      child1: &dependent_child {<<: *hers, is_tax_unit_dependent: {2026: true}}
+      daughter1: {age: {2026: 20}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, is_tax_unit_dependent: {2026: true}}
+      baby1: *dependent_baby
+      mother2: *mother_of_45
+      partner2: *man_of_46
+      child2: *dependent_child
+      son2:
+        age: {2026: 20}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
+        is_tax_unit_dependent: {2026: true}
+        employment_income_before_lsr: {2026: 14_328}
+      mother3: *mother
+      partner3: {<<: *earns_900, employment_income_before_lsr: {2026: 24_000}}
+      on_ssi3: {<<: *dependent_child, ssi: 450}
+      common3: {<<: *common, is_tax_unit_dependent: {2026: true}}
+      mother4: {<<: *mother, child_support_expense: {2026: 1_200}}
+      stepfather4: {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 12_000}, alimony_expense: {2026: 600}}
+      child4: *dependent_child
+    spm_units:
+      grown_daughter_with_a_baby: {members: [mother1, stepfather1, child1, daughter1, baby1]}
+      grown_dependent_with_wages: {members: [mother2, partner2, child2, son2]}
+      child_on_ssi_and_common_child: {members: [mother3, partner3, on_ssi3, common3]}
+      support_and_alimony_paid: {members: [mother4, stepfather4, child4]}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1, daughter1, baby1]}
+      return_2: {members: [mother2, child2, son2]}
+      return_3: {members: [partner2]}
+      return_4: {members: [mother3, on_ssi3, common3]}
+      return_5: {members: [partner3]}
+      return_6: {members: [mother4, stepfather4, child4]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1, daughter1, baby1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2, son2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, on_ssi3, common3], state_code: {2026: ND}}
+      home_4: {members: [mother4, stepfather4, child4], state_code: {2026: ND}}
+  output:
+    nd_tanf_budgets_stepfamily: [false, false, false, false]
+    # 1: by law the daughter and her baby are a second household. The model pays one
+    # grant for the home: $1,175. 2: the model counts the son's wages, though he isn't
+    # in the household: $962 - ($1,194 - $322.38) * 50% = $526.19. 3: the manual pays
+    # the mother $523 and the code nothing, so the partner stays in: $962 - $730 = $232.
+    # 4: nobody knows of a court order: $962 - ($1,000 - $270) * 50% = $597.
+    nd_tanf: [1_175, 526, 232, 597]

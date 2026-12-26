@@ -117,8 +117,8 @@
       home_3: {members: [grandmother3, grandfather3, child3], state_code: {2026: ND}}
   output:
     # The first and third child are deprived. A stepfather without a child of his own
-    # in the household isn't a caretaker: $739. The model counts married grandparents
-    # as caretakers: $962. By law they aren't ($366).
+    # in the household isn't a caretaker: $739. The grandchild has only one id, so the
+    # model counts the married grandparents as caretakers: $962. By law they aren't ($366).
     nd_tanf: [739, 0, 962]
 
 - name: The child of both spouses is left out when one of them has a child from before.
@@ -312,9 +312,9 @@
   output:
     # The child on SSI is the only dependent child, because the common child isn't
     # deprived. Then "the parent in the TANF household may remain eligible"
-    # (400-19-45-05): $523 for the mother. The stepfather's $1,500 - $405 - $739 for
-    # him and the common child = $356 counts: $523 - $356 = $167.
-    nd_tanf: [523, 167]
+    # (400-19-45-05): $523 for the mother. The stepfather's $1,500 - $405 - $962 for
+    # him, the common child and the child on SSI = $133 counts: $523 - $133 = $390.
+    nd_tanf: [523, 390]
 
 - name: Two sisters of 17 with a baby each need parent ids.
   period: 2026-04

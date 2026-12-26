@@ -88,7 +88,11 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         # ids name the parents.
         without_ids = is_child & ~has_parent_ids(person, year)
         paid = add(person, period, ["child_support_expense", "alimony_expense"])
-        support = (person("nd_tanf_child_support_received", period) > 0) | (paid > 0)
+        support = (
+            (person("nd_tanf_child_support_received", period) > 0)
+            | (person("alimony_income", year) > 0)
+            | (paid > 0)
+        )
         adults = person.tax_unit.any(person("is_tax_unit_head_or_spouse", year))
         several = person.tax_unit.sum(without_ids) > 1
         age = person("age", year)

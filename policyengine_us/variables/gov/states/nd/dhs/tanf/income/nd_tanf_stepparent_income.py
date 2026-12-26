@@ -1,5 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
+    paid_premiums,
+    spouse_index,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     linked_child_count,
 )
 
@@ -10,14 +15,20 @@ class nd_tanf_stepparent_income(Variable):
     label = "Stepparent income that counts for North Dakota TANF"
     documentation = (
         "What is left of a stepparent's income after the employment expense, the "
-        "standard of need for the stepparent and their own dependents at home, and "
-        "the child or spousal support that they pay. It counts as unearned income of "
-        "the parent and children. The state also takes off health insurance "
-        "premiums, child care that nobody else pays and support for tax dependents "
-        "who live elsewhere. If a parent marries while the family gets TANF, it "
-        "counts nothing for six months. The model does neither: enter what is left, "
-        "or 0. An entry for one person sets everybody without an entry to 0, so "
-        "enter it for each stepparent in the run."
+        "standard of need for the stepparent, their own dependents at home and the "
+        "parent's children on SSI, the child or spousal support that they pay and "
+        "their health insurance premiums (health_insurance_premiums, or else "
+        "health_insurance_premiums_without_medicare_part_b or "
+        "other_health_insurance_premiums, and pre_tax_health_insurance_premiums). "
+        "Child support that is entered for the stepparent is part of it, so enter "
+        "support for a child at home for that child. It counts as unearned income of "
+        "the parent and children. The state also takes off child care that nobody else "
+        "pays and support for tax dependents who live elsewhere. The model doesn't: "
+        "enter what is left. If a parent marries while the family gets TANF, the "
+        "state counts nothing for six months: enter 0, and enter "
+        "nd_tanf_is_stepparent, because the model keeps the grant of a family that "
+        "already gets TANF as it was. An entry for one person sets everybody without "
+        "an entry to 0, so enter it for each stepparent in the run."
     )
     unit = USD
     definition_period = MONTH
@@ -41,18 +52,32 @@ class nd_tanf_stepparent_income(Variable):
         dependents = linked_child_count(
             person, year, person("is_tax_unit_dependent", year)
         )
-        size = min_(dependents, p.benefit.max_children).astype(int)
+        # A stepparent has to support the parent's children too (N.D.C.C. 14-09-09).
+        # The needs of one on SSI aren't in the grant.
+        first, second = co_resident_parent_indices(person, year)
+        stepparent = person("nd_tanf_is_stepparent", period)
+        names_stepparent = ((first >= 0) & stepparent[first]) | (
+            (second >= 0) & stepparent[second]
+        )
+        on_ssi = person("nd_tanf_receives_ssi", period) & person(
+            "is_tax_unit_dependent", year
+        )
+        children_on_ssi = linked_child_count(person, year, on_ssi & ~names_stepparent)
+        spouse = spouse_index(person, period)
+        parents_children = where(spouse >= 0, children_on_ssi[spouse], 0)
+        size = min_(dependents + parents_children, p.benefit.max_children).astype(int)
         own_needs = p.benefit.standard_of_need[np.ones_like(size)][size]
 
-        # Support is the income of the child it is for. For a child who lives
-        # elsewhere it is the income of the member who receives it
-        # (400-19-55-20-15-02).
+        # Support is the income of the child it is for, and it is entered for that
+        # child. What is entered for the stepparent is for a child who lives
+        # elsewhere, and then it is the stepparent's income (400-19-55-20-15-02).
         support = person("nd_tanf_child_support_received", period)
         excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
-        counted_support = where(dependents > 0, 0, max_(max_(support, 0) - excluded, 0))
+        counted_support = max_(max_(support, 0) - excluded, 0)
         unearned = person("nd_tanf_gross_unearned_income", period) - support
 
         paid = add(person, period, ["child_support_expense", "alimony_expense"])
-        income = earned + unearned + counted_support - own_needs - max_(paid, 0)
+        expenses = max_(paid, 0) + paid_premiums(person, period)
+        income = earned + unearned + counted_support - own_needs - expenses
         ssi = person("nd_tanf_receives_ssi", period)
         return where(ssi, 0, max_(income, 0))

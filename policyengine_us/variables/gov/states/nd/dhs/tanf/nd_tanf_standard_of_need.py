@@ -20,11 +20,13 @@ class nd_tanf_standard_of_need(Variable):
 
         # SSI recipients may not be included in the household, nor a child who
         # isn't deprived when another child is. A stepparent without an eligible
-        # child of their own isn't an eligible caretaker.
+        # child of their own isn't an eligible caretaker, nor is an adult outside the
+        # household.
         included = ~(
             person("nd_tanf_receives_ssi", period)
             | person("nd_tanf_is_left_out_child", period)
             | person("nd_tanf_is_stepparent", period)
+            | person("nd_tanf_is_outside_household", period)
         )
 
         # Caretakers: head or spouse of tax unit, or a minor parent without an adult

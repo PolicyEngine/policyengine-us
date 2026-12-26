@@ -22,5 +22,6 @@ class nd_tanf_countable_earned_income(Variable):
             person("nd_tanf_receives_ssi", period)
             | person("nd_tanf_is_left_out_child", period)
             | person("nd_tanf_is_stepparent", period)
+            | person("nd_tanf_is_outside_household", period)
         )
         return spm_unit.sum(where(left_out, 0, earnings))

@@ -16,6 +16,7 @@ def _household_is_known(spm_unit, period, parameters):
     is_caretaker = person("nd_tanf_is_caretaker", period)
     qualifies = person("is_person_demographic_tanf_eligible", period)
     is_child = qualifies & ~is_caretaker
+    is_caretaker = is_caretaker & ~person("nd_tanf_is_outside_household", period)
     # An SSI recipient has no part in a case without a child.
     ssi = person("nd_tanf_receives_ssi", period)
     caretaker = is_caretaker & (person.spm_unit.any(is_child) | ~ssi)
@@ -51,12 +52,20 @@ def _support_paid(spm_unit, period, parameters):
         | person("nd_tanf_is_left_out_child", period)
         # nd_tanf_stepparent_income takes off what a stepparent pays.
         | person("nd_tanf_is_stepparent", period)
+        | person("nd_tanf_is_outside_household", period)
         # A grown dependent isn't in the household, nor is a dependent of 18 who
         # isn't entered as a secondary school student.
         | (~is_caretaker & ~qualifies)
     )
-    deductible = _household_is_known(spm_unit, period, parameters) & (
-        spm_unit("nd_tanf_unsettled_child_support", period) <= 0
+    # Each payment needs a court order, and the model has no entry for one. A family
+    # that pays both kinds keeps its grant as it was.
+    child_support = person("child_support_expense", period.this_year)
+    alimony = person("alimony_expense", period.this_year)
+    pays_both = spm_unit.any(child_support > 0) & spm_unit.any(alimony > 0)
+    deductible = (
+        _household_is_known(spm_unit, period, parameters)
+        & (spm_unit("nd_tanf_unsettled_child_support", period) <= 0)
+        & ~pays_both
     )
     return spm_unit.sum(where(left_out, 0, max_(paid, 0))) * deductible
 

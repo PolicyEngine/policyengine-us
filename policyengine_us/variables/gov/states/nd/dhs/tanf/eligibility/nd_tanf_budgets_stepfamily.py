@@ -1,16 +1,110 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_outside_household import (
+    is_outside_by_ids,
+)
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
+    is_stepparent_by_ids,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+    linked_child_count,
+)
+
+
+def _every_place_is_known(spm_unit, period, parameters):
+    """Whether each caretaker is a parent of an eligible child, a stepparent or outside."""
+    person = spm_unit.members
+    year = period.this_year
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    ssi = person("nd_tanf_receives_ssi", period)
+    needy = (
+        qualifies
+        & ~is_caretaker
+        & person("nd_tanf_meets_deprivation_requirement", period)
+    )
+    # A child on SSI makes a parent eligible only as the last child at home.
+    eligible_child = where(person.spm_unit.any(needy & ~ssi), needy & ~ssi, needy)
+    # Without ids, the caretakers on a child's return count as the parents.
+    filer = person("is_tax_unit_head_or_spouse", year)
+    presumed = filer & person.tax_unit.any(needy & ~has_parent_ids(person, year))
+    known = (
+        (linked_child_count(person, year, eligible_child) > 0)
+        | presumed
+        | is_stepparent_by_ids(person, period, parameters)
+        | is_outside_by_ids(person, period)
+    )
+    return ~spm_unit.any(is_caretaker & ~known)
+
+
+def _grown_child_counts(spm_unit, period):
+    """Whether a grown child at home has a household of their own beside another one,
+    or is a dependent whose income the model counts."""
+    person = spm_unit.members
+    year = period.this_year
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    ssi = person("nd_tanf_receives_ssi", period)
+    needy = (
+        qualifies
+        & ~is_caretaker
+        & person("nd_tanf_meets_deprivation_requirement", period)
+    )
+    first, second = co_resident_parent_indices(person, year)
+    own_household = (
+        person("is_adult", year)
+        & ((first >= 0) | (second >= 0))
+        & (
+            (linked_child_count(person, year, needy) > 0)
+            | person("is_pregnant", period)
+        )
+    )
+    theirs = ((first >= 0) & own_household[first]) | (
+        (second >= 0) & own_household[second]
+    )
+    another = spm_unit.any(needy & ~own_household & ~theirs)
+    support = max_(person("nd_tanf_child_support_received", period), 0)
+    excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
+    income = (
+        person("nd_tanf_countable_earned_income_person", period)
+        + person("nd_tanf_gross_unearned_income", period)
+        - min_(support, excluded)
+    )
+    counted = ~is_caretaker & ~qualifies & ~ssi & (income > 0)
+    return spm_unit.any((own_household & ~is_caretaker) | counted) | (
+        spm_unit.any(own_household) & another
+    )
+
+
+def _can_leave_people_out(spm_unit, period, parameters):
+    person = spm_unit.members
+    child_support = person("child_support_expense", period.this_year)
+    alimony = person("alimony_expense", period.this_year)
+    pays_both = spm_unit.any(child_support > 0) & spm_unit.any(alimony > 0)
+    return (
+        _every_place_is_known(spm_unit, period, parameters)
+        & ~_grown_child_counts(spm_unit, period)
+        & ~pays_both
+    )
 
 
 class nd_tanf_budgets_stepfamily(Variable):
     value_type = bool
     entity = SPMUnit
-    label = "Applies the stepfamily rules of North Dakota TANF"
+    label = "Leaves people out of the North Dakota TANF household by parent ids"
     documentation = (
-        "Whether a stepparent without an eligible child of their own, and the "
-        "child of both spouses, are left out. Before April 2026 the model neither "
-        "counts support received nor deducts the cost of child care. For a family "
-        "with one of them it then keeps both people in the grant, because the two "
-        "gaps together would take the grant further from the state's amount."
+        "Whether a stepparent without an eligible child of their own, a caretaker "
+        "outside the household and a child with two able parents at home are left "
+        "out. If not, all of them stay in the grant. They stay in unless the ids show "
+        "the place of every caretaker: a parent of an eligible child, that parent's "
+        "spouse, or neither. They also stay in where the model has a gap of its own, "
+        "because the two together would take the grant further from the state's "
+        "amount: a grown child at home has a child or a pregnancy of their own beside "
+        "another eligible child, or is a dependent with income or with a child, or "
+        "the family pays both child support and alimony. Before April 2026 the model "
+        "neither counts support received nor deducts the cost of child care, so a "
+        "family with one of them stays as it is too."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
@@ -22,7 +116,11 @@ class nd_tanf_budgets_stepfamily(Variable):
     def formula(spm_unit, period, parameters):
         unsettled = spm_unit("nd_tanf_unsettled_child_support", period)
         child_care = spm_unit("nd_tanf_work_child_care_expenses", period)
-        return (unsettled <= 0) & (child_care <= 0)
+        return (
+            (unsettled <= 0)
+            & (child_care <= 0)
+            & _can_leave_people_out(spm_unit, period, parameters)
+        )
 
     def formula_2026_04_01(spm_unit, period, parameters):
-        return spm_unit.filled_array(True)
+        return _can_leave_people_out(spm_unit, period, parameters)

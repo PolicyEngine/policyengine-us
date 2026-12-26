@@ -9,8 +9,8 @@ class nd_tanf_is_left_out_child(Variable):
         "A child who fails the deprivation requirement, in a unit where somebody "
         "else meets it: for example the child of both spouses, when one of them has a "
         "child from before. The needs and income of such a child stay out. If nobody "
-        "meets it, the unit isn't eligible. For some months before April 2026 the "
-        "child stays in: see nd_tanf_budgets_stepfamily."
+        "meets it, the unit isn't eligible. In some homes the child stays in: see "
+        "nd_tanf_budgets_stepfamily."
     )
     definition_period = MONTH
     defined_for = StateCode.ND

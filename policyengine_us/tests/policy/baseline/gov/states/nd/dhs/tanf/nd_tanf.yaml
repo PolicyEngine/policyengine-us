@@ -284,11 +284,25 @@
         child_support_expense: 1_140
         alimony_expense: 600
       child: {age: 7}
+      parent2:
+        age: 34
+        employment_income_before_lsr: 9_600
+        child_support_expense: 1_140
+      child2: {age: 7}
+    spm_units:
+      both_kinds: {members: [parent, child]}
+      child_support: {members: [parent2, child2]}
+    tax_units:
+      return_1: {members: [parent, child]}
+      return_2: {members: [parent2, child2]}
     households:
       home: {members: [parent, child], state_code: ND}
+      home_2: {members: [parent2, child2], state_code: ND}
   output:
-    # $95 of child support and $50 of alimony a month: $739 - ($292 - $145) = $592.
-    nd_tanf: {2026-03: 592, 2026-04: 592}
+    # $95 of child support a month: $739 - ($292 - $95) = $542. Each payment needs a
+    # court order, and no entry shows one. A family that pays both kinds keeps the
+    # grant without a deduction: $739 - $292 = $447.
+    nd_tanf: {2026-03: [447, 542], 2026-04: [447, 542]}
 
 - name: Support that a family pays and receives before April 2026.
   period: 2026-03
@@ -411,7 +425,8 @@
         person_id: {2026: 2}
         employment_income_before_lsr: {2026: 24_000}
         child_support_expense: {2026: 4_800}
-      child: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      # The second id names nobody at home: the child's father lives elsewhere.
+      child: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
     households:
       home: {members: [mother, stepfather, child], state_code: {2026: ND}}
   output:
@@ -444,9 +459,9 @@
       home: {members: [mother, child, son], state_code: {2026: ND}}
   output:
     # Wages: ($1,000 - $270) * 50% = $365 and ($600 - $180) * 50% = $210.
-    # $962 - ($365 + $210) = $387, without the $200 that the son pays. The model
-    # counts him as a second caretaker. By law he isn't in the household
-    # (400-19-45-05): $739 - $365 = $374.
+    # $962 - ($365 + $210) = $387, without the $200 that the son pays. The child has
+    # only one id, so the model counts him as a second caretaker. By law he isn't in
+    # the household (400-19-45-05): $739 - $365 = $374.
     nd_tanf: 387
 
 - name: Married parents who are both able get no grant when the child's ids name both.
@@ -610,7 +625,7 @@
         person_id: {2026: 2}
         employment_income_before_lsr: {2026: 31_440}
         child_support_expense: {2026: 4_800}
-      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
       mother2: {age: {2026: 34}, person_id: {2026: 4}}
       father2: {<<: *man, person_id: {2026: 5}}
       child2: {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 5}}
@@ -981,3 +996,152 @@
     # The model counts her parents as caretakers, so her father's $400 stays out:
     # $1,175 - $730 = $445.
     nd_tanf: [447, 523, 0, 445]
+
+- name: A family that pays both child support and alimony keeps its grant.
+  period: 2026-04
+  input:
+    people:
+      parent1: &pays_support {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}, child_support_expense: {2026: 1_200}}
+      child1: &seven {age: {2026: 7}}
+      parent2: {<<: *pays_support, child_support_expense: {2026: 0}, alimony_expense: {2026: 1_200}}
+      child2: *seven
+      parent3: {<<: *pays_support, alimony_expense: {2026: 600}}
+      child3: *seven
+    spm_units:
+      child_support: {members: [parent1, child1]}
+      alimony: {members: [parent2, child2]}
+      both: {members: [parent3, child3]}
+    tax_units:
+      return_1: {members: [parent1, child1]}
+      return_2: {members: [parent2, child2]}
+      return_3: {members: [parent3, child3]}
+    households:
+      home_1: {members: [parent1, child1], state_code: {2026: ND}}
+      home_2: {members: [parent2, child2], state_code: {2026: ND}}
+      home_3: {members: [parent3, child3], state_code: {2026: ND}}
+  output:
+    # $739 - ($292 - $100) = $547. Each payment needs a court order, and no entry shows
+    # one. With both kinds nothing comes off: $739 - $292 = $447.
+    nd_tanf: [547, 547, 447]
+
+- name: Alimony received can show a child with somebody else.
+  period: 2026-04
+  input:
+    people:
+      mother1: &gets_alimony {age: {2026: 34}, person_id: {2026: 1}, alimony_income: {2026: 1_200}}
+      husband1: &husband {age: {2026: 36}, person_id: {2026: 2}}
+      child1: {age: {2026: 7}, person_id: {2026: 3}}
+      mother2: *gets_alimony
+      stepfather2: *husband
+      child2: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      # A child each: no ids, ids that show it, and ids that name both spouses.
+      wife3: &wife_of_37 {age: {2026: 37}, person_id: {2026: 1}, alimony_income: {2026: 1_200}}
+      husband3: &husband_of_39 {age: {2026: 39}, person_id: {2026: 2}}
+      first3: {age: {2026: 8}, person_id: {2026: 3}}
+      second3: {age: {2026: 6}, person_id: {2026: 4}}
+      wife4: *wife_of_37
+      husband4: *husband_of_39
+      first4: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      second4: {age: {2026: 6}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 92}}
+      wife5: *wife_of_37
+      husband5: *husband_of_39
+      first5: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      second5: {age: {2026: 6}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      no_ids: {members: [mother1, husband1, child1]}
+      ids: {members: [mother2, stepfather2, child2]}
+      a_child_each_no_ids: {members: [wife3, husband3, first3, second3]}
+      a_child_each_ids: {members: [wife4, husband4, first4, second4]}
+      two_common_children: {members: [wife5, husband5, first5, second5]}
+    tax_units:
+      return_1: {members: [mother1, husband1, child1]}
+      return_2: {members: [mother2, stepfather2, child2]}
+      return_3: {members: [wife3, husband3, first3, second3]}
+      return_4: {members: [wife4, husband4, first4, second4]}
+      return_5: {members: [wife5, husband5, first5, second5]}
+    households:
+      home_1: {members: [mother1, husband1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, stepfather2, child2], state_code: {2026: ND}}
+      home_3: {members: [wife3, husband3, first3, second3], state_code: {2026: ND}}
+      home_4: {members: [wife4, husband4, first4, second4], state_code: {2026: ND}}
+      home_5: {members: [wife5, husband5, first5, second5], state_code: {2026: ND}}
+  output:
+    # Without ids he can be the father ($0) or a stepfather ($639), so the couple keep
+    # the grant for two caretakers: $962 - $100 = $862. A child each: $1,175 - $100.
+    # Two able parents of both children get nothing.
+    nd_tanf: [862, 639, 1_075, 1_075, 0]
+
+- name: Support that a parent pays, at more amounts.
+  period: 2026-04
+  input:
+    people:
+      parent1: {age: {2026: 37}, employment_income_before_lsr: {2026: 12_000}, child_support_expense: {2026: 1_500}}
+      child1: &eight {age: {2026: 8}}
+      parent2: {age: {2026: 37}, employment_income_before_lsr: {2026: 7_200}, child_support_expense: {2026: 480}}
+      child2: *eight
+      parent3: {age: {2026: 37}, pension_income: {2026: 8_700}, child_support_expense: {2026: 1_500}}
+      child3: *eight
+      parent4: {age: {2026: 37}, employment_income_before_lsr: {2026: 12_000}, child_support_expense: {2026: 1_500}}
+      child4: {age: {2026: 8}, child_support_received: {2026: 1_500}}
+      parent5: {age: {2026: 37}, employment_income_before_lsr: {2026: 9_600}, alimony_expense: {2026: 600}}
+      child5: *eight
+    spm_units:
+      wages_of_1000: {members: [parent1, child1]}
+      wages_of_600: {members: [parent2, child2]}
+      pension: {members: [parent3, child3]}
+      pays_and_receives: {members: [parent4, child4]}
+      pays_alimony: {members: [parent5, child5]}
+    tax_units:
+      return_1: {members: [parent1, child1]}
+      return_2: {members: [parent2, child2]}
+      return_3: {members: [parent3, child3]}
+      return_4: {members: [parent4, child4]}
+      return_5: {members: [parent5, child5]}
+    households:
+      home_1: {members: [parent1, child1], state_code: {2026: ND}}
+      home_2: {members: [parent2, child2], state_code: {2026: ND}}
+      home_3: {members: [parent3, child3], state_code: {2026: ND}}
+      home_4: {members: [parent4, child4], state_code: {2026: ND}}
+      home_5: {members: [parent5, child5], state_code: {2026: ND}}
+  output:
+    # 1: ($1,000 - $270) * 50% = $365, and $739 - ($365 - $125) = $499.
+    # 2: ($600 - $180) * 50% = $210, and $739 - ($210 - $40) = $569.
+    # 3: $739 - ($725 - $125) = $139. 4: $739 - ($365 + $125 - $125) = $374.
+    # 5: $739 - ($292 - $50) = $497.
+    nd_tanf: [499, 569, 139, 374, 497]
+
+- name: An incapacitated parent who pays support, and support for the child of a parent on SSI.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 37, person_id: 1, is_disabled: true, employment_income_before_lsr: 12_000, child_support_expense: 1_200}
+      spouse1: {age: 39, person_id: 2}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      parent2: {age: 37, ssi: &gets_ssi {2026-03: 450, 2026-04: 450}, child_support_received: 3_600}
+      child2: {age: 8}
+      parent3: {age: 37, ssi: *gets_ssi}
+      child3: {age: 8, child_support_received: 3_600}
+      parent4: {age: 37, ssi: *gets_ssi}
+      child4: {age: 8, financial_assistance: 3_600}
+    spm_units:
+      incapacitated_payer: {members: [parent1, spouse1, child1]}
+      entered_for_the_parent: {members: [parent2, child2]}
+      entered_for_the_child: {members: [parent3, child3]}
+      paid_directly: {members: [parent4, child4]}
+    tax_units:
+      return_1: {members: [parent1, spouse1, child1]}
+      return_2: {members: [parent2, child2]}
+      return_3: {members: [parent3, child3]}
+      return_4: {members: [parent4, child4]}
+    households:
+      home_1: {members: [parent1, spouse1, child1], state_code: ND}
+      home_2: {members: [parent2, child2], state_code: ND}
+      home_3: {members: [parent3, child3], state_code: ND}
+      home_4: {members: [parent4, child4], state_code: ND}
+  output:
+    # 1: $962 - (($1,000 - $270) * 50% - $100) = $697. By law the $300 for the child
+    # leaves $366 - $300 = $66. Entered for the parent it stays out with the parent's
+    # other income. Child support counts from April, and direct support in every month.
+    nd_tanf:
+      2026-03: [697, 366, 366, 66]
+      2026-04: [697, 366, 66, 66]
