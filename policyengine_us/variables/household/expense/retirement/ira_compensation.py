@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
     _is_supplied,
 )
@@ -92,12 +95,16 @@ def ira_compensation_without_line_1e(person, period):
     return max_(wages, 0) + max_(alimony, 0) + max_(self_employment_earnings, 0)
 
 
-def dependent_ira_compensation(person, period):
+def dependent_ira_compensation(person, period, parameters):
     """IRA compensation for a tax unit dependent's own return.
 
-    A supplied ira_compensation is used as given. Otherwise this leaves out
-    the dependent's own line 1e, which would need the filer's filing status.
+    A supplied ira_compensation is used as given. Otherwise this is the
+    ira_compensation formula with the dependent's line 1e read without the
+    filer's filing status. The same benefits are in the dependent's gross
+    income, and Treas. Reg. 1.219-1(c)(1) counts includible pay for services.
     """
     if _is_supplied(person.simulation, "ira_compensation", period):
         return person("ira_compensation", period)
-    return ira_compensation_without_line_1e(person, period)
+    return ira_compensation_without_line_1e(person, period) + dependent_line_1e(
+        person, period, parameters
+    )

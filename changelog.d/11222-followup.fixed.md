@@ -1,0 +1,1 @@
+Count a tax unit dependent's own taxable dependent care benefits in the compensation and income behind their IRA deduction, taxable Social Security and 2020 unemployment compensation exclusion, as their adjusted gross income already does.

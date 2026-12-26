@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
 
 
 def dependent_magi_taxable_social_security(person, period, parameters):
@@ -10,13 +13,17 @@ def dependent_magi_taxable_social_security(person, period, parameters):
     if "taxable_social_security" not in sources:
         return person.filled_array(0.0)
 
-    # The qualifying-relative calculation cannot read taxable care benefits
-    # because their exclusion depends on filing status. For Form 8962 we
-    # can include line 1e and exclude Schedule 1 line 8s before applying
-    # Pub. 915 Worksheet 1 to the dependent's own income.
+    # For Form 8962 we include line 1e and exclude Schedule 1 line 8s before
+    # applying Pub. 915 Worksheet 1 to the dependent's own income.
+    # dependent_taxable_ss_magi holds line 1e already, except for a household
+    # that dependent_line_1e leaves at zero.
     adjustment = person.filled_array(0.0)
     if "taxable_dependent_care_benefits" in sources:
-        adjustment += person("taxable_dependent_care_benefits", period)
+        adjustment += np.round(
+            person("taxable_dependent_care_benefits", period)
+            - dependent_line_1e(person, period, parameters),
+            2,
+        )
     if "irs_employment_income" in sources:
         adjustment -= person("excluded_medicaid_waiver_payments", period)
     taxable = person("dependent_taxable_social_security", period)
