@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     federal_supplement_payment,
 )
+from policyengine_us.variables.gov.states.hi.dhs.oss._hi_oss_budget_month import (
+    hi_oss_budget_month_payment,
+)
 from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_eligible import (
     _hi_oss_standard,
 )
@@ -21,11 +24,18 @@ class hi_oss(Variable):
         "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-T/section-416.2025",
         "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-T/section-416.2020",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502001010",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502005001",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502005005",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502005010",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501320150",
+        "https://www.ecfr.gov/current/title-20/section-416.420",
+        "https://www.ecfr.gov/current/title-20/section-416.1163",
     )
 
     def formula(person, period, parameters):
-        # Current-month budgeting approximates stable income. SI 02005.001
-        # E.2 generally uses income from two months earlier for payment.
+        # SI 02005.001 E.2 generally uses income from two months earlier for
+        # payment. Yearly incomes give the same amount within a year, and
+        # hi_oss_budget_month_payment covers January and February below.
         standard = _hi_oss_standard(person, period, parameters)
         income = person("ssi_countable_income_monthly", period)
         federal = person("ssi_amount_if_eligible", period)
@@ -44,6 +54,7 @@ class hi_oss(Variable):
         payment = where(
             np.abs(payment - mills) <= error, np.nextafter(mills, np.inf), payment
         )
+        payment = hi_oss_budget_month_payment(person, period, parameters, payment)
         # SI 02005.001 F.1: a state-only award requires no federal
         # payment. Federal nonreceipt alone does not waive that award.
         federal_payable = person("uncapped_ssi", period) > 0

@@ -1,0 +1,226 @@
+"""Hawaii awards for January and February follow income two months earlier."""
+
+from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
+    ssi_living_arrangement_amount,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_larger,
+    _ssi_couple_total,
+    _ssi_spouse_index,
+)
+from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_living_arrangement import (
+    HIOSSLivingArrangement,
+)
+
+# A billionth of a dollar keeps a whole mill whole in binary fractions.
+MILL_GUARD = 1e-9
+
+
+def _on_the_rolls(person, month):
+    """Paid federal SSI, or qualified for a state-only Hawaii award."""
+    state_only = (
+        person("hi_oss_eligible", month)
+        & ~person("hi_oss_waived", month)
+        & (person("uncapped_ssi", month) <= 0)
+    )
+    return state_only | (person("ssi", month) > 0)
+
+
+def _joint_total(person, month, amount):
+    """Both spouses' amounts for an eligible couple, otherwise the person's."""
+    joint = person("ssi_couple_computation_applies", month)
+    return where(joint, _ssi_couple_total(person, month.this_year, amount), amount)
+
+
+def _monthly_income(person, month, parameters, kind):
+    """A twelfth of the yearly cents, added by source in 64-bit."""
+    year = month.this_year
+    stored = np.round(person(f"ssi_{kind}_income", year).astype(float), 2)
+    cents = 0
+    for source in parameters(year).gov.ssa.ssi.income.sources[kind]:
+        cents = cents + np.round(add(person, year, [source]).astype(float), 2)
+    # Deductions within the variable, such as pretax premiums, stay in its total.
+    return where(np.abs(cents - stored) < 0.02, cents, stored) / MONTHS_IN_YEAR
+
+
+def _deemed_income(person, month, parameters, kind):
+    """The ineligible spouse's income, in cents if nothing is deducted from it."""
+    deemed = person(
+        f"ssi_{kind}_income_deemed_from_ineligible_spouse_monthly", month
+    ).astype(float)
+    spouse = np.maximum(_ssi_spouse_index(person, month), 0)
+    whole = _monthly_income(person, month, parameters, kind)[spouse]
+    cents = np.round(deemed * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+    return where(np.abs(whole - deemed) < 0.01, whole, cents)
+
+
+def _award(person, period, parameters, income_month, benefit_increase=0):
+    """An award at the rates of ``period`` on the income of ``income_month``.
+
+    Returns the award before rounding and the countable income. A parent's
+    income and supplied totals are left out, so the caller compares the
+    countable income with the model's.
+    """
+    p = parameters(period).gov
+    federal = p.ssa.ssi.amount
+    ism = p.ssa.ssi.income.ism
+    joint = person("ssi_couple_computation_applies", income_month)
+
+    # SI 02005.001 E.4.c: the presumed value of shelter follows the rates of
+    # the payment month. SI 01320.150 B.1 cuts it to cents ($491.66 in 2024).
+    applies = person("ssi_pmv_applies", income_month)
+    value = np.round(person("ssi_shelter_support_value", income_month).astype(float), 2)
+    value = _ssi_couple_larger(person, income_month, where(applies, value, 0))
+
+    def shelter(rate, share=1):
+        presumed = rate * ism.pmv_fbr_fraction + p.ssa.ssi.income.exclusions.general
+        # The stored fraction is a little under one third, so $517 needs a guard.
+        presumed = np.floor(presumed * share * 100 + 1e-3) / 100
+        return applies * where(value > 0, min_(value, presumed), presumed)
+
+    def countable(earned, unearned):
+        return _apply_ssi_exclusions_monthly(earned, unearned, parameters, income_month)
+
+    student = person(
+        "ssi_blind_or_disabled_working_student_exclusion_monthly", income_month
+    ).astype(float)
+    earned = _monthly_income(person, income_month, parameters, "earned") - student
+    earned = max_(_joint_total(person, income_month, earned), 0)
+    unearned = benefit_increase + _joint_total(
+        person,
+        income_month,
+        _monthly_income(person, income_month, parameters, "unearned"),
+    )
+    own = countable(
+        earned, unearned + shelter(where(joint, federal.couple, federal.individual))
+    ) / where(joint, 2, 1)
+    combined = countable(
+        earned + _deemed_income(person, income_month, parameters, "earned"),
+        unearned
+        + shelter(federal.couple, share=1 / 2)
+        + _deemed_income(person, income_month, parameters, "unearned"),
+    )
+
+    arrangement = person("hi_oss_living_arrangement", period)
+    # 416.1163(f)(5): no spouse's income counts under the $30 federal rate.
+    deeming = person("is_ssi_spousal_deeming_applies_monthly", income_month) & (
+        arrangement != HIOSSLivingArrangement.MEDICAID_INSTITUTION
+    )
+    own_federal = ssi_living_arrangement_amount(
+        person,
+        period,
+        parameters,
+        where(joint, federal.couple / 2, federal.individual),
+    )
+    standard = np.round(person("hi_oss_payment_amount", period).astype(float), 3)
+    couple = p.states.hi.dhs.oss.payment.couple.amount[arrangement]
+    award = standard - max_(own - own_federal, 0)
+    deemed = max_(standard, couple) - max_(combined - federal.couple, 0)
+    return (
+        where(deeming, min_(award, deemed), award),
+        where(deeming, combined, own),
+    )
+
+
+def _federally_eligible(person, month, parameters):
+    """Income within the full federal rate, even where $30 limits the payment."""
+    federal = parameters(month).gov.ssa.ssi.amount
+    federal_la = person("ssi_federal_living_arrangement", month)
+    in_facility = federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
+    joint = person("ssi_couple_computation_applies", month)
+    full_rate = where(joint, federal.couple / 2, federal.individual)
+    balance = person("uncapped_ssi", month) + where(
+        in_facility, full_rate - federal.medical_facility, 0
+    )
+    return person("is_ssi_eligible", month) & (balance >= 0)
+
+
+def _income_stopped(person, period, parameters):
+    """Whether a source that the person or spouse had last year is gone."""
+    year = period.this_year
+    last_year = year.offset(-1, "year")
+    sources = parameters(period).gov.ssa.ssi.income.sources
+    stopped = np.zeros(person.count, dtype=bool)
+    for source in [*sources.earned, *sources.unearned]:
+        stopped |= (add(person, last_year, [source]) != 0) & (
+            add(person, year, [source]) == 0
+        )
+    return _ssi_couple_total(person, year, stopped.astype(int)) > 0
+
+
+def _last_years_income_applies(person, period, parameters):
+    """Whether the entries settle that last year's income sets the award.
+
+    SI 02005.005 A.2: the first two months on the rolls use later income, and
+    the month of a new claim comes before them. Whoever has been on the rolls
+    since November has a budget month in last year either way.
+    """
+    joint = person("ssi_couple_computation_applies", period)
+    federal_la = person("ssi_federal_living_arrangement", period)
+    shelter = person("ssi_pmv_applies", period)
+    settled = np.ones(person.count, dtype=bool)
+    always_federal = settled
+    for months_ago in range(1, period.start.month + 2):
+        month = period.offset(-months_ago, "month")
+        settled = (
+            settled
+            & _on_the_rolls(person, month)
+            & (joint == person("ssi_couple_computation_applies", month))
+            & (federal_la == person("ssi_federal_living_arrangement", month))
+            & (shelter == person("ssi_pmv_applies", month))
+        )
+        if not np.any(settled):
+            return settled
+        always_federal = always_federal & _federally_eligible(person, month, parameters)
+    # A.3: becoming federally eligible starts a new cycle on current income.
+    settled &= always_federal | ~_federally_eligible(person, period, parameters)
+    # A.4: a source that stops after the first month of a cycle is not carried
+    # forward. November can be that month only for someone new since October.
+    october = period.offset(-period.start.month - 2, "month")
+    settled &= _on_the_rolls(person, october) | ~_income_stopped(
+        person, period, parameters
+    )
+    budget_month = period.offset(-2, "month")
+    _, countable = _award(person, budget_month, parameters, budget_month)
+    model = person("ssi_countable_income_monthly", budget_month)
+    settled &= np.abs(countable - model) < 0.01
+    # Both members of an eligible couple have the same budget month.
+    return _joint_total(person, period, (~settled).astype(int)) == 0
+
+
+def hi_oss_budget_month_payment(person, period, parameters, payment):
+    """``payment`` from yearly cents, on last year's income where that applies.
+
+    SI 02005.001 E.2 and F.1 subtract the countable income of the second
+    month before from this month's federal and state rates. Yearly incomes are
+    the same in every month of a year, so only January and February can differ
+    from the current month. ``payment`` stays where the entries do not settle
+    the budget.
+    """
+    current, _ = _award(person, period, parameters, period)
+    known = np.abs(current - payment) < 0.01
+    payment = where(known, current + MILL_GUARD, payment)
+    if period.start.month > 2 or period.start.year <= FIRST_MODELED_YEAR:
+        return payment
+    known = known & _last_years_income_applies(person, period, parameters)
+    if not np.any(known):
+        return payment
+
+    # SI 02005.010 B.2 and B.4: count a rise in the claimant's or eligible
+    # couple's own Social Security at once, but not a rise in a deemor's.
+    budget_month = period.offset(-2, "month")
+    before, now = (
+        np.round(person("social_security", month.this_year).astype(float), 2)
+        / MONTHS_IN_YEAR
+        for month in (budget_month, period)
+    )
+    receives = _joint_total(person, period, ((before > 0) & (now > 0)).astype(int)) > 0
+    rise = _joint_total(person, period, now) - _joint_total(person, period, before)
+    increase = where(receives, max_(rise, 0), 0)
+    award, _ = _award(person, period, parameters, budget_month, increase)
+    return where(known, award + MILL_GUARD, payment)

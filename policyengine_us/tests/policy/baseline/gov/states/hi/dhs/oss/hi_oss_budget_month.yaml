@@ -1,0 +1,625 @@
+# January and February use the income of November and December for people who
+# were already on the rolls: SI 02005.001 E.2 and F.1, 20 CFR 416.420(a).
+# Each case holds a neighbour whose award keeps to the current month's income.
+# Care entries apply from the month given until the next entry.
+# 2026: $994 individual, $1,491 couple. Hawaii: $829 individual, $1,995 couple.
+
+- name: A spouse's wages fall in January and the November wages still set the award
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE, 2026-03: NONE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 49_164, 2026: 21_180}
+      steady_claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE, 2026-03: NONE}
+      steady_spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 21_180, 2026: 21_180}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_claimant, steady_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # Own countable income is $15,840 / 12 - $20 = $1,300.
+    # November: $1,300 + ($49,164 / 12 - $65) / 2 = $3,316.
+    # As a couple $1,491 + $1,995 - $3,316 = $170, less than the
+    # $994 + $829 - $1,300 = $523 on the claimant's own income.
+    # Steady wages: $1,300 + ($21,180 / 12 - $65) / 2 = $2,150, so $523 is less.
+    hi_oss:
+      2026-01: [170, 0, 523, 0]
+      2026-02: [170, 0, 523, 0]
+      2026-03: [0, 0, 0, 0]
+
+- name: Falling wages of a spouse count for a recipient but not for a new claim
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE, 2026-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 81_180, 2026: 56_700}
+      new_claimant:
+        age: {2025: 69, 2026: 70}
+        hi_oss_care_facility_type: {2025-07: NONE, 2026-01: COMMUNITY_CARE}
+      new_spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 81_180, 2026: 56_700}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [new_claimant, new_spouse]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [new_claimant, new_spouse]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [new_claimant, new_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($81,180 / 12 - $85) / 2 = $3,340 and $3,486 - $3,340 = $146.
+    # The new claimant had no earlier award, since $3,340 is over the $1,450
+    # federal rate. SI 02005.005 A.2 then uses January's income:
+    # ($56,700 / 12 - $85) / 2 = $2,320 and $3,486 - $2,320 = $1,166, over $829.
+    # From March the budget month is January for both.
+    hi_oss:
+      2026-01: [146, 0, 829, 0]
+      2026-02: [146, 0, 829, 0]
+      2026-03: [829, 0, 829, 0]
+
+- name: A Social Security rise counts in January while higher wages wait until March
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_600, 2026: 15_984}
+        employment_income: {2025: 6_000, 2026: 6_240}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      retiree:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_600, 2026: 15_984}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [retiree]}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [retiree]}
+    households:
+      first: {members: [worker], state_code: {2025: HI, 2026: HI}}
+      second: {members: [retiree], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.010 C and D.2. Social Security: $1,300 + $32 rise - $20 = $1,312.
+    # November wages: ($500 - $65) / 2 = $217.50, January's $227.50.
+    # $1,823 - $1,312 - $217.50 = $293.50, from March $283.50.
+    # The retiree has $1,823 - $1,312 = $511 in every month.
+    hi_oss:
+      2026-01: [293.50, 511]
+      2026-02: [293.50, 511]
+      2026-03: [283.50, 511]
+
+- name: A spouse's Social Security rise waits until March
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 25_200, 2026: 26_400}
+      steady_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      steady_spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 26_400, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_claimant, steady_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.010 B.3.b and D.4: do not use the ineligible spouse's rise.
+    # November: $1,220 + $2,100 - $20 = $3,300 and $3,486 - $3,300 = $186.
+    # January: $1,220 + $2,200 - $20 = $3,400 and $3,486 - $3,400 = $86.
+    # On the claimant's own income: $1,823 - $1,200 = $623.
+    hi_oss:
+      2026-01: [186, 0, 86, 0]
+      2026-02: [186, 0, 86, 0]
+      2026-03: [86, 0, 86, 0]
+
+- name: A pension that falls in January leaves a facility resident the November award
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 840, 2026: 660}
+        ssi_lives_in_medical_treatment_facility: {2025-07: true}
+        ssi_medicaid_pays_majority_of_care: {2025-07: true}
+      steady_resident:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 660, 2026: 660}
+        ssi_lives_in_medical_treatment_facility: {2025-07: true}
+        ssi_medicaid_pays_majority_of_care: {2025-07: true}
+    marital_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    tax_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    households:
+      first: {members: [resident], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_resident], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $70 - $20 = $50, $20 over the $30 rate, and $45 - $20 = $25.
+    # January: $55 - $20 = $35, $5 over the $30 rate, and $45 - $5 = $40.
+    hi_oss:
+      2026-01: [25, 40]
+      2026-02: [25, 40]
+      2026-03: [40, 40]
+
+- name: An eligible couple keeps the November budget but a new couple starts in January
+  period: 2026-01
+  input:
+    people:
+      husband:
+        age: {2025: 71, 2026: 72}
+        pension_income: {2025: 21_000, 2026: 18_600}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      wife:
+        age: {2025: 69, 2026: 70}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      new_husband:
+        age: {2025: 71, 2026: 72}
+        pension_income: {2025: 21_000, 2026: 18_600}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      new_wife:
+        age: {2025: 64, 2026: 65}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [husband, wife]}
+      second: {members: [new_husband, new_wife]}
+    tax_units:
+      first: {members: [husband, wife]}
+      second: {members: [new_husband, new_wife]}
+    households:
+      first: {members: [husband, wife], state_code: {2025: HI, 2026: HI}}
+      second: {members: [new_husband, new_wife], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $1,750 - $20 = $1,730 and ($3,486 - $1,730) / 2 = $878 each.
+    # January: $1,550 - $20 = $1,530 and ($3,486 - $1,530) / 2 = $978 each.
+    # 20 CFR 416.1163(f)(1) uses January's income once the second wife is 65.
+    hi_oss:
+      2026-01: [878, 878, 978, 978]
+      2026-02: [878, 878, 978, 978]
+      2026-03: [978, 978, 978, 978]
+
+- name: Income that falls below the federal rate counts at once
+  period: 2026-01
+  input:
+    people:
+      above_federal_rate:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_400, 2026: 12_600}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      newly_federal:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_400, 2026: 11_400}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [above_federal_rate]}
+      second: {members: [newly_federal]}
+    tax_units:
+      first: {members: [above_federal_rate]}
+      second: {members: [newly_federal]}
+    households:
+      first: {members: [above_federal_rate], state_code: {2025: HI, 2026: HI}}
+      second: {members: [newly_federal], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $1,200 - $20 = $1,180, over the 2025 federal rate of $967.
+    # January: $1,050 - $20 = $1,030 is still over $994, so November counts:
+    # $1,823 - $1,180 = $643, from March $1,823 - $1,030 = $793.
+    # $950 - $20 = $930 is below $994. SI 02005.005 A.3 then starts a new cycle
+    # on January's income, and the full $829 is due.
+    hi_oss:
+      2026-01: [643, 829]
+      2026-02: [643, 829]
+      2026-03: [793, 829]
+
+- name: Care since November settles the budget but care since December does not
+  period: 2026-01
+  input:
+    people:
+      since_november:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 15_600, 2026: 13_200}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE, 2025-12: COMMUNITY_CARE}
+      since_december:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 15_600, 2026: 13_200}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: NONE, 2025-12: COMMUNITY_CARE}
+      pension_replaced:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 15_600, 2026: 0}
+        veterans_benefits: {2025: 0, 2026: 13_200}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE, 2025-12: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [since_november]}
+      second: {members: [since_december]}
+      third: {members: [pension_replaced]}
+    tax_units:
+      first: {members: [since_november]}
+      second: {members: [since_december]}
+      third: {members: [pension_replaced]}
+    households:
+      first: {members: [since_november], state_code: {2025: HI, 2026: HI}}
+      second: {members: [since_december], state_code: {2025: HI, 2026: HI}}
+      third: {members: [pension_replaced], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $1,823 - ($1,300 - $20) = $543 and $1,823 - ($1,100 - $20) = $743.
+    # Since November: January's budget month is November, or December after a
+    # claim made in November. A claim made in December is paid from January on
+    # January's income, and a return to care in December on December's. The
+    # entries do not tell them apart, so January's income stays. The same holds
+    # for a pension that stops, which SI 02005.005 A.4 may leave out.
+    hi_oss:
+      2026-01: [543, 743, 743]
+      2026-02: [543, 743, 743]
+      2026-03: [743, 743, 743]
+
+- name: Shelter paid by others takes January's presumed value with November's pension
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_400, 2026: 13_200}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      steady_resident:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 13_200, 2026: 13_200}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    tax_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    households:
+      first: {members: [resident], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_resident], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.001 E.4.c: $994 / 3 + $20 = $351.33 in January, not $342.33.
+    # November's pension: $1,823 - ($1,200 + $351.33 - $20) = $291.67.
+    # January's pension: $1,823 - ($1,100 + $351.33 - $20) = $391.67.
+    hi_oss:
+      2026-01: [291.67, 391.67]
+      2026-02: [291.67, 391.67]
+      2026-03: [391.67, 391.67]
+
+- name: A spouse's wages fall in January while others pay for the claimant's shelter
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 45_000, 2026: 21_180}
+      steady_claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      steady_spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 21_180, 2026: 21_180}
+      husband:
+        age: {2025: 71, 2026: 72}
+        pension_income: {2025: 24_000, 2026: 24_000}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      wife:
+        age: {2025: 69, 2026: 70}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+      third: {members: [husband, wife]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+      third: {members: [husband, wife]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_claimant, steady_spouse], state_code: {2025: HI, 2026: HI}}
+      third: {members: [husband, wife], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 01320.150 B.1: shelter counts $1,491 / 6 + $10 = $258.50 with the spouse's
+    # income and $994 / 3 + $20 = $351.33 without it.
+    # Together: $1,320 + $258.50 - $20 + ($45,000 / 12 - $65) / 2 = $3,401 and
+    # $3,486 - $3,401 = $85. Alone: $1,823 - ($1,320 + $351.33 - $20) = $171.67.
+    # January's wages: $1,558.50 + ($1,765 - $65) / 2 = $2,408.50, so $171.67 is less.
+    # The eligible couple: $1,491 / 3 + $20 = $517 of shelter and
+    # ($3,486 - ($2,000 + $517 - $20)) / 2 = $494.50 each.
+    hi_oss:
+      2026-01: [85, 0, 171.67, 0, 494.50, 494.50]
+      2026-02: [85, 0, 171.67, 0, 494.50, 494.50]
+      2026-03: [171.67, 0, 171.67, 0, 494.50, 494.50]
+
+- name: Someone paid federal SSI at home keeps the November budget on entering care
+  period: 2026-01
+  input:
+    people:
+      recipient:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 10_800, 2026: 14_400}
+        hi_oss_care_facility_type: {2025-07: NONE, 2026-01: COMMUNITY_CARE}
+      new_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 13_200, 2026: 14_400}
+        hi_oss_care_facility_type: {2025-07: NONE, 2026-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [recipient]}
+      second: {members: [new_claimant]}
+    tax_units:
+      first: {members: [recipient]}
+      second: {members: [new_claimant]}
+    households:
+      first: {members: [recipient], state_code: {2025: HI, 2026: HI}}
+      second: {members: [new_claimant], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.005 A.2.d: the federal budget month controls. November's $880 is
+    # below $994, so the full $829 is due. The new claimant's $1,080 was over the
+    # 2025 federal rate of $967, so January's $1,180 counts: $1,823 - $1,180 = $643.
+    hi_oss:
+      2026-01: [829, 643]
+      2026-02: [829, 643]
+      2026-03: [643, 643]
+
+- name: The minimum payment and the full rate apply in January 2011
+  period: 2011-01
+  input:
+    people:
+      no_income:
+        age: 70
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      near_the_ceiling:
+        age: 70
+        pension_income: 16_144.80
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      at_home:
+        age: 70
+    marital_units:
+      first: {members: [no_income]}
+      second: {members: [near_the_ceiling]}
+      third: {members: [at_home]}
+    tax_units:
+      first: {members: [no_income]}
+      second: {members: [near_the_ceiling]}
+      third: {members: [at_home]}
+    households:
+      first: {members: [no_income], state_code: HI}
+      second: {members: [near_the_ceiling], state_code: HI}
+      third: {members: [at_home], state_code: HI}
+  output:
+    # SI 01415.043 E: $651.90. $674 + $651.90 = $1,325.90 and
+    # $1,325.90 - ($16,144.80 / 12 - $20) = $0.50, raised to $1.
+    hi_oss: [651.90, 1, 0]
+
+- name: Eligibility and the full rate in January 2010
+  period: 2010-01
+  input:
+    people:
+      resident:
+        age: 70
+        hi_oss_care_facility_type: DOMICILIARY_CARE_II
+      at_home:
+        age: 70
+    marital_units:
+      first: {members: [resident]}
+      second: {members: [at_home]}
+    tax_units:
+      first: {members: [resident]}
+      second: {members: [at_home]}
+    households:
+      first: {members: [resident], state_code: HI}
+      second: {members: [at_home], state_code: HI}
+  output:
+    # SI 01415.042 E: $759.90 for domiciliary care II.
+    hi_oss_eligible: [true, false]
+    hi_oss: [759.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2003
+  period: 2003-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.035 D: $521.90, $1,318.80 / 2 = $659.40 each and $0 in the facility.
+    hi_oss: [521.90, 659.40, 659.40, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2004
+  period: 2004-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.036 E: $521.90, $1,325.80 / 2 = $662.90 each and $0 in the facility.
+    hi_oss: [521.90, 662.90, 662.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2005
+  period: 2005-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.037 E: $521.90, $1,332.80 / 2 = $666.40 each and $0 in the facility.
+    hi_oss: [521.90, 666.40, 666.40, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2006
+  period: 2006-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.038 E: $521.90, $1,345.80 / 2 = $672.90 each and $0 in the facility.
+    hi_oss: [521.90, 672.90, 672.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2007
+  period: 2007-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.039 E: $621.90, $1,555.80 / 2 = $777.90 each and $0 in the facility.
+    hi_oss: [621.90, 777.90, 777.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2008
+  period: 2008-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.040 E: $641.90, $1,601.80 / 2 = $800.90 each and $20 in the facility.
+    hi_oss: [641.90, 800.90, 800.90, 20]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2009
+  period: 2009-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.041 E: $651.90, $1,640.80 / 2 = $820.40 each and $20 in the facility.
+    hi_oss: [651.90, 820.40, 820.40, 20]

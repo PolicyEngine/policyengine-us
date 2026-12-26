@@ -39705,3 +39705,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-hi:oss-medicaid-facility-start-2007
+  program: ssi-state-supplement
+  years:
+    from: 2007
+    to: 2007
+    type: calendar
+    note: July through December 2007.
+  question: When did Hawaii start its optional supplement for residents of a facility where Medicaid pays more than half the cost of care?
+  sources:
+  - kind: manual
+    citation: SSA POMS SI SF01415.200, living arrangement variations, OSS D
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415200SF
+  - kind: manual
+    citation: SSA POMS SI SF01415.210 B and E
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415210SF#b
+  - kind: manual
+    citation: SSA POMS SI 01415.039 E, chart for January 2007
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415039#e
+  - kind: manual
+    citation: SSA POMS SI 01415.040 E, chart for January 2008
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415040#e
+  readings:
+    overview: SI SF01415.200 lists the supplement as effective 7/2007.
+    living-arrangements: SI SF01415.210 gives 1/2008 and pays no supplement to these residents prior to January 1, 2008. The January 2008 chart is the first with the $20 rate.
+  example: A resident with no income gets $20 for August 2007 under SI SF01415.200 and $0 under SI SF01415.210.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/individual/amount.yaml
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/couple/amount.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. The model starts the rate in January 2008, the date that two of the pages support.
