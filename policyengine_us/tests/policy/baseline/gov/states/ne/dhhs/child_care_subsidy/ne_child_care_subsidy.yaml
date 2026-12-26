@@ -1898,3 +1898,35 @@
     # $500 - 7% of $2,500.
     ne_child_care_subsidy_income_eligible: true
     ne_child_care_subsidy: 325
+
+- name: A student parent's earnings exceed the limit without a tax role.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 60000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 48000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+  output:
+    # $4,000 exceeds $3,152.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0
+
+- name: A student parent's wages set the fee without a tax role.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 36000}}
+      parent: {age: {2024: 17}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 24000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $2,000.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 360

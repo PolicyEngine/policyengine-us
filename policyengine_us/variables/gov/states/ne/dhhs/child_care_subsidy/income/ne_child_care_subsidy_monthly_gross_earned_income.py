@@ -37,8 +37,15 @@ class ne_child_care_subsidy_monthly_gross_earned_income(Variable):
         # 392 NAC 2-010.04(17) excludes only a child's earnings, so a unit
         # head or spouse (e.g., a teen parent) keeps their wages counted.
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        # In a separate applicant family the linked parents head that
+        # family even when their own parents claim them as dependents.
+        separate = spm_unit.project(spm_unit.any(~member))
+        applicant_parent = separate & member & person("is_parent", year)
         excluded_student = (
-            in_school & ~is_head_or_spouse & (age < p.student_earner_age_threshold + 1)
+            in_school
+            & ~is_head_or_spouse
+            & ~applicant_parent
+            & (age < p.student_earner_age_threshold + 1)
         )
         # Net self-employment inputs approximate statutory gross receipts less
         # allowable expenses; military income cannot isolate excluded combat pay.
