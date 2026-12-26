@@ -3,6 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
+    unlinked_parent,
 )
 
 # A modeling choice, not a rule: someone at least this many years older could
@@ -95,6 +96,8 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
 
     # Sort the other people whom the rest of the count can mean.
     open_children, closed_children, nearby, grown = [], [], [], []
+    rival = np.zeros(person.count, dtype=bool)
+    rival_of_peer = np.zeros(person.count, dtype=bool)
     for member, fill in zip(members, fills):
         possible = could_be_own(member) & ~fill & included[member]
         elsewhere = family[member] != family
@@ -110,6 +113,12 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
         nearby.append(
             possible & ~closed & old_enough(member) & ~filer & on_return_with(member)
         )
+        # A child in another family whose other parent this person can be, and
+        # whether that child's parent is too old to be this person's child.
+        other = possible & ~closed & elsewhere
+        peer = (known[member] >= 0) & (age - age[known[member]] < PARENT_AGE_GAP)
+        rival = rival | other
+        rival_of_peer = rival_of_peer | (other & peer)
     # Look for a dependent's own child on the same return first.
     more = left > sum(nearby)
     open_children = [
@@ -131,6 +140,23 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
     unclear = (left > 0) & (
         (elsewhere & ~certain) | (unexplained & (sum(closed_children) > 0))
     )
+    # A grown dependent on the person's return can be a brother or a sister, not
+    # a child. When only this dependent fills the count and it can also mean a
+    # child in another family, it has more than one reading. A dependent who is
+    # a parent is taken for the person's own child, unless the other child's
+    # parent is too old to be one as well, or the count is higher than the number
+    # of grown people at home who can be the person's children.
+    parent = person("is_parent", year)
+    grown_fills = [fill & ~child[member] for member, fill in zip(members, fills)]
+    without_ids = left + sum(fills)
+    only_grown = left + sum(grown_fills) > 0
+    too_many = without_ids > sum(grown) + sum(grown_fills)
+    parent_in_doubt = rival_of_peer | (rival & too_many)
+    in_doubt = sum(
+        fill & where(parent[member], parent_in_doubt, rival & only_grown)
+        for member, fill in zip(members, grown_fills)
+    )
+    unclear = unclear | ((without_ids > 0) & (left <= 0) & (in_doubt > 0))
     links = [
         (member, applies & (left > 0) & certain)
         for member, applies in zip(members, open_children)
@@ -193,7 +219,10 @@ def filing_group_links(person, period):
     # isn't an input. Nothing then tells who belongs with them either. An
     # entered number places a person.
     pregnant = person("is_pregnant", year) & (spouse < 0)
-    unclear = (unclear | (child & ~placed) | pregnant) & (entered < 0)
+    # is_parent alone doesn't say whose parent someone is.
+    count = person("own_children_in_household", year)
+    of_nobody = unlinked_parent(person, year) & (count == 0)
+    unclear = (unclear | (child & ~placed) | pregnant | of_nobody) & (entered < 0)
     # With no child count, parent id or number for anyone, nothing tells whether
     # a second adult is the other parent, so everyone stays in one group.
     together = unit.any(unclear) | ~unit("or_erdc_family_entered", period)
@@ -219,10 +248,13 @@ class or_erdc_filing_group_id(Variable):
         "parent ids are entered. A young parent who heads the return that "
         "lists her child applies for herself, unless an id names her own "
         "parent at home. A child count means the children on the person's own "
-        "return first. A married couple are taken for both parents when their "
+        "return first. A grown dependent there can also be a brother or a sister, "
+        "so the count is unclear when a child on another return can explain it "
+        "too. A married couple are taken for both parents when their "
         "counts cover the children they list. A dependent at least 60 years "
         "older than a child is taken for a grandparent. When a child count "
-        "still has more than one reading, a child has no parent shown at "
+        "still has more than one reading, someone is entered as a parent "
+        "without a child count or an id, a child has no parent shown at "
         "home, or a pregnancy has no spouse entered, everyone in the SPM unit "
         "is one group and the tax filers are the caretakers. For example, an "
         "id names a mother of 30, and an adult of 46 with a child count can "
@@ -272,7 +304,8 @@ class or_erdc_filing_group_unclear(Variable):
     documentation = (
         "True when or_erdc_filing_group_id keeps everyone in the SPM unit "
         "together because nobody has a child count, a parent id or a group "
-        "number, a child count has more than one reading, a child has no parent "
+        "number, a child count has more than one reading, someone is entered as "
+        "a parent without a child count or an id, a child has no parent "
         "shown at home, or a pregnancy has no spouse entered. The tax filers are "
         "the caretakers then, and care is paid by their work hours. If several "
         "of them live there and all have a disability, those hours are zero. "

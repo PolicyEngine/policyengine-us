@@ -11,7 +11,8 @@ class or_erdc_family_entered(Variable):
     label = "Oregon ERDC entries include a child count, a parent id or a group number"
     documentation = (
         "True when own_children_in_household, parent_1_id, parent_2_id or "
-        "or_erdc_filing_group_override is entered for someone in the SPM unit. "
+        "or_erdc_filing_group_override is entered for someone in the SPM unit, "
+        "or someone is entered as a parent. "
         "Otherwise nothing tells whether a second adult is a child's other "
         "parent. Then everyone in the SPM unit is one filing group, and the tax "
         "filers are the caretakers."
