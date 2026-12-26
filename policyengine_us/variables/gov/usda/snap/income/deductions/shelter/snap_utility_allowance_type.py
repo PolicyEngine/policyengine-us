@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 
 
@@ -11,9 +12,10 @@ HEATING_COOLING_INPUTS = (
     "heating_cooling_expense",
 )
 ELECTRICITY = ["pre_subsidy_electricity_expense"]
-# These also cook and heat water. The other fuels heat the home.
-GASES = ["gas_expense", "bottled_gas_expense"]
-OTHER_FUELS = [
+# Gas can heat the home, cook or heat water. The bill does not say which.
+FUELS = [
+    "gas_expense",
+    "bottled_gas_expense",
     "fuel_oil_expense",
     "wood_expense",
     "coal_expense",
@@ -30,34 +32,29 @@ def missing_heating_cooling_data(simulation):
     )
 
 
-def rules_out_heating_and_cooling_costs(spm_unit, period):
-    """Whether a household's rent and bills rule out a heating or cooling cost
-    apart from its rent, on a file without heating or cooling inputs. A rent
-    entry counts unless a bill contradicts it. Where the entries leave the
-    question open, the answer is false."""
-    simulation = spm_unit.simulation
+def shows_no_heating_or_cooling_cost(spm_unit, period):
+    """Whether a household's rent and bills show no heating or cooling cost
+    apart from its rent, on a file without heating or cooling inputs. A bill for
+    electricity or a heating fuel leaves the question open, and the answer is
+    then false. A fuel whose bill the file does not hold stays unseen."""
 
     def file_holds(bills):
+        # Bills of another year say nothing about this one.
         return all(
-            simulation.get_holder(name).get_input_periods(simulation.branch_name)
+            has_input_for_period(spm_unit.simulation, name, period.this_year)
             for name in bills
         )
 
-    def pays(bills):
-        # Another family in the home may share its bill, so count that one too.
-        pays_bill = spm_unit.project(add(spm_unit, period, bills) > 0)
-        return spm_unit.household.any(pays_bill)
-
-    no_electricity = ~pays(ELECTRICITY)
-    no_other_fuel = ~pays(OTHER_FUELS)
-    no_bill = no_electricity & no_other_fuel & ~pays(GASES)
+    # Another family in the home may share its bill, so count that one too.
+    pays_bill = spm_unit.project(add(spm_unit, period, ELECTRICITY + FUELS) > 0)
+    no_bill = ~spm_unit.household.any(pays_bill)
     utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period)
     # Heat in the rent leaves cooling open, and cooling runs on electricity.
     heat_in_rent = spm_unit("heat_expense_included_in_rent", period)
-    return (
-        (utilities_in_rent & no_bill)
-        | (heat_in_rent & file_holds(ELECTRICITY) & no_electricity & no_other_fuel)
-        | (file_holds(ELECTRICITY + GASES + OTHER_FUELS) & no_bill)
+    return no_bill & (
+        utilities_in_rent
+        | (heat_in_rent & file_holds(ELECTRICITY))
+        | file_holds(ELECTRICITY + FUELS)
     )
 
 
@@ -78,16 +75,18 @@ class snap_utility_allowance_type(Variable):
         "The type of utility allowance the SPM unit qualifies for. "
         "On a data file without any heating or cooling input, the model keeps "
         "the state's deemed standard allowance, unless a household's rent and "
-        "bills rule out a heating or cooling cost of its own. For all others "
+        "bills show no heating or cooling cost of its own. For all others "
         "the 2025 limit is switched off and repealing it there gives exactly "
         "$0. That is not an estimate of its effect. To compare a reform with "
         "its baseline, set a heating or cooling input on both. Three kinds of "
-        "household count as having no such cost: tenant_pays_utilities is false "
-        "and the file shows no electricity or fuel bill for the home; "
-        "heat_expense_included_in_rent is true and the file holds electricity "
-        "bills but shows none for the home, and no bill for a fuel other than "
-        "gas; or the file holds electricity and all six fuel bills and shows "
-        "none for the home."
+        "household count as showing no such cost. The file shows no bill for "
+        "electricity or a heating fuel in their home, and "
+        "tenant_pays_utilities is false; or heat_expense_included_in_rent is "
+        "true and the file holds electricity bills for the year; or the file "
+        "holds electricity and all six heating fuel bills for the year. This is "
+        "an assumption. A household that pays for a fuel whose bill the file "
+        "does not hold, such as firewood, can lose an allowance that the law "
+        "gives it. To prevent that, supply that bill or has_heating_expense."
     )
     definition_period = MONTH
     reference = (
@@ -113,7 +112,7 @@ class snap_utility_allowance_type(Variable):
         if p.heat_and_eat_requires_elderly_disabled:
             keeps_sua = spm_unit("has_snap_elderly_disabled_member", period)
             if missing_heating_cooling_data(spm_unit.simulation):
-                keeps_sua = keeps_sua | ~rules_out_heating_and_cooling_costs(
+                keeps_sua = keeps_sua | ~shows_no_heating_or_cooling_cost(
                     spm_unit, period
                 )
             deemed_sua = always_sua & keeps_sua

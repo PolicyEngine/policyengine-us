@@ -96,7 +96,7 @@ def test_missing_costs(year, state, expected):
         ("has_heating_expense", [False] * 3, ["NONE", "NONE"]),
         ("has_cooling_expense", [False] * 3, ["NONE", "NONE"]),
         ("pre_subsidy_electricity_expense", [100] * 3, ["SUA", "SUA"]),
-        # Utilities in the rent rule out a heating or cooling cost.
+        # Utilities in the rent and no bill show no heating or cooling cost.
         ("tenant_pays_utilities", [False, True, False], ["NONE", "SUA"]),
         # Each of these alone leaves a heating or a cooling cost open.
         ("pre_subsidy_electricity_expense", [0, 100, 0], ["SUA", "SUA"]),
