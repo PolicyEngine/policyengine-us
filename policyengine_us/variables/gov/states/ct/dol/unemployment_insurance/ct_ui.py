@@ -18,7 +18,8 @@ class ct_ui(Variable):
 
     Assuming simultaneous starts, the head claims shared children first
     and the spouse claims them in paid weeks after the head's last payment.
-    A child's designation and the nonworking spouse rule stay unchanged.
+    A child named to one filer never passes to the other, and a spouse who
+    collects in any week never counts as a nonworking spouse.
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, with constant weekly earnings, starting from the

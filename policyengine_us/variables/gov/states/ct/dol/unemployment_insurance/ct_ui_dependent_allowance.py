@@ -86,7 +86,9 @@ class ct_ui_dependent_allowance(Variable):
     so a child counts only for the head or spouse of the tax unit that claims
     it, and a claimant who supports a child but is a dependent in someone
     else's tax unit gets no child allowance; § 31-234 applies the
-    both-spouses rule weekly. The model assumes the claims start together
+    both-spouses rule weekly. For the nonworking spouse, the model still
+    applies the rule for the whole year whenever both spouses collect, even in
+    different weeks. The model assumes the claims start together
     and assigns shared children during overlap to the head instead of
     the spouse who is their main support, except a child whose
     ct_ui_in_loco_parentis_claimant_id names the spouse (CT DOL's claimant
