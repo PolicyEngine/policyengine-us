@@ -1,6 +1,76 @@
 from policyengine_us.model_api import *
 
 
+# The annual totals among Wyoming's income sources and the parts that each one adds.
+# test_wy_lieap_income_parts.py keeps this list in step with those variables.
+INCOME_PARTS = {
+    "employment_income": (
+        "employment_income_before_lsr",
+        "employment_income_behavioral_response",
+        "employer_payroll_tax_fixed_employer_cost_change",
+    ),
+    "self_employment_income": (
+        "self_employment_income_before_lsr",
+        "self_employment_income_behavioral_response",
+    ),
+    "sstb_self_employment_income": (
+        "sstb_self_employment_income_before_lsr",
+        "sstb_self_employment_income_behavioral_response",
+    ),
+    "partnership_s_corp_income": (
+        "partnership_income",
+        "s_corp_income",
+    ),
+    "pension_income": (
+        "tax_exempt_pension_income",
+        "taxable_pension_income",
+    ),
+    "military_retirement_income": (
+        "military_retirement_pay",
+        "military_retirement_pay_survivors",
+    ),
+    "retirement_distributions": (
+        "taxable_retirement_distributions",
+        "tax_exempt_retirement_distributions",
+    ),
+    "ordinary_dividend_income": (
+        "qualified_dividend_income",
+        "non_qualified_dividend_income",
+    ),
+    "social_security": (
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+    ),
+    "interest_income": (
+        "tax_exempt_interest_income",
+        "taxable_interest_income",
+    ),
+    "tax_exempt_pension_income": (
+        "tax_exempt_public_pension_income",
+        "tax_exempt_private_pension_income",
+    ),
+    "taxable_pension_income": (
+        "taxable_public_pension_income",
+        "taxable_private_pension_income",
+    ),
+    "taxable_retirement_distributions": (
+        "taxable_ira_distributions",
+        "taxable_401k_distributions",
+        "taxable_sep_distributions",
+        "taxable_403b_distributions",
+        "keogh_distributions",
+    ),
+    "tax_exempt_retirement_distributions": (
+        "tax_exempt_ira_distributions",
+        "tax_exempt_401k_distributions",
+        "tax_exempt_sep_distributions",
+        "tax_exempt_403b_distributions",
+    ),
+}
+
+
 class wy_lieap_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -39,17 +109,15 @@ class wy_lieap_countable_income(Variable):
         # Round each annual source before summing. Keep whole cents in
         # double precision through the person and household calculations.
         def cents(source):
-            variable = person.entity.get_variable(source)
             # Annual totals such as pensions can lose a cent even before
             # household aggregation. Respect inputs at every level, including
             # taxable and exempt subtotals. Floor only the complete source.
+            parts = INCOME_PARTS.get(source)
             if (
-                variable.definition_period == YEAR
-                and isinstance(variable.adds, list)
-                and not variable.subtracts
+                parts is not None
                 and person.simulation._get_recorded_input_array(source, period) is None
             ):
-                return sum(cents(part) for part in variable.adds)
+                return sum(cents(part) for part in parts)
             return np.rint(person(source, period).astype(np.float64) * 100)
 
         # Supplied net business income approximates allowable expenses.
