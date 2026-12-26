@@ -10354,6 +10354,82 @@ candidates:
     30% rate to the household's own band is the model's reading; no source shows agency payments under it.
     FY2027 carries forward the FY2026 points as an estimate pending issue #11659, and years before FY2025 reuse
     them as estimates.
+- id: us-ky:snap-ece-gross-income-limit
+  program: snap
+  years:
+    from: 2023
+    type: federal-fiscal
+  question: Is the gross income limit for a Kentucky household that is expanded categorically eligible for SNAP
+    200 percent of the poverty guideline for everyone, or 130 percent when no member (or not every member) is
+    elderly or disabled?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.law.cornell.edu/cfr/text/7/273.2#j_2
+  - kind: regulation
+    citation: "921 KAR 3:030, Section 6(6)"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
+  - kind: guidance
+    citation: USDA Broad-Based Categorical Eligibility, Kentucky row (updated November 18, 2026)
+    url: https://www.fns.usda.gov/snap/broad-based-categorical-eligibility
+  - kind: guidance
+    citation: USDA BBCE States Chart, November 2026, Kentucky
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 3160(A)(3), MS 3175(B), MS 3500(A)(1)
+      and MS 5200 #page 100,101,126,164-165"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
+  - kind: guidance
+    citation: "Kentucky DCBS Operation Manual, Volume 9, Transmittals 626 (June 5, 2023), 587 and
+      530 (June 1, 2018) #page 125,184,268"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=125
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, archived July 2018, MS 3160(A)(3)
+    url: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=94
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived May 2023, MS 3160 and MS 3175(B) #page 98-99"
+    url: https://web.archive.org/web/20230530163137/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, archived July 2023, MS 3160(A)(3)
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+  - kind: plan
+    citation: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/Kentucky%20TANF%20State%20Plan%202023.pdf#page=36
+  - kind: plan
+    citation: Kentucky TANF State Plan 2026-2029
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/TANF%20State%20Plan%202026-2029.pdf
+  readings:
+    200-for-all: 'Under 921 KAR 3:030 Section 6(6), a household receiving the TANF information sheet at application
+      "shall be considered expanded categorically eligible". USDA lists "All households are eligible" and "200%"
+      for Kentucky. MS 3175(B) bars income "in excess of the 200 percent Federal Poverty Level (FPL) income limit".
+      MS 5200 applies 200 percent to "households meeting Expanded Categorical Eligibility (ECE) requirements"
+      and 130 percent to "households not meeting ECE requirements". Its example includes three people without
+      an elderly or disabled member with $3,454 gross income, over 130 percent ($2,960), whose benefit it still
+      works out.'
+    130-unless-elderly-or-disabled: 'MS 3160(A)(3) limits "Non-elderly/non-disabled households" to 130 percent
+      and reserves 200 percent for "Households in which all members are elderly/disabled". The 2023-2026 TANF
+      plan instead gives 200 percent to households "with elderly and /or disabled members" and "130% for all
+      other households". One such member would suffice under the plan.'
+  example: In October 2026 a three-person household without an elderly or disabled member has gross income of
+    $3,000, over 130 percent ($2,960) and under 200 percent ($4,554). It is not ECE under MS 3160 and is ECE
+    under 921 KAR 3:030, MS 3175 and MS 5200.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13173
+  state: ruled
+  note: Keep 200 percent for all from May 1, 2020. Federal rules allow the TANF pathway. Kentucky's regulation
+    sets no age or disability condition on receipt of the sheet. USDA identifies who qualifies for it, consistent
+    with MS 3175 and MS 5200. MS 3500(A)(1) also uses 200 percent for residency verification. Transmittal 587
+    updated ECE guidance and the May 2023 copy shows 200 percent in MS 3175. The split reappeared in MS 3160
+    by July 2023, but Transmittal 626 describes only a change from FAD to FAST there. The 2026-2029 plan does
+    not repeat the flyer limits. Revisit if a Kentucky transmittal or USDA list names 130 percent for Kentucky
+    ECE. From June 1, 2018 until May 2020 MS 3160 required ALL members to be elderly or disabled for the higher
+    limit. That condition is not modeled. The net test is separate and the model does not round the monthly
+    standard to whole dollars as MS 5200 does.
 - id: us-ky:snap-ece-net-income-test
   program: snap
   years:

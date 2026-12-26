@@ -393,6 +393,93 @@
   output:
     meets_tanf_non_cash_gross_income_test: true
 
+- name: KY raises the general limit in May 2020 while the elderly limit stays at 200%
+  # April: 1.3 x 12,490 / 12 = 1,353.083... for age 30.
+  # May and both months for age 67: 2 x 12,490 / 12 = 2,081.666...
+  # An excess under half a cent is none.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KY, KY, KY, KY, KY]
+    age: [30, 30, 30, 30, 67]
+    snap_unit_size:
+      2020-04: [1, 1, 1, 1, 1]
+      2020-05: [1, 1, 1, 1, 1]
+    snap_gross_test_income:
+      2020-04: [1_353.07, 1_353.08, 1_353.09, 1_400, 1_400]
+      2020-05: [2_081.66, 2_081.67, 2_081.68, 1_400, 1_400]
+  output:
+    tanf_non_cash_gross_income_limit:
+      2020-04: [1_353.08, 1_353.08, 1_353.08, 1_353.08, 2_081.67]
+      2020-05: [2_081.67, 2_081.67, 2_081.67, 2_081.67, 2_081.67]
+    meets_tanf_non_cash_gross_income_test:
+      2020-04: [true, true, false, false, true]
+      2020-05: [true, true, false, true, true]
+
+- name: KY uses the 2025 poverty guideline through September 2026
+  # 2 x 15,650 / 12 = 2,608.333...
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, KY, KY]
+    age:
+      2026: [30, 30, 30]
+    snap_unit_size: [1, 1, 1]
+    snap_gross_test_income: [2_608.32, 2_608.33, 2_608.34]
+  output:
+    tanf_non_cash_gross_income_limit: [2_608.33, 2_608.33, 2_608.33]
+    meets_tanf_non_cash_gross_income_test: [true, true, false]
+
+- name: KY applies the same inclusive October 2026 limit at ages 30 and 67
+  # 1.3 x 15,960 / 12 = 1,729. Both ages use 2 x 15,960 / 12 = 2,660.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, KY, KY, KY, KY, KY, KY, KY, KY, KY]
+    age:
+      2026: [30, 30, 30, 30, 30, 30, 67, 67, 67, 67]
+    snap_unit_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    snap_gross_test_income: [1_728.99, 1_729, 1_729.01, 2_659.99, 2_660, 2_660.01,
+      1_729.01, 2_659.99, 2_660, 2_660.01]
+  output:
+    tanf_non_cash_gross_income_limit: [2_660, 2_660, 2_660, 2_660, 2_660, 2_660,
+      2_660, 2_660, 2_660, 2_660]
+    meets_tanf_non_cash_gross_income_test: [true, true, true, true, true, false,
+      true, true, true, false]
+
+- name: KY denies a three-person unit above the October 2026 gross limit
+  # 2 x 27,320 / 12 = 4,553.333... MS 5200 lists $4,554 after rounding.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, KY, KY, KY]
+    age:
+      2026: [30, 30, 30, 30]
+    snap_unit_size: [3, 3, 3, 3]
+    snap_gross_test_income: [3_000, 4_553.32, 4_553.33, 4_554.01]
+  output:
+    tanf_non_cash_gross_income_limit: [4_553.33, 4_553.33, 4_553.33, 4_553.33]
+    meets_tanf_non_cash_gross_income_test: [true, true, true, false]
+
+- name: KY and GA use different limits for the same October 2026 income
+  # USDA's November 2026 BBCE chart lists GA at 130% and KY at 200%.
+  # GA: 1.3 x 15,960 / 12 = 1,729 < 2,000. KY: 2 x 15,960 / 12 = 2,660.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, GA]
+    age:
+      2026: [30, 30]
+    snap_unit_size: [1, 1]
+    snap_gross_test_income: [2_000, 2_000]
+  output:
+    tanf_non_cash_gross_income_limit: [2_660, 1_729]
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
 - name: A Massachusetts family exactly at 200% of the guideline passes, though rounding lifts its income
   # 200% of $26,650 is $53,300 a year. A month is $4,441 and two-thirds of a dollar,
   # which Massachusetts rounds to $4,442 for the benefit. The limit is
