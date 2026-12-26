@@ -1,3 +1,10 @@
+## [2.283.2] - 2026-12-26
+
+### Fixed
+
+- Apply Rhode Island's published fiscal year 2027 Low Income Home Energy Assistance Program grants for delivered fuels ($683 to $895) from October 2026.
+
+
 ## [2.283.1] - 2026-12-26
 
 ### Fixed
