@@ -4,8 +4,8 @@ from policyengine_us.model_api import *
 def _grant_and_error(spm_unit, period):
     standard = spm_unit("vt_reach_up_payment_standard", period)
     income = max_(spm_unit("vt_reach_up_countable_income", period), 0)
-    # Each stored input can differ by half a float32 step.
-    error = (np.spacing(standard) + np.spacing(income)) / 2
+    # Allow a full step for the computed product and half for stored income.
+    error = np.spacing(standard) + np.spacing(income) / 2
     return standard.astype(np.float64) - income, min_(error, 0.005)
 
 

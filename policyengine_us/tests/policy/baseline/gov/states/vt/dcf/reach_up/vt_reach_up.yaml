@@ -363,3 +363,19 @@
     vt_reach_up_countable_earned_income_person: [610, 0, 610, 0]
     # ($942 + $308) x 0.496 - $610 = $10 for both families.
     vt_reach_up: [10, 10]
+
+- name: Preserve an exact whole dollar when the payment standard product rounds down
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        taxable_pension_income: 758.40
+        pre_subsidy_rent: 96
+      child: {age: 4}
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Rules 2239 and 2242. ($942 + $8) x 0.496 - $63.20 = $408.
+    vt_reach_up: 408
