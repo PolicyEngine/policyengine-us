@@ -15,6 +15,18 @@ class nc_demographic_tanf_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return (
-            spm_unit("nc_tanf_monthly_demographic_eligible", period, options=[ADD]) > 0
-        )
+        p = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility
+        person = spm_unit.members
+        is_child = person("age", period) < p.age_limit
+
+        household_size = spm_unit("nc_tanf_household_size", period)
+        # 10A NCAC 71W .0404(a): children "must have one of the following
+        # relationships within the household" (parents and other relatives),
+        # and 42 U.S.C. 608(a)(1) requires "a minor child who resides with
+        # the family". A minor who is the whole unit lives with no relative.
+        # The model has no kinship input, so any other member of the unit
+        # stands in for the relative, which also keeps a minor parent and
+        # their child.
+        lone_minor = spm_unit.nb_persons() == 1
+
+        return spm_unit.any(is_child) & ~lone_minor & (household_size > 0)

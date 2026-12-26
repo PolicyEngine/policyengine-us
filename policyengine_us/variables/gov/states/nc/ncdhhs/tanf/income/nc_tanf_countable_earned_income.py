@@ -6,8 +6,7 @@ class nc_tanf_countable_earned_income(Variable):
     entity = SPMUnit
     label = "North Carolina TANF countable earned income"
     unit = USD
-    definition_period = MONTH
-    set_input = set_input_divide_by_period
+    definition_period = YEAR
     defined_for = StateCode.NC
     reference = (
         "https://www.ncdhhs.gov/efs-wf-06-2025a2/open#page=18",
@@ -21,8 +20,8 @@ class nc_tanf_countable_earned_income(Variable):
         gross_earned = add(person, period, p.income.earned)
         # State Plan Financial Rules 3: all income is counted except the
         # earnings of children and the income of SSI recipients.
-        is_child = person("nc_tanf_is_dependent_child", period)
-        is_ssi_recipient = person("nc_tanf_receives_ssi", period)
+        is_child = person("age", period) < p.eligibility.age_limit
+        is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
         counted = ~is_child & ~is_ssi_recipient
         countable_earned = spm_unit.sum(where(counted, gross_earned, 0))
         # State Plan Financial Rules 6: 27.5% of gross earned income is excluded.
