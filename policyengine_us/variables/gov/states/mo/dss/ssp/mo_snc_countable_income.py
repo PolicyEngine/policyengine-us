@@ -44,9 +44,12 @@ def annual_snc_income_cents(person, period):
     holder = simulation.get_holder(name)
     count = np.zeros_like(income)
     received = np.zeros_like(income, dtype=bool)
-    for month in holder.get_input_periods(simulation.branch_name):
-        if month.unit == MONTH and month.this_year == year:
-            flag = person(name, month)
+    supplied = set(holder.get_input_periods(simulation.branch_name))
+    # Read every month so a later branch input invalidates the cached
+    # annual fallback. Only reported months contribute to the allocation.
+    for month in year.get_subperiods(MONTH):
+        flag = person(name, month)
+        if month in supplied:
             count += flag
             if month == period:
                 received = flag
