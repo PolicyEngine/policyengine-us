@@ -42,13 +42,16 @@ class ar_liheap_eligible(Variable):
             where(heat_in_rent, rent_responsibility, has_expense) | secondary_bill
         )
         covered = spm_unit("ar_liheap_utility_bills_covered", period)
+        # Figures 8 and 9 do not establish that an allowance reimburses
+        # an excess charge for heat included in subsidized rent.
+        surcharge = heat_in_rent & (expense > 0)
         restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_heating_bill", period)
         restricted = restricted | (
             ar_liheap_winter_grant_is_electric(spm_unit, period)
             & spm_unit("ar_liheap_subsidy_cannot_apply_to_electric_bill", period)
         )
         return (
-            (~subsidized | ~covered | restricted)
+            (~subsidized | ~covered | restricted | surcharge)
             & (size > 0)
             & (income <= income_limit)
             & (fuel != fuel.possible_values.NONE)

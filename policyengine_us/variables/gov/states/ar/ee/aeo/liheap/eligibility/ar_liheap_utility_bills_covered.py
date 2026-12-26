@@ -44,7 +44,18 @@ class ar_liheap_utility_bills_covered(Variable):
             if kind == types.FUEL_OIL:
                 matches = matches | (fuel == types.KEROSENE)
             primary = where(matches, amount, primary)
-        bills += max_(bill_cents("heating_expense") - primary, 0)
+        heating = bill_cents("heating_expense")
+        bills += max_(heating - primary, 0)
+        # A reported obligation without a known heating charge leaves the
+        # dwelling's total unknown in both seasons. Free primary heat with
+        # a billed backup fuel still has a known charge.
+        unknown_heat = (
+            spm_unit("has_heating_expense", period)
+            & (heating == 0)
+            & (primary == 0)
+            & (bills == electricity)
+            & ~spm_unit("ar_liheap_has_secondary_heating_bill", period)
+        )
         for source in (
             "cooking_fuel_expense",
             "water_expense",
@@ -55,7 +66,8 @@ class ar_liheap_utility_bills_covered(Variable):
         # Count each unit once, even when it has several members.
         first_member = spm_unit.members_position == 0
         total = spm_unit.household.sum(spm_unit.project(bills) * first_member)
+        unknown = spm_unit.household.any(spm_unit.project(unknown_heat))
         allowance = spm_unit.household("hud_utility_allowance", period)
         cents = np.rint(allowance.astype(np.float64) * 100)
         # A zero schedule amount cannot reimburse a reported obligation.
-        return (cents > 0) & (cents >= total)
+        return ~unknown & (cents > 0) & (cents >= total)
