@@ -1,0 +1,1 @@
+Pay each month's CalWORKs grant from that month's maximum aid payment, so an October increase counts and can lift a grant to the $10 minimum, round CalWORKs income down from exact cents, and count families with a withheld grant for school meals, the CARE energy discount and the SNAP student rule.

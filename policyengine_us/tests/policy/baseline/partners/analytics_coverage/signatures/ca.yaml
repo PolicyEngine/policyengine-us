@@ -745,14 +745,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10398.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1119,14 +1119,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1701,14 +1701,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2090,14 +2090,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2486,14 +2486,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3072,14 +3072,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 7950.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3458,14 +3458,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3648,14 +3648,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10398.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4232,14 +4232,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10398.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4423,14 +4423,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10398.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5202,14 +5202,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10398.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5392,14 +5392,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10398.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5577,14 +5577,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 7950.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false

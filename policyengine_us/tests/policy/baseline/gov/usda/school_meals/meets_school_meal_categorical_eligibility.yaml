@@ -195,3 +195,56 @@
     # (SBP 2.16 + NSLP 4.20 - paid 0.84) * 180 * 1 = 993.60.
     free_school_meals: 0
     reduced_price_school_meals: 993.60
+
+- name: A CalWORKs grant withheld under $10 all year still qualifies the children.
+  period: 2025
+  input:
+    people:
+      parent_withheld: {age: 35, employment_income: 29_304}
+      parent_over_the_limit: {age: 35, employment_income: 29_520}
+      parent_without_take_up: {age: 35, employment_income: 29_304}
+      child1: {age: 8}
+      child2: {age: 8}
+      child3: {age: 8}
+    spm_units:
+      withheld: {members: [parent_withheld, child1], is_tanf_enrolled: true, snap: 0}
+      over_the_limit: {members: [parent_over_the_limit, child2], is_tanf_enrolled: true, snap: 0}
+      without_take_up: {members: [parent_without_take_up, child3], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false, snap: 0}
+    households:
+      withheld: {members: [parent_withheld, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [parent_over_the_limit, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      without_take_up: {members: [parent_without_take_up, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,442 - $600) x 50% = $921. $930 - $921 = $9 a month is withheld, and
+    # the family is "considered to have received a payment for all other
+    # purposes" (MPP 44-315.5). At $2,460 a month the income is $930, so there
+    # is no grant to withhold. The last family does not take up CalWORKs.
+    ca_tanf: [0, 0, 0]
+    meets_school_meal_categorical_eligibility: [true, false, false]
+    school_meal_categorical_eligibility_months: [12, 0, 0]
+
+- name: Before every pupil ate free, a CalWORKs grant withheld all year brought free meals.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_withheld: {age: 35, employment_income: 16_380, child_support_received: 12_000}
+      parent_over_the_limit: {age: 35, employment_income: 16_560, child_support_received: 12_000}
+      child1: {age: 8}
+      child2: {age: 8}
+    spm_units:
+      withheld: {members: [parent_withheld, child1], is_tanf_enrolled: true, snap: 0}
+      over_the_limit: {members: [parent_over_the_limit, child2], is_tanf_enrolled: true, snap: 0}
+    households:
+      withheld: {members: [parent_withheld, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [parent_over_the_limit, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($1,365 - $225) x 50% = $570. $577 - $570 = $7 a month is withheld.
+    # ($1,380 - $225) x 50% = $577.50, which is over the $577 MAP.
+    # Both incomes are over 130 percent of the poverty guideline for two and
+    # under 185 percent, so only the first child eats free.
+    # Free: (SBP 1.75 + NSLP 3.23 - paid 0.61) * 180 = 786.60.
+    # Reduced price: (SBP 1.45 + NSLP 2.83 - paid 0.61) * 180 = 660.60.
+    ca_tanf: [0, 0]
+    free_school_meals: [786.60, 0]
+    reduced_price_school_meals: [0, 660.60]
