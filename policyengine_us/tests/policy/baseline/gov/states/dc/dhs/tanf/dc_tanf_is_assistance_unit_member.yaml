@@ -69,3 +69,39 @@
   output:
     # The second home enters a parent. In the third nobody has income or hours.
     dc_tanf_is_assistance_unit_member: [true, true, true, false, true, true, false, true, true]
+
+- name: A count of own children shows a parent only if it covers everybody young enough at home
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_1: {age: {2026: 66}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}, own_children_in_household: {2026: 1}}
+      parent_2: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_child_2: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      grandparent_on_ssi_2: {age: {2026: 66}, ssi: {2026: 9_600}}
+      parent_3: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, own_children_in_household: {2026: 2}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_child_3: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      grandparent_on_ssi_3: {age: {2026: 66}, ssi: {2026: 9_600}, own_children_in_household: {2026: 1}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, grandparent_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_2, child_2, other_child_2, grandparent_on_ssi_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_3, child_3, other_child_3, grandparent_on_ssi_3], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [grandparent_1]}
+      tax_unit_3: {members: [parent_2, child_2, other_child_2]}
+      tax_unit_4: {members: [grandparent_on_ssi_2]}
+      tax_unit_5: {members: [parent_3, child_3, other_child_3]}
+      tax_unit_6: {members: [grandparent_on_ssi_3]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, grandparent_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2, other_child_2, grandparent_on_ssi_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, child_3, other_child_3, grandparent_on_ssi_3], state_code: {2026: DC}}
+  output:
+    # In the first home the grandparent's own child is the parent on SSI. In the second
+    # nothing says if one child belongs to the adult on SSI. The third enters it.
+    dc_tanf_is_assistance_unit_member: [true, true, true, true, true, true, true, true, true, true, false]

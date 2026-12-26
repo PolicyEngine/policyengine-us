@@ -1,4 +1,57 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
+    dc_cash_assets,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+    has_parent_ids,
+    linked_child_count,
+)
+
+
+# A parent is at least this much older than a child. In 2023, 1,766 of 3,596,017
+# births were to mothers under 15:
+# https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr74-1.pdf#page=16
+PARENT_AGE_GAP = 15
+
+
+def dc_tanf_parent_entries(person, period, child):
+    """Read what ages and parent entries say about the children in a home.
+
+    Returns, for each person, whether they are old enough to be a parent of one of
+    the children, whether an entry shows that they are, whether the ids of all
+    children name both parents and none is the person, and whether the entries show
+    that all children in the home are one family.
+    """
+    year = period.this_year
+    home = person.spm_unit
+    age = person("age", year)
+    ids = [person(name, year) for name in ("parent_1_id", "parent_2_id")]
+    gac_child = person("dc_gac_eligible_child", period)
+    children = home.sum(child)
+    younger = np.zeros(person.count)
+    younger_children = np.zeros(person.count)
+    siblings = np.zeros(person.count)
+    for member in group_member_indices(home):
+        here = (member >= 0) & ~gac_child[member]
+        far_younger = here & (age - age[member] >= PARENT_AGE_GAP)
+        younger += far_younger
+        younger_children += far_younger & child[member]
+        shared_ids = [(a != 0) & (a == b[member]) for a in ids for b in ids]
+        siblings += here & child[member] & np.any(shared_ids, axis=0)
+    # own_children_in_household also counts grown children, such as the mother
+    # who lives with a grandparent. So the count shows a parent of the children
+    # only if it covers everybody in the home who is young enough.
+    own_children = person("own_children_in_household", year)
+    parent_of_all = ~child & (own_children >= max_(younger, max_(children, 1)))
+    # One family also has a child who shares a parent with each of the others.
+    one_family = home.any(parent_of_all | (child & (siblings == children)))
+    linked = linked_child_count(person, year, child) > 0
+    parent_unknown = child & ((ids[0] == 0) | (ids[1] == 0))
+    parent = parent_of_all | linked
+    named = (children > 0) & ~home.any(parent_unknown)
+    others_named = named & ~child & ~parent
+    return younger_children > 0, parent, others_named, one_family
 
 
 class dc_tanf_is_assistance_unit_member(Variable):
@@ -8,7 +61,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
     definition_period = MONTH
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(e)(1)",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(a)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(a)",
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=92",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
     )
     defined_for = StateCode.DC
@@ -22,12 +77,16 @@ class dc_tanf_is_assistance_unit_member(Variable):
         gac_child = person("dc_gac_eligible_child", period)
         # A parent is in the unit. A grown child or another relative isn't, but the
         # model counts them. For somebody without a child on their own tax return,
-        # only is_parent (own_children_in_household or a parent id) tells which.
+        # only own_children_in_household or a parent id tells which.
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
+        related_child = child & ~gac_child
+        old_enough, parent, others_named, one_family = dc_tanf_parent_entries(
+            person, period, related_child
+        )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         caretaker = head_or_spouse & person.tax_unit.any(child)
-        unknown = ~child & ~caretaker & ~person("is_parent", period)
+        unknown = ~child & ~caretaker & ~parent
         # Until that is entered, people on SSI stay in the unit if the income of
         # either one, or the hours of the person on SSI, can change the grant.
         # Otherwise a relative's wages would count against a smaller payment.
@@ -43,13 +102,45 @@ class dc_tanf_is_assistance_unit_member(Variable):
         matters = (receives_ssi & ((income > 0) | (hours > 0))) | (
             unknown & (income > 0)
         )
-        # The same goes for child support above the disregard, if the person on
-        # SSI who receives it may be no parent of the children at home.
+        # The same goes for child support above the disregard, if some of it is
+        # from a person on SSI who may be no parent of the children at home.
         p = parameters(period).gov.states.dc.dhs.tanf.income.deductions
         support = add(person, period, ["child_support_received"])
-        support_unknown = unknown & receives_ssi & (support > p.child_support)
+        support_unknown = home.any(unknown & receives_ssi & (support > 0)) & (
+            home.sum(support) > p.child_support
+        )
+        # And for savings, if an adult who may be no parent has some of them and only
+        # the age or disability of a person on SSI keeps the total under the limit.
+        savings = dc_cash_assets(person, period) * ~receives_ssi * ~gac_child
+        over_limit = (
+            np.round(home.sum(savings), 2)
+            > parameters(period).gov.usda.snap.asset_test.limit.standard
+        )
+        savings_unknown = home.any(unknown & (savings > 0)) & over_limit
+        # A relative who claims a child is in the unit only on request (4-205.15(d)).
+        # Only two parent ids that name other people show such a relative.
+        claims = head_or_spouse & person.tax_unit.any(related_child)
+        relative = claims & others_named & ~receives_ssi
+        # Two families in one home are two units (4-205.15(a)). The model pays them
+        # as one, so a smaller size would pay them even less. That may be so if the
+        # children are on two tax returns, if another adult who could be a parent
+        # lives with two or more children, if parent entries don't make the children
+        # one family, or if the other adult is pregnant.
+        other_adult = ~child & ~claims
+        returns = home.sum(claims & person("is_tax_unit_head", period))
+        year = period.this_year
+        with_ids = related_child & has_parent_ids(person, year)
+        entered = person("is_parent", year) | with_ids
+        several = (home.sum(related_child) > 1) & (
+            (returns > 1) | home.any((other_adult & old_enough) | entered)
+        )
+        pregnant = person("is_pregnant", year) & other_adult & ~parent & ~receives_ssi
+        two_families = (several & ~one_family) | home.any(pregnant)
         unsettled = home.any(child) & (
             (home.any(unknown & ~receives_ssi) & home.any(matters))
-            | home.any(support_unknown)
+            | support_unknown
+            | savings_unknown
+            | home.any(relative)
+            | two_families
         )
         return (~receives_ssi | unsettled) & ~gac_child
