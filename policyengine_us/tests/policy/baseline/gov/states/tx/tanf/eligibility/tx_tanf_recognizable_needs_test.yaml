@@ -223,10 +223,11 @@
   output:
     # A-1425.3: (2,640.03 / 12 - 120) * 0.1 + 20,891.88 / 12 - 120 - 1,400
     # = 230.99025, below the $231 chart standard in § 372.408(a)(2).
-    # C-111 maximum grant: 477 - 230.99025 = 246.00975, or 246.01.
+    # A-1341.1 subtracts income "rounded down to the nearest dollar" from the C-111
+    # maximum grant: 477 - 230 = 247.
     # (2,640 / 12 - 120) * 0.1 + 20,892.01 / 12 - 120 - 1,400 = 231.0008, above it.
     tx_tanf_recognizable_needs_test: [true, false]
-    tx_regular_tanf: [246.01, 0]
+    tx_regular_tanf: [247, 0]
 
 - name: Supplied income on either side of the recognizable needs amount for size sixteen.
   period: 2026-10
@@ -327,6 +328,40 @@
     # A-1425.3: (1,999 / 12 - 120) * 0.10 = 4.6583.
     # (1,031.24 + 433.42 + 481.54 + 769.78) / 12 = 2,715.98 / 12 = 226.3317.
     # 4.6583 + 226.3317 = 230.99, below the $231 chart standard in § 372.408(a)(2).
-    # The model retains cents in the grant: 477 - 230.99 = 246.01.
+    # A-1341.1 subtracts income "rounded down to the nearest dollar": 477 - 230 = 247.
     tx_tanf_recognizable_needs_test: true
-    tx_regular_tanf: 246.01
+    tx_regular_tanf: 247
+
+- name: Two workers with seven people pass at the limit and fail with one more cent of yearly wages.
+  period: 2026-10
+  input:
+    people:
+      a1: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_641.20}}
+      a2: &capped_worker {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 22_079.88}}
+      a3: &child4 {age: {2026: 4}}
+      a4: &child5 {age: {2026: 5}}
+      a5: &child6 {age: {2026: 6}}
+      a6: &child7 {age: {2026: 7}}
+      a7: &child8 {age: {2026: 8}}
+      b1: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_641.21}}
+      b2: *capped_worker
+      b3: *child4
+      b4: *child5
+      b5: *child6
+      b6: *child7
+      b7: *child8
+    tax_units:
+      a: {members: &size_seven_a [a1, a2, a3, a4, a5, a6, a7]}
+      b: {members: &size_seven_b [b1, b2, b3, b4, b5, b6, b7]}
+    spm_units:
+      a: {members: *size_seven_a, is_tanf_enrolled: true}
+      b: {members: *size_seven_b, is_tanf_enrolled: true}
+    households:
+      a: {members: *size_seven_a, state_code: {2026: TX}}
+      b: {members: *size_seven_b, state_code: {2026: TX}}
+  output:
+    # (2,641.20 / 12 - 120) * 0.1 = 10.01 and 22,079.88 / 12 - 120 - 1,400 = 319.99.
+    # They add up to $330, the C-111 amount: 680 - 330 = 350.
+    # With $2,641.21, the first is 10.010083 and the total is above $330.
+    tx_tanf_recognizable_needs_test: [true, false]
+    tx_regular_tanf: [350, 0]

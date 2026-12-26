@@ -156,3 +156,38 @@
   output:
     tx_ottanf_eligible: true
     # With childcare deduction, income is low enough to pass
+
+- name: A family that receives TANF now cannot get One-Time TANF, but a former recipient can.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: &parent {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}}
+      a_child: &ssi_child {age: {2026: 3}, receives_ssi: true}
+      b_parent: *parent
+      b_child: &child {age: {2026: 3}}
+      c_parent: *parent
+      c_child: *ssi_child
+      d_parent: *parent
+      d_child: *child
+    tax_units:
+      a: {members: &a [a_parent, a_child]}
+      b: {members: &b [b_parent, b_child]}
+      c: {members: &c [c_parent, c_child]}
+      d: {members: &d [d_parent, d_child]}
+    spm_units:
+      a: {members: *a, is_tanf_enrolled: true, tx_ottanf_crisis_criteria: true}
+      b: {members: *b, is_tanf_enrolled: true, tx_ottanf_crisis_criteria: true}
+      c: {members: *c, is_tanf_enrolled: {2026-08: true}, tx_ottanf_crisis_criteria: true}
+      d: {members: *d, tx_ottanf_crisis_criteria: true}
+    households:
+      a: {members: *a, state_code: {2026: TX}}
+      b: {members: *b, state_code: {2026: TX}}
+      c: {members: *c, state_code: {2026: TX}}
+      d: {members: *d, state_code: {2026: TX}}
+  output:
+    # § 372.802(a)(4): the applicant must "not be a member of a household that is
+    # currently receiving TANF benefits". The first two receive it in October.
+    tx_ottanf_eligible: [false, false, true, true]
+    tx_ottanf: [0, 0, 83.33, 83.33]
+    tx_tanf: [162, 336, 162, 336]

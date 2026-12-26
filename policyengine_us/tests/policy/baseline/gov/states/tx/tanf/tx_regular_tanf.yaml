@@ -72,3 +72,76 @@
     tx_tanf: 320
     # Regular TANF ($320) > OTTANF ($83.33) → Choose TANF
 
+- name: The income of a child or parent on SSI does not lower the grant.
+  period: 2026-10
+  input:
+    people:
+      a_parent: &parent {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}}
+      a_child: {age: {2026: 3}, receives_ssi: true, survivor_benefits: {2026: 1_200}}
+      b_parent: *parent
+      b_child: {age: {2026: 3}, receives_ssi: true, survivor_benefits: {2026: 1_200}}
+      b_sibling: &child {age: {2026: 5}}
+      c_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true, employment_income: {2026: 4_800}}
+      c_child: *child
+      d_parent: *parent
+      d_child: {age: {2026: 3}, survivor_benefits: {2026: 1_200}}
+    tax_units:
+      a: {members: &a [a_parent, a_child]}
+      b: {members: &b [b_parent, b_child, b_sibling]}
+      c: {members: &c [c_parent, c_child]}
+      d: {members: &d [d_parent, d_child]}
+    spm_units:
+      a: {members: *a, is_tanf_enrolled: true}
+      b: {members: *b, is_tanf_enrolled: true}
+      c: {members: *c, is_tanf_enrolled: true}
+      d: {members: *d, is_tanf_enrolled: true}
+    households:
+      a: {members: *a, state_code: {2026: TX}}
+      b: {members: *b, state_code: {2026: TX}}
+      c: {members: *c, state_code: {2026: TX}}
+      d: {members: *d, state_code: {2026: TX}}
+  output:
+    # § 372.404(17). C-111 maximum grants: 162 for one caretaker of a child on SSI,
+    # 336 for a caretaker and one child, 132 for a child alone.
+    # The last child has no SSI, so her $100 counts: 336 - 100 = 236.
+    tx_regular_tanf: [162, 336, 132, 236]
+
+- name: Child support for a child on SSI does not shield other income.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 600}}
+      child: {age: {2026: 3}, receives_ssi: true, child_support_received: {2026: 1_200}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      household: {members: [parent, child], state_code: {2026: TX}}
+  output:
+    # § 372.404(17) leaves out the child's support, so no $75 deduction applies to
+    # the parent's 600 / 12 = 50 of interest: 162 - 50 = 112.
+    tx_tanf_child_support_deduction: 0
+    tx_regular_tanf: 112
+
+- name: A recipient's income is rounded down to the dollar before it lowers the grant.
+  period: 2026-09
+  input:
+    people:
+      a_parent: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 5_990.88}}
+      a_child: {age: {2026: 10}}
+      b_parent: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 4_800}}
+      b_child: {age: {2026: 10}}
+    tax_units:
+      a: {members: [a_parent, a_child]}
+      b: {members: [b_parent, b_child]}
+    spm_units:
+      a: {members: [a_parent, a_child], is_tanf_enrolled: true}
+      b: {members: [b_parent, b_child], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_parent, a_child], state_code: {2026: TX}}
+      b: {members: [b_parent, b_child], state_code: {2026: TX}}
+  output:
+    # (5,990.88 / 12 - 120) * 0.1 = 37.924. A-1341.1 subtracts 37: 331 - 37 = 294.
+    # (4,800 / 12 - 120) * 0.1 = 28, a whole dollar: 331 - 28 = 303.
+    tx_regular_tanf: [294, 303]

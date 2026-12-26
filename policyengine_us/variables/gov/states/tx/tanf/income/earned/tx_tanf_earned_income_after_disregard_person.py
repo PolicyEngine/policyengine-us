@@ -13,6 +13,11 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
     )
     defined_for = StateCode.TX
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep fractions of a cent through the income limit and the grant.
+        self.dtype = np.float64
+
     def formula(person, period, parameters):
         # Get gross earned income
         gross_earned = person("tx_tanf_gross_earned_income", period)
@@ -21,17 +26,6 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
         is_continuing_recipient = person.spm_unit(
             "tx_tanf_is_continuing_recipient", period
         )
-        if period.start.date >= date(2026, 10, 1):
-            # Core divides float32 annual wages by 12 before the deduction.
-            # Restore annual cents only when they reproduce that monthly input.
-            # Keep the division and subsequent subtraction in double precision.
-            annual = np.round(gross_earned.astype(float) * MONTHS_IN_YEAR, 2)
-            monthly = annual.astype(gross_earned.dtype) / MONTHS_IN_YEAR
-            gross_earned = where(
-                is_continuing_recipient & (monthly == gross_earned),
-                annual / MONTHS_IN_YEAR,
-                gross_earned,
-            )
 
         # Step 1: Subtract work expense deduction ($120, not to exceed earnings)
         work_expense = min_(p.deductions.work_expense, gross_earned)
