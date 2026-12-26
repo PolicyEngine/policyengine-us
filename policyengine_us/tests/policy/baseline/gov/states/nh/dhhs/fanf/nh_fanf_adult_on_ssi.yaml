@@ -1,0 +1,114 @@
+# He-W 654.04(d) settles only the SSI of a dependent child. RSA 167:78 VI: a
+# child under 18, or under 20 in secondary school. For a student the model uses
+# the federal limit of 19.
+
+- name: SSI of a parent, reported SSI, SSI of a child, no SSI, and SSI of a grandparent
+  period: 2026-09
+  input:
+    people:
+      a: {age: {2026: 34}, is_disabled: {2026: true}, ssi: {2026: 12_000}}
+      a_child: {age: {2026: 8}}
+      b: {age: {2026: 34}, receives_ssi: {2026: true}}
+      b_child: {age: {2026: 8}}
+      c: {age: {2026: 34}}
+      c_child: {age: {2026: 8}, ssi: {2026: 12_000}}
+      d: {age: {2026: 34}, is_disabled: {2026: true}, ssi: {2026: 0}}
+      d_child: {age: {2026: 8}}
+      e: {age: {2026: 34}}
+      e_child: {age: {2026: 8}}
+      e_grandparent: {age: {2026: 68}, ssi: {2026: 12_000}}
+    marital_units:
+      a_marital_unit: {members: [a]}
+      a_child_marital_unit: {members: [a_child]}
+      b_marital_unit: {members: [b]}
+      b_child_marital_unit: {members: [b_child]}
+      c_marital_unit: {members: [c]}
+      c_child_marital_unit: {members: [c_child]}
+      d_marital_unit: {members: [d]}
+      d_child_marital_unit: {members: [d_child]}
+      e_marital_unit: {members: [e]}
+      e_child_marital_unit: {members: [e_child]}
+      e_grandparent_marital_unit: {members: [e_grandparent]}
+    tax_units:
+      a_tax_unit: {members: [a, a_child]}
+      b_tax_unit: {members: [b, b_child]}
+      c_tax_unit: {members: [c, c_child]}
+      d_tax_unit: {members: [d, d_child]}
+      e_tax_unit: {members: [e, e_child]}
+      e_grandparent_tax_unit: {members: [e_grandparent]}
+    spm_units:
+      a_family: {members: [a, a_child]}
+      b_family: {members: [b, b_child]}
+      c_family: {members: [c, c_child]}
+      d_family: {members: [d, d_child]}
+      e_family: {members: [e, e_child, e_grandparent]}
+    households:
+      a_home: {members: [a, a_child], state_code: {2026: NH}}
+      b_home: {members: [b, b_child], state_code: {2026: NH}}
+      c_home: {members: [c, c_child], state_code: {2026: NH}}
+      d_home: {members: [d, d_child], state_code: {2026: NH}}
+      e_home: {members: [e, e_child, e_grandparent], state_code: {2026: NH}}
+  output:
+    nh_fanf_adult_on_ssi: [true, true, false, false, true]
+
+- name: A parent whose SSI starts in July
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        ssi: {2026-06: 0, 2026-07: 900}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    nh_fanf_adult_on_ssi: {2026-06: false, 2026-07: true}
+
+- name: A parent without an entry for SSI, for whom the model calculates SSI
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 34}, meets_ssi_disability_criteria: {2026: true}}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    nh_fanf_adult_on_ssi: true
+
+- name: SSI of an 18-year-old in and out of secondary school
+  period: 2026-09
+  input:
+    people:
+      first: {age: {2026: 45}}
+      student:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        ssi: {2026: 12_000}
+      second: {age: {2026: 45}}
+      other:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        ssi: {2026: 12_000}
+    marital_units:
+      first_marital_unit: {members: [first]}
+      student_marital_unit: {members: [student]}
+      second_marital_unit: {members: [second]}
+      other_marital_unit: {members: [other]}
+    tax_units:
+      first_tax_unit: {members: [first, student]}
+      second_tax_unit: {members: [second, other]}
+    spm_units:
+      first_family: {members: [first, student]}
+      second_family: {members: [second, other]}
+    households:
+      first_home: {members: [first, student], state_code: {2026: NH}}
+      second_home: {members: [second, other], state_code: {2026: NH}}
+  output:
+    nh_fanf_adult_on_ssi: [false, true]

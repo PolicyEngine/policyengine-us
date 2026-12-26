@@ -1,0 +1,18 @@
+description: New Hampshire counts a family that received assistance in any of this many previous months as a recipient in the income and resource tests of the Financial Assistance to Needy Families program.
+
+values:
+  # He-W 654.13(b) and (e) have this period in the text effective on this date.
+  # He-W 656.06(a)(1) has it in the text effective May 24, 2023. That text
+  # replaced the one effective on this date (#11186), and its notice names only
+  # one change, the limit for recipients.
+  2016-09-20: 6
+
+metadata:
+  unit: month
+  period: month
+  label: New Hampshire FANF prior receipt lookback
+  reference:
+    - title: N.H. Admin. Rules He-W 654.13(b) and (e) and He-W 656.06(a)(1)
+      href: https://gc.nh.gov/rules/state_agencies/he-w600.html
+    - title: N.H. Rulemaking Notice 2023-43, Final Proposal, He-W 656.06, summary of the amendment to the text effective 9-20-2016
+      href: https://gc.nh.gov/rules/jlcar/packets/Files/19May2023/2023-43_FP%20Meeting%20Packet%20%28Consent%29%20He-W%20656.06.pdf#page=2

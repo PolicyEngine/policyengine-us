@@ -306,3 +306,55 @@
     # FAM 603.05 covers only an incapacitated PARENT; an incapacitated
     # non-parent adult adds nothing to the cap: min(100, 0) = 0.
     nh_fanf_child_care_deduction: 0
+
+- name: Exactly 377 dollars a month from two jobs is full-time
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 31}
+        self_employment_income_before_lsr: {2026: 1_098.08}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 1_800}  # $150/month
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2026
+          count: 2
+          min: 3_425.91
+          max: 3_425.92
+  output:
+    # He-W 654.14(a) counts $377.00 or more a month as full-time.
+    # (3,425.92 + 1,098.08) / 12 = 377 exactly: up to $200, so all $150.
+    # A yearly cent less is part-time: up to $100.
+    nh_fanf_child_care_deduction: [100, 150]
+    # 1,082 - (188.4996 - 100) = 993.50 and 1,082 - (188.50 - 150) = 1,043.50.
+    nh_fanf: [993, 1_043]
+
+- name: A business loss does not make full-time wages part-time
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 31}
+        employment_income_before_lsr: {2026: 4_800}
+        self_employment_income_before_lsr: {2026: -600}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 1_800}  # $150/month
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # He-W 654.01(b)-(c): the loss counts as zero, so the parent earns $400 a
+    # month, more than $377.
+    nh_fanf_child_care_deduction: 150
+    # 1,082 - (400 * 0.50 - 150) = 1,032.
+    nh_fanf: 1_032

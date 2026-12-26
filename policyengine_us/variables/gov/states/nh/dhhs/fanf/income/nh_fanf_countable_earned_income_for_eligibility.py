@@ -27,12 +27,18 @@ class nh_fanf_countable_earned_income_for_eligibility(Variable):
         # any of the previous 6 months use a 20% disregard to determine
         # eligibility. Per He-W 654.13(e)(1) and (2), recipients and applicants
         # who received FANF in that period use 50%.
-        # NOTE: is_tanf_enrolled stands in for receipt in the previous 6 months,
-        # so a former recipient who applies again gets the 20% rate here.
         p = parameters(period).gov.states.nh.dhhs.fanf.income.earned_income_disregard
-        gross_earned = fanf_income_sum(spm_unit, period, "tanf_gross_earned_income")
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-        disregard_rate = where(is_enrolled, p.recipient_rate, p.applicant_rate)
+        gross_earned = fanf_income_sum(
+            spm_unit, period, parameters, "tanf_gross_earned_income"
+        )
+        # For a family with an adult on SSI, only this month's enrollment counts.
+        # See nh_fanf_adult_on_ssi.
+        is_recipient = where(
+            spm_unit("nh_fanf_adult_on_ssi", period),
+            spm_unit("is_tanf_enrolled", period),
+            spm_unit("nh_fanf_current_or_recent_recipient", period),
+        )
+        disregard_rate = where(is_recipient, p.recipient_rate, p.applicant_rate)
         after_disregard = gross_earned * (1 - disregard_rate)
 
         # Child care deduction applies to earned income (He-W 654.02(b)(3))

@@ -5,7 +5,7 @@ class nh_fanf_resources_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "New Hampshire FANF resources eligible"
-    definition_period = YEAR
+    definition_period = MONTH
     reference = (
         "https://gc.nh.gov/rsa/html/xii/167/167-79.htm",
         "https://gc.nh.gov/rules/state_agencies/he-w600.html",
@@ -19,11 +19,21 @@ class nh_fanf_resources_eligible(Variable):
         # NOTE: One vehicle per adult is excluded regardless of value.
         # Resource limits differ for applicants ($1,000) vs recipients ($5,000 as of 07/01/22)
         p = parameters(period).gov.states.nh.dhhs.fanf.resources
-        resources = spm_unit("spm_unit_cash_assets", period)
+        resources = spm_unit("spm_unit_cash_assets", period.this_year)
         # He-W 656.06(a)(1) also treats an applicant who received FANF in any
-        # one of the previous 6 months as a recipient. The inputs have no
-        # 6-month look-back, so current enrollment stands in for it.
-        is_enrolled = spm_unit("is_tanf_enrolled", period.first_month)
-        limit = where(is_enrolled, p.recipient_limit, p.applicant_limit)
+        # one of the previous 6 months as a recipient.
+        is_recipient = spm_unit("nh_fanf_current_or_recent_recipient", period)
+        limit = where(is_recipient, p.recipient_limit, p.applicant_limit)
+        # For a family with an adult on SSI, January's enrollment sets the limit
+        # for the year. See nh_fanf_adult_on_ssi.
+        january = period.this_year.first_month
+        p_january = parameters(january).gov.states.nh.dhhs.fanf.resources
+        limit_from_january = where(
+            spm_unit("is_tanf_enrolled", january),
+            p_january.recipient_limit,
+            p_january.applicant_limit,
+        )
+        adult_on_ssi = spm_unit("nh_fanf_adult_on_ssi", period)
+        limit = where(adult_on_ssi, limit_from_january, limit)
         # RSA 167:79 III(f): countable resources "shall be less than" the limit.
         return resources < limit

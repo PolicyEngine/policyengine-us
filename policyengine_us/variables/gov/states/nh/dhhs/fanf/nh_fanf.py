@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_countable_income,
+)
 
 
 class nh_fanf(Variable):
@@ -16,7 +19,13 @@ class nh_fanf(Variable):
 
     def formula(spm_unit, period, parameters):
         payment_standard = spm_unit("nh_fanf_payment_standard", period)
-        countable_income = spm_unit("nh_fanf_countable_income", period)
+        countable_income = fanf_countable_income(
+            spm_unit,
+            period,
+            parameters,
+            "nh_fanf_countable_income",
+            "nh_fanf_countable_earned_income",
+        )
         benefit = max_(payment_standard - countable_income, 0)
         return min_(benefit, payment_standard)
 
