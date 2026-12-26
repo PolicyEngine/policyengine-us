@@ -1,0 +1,134 @@
+description: The following states give the Standard Utility Allowance to a household with an elderly or disabled member that gets more energy assistance than the threshold under the Supplemental Nutrition Assistance Program.
+# 7 U.S.C. 2014(e)(6)(C)(iv)(I) asks this of every state with a heating and cooling
+# allowance. Only Kentucky has been checked. False means that the model doesn't read
+# energy assistance for the state's allowance, not that the state has no such rule.
+AK:
+  2010-01-01: false
+AL:
+  2010-01-01: false
+AR:
+  2010-01-01: false
+AZ:
+  2010-01-01: false
+CA:
+  2010-01-01: false
+CO:
+  2010-01-01: false
+CT:
+  2010-01-01: false
+DC:
+  2010-01-01: false
+DE:
+  2010-01-01: false
+FL:
+  2010-01-01: false
+GA:
+  2010-01-01: false
+GU:
+  2010-01-01: false
+HI:
+  2010-01-01: false
+IA:
+  2010-01-01: false
+ID:
+  2010-01-01: false
+IL:
+  2010-01-01: false
+IN:
+  2010-01-01: false
+KS:
+  2010-01-01: false
+KY:
+  2010-01-01: false
+  # Starts with the model's other Kentucky utility rules (actual_expenses.yaml). The
+  # regulation's text of June 24, 2021 already has this rule. The manual editions of May
+  # 15, 2023 and October 1, 2024 gave the allowance to every household with such a
+  # payment, before the federal limit of July 4, 2025. The model asks for an elderly or
+  # disabled member in every year.
+  2021-10-01: true
+LA:
+  2010-01-01: false
+MA:
+  2010-01-01: false
+MD:
+  2010-01-01: false
+ME:
+  2010-01-01: false
+MI:
+  2010-01-01: false
+MN:
+  2010-01-01: false
+MO:
+  2010-01-01: false
+MS:
+  2010-01-01: false
+MT:
+  2010-01-01: false
+NC:
+  2010-01-01: false
+ND:
+  2010-01-01: false
+NE:
+  2010-01-01: false
+NH:
+  2010-01-01: false
+NJ:
+  2010-01-01: false
+NM:
+  2010-01-01: false
+NV:
+  2010-01-01: false
+NY:
+  2010-01-01: false
+OH:
+  2010-01-01: false
+OK:
+  2010-01-01: false
+OR:
+  2010-01-01: false
+PA:
+  2010-01-01: false
+RI:
+  2010-01-01: false
+SC:
+  2010-01-01: false
+SD:
+  2010-01-01: false
+TN:
+  2010-01-01: false
+TX:
+  2010-01-01: false
+UT:
+  2010-01-01: false
+VA:
+  2010-01-01: false
+VI:
+  2010-01-01: false
+VT:
+  2010-01-01: false
+WA:
+  2010-01-01: false
+WI:
+  2010-01-01: false
+WV:
+  2010-01-01: false
+WY:
+  2010-01-01: false
+metadata:
+  propagate_metadata_to_children: true
+  unit: bool
+  period: month
+  label: SNAP states giving the standard utility allowance for energy assistance
+  breakdown:
+    - state_code
+  reference:
+    - title: 7 U.S.C. 2014(e)(6)(C)(iv)(I) - Availability of allowance to recipients of energy assistance
+      href: https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I
+    - title: 921 KAR 3:020, Section 6(5)(a), effective October 25, 2023
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+    - title: 921 KAR 3:020, Section 6(5)(a), as amended through June 24, 2021
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10161/document.engrossed.pdf#page=6
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5490(A)(3) (effective October 1, 2026, archived December 9, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=215
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5500(A)(4) and (B) (effective October 1, 2026, archived December 9, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=219

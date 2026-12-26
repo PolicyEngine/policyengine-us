@@ -1,0 +1,15 @@
+description: Energy assistance above this amount a year qualifies a household for the Standard Utility Allowance under the Supplemental Nutrition Assistance Program.
+values:
+  # Public Law 113-79, section 4006, took effect 30 days after February 7, 2014.
+  2014-03-09: 20
+metadata:
+  unit: currency-USD
+  period: year
+  label: SNAP energy assistance threshold for the standard utility allowance
+  reference:
+    - title: 7 U.S.C. 2014(e)(6)(C)(iv)(I) - Availability of allowance to recipients of energy assistance
+      href: https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5490(A)(3) (effective October 1, 2026, archived December 9, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=215
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5500(A)(4) and (B) (effective October 1, 2026, archived December 9, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=219

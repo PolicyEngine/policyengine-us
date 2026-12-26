@@ -133,3 +133,68 @@
     # nothing for the last household.
     snap_excess_shelter_expense_deduction:
       2026-10: [604, 574, 460, 220, 108]
+
+# Energy assistance (LIHEAP) of more than $20 a year gives a household with an elderly or
+# disabled member the heating allowance, also when the rent includes heat (921 KAR 3:020,
+# Section 6(5)(a), and the state's manual, MS 5490(A)(3) and MS 5500(A)(4) and (B)). This
+# comes before the count of bills. One person in October 2026: Social Security of 1,250 a
+# month less 217 is 1,033, and half of that is 516.50. Rent is 650.50, and water and
+# sewage are 65. The maximum allotment is 306.
+#                                          utilities  shelter   net   30%   SNAP
+#   68, energy assistance 117                    402      536   497   150    156
+#   40 and not disabled, the same                 65      199   834   251     55
+#   68, the same, heat billed apart from rent    402      536   497   150    156
+- name: Kentucky gives an older renter with energy assistance the heating allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [68, 40, 68]
+    weekly_hours_worked_before_lsr: [0, 40, 0]
+    social_security_retirement: [15_000, 15_000, 15_000]
+    rent: [7_806, 7_806, 7_806]
+    state_code: [KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, false]
+    gas_expense: [0, 0, 900]
+    water_expense: [480, 480, 480]
+    sewage_expense: [300, 300, 300]
+  output:
+    ky_liheap: [117, 117, 117]
+    snap_utility_allowance_type:
+      2026-10: [SUA, IUA, SUA]
+    snap_utility_allowance:
+      2026-10: [402, 0, 402]
+    snap_actual_utility_expense:
+      2026-10: [0, 65, 0]
+    snap_excess_shelter_expense_deduction:
+      2026-10: [536, 199, 536]
+    snap_net_income:
+      2026-10: [497, 834, 497]
+    snap:
+      2026-10: [156, 55, 156]
+
+# The renter of 68 above, with energy assistance entered as 20 (12 for heating and 8 for
+# cooling) and as 21 (13 and 8).
+- name: Kentucky's heating allowance needs energy assistance of more than $20 a year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [68, 68]
+    social_security_retirement: [15_000, 15_000]
+    rent: [7_806, 7_806]
+    state_code: [KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    water_expense: [480, 480]
+    sewage_expense: [300, 300]
+    ky_liheap: [12, 13]
+    ky_liheap_cooling: [8, 8]
+  output:
+    snap_utility_allowance_type:
+      2026-10: [IUA, SUA]
+    snap_utility_allowance:
+      2026-10: [0, 402]
+    snap_actual_utility_expense:
+      2026-10: [65, 0]
+    snap:
+      2026-10: [55, 156]
