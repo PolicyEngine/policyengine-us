@@ -1,0 +1,21 @@
+from policyengine_us.model_api import *
+
+
+class de_tanf_gross_unearned_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Delaware TANF gross unearned income per person"
+    unit = USD
+    definition_period = MONTH
+    defined_for = StateCode.DE
+    # DSSM 4006(4) and the State Plan's section on computing the benefit
+    reference = (
+        "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=10",
+        "https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=14",
+    )
+
+    def formula(person, period, parameters):
+        # DSSM 4006(4) leaves out an SSI recipient's income, and the State Plan
+        # uses the income "for the assistance unit".
+        is_member = person("de_tanf_is_assistance_unit_member", period)
+        return where(is_member, person("tanf_gross_unearned_income", period), 0)

@@ -15,10 +15,11 @@ class de_tanf_payment_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.de.dhss.tanf.payment_standard
-        unit_size = spm_unit("spm_unit_size", period)
-        capped_unit_size = min_(unit_size, p.max_unit_size)
+        unit_size = spm_unit("de_tanf_assistance_unit_size", period)
+        capped_unit_size = max_(min_(unit_size, p.max_unit_size), 1)
         base_amount = p.amount[capped_unit_size]
         # Add the per-person amount for each person beyond max_unit_size
         additional_persons = max_(unit_size - p.max_unit_size, 0)
         additional_amount = additional_persons * p.additional_person
-        return base_amount + additional_amount
+        # A unit without members gets nothing.
+        return where(unit_size > 0, base_amount + additional_amount, 0)

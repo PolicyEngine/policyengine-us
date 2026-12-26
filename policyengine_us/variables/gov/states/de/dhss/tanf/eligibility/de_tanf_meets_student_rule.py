@@ -8,10 +8,12 @@ class de_tanf_meets_student_rule(Variable):
     documentation = (
         "An 18-year-old in secondary school makes a family eligible only if both "
         "are true. True when unknown. Enter false if the student attends part "
-        "time or will graduate after turning 19. That changes neither whose "
-        "wages count nor the family size. Entering is_full_time_student as false "
-        "isn't enough, because it is false for every 18-year-old without an "
-        "entry."
+        "time or will graduate on or after the nineteenth birthday. Then a "
+        "student who is the child of the family isn't in the assistance unit "
+        "(see de_tanf_is_assistance_unit_member), so the family size is smaller. "
+        "The child's wages don't count either way. Entering is_full_time_student "
+        "as false isn't enough, because it is false for every 18-year-old "
+        "without an entry."
     )
     definition_period = MONTH
     default_value = True

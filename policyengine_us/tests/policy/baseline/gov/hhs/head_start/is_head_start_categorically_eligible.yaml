@@ -405,3 +405,17 @@
     is_early_head_start_eligible: [false, false, false, true, false, false, false, false]
     # December only.
     head_start_qualifying_months: [1, 1, 1, 1, 12, 12, 12, 12]
+
+- name: Entered program amounts still settle the answer for a Delaware family before 2015
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, ssi: 0}
+      child: {age: 4, ssi: 0}
+    spm_units:
+      family: {members: [parent, child], tanf: 0, snap: 0}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    # The check for a Delaware grant below $10 starts in 2015.
+    is_head_start_categorically_eligible: [false, false]

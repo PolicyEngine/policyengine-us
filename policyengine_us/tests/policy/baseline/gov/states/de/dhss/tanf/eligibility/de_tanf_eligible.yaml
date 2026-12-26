@@ -269,8 +269,9 @@
   output:
     # DSSM 3028.1: the unit is the child, siblings under 18 and the parents. The
     # part-time student isn't in it, so the $650 of wages doesn't count.
-    # This case leaves the grant out: the model still counts that student in the
-    # family size, and pays for three people instead of two.
+    # Two people: min($1,353 * 50%, $324) = $324. The full-time student is in the
+    # unit. Three people: min($1,708 * 50%, $405) = $405.
     de_tanf_gross_income: [0, 0, 0]
     de_tanf_net_income_eligible: [true, true, true]
     de_tanf_eligible: [true, true, true]
+    de_tanf: [324, 324, 405]

@@ -16,7 +16,11 @@ class de_tanf_countable_unearned_income(Variable):
     def formula(spm_unit, period, parameters):
         # Gross unearned income minus $50 child support disregard
         p = parameters(period).gov.states.de.dhss.tanf.income
-        gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        child_support = add(spm_unit, period, ["child_support_received"])
+        gross_unearned = add(spm_unit, period, ["de_tanf_gross_unearned_income"])
+        person = spm_unit.members
+        is_member = person("de_tanf_is_assistance_unit_member", period)
+        child_support = spm_unit.sum(
+            person("child_support_received", period) * is_member
+        )
         child_support_disregard = min_(child_support, p.deductions.child_support)
         return max_(gross_unearned - child_support_disregard, 0)

@@ -756,7 +756,7 @@
     de_tanf_gross_income: 0
     de_tanf: 338
 
-- name: Case 20, an 18-year-old's wages count without secondary school.
+- name: Case 20, an 18-year-old who left school isn't in the assistance unit.
   period: 2026-01
   input:
     people:
@@ -768,10 +768,12 @@
     households:
       home: {members: [parent, adult_child, child], state_code: DE}
   output:
-    # $500 - $90 = $410, above the $338 applicant limit.
-    de_tanf_gross_income: 500
-    de_tanf_net_income: 410
-    de_tanf: 0
+    # DSSM 3028.1 includes siblings under 18, so the unit is the parent and the
+    # child of 10. The $500 of wages belongs to somebody outside the unit and
+    # doesn't count. Two people: min($1,352.50 * 50%, $270) = $270.
+    de_tanf_gross_income: 0
+    de_tanf_net_income: 0
+    de_tanf: 270
 
 - name: Case 21, the exact one-third disregard gives a $10 grant.
   period: 2026-10
@@ -846,3 +848,120 @@
     # = $216.50, paid as $216.
     # Second family, month 5: $1,500 - $90 - $30 = $1,380, above $1,353.
     de_tanf: [216, 0]
+
+- name: Case 24, a child of 18 who left school isn't in the unit after a month of low earnings.
+  absolute_error_margin: 0.01
+  period: 2026-10
+  input:
+    people:
+      parent_a:
+        age: {2026: 40}
+        tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}
+        de_tanf_earned_income_disregard_month: {2026-09: 4}
+      child_a: {age: {2026: 10}}
+      left_school_a: {age: {2026: 18}}
+      parent_b:
+        age: {2026: 40}
+        tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_149}
+        de_tanf_earned_income_disregard_month: {2026-09: 4}
+      child_b: {age: {2026: 10}}
+      left_school_b: {age: {2026: 18}}
+      parent_c:
+        age: {2026: 40}
+        tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}
+        de_tanf_earned_income_disregard_month: {2026-09: 4}
+      child_c: {age: {2026: 10}}
+      student_c: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a, left_school_a], is_tanf_enrolled: {2026-09: true}}
+      unit_b: {members: [parent_b, child_b, left_school_b], is_tanf_enrolled: {2026-09: true}}
+      unit_c: {members: [parent_c, child_c, student_c], is_tanf_enrolled: {2026-09: true}}
+    households:
+      home_a: {members: [parent_a, child_a, left_school_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b, left_school_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, child_c, student_c], state_code: {2026: DE}}
+  output:
+    # September earnings of $90 make October month 1 of the disregard.
+    # First family: ($2,151 - $90 - $30) * 2/3 = $1,354, above $1,353 for two.
+    # Second family: ($2,149 - $90 - $30) * 2/3 = $1,352.67, below $1,353. Half the
+    # gap is $0.17, below the $10 minimum.
+    # Third family: a full-time student of 18 is in the unit. $1,354 is below
+    # $1,708 for three. ($1,708 - $1,354) / 2 = $177.
+    de_tanf_assistance_unit_size: [2, 2, 3]
+    de_tanf_countable_income: [1_354, 1_352.67, 1_354]
+    de_tanf_eligible: [false, true, true]
+    de_tanf: [0, 0, 177]
+
+- name: Case 25, a child on SSI isn't in the unit, and the parent can get a grant alone.
+  period: 2026-10
+  input:
+    people:
+      parent_a:
+        age: {2026: 40}
+        tanf_gross_earned_income: {2026-09: 90, 2026-10: 1_620}
+        de_tanf_earned_income_disregard_month: {2026-09: 4}
+      child_a: {age: {2026: 10}, ssi: {2026-09: 700, 2026-10: 700}}
+      parent_b: {age: {2026: 40}}
+      child_b: {age: {2026: 10}, ssi: {2026-09: 700, 2026-10: 700}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], is_tanf_enrolled: {2026-09: true}}
+      unit_b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2026: DE}}
+  output:
+    # DSSM 3028.1 leaves an SSI recipient out. DSSM 3028.2(6) lets the parent of
+    # an only child on SSI receive TANF.
+    # First family: ($1,620 - $90 - $30) * 2/3 = $1,000, above $998 for one person.
+    # Second family: min($998 * 50%, $241) = $241.
+    de_tanf_assistance_unit_size: [1, 1]
+    de_tanf_countable_income: [1_000, 0]
+    de_tanf_eligible: [false, true]
+    de_tanf: [0, 241]
+
+- name: Case 26, a year with two months of low earnings and a child of 18 who left school.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        tanf_gross_earned_income:
+          2027-01: 90
+          2027-02: 2_151
+          2027-03: 2_151
+          2027-04: 2_151
+          2027-05: 90
+          2027-06: 2_151
+          2027-07: 2_151
+          2027-08: 2_151
+          2027-09: 2_151
+          2027-10: 3_000
+          2027-11: 3_000
+          2027-12: 3_000
+        de_tanf_earned_income_disregard_month: {2027-01: 4}
+      child: {age: 10}
+      left_school: {age: 18}
+    spm_units:
+      family:
+        members: [parent, child, left_school]
+        is_tanf_enrolled:
+          2027-01: true
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: true
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+    households:
+      home: {members: [parent, child, left_school], state_code: DE}
+  output:
+    # Two people. January and May: no countable income, so
+    # min($1,353 * 50%, $324) = $324 each.
+    # The seven months at $2,151: ($2,151 - $90 - $30) * 2/3 = $1,354, above $1,353.
+    # October to December: $3,000 is above the gross income limit for two.
+    de_tanf: {2027: 648, 2027-01: 324, 2027-02: 0, 2027-05: 324, 2027-09: 0, 2027-10: 0}

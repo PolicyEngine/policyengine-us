@@ -17,8 +17,9 @@ def head_start_fanf_eligible(person, month, parameters):
 
 def head_start_de_tanf_recipient(person, month, parameters):
     # DSSM 2006: a recipient entitled to less than $10 gets no check, "but is
-    # considered a recipient for other purposes."
-    if parameters(month).gov.hhs.tanf.abolish_tanf:
+    # considered a recipient for other purposes." The model's parameters go
+    # back to 2015. Before that, it can't work out this grant for every family.
+    if month.start < (2015, 1, 1) or parameters(month).gov.hhs.tanf.abolish_tanf:
         return False
     spm_unit = person.spm_unit
     return (
