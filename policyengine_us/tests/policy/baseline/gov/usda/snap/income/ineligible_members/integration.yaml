@@ -863,3 +863,410 @@
     snap_normal_allotment:
       2026-07: 288
       2026-08: 128
+
+- name: Indiana SNAP falls in April 2026 for the family of an undocumented worker.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IN
+  output:
+    snap_unit_size:
+      2026-03: 2
+      2026-04: 2
+    # March: $2,000 x 2/3 = $1,333.33. April: $2,000.
+    snap_earned_income:
+      2026-03: 1_333.33
+      2026-04: 2_000
+    # The gross income test counts the full $2,000 in both months.
+    snap_gross_test_income:
+      2026-03: 2_000
+      2026-04: 2_000
+    # March: the member's third of expenses counts at 2/3, so 1 - 1/3 x 1/3 = 8/9.
+    # April: all expenses count.
+    snap_expense_counted_share:
+      2026-03: 0.8889
+      2026-04: 1
+    # Less 20% of earnings and the $209 standard deduction, rounded.
+    snap_net_income:
+      2026-03: 858
+      2026-04: 1_391
+    # $546 for two, less 30% of net income rounded up: $258, then $418.
+    snap_normal_allotment:
+      2026-03: 288
+      2026-04: 128
+
+- name: Maine SNAP rises in May 2026 for the family of an undocumented worker.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ME
+  output:
+    snap_unit_size:
+      2026-04: 2
+      2026-05: 2
+    # April: $2,000. May: $2,000 x 2/3 = $1,333.33.
+    snap_earned_income:
+      2026-04: 2_000
+      2026-05: 1_333.33
+    # Maine has no separate gross income test rule.
+    snap_gross_test_income:
+      2026-04: 2_000
+      2026-05: 1_333.33
+    # April: all expenses count. May: the member's third of expenses counts at 2/3,
+    # so 1 - 1/3 x 1/3 = 8/9.
+    snap_expense_counted_share:
+      2026-04: 1
+      2026-05: 0.8889
+    # Less 20% of earnings and the $209 standard deduction, rounded.
+    snap_net_income:
+      2026-04: 1_391
+      2026-05: 858
+    # $546 for two, less 30% of net income rounded up: $418, then $258.
+    snap_normal_allotment:
+      2026-04: 128
+      2026-05: 288
+
+- name: Utah counts all of a battered noncitizen's earnings from February 2026.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # January: $2,000 x 2/3 = $1,333.33. February: $2,000.
+    snap_earned_income:
+      2026-01: 1_333.33
+      2026-02: 2_000
+
+- name: Kentucky counts all but a pro rata share of an undocumented worker's earnings under both income tests.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    snap_unit_size: 2
+    # $2,000 x 2/3, under both income tests.
+    snap_earned_income: 1_333.33
+    snap_gross_test_income: 1_333.33
+
+- name: Tennessee counts all but a pro rata share of an undocumented worker's earnings.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TN
+  output:
+    snap_unit_size: 2
+    # $2,000 x 2/3 = $1,333.33, under both income tests. Tennessee rounds to the
+    # nearest dollar at each step (Rule 1240-01-04-.17(3)).
+    snap_earned_income: 1_333
+    snap_gross_test_income: 1_333
+
+- name: Idaho counts all of a battered noncitizen's earnings from July 2026.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ID
+  output:
+    # June: $2,000 x 2/3 = $1,333.33. July: $2,000.
+    snap_earned_income:
+      2026-06: 1_333.33
+      2026-07: 2_000
+
+- name: Kansas counts all of an undocumented worker's earnings.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_unit_size: 2
+    # $24,000 / 12, with no proration, under both income tests.
+    snap_earned_income: 2_000
+    snap_gross_test_income: 2_000
+    # $2,000 - $400 earned income deduction - $209 standard deduction = $1,391;
+    # $546 - $418 (30% of $1,391 rounded up) = $128.
+    snap: 128
+
+- name: Kansas counts all but a pro rata share of the earnings of a worker with Temporary Protected Status.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: TPS
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_unit_size: 2
+    # $2,000 x 2/3, under both income tests.
+    snap_earned_income: 1_333.33
+    snap_gross_test_income: 1_333.33
+    # $1,333.33 - $266.67 earned income deduction - $209 standard deduction =
+    # $857.67; $546 - $258 (30% of $858 rounded up) = $288.
+    snap: 288
+
+- name: Arkansas counts all but a pro rata share of the earnings of a worker with Temporary Protected Status under both income tests.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: TPS
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: AR
+  output:
+    snap_unit_size: 2
+    # $2,000 x 2/3. Case 5 has the same family with an undocumented worker.
+    snap_earned_income: 1_333.33
+    snap_gross_test_income: 1_333.33
+    snap: 288
+
+- name: Arkansas SNAP goes to the family of a worker with Temporary Protected Status who earns $2,700 a month.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 32_400
+        employment_income_before_lsr: 32_400
+        immigration_status: TPS
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: AR
+  output:
+    snap_unit_size: 2
+    # $2,700 x 2/3 = $1,800, below the $2,292 gross income limit for two.
+    snap_gross_test_income: 1_800
+    meets_snap_gross_income_test: true
+    # $1,800 - $360 earned income deduction - $209 standard deduction = $1,231;
+    # $546 - $370 (30% of $1,231 rounded up) = $176.
+    snap: 176
+
+- name: Arkansas SNAP stops at the gross income test for the family of an undocumented worker who earns $2,700 a month.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 32_400
+        employment_income_before_lsr: 32_400
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: AR
+  output:
+    snap_unit_size: 2
+    # The full $2,700 is above the $2,292 gross income limit for two.
+    snap_gross_test_income: 2_700
+    meets_snap_gross_income_test: false
+    snap: 0
+
+- name: Kansas counts all but a pro rata share of the rent when a member with Temporary Protected Status has no income.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+      person2:
+        age: 33
+        immigration_status: TPS
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        housing_cost: 12_000
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_unit_size: 2
+    # The citizen's $2,000 counts in full. The member with TPS earns nothing.
+    snap_earned_income: 2_000
+    # That member's third of the rent counts at 2/3, so 1 - 1/3 x 1/3 = 8/9.
+    snap_expense_counted_share: 0.8889
+    # $2,000 - $400 earned income deduction - $209 standard deduction = $1,391.
+    # $1,000 x 8/9 = $888.89, less half of $1,391 ($695.50) = $193.39.
+    snap_excess_shelter_expense_deduction: 193.39
+    # $1,391 - $193.39 = $1,197.61, rounded.
+    snap_net_income: 1_198
+    # $546 - $360 (30% of $1,198 rounded up) = $186. With all of the rent counted,
+    # the deduction would be $304.50 and SNAP would be $546 - $327 = $219.
+    snap: 186

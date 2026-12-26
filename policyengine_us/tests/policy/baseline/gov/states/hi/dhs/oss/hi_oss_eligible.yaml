@@ -1,0 +1,107 @@
+- name: Temporary Title XIX absence preserves joint eligibility
+  # $13,200 / 12 - $20 = $1,080 < $1,491 for the established couple.
+  # $1,080 exceeds $30 + $45, so the separate facility payment is zero.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        hi_oss_temporary_facility_absence: true
+        social_security: 13_200
+        ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+      spouse: {age: 68}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: HI}
+  output:
+    hi_oss_eligible: [true, false]
+    hi_oss: [0, 0]
+
+- name: Individual Medicaid facility eligibility one cent below, at and above the limit
+  # SI 02005.001 D: annual / 12 - $20 = $994 + $45 plus or minus $0.01.
+  period: 2026-01
+  input:
+    person: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    household: {members: [person], state_code: HI}
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 12707.88
+          max: 12708.12
+          count: 3
+  output:
+    hi_oss_eligible: [true, false, false]
+
+- name: Joint Medicaid facility eligibility one cent below, at and above the limit
+  # SI 02005.001 D: annual / 12 - $20 = $1,491 + $90 plus or minus $0.01.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      second: {age: 68, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: HI}
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 19211.88
+          max: 19212.12
+          count: 3
+  output:
+    hi_oss_eligible: [true, true, false, false, false, false]
+
+- name: Joint community care eligibility one cent below, at and above the limit
+  # SI 02005.001 D: annual / 12 - $20 = $1,491 + $1,995 plus or minus $0.01.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      second: {age: 68, hi_oss_care_facility_type: COMMUNITY_CARE}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: HI}
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 42071.88
+          max: 42072.12
+          count: 3
+  output:
+    hi_oss_eligible: [true, true, false, false, false, false]
+
+- name: Temporary absence preserves federal eligibility through the couple FBR
+  # SI 02005.001 D.1: only income exceeding the FBR fails the federal test.
+  # $18,132 / 12 - $20 = $1,491. Vary by one cent on either side.
+  # In each case the resident alone exceeds the $994 + $45 individual ceiling.
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: 70
+        hi_oss_temporary_facility_absence: true
+        ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+      spouse: {age: 68}
+    marital_units:
+      pair: {members: [resident, spouse]}
+    tax_units:
+      pair: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: HI}
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 18131.88
+          max: 18132.12
+          count: 3
+  output:
+    hi_oss_eligible: [true, false, true, false, false, false]

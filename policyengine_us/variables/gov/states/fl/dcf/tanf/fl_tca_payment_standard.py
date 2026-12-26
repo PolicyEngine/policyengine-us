@@ -56,7 +56,7 @@ class fl_tca_payment_standard(Variable):
         monthly_shelter = np.round(monthly_shelter, 2)
 
         # Determine unit size, capped at max in parameter table
-        size = spm_unit("spm_unit_size", year)
+        size = spm_unit("fl_tca_assistance_group_size", period)
         capped_size = min_(size, p.max_family_size)
 
         # Determine payment standard based on shelter tier

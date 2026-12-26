@@ -1,0 +1,155 @@
+- name: Parent with a protected Medicaid status keeps the unearned income disregard.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, ar_tea_has_protected_ssi_medicaid: true, tanf_gross_unearned_income: 600}
+      child: {age: 10}
+    spm_units: &parent_child_unit
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households: &parent_child_home
+      home: {members: [parent, child], state_code: AR}
+  output:
+    # Disregard $600 of unearned income. Both members remain for the $162 grant.
+    ar_tea_countable_income: 0
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: Protected status in January holds although cash SSI starts in February.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, ar_tea_has_protected_ssi_medicaid: {2024-01: true}, receives_ssi: {2024-02: true}, tanf_gross_unearned_income: 600}
+      child: {age: 10}
+    spm_units: *parent_child_unit
+    households: *parent_child_home
+  output:
+    # January disregards the $600 and keeps both members.
+    ar_tea_countable_income: 0
+    ar_tea: 162
+
+- name: Unearned income counts without SSI or a protected status.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, tanf_gross_unearned_income: 600}
+      child: {age: 10}
+    spm_units: *parent_child_unit
+    households: *parent_child_home
+  output:
+    # $600 exceeds $513, so the grant is $0.
+    ar_tea_countable_income: 600
+    ar_tea: 0
+
+- name: Excluded SSI parent has no countable income in August 2018.
+  period: 2018-08
+  input:
+    people:
+      parent: {age: {2018: 35}, receives_ssi: true, tanf_gross_unearned_income: 600}
+      other_parent: {age: {2018: 35}}
+      child: {age: {2018: 10}}
+    spm_units: &historical_unit
+      unit: {members: [parent, other_parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, other_parent, child], state_code: {2018: AR}}
+  output:
+    # Exclude $600 for the SSI parent. Three minus one gives a $162 maximum and grant.
+    ar_tea_maximum_benefit: 162
+    ar_tea_countable_income: 0
+    ar_tea: 162
+
+- name: Excluded SSI parent has no countable income in April 2019.
+  period: 2019-04
+  input:
+    people:
+      parent: {age: {2019: 35}, receives_ssi: true, tanf_gross_unearned_income: 600, tanf_gross_earned_income: 100}
+      other_parent: {age: {2019: 35}}
+      child: {age: {2019: 10}}
+    spm_units: *historical_unit
+    households:
+      home: {members: [parent, other_parent, child], state_code: {2019: AR}}
+  output:
+    # Exclude $600 of other income and $100 of wages. The other two members get $162.
+    ar_tea_maximum_benefit: 162
+    ar_tea_countable_earned_income: 0
+    ar_tea_countable_income: 0
+    ar_tea: 162
+
+# Manual § 4134, dated December 6, 2011, adds a new spouse "unless the spouse is
+# an SSI participant". Two members get $162, and the spouse's $600 is left out.
+- name: New spouse receiving SSI is excluded in July 2018.
+  period: 2018-07
+  input:
+    people:
+      parent: {age: {2018: 35}}
+      spouse: {age: {2018: 35}, receives_ssi: true, tanf_gross_unearned_income: 600}
+      child: {age: {2018: 10}}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child_unit: {members: [child]}
+    spm_units:
+      unit: {members: [parent, spouse, child], spm_unit_cash_assets: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2018: AR}}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+# § 2331(1) excludes $600 in both months. $200 × 80% = $160, below
+# $223. Gross wages are below $446, so the two-person grant is $162.
+- name: Protected Medicaid excludes unearned income in April and May 2019.
+  period: 2019-04
+  input:
+    people:
+      parent:
+        age: {2019: 40}
+        ar_tea_has_protected_ssi_medicaid: {2019-04: true, 2019-05: true}
+        tanf_gross_earned_income: {2019-04: 200, 2019-05: 200}
+        tanf_gross_unearned_income: {2019-04: 600, 2019-05: 600}
+      child: {age: {2019: 10}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: {2019: 0}
+        is_tanf_enrolled: {2019-04: false, 2019-05: false}
+    households:
+      home: {members: [parent, child], state_code: {2019: AR}}
+  output:
+    ar_tea_countable_income: {2019-04: 160, 2019-05: 160}
+    ar_tea_maximum_benefit: {2019-04: 162, 2019-05: 162}
+    ar_tea: {2019-04: 162, 2019-05: 162}
+
+# 20 CAR § 502-502: the unit's income is its members' income.
+- name: An excluded sibling's unearned income is outside the budget.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      child: {age: 15, parent_1_id: 101}
+      other: {age: 21, parent_1_id: 101, tanf_gross_unearned_income: 600}
+    households:
+      h: {members: [parent, child, other], state_code: AR}
+    spm_units:
+      u: {members: [parent, child, other]}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [other]}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea_eligible: true
+    ar_tea: 162
+
+# Manual § 2310 counts a parent outside the unit who gets no SSI. The parent's
+# $600 exceeds $513, so the child gets $0.
+- name: An undocumented parent's income still counts.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, tanf_gross_unearned_income: 600}
+      child: {age: 10}
+    spm_units: *parent_child_unit
+    households: *parent_child_home
+  output:
+    ar_tea_countable_income: 600
+    ar_tea_eligible: false
+    ar_tea: 0

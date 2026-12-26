@@ -36,7 +36,9 @@ class ny_subtractions(Variable):
             # extent includible in federal AGI (taxable_pension_income).
             person = tax_unit.members
             non_dependent = ~person("is_tax_unit_dependent", period)
-            public_pension = person("taxable_public_pension_income", period)
+            public_pension = person(
+                "taxable_in_state_and_federal_public_pension_income", period
+            )
             total_pension = person("taxable_pension_income", period)
             public_subtraction = min_(max_(public_pension, 0), max_(total_pension, 0))
             total_subtractions = total_subtractions + tax_unit.sum(

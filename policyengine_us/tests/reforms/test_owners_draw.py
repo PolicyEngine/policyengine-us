@@ -194,6 +194,7 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "farm_rent_income": 0,
         "rental_income": 0,
         "rental_income_without_material_participation": 0,
+        "self_employment_income_without_material_participation": 0,
         "estate_income": 0,
         "passive_estate_income": 0,
         **{

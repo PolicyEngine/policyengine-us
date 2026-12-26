@@ -1324,23 +1324,17 @@ def test_paired_reported_care_masks_childless_units_in_a_mixed_population():
 @pytest.mark.parametrize(
     "mode, annual, tn_annual, tn_october, january, october",
     [
+        # Tennessee rounds each deduction to the nearest dollar.
         # With no effective aid, each bill is 20,000 / 12 = 1,666.67.
-        ("neutralize_state", 0, 0, 2_704 / 3, 20_000 / 12, 20_000 / 12),
-        ("neutralize_aggregate", 0, 2_704, 2_704 / 3, 20_000 / 12, 20_000 / 12),
+        ("neutralize_state", 0, 0, 2_704 / 3, 1_667, 1_667),
+        ("neutralize_aggregate", 0, 2_704, 2_704 / 3, 1_667, 1_667),
         # 1,200 of annual aid paid in three months gives October a 400
         # reimbursement. Its deduction is 20,000 / 12 - 400 = 1,266.67.
-        (
-            "scale_aggregate",
-            1_200,
-            2_704,
-            2_704 / 3,
-            20_000 / 12,
-            20_000 / 12 - 400,
-        ),
-        ("scale_state", 1_200, 1_200, 2_704 / 3, 20_000 / 12, 20_000 / 12 - 400),
+        ("scale_aggregate", 1_200, 2_704, 2_704 / 3, 1_667, 1_267),
+        ("scale_state", 1_200, 1_200, 2_704 / 3, 1_667, 1_267),
         # With no payment schedule, use 1,200 / 12 = 100 of aid per
         # month and deduct 20,000 / 12 - 100 = 1,566.67.
-        ("no_schedule", 1_200, 1_200, 0, 20_000 / 12 - 100, 20_000 / 12 - 100),
+        ("no_schedule", 1_200, 1_200, 0, 1_567, 1_567),
     ],
 )
 def test_tennessee_snap_respects_effective_annual_subsidies(
