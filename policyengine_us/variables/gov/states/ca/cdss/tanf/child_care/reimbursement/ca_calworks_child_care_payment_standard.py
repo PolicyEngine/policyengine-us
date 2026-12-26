@@ -29,14 +29,19 @@ class ca_calworks_child_care_payment_standard(Variable):
         provider = person("ca_calworks_child_care_provider_category", period)
         rate_category = person("ca_calworks_child_care_rate_category", period)
         age = person("age", period.this_year)
-        age_group = select(
-            [age < p.age_threshold.lower, age > p.age_threshold.higher],
-            ["younger", "older"],
-            default="middle",
-        )
         # defined_for doesn't stop the lookup from running for households in
         # other states, and the tables list California's 58 counties only.
         county = household_county_str(person.household, period.this_year)
         in_california = county_has_state_suffix(county, "CA")
         county = np.where(in_california, county, "LOS_ANGELES_COUNTY_CA")
-        return p.standard[age_group][provider][rate_category][county]
+
+        # Each lookup copies the rest of the table for every person, so narrow
+        # the 58 counties first.
+        def ceiling(age_group):
+            return p.standard[age_group][county][provider][rate_category]
+
+        return select(
+            [age < p.age_threshold.lower, age > p.age_threshold.higher],
+            [ceiling("younger"), ceiling("older")],
+            default=ceiling("middle"),
+        )
