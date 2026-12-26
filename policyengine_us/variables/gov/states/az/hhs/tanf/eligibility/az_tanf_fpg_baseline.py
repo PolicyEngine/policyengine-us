@@ -13,7 +13,7 @@ class az_tanf_fpg_baseline(Variable):
     def formula(spm_unit, period, parameters):
         # Arizona uses 1992 FPG values for payment standard calculations
         instant_str = "1992-01-01"
-        household_size = spm_unit("spm_unit_size", period)
+        household_size = spm_unit("az_tanf_assistance_unit_size", period)
         state_group = spm_unit.household("state_group_str", period)
 
         p_fpg = parameters(instant_str).gov.hhs.fpg
