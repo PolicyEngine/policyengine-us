@@ -13176,6 +13176,50 @@ candidates:
     governs a separated filer who files as head of household under IRC 7703(b), because IRC 32(d)(2)(A) determines
     marital status under IRC 7703(a) alone; without a qualifying child that filer is now ineligible for 2021 and 2022
     too, while the instructions allow head of household filers.
+- id: us-mn:wfc-claimant-filing-exception
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Can a childless filer whom another person could claim as a dependent get the working family credit when that
+    person is not required to file and files no return or files only for a refund of tax withheld or estimated tax paid?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0671, subd. 1(a) and (a)(1)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0671#stat.290.0671.1
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(1)(A)(ii)(III)
+    url: https://uscode.house.gov/us/usc/t26/s32/#c-1-A
+  - kind: guidance
+    citation: IRS Publication 596 (2025), Rule 12, PDF p. 18
+    url: https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18
+  - kind: instructions
+    citation: 2025 Schedule M1CWFC instructions, "Am I eligible?", PDF page 3
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=3
+  - kind: instructions
+    citation: 2026 Schedule M1CWFC instructions, "Am I eligible?", PDF page 3
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cwfc-26_0.pdf#page=3
+  readings:
+    statute: 'Yes. Subdivision 1(a) says that "to receive a credit, a taxpayer must be eligible for a credit under section
+      32 of the Internal Revenue Code", so the federal dependent test applies as the IRS reads it. Publication 596 says
+      that a filer whom someone else can claim cannot take the credit "unless the person who can claim you on their tax
+      return isn''t required to file an income tax return and doesn''t file a tax return or files a return only to claim
+      a refund of withheld income tax or estimated tax paid."'
+    other: 'No. The schedule instructions require that "You are not a dependent of another person" and list "You are the
+      dependent or qualifying child of another person" under "You are not eligible if any of these apply", with no
+      exception.'
+  example: In 2025, a single full-time student aged 20 with $9,000 of wages and no child could be claimed by a parent who
+    is not required to file and files no return. The filer gets $360 (4% of $9,000) under the statute reading and $0 under
+    the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/mn_wfc_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12778
+  state: unreviewed
+  note: The exception is the IRS's reading; the words of section 32 do not state it. PE-US applies the same helper to the
+    federal credit in every year. The instructions for 2021 to 2024 were not checked for this item.
 - id: us-mn:liheap-plan-income-checklist
   program: liheap
   years:
