@@ -5340,34 +5340,93 @@ candidates:
   program: income-tax
   years:
     from: 2021
-    to: 2021
+    to: 2024
     type: tax
-  question: Does a filer whom another taxpayer claimed for 2021 have earned income for Georgia's HB 162 refund when
-    a business loss offsets the filer's wages?
+  question: Does a filer whom another taxpayer claimed for the refunded year have earned income for Georgia's surplus
+    refunds of 2021 (HB 162), 2023 (HB 112) and 2024 (HB 1000) tax when a business loss offsets the filer's wages?
   sources:
   - kind: statute
     citation: O.C.G.A. 48-7-20.2(a)(1)(B), (a)(2), HB 162 (2023) section 1
     url: https://gov.georgia.gov/document/2023-signed-legislation/hb-162/download#page=2
   - kind: statute
+    citation: O.C.G.A. 48-7-20.3(a)(1)(B), (a)(2), HB 112 (2025) section 1
+    url: https://gov.georgia.gov/document/2025-signed-legislation/hb-112/download#page=2
+  - kind: statute
+    citation: O.C.G.A. 48-7-20.4(a)(1)(B), (a)(2), HB 1000 (2026) section 1
+    url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1000/download#page=2
+  - kind: statute
+    citation: O.C.G.A. 48-1-2(14)
+    url: https://codes.findlaw.com/ga/title-48-revenue-and-taxation/ga-code-sect-48-1-2/
+  - kind: statute
     citation: 26 U.S.C. 32(c)(2)(A)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm
   readings:
-    statute: Georgia lawmakers require that the individual "had earned income for the 2021 taxable year" and define
-      no netting. Positive wages or profit from any one source meet the condition.
-    other: Federal earned income under 32(c)(2)(A) adds wages to net earnings from self-employment, so a business
-      loss as large as the wages leaves no earned income.
+    statute: Each act requires that the individual "had earned income for the" refunded taxable year and defines no
+      netting. Positive wages or profit from any one source meet the condition.
+    other: O.C.G.A. 48-1-2(14) gives a term in title 48 "the same meaning as when used in a comparable provision or context
+      in the Internal Revenue Code of 1986", unless the title provides otherwise. Federal earned income under 32(c)(2)(A)
+      adds wages to net earnings from self-employment, so a business loss as large as the wages leaves no earned income.
   example: A single filer whom another taxpayer claimed for 2021 has $1,000 of wages, a $1,000 business loss and
-    $600 of 2021 Georgia tax. The filer receives $250 under the first reading versus $0 under the second.
+    $600 of 2021 Georgia tax. The filer receives $250 under the first reading versus $0 under the second. The same
+    facts in 2023 or 2024 give the same amounts.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_surplus_tax_rebate.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10050
+    - https://github.com/PolicyEngine/policyengine-us/pull/12777
   state: open
-  note: PE-US counts positive wages, self-employment profit, farm profit or a partner's net earnings, each before
-    any loss from another source. The Georgia statute imports no federal definition of earned income, and no
-    Department of Revenue source for this refund addresses netting. Nobody has ruled on this choice.
+  note: No act refunds 2022 tax. PE-US counts positive wages, self-employment profit, farm profit or a partner's net
+    earnings, each before any loss from another source. The refund acts don't define earned income or cite the federal
+    definition, but 48-1-2(14) can import it. Which federal provision is "comparable" is part of the question. No
+    Department of Revenue source found for these refunds addresses netting. Nobody has ruled on this choice.
+- id: us-ga:surplus-refund-surviving-spouse-amount
+  program: income-tax
+  years:
+    from: 2021
+    to: 2024
+    type: tax
+  question: What maximum do Georgia's surplus refunds of 2021 (HB 162), 2023 (HB 112) and 2024 (HB 1000) tax give a
+    qualifying surviving spouse?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7-20.2(b)(1)(B), HB 162 (2023) section 1
+    url: https://gov.georgia.gov/document/2023-signed-legislation/hb-162/download#page=2
+  - kind: statute
+    citation: O.C.G.A. 48-7-20.3(b)(1)(B), HB 112 (2025) section 1
+    url: https://gov.georgia.gov/document/2025-signed-legislation/hb-112/download#page=2
+  - kind: statute
+    citation: O.C.G.A. 48-7-20.4(b)(1)(B), HB 1000 (2026) section 1
+    url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1000/download#page=2
+  - kind: instructions
+    citation: 2021 IT-511 booklet, Form 500 filing status, PDF page 12
+    url: https://dor.georgia.gov/document/booklet/2021-it-511-individual-income-tax-booklet/download#page=12
+  - kind: instructions
+    citation: 2023 IT-511 booklet, Form 500 filing status, PDF page 12
+    url: https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=12
+  - kind: instructions
+    citation: 2024 IT-511 booklet, Form 500 filing status, PDF page 15
+    url: https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download#page=15
+  - kind: guidance
+    citation: Georgia Department of Revenue, HB 1000 Surplus Tax Refund FAQs
+    url: https://dor.georgia.gov/2025-hb-1000-surplus-tax-refund-faqs
+  readings:
+    statute: The acts base the amount on "such taxpayer's filing status" and list $250 for a single or separate filer,
+      $375 for a head of household and $500 for a joint return. They name no amount for a surviving spouse.
+    other: $375. Form 500 has one filing status, D, for heads of household and surviving spouses. The 2023 booklet says
+      "Use filing status D if your filing status is qualifying surviving spouse on your Federal return."
+  example: A qualifying surviving spouse with $1,000 of 2024 Georgia tax receives $375 under the form's status D. The act
+    alone gives no amount.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ga/tax/income/credits/surplus_tax_rebate/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12777
+  state: unreviewed
+  note: No act refunds 2022 tax. The Department's FAQs repeat the acts' three amounts and don't mention surviving
+    spouses. No official page found says what the Department paid them.
 - id: us-ga:liheap-subsidized-renter-energy-burden
   program: liheap
   years:
