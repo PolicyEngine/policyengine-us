@@ -1,0 +1,1 @@
+Corrected Kentucky State Supplementation for couples: two spouses who both receive caretaker services get the $1,606 couple standard, and each spouse in a care home or community integration has a separate budget with their own income and SSI.
