@@ -14,6 +14,8 @@ class il_aabd_budgeted_income(Variable):
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=56693",
         "https://www.dhs.state.il.us/page.aspx?item=56700",
+        # 89 Ill. Adm. Code 113.111 protects SSI from diversion.
+        "https://www.ilga.gov/commission/jcar/admincode/089/089001130C01110R.html",
     )
 
     def formula(person, period, parameters):
