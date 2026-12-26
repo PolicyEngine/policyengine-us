@@ -30,8 +30,9 @@ class dc_tanf_resources_eligible(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        # Children who get only General Assistance for Children are not in the
-        # TANF unit.
-        members = ~spm_unit.members("dc_gac_eligible_child", period)
+        person = spm_unit.members
+        members = ~person("dc_gac_eligible_child", period) & ~person(
+            "dc_tanf_receives_ssi", period
+        )
         resources = spm_unit("dc_tanf_countable_resources", period)
         return meets_dc_resource_limit(spm_unit, period, parameters, members, resources)

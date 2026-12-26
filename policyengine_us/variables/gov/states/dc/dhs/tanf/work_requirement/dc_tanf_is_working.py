@@ -24,7 +24,9 @@ class dc_tanf_is_working(Variable):
         # For 2-parent, work 35 hours pr week (combined)
         # Or 55 hours per week if family receives federally-funded childcare and
         # no adult has a disability (not modeled)
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period) & ~person(
+            "dc_tanf_receives_ssi", period
+        )
         parent_hours = where(is_head_or_spouse, weekly_hours_worked, 0)
         combined_parent_hours = spm_unit.sum(parent_hours)
         two_parent_requirement = combined_parent_hours >= p.two_parents.amount

@@ -16,6 +16,7 @@ class dc_tanf_countable_income(Variable):
             [
                 "dc_tanf_countable_earned_income",
                 "dc_tanf_countable_unearned_income",
+                "dc_tanf_deemed_parent_income",
             ],
         )
         # Exclude income from GAC, this only applies when the child in household is unrelated to
