@@ -1,0 +1,1 @@
+Count cash gambling winnings toward the Wyoming State Supplemental Payment income test only in the month entered in `wy_ssp_monthly_gambling_winnings`, so winnings in the annual total alone no longer end the payment for the whole year.

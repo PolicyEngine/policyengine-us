@@ -38,3 +38,44 @@
     wy_ssp: 240
     # SSI $994 * 12 = $11,928, plus the $240 supplement = $12,168.
     hud_annual_income: 12_168
+
+- name: Case 4, one prize known only from the annual total does not start SNAP for the family.
+  period: 2020-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2020: 85}
+        # One $12 prize, won in July and entered only in the annual total.
+        gambling_winnings: {2020: 12}
+      person2:
+        age: {2020: 62}
+        employment_income: {2020: 16_000}
+      person3:
+        age: {2020: 63}
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2, person3]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2020: WY}
+  output:
+    # person1 has $0 of other income in April, so SSI is $783 and SSP is $20.
+    ssi: [783, 0, 0]
+    wy_ssp: [20, 0, 0]
+    # $16,000 / 12 = $1,333.33; $1,333.33 * 0.8 + $783 + $20 - $167 standard
+    # deduction = $1,702.67, rounded to $1,703. 30% is $510.90, above the $509
+    # maximum, so SNAP is $0. Without the $20, 30% of $1,683 is $504.90, and
+    # $509 - $505 = $4 would bring the emergency allotment up to $509.
+    snap: 0
