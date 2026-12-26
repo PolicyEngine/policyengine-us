@@ -24,8 +24,11 @@ class medicaid_enrolled_for_ssi_state_supplement(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.medicaid.eligibility.work_requirements
-        if not p.applies:
+        # Nebraska, Montana and Iowa apply the community engagement requirement
+        # to some applications and renewals in 2026, before the nationwide
+        # start. is_medicaid_eligible then reads the requirement, and with it
+        # SNAP, for everyone in the simulation, in every state.
+        if not person("is_medicaid_work_requirement_in_effect", period).any():
             return person("medicaid_enrolled", period)
 
         simulation = person.simulation

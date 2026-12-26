@@ -1,0 +1,53 @@
+Source: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+Extraction: PDF page 9 of Ohio Administrative Code 5101:1-23-20 as filed on May 4, 2010, text extracted with pdftotext version 24.02.0, layout order, on 2026-12-23.
+
+5101:1-23-20                                                                             9
+
+
+
+     (1) If an assistance group applies for OWF and it has been more than four months
+            since they last received OWF, the county agency shall determine whether the
+            assistance group's gross income exceeds fifty per cent of the federal poverty
+            guidelines as set forth in division (D)(1)(a) of section 5107.10 of the Revised
+            Code. The county agency shall complete the following steps:
+
+           (a) Total the monthly gross earned income from each employed family
+                member.
+
+           (b) Deduct the actual verified dependent care costs of the assistance group for
+                nonpublicly funded dependent care for a child or an incapacitated adult
+                who is residing in the home. The amount that is deducted is the actual
+                verified cost that is paid for each child or incapacitated adult.
+
+           (c) Add unearned income of assistance group members to the amount in
+                paragraph (H)(1)(b) of this rule.
+
+           (d) The assistance group is ineligible to receive OWF if the gross income in
+                 paragraph (H)(1)(c) of this rule exceeds fifty per cent of the federal
+                 poverty guidelines.
+
+     (2) If the assistance group's gross income does not exceed fifty per cent of the
+           federal poverty guidelines, the county agency shall determine whether the
+           assistance group's countable income is less than the payment standard set
+           forth in paragraph (J) of this rule. For purposes of this paragraph, "countable
+           income" shall be defined as:
+
+           (a) The assistance group's gross earned income; minus,
+
+           (b) The two-hundred-fifty dollar and one-half of the remainder disregards set
+                 forth in division (D)(3) of section 5107.10 of the Revised Code, if
+                 applicable; minus,
+
+           (c) The actual verified dependent care costs of the assistance group for
+                nonpublicly funded dependent care; plus,
+
+           (d) The assistance group's gross unearned income.
+
+           (e) The amount in paragraph (H)(2)(d) of this rule is compared to the OWF
+                 payment standard for the assistance group size.
+
+           (f) The assistance group is ineligible to participate in OWF if the assistance
+                 group's countable income equals or exceeds the payment standard.
+
+     (3) If an assistance group applies for OWF and it has not been more than four
+           months since they last received OWF, the county agency shall apply the

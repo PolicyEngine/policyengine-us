@@ -22,5 +22,7 @@ class rrc_cares_qualifying_children_with_valid_ssn(Variable):
         is_ctc_qualifying_child = person(
             "ctc_qualifying_child_ignoring_filer_identification", period
         )
-        has_valid_ssn = person("meets_eitc_identification_requirements", period)
+        # IRC 6428(g)(3) and 6428A(g)(4) use section 24(h)(7)'s definition of an
+        # SSN.
+        has_valid_ssn = person("has_ssn_valid_for_work", period)
         return tax_unit.sum(is_ctc_qualifying_child & has_valid_ssn)

@@ -2,8 +2,11 @@ from policyengine_us.model_api import *
 
 
 class me_ui_high_quarter_wages(Variable):
-    """Maine UI highest base-period quarter wages. This is a direct input because PolicyEngine cannot
-    derive it from annual data.
+    documentation = """
+    Maine UI highest base-period quarter wages. This is a direct input
+    because PolicyEngine cannot derive it from annual data.
+    me_ui_base_period_wages says which quarters to use, and which wages to
+    include and to leave out.
     """
 
     value_type = float

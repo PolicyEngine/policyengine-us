@@ -455,3 +455,94 @@ def test_future_poverty_in_all_states(year):
     assert poor.dtype == np.dtype(bool)
     assert poor.size == len(groups)
     assert np.isfinite(simulation.calculate("spm_unit_benefits", year)).all()
+
+
+def side_by_side(*situations):
+    """The households of several situations in one simulation."""
+    merged = {}
+    for number, data in enumerate(situations):
+        name = f"{number}_{{}}".format
+        for entity, members in data.items():
+            for key, values in members.items():
+                values = dict(values)
+                if "members" in values:
+                    values["members"] = [name(person) for person in values["members"]]
+                merged.setdefault(entity, {})[name(key)] = values
+    return merged
+
+
+def one_adult(year, state, **inputs):
+    unit = {"unit": {"members": ["adult"]}}
+    return {
+        "people": {"adult": {name: {year: value} for name, value in inputs.items()}},
+        **{entity: unit for entity in ("tax_units", "marital_units", "families")},
+        "spm_units": unit,
+        "households": {"unit": {"members": ["adult"], "state_code": {year: state}}},
+    }
+
+
+# Nebraska, Montana and Iowa apply the community engagement requirement to some
+# 2026 applications and renewals, before the nationwide start.
+EARLY_REVIEWS = [
+    one_adult(
+        2026,
+        state,
+        age=40,
+        employment_income=5_000,
+        is_snap_workfare_participant=True,
+        medicaid_community_engagement_review=review,
+    )
+    for state, review in (
+        ("NE", "RENEWAL"),
+        ("MT", "APPLICATION"),
+        ("IA", "APPLICATION"),
+    )
+]
+
+
+def test_early_work_requirement_keeps_other_households_as_they_are_alone():
+    """One application or renewal under the early rules makes Medicaid read
+    SNAP for everyone in the simulation. Each household still gets what it gets
+    alone, in either order. YAML cannot express either comparison."""
+    # Without Medicaid, the spouse's income is deemed and lowers the grant.
+    declines = co_oap_couple(2026)
+    declines["people"]["spouse"]["takes_up_medicaid_if_eligible"] = {2026: False}
+    households = [
+        *EARLY_REVIEWS,
+        co_couple(2026, snap_input=False),
+        co_oap_couple(2026),
+        declines,
+        situation(2026, "IN"),
+        situation(2026, "KS"),
+        situation(2026, "UT"),
+        one_adult(2026, "OH", age=65, oh_rss_certified=True),
+    ]
+    benefits = (
+        "co_state_supplement",
+        "co_oap",
+        "in_ssp",
+        "ks_sspp",
+        "ut_dhhs_ssp",
+        "oh_rss",
+    )
+    variables = (*benefits, "snap", "medicaid_enrolled")
+    alone = [Simulation(situation=data) for data in households]
+    expected = {
+        name: np.concatenate([single.calculate(name, 2026) for single in alone])
+        for name in variables
+    }
+    for benefit in benefits:
+        assert expected[benefit].sum() > 0, benefit
+    enrolled, declined = (
+        single.calculate("co_oap", 2026)[0] for single in (alone[4], alone[5])
+    )
+    assert 0 < declined < enrolled
+    for order in (variables, variables[::-1]):
+        together = Simulation(situation=side_by_side(*households))
+        for name in order:
+            np.testing.assert_allclose(
+                together.calculate(name, 2026), expected[name], atol=0.01
+            )
+        in_effect = together.calculate("is_medicaid_work_requirement_in_effect", 2026)
+        assert in_effect[:3].all() and not in_effect[3:].any()
+        assert not any("_medicaid_" in name for name in together.branches)
