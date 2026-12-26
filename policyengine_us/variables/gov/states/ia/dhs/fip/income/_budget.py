@@ -93,6 +93,28 @@ def support_by_recipient(person, period):
     return ~moves * support + in_grant * moved / max_(person.spm_unit.sum(in_grant), 1)
 
 
+def may_hold_two_families(spm_unit, period, in_grant, recipient):
+    """Whether some, but not all, children in the group may be an outside caretaker's.
+
+    Parent ids show whose child each one is. A child without them may be the
+    recipient's own if another child isn't. That is a child whose ids name someone
+    else, or the child for whom a relative, or a second parent at home, has the role.
+    """
+    person = spm_unit.members
+    role = person("ia_fip_caretaker_role", period)
+    parent = role == role.possible_values.PARENT
+    theirs = in_grant & names_parent(person, period, recipient)
+    no_ids = in_grant & ~has_parent_ids(person, period.this_year)
+    others = spm_unit.any(in_grant & ~theirs & ~no_ids)
+    role_for_another = (spm_unit.sum(in_grant) > 1) & (
+        spm_unit.any(recipient & ~parent) | (spm_unit.sum(parent) > 1)
+    )
+    return spm_unit.any(recipient) & (
+        (spm_unit.any(theirs | no_ids) & others)
+        | (spm_unit.any(no_ids) & (spm_unit.any(theirs) | role_for_another))
+    )
+
+
 def support_may_be_for_others(spm_unit, period):
     """Homes where support entered on a caretaker may be for someone outside the grant.
 
@@ -112,10 +134,8 @@ def support_may_be_for_others(spm_unit, period):
     )
     # If a reported role or parent ids let in every child, the support counts.
     in_grant = child & grouped & ~child_called_unrelated(person, period)
-    # Parent ids can show that only some of the children in the group are theirs.
-    theirs = names_parent(person, period, receives & ~grouped)
-    not_theirs = spm_unit.any(in_grant & theirs) & spm_unit.any(in_grant & ~theirs)
-    return (spm_unit.any(outside) | not_theirs) & spm_unit.any(in_grant)
+    two = may_hold_two_families(spm_unit, period, in_grant, receives & ~grouped)
+    return (spm_unit.any(outside) | two) & spm_unit.any(in_grant)
 
 
 def second_parent_is_presumed(spm_unit, period):

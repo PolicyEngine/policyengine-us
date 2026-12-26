@@ -1122,7 +1122,8 @@
   # her. She gets $300. It may be for her own child, so it doesn't count. $426 - $0 = $426. If it is
   # for her own child, the nieces' grant is $361 by law.
   # aunt_more: the same with $600 of support. $426.
-  # aunt_no_id: without that id, all three may be her nieces. $300 - $50 = $250. $426 - $250 = $176.
+  # aunt_no_id: without that id, the child may be hers or a third niece. The support doesn't count.
+  # $426 - $0 = $426.
   # nieces: no child of her own. $361 - $250 = $111.
   # partners: a mother on SSI and her child, and her partner and his child. The ids are entered, and
   # she gets $300. Two people in the grant with him: $426. By law his family gets $361.
@@ -1225,9 +1226,97 @@
       married: {members: [mother7, hers7, husband7, his7], state_code: IA}
       all_hers: {members: [mother8, older8, younger8], state_code: IA}
   output:
-    ia_fip_support_counts_as_entered: [true, true, false, false, true, true, true, false]
-    ia_fip_countable_income: [0, 0, 250, 250, 0, 0, 0, 250]
-    ia_fip: [426, 426, 176, 111, 426, 426, 426, 111]
+    ia_fip_support_counts_as_entered: [true, true, true, false, true, true, true, false]
+    ia_fip_countable_income: [0, 0, 0, 250, 0, 0, 0, 250]
+    ia_fip: [426, 426, 426, 111, 426, 426, 426, 111]
+
+- name: A child without parent ids may be the own child of a relative outside the grant
+  # Two families at home are two groups (manual 4-C, page 56), and the model computes one grant.
+  # aunt: an aunt outside the grant and three children of 10, 8 and 6 without ids. She gets $300. All
+  # three may be her nieces. Then $426 - ($300 - $50) = $176 is right. Or one is her own, and the
+  # support is for that child. Then the nieces' grant is $361. No entry shows which, so the support
+  # doesn't count. $426 - $0 = $426.
+  # aunt_ids: the ids show that all three are nieces. $176.
+  # aunt_own: an id shows that one child is hers. These are two families. $426 again.
+  # one_niece: the role is for the only child. $183 is below $250. $0.
+  # grandmother: two children without ids, and she gets $100. $361 - $0 = $361.
+  # aunt_ssi: a needy aunt who is on SSI, and two children without ids. $361.
+  # partners: a mother on SSI and her partner, both reported as parents, and two children without ids.
+  # She gets $300. Each may have a child of their own, or the younger child may be theirs. $426.
+  # partners_ids: the ids show that the older child is hers and the younger child theirs. All of them
+  # are one group. $426 - $250 = $176.
+  # mother: a mother on SSI alone with two children without ids. Both are hers. $361 - $250 = $111.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, child_support_received: 3_600}
+      child1a: {age: 10, person_id: 2}
+      child1b: {age: 8, person_id: 3}
+      child1c: {age: 6, person_id: 4}
+      aunt2: {age: 40, person_id: 5, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, child_support_received: 3_600}
+      child2a: {age: 10, person_id: 6, parent_1_id: 99}
+      child2b: {age: 8, person_id: 7, parent_1_id: 99}
+      child2c: {age: 6, person_id: 8, parent_1_id: 99}
+      aunt3: {age: 40, person_id: 9, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, child_support_received: 3_600}
+      child3a: {age: 10, person_id: 10, parent_1_id: 9}
+      child3b: {age: 8, person_id: 11}
+      child3c: {age: 6, person_id: 12}
+      aunt4: {age: 40, person_id: 13, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, child_support_received: 3_600}
+      child4: {age: 8, person_id: 14}
+      grandmother5: {age: 60, person_id: 15, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, child_support_received: 1_200}
+      child5a: {age: 10, person_id: 16}
+      child5b: {age: 8, person_id: 17}
+      aunt6: {age: 40, person_id: 18, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE, receives_ssi: true, child_support_received: 3_600}
+      child6a: {age: 10, person_id: 19}
+      child6b: {age: 8, person_id: 20}
+      mother7: {age: 34, person_id: 21, ia_fip_reported_caretaker_role: PARENT, receives_ssi: true, child_support_received: 3_600}
+      partner7: {age: 36, person_id: 22, ia_fip_reported_caretaker_role: PARENT}
+      child7a: {age: 8, person_id: 23}
+      child7b: {age: 6, person_id: 24}
+      mother8: {age: 34, person_id: 25, ia_fip_reported_caretaker_role: PARENT, receives_ssi: true, child_support_received: 3_600}
+      partner8: {age: 36, person_id: 26, ia_fip_reported_caretaker_role: PARENT}
+      child8a: {age: 8, person_id: 27, parent_1_id: 25}
+      child8b: {age: 6, person_id: 28, parent_1_id: 25, parent_2_id: 26}
+      mother9: {age: 34, person_id: 29, receives_ssi: true, child_support_received: 3_600}
+      child9a: {age: 8, person_id: 30}
+      child9b: {age: 6, person_id: 31}
+    tax_units:
+      aunt: {members: [aunt1, child1a, child1b, child1c]}
+      aunt_ids: {members: [aunt2, child2a, child2b, child2c]}
+      aunt_own: {members: [aunt3, child3a, child3b, child3c]}
+      one_niece: {members: [aunt4, child4]}
+      grandmother: {members: [grandmother5, child5a, child5b]}
+      aunt_ssi: {members: [aunt6, child6a, child6b]}
+      partners: {members: [mother7, child7a]}
+      partners_2: {members: [partner7, child7b]}
+      partners_ids: {members: [mother8, child8a]}
+      partners_ids_2: {members: [partner8, child8b]}
+      mother: {members: [mother9, child9a, child9b]}
+    spm_units:
+      aunt: {members: [aunt1, child1a, child1b, child1c]}
+      aunt_ids: {members: [aunt2, child2a, child2b, child2c]}
+      aunt_own: {members: [aunt3, child3a, child3b, child3c]}
+      one_niece: {members: [aunt4, child4]}
+      grandmother: {members: [grandmother5, child5a, child5b]}
+      aunt_ssi: {members: [aunt6, child6a, child6b]}
+      partners: {members: [mother7, child7a, partner7, child7b]}
+      partners_ids: {members: [mother8, child8a, partner8, child8b]}
+      mother: {members: [mother9, child9a, child9b]}
+    households:
+      aunt: {members: [aunt1, child1a, child1b, child1c], state_code: IA}
+      aunt_ids: {members: [aunt2, child2a, child2b, child2c], state_code: IA}
+      aunt_own: {members: [aunt3, child3a, child3b, child3c], state_code: IA}
+      one_niece: {members: [aunt4, child4], state_code: IA}
+      grandmother: {members: [grandmother5, child5a, child5b], state_code: IA}
+      aunt_ssi: {members: [aunt6, child6a, child6b], state_code: IA}
+      partners: {members: [mother7, child7a, partner7, child7b], state_code: IA}
+      partners_ids: {members: [mother8, child8a, partner8, child8b], state_code: IA}
+      mother: {members: [mother9, child9a, child9b], state_code: IA}
+  output:
+    ia_fip_support_counts_as_entered: [true, false, true, false, true, true, true, false, false]
+    ia_fip_countable_income: [0, 250, 0, 250, 0, 0, 0, 250, 250]
+    ia_fip: [426, 176, 426, 0, 361, 361, 426, 176, 111]
 
 - name: Support counts for a child at home and as if it may be past due
   # Manual 4-E, pages 38 and 48. Two kinds of support have other rules and no entry of their own.
