@@ -1,0 +1,1 @@
+Add self_employment_income_without_material_participation to exclude the net profit of businesses the taxpayer does not materially participate in from the minimum qualified business income deduction starting in 2026.
