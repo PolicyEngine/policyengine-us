@@ -685,3 +685,99 @@
         employment_income_behavioral_response: {2026: -206.596}
       child: *activity_toddler
   output: *activity_passes
+
+- name: Exactly the minimum wage for 160 hours a month qualifies.
+  period: 2026-02
+  input:
+    # 160 x 12 / 52 = 36.923... hours a week.
+    # 160 x 12 x $7.25 = $13,920. The first parent is one cent below.
+    people:
+      first_parent:
+        <<: &monthly_hours_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 36.9230769230769}
+        employment_income: {2026: 13_919.99}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *monthly_hours_worker
+        employment_income: {2026: 13_920}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *monthly_hours_worker
+        employment_income: {2026: 13_920.01}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Exactly the minimum wage with a fraction of a cent qualifies.
+  period: 2026-02
+  input:
+    # 20.5 x 49 x $7.25 = $7,282.625. The first parent is half a cent below.
+    people:
+      first_parent:
+        <<: &half_hour_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20.5}
+          weeks_worked: {2026: 49}
+        employment_income: {2026: 7_282.62}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *half_hour_worker
+        employment_income: {2026: 7_282.625}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *half_hour_worker
+        employment_income: {2026: 7_282.63}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Exactly the minimum wage for 120 hours a month qualifies beside a farm loss.
+  period: 2026-02
+  input:
+    # 120 x 12 / 52 = 27.692... hours a week.
+    # 120 x 12 x $7.25 = $10,440. The $2,000 loss changes nothing.
+    people:
+      first_parent:
+        <<: &monthly_hours_owner
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 27.6923076923077}
+          farm_operations_income: {2026: -2_000}
+        self_employment_income: {2026: 10_439.99}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *monthly_hours_owner
+        self_employment_income: {2026: 10_440}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *monthly_hours_owner
+        self_employment_income: {2026: 10_440.01}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: A labor supply response does not move pay across the minimum wage.
+  period: 2026-02
+  input:
+    # 47.31 x 52 x $7.25 = $17,835.87. Hours and pay fall by 1%, and the
+    # first parent starts one cent below the minimum wage.
+    people:
+      first_parent:
+        <<: &one_percent_response
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 47.31}
+          weekly_hours_worked_behavioural_response: {2026: -0.4731}
+          labor_supply_behavioral_response: {2026: -178.3587}
+          employment_income_behavioral_response: {2026: -178.3587}
+        employment_income_before_lsr: {2026: 17_835.86}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *one_percent_response
+        employment_income_before_lsr: {2026: 17_835.87}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *one_percent_response
+        employment_income_before_lsr: {2026: 17_835.88}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails

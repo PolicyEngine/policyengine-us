@@ -1,1 +1,1 @@
-Corrected Louisiana Child Care Assistance Program payments for parents with a business loss, so that the loss no longer reduces their pay from other work in the minimum wage test or their other earnings in household income.
+Corrected Louisiana Child Care Assistance Program payments for parents with a business loss, so that the loss no longer reduces their pay from other work in the minimum wage test or their other earnings in household income. Service business income and partnership self-employment earnings now count as household income.

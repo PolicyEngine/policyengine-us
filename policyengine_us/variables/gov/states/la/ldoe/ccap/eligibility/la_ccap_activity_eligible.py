@@ -3,6 +3,20 @@ from policyengine_us.variables.gov.simulation.behavioral_response_measurements i
     PRE_RESPONSE_INPUTS,
 )
 
+# Hours and pay are stored in single precision. Up to 64 hours a week at $7.25,
+# that shifts a year of pay by less than a quarter of a cent, so pay at exactly
+# the minimum wage passes and pay half a cent below it fails.
+WAGE_FLOOR_TOLERANCE = 0.0025
+
+
+def amount_before_response(person, variable, response, year):
+    """Hours or pay before the labor supply response."""
+    amount = person(variable, year).astype(float) - person(response, year)
+    # The stored total is rounded once more. Where only that rounding
+    # separates the two, use the amount entered.
+    entered = person(PRE_RESPONSE_INPUTS[variable], year).astype(float)
+    return where(np.isclose(amount, entered, rtol=1e-6, atol=0), entered, amount)
+
 
 class la_ccap_activity_eligible(Variable):
     value_type = bool
@@ -46,25 +60,30 @@ class la_ccap_activity_eligible(Variable):
         weeks = person("weeks_worked", year)
         weeks = where(weeks > 0, weeks, WEEKS_IN_YEAR)
         # A labor supply response changes hours and pay in proportion, so
-        # judge the rate of pay before it, when pay is in whole cents.
-        usual_hours = hours.astype(float) - person(
-            "weekly_hours_worked_behavioural_response", year
+        # judge the rate of pay before it.
+        usual_hours = amount_before_response(
+            person,
+            "weekly_hours_worked",
+            "weekly_hours_worked_behavioural_response",
+            year,
         )
-        pay_cents = 0
+        annual_pay = 0
         for source in p.income.wage_sources + p.income.self_employment_sources:
-            pay = person(source, year).astype(float)
             if source in PRE_RESPONSE_INPUTS:
-                pay = pay - person(f"{source}_behavioral_response", year)
-            # An additional job or business does not undo hours paid at the
-            # minimum wage (LDOE procedure B-1110, II.B.7), so a loss counts
-            # as no pay instead of reducing the pay from other work.
-            pay_cents = pay_cents + max_(np.round(pay * 100), 0)
-        # Five decimals recover the hours entered from their stored value.
-        annual_hours = np.round(usual_hours, 5) * weeks
-        # Keep the minimum's fraction of a cent: pay below it is below the
-        # minimum wage. Rounding to six decimals only removes float noise.
-        minimum_cents = np.round(annual_hours * gov.dol.minimum_wage * 100, 6)
-        estimated_hours = where(pay_cents >= minimum_cents, hours, 0)
+                pay = amount_before_response(
+                    person, source, f"{source}_behavioral_response", year
+                )
+            else:
+                pay = person(source, year).astype(float)
+            # A loss counts as no pay, so it does not reduce the pay from
+            # other work. Hours are not split by source, so the hours spent
+            # in the losing business still raise the minimum.
+            annual_pay = annual_pay + max_(pay, 0)
+        # Neither side is rounded: weekly hours can be a long decimal, as in
+        # 160 hours a month, and rate x hours can have a fraction of a cent.
+        minimum_pay = usual_hours * weeks * gov.dol.minimum_wage
+        meets_wage_floor = annual_pay >= minimum_pay - WAGE_FLOOR_TOLERANCE
+        estimated_hours = where(meets_wage_floor, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
         meets_work_requirement = countable_hours >= spm_unit.project(required_hours)
         meets = meets_work_requirement | student | disabled
