@@ -26,7 +26,8 @@ def source_cents(person, year, sources):
         if name in components and not has_input_for_period(
             person.simulation, name, year
         ):
-            total += sum(cents(person(part, year)) for part in components[name])
+            for part in components[name]:
+                total += cents(person(part, year))
         else:
             total += cents(person(name, year))
     return total
