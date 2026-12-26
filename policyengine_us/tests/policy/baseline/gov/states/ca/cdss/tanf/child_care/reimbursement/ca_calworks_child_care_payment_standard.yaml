@@ -93,7 +93,7 @@
   input:
     people:
       child:
-        age: 1
+        age: {2021: 1}
         ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
         ca_calworks_child_care_time_category: WEEKLY
         ca_calworks_child_care_full_time: true
@@ -101,8 +101,8 @@
     households:
       household:
         members: [child]
-        state_code: CA
-        county: FRESNO_COUNTY_CA
+        state_code: {2021: CA}
+        county: {2021: FRESNO_COUNTY_CA}
   output:
     # January 1, 2018 table, Family Child Care Homes, Birth to 24 Months.
     # The January 1, 2022 table has 213.66 (Case 7).

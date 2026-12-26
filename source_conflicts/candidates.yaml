@@ -39737,3 +39737,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-ca:child-care-full-time-weekly-hours
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective March 1, 2024.
+  question: How many certified hours a week make subsidized child care full-time, 25 or 30?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 10213.5(al)(1)-(4)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=10213.5.&lawCode=WIC
+  - kind: regulation
+    citation: 5 CCR section 18075(c)-(f)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, pages 1 and 2 (PDF pages 2 and 3)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3
+  readings:
+    statute: Care certified for 25 or more hours a week is full-time no later than March 1, 2024.
+    regulation: Care certified for 30 hours or more a week is full-time.
+  example: A two-year-old in a Los Angeles County center for 25 hours a week in 2026 has a weekly ceiling of $309.93 as full-time care and $227.58 as part-time care.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ca/cdss/tanf/child_care/child_care_time/weekly_care/weekly_child_care_hours_threshold.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin says the regulation conflicts with the statute and applies the statute's definitions to every listed program, CalWORKs Stages One, Two and Three and the Alternative Payment Program among them. The statute lets the department implement the definitions by bulletin until it adopts regulations.
