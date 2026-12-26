@@ -39,8 +39,11 @@ class eitc_demographic_eligible(Variable):
         dependent_elsewhere = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
+        # IRC 32(c)(1)(A)(ii)(I) applies only without a qualifying child.
         childless_eligible = (
-            tax_unit("eitc_childless_age_eligible", period) & ~dependent_elsewhere
+            tax_unit("eitc_childless_age_eligible", period)
+            & ~dependent_elsewhere
+            & tax_unit("main_home_in_us_more_than_half_year", period)
         )
         # IRC 32(c)(1)(B): another taxpayer's qualifying child is not an
         # eligible individual, with or without a qualifying child of their own.
