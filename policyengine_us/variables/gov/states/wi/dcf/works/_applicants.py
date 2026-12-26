@@ -7,17 +7,41 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def reported_false(person, name, period):
+    # Core fills missing booleans with False. Only an explicit answer for
+    # this person can override the custody or school attendance proxy.
+    sim = person.simulation
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = situation.get("people", {}) if situation else {}
+    if not people or person.count % len(people):
+        return np.zeros(person.count, dtype=bool)
+    answers = []
+    for inputs in people.values():
+        value = inputs.get(name)
+        if isinstance(value, dict):
+            key = period.start.year if period == period.this_year else str(period)
+            value = value.get(str(period), value.get(key))
+        elif value is not None:
+            default = getattr(sim, "_ltss_builder_default_period", None)
+            if default is not None and not str(default).startswith(str(period)):
+                value = None
+        answers.append(value is False)
+    # Axes repeat the original people in order.
+    return np.tile(answers, person.count // len(people))
+
+
 def dependent_children(person, period, parameters):
     p = parameters(period).gov.states.wi.dcf.works.eligibility.child_age_limit
     year = period.this_year
     age = person("age", year)
     # K-12 imputation stops at 17. Use secondary enrollment as a proxy
-    # for full-time attendance unless the caller supplies attendance.
+    # for full-time attendance unless this student reports otherwise.
     student = person("is_in_secondary_school", year) & person(
         "wi_works_expected_to_finish_school", year
     )
-    if has_input_for_period(person.simulation, "is_full_time_student", year):
-        student &= person("is_full_time_student", year)
+    student &= ~reported_false(person, "is_full_time_student", year)
     return (age >= 0) & (age < where(student, p.student, p.non_student))
 
 
@@ -53,15 +77,13 @@ def custodial_applicants(person, period, parameters):
     year = period.this_year
     children = dependent_children(person, period, parameters)
     custodial = person("wi_works_custodial_parent", period)
-    # Core stores a supplied is_parent array for the whole population and
-    # fills unspecified rows with false.
-    if has_input_for_period(person.simulation, "is_parent", year):
-        return custodial
     use_claimant = ~household_has_parent_ids(person, year) & ~person.spm_unit.any(
         custodial
     )
     return custodial | (
         use_claimant
+        & ~reported_false(person, "is_parent", year)
+        & ~reported_false(person, "wi_works_custodial_parent", period)
         & person.spm_unit.any(children)
         & claims_co_resident_child(person, period, children)
     )
@@ -72,8 +94,10 @@ def qualified_applicants(person, period):
     on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
     # The state's ordinary supplement follows federal SSI. Read reported
     # amounts for state-only recipients, including in years before SSP is modeled.
-    if has_input_for_period(person.simulation, "wi_ssp", period):
-        on_ssi |= person("wi_ssp", period) > 0
+    sim = person.simulation
+    supplement = person.get_holder("wi_ssp").get_array(period, sim.branch_name)
+    if supplement is not None:
+        on_ssi |= supplement > 0
     on_ssdi = person("wi_works_receives_ssdi", period)
     return (
         person("is_adult", year)
@@ -89,12 +113,11 @@ def arp_applicants(person, period, placement, custodial, qualified):
     year = period.this_year
     married = (person.marital_unit.nb_persons() > 1) | person("is_separated", year)
     # A reported married filing status can identify a spouse who lives elsewhere.
-    if has_input_for_period(person.simulation, "filing_status", year):
-        status = person.tax_unit("filing_status", year)
-        married |= person("is_tax_unit_head_or_spouse", year) & (
-            (status == status.possible_values.JOINT)
-            | (status == status.possible_values.SEPARATE)
-        )
+    status = person.tax_unit("filing_status", year)
+    married |= person("is_tax_unit_head_or_spouse", year) & (
+        (status == status.possible_values.JOINT)
+        | (status == status.possible_values.SEPARATE)
+    )
     return (
         person("is_pregnant", period)
         & (

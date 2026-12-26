@@ -595,3 +595,43 @@
   output:
     # min(30, 0) = 0 hours. Only the jobless parent receives 1 x $653.
     wi_works: [0, 653]
+
+- name: A nonparent in another household does not disqualify a parent claiming a child
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 32}}
+      child: {age: {2026: 5}}
+      adult: {age: {2026: 30}, is_parent: {2026: false}}
+    tax_units:
+      family: {members: [parent, child]}
+      single: {members: [adult]}
+    spm_units:
+      family: {members: [parent, child]}
+      single: {members: [adult]}
+    households:
+      family: {members: [parent, child], state_code: {2026: WI}}
+      single: {members: [adult], state_code: {2026: WI}}
+  output:
+    # Only the claimant has a child. Zero hours pays the full CSJ grant.
+    wi_works: [653, 0]
+
+- name: Another household's attendance report does not disqualify an enrolled 18-year-old
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      student: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      adult: {age: {2026: 30}, is_full_time_student: {2026: true}}
+    tax_units:
+      family: {members: [parent, student]}
+      single: {members: [adult]}
+    spm_units:
+      family: {members: [parent, student]}
+      single: {members: [adult]}
+    households:
+      family: {members: [parent, student], state_code: {2026: WI}}
+      single: {members: [adult], state_code: {2026: WI}}
+  output:
+    # The student is expected to finish before 19. Only the parent qualifies.
+    wi_works: [653, 0]

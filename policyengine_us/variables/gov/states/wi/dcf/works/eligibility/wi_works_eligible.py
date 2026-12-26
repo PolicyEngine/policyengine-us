@@ -49,19 +49,16 @@ class wi_works_eligible(Variable):
             | arp_applicants(person, period, p, custodial, qualified)
         )
 
-        # An explicitly supplied demographic flag can stand in for missing
-        # family details in a one-person unit.
-        if has_input_for_period(
-            spm_unit.simulation, "is_demographic_tanf_eligible", period
-        ):
-            demographic = spm_unit("is_demographic_tanf_eligible", period)
-            missing_family_details = (spm_unit.nb_persons() == 1) & ~spm_unit.any(
-                children
-                | person("is_pregnant", period)
-                | household_has_parent_ids(person, period.this_year)
-            )
-            has_applicant = demographic & (
-                has_applicant | (missing_family_details & spm_unit.any(qualified))
-            )
+        # Only use the general TANF proxy when family details are missing.
+        missing_family_details = (spm_unit.nb_persons() == 1) & ~spm_unit.any(
+            children
+            | person("is_pregnant", period)
+            | household_has_parent_ids(person, period.this_year)
+        )
+        has_applicant |= (
+            missing_family_details
+            & spm_unit("is_demographic_tanf_eligible", period)
+            & spm_unit.any(qualified)
+        )
 
         return income & resources & has_applicant

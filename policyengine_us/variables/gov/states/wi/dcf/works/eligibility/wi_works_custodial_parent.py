@@ -13,6 +13,12 @@ class wi_works_custodial_parent(Variable):
     entity = Person
     label = "Wisconsin Works custodial parent"
     definition_period = MONTH
+    documentation = (
+        "Without parent IDs or another custodial parent, a head or spouse "
+        "claiming a child in the home can apply. Set this flag false for a "
+        "noncustodial claimant. With IDs, report custody on each child using "
+        "wi_works_parent_1_has_custody and wi_works_parent_2_has_custody."
+    )
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145",
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/141",
