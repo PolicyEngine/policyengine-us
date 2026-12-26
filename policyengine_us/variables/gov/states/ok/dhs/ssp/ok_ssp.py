@@ -13,9 +13,15 @@ class ok_ssp(Variable):
     unit = USD
     reference = (
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-5",
+        # The same rule as proposed in OKDHS circulation WF 22-15.
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-15%20Circulation.pdf#page=12",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-4",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-2",
         "https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html",
+    )
+    documentation = (
+        "When an ineligible spouse's needs are included in a TANF benefit, "
+        "Oklahoma ignores that spouse's income and uses the individual standard."
     )
     defined_for = "ok_ssp_eligible"
 
@@ -47,7 +53,28 @@ class ok_ssp(Variable):
             & ~eligible[np.maximum(spouse, 0)]
             & ~apart[np.maximum(spouse, 0)]
         )
+        # OAC 340:15-1-5(c)(4)(B)(ii): OKDHS "does not consider the spouse's
+        # income" and uses the individual standard when the spouse is in TANF.
+        # Under (c)(5)(B)(i), the spouse's and children's income counts for
+        # TANF and none is deemed to the recipient. Calculated TANF depends
+        # on SSP, so use reported inclusion.
+        # Reported inclusion can change payments before 2026 as well.
+        # Limitation: (c)(5)(B)(ii) and OAC 317:35-5-42(l)(3) exclude income
+        # used for a child-only grant. We lack that amount, so this report
+        # keeps the child allocation and counts the spouse's income as usual.
+        in_tanf = person("ok_ssp_included_in_tanf_benefit", period.this_year)
+        spouse_in_tanf = ineligible_spouse & in_tanf[np.maximum(spouse, 0)]
+        ineligible_spouse = ineligible_spouse & ~spouse_in_tanf
         own = person("ok_ssp_own_countable_income", period)
+        # Federal SSI can include half a couple's benefit even when the
+        # spouse is in TANF. For the individual test in (c)(4)(B)(ii),
+        # count at most the SSI needed to reach the individual federal rate.
+        without_ssi = own - person("ssi", period)
+        own = where(
+            spouse_in_tanf,
+            min_(own, max_(without_ssi, ssi.individual)),
+            own,
+        )
         combined = person("ok_ssp_countable_income", period)
         standard = where(
             joint,

@@ -2103,9 +2103,18 @@ programs:
         full_name: Oklahoma State Supplemental Payment
         variable: ok_ssp
         parameter_prefix: gov.states.ok.dhs.ssp
-        verified_years: '2026'
-        notes: Models the 2026 community supplement for individuals, couples and individuals with
-          an ineligible spouse. Essential spouses, persons in a TANF case and grandfathered
+        verified_years: '2026-2027'
+        notes: Models the 2026-2027 community supplement for individuals, couples and individuals
+          with an ineligible spouse. Model-calculated TANF does not trigger this rule.
+          Enter ok_ssp_included_in_tanf_benefit for each person in the grant.
+          That person cannot get the supplement.
+          For an ineligible spouse in the benefit, the model ignores the spouse's income
+          and uses the individual standard. Reporting a claimant or spouse can also
+          change payments before 2026. When only children are in the grant, the
+          model keeps their allocation and counts the spouse's income because
+          it lacks the amount used to determine the grant.
+          Exclusions for work expenses, a plan to achieve
+          self-support and infrequent income, royalties, essential spouses and grandfathered
           institutional payments are not modeled.
       - state: OH
         status: partial

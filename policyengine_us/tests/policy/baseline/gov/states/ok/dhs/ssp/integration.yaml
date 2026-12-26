@@ -516,7 +516,7 @@
     ok_ssp_countable_income: [1_491, 1_491]
     ok_ssp: [40, 40]
 
-- name: Case 18, ineligible spouse standard follows the 2027 SSI cost-of-living adjustment.
+- name: Case 18, ineligible spouse standard uses the published 2027 amount.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -538,9 +538,9 @@
         state_code: OK
   output:
     # The Case 3 household in 2027: the couple FBR of 1_544 leaves partial
-    # SSI (1_544 - 1_520 = 24), so combined income is 1_544. The uprated
-    # 1_587 standard (1_532 x 328.746 / 317.265) keeps the 40 maximum;
-    # a frozen 1_532 would pay 0.
+    # SSI (1_544 - 1_520 = 24), so combined income is 1_544. The 1_585
+    # standard (Appendix C-1, 1/1/2027, Schedule VIII.A, p. 3) leaves 41,
+    # above the 40 maximum; the 2026 standard of 1_532 would pay 0.
     ok_ssp: [40, 0]
 
 - name: Case 19, a working ineligible spouse's pre-tax health premiums count as Oklahoma wages.
