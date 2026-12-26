@@ -70,6 +70,10 @@ class az_itemized_deductions(Variable):
         # Apply section 68 after Arizona's adjustments under A.R.S. 43-1042.
         filing_status = tax_unit("filing_status", period)
         top_rate_threshold = gov.irs.income.bracket.thresholds["6"][filing_status]
-        taxable_income = tax_unit("taxable_income_before_itemized_deductions", period)
+        # Section 68 uses the QBI deduction the filer would get if itemizing.
+        itemizing = get_itemization_branch(tax_unit, period, itemizes=True)
+        taxable_income = itemizing.calculate(
+            "taxable_income_before_itemized_deductions", period
+        )
         excess = max_(taxable_income - top_rate_threshold, 0)
         return total - limitation.obbb.rate * min_(total, excess)
