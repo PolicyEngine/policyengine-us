@@ -9,6 +9,8 @@ class dc_tanf_demographic_eligible_person(Variable):
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.18",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.63",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(a)",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(d)",
     )
     defined_for = StateCode.DC
 
@@ -20,6 +22,10 @@ class dc_tanf_demographic_eligible_person(Variable):
             "dc_tanf_immigration_status_eligible_person", period
         )
 
+        # A child who gets only General Assistance for Children isn't in the TANF
+        # unit, so that child's pregnancy doesn't qualify the caretaker.
+        gac_only = person("dc_gac_eligible_child", period)
+
         return (pap_eligible_child & related_to_head_or_spouse) | (
-            pregnant & immigration_status_eligible
+            pregnant & immigration_status_eligible & ~gac_only
         )

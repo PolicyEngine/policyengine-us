@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
+    dc_cash_assets,
+)
 
 
 class dc_tanf_countable_resources(Variable):
@@ -19,5 +22,13 @@ class dc_tanf_countable_resources(Variable):
     def formula(spm_unit, period, parameters):
         # Only the TANF unit's members count, so leave out the savings of
         # children who get only General Assistance for Children.
-        total = spm_unit("spm_unit_cash_assets", period.this_year)
-        return total - spm_unit("dc_gac_countable_resources", period)
+        person = spm_unit.members
+        savings = dc_cash_assets(person, period)
+        total = spm_unit.sum(savings)
+        year = period.this_year
+        if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
+            # A total entered for the SPM unit replaces its members' savings.
+            # Core gives units without an entry a zero, so zero is a blank.
+            entered = spm_unit("spm_unit_cash_assets", year).astype(np.float64)
+            total = where(entered == 0, total, np.round(entered, 2))
+        return total - spm_unit.sum(savings * person("dc_gac_eligible_child", period))

@@ -42,6 +42,40 @@
   output:
     dc_tanf_demographic_eligible_person: true
 
+- name: An unrelated child's pregnancy does not qualify the caretaker
+  period: 2026-10
+  input:
+    people:
+      caretaker: {age: {2026: 61}}
+      # Gets only General Assistance for Children, so is outside the TANF unit.
+      unrelated_child_17:
+        age: {2026: 17}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+      # A related child stays in the TANF unit.
+      related_child_17:
+        age: {2026: 17}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+      # Too old for General Assistance for Children, so in the TANF unit.
+      unrelated_18:
+        age: {2026: 18}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+    spm_units:
+      unit: {members: [caretaker, unrelated_child_17, related_child_17, unrelated_18]}
+    tax_units:
+      unit: {members: [caretaker, unrelated_child_17, related_child_17, unrelated_18]}
+    households:
+      home:
+        members: [caretaker, unrelated_child_17, related_child_17, unrelated_18]
+        state_code: {2026: DC}
+  output:
+    dc_gac_eligible_child: [false, true, false, false]
+    dc_tanf_demographic_eligible_person: [false, false, true, true]
+
 - name: Is ineligible for TANF due to not related to head or spouse.
   period: 2022-01
   input:

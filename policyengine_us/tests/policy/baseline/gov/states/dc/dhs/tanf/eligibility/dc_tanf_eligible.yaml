@@ -154,3 +154,98 @@
     dc_tanf: [629, 0]
     dc_gac_countable_resources: [3_000, 0]
     dc_gac: [504, 504]
+
+- name: An unrelated child's pregnancy does not bring the caretaker a TANF grant
+  period: 2026-10
+  input:
+    people:
+      caretaker: {age: {2026: 61}}
+      child:
+        age: {2026: 17}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 9_000}
+      caretaker_2: {age: {2026: 61}, bank_account_assets: {2026: 2_000}}
+      child_2:
+        age: {2026: 17}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 3_000}
+      grandparent: {age: {2026: 61}}
+      grandchild:
+        age: {2026: 17}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        bank_account_assets: {2026: 4_750}
+      pregnant_caretaker:
+        age: {2026: 24}
+        is_pregnant: {2026: true}
+        is_full_time_college_student: {2026: true}
+      child_4:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+    spm_units:
+      unit: {members: [caretaker, child]}
+      unit_2: {members: [caretaker_2, child_2]}
+      unit_3: {members: [grandparent, grandchild]}
+      unit_4: {members: [pregnant_caretaker, child_4]}
+    tax_units:
+      tax_unit: {members: [caretaker, child]}
+      tax_unit_2: {members: [caretaker_2, child_2]}
+      tax_unit_3: {members: [grandparent, grandchild]}
+      tax_unit_4: {members: [pregnant_caretaker, child_4]}
+    households:
+      home: {members: [caretaker, child], state_code: {2026: DC}}
+      home_2: {members: [caretaker_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [grandparent, grandchild], state_code: {2026: DC}}
+      home_4: {members: [pregnant_caretaker, child_4], state_code: {2026: DC}}
+  output:
+    # D.C. Code 4-205.05a(a) gives an unrelated child GAC and keeps the caretaker
+    # out of the unit. 4-205.15(d) lets only a caretaker relative join a TANF
+    # unit. So the first two caretakers get no TANF grant.
+    # The first child's $9,000 is over the $3,000 limit. The second child's
+    # $3,000 meets it and pays $504 - $0 = $504.
+    # A related grandchild makes a TANF unit of two. $4,750 meets the limit for a
+    # member aged 60 or older and pays $629 - $0 = $629.
+    # The last caretaker is pregnant herself: $504 of TANF and $504 of GAC.
+    dc_tanf_eligible: [false, false, true, true]
+    dc_tanf: [0, 0, 629, 504]
+    dc_gac: [0, 504, 0, 504]
+
+- name: One cent over the TANF limit still counts next to a child's large account
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 35}, bank_account_assets: {2026: 3_000.01}}
+      infant: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      unrelated_child:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 262_144}
+      parent_2: {age: {2026: 35}, bank_account_assets: {2026: 3_000}}
+      infant_2: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      unrelated_child_2:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 262_144}
+    spm_units:
+      unit: {members: [parent, infant, unrelated_child]}
+      unit_2: {members: [parent_2, infant_2, unrelated_child_2]}
+    tax_units:
+      tax_unit: {members: [parent, infant, unrelated_child]}
+      tax_unit_2: {members: [parent_2, infant_2, unrelated_child_2]}
+    households:
+      home: {members: [parent, infant, unrelated_child], state_code: {2026: DC}}
+      home_2: {members: [parent_2, infant_2, unrelated_child_2], state_code: {2026: DC}}
+  output:
+    # The TANF unit is the parent and the infant. $3,000.01 is one cent over the
+    # $3,000 limit and pays $0. $3,000 meets it and pays $629 - $0 = $629.
+    # The unrelated child's $262,144 is over GAC's $3,000 limit.
+    dc_tanf_countable_resources: [3_000.01, 3_000]
+    dc_tanf: [0, 629]
+    dc_gac: [0, 0]
