@@ -1,10 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
+    last_year_guideline_and_ratio,
+)
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
 )
 
 
-def school_meal_breakfast_tier_from(spm_unit, period, parameters, tier):
+def school_meal_breakfast_tier_from(
+    spm_unit, period, parameters, tier, last_year_limits=False
+):
     """Apply breakfast-specific state policies to a tier for both meals."""
     # The tier for both meals already includes state coverage of both
     # meals, so only breakfast-specific state policies apply here.
@@ -26,7 +31,10 @@ def school_meal_breakfast_tier_from(spm_unit, period, parameters, tier):
     # us-nj:school-meals-income-limit-rounding). Cast it to the ratio's
     # float32 precision, as school_meal_tier does, so a ratio exactly at
     # the limit passes.
-    fpg_ratio = spm_unit("school_meal_fpg_ratio", period)
+    if last_year_limits:
+        _, fpg_ratio = last_year_guideline_and_ratio(spm_unit, period, parameters)
+    else:
+        fpg_ratio = spm_unit("school_meal_fpg_ratio", period)
     breakfast_income_limit = p.state_free_income_limit_breakfast_only[state].astype(
         fpg_ratio.dtype
     )
