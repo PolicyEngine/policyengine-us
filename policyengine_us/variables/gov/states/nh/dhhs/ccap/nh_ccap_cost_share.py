@@ -2,6 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
+def nh_ccap_table_date(period, limit_lag_months):
+    """He-C 6910.18(e) updates both tables on the latest July 1."""
+    return (
+        period.start.offset(-limit_lag_months, MONTH)
+        .offset("first-of", YEAR)
+        .offset(limit_lag_months, MONTH)
+    )
+
+
 class nh_ccap_cost_share(Variable):
     value_type = float
     entity = SPMUnit
@@ -19,8 +28,7 @@ class nh_ccap_cost_share(Variable):
         countable_income = spm_unit("nh_ccap_countable_income", period)
         size = spm_unit("spm_unit_size", period.this_year)
         state_group = spm_unit.household("state_group_str", period.this_year)
-        # The new poverty guideline applies from July 1.
-        guideline_date = period.start.offset(-p.fpg_lag_months, MONTH)
+        guideline_date = nh_ccap_table_date(period, p.fpg_lag_months)
         annual_fpg = fpg(size, state_group, guideline_date, parameters)
 
         annual_income = countable_income.astype(np.float64) * MONTHS_IN_YEAR

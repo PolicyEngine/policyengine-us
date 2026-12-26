@@ -5,11 +5,11 @@
 # 2024 FPG family of 3: 15,060 + 5,380*2 = $25,820/yr = $2,151.67/mo
 # 2024 FPG family of 2: 15,060 + 5,380 = $20,440/yr = $1,703.33/mo
 # 2024 FPG family of 4: 15,060 + 5,380*3 = $31,200/yr = $2,600/mo
-# NH SMI (eff 2024-10-01): $146,582/yr
-# SMI family of 3: 146,582 * 0.84 = $123,128.88/yr
-# 85% SMI family of 3: $104,659.55/yr = $8,721.63/mo
-# SMI family of 2: 146,582 * 0.68 = $99,675.76/yr
-# 85% SMI family of 2: $84,724.40/yr = $7,060.37/mo
+# NH SMI for July 2024 through June 2025: $133,449/yr
+# SMI family of 3: 133,449 * 0.84 = $112,097.16/yr
+# 85% SMI family of 3: $95,282.59/yr = $7,940.22/mo
+# SMI family of 2: 133,449 * 0.68 = $90,745.32/yr
+# 85% SMI family of 2: $77,133.52/yr = $6,427.79/mo
 # 100% FPG monthly (fam 3): $2,151.67
 # 138% FPG monthly (fam 3): $2,969.30
 
@@ -351,8 +351,8 @@
         age: 35
         employment_income: 108_000
         # $108,000/yr = $9,000/mo
-        # Family of 3: 85% SMI = $8,721.63/mo
-        # $9,000 > $8,721.63 → ineligible
+        # Family of 3: 85% SMI = $7,940.22/mo
+        # $9,000 > $7,940.22 → ineligible
       person2:
         age: 35
         employment_income: 0
@@ -390,7 +390,7 @@
         weekly_hours_worked_before_lsr: 40
         employment_income: 48_000
         # $48,000/yr = $4,000/mo, above 138% of the 2024 guideline for 2 ($2,350.60).
-        # The 2024 guideline applies until July 2025. Income is below the SMI limit ($7,060.37/mo).
+        # The 2024 guideline applies until July 2025. Income is below the SMI limit ($6,427.79/mo).
       person2:
         age: 4
         is_tax_unit_dependent: true

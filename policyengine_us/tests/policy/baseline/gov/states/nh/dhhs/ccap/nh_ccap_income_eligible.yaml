@@ -2,13 +2,13 @@
 # Income must be <= 85% SMI, OR family is TANF-enrolled.
 # He-C 6910.06(a)(1), He-C 6910.06(b)
 #
-# 2025 NH SMI (eff 2024-10-01): $146,582
+# January 2025 NH SMI: $133,449
 # Family of 3 adjustment: 0.52 + 0.16*2 = 0.84
-# SMI for family of 3: 146,582 * 0.84 = $123,128.88/year
-# 85% SMI = $104,659.55/year = $8,721.63/month
+# SMI for family of 3: 133,449 * 0.84 = $112,097.16/year
+# 85% SMI = $95,282.59/year = $7,940.22/month
 # Family of 2 adjustment: 0.52 + 0.16 = 0.68
-# SMI for family of 2: 146,582 * 0.68 = $99,675.76/year
-# 85% SMI = $84,724.40/year = $7,060.37/month
+# SMI for family of 2: 133,449 * 0.68 = $90,745.32/year
+# 85% SMI = $77,133.52/year = $6,427.79/month
 
 - name: Case 1, income well below 85% SMI, eligible.
   period: 2025-01
@@ -30,7 +30,7 @@
         members: [person1, person2, person3]
         state_code: NH
   output:
-    # $36,000/yr = $3,000/mo < $8,721.63 → eligible
+    # $36,000/yr = $3,000/mo < $7,940.22 → eligible
     nh_ccap_income_eligible: true
 
 - name: Case 2, income above 85% SMI, ineligible.
@@ -53,7 +53,7 @@
         members: [person1, person2, person3]
         state_code: NH
   output:
-    # $108,000/yr = $9,000/mo > $8,721.63 (85% SMI for 3) → ineligible
+    # $108,000/yr = $9,000/mo > $7,940.22 (85% SMI for 3) → ineligible
     nh_ccap_income_eligible: false
 
 - name: Case 3, income above 85% SMI but TANF enrolled, eligible.
@@ -98,7 +98,7 @@
         members: [person1, person2]
         state_code: NH
   output:
-    # $30,000/yr = $2,500/mo < $7,060.37 (85% SMI for 2) → eligible
+    # $30,000/yr = $2,500/mo < $6,427.79 (85% SMI for 2) → eligible
     nh_ccap_income_eligible: true
 
 - name: Case 5, self-employment income counted toward income test.
@@ -121,13 +121,13 @@
         members: [person1, person2, person3]
         state_code: NH
   output:
-    # $108,000/yr = $9,000/mo > $8,721.63 (85% SMI for 3) → ineligible
+    # $108,000/yr = $9,000/mo > $7,940.22 (85% SMI for 3) → ineligible
     nh_ccap_income_eligible: false
 
 # --- Edge Cases ---
 
 - name: Case 6, income just below 85% SMI threshold, eligible.
-  period: 2025-01
+  period: 2025-07
   input:
     people:
       person1:
@@ -149,7 +149,7 @@
     nh_ccap_income_eligible: true
 
 - name: Case 7, income just above 85% SMI threshold, ineligible.
-  period: 2025-01
+  period: 2025-07
   input:
     people:
       person1:
@@ -227,7 +227,7 @@
   output:
     nh_ccap_income_eligible: true
 
-- name: October applies the new two-person state median income.
+- name: The July two-person income limit still applies in October.
   period: 2026-10
   absolute_error_margin: 0.01
   input: &licensed_care_household
@@ -254,14 +254,12 @@
         members: [parent, child]
         state_code: {2026: NH}
   output:
-    # September limit: $152,580 * 0.68 * 0.85 = $88,191.24.
-    # October limit: $156,134 * 0.68 * 0.85 = $90,245.45 to the cent.
-    nh_ccap_income_eligible: {2026-09: false, 2026-10: true}
-    # October: ($280 - $90,245 / 12 * 0.07 / 4.33) * 52 / 12 = $686.50.
-    nh_ccap: {2026-09: 0, 2026-10: 686.50}
+    # Both months use $152,580 * 0.68 * 0.85 = $88,191.24.
+    nh_ccap_income_eligible: {2026-09: false, 2026-10: false}
+    nh_ccap: {2026-09: 0, 2026-10: 0}
 
 - name: Income at the six-person state median income limit is eligible.
-  period: 2026-06
+  period: 2026-07
   absolute_error_margin: 0.01
   input:
     <<: *licensed_care_household
@@ -281,7 +279,7 @@
     nh_ccap: 213.93
 
 - name: Split wages one cent below, at and above the four-person SMI limit.
-  period: 2026-06
+  period: 2026-07
   input:
     people:
       parent: {age: {2026: 35}}
@@ -342,7 +340,7 @@
     nh_ccap_income_eligible: true
 
 - name: Six-person split wages retain cents lost in monthly income.
-  period: 2026-06
+  period: 2026-07
   input:
     people:
       first: {age: {2026: 35}}
@@ -360,3 +358,43 @@
   output:
     # $81,194.76 + $90,000 = $152,580 * 1.32 * 0.85 = $171,194.76.
     nh_ccap_income_eligible: [true, true, false]
+
+- name: The four-person income limit increases on July 1, 2025.
+  period: 2025-07
+  input:
+    people:
+      parent: {age: {2025: 35}, employment_income: {2025: 124_000}}
+      spouse: {age: {2025: 36}}
+      child: {age: {2025: 4}}
+      sibling: {age: {2025: 8}}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: {2025: NH}}
+    spm_units:
+      family: {members: [parent, spouse, child, sibling]}
+  output:
+    # 85% of $133,449 in June and $146,582 in July.
+    nh_ccap_income_eligible: {2025-06: false, 2025-07: true}
+
+- name: The four-person limit uses the FY 2024 median in February and December.
+  period: 2024-02
+  input:
+    people:
+      parent: {age: {2024: 35}}
+      spouse: {age: {2024: 36}}
+      child: {age: {2024: 4}}
+      sibling: {age: {2024: 8}}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: {2024: NH}}
+    spm_units:
+      family: {members: [parent, spouse, child, sibling]}
+    axes:
+      - - name: employment_income
+          period: 2024
+          min: 113000
+          max: 120000
+          count: 8
+  output:
+    # $133,449 * 0.85 = $113,431.65. Only $113,000 qualifies.
+    nh_ccap_income_eligible:
+      2024-02: [true, false, false, false, false, false, false, false]
+      2024-12: [true, false, false, false, false, false, false, false]
