@@ -34,14 +34,7 @@ class is_medicare_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicare.eligibility
         is_age_eligible = person("age", period) >= p.min_age
-        gets_ssdi = person("social_security_disability", period) > 0
-        months = person("months_receiving_social_security_disability", period)
-        # 42 U.S.C. 426(h) waives the 24-month waiting period for a person with
-        # ALS who is entitled to disability benefits.
-        is_disability_eligible = gets_ssdi & (
-            (months >= p.min_months_receiving_social_security_disability)
-            | person("has_als", period)
-        )
+        is_disability_eligible = person("meets_medicare_disability_entitlement", period)
         # 42 U.S.C. 426-1: end-stage renal disease is a route of its own.
         is_esrd_eligible = person("meets_medicare_esrd_entitlement", period)
         status = person("immigration_status", period)
