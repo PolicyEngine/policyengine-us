@@ -23,10 +23,15 @@ households drawn by Hypothesis:
    ITIN, and then get the CalEITC they would get with numbers valid for work.
 3. A filer who loses their number gets no CalEITC, so the loss never raises it.
 
-The same rule decides which children count. A child who doesn't count never stops
-the filers from passing. The filers are 35 and have only wages, below the income
-limit, so nothing but their numbers can make them ineligible. Everyone has a
-has_tin entry, which keeps Core from filling in its default, true.
+The same rule decides which children count. Beside a child who counts, one who
+doesn't never stops the filers from passing. Every household with children has one
+who counts, because a separate rule covers the others: through 2020, former IRC
+32(c)(1)(F) refused the credit to filers with qualifying children none of whom
+had an accepted number.
+
+The filers are 35 and have only wages, below the income limit, so nothing but
+their numbers can make them ineligible. Everyone has a has_tin entry, which keeps
+Core from filling in its default, true.
 """
 
 import numpy as np
@@ -66,7 +71,11 @@ household = st.fixed_dictionaries(
         "filers": st.lists(
             st.tuples(number, st.integers(1, 12_000)), min_size=1, max_size=2
         ),
-        "children": st.lists(number, max_size=3),
+        # No children, or a citizen and up to two others.
+        "children": st.one_of(
+            st.just([]),
+            st.lists(number, max_size=2).map(lambda others: ["citizen_ssn", *others]),
+        ),
     }
 )
 EVERY_PAIR = [
@@ -78,7 +87,8 @@ EVERY_PAIR = [
     for spouse in (None, *NUMBERS)
 ]
 EVERY_CHILD = [
-    {"filers": [("citizen_ssn", 2_000)], "children": [child]} for child in NUMBERS
+    {"filers": [("citizen_ssn", 2_000)], "children": ["citizen_ssn", child]}
+    for child in NUMBERS
 ]
 
 
