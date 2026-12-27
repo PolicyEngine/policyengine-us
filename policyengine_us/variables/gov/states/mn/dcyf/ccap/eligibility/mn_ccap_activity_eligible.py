@@ -56,6 +56,13 @@ class mn_ccap_activity_eligible(Variable):
         # household flagged as homeless is treated as meeting the requirement for
         # the full period.
         is_homeless = spm_unit.household("is_homeless", period.this_year)
+        active = (
+            on_mfip_or_dwp | fallback | (no_inactive_caretaker & has_active_caretaker)
+        )
+        if not parameters(
+            period
+        ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect:
+            return is_homeless | active
         enrolled = spm_unit("mn_ccap_enrolled", period)
         at_redetermination = spm_unit("mn_ccap_at_redetermination", period)
         activity_end = spm_unit("mn_ccap_activity_end_date", period)
@@ -76,7 +83,4 @@ class mn_ccap_activity_eligible(Variable):
         )
         # A reported end of ALL activity supersedes annual work and study
         # information and the presumption of participation in an MFIP plan.
-        active = (
-            on_mfip_or_dwp | fallback | (no_inactive_caretaker & has_active_caretaker)
-        )
         return is_homeless | continuing | (~ended & active)

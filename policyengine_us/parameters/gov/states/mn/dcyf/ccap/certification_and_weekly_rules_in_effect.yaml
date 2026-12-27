@@ -1,0 +1,12 @@
+description: PolicyEngine applies Minnesota's certification, provider billing and weekly authorization rules under the Child Care Assistance Program.
+values:
+  0000-01-01: false
+  2025-01-01: true
+metadata:
+  unit: bool
+  label: Minnesota CCAP certification and weekly rules in effect
+  reference:
+    - title: Minn. R. 3400.0175, subpart 2
+      href: https://www.revisor.mn.gov/rules/3400.0175/
+    - title: Minn. Stat. 142E.17, subdivisions 1 and 6
+      href: https://www.revisor.mn.gov/statutes/cite/142E.17

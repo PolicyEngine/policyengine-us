@@ -16,6 +16,13 @@ class mn_ccap(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         max_rate = person("mn_ccap_max_rate", period)
+        if not parameters(
+            period
+        ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect:
+            expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+            capped = min_(expenses, spm_unit.sum(max_rate))
+            subsidy = max_(capped - spm_unit("mn_ccap_copay", period), 0)
+            return subsidy + spm_unit("mn_ccap_registration_fee", period)
         charge = person("mn_ccap_childcare_charge", period)
         has_charge = charge >= 0
         capped_charges = spm_unit.sum(where(has_charge, min_(charge, max_rate), 0))

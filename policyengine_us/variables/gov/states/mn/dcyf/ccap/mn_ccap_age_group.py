@@ -43,6 +43,10 @@ class mn_ccap_age_group(Variable):
             p.family_months.calc(age_in_months),
             p.center_months.calc(age_in_months),
         )
+        if not parameters(
+            period
+        ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect:
+            return group
         preschool = MNCCAPAgeGroup.PRESCHOOL.index
         school_age = MNCCAPAgeGroup.SCHOOL_AGE.index
         # Manual 9.24.6 applies the same payment transition to both classes.
