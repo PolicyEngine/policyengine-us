@@ -782,3 +782,24 @@
     # The pension has no public or private part here, so the entered total
     # counts: $6,588.63 + $65,747.37 = $72,336, or a cent more.
     il_ccap_income_eligible: [true, false]
+
+- name: Round an entered month of income before annualizing it.
+  period: 2026-07
+  input:
+    state_code: IL
+    spm_unit_size: {2026: 4}
+    il_ccap_countable_income: 6_188.004
+  output:
+    # $6,188.00 * 12 is exactly the $74,256 applicant limit.
+    il_ccap_income_eligible: true
+
+- name: Round an entered month of state median income before annualizing it.
+  period: 2026-07
+  input:
+    state_code: IL
+    spm_unit_size: {2026: 4}
+    employment_income: {2026: 71_400.01}
+    il_ccap_smi: 7_000.004
+  output:
+    # $7,000.00 * 12 * 85% = $71,400, one cent below the wages.
+    il_ccap_income_eligible: false

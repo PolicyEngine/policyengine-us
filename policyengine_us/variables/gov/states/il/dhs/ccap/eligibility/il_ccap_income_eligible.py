@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_smi import (
     il_ccap_annual_smi,
 )
@@ -7,11 +8,12 @@ from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income i
 )
 
 
-def _yearly(month, year):
-    """The 64-bit year behind a stored month, or 12 times an entered month."""
-    entered = np.round(month.astype(np.float64) * MONTHS_IN_YEAR, 2)
-    calculated = (year / MONTHS_IN_YEAR).astype(np.float32) == month
-    return where(calculated, year, entered)
+def _yearly(spm_unit, period, parameters, variable, annual_amount):
+    """Use twelve times an entered month in cents, or the 64-bit annual amount."""
+    if has_input_for_period(spm_unit.simulation, variable, period):
+        month = spm_unit(variable, period).astype(np.float64)
+        return np.round(month, 2) * MONTHS_IN_YEAR
+    return annual_amount(spm_unit, period, parameters)
 
 
 class il_ccap_income_eligible(Variable):
@@ -36,8 +38,11 @@ class il_ccap_income_eligible(Variable):
         # Compare yearly amounts in 64-bit. A stored month can be off by a
         # fraction of a cent, which moves a family at its limit above it.
         countable_income = _yearly(
-            spm_unit("il_ccap_countable_income", period),
-            il_ccap_annual_countable_income(spm_unit, period, parameters),
+            spm_unit,
+            period,
+            parameters,
+            "il_ccap_countable_income",
+            il_ccap_annual_countable_income,
         )
         enrolled_in_ccap = spm_unit("il_ccap_enrolled", period)
         initial_rate = p.new_applicants_rate
@@ -50,8 +55,7 @@ class il_ccap_income_eligible(Variable):
                 spm_unit("il_ccap_fpg", period).astype(np.float64) * MONTHS_IN_YEAR, 2
             )
             smi = _yearly(
-                spm_unit("il_ccap_smi", period),
-                il_ccap_annual_smi(spm_unit, period, parameters),
+                spm_unit, period, parameters, "il_ccap_smi", il_ccap_annual_smi
             )
             continuing_income_limit = where(
                 p.smi_rate > 0,
