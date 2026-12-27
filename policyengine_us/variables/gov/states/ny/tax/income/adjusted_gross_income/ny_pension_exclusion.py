@@ -43,6 +43,17 @@ class ny_pension_exclusion(Variable):
                 person("taxable_in_state_and_federal_public_pension_income", period), 0
             )
             pension_income = pension_income + max_(total_pension - public_pension, 0)
+        # IT-201 line 29 only allows qualifying payments received after reaching
+        # the minimum age. Ignore carried-over early payments after that year.
+        nonqualifying = max_(
+            person("ny_pension_exclusion_nonqualifying_income", period), 0
+        )
+        early_payments = max_(
+            person("ny_pension_income_before_exclusion_age", period), 0
+        )
+        transition_year = person("age", period) < p.min_age + 1
+        ineligible = nonqualifying + transition_year * early_payments
+        pension_income = pension_income - min_(ineligible, max_(pension_income, 0))
         age = person("age", period)
         meets_age_test = age >= p.min_age
         # The exclusion applies only to pensions included in federal AGI.

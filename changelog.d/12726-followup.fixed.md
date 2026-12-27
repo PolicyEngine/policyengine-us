@@ -1,0 +1,1 @@
+New York filers can use `ny_pension_exclusion_nonqualifying_income` for self-funded annuities and other ineligible income and `ny_pension_income_before_exclusion_age` for payments received before reaching 59½. Both amounts reduce qualifying income before the per-person pension exclusion cap.

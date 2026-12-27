@@ -325,7 +325,7 @@
     ny_pension_exclusion: [0, 5_000, 0]
     ny_subtractions: 5_000
 
-- name: Aggregate taxable_pension_income qualifies for the New York pension exclusion
+- name: A qualifying employee pension reported in taxable_pension_income receives the New York exclusion
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -620,3 +620,179 @@
   output:
     # 15,000 on line 26 + min(15,000 + 10,000, 20,000) on line 29.
     ny_subtractions: 35000
+
+- name: Self-funded annuity stays in New York AGI
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+    ny_pension_exclusion_nonqualifying_income: 36_000
+  output:
+    ny_pension_exclusion: 0
+    adjusted_gross_income: 36_000
+    ny_agi: 36_000
+    ny_income_tax: 1_375
+
+- name: Unclassified annuity retains the default exclusion
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+  output:
+    ny_pension_exclusion: 20_000
+    adjusted_gross_income: 36_000
+    ny_agi: 16_000
+    ny_income_tax: 320
+
+- name: Only three monthly payments qualify after September 30
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.75
+    employment_income: 40_000
+    taxable_pension_income: 24_000
+    ny_pension_income_before_exclusion_age: 18_000
+  output:
+    ny_pension_exclusion: 6_000
+    adjusted_gross_income: 64_000
+    ny_agi: 58_000
+    ny_income_tax: 2_585
+
+- name: Without receipt information the full annual pension reaches the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.75
+    employment_income: 40_000
+    taxable_pension_income: 24_000
+  output:
+    ny_pension_exclusion: 20_000
+    adjusted_gross_income: 64_000
+    ny_agi: 44_000
+    ny_income_tax: 1_815
+
+- name: A partial annuity leaves more than the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+    ny_pension_exclusion_nonqualifying_income: 10_000
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Nonqualifying income cannot exceed the pension
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+    ny_pension_exclusion_nonqualifying_income: 36_001
+  output:
+    ny_pension_exclusion: 0
+
+- name: A negative entry cannot increase the exclusion
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 19_000
+    ny_pension_exclusion_nonqualifying_income: -1
+  output:
+    ny_pension_exclusion: 19_000
+
+- name: Whole-year age 60 can include early payments
+  period: 2025
+  input:
+    state_code: NY
+    age: 60
+    taxable_pension_income: 24_000
+    ny_pension_income_before_exclusion_age: 6_000
+  output:
+    ny_pension_exclusion: 18_000
+
+- name: At age 61 carried-over early payments have no effect
+  period: 2025
+  input:
+    state_code: NY
+    age: 61
+    taxable_pension_income: 24_000
+    ny_pension_income_before_exclusion_age: 6_000
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: The full year qualifies at exactly one year above the minimum age
+  period: 2025
+  input:
+    state_code: NY
+    age: 60.5
+    taxable_pension_income: 24_000
+    ny_pension_income_before_exclusion_age: 6_000
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Separate ineligible and early payments both reduce qualifying income
+  period: 2025
+  input:
+    state_code: NY
+    age: 60
+    taxable_pension_income: 24_000
+    ny_pension_exclusion_nonqualifying_income: 5_000
+    ny_pension_income_before_exclusion_age: 6_000
+  output:
+    ny_pension_exclusion: 13_000
+
+- name: Private pension remaining after the annuity combines with an IRA withdrawal
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_private_pension_income: 30_000
+    taxable_ira_distributions: 9_000
+    ny_pension_exclusion_nonqualifying_income: 25_000
+  output:
+    ny_pension_exclusion: 14_000
+
+- name: Spouses keep separate limits when one has a self-funded annuity
+  period: 2025
+  input:
+    people:
+      annuitant:
+        age: 70
+        taxable_pension_income: 36_000
+        ny_pension_exclusion_nonqualifying_income: 36_000
+      employee:
+        age: 70
+        taxable_pension_income: 40_000
+    tax_units:
+      joint: {members: [annuitant, employee]}
+    marital_units:
+      couple: {members: [annuitant, employee]}
+    households:
+      home: {members: [annuitant, employee], state_code: NY}
+  output:
+    ny_pension_exclusion: [0, 20_000]
+    ny_agi: 56_000
+
+- name: An unrelated household keeps its employer pension exclusion
+  period: 2025
+  input:
+    people:
+      annuitant:
+        age: 70
+        taxable_pension_income: 36_000
+        ny_pension_exclusion_nonqualifying_income: 36_000
+      employee:
+        age: 70
+        taxable_pension_income: 40_000
+    tax_units:
+      first: {members: [annuitant]}
+      second: {members: [employee]}
+    households:
+      first: {members: [annuitant], state_code: NY}
+      second: {members: [employee], state_code: NY}
+  output:
+    ny_pension_exclusion: [0, 20_000]
+    ny_agi: [36_000, 20_000]
