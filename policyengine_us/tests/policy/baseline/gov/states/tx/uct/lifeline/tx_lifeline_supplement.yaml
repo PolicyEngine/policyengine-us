@@ -788,3 +788,62 @@
     is_lifeline_eligible:
       2026: [false, false, false, false]
     tx_lifeline_supplement: [3.5, 0, 3.5, 3.5]
+
+# 150% of the 2026 guideline for one person: 1.5 x $15,960 = $23,940. The limit
+# is inclusive. A zero for SNAP keeps out its higher Texas income limit.
+- name: Texas Lifeline supplement a cent below, at and above the income limit
+  period: 2026-01
+  input:
+    people:
+      cent_below:
+        age:
+          2026: 35
+        employment_income:
+          2026: 23_939.99
+      at_limit:
+        age:
+          2026: 35
+        employment_income:
+          2026: 23_940
+      cent_above:
+        age:
+          2026: 35
+        employment_income:
+          2026: 23_940.01
+    tax_units:
+      tax_unit1:
+        members: [cent_below]
+      tax_unit2:
+        members: [at_limit]
+      tax_unit3:
+        members: [cent_above]
+    spm_units:
+      spm_unit1:
+        members: [cent_below]
+        snap:
+          2026: 0
+      spm_unit2:
+        members: [at_limit]
+        snap:
+          2026: 0
+      spm_unit3:
+        members: [cent_above]
+        snap:
+          2026: 0
+    households:
+      household1:
+        members: [cent_below]
+        state_code:
+          2026: TX
+      household2:
+        members: [at_limit]
+        state_code:
+          2026: TX
+      household3:
+        members: [cent_above]
+        state_code:
+          2026: TX
+  output:
+    tx_lifeline_eligible:
+      2026: [true, true, false]
+    tx_lifeline_supplement: [3.5, 3.5, 0]
