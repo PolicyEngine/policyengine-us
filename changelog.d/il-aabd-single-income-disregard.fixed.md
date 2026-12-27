@@ -1,1 +1,1 @@
-Corrected how Illinois AABD Cash, HBWD and HBIS apply the earnings exemption and a single $25 disregard. HBWD now counts unearned receipts separately from losses and uses any remaining disregard for eligibility while keeping gross unearned income for premiums.
+Corrected how Illinois AABD Cash, HBWD and HBIS apply the earnings exemption first, then share one $25 disregard between wages and unearned income before deducting work expenses. HBWD uses the ordinary earnings schedule for blind workers too. Losses from one unearned income source no longer offset other receipts.
