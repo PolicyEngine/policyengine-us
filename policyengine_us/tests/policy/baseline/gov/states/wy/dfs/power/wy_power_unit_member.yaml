@@ -47,20 +47,20 @@
   input:
     people:
       parent:
-        age: 35
-        employment_income_before_lsr: 9_600
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 9_600}
       spouse:
-        age: 36
-        employment_income_before_lsr: 8_400
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 8_400}
         ssi: {2026-07: 100}
       child:
-        age: 8
+        age: {2026: 8}
     tax_units:
       joint: {members: [parent, spouse, child]}
     spm_units:
       unit: {members: [parent, spouse, child]}
     households:
-      household: {members: [parent, spouse, child], state_code: WY}
+      household: {members: [parent, spouse, child], state_code: {2026: WY}}
   output:
     # Code S, size two, only the parent's $800 less $600 counts.
     wy_power_countable_income: 200
@@ -69,8 +69,8 @@
 - name: All members receive SSI
   period: 2026-07
   input:
-    state_code: WY
-    age: 8
+    state_code: {2026: WY}
+    age: {2026: 8}
     ssi: {2026-07: 100}
   output:
     wy_power_payment_standard: 0

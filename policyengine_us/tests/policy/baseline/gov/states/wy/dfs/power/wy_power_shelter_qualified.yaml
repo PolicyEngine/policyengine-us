@@ -2,13 +2,13 @@
   period: 2026-02
   input:
     people:
-      parent: {age: 35}
-      child: {age: 8}
-      other_parent: {age: 35}
-      other_child: {age: 8}
+      parent: {age: {2026: 35}}
+      child: {age: {2026: 8}}
+      other_parent: {age: {2026: 35}}
+      other_child: {age: {2026: 8}}
     households:
-      first: {members: [parent, child], state_code: WY}
-      second: {members: [other_parent, other_child], state_code: WY}
+      first: {members: [parent, child], state_code: {2026: WY}}
+      second: {members: [other_parent, other_child], state_code: {2026: WY}}
     spm_units:
       first:
         members: [parent, child]
@@ -36,8 +36,8 @@
 - name: A change next month leaves June on the subsidized schedule
   period: 2026-06
   input:
-    state_code: WY
-    spm_unit_size: 2
+    state_code: {2026: WY}
+    spm_unit_size: {2026: 2}
     receives_housing_assistance: {2026: true}
     wy_power_shelter_qualified: {2026-06: false, 2026-07: true}
   output:
@@ -48,15 +48,15 @@
   input:
     people:
       parent:
-        age: 35
-        employment_income_before_lsr: 12_000
-        rent: 9_600
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 12_000}
+        rent: {2026: 9_600}
       child:
-        age: 8
+        age: {2026: 8}
     spm_units:
       unit: {members: [parent, child]}
     households:
-      household: {members: [parent, child], state_code: WY}
+      household: {members: [parent, child], state_code: {2026: WY}}
   output:
     # July Table II less earnings above the individual disregard.
     wy_power: 482  # 882 - (1,000 - 600)
