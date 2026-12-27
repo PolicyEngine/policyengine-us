@@ -103,8 +103,13 @@ def unit_places(person, period, parameters):
     unit is one caretaker (DSSM 3028.2(6)).
 
     The third is which open places can turn the result around when there is
-    income. Without a child in the unit or beside a grown child who is left
-    out, any open place can change the result.
+    income. Without a child in the unit, it is every adult's. Beside a grown child
+    who is left out, it is that of a person of 19 or older whose parent could be in
+    the family, and that of an adult who isn't a parent because every child has
+    two parent ids that name others.
+
+    The fourth identifies grown children without SSI. When one has income,
+    leaving them out while counting an unrelated adult can create a grant.
     """
     year = period.this_year
     unit = person.spm_unit
@@ -156,6 +161,7 @@ def unit_places(person, period, parameters):
     settled = (is_parent | is_spouse | due_soon) & has_child
     is_open = is_adult & ~left_out & has_another_adult & ~settled
     beside_grown_child = unit.any(grown_child & ~receives_ssi)
+    could_be_grown_child = (age >= limit.student) & has_older_relative
     has_both_ids = (person("parent_1_id", year) != 0) & (
         person("parent_2_id", year) != 0
     )
@@ -171,8 +177,10 @@ def unit_places(person, period, parameters):
     )
     left_out |= unrelated
     is_open &= ~unrelated
-    may_mislead = is_open & (~has_child | beside_grown_child)
-    return left_out, is_open, may_mislead
+    may_mislead = is_open & (
+        ~has_child | ((could_be_grown_child | is_no_parent) & beside_grown_child)
+    )
+    return left_out, is_open, may_mislead, grown_child & ~receives_ssi
 
 
 def has_tanf_income(person, period):
@@ -186,7 +194,9 @@ def calculated_member(person, period, parameters):
     # counts as a member, so that a run for 2011 can read the earlier months.
     if period.start < (2011, 10, 1):
         return np.ones(person.count, dtype=bool)
-    left_out, is_open, may_mislead = unit_places(person, period, parameters)
+    left_out, is_open, may_mislead, grown_child = unit_places(
+        person, period, parameters
+    )
     unit = person.spm_unit
     # Without income of these people, a smaller unit can only bring the grant
     # closer to the manual's amount. With it, the result can also be farther
@@ -196,7 +206,7 @@ def calculated_member(person, period, parameters):
     # The months of the disregard don't start again in this family either.
     has_month = person("de_tanf_earned_income_disregard_month", period) > 0
     everybody_counts = (unit.any(may_mislead) & unit.any(has_income)) | (
-        unit.any(is_open) & unit.any(has_month)
+        unit.any(is_open) & unit.any(has_month | (grown_child & has_income))
     )
     # DSSM 4004.2(4) uses care as paid. Charges before subsidies can't
     # allocate a smaller family payment between members and nonmembers.
@@ -257,7 +267,7 @@ class de_tanf_is_assistance_unit_member(Variable):
         "younger could be their own. For a brother or sister of that child, "
         "enter the same parent id for both of them, or an "
         "own_children_in_household of the parent that counts both. A parent who "
-        "is less than 15 years older than the child needs an entry: the child's "
+        "is less than 15 years older than the child may need an entry: the child's "
         "parent id, or an own_children_in_household of the parent. Everybody "
         "else counts except an unmarried nonparent beside a parent on SSI "
         "when both parents of every child are identified. Otherwise a partner, a "

@@ -10,7 +10,7 @@ def has_open_place(spm_unit, period, parameters):
     # The first modeled grant is for October 2011.
     if period.start < (2011, 10, 1):
         return np.zeros(spm_unit.count, dtype=bool)
-    _, is_open, _ = unit_places(spm_unit.members, period, parameters)
+    _, is_open, _, _ = unit_places(spm_unit.members, period, parameters)
     return spm_unit.any(is_open)
 
 
