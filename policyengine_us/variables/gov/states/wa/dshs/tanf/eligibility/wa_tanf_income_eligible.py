@@ -145,14 +145,16 @@ def _support_comes_off(spm_unit, period, parameters):
 def get_wa_loss_keeps_grant(spm_unit, period, parameters):
     """Whether a family with a business loss keeps the grant for everybody.
 
-    A loss doesn't lower a person's other earnings (WAC 388-450-0085(4)). The wages
-    of a student of 19 or 20 don't count, and a child on SSI is outside the unit. The
+    A loss doesn't lower a person's other earnings (WAC 388-450-0085(4)). Somebody on
+    SSI is outside the unit, and so are most grown children and their wages. The
     model still has other errors, and a loss that counts can make up for one of them.
     If some of this changes and the rest doesn't, the grant can move far away from
-    the rules. So next to a child or another dependent on SSI, and next to a student
-    of 19 or 20 with wages, all of it stays: the standard for everybody, less
-    everybody's income after the loss. This holds in every month, and for students in
-    secondary school full time or part time.
+    the rules. So all of it stays in two homes: where anybody gets SSI, and where
+    somebody too old for a child in TANF has income and is neither the head nor the
+    head's spouse. That is somebody of 19 or older, or of 18 without full-time school.
+    The grant is then the standard for everybody, less everybody's income after the
+    loss. This holds in every month, for TANF, SFA and RCA. SFA still leaves out the
+    wages of a student of 19 or 20.
     """
     person = spm_unit.members
     # The lists of income sources start in July 2010. An entered total of somebody's
@@ -164,19 +166,31 @@ def get_wa_loss_keeps_grant(spm_unit, period, parameters):
     has_loss = spm_unit.any(max_(after_losses, 0) < without_losses)
     if not np.any(has_loss):
         return has_loss
+    has_income = (without_losses > 0) | (
+        person("tanf_gross_unearned_income", period) > 0
+    )
+    another_adult = (
+        ~_has_age_of_child(person, period, parameters)
+        & has_income
+        & ~_is_head_or_spouse(person, period)
+    )
+    return has_loss & spm_unit.any(get_wa_on_ssi(person, period) | another_adult)
+
+
+def _is_head_or_spouse(person, period):
+    """Whether somebody is the head of the family or the head's husband or wife.
+
+    If nobody is entered as the head, the oldest member is the head, and among
+    several of the same age the first one.
+    """
     year = period.this_year
-    p = parameters(period).gov.states.wa.dshs.sfa.student_pathway
+    spm_unit = person.spm_unit
+    entered = person("is_household_head", year)
     age = person("age", year)
-    dependent = person("is_tax_unit_dependent", year) | (
-        age < p.age_eligible.thresholds[-1]
-    )
-    working_student = (
-        p.age_eligible.calc(age)
-        & person("is_in_secondary_school", year)
-        & (without_losses > 0)
-    )
-    next_to_loss = (get_wa_on_ssi(person, period) & dependent) | working_student
-    return has_loss & spm_unit.any(next_to_loss & ~_is_unit_caretaker(person, period))
+    index = np.arange(person.count)
+    oldest = where(age == spm_unit.max(age), index, person.count)
+    head = where(spm_unit.any(entered), entered, index == spm_unit.min(oldest))
+    return person.marital_unit.any(head)
 
 
 def _keeps_losses(spm_unit, period, parameters):
@@ -186,7 +200,7 @@ def _keeps_losses(spm_unit, period, parameters):
     support paid or care costs, or before August 2024 for somebody on SSI. Without
     the loss, a right grant could become too low. The loss also stays where the
     whole grant waits for an entry, where a student's wages go on counting, and next
-    to a child on SSI or a student with wages.
+    to anybody on SSI or another adult with income.
     """
     support, care = _support_and_care_costs(spm_unit, period)
     pays = (support > 0) | (care > 0)
@@ -378,12 +392,8 @@ def _after_earned_income_disregards(gross_earned, period, parameters):
     return remainder * (1 - p.rate)
 
 
-def _is_child_in_unit(person, period, parameters):
-    """Whether somebody is in the unit as a child (WAC 388-404-0005).
-
-    A parent or another caretaker is not, at any age. Somebody on SSI is outside
-    the unit.
-    """
+def _has_age_of_child(person, period, parameters):
+    """Whether somebody is young enough for a child (WAC 388-404-0005(1))."""
     year = period.this_year
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     # Like wa_tanf_demographic_eligible, assume full-time attendance until
@@ -392,10 +402,19 @@ def _is_child_in_unit(person, period, parameters):
     student = person("is_in_secondary_school", year) & (
         full_time | person("is_disabled", year)
     )
-    young_enough = person("age", year) < where(student, p.student, p.non_student)
+    return person("age", year) < where(student, p.student, p.non_student)
+
+
+def _is_child_in_unit(person, period, parameters):
+    """Whether somebody is in the unit as a child (WAC 388-404-0005).
+
+    A parent or another caretaker is not, at any age. Somebody on SSI is outside
+    the unit.
+    """
+    young_enough = _has_age_of_child(person, period, parameters)
     return (
         (young_enough | person("wa_sfa_student_pathway_eligible", period))
-        & ~person("is_parent", year)
+        & ~person("is_parent", period.this_year)
         & ~_is_unit_caretaker(person, period)
         & ~get_wa_left_out_for_ssi(person, period, parameters)
     )

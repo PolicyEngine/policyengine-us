@@ -400,3 +400,28 @@
     # The model's standards start in 2015. Nobody else lives here, so nothing comes
     # off the income for a person who can't get RCA.
     wa_rca: 305
+
+- name: A refugee with a business loss who pays support, with a spouse on SSI, in July 2024
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_loss: &refugee_who_pays {age: {2024: 45}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, employment_income_before_lsr: {2024: 13_656}, self_employment_income_before_lsr: {2024: -7_920}, child_support_expense: {2024: 12}}
+      spouse_1: &refugee_with_ssi {age: {2024: 44}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, is_disabled: {2024: true}, receives_ssi: true, ssi: 943}
+      without_loss: {<<: *refugee_who_pays, self_employment_income_before_lsr: {2024: 0}}
+      spouse_2: *refugee_with_ssi
+    marital_units:
+      with_loss: {members: [with_loss, spouse_1]}
+      without_loss: {members: [without_loss, spouse_2]}
+    spm_units:
+      with_loss: {members: [with_loss, spouse_1]}
+      without_loss: {members: [without_loss, spouse_2]}
+    households:
+      with_loss: {members: [with_loss, spouse_1], state_code: {2024: WA}}
+      without_loss: {members: [without_loss, spouse_2], state_code: {2024: WA}}
+  output:
+    # The loss doesn't count (WAC 388-450-0085(4)). Until July 2024, WAC
+    # 388-450-0130(2) took the $450 for one person off the income: $1,138 / 2 - $450 =
+    # $119, and $450 - $119 = $331. With the loss of $660 and everybody in the unit
+    # it is the same: $570 - ($1,138 - $660) / 2 = $331.
+    wa_rca: [331, 331]

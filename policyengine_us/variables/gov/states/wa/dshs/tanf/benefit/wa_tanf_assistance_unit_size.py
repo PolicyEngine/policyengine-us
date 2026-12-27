@@ -67,8 +67,8 @@ def get_wa_parent_on_ssi_is_open(spm_unit, period, parameters):
 def get_wa_ssi_applies(person, period, parameters):
     """Whether somebody is on SSI and the family doesn't keep its earlier grant.
 
-    Then the person's immigration status and savings don't count. With a business
-    loss next to a child on SSI or a working student, everybody counts.
+    Then the person's immigration status and savings don't count. If a business loss
+    lowers somebody's other earnings, everybody counts.
     """
     # This file imports the other one.
     from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
@@ -145,8 +145,7 @@ class wa_tanf_assistance_unit_size(Variable):
         "dependent of 21 or older on SSI, who has other income, could be the parent "
         "of a child in the family. Parent ids or own_children_in_household show "
         "whether that is so. Everybody also counts if a business loss lowers "
-        "somebody's earnings and a child or another dependent gets SSI, or a student "
-        "of 19 or 20 in secondary school has wages."
+        "somebody's other earnings."
     )
     definition_period = MONTH
     defined_for = StateCode.WA

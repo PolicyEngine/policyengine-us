@@ -20,7 +20,8 @@ def _spouse_didnt_apply(spm_unit, period, parameters):
     """Whether the rule for a spouse who didn't apply covers a couple.
 
     It is WAC 388-450-0130(2), until July 2024. For a spouse without an eligible
-    immigration status, WAC 388-450-0106 and 388-450-0116 held instead.
+    immigration status, WAC 388-450-0106 and 388-450-0116 held instead. A couple
+    that keeps the grant for everybody next to a business loss gets no deduction.
     """
     in_effect = parameters(period).gov.states.wa.dshs.rca.one_person_standard_for_spouse
     person = spm_unit.members
@@ -35,6 +36,7 @@ def _spouse_didnt_apply(spm_unit, period, parameters):
         & (spm_unit("spm_unit_size", period.this_year) == 2)
         & (spm_unit.sum(recipient) == 1)
         & spm_unit.any(didnt_apply)
+        & ~get_wa_loss_keeps_grant(spm_unit, period, parameters)
     )
 
 
