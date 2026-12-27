@@ -3,9 +3,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
 )
 
-# A modelling choice, not a rule of the manual: from this many years below the head's
-# age, someone whom no entry calls the spouse can be the head's grown child.
-GROWN_CHILD_AGE_GAP = 15
+# A modelling choice, not a rule of the manual: from this many years between two adults
+# whom no entry calls a couple, one can be the other's parent.
+PARENT_AGE_GAP = 15
 
 
 class ca_tanf_has_other_adult(Variable):
@@ -20,8 +20,8 @@ class ca_tanf_has_other_adult(Variable):
         "high already. Its grant doesn't get an increase during the year. Parent ids "
         "name the parents. Without ids, the only adult or married couple in the "
         "child's tax unit counts as the parents. Two unmarried parents need ids. If "
-        "only their ages suggest a couple, someone at least 15 years younger than the "
-        "tax unit's head can be a grown child, so that unit counts another adult too."
+        "only their ages suggest a couple and the two are at least 15 years apart, one "
+        "can be the other's parent, so that unit counts another adult too."
     )
     definition_period = YEAR
     defined_for = StateCode.CA
@@ -63,14 +63,13 @@ class ca_tanf_has_other_adult(Variable):
         parent = parent | (presumed & oldest)
 
         spouse = person("ssi_co_resident_spouse_index", period)
-        # Someone much younger than the head can be a grown child instead of a spouse.
-        head = person("is_tax_unit_head", period)
-        years_below_head = where(head, age - age[spouse], age[spouse] - age)
-        can_be_grown_child = person.marital_unit(
+        # Two adults far apart in age can be a parent and a grown child instead.
+        years_apart = np.abs(age - age[spouse])
+        can_be_parent_and_child = person.marital_unit(
             "is_couple_inferred_from_ages", period
-        ) & (years_below_head >= GROWN_CHILD_AGE_GAP)
+        ) & (years_apart >= PARENT_AGE_GAP)
         married_to_parent = (
-            (spouse >= 0) & parent[spouse] & ~not_parent & ~can_be_grown_child
+            (spouse >= 0) & parent[spouse] & ~not_parent & ~can_be_parent_and_child
         )
         # Without a child, the unit is the pregnant person alone (MPP 82-836.1).
         belongs = where(
