@@ -1,0 +1,1 @@
+Ohio's HEAP pays its higher amount when `is_permanently_and_totally_disabled` or `is_disabled` is true for a member. Before, an entry of the first one for anybody, a false included, made the model ignore `is_disabled` for everybody. policyengine.org stores blank entries as false, so a home with a disabled member would get the lower amount there.

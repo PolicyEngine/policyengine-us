@@ -6,11 +6,10 @@ class is_permanently_and_totally_disabled(Variable):
     entity = Person
     label = "Is permanently and totally disabled"
     documentation = (
-        "Whether the person has a permanent and total disability. If you "
-        "enter this for anybody, enter it for every person with a "
-        "disability: a person without an entry then counts as not "
-        "permanently and totally disabled. An entry carries into later years "
-        "unless they have their own. When nobody in the simulation has an entry "
-        "for the year or an earlier one, Ohio HEAP uses is_disabled instead."
+        "Whether the person has a permanent and total disability. Enter it "
+        "for every person who has one: a person without an entry counts as "
+        "not permanently and totally disabled. An entry carries into later "
+        "years unless they have their own. Ohio HEAP counts a person as "
+        "disabled if either this or is_disabled is true."
     )
     definition_period = YEAR
