@@ -23,7 +23,9 @@ class reported_qualified_business_tips(Variable):
         "corporation total, or in self-employment earnings, next to a reported "
         "S corporation loss. It also takes an S corporation's health plan off "
         "the profit of the person's other business. If that other business or "
-        "the partnership paid the tips, enter them up to its own net income. "
+        "the partnership paid the tips, check who received the statement. "
+        "With an S corporation loss and no separate positive profit, a "
+        "partnership total or K-1 earnings cannot raise the limit. "
         "Enter zero when a business with a loss paid all the tips and another "
         "business made a profit. "
         "Treasury says that a partner can't deduct tips when the payer's "
@@ -34,7 +36,8 @@ class reported_qualified_business_tips(Variable):
         "model's own limit, but it can't exceed the business tips. Without "
         "that input, the model can't tell whether a job paid the other tips. "
         "This amount can then raise the tips that count, but not lower them, "
-        "so an entry of zero changes nothing. "
+        "so an entry of zero changes nothing. For example, farm profit may "
+        "still cover tips from a sole proprietorship with a loss. "
         "A negative value means the amount is unknown."
     )
     reference = (

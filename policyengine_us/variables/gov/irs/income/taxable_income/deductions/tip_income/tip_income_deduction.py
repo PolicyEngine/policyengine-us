@@ -34,6 +34,15 @@ def limit_self_employment_tips(person, period, tips):
     # split, an entered reported_qualified_business_tips replaces it.
     after_limits = person("reported_qualified_business_tips", period)
     reported = person("self_employment_tip_income", period)
+    # A partnership's statement cannot support a partner's deduction under
+    # section 224(a). With only an S corporation loss and evidence of a
+    # partnership, keep the ordinary limit even if a positive amount was entered.
+    partnership_only = (
+        (s_corp < 0)
+        & ((earnings > 0) | (combined > s_corp))
+        & (profit == 0)
+    )
+    after_limits = where(partnership_only, 0, after_limits)
     net_income = where(
         (after_limits >= 0) & (reported >= 0),
         after_limits,

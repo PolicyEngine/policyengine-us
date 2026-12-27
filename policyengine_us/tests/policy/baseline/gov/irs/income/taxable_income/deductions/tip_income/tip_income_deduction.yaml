@@ -1571,7 +1571,7 @@
     # max(0, 4,000 - 282.59 - 4,000) = 0.
     tip_income_deduction: 0
 
-- name: The combined total shows the partnership's profit behind an S corporation loss.
+- name: A combined profit does not transfer the partnership's statement to a partner.
   period: 2025
   input:
     age: 38
@@ -1584,9 +1584,9 @@
     reported_qualified_business_tips: 500
     state_code: TX
   output:
-    # The partnership paid the tips. It earned 1,800 - (-200) = 2,000. Less its
-    # 141.30 of deductible self-employment tax, 1,858.70 covers all 500.
-    tip_income_deduction: 500
+    # Section 224(a), 91 FR 19035. The partnership received the statement,
+    # so the partner has no personal tips. The corporation's loss adds $0.
+    tip_income_deduction: 0
 
 - name: Without the reported amount, an S corporation loss next to a combined total leaves no limit.
   period: 2025
@@ -1632,7 +1632,7 @@
     # max(0, -1,000) = 0. The partnership may have paid the tips.
     tip_income_deduction: 0
 
-- name: K-1 earnings show the partnership's profit next to an S corporation loss.
+- name: K-1 earnings do not transfer the partnership's tips to a partner.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1645,9 +1645,9 @@
     reported_qualified_business_tips: 1_858.70
     state_code: TX
   output:
-    # The partnership paid the tips:
-    # min(2,100, 2,000 - (2,000 × 92.35% × 15.3% / 2)) = 1,858.70.
-    tip_income_deduction: 1_858.70
+    # Section 224(a), 91 FR 19035. The partnership received the statement,
+    # so the partner has no personal tips. The corporation's loss adds $0.
+    tip_income_deduction: 0
 
 - name: Without the reported amount, K-1 earnings next to an S corporation loss leave no limit.
   period: 2025
@@ -1660,8 +1660,7 @@
     tip_income: 2_100
     state_code: TX
   output:
-    # max(0, -200) = 0. The law allows 0 if the S corporation paid the tips and
-    # 1,858.70 if the partnership did.
+    # Neither the loss nor a statement issued to the partnership allows tips.
     tip_income_deduction: 0
 
 - name: Tips that the S corporation with the loss paid don't count once that is reported.
@@ -1673,6 +1672,7 @@
     s_corp_income: -200
     partnership_self_employment_net_earnings: 2_000
     tip_income: 2_100
+    self_employment_tip_income: 2_100
     reported_qualified_business_tips: 0
     state_code: TX
   output:
@@ -1696,7 +1696,7 @@
     # The S corporation paid the tips: min(14,000, max(0, -200)) = 0.
     tip_income_deduction: 0
 
-- name: Reported tips settle a partnership's profit next to an S corporation loss.
+- name: A partner cannot claim the partnership's tips beside a corporate loss.
   period: 2025
   input:
     age: 40
@@ -1710,9 +1710,9 @@
     reported_qualified_business_tips: 14_000
     state_code: TX
   output:
-    # The partnership paid the tips:
-    # min(14,000, 16,000 - (16,000 × 92.35% × 15.3% / 2)) = 14,000.
-    tip_income_deduction: 14_000
+    # Section 224(a), 91 FR 19035. The partnership received the statement,
+    # so the partner has no personal tips. The corporation's loss adds $0.
+    tip_income_deduction: 0
 
 - name: Without the reported amount, larger K-1 earnings next to an S corporation loss leave no limit.
   period: 2025
@@ -1727,8 +1727,7 @@
     self_employment_tip_income: 14_000
     state_code: TX
   output:
-    # max(0, -200) = 0. The entries don't say who paid the tips. If the
-    # partnership did, the law allows 14,000.
+    # The loss allows $0. A statement issued to the partnership also allows $0.
     tip_income_deduction: 0
 
 - name: Reported tips settle a partnership's loss behind a combined total.
@@ -1828,7 +1827,7 @@
     # 2,000 - (3,000 × 92.35% × 15.3% / 2) = 1,788.06.
     tip_income_deduction: 1_788.06
 
-- name: A reported S corporation loss shows the partnership's profit behind a combined loss.
+- name: A combined loss can hide partnership profit but cannot establish personal tips.
   period: 2026
   input:
     age: 38
@@ -1841,9 +1840,9 @@
     reported_qualified_business_tips: 2_500
     state_code: TX
   output:
-    # The partnership paid the tips. It earned -2,000 - (-5,000) = 3,000.
-    # min(2,500, 3,000 - 211.94) = 2,500.
-    tip_income_deduction: 2_500
+    # Section 224(a), 91 FR 19035. The partnership received the statement,
+    # so the partner has no personal tips. The corporation's loss adds $0.
+    tip_income_deduction: 0
 
 - name: Without the reported amount, an S corporation loss behind a combined loss leaves no limit.
   period: 2026
@@ -1860,7 +1859,7 @@
     # max(0, -5,000) = 0. The S corporation may have paid the tips.
     tip_income_deduction: 0
 
-- name: The combined total less the S corporation loss counts before higher K-1 earnings.
+- name: Neither the combined total nor higher K-1 earnings establish personal tips.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1874,9 +1873,9 @@
     reported_qualified_business_tips: 358.70
     state_code: TX
   output:
-    # The partnership paid the tips. It earned 300 - (-200) = 500, whatever its
-    # K-1 earnings: 500 - 141.30 = 358.70.
-    tip_income_deduction: 358.70
+    # Section 224(a), 91 FR 19035. The partnership received the statement,
+    # so the partner has no personal tips. The corporation's loss adds $0.
+    tip_income_deduction: 0
 
 - name: Without the reported amount, an S corporation loss next to higher K-1 earnings leaves no limit.
   period: 2025
@@ -1924,9 +1923,9 @@
         members: [shareholder]
         state_code: TX
   output:
-    # The partnership paid the partner's tips. It earned 1,800 - (-200) = 2,000.
-    # The shareholder reports a loss and no other income.
-    tip_income_deduction: [500, 0]
+    # Section 224(a), 91 FR 19035. The partnership received the statement,
+    # so the partner has no personal tips. The corporation's loss adds $0.
+    tip_income_deduction: [0, 0]
 
 - name: Without the reported amount, neither family has a limit above zero.
   period: 2025
@@ -2430,7 +2429,7 @@
     # max(0, -1,000) = 0. K-1 earnings aren't added to a separate S corporation loss.
     tip_income_deduction: 0
 
-- name: Reported tips count a partner's tips as the Form 1040 instructions do.
+- name: A partner cannot count tips on the partnership's statement even when reported.
   period: 2025
   input:
     age: 38
@@ -2443,9 +2442,9 @@
     reported_qualified_business_tips: 3_000
     state_code: TX
   output:
-    # min(3,000, 6,000 - (6,000 × 92.35% × 15.3% / 2)) = 3,000. Treasury allows 0 if the
-    # payer's statement went to the partnership (91 FR 19035).
-    tip_income_deduction: 3_000
+    # Section 224(a), 91 FR 19035. The partnership received the statement,
+    # so the partner has no personal tips. The corporation's loss adds $0.
+    tip_income_deduction: 0
 
 - name: An entry of zero leaves out a partner's tips as Treasury reads the law.
   period: 2025
