@@ -282,3 +282,48 @@
     il_ccap_table_b_applies:
       2026-09: [true, true, true, false]
       2026-10: [true, true, false, false]
+
+- name: Case 12, one family's September age doesn't change an unrelated family.
+  period: 2026
+  input:
+    people:
+      entered:
+        age: 5
+        monthly_age: {2026-09: 4.92, 2026-10: 5, 2026-11: 5.08}
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4
+      still_four:
+        age: 5
+        monthly_age: {2026-10: 4.88, 2026-11: 4.97}
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4
+      yearly_only:
+        age: 5
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4
+      older_than_yearly_age:
+        age: 4
+        monthly_age: {2026-10: 5.3, 2026-11: 5.38}
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4
+    spm_units:
+      a: {members: [entered]}
+      b: {members: [still_four]}
+      c: {members: [yearly_only]}
+      d: {members: [older_than_yearly_age]}
+    households:
+      a: {members: [entered], state_code: IL}
+      b: {members: [still_four], state_code: IL}
+      c: {members: [yearly_only], state_code: IL}
+      d: {members: [older_than_yearly_age], state_code: IL}
+  output:
+    # The first child was younger than 5 in September. The second still is in
+    # November. The third has only a yearly age of 5. The fourth is 5.3 in
+    # October, so was at least 5 in September.
+    il_ccap_table_b_applies:
+      2026-10: [false, false, true, true]
+      2026-11: [false, false, true, true]

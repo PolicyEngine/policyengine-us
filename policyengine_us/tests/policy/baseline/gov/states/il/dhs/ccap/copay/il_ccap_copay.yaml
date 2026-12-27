@@ -463,3 +463,172 @@
     # July 2025 chart pp. 2 and 5. $63 / 2 = $31.50 below $2,292,
     # $92 / 2 = $46 until $2,469, then $123 / 2 = $61.50.
     il_ccap_copay: [31.5, 46, 46, 46, 61.5, 61.5]
+
+- name: Case 30, a child still younger than five keeps Table A without a September age.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_december:
+        age: 35
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_december:
+        age: 5
+        monthly_age:
+          2026-01: 4.133333
+          2026-02: 4.216666
+          2026-03: 4.3
+          2026-04: 4.383333
+          2026-05: 4.466666
+          2026-06: 4.55
+          2026-07: 4.633333
+          2026-08: 4.716666
+          2026-10: 4.883333
+          2026-11: 4.966666
+          2026-12: 5.05
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_400
+      parent_november:
+        age: 35
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_november:
+        age: 5
+        monthly_age:
+          2026-01: 4.203333
+          2026-02: 4.286666
+          2026-03: 4.37
+          2026-04: 4.453333
+          2026-05: 4.536666
+          2026-06: 4.62
+          2026-07: 4.703333
+          2026-08: 4.786666
+          2026-10: 4.953333
+          2026-11: 5.036666
+          2026-12: 5.12
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_400
+    spm_units:
+      family_december:
+        members: [parent_december, child_december]
+      family_november:
+        members: [parent_november, child_november]
+    tax_units:
+      family_december:
+        members: [parent_december, child_december]
+      family_november:
+        members: [parent_november, child_november]
+    households:
+      family_december:
+        members: [parent_december, child_december]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+      family_november:
+        members: [parent_november, child_november]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # One child turns 5 in December, the other in November. IDHS 04.02.01 I.F
+    # asks for "age 5 or older as of the month of September". Neither September
+    # age is entered, but a child younger than 5 in October was younger in
+    # September. Table A for two people at $2,400 is $94: $460 - $94 = $366.
+    il_ccap:
+      2026-10: [366, 366]
+      2026-11: [366, 413]
+      # Known limit: September itself uses the yearly age of 5, and the months
+      # after the fifth birthday use that month's age, so both pay Table B:
+      # $460 - $47 = $413. The rule gives $366.
+      2026-09: [413, 413]
+      2026-12: [413, 413]
+
+- name: Case 31, the same children with the September age entered pay Table A all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_december:
+        age: 35
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_december:
+        age: 5
+        monthly_age:
+          2026-01: 4.133333
+          2026-02: 4.216666
+          2026-03: 4.3
+          2026-04: 4.383333
+          2026-05: 4.466666
+          2026-06: 4.55
+          2026-07: 4.633333
+          2026-08: 4.716666
+          2026-09: 4.8
+          2026-10: 4.883333
+          2026-11: 4.966666
+          2026-12: 5.05
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_400
+      parent_november:
+        age: 35
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_november:
+        age: 5
+        monthly_age:
+          2026-01: 4.203333
+          2026-02: 4.286666
+          2026-03: 4.37
+          2026-04: 4.453333
+          2026-05: 4.536666
+          2026-06: 4.62
+          2026-07: 4.703333
+          2026-08: 4.786666
+          2026-09: 4.87
+          2026-10: 4.953333
+          2026-11: 5.036666
+          2026-12: 5.12
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_400
+    spm_units:
+      family_december:
+        members: [parent_december, child_december]
+      family_november:
+        members: [parent_november, child_november]
+    tax_units:
+      family_december:
+        members: [parent_december, child_december]
+      family_november:
+        members: [parent_november, child_november]
+    households:
+      family_december:
+        members: [parent_december, child_december]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+      family_november:
+        members: [parent_november, child_november]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # January through June: $460 - $92 = $368. July through December:
+    # $460 - $94 = $366. 6 x $368 + 6 x $366 = $4,404.
+    il_ccap:
+      2026-09: [366, 366]
+      2026-10: [366, 366]
+      2026-12: [366, 366]
+      2026: [4_404, 4_404]

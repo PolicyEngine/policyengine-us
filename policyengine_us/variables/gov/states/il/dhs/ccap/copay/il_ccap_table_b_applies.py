@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import monthly_age_entered_in_month
 from policyengine_us.variables.gov.states.il.dhs.ccap.rates.il_ccap_care_duration import (
     ILCCAPCareDuration,
 )
@@ -12,8 +13,9 @@ class il_ccap_table_b_applies(Variable):
     documentation = (
         "Table B applies from September through May when every child in care "
         "is school age and approved for part-day care. The minimum age "
-        "uses September of that school year. From January through May, "
-        "a child without a reported September age uses service-month age."
+        "uses September of that school year when that age is entered. "
+        "Without it, the age in the month of care decides, so a child who is "
+        "still younger than 5 in that month keeps Table A."
     )
     defined_for = StateCode.IL
     reference = (
@@ -35,13 +37,11 @@ class il_ccap_table_b_applies(Variable):
         # IDHS 04.02.01 I.F anchors the minimum age to September.
         months_since_september = (month - int(p.start_month)) % MONTHS_IN_YEAR
         september = period.offset(-months_since_september, MONTH)
-        # A one-year situation may lack last September for some children.
-        reported = person("medicaid_ltss_monthly_age_explicit_marker", september)
-        cutoff_age = where(
-            (month >= p.start_month) | reported,
-            person("age_in_month", september),
-            service_age,
-        )
+        # Without an entered September age, use the age in the month of care. A
+        # child who is still younger than 5 then was younger in September too.
+        # For one who has turned 5 by then, the entries don't say when.
+        reported = monthly_age_entered_in_month(person, september)
+        cutoff_age = where(reported, person("age_in_month", september), service_age)
         enrolled_in_school = person("is_in_k12_school", period.this_year)
         school_age = (
             (cutoff_age >= p.school_age.minimum)
