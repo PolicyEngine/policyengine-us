@@ -1,0 +1,1 @@
+Nebraska's child care subsidy now counts at least the in-home provider hours that children's daily schedules establish and caps payment at 60 hours a week when no hours are entered. An 18-year-old with a special need is covered again when the entries identify a qualifying parent in the same SPM unit.

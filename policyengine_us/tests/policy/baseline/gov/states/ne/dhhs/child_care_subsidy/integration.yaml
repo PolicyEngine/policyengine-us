@@ -613,3 +613,168 @@
   output:
     # Each weekly hour pays $13.50 x 52 / 12 = $58.50 monthly.
     ne_child_care_subsidy: 100
+
+- name: Named mother below fee threshold, 3600 / 12
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 18, person_id: 1, parent_1_id: 2, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_full_time_student: true, pre_subsidy_childcare_expenses: 3600, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      mother: {age: 43, person_id: 2, employment_income: 18000, is_household_spouse: true}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    families:
+      family: {members: [teen, mother]}
+    spm_units:
+      family: {members: [teen, mother], spm_unit_assets: 0}
+    households:
+      family: {members: [teen, mother], state_code: NE}
+  output:
+    # 12 months x $300 after the monthly fee.
+    ne_child_care_subsidy: 3600
+
+- name: Named mother, 300 less 7% of 24000 / 12
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 18, person_id: 1, parent_1_id: 2, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_full_time_student: true, pre_subsidy_childcare_expenses: 3600, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      mother: {age: 43, person_id: 2, employment_income: 24000, is_household_spouse: true}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    families:
+      family: {members: [teen, mother]}
+    spm_units:
+      family: {members: [teen, mother], spm_unit_assets: 0}
+    households:
+      family: {members: [teen, mother], state_code: NE}
+  output:
+    # 12 months x $160 after the monthly fee.
+    ne_child_care_subsidy: 1920
+
+- name: Named mother, 300 less 7% of 30000 / 12
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 18, person_id: 1, parent_1_id: 2, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_full_time_student: true, pre_subsidy_childcare_expenses: 3600, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      mother: {age: 43, person_id: 2, employment_income: 30000, is_household_spouse: true}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    families:
+      family: {members: [teen, mother]}
+    spm_units:
+      family: {members: [teen, mother], spm_unit_assets: 0}
+    households:
+      family: {members: [teen, mother], state_code: NE}
+  output:
+    # 12 months x $125 after the monthly fee.
+    ne_child_care_subsidy: 1500
+
+- name: No named parent, inferred couple leaves no eligible child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 18, person_id: 1, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_full_time_student: true, pre_subsidy_childcare_expenses: 3600, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      mother: {age: 43, person_id: 2, employment_income: 18000, is_household_spouse: true}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+    families:
+      family: {members: [teen, mother]}
+    spm_units:
+      family: {members: [teen, mother], spm_unit_assets: 0}
+    households:
+      family: {members: [teen, mother], state_code: NE}
+  output:
+    # 12 months x $0 after the monthly fee.
+    ne_child_care_subsidy: 0
+
+- name: Named mother beside a young partner, 3720 / 12 with no fee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 18, person_id: 1, parent_2_id: 2, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_full_time_student: true, pre_subsidy_childcare_expenses: 3720, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, is_unmarried_partner_of_household_head: true}
+      mother: {age: 43, person_id: 2, employment_income: 18000}
+      partner: {age: 17, is_full_time_student: true}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+    families:
+      family: {members: [teen, mother, partner]}
+    spm_units:
+      family: {members: [teen, mother, partner], spm_unit_assets: 0}
+    households:
+      family: {members: [teen, mother, partner], state_code: NE}
+  output:
+    # 12 months x $310 after the monthly fee.
+    ne_child_care_subsidy: 3720
+
+- name: Entered hours and a named parent affect only their own families
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: 32, employment_income: 18000, is_tax_unit_head: true}
+      a_child1: {age: 7, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 6240, childcare_hours_per_day: 2, childcare_days_per_week: 5, childcare_hours_per_week: 10}
+      a_child2: {age: 4, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 6240, childcare_hours_per_day: 10, childcare_days_per_week: 1, childcare_hours_per_week: 10}
+      a_child3: {age: 5, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800, childcare_attending_days_per_month: 20}
+      j_teen: {age: 18, person_id: 1, parent_1_id: 2, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_full_time_student: true, pre_subsidy_childcare_expenses: 3600, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      j_mother: {age: 43, person_id: 2, employment_income: 18000, is_household_spouse: true}
+      h_parent: {age: 34, employment_income: 24000, is_tax_unit_head: true}
+      h_child1: {age: 3, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 31200}
+      h_child2: {age: 6, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 31200}
+      h_child3: {age: 9, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 31200}
+    tax_units:
+      a: {members: [a_parent, a_child1, a_child2, a_child3]}
+      j_teen: {members: [j_teen]}
+      j_mother: {members: [j_mother]}
+      h: {members: [h_parent, h_child1, h_child2, h_child3]}
+    marital_units:
+      a_parent: {members: [a_parent]}
+      a_child1: {members: [a_child1]}
+      a_child2: {members: [a_child2]}
+      a_child3: {members: [a_child3]}
+      j_teen: {members: [j_teen]}
+      j_mother: {members: [j_mother]}
+      h_parent: {members: [h_parent]}
+      h_child1: {members: [h_child1]}
+      h_child2: {members: [h_child2]}
+      h_child3: {members: [h_child3]}
+    families:
+      a: {members: [a_parent, a_child1, a_child2, a_child3]}
+      j: {members: [j_teen, j_mother]}
+      h: {members: [h_parent, h_child1, h_child2, h_child3]}
+    spm_units:
+      a: {members: [a_parent, a_child1, a_child2, a_child3], spm_unit_assets: 0}
+      j: {members: [j_teen, j_mother], spm_unit_assets: 0}
+      h: {members: [h_parent, h_child1, h_child2, h_child3], spm_unit_assets: 0}
+    households:
+      a: {members: [a_parent, a_child1, a_child2, a_child3], state_code: NE}
+      j: {members: [j_teen, j_mother], state_code: NE}
+      h: {members: [h_parent, h_child1, h_child2, h_child3], state_code: NE}
+  output:
+    # 1040 + 400, 3600 / 12, and 60 x 58.50.
+    ne_child_care_subsidy: [1440, 300, 3510]
