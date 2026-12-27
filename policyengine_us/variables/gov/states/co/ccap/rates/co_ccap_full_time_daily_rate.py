@@ -2,10 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_provider_type import (
     COCCAPProviderType,
 )
-from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
 from policyengine_us.variables.household.demographic.geographic.county.county_str import (
     household_county_str,
 )
+
+
+def rate_county(person, period):
+    county = household_county_str(person.household, period.this_year)
+    # Core can supply UTF-8 bytes alongside strings in an object array.
+    return np.array([c.decode("utf-8") if isinstance(c, bytes) else c for c in county])
 
 
 class co_ccap_full_time_daily_rate(Variable):
@@ -26,17 +31,11 @@ class co_ccap_full_time_daily_rate(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.co.ccap.rates
-        county = household_county_str(person.household, period.this_year)
-        # A county outside Colorado, or UNKNOWN, reads Denver's rates, as
-        # co_ccap_fpg_eligible does. A household that reports neither a
-        # county nor a county FIPS code gets Adams County, which county's
-        # formula assigns as Colorado's first county, unless another
-        # household in the simulation supplies `county`; then it gets
-        # UNKNOWN, and so Denver's rates. The tables list Colorado's 64
-        # counties only, so any other county would fail the lookup; the state
-        # suffix in each county's name picks out the ones they hold.
-        in_colorado = county_has_state_suffix(county, "CO")
-        county = np.where(in_colorado, county, "DENVER_COUNTY_CO")
+        # Keep the household county default. Unknown names, including ones
+        # ending in _CO, take Denver rates across all three provider tables.
+        county = rate_county(person, period)
+        counties = list(p.licensed_center.SCHOOL_AGE.TIER_1_2)
+        county = np.where(np.isin(county, counties), county, "DENVER_COUNTY_CO")
         tier = person("co_ccap_quality_tier", period)
         center = p.licensed_center[person("co_ccap_center_age_band", period)][tier][
             county
