@@ -1097,3 +1097,115 @@
     pell_grant_head_income_tax_paid: [2_249, 2_249]
     pell_grant_sai: [6_007, 6_008]
     pell_grant: [1_390, 1_385]
+
+- name: Couples at the lowest award for 2024-25 whose returns in cents and in whole dollars differ by a dollar
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51_841.25, 2024: 51_841.25}
+        taxable_interest_income: {2022: 703.32, 2024: 703.32}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      first_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+      second:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51_841, 2024: 51_841}
+        taxable_interest_income: {2022: 703, 2024: 703}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      second_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+    tax_units:
+      first_unit:
+        members: [first, first_spouse]
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second, second_spouse]
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_couple: {members: [first, first_spouse]}
+      second_couple: {members: [second, second_spouse]}
+    spm_units:
+      first_family: {members: [first, first_spouse]}
+      second_family: {members: [second, second_spouse]}
+    households:
+      first_home: {members: [first, first_spouse], state_code: TX}
+      second_home: {members: [second, second_spouse], state_code: TX}
+  output:
+    # Award year 2024-25, returns for 2022. The first couple enters the amounts in cents,
+    # the second as they stand on a return in whole dollars.
+    # 51,841.25 + 703.32 = 52,544.57, so 52,545. In whole dollars, 51,841 + 703 = 52,544.
+    # Both less 25,900 are in the row from 26,600, 2,784. Payroll 752 + 3,214 = 3,966.
+    # (52,545 - 2,784 - 3,966 - 27,750 - 4,730) x 50% = 6,657.50, so 6,658.
+    # 7,395 - 6,658 = 737, so 735. That is less than the lowest award of 740.
+    # (52,544 - 2,784 - 3,966 - 27,750 - 4,730) x 50% = 6,657. 7,395 - 6,657 = 738, so 740.
+    pell_grant_worksheet_in_whole_dollars: [true, true]
+    people:
+      first: {pell_grant_sai: 6_658, pell_grant: 0}
+      second: {pell_grant_sai: 6_657, pell_grant: 740}
+
+- name: Parents at the lowest award for 2024-25 whose returns in cents and in whole dollars differ by a dollar
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103_766.15, 2024: 103_766.15}
+        taxable_interest_income: {2022: 232.73, 2024: 232.73}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      first_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+      second_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103_766, 2024: 103_766}
+        taxable_interest_income: {2022: 233, 2024: 233}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      second_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+    tax_units:
+      first_unit:
+        members: [first_parent, first_child]
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second_parent, second_child]
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_parent_alone: {members: [first_parent]}
+      first_child_alone: {members: [first_child]}
+      second_parent_alone: {members: [second_parent]}
+      second_child_alone: {members: [second_child]}
+    spm_units:
+      first_family: {members: [first_parent, first_child]}
+      second_family: {members: [second_parent, second_child]}
+    households:
+      first_home: {members: [first_parent, first_child], state_code: TX}
+      second_home: {members: [second_parent, second_child], state_code: TX}
+  output:
+    # Award year 2024-25, returns for 2022. The first parent enters the amounts in cents,
+    # the second as they stand on a return in whole dollars. Both have an income of 103,999.
+    # Less 19,400, both are in the row from 84,550, 12,724. Less 2,000 for the child, 10,724.
+    # Payroll on 103,766.15 is 1,505 + 6,433.501, so 1,505 + 6,434 = 7,939.
+    # On 103,766 it is 1,505 + 6,433.492, so 1,505 + 6,433 = 7,938.
+    # 103,999 - 10,724 - 7,939 - 51,960 - 4,730 = 28,646.
+    # 2024-25 Table C6: 5,832 + 2,846 x 29% = 6,657.34, so 6,657. 7,395 - 6,657 = 738, so 740.
+    # With payroll of 7,938: 5,832 + 2,847 x 29% = 6,657.63, so 6,658. 7,395 - 6,658 = 737,
+    # so 735. That is less than the lowest award of 740.
+    pell_grant_worksheet_in_whole_dollars: [true, true]
+    people:
+      first_parent: {pell_grant_sai: 6_657, pell_grant: 740}
+      second_parent: {pell_grant_sai: 6_658, pell_grant: 0}
