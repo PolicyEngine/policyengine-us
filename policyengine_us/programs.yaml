@@ -345,26 +345,18 @@ programs:
         notes: Breakfast-only copay coverage from FY2007 (2006 supplemental budget) through FY2021 (K-3 lunch coverage from FY2008 is not modeled); both meals from SY2021-22 (lunch by statute, breakfast by budget proviso through June 30, 2027); lunch only from July 1, 2027.
         reference: ESSB 6386 (2006 c 372), § 512; RCW 28A.235.160(7); ESSB 5092 (2021 c 334), §§ 508, 1505; ESSB 5167 (2025 c 424), §§ 508, 1506
 
-  - id: summer_ebt
-    name: Summer EBT
-    full_name: Summer Electronic Benefit Transfer
-    category: Benefits
-    agency: USDA
-    status: in_progress
-    coverage: US
-
   - id: csfp
     name: Commodity Supplemental Food Program
     full_name: Commodity Supplemental Food Program
     category: Benefits
     agency: USDA
-    status: complete
+    status: partial
     coverage: US
-    variable: csfp
+    variable: commodity_supplemental_food_program
     parameter_prefix: gov.usda.csfp
     verified_start_year: 2024
     verified_end_year: 2026
-    notes: Nutritious foods for low-income pregnant/postpartum women, infants, children, and seniors
+    notes: Benefits for people aged 60 or older. County restrictions are modeled only in Illinois, Kansas, and Massachusetts.
 
   - id: fdpir
     name: FDPIR
@@ -374,7 +366,6 @@ programs:
     status: partial
     coverage: US
     variable: fdpir
-    parameter_prefix: gov.usda.fdpir
     notes: Benefits are input variables (not computed from eligibility rules)
 
   # --- HHS programs ---
@@ -1268,7 +1259,7 @@ programs:
         full_name: South Dakota Child Care Assistance
         variable: sd_cca
         parameter_prefix: gov.states.sd.dss.cca
-        notes: Models the hourly county-based rate schedule effective 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The model pays no benefit before July 2024 because earlier rates remain unsourced. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
+        notes: Models the hourly county-based rate schedule effective 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The hourly rate lookup starts with the June 1, 2016 schedule and uses the schedule in force at the start of each month. It first uses the June 16, 2018 schedule in July 2018. The model starts calculating benefits in July 2024. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
       - state: UT
         status: complete
         name: Utah CCAP
@@ -1424,7 +1415,8 @@ programs:
         full_name: Ohio Home Energy Assistance Program
         variable: oh_liheap
         parameter_prefix: gov.states.oh.odjfs.liheap
-        notes: Regular heating only, including the PIPP Plus reduction for households marked as enrolled; payment coefficients after 2023 are estimates from workbook covers and published benefit ranges, so no full benefit year is verified. Ohio has no regular cooling payment, and cooling help comes only through the Summer Crisis Program and weatherization; crisis and weatherization assistance are out of scope.
+        verified_years: "2026"
+        notes: Regular heating only. For every fuel, PIPP Plus enrollment reduces the award by 75% of the central non-targeted payment. For central targeted oil, kerosene, coal and wood households, Table 2A prints 25% of the targeted award, while Appendix XXI ties the reduction to enrollment for the main heating source. This remains unresolved. FY2026 coefficients come from Ohio's October 2025 draft matrix. FY2027 uses the published 2026-2027 income limits. Estimated FY2027 payments carry the FY2026 matrix forward assuming unchanged funding, subject to final state guidance. Limits from 2028 onward are projections using the same year's state median income. In 2028 the projected eight-person limit is $99,924, so a Franklin County gas household at $98,000 without targeting or PIPP Plus receives $196 instead of $0. Payment rows use state median income for nine or more people in 2026 and eight or more from 2027. Size eight in 2026 stays on the poverty guideline under the application. The model carries the 2021 matrix into 2022, although the FY2026 workbook budget sheet (row 16) reports a higher 2021-22 range of $46.03 to $930.47. 2024 and 2025 payments are estimates from workbook covers. Ohio has no regular cooling payment, and cooling help comes only through the Summer Crisis Program and weatherization; crisis and weatherization assistance are out of scope.
       - state: OK
         status: partial
         name: Oklahoma LIHEAP
@@ -2197,8 +2189,8 @@ programs:
     status: partial
     coverage: US
     variable: social_security
-    parameter_prefix: gov.ssa.ss
-    notes: Benefits are input variables (not computed from earnings history); payroll taxes are fully modeled
+    parameter_prefix: gov.ssa.social_security
+    notes: The model calculates retirement benefits and some survivor benefits. Disability and dependent benefits require reported amounts.
 
   - id: medicare
     name: Medicare
@@ -2224,7 +2216,8 @@ programs:
     full_name: Housing Choice Voucher Program
     category: Housing
     agency: HUD
-    status: in_progress
+    status: partial
+    coverage: US
     variable: hud_hap
     parameter_prefix: gov.hud
     notes: "National rules with county-level income limits and fair market rents; utility allowance schedules encoded for Los Angeles County, the Texas TDHCA service area (28 counties), and four Kansas PHAs (Sedgwick, Shawnee, Wyandotte, and Johnson counties)"
@@ -2358,12 +2351,11 @@ programs:
     full_name: Clean Vehicle Tax Credits (New and Used)
     category: Energy
     agency: IRS
-    status: complete
+    status: partial
     coverage: US
-    variable: clean_vehicle_credit
     parameter_prefix: gov.irs.credits.clean_vehicle
     verified_start_year: 2023
-    notes: Includes new clean vehicle credit and previously owned clean vehicle credit
+    notes: Both new_clean_vehicle_credit and used_clean_vehicle_credit require a qualifying purchase input and apply the September 2025 cutoff at year-end.
 
   - id: residential_clean_energy_credit
     name: Residential clean energy credit
@@ -2414,6 +2406,24 @@ programs:
     verified_start_year: 2023
 
   # --- State programs ---
+
+  - id: ar_homestead_property_tax_credit
+    name: Arkansas homestead property tax credit
+    full_name: Arkansas Homestead Property Tax Credit
+    category: Taxes
+    agency: State
+    status: partial
+    coverage: AR
+    variable: ar_homestead_property_tax_credit
+    parameter_prefix: gov.states.ar.tax.property.homestead_property_tax_credit
+    verified_start_year: 2025
+    notes: >-
+      Assessment-year bill credit with 2025 and 2026 caps. Requires source-qualified
+      parcel liability, registration, history and exemption facts. Callers must
+      assign each parcel to one tax unit per assessment year. The model cannot
+      detect duplicate parcels. Population data do not supply these inputs.
+      Earlier years are not modeled.
+
   - id: al_ui
     name: Alabama Unemployment Insurance
     full_name: Alabama Unemployment Insurance
@@ -2514,10 +2524,11 @@ programs:
     full_name: DC Program on Work, Employment, and Responsibility
     category: Benefits
     agency: State
-    status: complete
+    status: partial
     coverage: DC
     variable: dc_power
-    parameter_prefix: gov.states.dc.dhc.power
+    parameter_prefix: gov.states.dc.dhs.power
+    notes: Eligibility based on domestic violence is not modeled.
 
   - id: dc_gac
     name: DC GAC
@@ -2527,7 +2538,7 @@ programs:
     status: complete
     coverage: DC
     variable: dc_gac
-    parameter_prefix: gov.states.dc.dhc.gac
+    parameter_prefix: gov.states.dc.dhs.gac
 
   - id: md_famli
     name: Maryland FAMLI
@@ -3770,9 +3781,9 @@ programs:
     agency: Local
     status: complete
     coverage: San Francisco
-    variable: sf_wftc
+    variable: ca_sf_wftc
     parameter_prefix: gov.local.ca.sf.wftc
-    notes: Local supplement to state and federal EITC
+    notes: Local supplement to the federal or California EITC through 2025.
 
   - id: montgomery_county_eitc
     name: Montgomery County EITC
@@ -3784,10 +3795,3 @@ programs:
     variable: md_montgomery_eitc
     parameter_prefix: gov.local.md.montgomery_county.tax.income.credits.eitc.refundable
     notes: Refundable local EITC supplement
-
-  - id: chapter_7_bankruptcy
-    name: Chapter 7 bankruptcy
-    full_name: Chapter 7 Bankruptcy
-    category: Legal
-    status: in_progress
-    coverage: US
