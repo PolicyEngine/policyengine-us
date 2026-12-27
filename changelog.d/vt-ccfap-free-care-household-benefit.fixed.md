@@ -1,0 +1,1 @@
+Count nothing in household benefits for a Vermont child care payment when the provider bills the family nothing and a charge of zero is entered. The model counted the state's whole payment to the provider, $33,280 a year for an infant in one example. The payment itself doesn't change. A charge that isn't entered keeps the earlier result.
