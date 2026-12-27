@@ -13,7 +13,11 @@ class ssi_unearned_income_deemed_from_ineligible_parent_monthly(Variable):
     label = "SSI unearned income (deemed from ineligible parent)"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/cfr/text/20/416.1165"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/20/416.1165",
+        "https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(a)(10)",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320145",
+    )
 
     def formula(person, period, parameters):
         supplied = annual_input(

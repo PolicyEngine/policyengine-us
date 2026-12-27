@@ -4,14 +4,19 @@ description: Wisconsin sets this base heat proxy amount for propane heat by dwel
 # published.
 SINGLE_FAMILY:
   2025-10-01: 736
+  2026-10-01: 772
 TWO_TO_FOUR_UNITS:
   2025-10-01: 751
+  2026-10-01: 605
 APARTMENT:
   2025-10-01: 751
+  2026-10-01: 605
 MOBILE_HOME:
   2025-10-01: 723
+  2026-10-01: 809
 MOTEL_OR_CAMPER:
   2025-10-01: 751
+  2026-10-01: 809
 metadata:
   unit: currency-USD
   period: year
@@ -21,3 +26,5 @@ metadata:
   reference:
     - title: Wisconsin HE+ Benefit Calculator FFY2026, HT_Proxy!F6, F11, F16, F21, F26
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WI_BenefitMatrix_2026.xlsx
+    - title: Wisconsin HE+ Benefit Calculator FFY2027, HT_Proxy!F6, F11, F16, F21, F26
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WI_BenefitMatrix_2027.xlsx
