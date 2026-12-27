@@ -1,0 +1,82 @@
+# assigned_ma_connector_care = ma_connector_care x effective_takes_up_aca.
+# 956 CMR 12.10(2): eligible individuals "must choose a Health Plan in order to
+# be enrolled".
+
+- name: Take-up defaults to true, so the assigned amount equals the amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    ma_connector_care: 1_000
+  output:
+    assigned_ma_connector_care: 1_000
+
+- name: A tax unit that does not take up Marketplace coverage gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    ma_connector_care: 1_000
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_ma_connector_care: 0
+
+- name: A household in another state gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ma_connector_care: 1_000
+  output:
+    assigned_ma_connector_care: 0
+
+- name: A plan with no premium still has to be chosen.
+  # 140% of the poverty line is Plan Type 2A, which has a plan with no premium.
+  # The state would pay 6,000 - 5,500 - 0 = 500, but only for an enrollee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 14_000
+        aca_fpg: 10_000
+        slcsp: 6_000
+        aca_ptc: 5_500
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 500
+    assigned_ma_connector_care: 0
+
+- name: An enrolled adult at 175% of the poverty line gets the full subsidy.
+  # Plan Type 2B, 53 a month: 7,200 - 5,000 - 12 x 53 = 1,564.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 17_500
+        aca_fpg: 10_000
+        slcsp: 7_200
+        aca_ptc: 5_000
+        takes_up_aca_if_eligible: true
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 1_564
+    assigned_ma_connector_care: 1_564

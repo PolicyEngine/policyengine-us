@@ -1,0 +1,19 @@
+description: Indiana requires this many unpaid waiting weeks before paying regular benefits under the Unemployment Insurance program.
+
+values:
+  # The one-week requirement returned after the benefit week ending September 4, 2021.
+  2021-09-05: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Indiana UI unpaid waiting weeks
+  reference:
+    - title: "Indiana Code § 22-4-14-4, 2025 compilation #page 4-5"
+      href: https://iga.in.gov/ic/2025/Title_22/Article_4/Chapter_14.pdf#page=4
+    - title: Indiana Code § 22-4-14-4, 2026 compilation
+      href: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_14.pdf#page=6
+    - title: Indiana Executive Order 21-24, Section 2(e)
+      href: https://www.in.gov/dA/560ade3e6c/Executive-Order-21-24-Health-Based-Provisions-Continued.pdf#page=2
+    - title: Indiana DWD Unemployment Insurance Brochure
+      href: https://www.in.gov/dwd/indiana-unemployment/files/Unemployment-Insurance-Brochure-040926.pdf#page=2

@@ -1,4 +1,4 @@
-description: Missouri limits social security and public pension deductions to households below certain income thresholds, if this is true.
+description: Missouri uses this setting to determine whether to phase down its Social Security and public pension deductions based on Missouri adjusted gross income.
 metadata:
   unit: bool
   period: year

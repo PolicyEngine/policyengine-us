@@ -1,0 +1,69 @@
+Source: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=285
+Pages 285-285, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+3.
+
+4.
+
+test. The agency calculates the household's
+total net monthly income and then compares the
+total net monthly income of the household
+(after appropriate deductions) to the maximum
+net monthly income limit for the appropriate
+household size in Table II below to determine
+eligibility for SNAP benefits.
+b. If the household's net income is at or below the net
+income limit, the household receives a benefit as long
+as the normal household size reduced by thirty percent
+(30%) of the household's net income in Table II
+results in a positive benefit amount.
+Households that do not meet the net eligibility
+standard and would not receive a benefit are denied.
+EXCEPTION: One and two person categorically eligible
+households do not have
+to meet the net income standard in order to be
+eligible for the minimum monthly benefit.
+To determine eligibility for households containing a
+member(s) who is elderly or disabled, or a disabled
+veteran or surviving disabled spouse/child(ren) of a
+veteran, the following steps are taken:
+a. Same household status
+i. Compare the adjusted net monthly SNAP income of
+the household, computed in accordance with the
+instructions in Section 1010, to the maximum
+net monthly income limits for the appropriate
+household size in Table II, below.
+b. Separate household status
+i. Compare the gross monthly income of all other
+members in the household to the one hundred
+sixty-five percent (165%) maximum gross
+monthly income limit for the appropriate
+household size in Table III, below.
+c. An elderly or disabled person/spouse is not
+considered a household member for this purpose,
+includes disabled veterans or surviving disabled
+spouse/child(ren) of a veteran, refer to Section
+(1010.30.05).
+d. Elderly/disabled categorical eligibility due to
+receipt of a TANF-funded service
+i. Compare the total gross monthly income of the
+household to the two hundred percent (200%)
+gross monthly income limit for the appropriate
+household size in Table V, below.
+ii. If the household's gross income is over two
+hundred percent (200%) of the gross income
+limit, Table V, the household does not meet
+the criteria for categorical eligibility and
+is subject to a resource test.
+iii. The agency then compares the total net monthly
+income of the household (after appropriate
+deductions) to the maximum net monthly income
+limit for the appropriate household size in
+Table II below to determine eligibility for
+SNAP benefits.
+
+Supplemental Nutrition Assistance Program Rules and Regulations
+
+269
+
+

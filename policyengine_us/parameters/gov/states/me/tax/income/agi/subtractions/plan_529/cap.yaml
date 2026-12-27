@@ -1,12 +1,18 @@
 description: Maine caps the 529 plan contributions subtraction at this amount per beneficiary.
 values:
-  2022-01-01: 1_000
+  2007-01-01: 250
+  2016-01-01: 0 # No subtraction for tax years 2016 to 2022
+  2023-01-01: 1_000
 metadata:
   label: Maine 529 plan contribution subtraction cap per beneficiary
   period: year
   unit: currency-USD
   reference:
-  - title: Maine LD 151 (2021, enacted as PL 2021 Ch. 398)
+  - title: Maine Public Law 2005, Chapter 519, sections LLL-3 and LLL-4 (tax years from 2007)
+    href: https://legislature.maine.gov/legis/bills/bills_122nd/chapters/PUBLIC519-176.asp
+  - title: Maine Public Law 2015, Chapter 267, sections DD-12 and DD-34 (repeal from tax year 2016)
+    href: https://lldc.mainelegislature.org/Open/Laws/2015/2015_PL_c267.pdf#page=320
+  - title: Maine LD 23, Public Law Chapter 707, section 1 (36 M.R.S. § 5122(2)(YY))
     href: https://legislature.maine.gov/legis/bills/getPDF.asp?paper=SP0031&item=5&snum=130
   - title: NextGen 529 Maine State Tax Deduction
     href: https://www.nextgenforme.com/maine-state-tax-deduction/

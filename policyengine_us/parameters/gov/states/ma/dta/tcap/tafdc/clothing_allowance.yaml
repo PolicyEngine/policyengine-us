@@ -1,4 +1,4 @@
-description: Massachusetts provides this clothing allowance for each child in the household under the Transitional Aid to Families with Dependent Children program.
+description: Massachusetts provides this one-time September clothing allowance for each eligible child under the Transitional Aid to Families with Dependent Children program.
 values:
   2017-09-01: 300
   2018-09-01: 350
@@ -7,16 +7,18 @@ values:
   2024-09-01: 500
 metadata:
   unit: currency-USD
-  period: year
+  period: month
   label: Massachusetts TAFDC clothing allowance
   reference:
     - title: FY2018 General Appropriations Act, Line Item 4403-2000 ($300)
       href: https://budget.digital.mass.gov/bb/gaa/fy2018/app_18/act_18/h44032000.htm
     - title: TAFDC Clothing Allowance Fall 2018 Update ($350)
       href: https://www.masslegalservices.org/content/tafdc-clothing-allowance-fall-2018-update-flier
-    - title: OLGT 2022-65 TAFDC Clothing Allowance September 2022 ($400)
-      href: https://web.archive.org/web/20240223192415/https://www.masslegalservices.org/content/olgt-2022-65-tafdc-clothing-allowance-september-2022
-    - title: Massachusetts FY25 Budget - clothing allowance from $450 to $500
-      href: https://mlri.org/2024/08/08/massachusetts-fy25-budget-includes-10-cash-assistance-increase-starting-april-2025/
-    - title: TAFDC Table of Need and Payment Standards - $500 for September 2024
+    - title: Acts of 2022, Chapter 126, line item 4403-2000 ($400)
+      href: https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter126
+    - title: Acts of 2023, Chapter 28, line item 4403-2000 ($450)
+      href: https://malegislature.gov/Laws/SessionLaws/Acts/2023/Chapter28
+    - title: Acts of 2024, Chapter 140, line item 4403-2000 ($500)
+      href: https://malegislature.gov/Laws/SessionLaws/Acts/2024/Chapter140
+    - title: DTA TAFDC Table of Need and Payment Standards ($500 for September 2026)
       href: https://www.mass.gov/lists/transitional-aid-to-families-with-dependent-children-tafdc-table-of-need-and-payment-standards-704410-704420

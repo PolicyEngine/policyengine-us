@@ -1,0 +1,11 @@
+- name: An unknown Pennsylvania county belongs to no heating region and gets no matrix amount.
+  period: 2027
+  input:
+    state_code: PA
+    county: UNKNOWN
+    heating_type: FUEL_OIL
+    pa_liheap_blended_fuel: true
+    pa_liheap_household_size: 1
+    pa_liheap_benefit_income: 6_000
+  output:
+    pa_liheap_matrix_amount: 0

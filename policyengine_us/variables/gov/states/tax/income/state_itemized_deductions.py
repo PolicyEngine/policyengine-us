@@ -26,8 +26,8 @@ class state_itemized_deductions(Variable):
         # Special handling for states that need individual vs joint itemization maximum
         STATES_WITH_INDIVIDUAL_JOINT_MAXIMUM = {
             "MT": {
-                "indiv": "mt_itemized_deductions_for_federal_itemization_indiv",
-                "joint": "mt_itemized_deductions_for_federal_itemization_joint",
+                "indiv": "mt_itemized_deductions_indiv",
+                "joint": "mt_itemized_deductions_joint",
             },
             "IA": {
                 "indiv": "ia_itemized_deductions_indiv",

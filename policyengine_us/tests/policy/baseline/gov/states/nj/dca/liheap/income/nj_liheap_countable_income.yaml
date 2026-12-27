@@ -35,3 +35,74 @@
     ssi: [0, 0]
   output:
     nj_liheap_countable_income: [0, 1_200]
+
+# FY2026 LIHEAP Handbook sections 2.3.F and 2.3.F.7(b), PDF pages 9-10.
+# Monthly SSI and NJ SSP (POMS SI 01415.058 J.2.a) are 994 and 31.25.
+# 994 + 31.25 - 18.75 = 1,006.50. Round to 1,007 and multiply by 12.
+- name: NJ LIHEAP rounds household income after deducting Lifeline from SSI and NJ SSP.
+  period: 2026
+  input:
+    state_code: NJ
+    age: 65
+  output:
+    ssi: 11_928
+    nj_ssp: 375
+    tanf: 0
+    nj_liheap_countable_income_person: 12_078
+    nj_liheap_countable_income: 12_084
+
+# FY2025 Handbook 2.3.F and 2.3.F.7, PDF pages 10 and 12, and POMS SI
+# 01415.057 J.2.a. 967 + 31.25 - 18.75 = 979.50 a month, or 11,754.
+# Round 979.50 to 980 and multiply by 12 to get 11,760.
+- name: Calendar 2025 counts the NJ supplement after deducting Lifeline.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 65
+    ssi: 11_604
+    nj_ssp: 375
+    tanf: 0
+  output:
+    nj_liheap_countable_income_person: 11_754
+    nj_liheap_countable_income: 11_760
+
+# FY2026 Handbook 2.3.F, PDF pages 9-10, and FY2026 fact sheet, page 2.
+# Add 12 * (994 + 31.25 - 18.75) = 12,078 of SSI and net SSP to wages.
+# (53,304 + 12,078) / 12 = 5,448.50, rounded to 5,449 (65,388/year).
+# (53,316 + 12,078) / 12 = 5,449.50, rounded to 5,450 (65,400/year).
+# The two-person monthly limit is 5,449.
+- name: SSI and wages put households at and one dollar above the rounded monthly limit.
+  period: 2026
+  input:
+    people:
+      claimant_at:
+        age: 65
+        ssi: 11_928
+        nj_ssp: 375
+      worker_at:
+        age: 40
+        employment_income: 53_304
+      claimant_above:
+        age: 65
+        ssi: 11_928
+        nj_ssp: 375
+      worker_above:
+        age: 40
+        employment_income: 53_316
+    spm_units:
+      at:
+        members: [claimant_at, worker_at]
+        tanf: 0
+      above:
+        members: [claimant_above, worker_above]
+        tanf: 0
+    households:
+      at:
+        members: [claimant_at, worker_at]
+        state_code: NJ
+      above:
+        members: [claimant_above, worker_above]
+        state_code: NJ
+  output:
+    nj_liheap_countable_income: [65_388, 65_400]
+    nj_liheap_income_eligible: [true, false]

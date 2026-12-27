@@ -1,0 +1,16 @@
+description: Wisconsin requires covered wages earned since the start of the most recent benefit year with benefits paid to equal at least this multiple of the latest weekly benefit amount payable in that year under the Unemployment Insurance program.
+
+values:
+  1994-05-08: 8
+
+metadata:
+  unit: /1
+  period: year
+  label: Wisconsin UI minimum repeat-claim wages multiplier
+  reference:
+    - title: Wis. Stat. § 108.04(4)(c)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108/04/4/c
+    - title: Wisconsin DWD 2026 Unemployment Insurance Employer Handbook
+      href: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=6
+    - title: "1993 Wis. Act 373 §§ 23, 79(7), 80 #page 5,24"
+      href: https://docs.legis.wisconsin.gov/1993/related/acts/373.pdf#page=5

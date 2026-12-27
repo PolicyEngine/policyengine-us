@@ -1,0 +1,130 @@
+Source: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-04-FFY-2022-SNAP-Performance-Report-Final.pdf#page=19
+Pages 19-19, fetched 2026-12-08, text extracted with pdftotext (poppler), reading order.
+
+CAPER Error Findings as Reported to the Field Offices
+September 2022 QC Reviews
+Review
+Number
+
+Error Reason
+
+Detailed Error Description
+QC determined action to process application occurred beyond processing timeliness resulting
+an invalid action. CR shows HH applied 8/10/2022 however action to begin application
+process did not occur until 09/06/2022; beyond the 10 working days to schedule an interview.
+QC determined agency identified HH eligible for expedited service due to untimely screening
+this occurred beyond the 6th day of application.
+QC determined action to process application occurred beyond processing timeliness resulting
+an invalid action. CR shows HH applied 8/15/2022 however action to begin application
+process did not occur until 09/06/2022; beyond the 10 working days to schedule an interview.
+QC determined agency identified HH eligible for expedited service due to untimely screening
+this occurred beyond the 6th day of application.
+QC determined HH qualified under BBCE at time of certification and is therefore subject to
+minimum allotment of $20.00 as a 1 person HH. NMAC policy 8.139.420.8 states All members
+of a food stamp household must maintain CE status for the household to be considered CE.
+Categorically eligible one and two person households are entitled to the minimum food stamp
+benefit amount, except in an initial month if the prorated benefit is less than $10. QC
+determined notice and action incorrect as HH qualified under BBCE for minimum allotment.
+QC determined agency failed to act timely on application resulting in an invalid action. HH
+applied on 08/09/2022 however action to process case did not occur until 09/20/22; beyond
+30 days.
+QC determined HH qualified under BBCE at time of certification and is therefore subject to
+minimum allotment of $20 as a 2 person HH. NMAC policy 8.139.420.8 states: All members
+of a food stamp household must maintain CE status for the household to be considered CE.
+Categorically eligible one and two person households are entitled to the minimum food stamp
+benefit amount, except in an initial month if the prorated benefit is less than $10.QC
+determined action for initial month should have been prorated, even with the prorated amount
+of $0 as the application was received 08/31/22. Notice to HH should have stated HH was
+eligible under BBCE and benefit prorated for initial month. Notice denied HH on net income.
+QC determined this negative review invalid due to notice.
+QC determined HH qualified under BBCE at time of certification and is therefore subject to
+minimum allotment of $20.00 as a 2 person HH. NMAC policy 8.139.420.8 states All members
+of a food stamp household must maintain CE status for the household to be considered CE.
+Categorically eligible one and two person households are entitled to the minimum food stamp
+benefit amount, except in an initial month if the prorated benefit is less than $10. QC
+determined notice and action incorrect as HH qualified under BBCE for minimum allotment.
+
+893
+
+Notice
+
+894
+
+Notice
+
+896
+
+Policy
+
+897
+
+Notice
+
+899
+
+Notice
+
+900
+
+Policy & Notice
+
+830
+
+Policy & Notice
+
+QC determined that the HH failed to attend the scheduled interview, therefore, the case should
+have closed based on missed interview. NMAC 8.139.110.11. QC determined that the action
+and notice are incorrect.
+
+831
+
+Policy
+
+QC determined action to process case occurred outside processing timeframe. System shows
+HH applied 6/28/2022 & action to process occurred on 9/1/2022 which is prior to 30-day limit.
+
+832
+
+Policy
+
+QC determined that agency failed to deny application timely, within 30 days of application
+(application was submitted on 8/8/22 & denied on 9/20/22) per 8.139.110.13 policy.
+
+833
+
+Policy
+
+834
+
+Policy & Notice
+
+835
+
+Policy
+
+Review of case found agency used reported mailing address for correspondence and reported
+phone number in an attempt to interview HH and no evidence HH contacted agency to
+complete interview. However, QC determined that agency failed to deny application timely,
+within 30 days of application (application was submitted on 8/9/22 & denied on 9/16/22) per
+8.139.110.13 policy.
+Based on CR information, agency made an eligibility determination-HH was determined
+ineligible for separate status however, notice stated case was denied due to withdrawal. QC
+concluded because an eligibility determination was made, notice of denial should have
+reflected the appropriate eligibility determination.
+QC determined action to deny SNAP to be incorrect. Agency utilized $4000.00 in monthly
+gross earnings as semi-monthly standard wages, salaries, tips and commissions. However,
+CR shows client is in fact self-employed whereas agency failed to request or consider
+applicable verification standard for self-employment income. Agency utilized $2689.00 in
+monthly gross earnings as monthly standard wages, salaries, tips and commissions.
+However, CR shows that client is in fact self-employed whereas agency failed to request or
+consider applicable verification standard for self-employment income. QC determined
+negative action to be invalid as agency failed to consider self-employment income as cited in
+NMAC policy 8.139.520.10(E).
+
+SNAP Performance Report –Final Edition
+FFY– October 1, 2021 – September 30, 2022
+Quality Control Findings
+
+17
+
+

@@ -1,0 +1,17 @@
+description: Washington counts applicable grants for children in foster care, in kinship care, or adopted from either arrangement when determining ECEAP income eligibility.
+
+values:
+  2024-07-01: true
+  2026-07-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: Washington ECEAP counts applicable care grants
+  reference:
+    - title: DCYF 2024-25 Birth-5 ECEAP Performance Standards, PAO-44(2)(a)-(c)
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=50
+    - title: DCYF 2025-26 ECEAP Performance Standards, PAO-44(2)(a)-(c)
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    - title: "DCYF 2026-27 ECEAP Performance Standards, PAO-44(2)(a)-(c) #page 6,48"
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandardstrainingcopy.pdf#page=6

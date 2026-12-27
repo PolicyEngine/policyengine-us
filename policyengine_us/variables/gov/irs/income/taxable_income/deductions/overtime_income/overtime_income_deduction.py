@@ -9,7 +9,7 @@ class overtime_income_deduction(Variable):
     definition_period = YEAR
     defined_for = "overtime_income_deduction_ssn_requirement_met"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/225",
+        "https://uscode.house.gov/us/usc/t26/s225/",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=1",
     )
 

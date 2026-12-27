@@ -108,3 +108,37 @@
     tax_unit_itemizes: true
     vt_cdcc: 0
     vt_income_tax: -3_045
+
+# Issue #12606: federal AGI of exactly $150,000 does not "exceed" the
+# threshold in 32 V.S.A. 5822(a)(6), so the ordinary tax applies.
+- name: Vermont couple with five children and $150,000 of wages pays the ordinary tax, not the 3% minimum.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 150_000
+      spouse:
+        age: 40
+      child1:
+        age: 5
+      child2:
+        age: 6
+      child3:
+        age: 7
+      child4:
+        age: 8
+      child5:
+        age: 9
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+        state_code: VT
+  output:
+    adjusted_gross_income: 150_000
+    vt_amt: 0
+    vt_income_tax_before_non_refundable_credits: 3_760.35

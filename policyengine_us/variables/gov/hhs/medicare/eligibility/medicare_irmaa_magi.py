@@ -7,7 +7,7 @@ class medicare_irmaa_magi(Variable):
     label = "Medicare IRMAA MAGI applied in the benefit year"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1395r#i_4_B"
+    reference = "https://uscode.house.gov/us/usc/t42/s1395r/#i-4-B"
     documentation = (
         "Modified adjusted gross income that the Medicare Part B and Part D "
         "income-related monthly adjustment amounts apply to in the benefit "

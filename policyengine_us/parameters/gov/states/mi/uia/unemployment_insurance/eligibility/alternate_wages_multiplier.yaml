@@ -1,0 +1,14 @@
+description: Michigan uses this multiple of the state average weekly wage as the minimum total base period wages for the alternate earnings qualifier under the Unemployment Insurance program.
+
+values:
+  2000-10-01: 20
+
+metadata:
+  unit: /1
+  period: year
+  label: Michigan UI alternate earnings qualifier wage multiplier
+  reference:
+    - title: MCL 421.46(b)(2)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+    - title: Michigan UIA Eligibility Requirements
+      href: https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements

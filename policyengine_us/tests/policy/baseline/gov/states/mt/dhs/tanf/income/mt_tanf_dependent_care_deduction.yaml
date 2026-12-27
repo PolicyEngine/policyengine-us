@@ -20,16 +20,17 @@
   output:
     mt_tanf_dependent_care_deduction: 200
 
-- name: Case 3, some childcare expense, but not a dependent.
+- name: Case 3, a TANF child who is not a tax dependent.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
     state_code: MT
     is_tax_unit_dependent: false
     mt_tanf_eligible_child: true
-    childcare_expenses: 250*12 
+    childcare_expenses: 250*12
   output:
-    mt_tanf_dependent_care_deduction: 0
+    # TANF 602-1 p. 2 caps the $250 expense at $200 for this minor.
+    mt_tanf_dependent_care_deduction: 200
 
 - name: Case 4, some childcare expense, but not a child.
   period: 2023-01
@@ -241,3 +242,31 @@
     # Child care 3,000 / 12 = 250/month plus adult care 1,200 / 12 =
     # 100/month sums to 350/month, below the two-person cap of 2 * $200.
     mt_tanf_dependent_care_deduction: 350
+
+- name: Case 15, care for a minor who files separately.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+      child:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: false}
+        is_in_secondary_school: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+    tax_units:
+      parent_tax_unit: {members: [parent]}
+      child_tax_unit: {members: [child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 2_400}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+  output:
+    # Only the parent's $9,600 / 12 counts. Care costs $2,400 / 12 = $200.
+    mt_tanf_gross_earned_income_person: [800, 0]
+    mt_tanf_dependent_care_deduction: 200
+    # ($800 - $200) * 0.75 - $200 = $250.
+    mt_tanf_countable_income: 250

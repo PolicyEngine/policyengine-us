@@ -26,7 +26,7 @@ class ia_cca_smi(Variable):
             instant_str = f"{year}-10-01"
         else:
             instant_str = f"{year - 1}-10-01"
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ia_cca_family_size", period)
         state = spm_unit.household("state_code_str", period.this_year)
         annual_smi = smi(size, state, instant_str, parameters)
         return annual_smi * p.smi_rate / MONTHS_IN_YEAR

@@ -1,0 +1,10 @@
+Source: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+Retrieved: 2026-12-01
+Source SHA-256: 816a140c72b3734920442088569f603e2c4ffa776fb4e183079bad2f9a6c9162
+Extraction: Pandoc text; participation passages.
+
+620-1 Needs Test - Employment Support Child Care (ESCC)
+
+A customer’s participation hours may fall within the following four ranges: (1) 0-14, (2) 15-22, (3) 23-31, and (4) 32-40.  Each range is assigned an hourly participation unit and maximum participation payment. 
+
+Participation Maximum: The hourly participation cost for approved activities is based on each child’s age and the provider type. The participation maximum is calculated by multiplying the approved number of hours by 4.3 and locating the tiered range for the factored hours.  The maximum participation hourly unit set by the Department within each tier is then multiplied by the hourly per unit rate based on the age of the child and provider type. The final result is the participation maximum.   The unit cost per hour is determined by dividing 137.6 into the MLMR.  Parents participating 32-40 hours per week may receive up to the MLMR.  See Tables 5 and 7, or 12 and 13.

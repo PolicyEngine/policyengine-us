@@ -7,9 +7,7 @@ class ar_tea(Variable):
     label = "Arkansas Transitional Employment Assistance"
     unit = USD
     definition_period = MONTH
-    reference = (
-        "https://www.law.cornell.edu/regulations/arkansas/208-00-13-Ark-Code-R-SS-001"
-    )
+    reference = "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52682&subChapterID=230&subPartID=7993&titleID=20"
     defined_for = "ar_tea_eligible"
 
     def formula(spm_unit, period, parameters):
@@ -26,11 +24,19 @@ class ar_tea(Variable):
 
         maximum_benefit = spm_unit("ar_tea_maximum_benefit", period)
 
-        # Countable monthly gross income, excluding assigned child support.
-        gross_income = add(
-            spm_unit,
-            period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
+        # Countable monthly gross income before work deductions, excluding
+        # assigned child support. A TEA family assigns its support to the state.
+        person = spm_unit.members
+        unearned = person("ar_tea_unearned_income", period)
+        excluded = add(
+            person, period, p.payment_standard.trigger.excluded_income_sources
+        )
+        # Support can only be taken out of unearned income that was counted.
+        counted_unearned = unearned - min_(excluded, max_(unearned, 0))
+        gross_income = np.round(
+            add(spm_unit, period, ["ar_tea_gross_earned_income"]).astype(float)
+            + spm_unit.sum(counted_unearned),
+            2,
         )
 
         # When gross income >= trigger: payment reduced by 50% of the maximum.
@@ -38,6 +44,12 @@ class ar_tea(Variable):
         above_trigger = gross_income >= p.payment_standard.trigger.amount
         reduced_payment = maximum_benefit * (
             1 - p.payment_standard.trigger.reduction_rate
+        )
+        # Round to the nearest dollar, with half dollars up.
+        reduced_payment = where(
+            p.payment_standard.trigger.round_to_dollar,
+            np.floor(reduced_payment + 0.5),
+            reduced_payment,
         )
         return where(
             above_trigger,

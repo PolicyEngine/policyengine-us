@@ -5,3 +5,59 @@
     lifetime_learning_credit_potential: 200
   output:
     lifetime_learning_credit: 200
+
+# 26 U.S.C. 25A(g)(1), from 2026: the filer and student need a Social Security
+# number as section 24(h)(7) defines it: issued to a citizen or to a noncitizen
+# the law allows to work. Each filer is the student, with $60,000 of wages and
+# $10,000 of tuition.
+- name: Noncitizen students can claim the credit in 2026 when their status allows work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 40
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        qualified_tuition_expenses: 10_000
+        attends_eligible_educational_institution_for_lifetime_learning_credit: true
+        has_lifetime_learning_credit_1098_t_or_exception: true
+      refugee:
+        age: 40
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+        qualified_tuition_expenses: 10_000
+        attends_eligible_educational_institution_for_lifetime_learning_credit: true
+        has_lifetime_learning_credit_1098_t_or_exception: true
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 40
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        qualified_tuition_expenses: 10_000
+        attends_eligible_educational_institution_for_lifetime_learning_credit: true
+        has_lifetime_learning_credit_1098_t_or_exception: true
+      status_not_given:
+        age: 40
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        qualified_tuition_expenses: 10_000
+        attends_eligible_educational_institution_for_lifetime_learning_credit: true
+        has_lifetime_learning_credit_1098_t_or_exception: true
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+      refugee_unit:
+        members: [refugee]
+      visa_without_work_unit:
+        members: [visa_without_work]
+      status_not_given_unit:
+        members: [status_not_given]
+  output:
+    # 25A(c)(1): 20% of up to $10,000 of tuition. Income is below the $80,000
+    # phase-out, 25A(d), and the tax on $43,900 of taxable income covers it.
+    lifetime_learning_credit: [2_000, 2_000, 0, 0]

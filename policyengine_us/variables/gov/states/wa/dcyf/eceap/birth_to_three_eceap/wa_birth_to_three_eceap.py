@@ -6,9 +6,12 @@ class wa_birth_to_three_eceap(Variable):
     entity = Person
     label = "Washington Birth to Three ECEAP"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = "wa_birth_to_three_eceap_eligible"
     reference = (
         "https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=74909#page=10"
     )
-    adds = ["gov.states.wa.dcyf.eceap.birth_to_three_eceap.per_slot_rate"]
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.wa.dcyf.eceap.birth_to_three_eceap
+        return p.per_slot_rate / MONTHS_IN_YEAR

@@ -8,30 +8,37 @@ class va_tanf_need_standard(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.VA
-    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfx2fview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51"
+    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=87"
 
     def formula(spm_unit, period, parameters):
-        unit_size = spm_unit("spm_unit_size", period.this_year)
         p = parameters(period).gov.states.va.dss.tanf
-        # Access July 2020 base values
-        p_need_standard = parameters.gov.states.va.dss.tanf.need_standard(f"2020-10-01")
-        ceiling = min_(unit_size, p.max_unit_size)
-        additional = unit_size - ceiling
-
-        county = spm_unit.household("county_str", period)
-        if_group3 = np.isin(county, p.localities.group3)
-        main = where(
-            if_group3,
-            p_need_standard.group3.main[ceiling],
-            p_need_standard.group2.main[ceiling],
-        )
-        addition = where(
-            if_group3,
-            p_need_standard.group3.addition,
-            p_need_standard.group2.addition,
+        base_table = parameters.gov.states.va.dss.tanf.need_standard("2020-10-01")
+        return (
+            _need_standard_amount(spm_unit, period, p, base_table)
+            * p.standard_multiplier
         )
 
-        base_amount = main + additional * addition
-        # Apply standard multiplier for increases since July 2020 base
+    def formula_2022_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.va.dss.tanf
+        return _need_standard_amount(spm_unit, period, p, p.need_standard)
 
-        return base_amount * p.standard_multiplier
+
+def _need_standard_amount(spm_unit, period, p, table):
+    unit_size = spm_unit("spm_unit_size", period.this_year)
+    ceiling = min_(unit_size, p.max_unit_size)
+    additional = unit_size - ceiling
+
+    county = spm_unit.household("county_str", period)
+    if_group3 = np.isin(county, p.localities.group3)
+    main = where(
+        if_group3,
+        table.group3.main[ceiling],
+        table.group2.main[ceiling],
+    )
+    addition = where(
+        if_group3,
+        table.group3.addition,
+        table.group2.addition,
+    )
+
+    return main + additional * addition

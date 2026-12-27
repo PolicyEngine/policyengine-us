@@ -1,0 +1,184 @@
+# Ala. Code § 25-4-73(a): payable = WBA - max(weekly wages - WBA / 3, 0),
+# computed to the nearest dollar (an exact 50 cents rounds up). Under
+# § 25-4-71, wages at or above the WBA pay nothing.
+# Unless noted: high and second-high quarters $3,900 each, base-period wages
+# $11,700 -> WBA = 7,800 / 52 = $150, disregard $150 / 3 = $50; eligible
+# (11,700 >= 1.5 x 3,900 = 5,850).
+
+- name: Case 1, no earnings pays the full weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_900
+        al_ui_second_high_quarter_wages: 3_900
+        al_ui_base_period_wages: 11_700
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    al_ui_weekly_benefit_amount: 150
+    # 150 - max(0 - 50, 0) = 150.
+    al_ui_weekly_payable: 150
+
+- name: Case 2, earnings equal to the one-third disregard.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_900
+        al_ui_second_high_quarter_wages: 3_900
+        al_ui_base_period_wages: 11_700
+        al_ui_gross_weekly_earnings: 50
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 150 - max(50 - 50, 0) = 150.
+    al_ui_weekly_payable: 150
+
+- name: Case 3, earnings one dollar above the disregard.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_900
+        al_ui_second_high_quarter_wages: 3_900
+        al_ui_base_period_wages: 11_700
+        al_ui_gross_weekly_earnings: 51
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 150 - (51 - 50) = 149.
+    al_ui_weekly_payable: 149
+
+- name: Case 4, an exact 50-cent result rounds up.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_900
+        al_ui_second_high_quarter_wages: 3_900
+        al_ui_base_period_wages: 11_700
+        al_ui_gross_weekly_earnings: 100.50
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 150 - (100.50 - 50) = 99.50. Section 25-4-73(a) says "nearest multiple
+    # of one dollar" without a tie rule; the model rounds an exact 50 cents
+    # up -> 100.
+    al_ui_weekly_payable: 100
+
+- name: Case 5, one cent more of earnings rounds down.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_900
+        al_ui_second_high_quarter_wages: 3_900
+        al_ui_base_period_wages: 11_700
+        al_ui_gross_weekly_earnings: 100.51
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 150 - (100.51 - 50) = 99.49 -> 99.
+    al_ui_weekly_payable: 99
+
+- name: Case 6, earnings one cent below the weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_900
+        al_ui_second_high_quarter_wages: 3_900
+        al_ui_base_period_wages: 11_700
+        al_ui_gross_weekly_earnings: 149.99
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # Partially unemployed (149.99 < 150): 150 - (149.99 - 50) = 50.01 -> 50.
+    al_ui_weekly_payable: 50
+
+- name: Case 7, earnings equal to the weekly benefit amount pay nothing.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_900
+        al_ui_second_high_quarter_wages: 3_900
+        al_ui_base_period_wages: 11_700
+        al_ui_gross_weekly_earnings: 150
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # Wages of 150 are not less than the WBA, so § 25-4-71 does not deem the
+    # claimant partially unemployed -> 0.
+    al_ui_weekly_payable: 0
+
+- name: Case 8, a disregard that is not a whole number of cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 15_600
+        al_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    al_ui_weekly_benefit_amount: 200
+    # Disregard 200 / 3 = 66.67; 200 - (100 - 66.67) = 166.67 -> 167.
+    al_ui_weekly_payable: 167
+
+- name: Case 9, the statute's example from the disregard candidate.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 7_150
+        al_ui_second_high_quarter_wages: 7_150
+        al_ui_base_period_wages: 28_600
+        al_ui_gross_weekly_earnings: 150
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # WBA 14,300 / 52 = 275. Disregard 275 / 3 = 91.67; 275 - (150 - 91.67)
+    # = 216.67 -> 217 (source-conflict candidate
+    # us-al:ui-partial-earnings-disregard).
+    al_ui_weekly_benefit_amount: 275
+    al_ui_weekly_payable: 217
+
+- name: Case 10, a monetarily ineligible claimant has no weekly payment.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 2_599
+        al_ui_base_period_wages: 7_799
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # WBA (5,200 + 2,599) / 52 = 149.98 -> 150, but 7,799 < 1.5 x 5,200
+    # = 7,800 -> ineligible -> 0.
+    al_ui_weekly_benefit_amount: 150
+    al_ui_weekly_payable: 0

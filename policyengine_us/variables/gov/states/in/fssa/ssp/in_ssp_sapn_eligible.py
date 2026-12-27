@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
+    supplement_medicaid_enrolled,
+)
 
 
 class in_ssp_sapn_eligible(Variable):
@@ -8,16 +11,13 @@ class in_ssp_sapn_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     reference = (
-        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_5000.pdf",
+        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_5000.pdf#page=2",
         "https://secure.ssa.gov/poms.nsf/lnx/0501401001CHI",
     )
 
-    def formula(person, period, parameters):
+    def formula_2002_07_01(person, period, parameters):
         # IC 12-15-32-6.5: must be "a recipient of assistance under the federal SSI program"
         is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
-        on_medicaid = person(
-            "medicaid_enrolled_for_ssi_state_supplement", period.this_year
-        )
         age = person("age", period.this_year)
         p = parameters(period).gov.states["in"].fssa.ssp
         age_eligible = age >= p.age_threshold
@@ -25,4 +25,5 @@ class in_ssp_sapn_eligible(Variable):
         in_medicaid_facility = (
             arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
         )
-        return is_ssi_recipient & on_medicaid & age_eligible & in_medicaid_facility
+        candidate = is_ssi_recipient & age_eligible & in_medicaid_facility
+        return supplement_medicaid_enrolled(person, period, candidate, "IN")

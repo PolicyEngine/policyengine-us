@@ -372,3 +372,43 @@
         state_code: OK
   output:
     ok_child_care_child_tax_credit: 56.25
+
+- name: OK CTC/CDCC - 2026 - negative federal AGI gives a 100% ratio
+  period: 2026
+  input:
+    adjusted_gross_income: -1_000
+    ok_agi: -500
+    cdcc: 0
+    ok_federal_ctc: 2_200
+    state_code: OK
+  output:
+    # OAC 710:50-15-71(d): "If the Federal Adjusted Gross Income is zero or
+    # less, the ratio will be 100%." $2,200 * 0.05 = $110. Clipping
+    # -500 / -1,000 = 0.5 would give $55.
+    ok_child_care_child_tax_credit: 110
+
+- name: OK CTC/CDCC - 2026 - zero federal AGI gives a 100% ratio
+  period: 2026
+  input:
+    adjusted_gross_income: 0
+    ok_agi: 0
+    cdcc: 0
+    ok_federal_ctc: 2_200
+    state_code: OK
+  output:
+    # 100% under OAC 710:50-15-71(d); a zero ratio would give $0.
+    ok_child_care_child_tax_credit: 110
+
+- name: OK CTC/CDCC - 2026 - Oklahoma AGI below a negative federal AGI keeps 100%
+  period: 2026
+  input:
+    adjusted_gross_income: -500
+    ok_agi: -1_000
+    cdcc: 0
+    ok_federal_ctc: 2_200
+    state_code: OK
+  output:
+    # The child credit rule has no 0% case, unlike the EITC rule
+    # (OAC 710:50-15-90(c)(1)): federal AGI is negative, so the ratio is
+    # 100% and the credit $110.
+    ok_child_care_child_tax_credit: 110

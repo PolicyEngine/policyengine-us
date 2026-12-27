@@ -1,0 +1,16 @@
+description: Michigan rounds the number of payable weeks down to this increment under the Unemployment Insurance program.
+
+values:
+  2000-10-01: 0.5
+
+metadata:
+  unit: week
+  period: year
+  label: Michigan UI benefit weeks rounding increment
+  reference:
+    - title: Michigan Compiled Laws 421.27(d)
+      href: https://legislature.mi.gov/Laws/MCL?objectName=MCL-421-27
+    - title: Michigan UIA Claimant Handbook (UIA 1901)
+      href: https://www.michigan.gov/leo/-/media/Project/Websites/leo/Documents/UIA/Claimant-Forms/UIA-1901.pdf?hash=43918E0A28068033C0FB930120B650E9&rev=892ca39102b24e51b7c030079e0c43b2#page=12
+    - title: 2011 Public Act 14, section 27(d)
+      href: https://www.legislature.mi.gov/documents/2011-2012/publicact/htm/2011-PA-0014.htm

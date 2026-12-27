@@ -1,0 +1,13 @@
+description: California counts a household member at or above this age as a vulnerable elderly person for the wood, propane and oil liquid fuel addition under the Low Income Home Energy Assistance Program.
+values:
+  2025-10-01: 60
+
+metadata:
+  unit: year
+  period: year
+  label: California LIHEAP vulnerable elderly minimum age
+  reference:
+    - title: "California FY2027 LIHEAP State Plan, item 2.4 and Program Guide 1.8 Priority #page 10,221"
+      href: https://www.csd.ca.gov/Shared%20Documents/2027-Final-LIHEAP-State-Plan.pdf#page=10
+    - title: "California FY2026 LIHEAP State Plan, Program Guide 1.8 Priority"
+      href: https://www.csd.ca.gov/Shared%20Documents/2026-Final-LIHEAP-State-Plan.pdf#page=208

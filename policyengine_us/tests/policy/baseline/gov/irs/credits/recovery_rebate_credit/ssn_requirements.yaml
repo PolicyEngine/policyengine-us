@@ -871,3 +871,99 @@
     rrc_arpa_dependents_with_valid_ssn: 1
     # Final credit: 1 adult * $1,400 + 1 dependent * $1,400 = $2,800
     rrc_arpa: 2_800
+
+# =============================================================================
+# Noncitizens Whose Status Allows Work
+# =============================================================================
+
+# 26 USC 6428(g)(3)(A) and 6428A(g)(4)(A) use section 24(h)(7)'s definition of a
+# Social Security number: issued to a citizen or to a noncitizen the law allows
+# to work. Each parent is single with a citizen child.
+- name: CARES and CAA - A green card holder and a refugee get the 2020 rebates
+  period: 2020
+  input:
+    people:
+      permanent_resident:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      permanent_resident_child:
+        age: 10
+      refugee:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      refugee_child:
+        age: 10
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      visa_without_work_child:
+        age: 10
+      status_not_given:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+      status_not_given_child:
+        age: 10
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident, permanent_resident_child]
+      refugee_unit:
+        members: [refugee, refugee_child]
+      visa_without_work_unit:
+        members: [visa_without_work, visa_without_work_child]
+      status_not_given_unit:
+        members: [status_not_given, status_not_given_child]
+  output:
+    # $1,200 for the parent plus $500 for the child, who counts only when the
+    # parent has a valid number: 6428(a) and (g)(1)(C).
+    rrc_cares: [1_700, 1_700, 0, 0]
+    # $600 each: 6428A(a) and (g)(3).
+    rrc_caa: [1_200, 1_200, 0, 0]
+
+# 26 USC 6428B(e)(2)(D)(i) takes any Social Security number, valid for work or
+# not. The model can't tell a number that isn't valid for work from an ITIN, so
+# it refuses the last two parents. Their citizen children count on their own
+# numbers: 6428B(e)(2)(C).
+- name: ARPA - A green card holder and a refugee get the 2021 rebate
+  period: 2021
+  input:
+    people:
+      permanent_resident:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      permanent_resident_child:
+        age: 10
+      refugee:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      refugee_child:
+        age: 10
+      visa_without_work:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      visa_without_work_child:
+        age: 10
+      status_not_given:
+        age: 30
+        ssn_card_type: OTHER_NON_CITIZEN
+      status_not_given_child:
+        age: 10
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident, permanent_resident_child]
+      refugee_unit:
+        members: [refugee, refugee_child]
+      visa_without_work_unit:
+        members: [visa_without_work, visa_without_work_child]
+      status_not_given_unit:
+        members: [status_not_given, status_not_given_child]
+  output:
+    # $1,400 for each person with a number: 6428B(b).
+    rrc_arpa: [2_800, 2_800, 1_400, 1_400]
