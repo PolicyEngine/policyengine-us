@@ -88,7 +88,11 @@
     commodity_supplemental_food_program_eligible: true
     commodity_supplemental_food_program: 651
 
-- name: SNAP did not bypass the modeled income test in 2025
+# Texas added the list of programs on March 7, 2025 (Revision Notice No. 25-01).
+# Income of $21,400 is above the 2025 limit, 1.30 x $15,650 = $20,345. SNAP
+# qualifies the senior from March: 10 packages x $601 / 12 = $500.83.
+- name: SNAP qualifies a senior from March 2025
+  absolute_error_margin: 0.01
   period: 2025
   input:
     state_code: TX
@@ -100,8 +104,12 @@
     takes_up_snap_if_eligible: true
   output:
     snap: 1_020
-    commodity_supplemental_food_program_eligible: false
-    commodity_supplemental_food_program: 0
+    tx_dta_csfp_categorically_eligible:
+      2025-02: false
+      2025-03: true
+      2025-12: true
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 500.83
 
 - name: Extra Help alone qualifies a senior
   period: 2026
@@ -378,3 +386,39 @@
     tx_dta_csfp_income_eligible: true
     commodity_supplemental_food_program_eligible: true
     commodity_supplemental_food_program: 651
+
+# The list of programs did not exist in 2024. Income of $30,000 is above the
+# 2024 limit, 1.30 x $15,060 = $19,578.
+- name: SNAP and SSI do not replace the income test in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 67
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    receives_snap: true
+    receives_ssi: true
+    snap: 0
+    ssi: 0
+  output:
+    commodity_supplemental_food_program_eligible: false
+    commodity_supplemental_food_program: 0
+
+# Extra Help starts in November 2025: 2 packages x $601 / 12 = $100.17.
+- name: Extra Help that starts in November 2025 gives two monthly packages
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: TX
+    age: 67
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    snap: 0
+    ssi: 0
+    receives_medicare_part_d_low_income_subsidy:
+      2025-10: false
+      2025-11: true
+      2025-12: true
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 100.17
