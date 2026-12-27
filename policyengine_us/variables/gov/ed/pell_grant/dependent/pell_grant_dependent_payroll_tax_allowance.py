@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    from_income_year,
+    worksheet_step,
+)
 
 
 class pell_grant_dependent_payroll_tax_allowance(Variable):
@@ -23,10 +26,12 @@ class pell_grant_dependent_payroll_tax_allowance(Variable):
     )
 
     def formula(person, period, parameters):
-
         def amount(year):
             payroll = parameters(year).gov.irs.payroll
             earnings = max_(0, person("earned_income", year))
+            if year != period:
+                # In 64-bit, so that a half dollar rounds as on the worksheet.
+                earnings = earnings.astype(float)
             additional_medicare_threshold = payroll.medicare.additional.exclusion.SINGLE
             hospital_insurance = (
                 earnings * payroll.medicare.rate.employee
@@ -37,6 +42,8 @@ class pell_grant_dependent_payroll_tax_allowance(Variable):
                 min_(earnings, payroll.social_security.cap)
                 * payroll.social_security.rate.employee
             )
-            return hospital_insurance + oasdi
+            return worksheet_step(person, period, hospital_insurance) + worksheet_step(
+                person, period, oasdi
+            )
 
         return from_income_year(person, period, amount)

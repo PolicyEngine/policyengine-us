@@ -1,0 +1,16 @@
+description: New Mexico publishes separate part-time rates for preschool care in licensed family homes under the Child Care Assistance Program.
+values:
+  2023-08-01: false
+  2025-11-04: true
+
+metadata:
+  unit: bool
+  period: month
+  label: New Mexico CCAP published part-time rates
+  reference:
+    - title: ECECD Child Care Assistance Rates, Licensed Family Homes (effective August 2023)
+      href: https://www.nmececd.org/wp-content/uploads/2024/05/Cost-Model-Reimbursement-Rate-Flyer-English-and-Spanish-Revised-May-2024.pdf#page=4
+    - title: 8.9.3.17(G) NMAC, Licensed Family Homes (2 Star), effective November 4, 2025
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=16
+    - title: 8.9.3.17(J) NMAC, Licensed Family Homes (2+/3/4/5 Star), effective November 4, 2025
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=17
