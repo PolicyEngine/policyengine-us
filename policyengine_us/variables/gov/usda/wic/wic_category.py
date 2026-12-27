@@ -37,10 +37,9 @@ class wic_category(Variable):
         age = person("age", year)
         tax_unit = person.tax_unit
         family = person.family
-        # 7 CFR 246.2 defines postpartum and breastfeeding women by the time
-        # since their own pregnancy (up to six months and one year), so an
-        # infant makes only its mother postpartum or breastfeeding. Without
-        # parent-child links, match each infant to at most one woman.
+        # Postpartum status depends on the woman's own pregnancy (7 CFR
+        # 246.2). A woman may breastfeed an infant she did not give birth to.
+        # Without parent-child links, match each infant to at most one woman.
         infant = age < p.age_limit.infant
         # A foster infant does not show that the caregiver was recently
         # pregnant, so leave foster infants out of the postpartum match. Keep
@@ -49,9 +48,8 @@ class wic_category(Variable):
         # for a woman who breastfeeds.
         foster_child = person("is_in_foster_care", period)
         foster_mother = family.any(foster_child & mother)
-        young_infant = (age < p.postpartum_period / MONTHS_IN_YEAR) & (
-            ~foster_child | foster_mother
-        )
+        under_six_months = age < p.postpartum_period / MONTHS_IN_YEAR
+        young_infant = under_six_months & (~foster_child | foster_mother)
         in_motherless_tax_unit = ~tax_unit.any(mother)
 
         # 1. A woman reported as breastfeeding is feeding an infant, so match
@@ -94,6 +92,15 @@ class wic_category(Variable):
             pp_rank_family < family.sum(free_young_infant & in_motherless_tax_unit)
         )
         postpartum = pp_in_tax_unit | pp_in_family
+
+        # A mother's own recent pregnancy establishes postpartum status
+        # independently of which woman was matched to the foster infant.
+        foster_infant = under_six_months & foster_child
+        postpartum = postpartum | (
+            candidate
+            & person("under_60_days_postpartum", year)
+            & (tax_unit.any(foster_infant) | family.any(foster_infant))
+        )
 
         return select(
             [

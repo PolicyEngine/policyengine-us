@@ -183,3 +183,31 @@
     meets_wic_categorical_eligibility: false
     is_wic_eligible: false
     wic: 0
+
+- name: A Georgia mother with a recent pregnancy receives WIC alongside her child and foster infant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, under_60_days_postpartum: true, employment_income: 22_000, medicaid_enrolled: false}
+      child: {age: 3, medicaid_enrolled: false}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, child, infant]}
+    families:
+      family: {members: [mother, child, infant]}
+    households:
+      household: {members: [mother, child, infant], state_code: GA}
+    marital_units:
+      adult: {members: [mother]}
+      own_child: {members: [child]}
+      foster_child: {members: [infant]}
+    spm_units:
+      unit: {members: [mother, child, infant], snap: 0, tanf: 0}
+  output:
+    wic_category: [POSTPARTUM, CHILD, INFANT]
+    # Uprate the 2018 non-cash portion by January CPI-U, then add current benefits.
+    # (32.27 - 11) * 325.252 / 247.867 + 48 = 75.91
+    # (33.65 - 8) * 325.252 / 247.867 + 26 = 59.66
+    # 138.64 * 325.252 / 247.867 = 181.92
+    wic: [75.91, 59.66, 181.92]
