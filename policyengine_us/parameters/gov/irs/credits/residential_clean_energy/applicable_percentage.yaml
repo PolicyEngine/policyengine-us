@@ -9,7 +9,7 @@ metadata:
   label: Residential Clean Energy Credit applicable percentage
   reference:
     - title: 26 U.S.C. § 25D(g)
-      href: https://www.law.cornell.edu/uscode/text/26/25D#g
+      href: https://uscode.house.gov/us/usc/t26/s25D/#g
     - title: IRS Form 5695 (2021) # Lines 6b and 9.
       href: https://www.irs.gov/pub/irs-pdf/f5695.pdf
     - title: Inflation Reduction Act

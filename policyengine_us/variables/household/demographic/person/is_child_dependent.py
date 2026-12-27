@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 
 
 class is_child_dependent(Variable):
@@ -6,28 +9,21 @@ class is_child_dependent(Variable):
     entity = Person
     label = "Is a child dependent based on the IRS definition"
     documentation = """
-    A person qualifies as a child dependent if they are a tax unit dependent
-    and meet any of the following criteria:
-    1. Qualifying child: meets the age test (under 19, or under 24 if student)
-       per IRC 152(c)(3)(A)
-    2. Qualifying relative: fails age test but has gross income below threshold
-       per IRC 152(d)
-    3. Permanently disabled: exempt from age test per IRC 152(c)(3)(B)
+    Includes qualifying children and older children who qualify as
+    dependents under IRC 152(d). Parents, grandparents and unrelated
+    household members can be qualifying relatives without being children.
     """
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3_A",
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3_B",
-        "https://www.law.cornell.edu/uscode/text/26/152#d",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3-A",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3-B",
+        "https://uscode.house.gov/us/usc/t26/s152/#d",
     ]
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
 
     def formula(person, period, parameters):
-        # Three pathways to qualify as a child dependent:
-        # 1. Qualifying child (meets age test)
-        is_qualifying_child = person("is_qualifying_child_dependent", period)
-        # 2. Qualifying relative (fails age test but meets income test)
-        is_qualifying_relative = person("is_qualifying_relative_dependent", period)
-        # 3. Permanently disabled (exempt from age test)
-        is_disabled = person("is_permanently_and_totally_disabled", period)
-        return is_qualifying_child | is_qualifying_relative | is_disabled
+        qualifying_child = person("is_irs_qualifying_child", period)
+        qualifying_relative = person("is_qualifying_relative_dependent", period)
+        return qualifying_child | (
+            qualifying_relative & ~fails_child_relationship_test(person, period)
+        )

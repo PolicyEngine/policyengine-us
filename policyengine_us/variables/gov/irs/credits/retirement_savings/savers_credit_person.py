@@ -9,9 +9,9 @@ class savers_credit_person(Variable):
     unit = USD
     reference = (
         "https://www.irs.gov/pub/irs-pdf/f8880.pdf",
-        "https://www.law.cornell.edu/uscode/text/26/25B#b",
-        "https://www.law.cornell.edu/uscode/text/26/25B#c",
-        "https://www.law.cornell.edu/uscode/text/26/25B#d_2",
+        "https://uscode.house.gov/us/usc/t26/s25B/#b",
+        "https://uscode.house.gov/us/usc/t26/s25B/#c",
+        "https://uscode.house.gov/us/usc/t26/s25B/#d-2",
     )
     defined_for = "savers_credit_eligible_person"
 

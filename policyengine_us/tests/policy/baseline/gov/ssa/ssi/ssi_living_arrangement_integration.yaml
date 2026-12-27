@@ -547,6 +547,481 @@
       2024-10: 943
       2024-11: 943
 
+- name: Case 9h, food for one spouse in January 2023 lowers the couple's March payment, not January's.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2022: 70, 2023: 71}
+        ssi_receives_food_from_others:
+          2022-11: false
+          2022-12: false
+          2023-01: true
+          2023-02: false
+      second:
+        age: {2022: 70, 2023: 71}
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 20 CFR 416.420(a): January counts November's food, March January's.
+    # The couple's rate is $1,371. March pays $1,371 - $1,371 / 3 = $914.
+    # The year pays 11 x $1,371 + $914 = $15,995, half to each spouse.
+    ssi_in_kind_support_month: [SECOND_MONTH_BEFORE, SECOND_MONTH_BEFORE]
+    ssi:
+      2023-01: [685.50, 685.50]
+      2023-03: [457, 457]
+      2023: [7_997.50, 7_997.50]
+
+- name: Case 9h2, food for one spouse in November 2023 lowers the couple's January 2024 payment.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2023: 70, 2024: 71}
+      second:
+        age: {2023: 70, 2024: 71}
+        ssi_receives_food_from_others:
+          2023-11: true
+          2023-12: false
+          2024: false
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 20 CFR 416.420(a), Example 2: January's rate values November's support.
+    # January pays $1,415 - $1,415 / 3 = $943.33, half to each spouse.
+    # The year pays 11 x $1,415 + $943.33 = $16,508.33.
+    ssi:
+      2024-01: [471.67, 471.67]
+      2024-02: [707.50, 707.50]
+      2024: [8_254.17, 8_254.17]
+
+- name: Case 9h3, food that starts in January 2023 lowers payments from March, with an entry for each year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2022: 70, 2023: 71}
+        ssi_receives_food_from_others: {2022: false, 2023: true}
+    tax_units:
+      tax_unit:
+        members: [person1]
+    marital_units:
+      marital_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+  output:
+    # January and February count November's and December's food: none.
+    # The year pays 2 x $914 + 10 x $609.33 = $7,921.33.
+    ssi:
+      2023-02: 914
+      2023-03: 609.33
+      2023: 7_921.33
+
+- name: Case 9h4, January's own food counts when November and December have no entry.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        ssi_receives_food_from_others:
+          2023-01: true
+          2023-02: false
+      second:
+        age: 71
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The entries don't show whether the couple got food in November, so
+    # January's entry stands in. January and March each pay $914.
+    # The year pays 10 x $1,371 + 2 x $914 = $15,538, half to each spouse.
+    ssi:
+      2023-01: [457, 457]
+      2023-02: [685.50, 685.50]
+      2023-03: [457, 457]
+      2023: [7_769, 7_769]
+
+- name: Case 9h5, a first payment in the year a person turns 65 counts its own month's food.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2022: 64, 2023: 65}
+        ssi_receives_food_from_others: {2022: false, 2023: true}
+    tax_units:
+      tax_unit:
+        members: [person1]
+    marital_units:
+      marital_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+  output:
+    # 20 CFR 416.420(b)(1): the first month counts its own income, and
+    # 416.420(b)(2): the second month counts the first month's.
+    # Every month pays $914 - $914 / 3 = $609.33. $609.33 x 12 = $7,312
+    ssi:
+      2023-01: 609.33
+      2023-02: 609.33
+      2023: 7_312
+
+- name: Case 9h6, food that ends SSI for a couple in January 2023 leaves March's payment.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        social_security: 6_000
+        ssi_receives_food_from_others:
+          2023-01: true
+          2023-02: false
+      second:
+        age: 71
+        social_security: 6_000
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: AL
+  output:
+    # January counts $1,000 + $477 - $20 = $1,457, more than the $1,371 rate.
+    # 42 U.S.C. 1382(c)(1): that ends SSI in January, the month of the food.
+    # Other months pay $1,371 - $980 = $391. 11 x $391 = $4,301.
+    ssi_in_kind_support_month: [PAYMENT_MONTH, PAYMENT_MONTH]
+    ssi:
+      2023-01: [0, 0]
+      2023-03: [195.50, 195.50]
+      2023: [2_150.50, 2_150.50]
+
+- name: Case 9h7, the same food leaves a California couple eligible through the state supplement.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        social_security: 6_000
+        ssi_receives_food_from_others:
+          2023-01: true
+          2023-02: false
+      second:
+        age: 71
+        social_security: 6_000
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: CA
+  output:
+    # SSA pays California's supplement, which income above the federal rate
+    # reduces first (20 CFR 416.2025(b)(3)). So SSI doesn't end in January,
+    # and the entries don't show November's food. January's stands in.
+    # The year pays 10 x $391 = $3,910, half to each spouse.
+    ssi_in_kind_support_month: [NOT_SHOWN, NOT_SHOWN]
+    ssi:
+      2023-01: [0, 0]
+      2023-03: [0, 0]
+      2023: [1_955, 1_955]
+
+- name: Case 9h8, food all year that ends SSI ends it in every month.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2022: 70, 2023: 71}
+        social_security: {2022: 10_800, 2023: 10_800}
+        ssi_receives_food_from_others: {2022: false, 2023: true}
+    tax_units:
+      tax_unit:
+        members: [person1]
+    marital_units:
+      marital_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: {2022: AL, 2023: AL}
+  output:
+    # Every month counts $900 + $324.67 - $20 = $1,204.67, more than the
+    # $914 rate, so SSI pays nothing (42 U.S.C. 1382(c)(1)).
+    ssi:
+      2023-01: 0
+      2023-02: 0
+      2023: 0
+
+- name: Case 9h9, a citizen whose spouse fails the citizenship condition keeps the payment month's food.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen:
+        age: {2022: 70, 2023: 71}
+        social_security: {2022: 9_600, 2023: 9_600}
+        ssi_receives_food_from_others:
+          2022-11: false
+          2022-12: false
+          2023-01: true
+      noncitizen:
+        age: {2022: 67, 2023: 68}
+        immigration_status: {2022: UNDOCUMENTED, 2023: UNDOCUMENTED}
+    tax_units:
+      tax_unit:
+        members: [citizen, noncitizen]
+    marital_units:
+      marital_unit:
+        members: [citizen, noncitizen]
+    spm_units:
+      spm_unit:
+        members: [citizen, noncitizen]
+    households:
+      household:
+        members: [citizen, noncitizen]
+  output:
+    # NOTE: SSI should pay the citizen the individual rate less the $800 of
+    # Social Security: $914 - ($800 - $20) = $134. The model pays half the
+    # couple's budget (issue 10481): ($1,371 - ($800 + $477 - $20)) / 2 = $57.
+    # Leaving out January's food would pay $295.50, further from $134.
+    ssi: [57, 0]
+
+- name: Case 9i, shelter for one spouse from September 2026 lowers the couple's payments from November.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2025: 70, 2026: 71}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      second:
+        age: {2025: 70, 2026: 71}
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 20 CFR 416.420(a): November counts September's shelter, December October's.
+    # The couple's rate is $1,491. Each of the two pays $1,491 - $497 = $994.
+    # The year pays 10 x $1,491 + 2 x $994 = $16,898, half to each spouse.
+    ssi:
+      2026-09: [745.50, 745.50]
+      2026-11: [497, 497]
+      2026: [8_449, 8_449]
+
+- name: Case 9i2, the actual value of shelter from September 2026 counts from November.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2025: 70, 2026: 71}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+      second:
+        age: {2025: 70, 2026: 71}
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The actual $300 is below the presumed $517 (20 CFR 416.1140(a)(2)).
+    # November and December each pay $1,491 - ($300 - $20) = $1,211.
+    # The year pays 10 x $1,491 + 2 x $1,211 = $17,332, half to each spouse.
+    ssi:
+      2026-10: [745.50, 745.50]
+      2026-11: [605.50, 605.50]
+      2026: [8_666, 8_666]
+
+- name: Case 9i3, shelter counts in the month of the payment when last November and December have no entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        ssi_receives_outside_shelter_support:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      second:
+        age: 71
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The entries don't show whether the couple got SSI or support last year.
+    # September to December each pay $1,491 - $497 = $994.
+    # The year pays 8 x $1,491 + 4 x $994 = $15,904, half to each spouse.
+    ssi:
+      2026-09: [497, 497]
+      2026-11: [497, 497]
+      2026: [7_952, 7_952]
+
+- name: Case 9i4, shelter in November 2022 and food in January 2023 each lower one payment.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2022: 70, 2023: 71}
+        ssi_receives_outside_shelter_support:
+          2022-11: true
+          2022-12: false
+          2023: false
+        ssi_receives_food_from_others:
+          2022-11: false
+          2022-12: false
+          2023-01: true
+          2023-02: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    marital_units:
+      marital_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+  output:
+    # January counts November's shelter, March January's food.
+    # The year pays 10 x $914 + 2 x $609.33 = $10,358.67.
+    ssi:
+      2023-01: 609.33
+      2023-02: 914
+      2023-03: 609.33
+      2023: 10_358.67
+
 - name: Case 10, food-only support after 9/30/2024 does not trigger PMV.
   period: 2025-01
   absolute_error_margin: 0.01

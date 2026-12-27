@@ -7,7 +7,7 @@ class is_wic_eligible(Variable):
     definition_period = MONTH
     documentation = "Is eligible for the Special Supplemental Nutrition Program for Women, Infants and Children (WIC)"
     label = "Is eligible for WIC"
-    reference = "https://www.law.cornell.edu/cfr/text/7/246.7#c_1"
+    reference = "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(c)(1)"
 
     def formula(person, period, parameters):
         meets_income_test = person.spm_unit("meets_wic_income_test", period)

@@ -35,10 +35,9 @@
     or_erdc_eligible: true
     or_erdc: 1_490
 
-# 2027 2-person FPG = (15,960 + 5,680) x 331.359 / 321.943 = 22,272.91, the
-# CPI-U change from calendar 2025 to calendar 2026 (gov.hhs.fpg_uprating).
-# Initial limit = ceil(22,272.91 / 12 x 2) = ceil(3,712.15) = 3,713. The rule
-# is income < limit, so income of 3,713 is ineligible.
+# January 2027 still uses the March 2026 size-two FPG of $21,640.
+# The initial limit is ceil($21,640 / 12 x 2) = $3,607.
+# Income at the limit is ineligible under OAR 414-175-0050(1)(b).
 - name: Case 2, initial applicant at the strict income limit is ineligible.
   period: 2027-01
   absolute_error_margin: 0.1
@@ -56,13 +55,13 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        or_erdc_countable_income: 3_713
+        or_erdc_countable_income: 3_607
     households:
       household:
         members: [parent, child]
         state_code: OR
   output:
-    or_erdc_countable_income: 3_713
+    or_erdc_countable_income: 3_607
     or_erdc_income_eligible: false
     or_erdc_eligible: false
     or_erdc: 0
@@ -449,3 +448,106 @@
     or_erdc_activity_eligible: false
     or_erdc_eligible: false
     or_erdc: 0
+
+- name: A two-person household's copay changes in March 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 21_600
+        weekly_hours_worked_before_lsr:
+          2026: 21
+      child:
+        age:
+          2026: 4
+        childcare_hours_per_week:
+          2026: 35
+        or_erdc_provider_area:
+          2026: AREA_A
+        or_erdc_provider_type:
+          2026: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses:
+          2026: 18_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OR
+  output:
+    # $21,600 / 12 = $1,800. The $5 band starts at $1,763 before
+    # March 2026 and at $1,804 from March 2026.
+    or_erdc_copay:
+      2026-01: 5
+      2026-02: 5
+      2026-03: 0
+    # 21 work hours qualify for 40 x 1.25 x 4.3 = 215 monthly hours.
+    # Allowable costs are min($18,000 / 12, $1,563) = $1,500.
+    # Subtract $5 in January and February and $0 in March.
+    or_erdc:
+      2026-01: 1_495
+      2026-02: 1_495
+      2026-03: 1_500
+
+- name: A four-person group pays one copay across two children.
+  period: 2024-03
+  input:
+    people:
+      parent1:
+        age: {2024: 30}
+        employment_income: {2024: 18_000}
+        weekly_hours_worked_before_lsr: {2024: 40}
+      parent2:
+        age: {2024: 30}
+        employment_income: {2024: 13_200}
+        weekly_hours_worked_before_lsr: {2024: 40}
+      child1: {age: {2024: 4}, pre_subsidy_childcare_expenses: {2024: 24}}
+      child2: {age: {2024: 4}, pre_subsidy_childcare_expenses: {2024: 36}}
+    tax_units:
+      tu: {members: [parent1, parent2, child1, child2], filing_status: {2024: JOINT}}
+    spm_units:
+      spm: {members: [parent1, parent2, child1, child2]}
+    households:
+      hh: {members: [parent1, parent2, child1, child2], state_code: {2024: OR}}
+  output:
+    # ($18,000 + $13,200) / 12 = $2,600, the start of the $5 band.
+    # ($24 + $36) / 12 = $5 in allowable costs. One $5 copay equals
+    # those costs, so the group is ineligible and receives $0.
+    or_erdc_countable_income: 2_600
+    or_erdc_allowable_child_care_cost: 5
+    or_erdc_copay: 5
+    or_erdc_eligible: false
+    or_erdc: 0
+
+- name: A new size-two applicant at the February 2026 income limit is ineligible.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 42_300}
+        weekly_hours_worked_before_lsr: {2026: 21}
+        is_enrolled_in_ccdf: {2026: false}
+      child:
+        age: {2026: 4}
+        childcare_hours_per_week: {2026: 35}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        pre_subsidy_childcare_expenses: {2026: 18_000}
+    spm_units:
+      spm: {members: [parent, child]}
+    households:
+      hh: {members: [parent, child], state_code: {2026: OR}}
+  output:
+    # $42,300 / 12 = $3,525, equal to the February limit and below
+    # the March limit of $3,607. Care costs min($18,000 / 12, $1,563)
+    # = $1,500. The March copay is $10, so March pays $1,490.
+    or_erdc: {2026-02: 0, 2026-03: 1_490}
+    or_erdc_income_eligible: {2026-02: false, 2026-03: true}
+    or_erdc_eligible: {2026-02: false, 2026-03: true}

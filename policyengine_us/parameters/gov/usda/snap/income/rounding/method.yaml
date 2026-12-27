@@ -1,0 +1,269 @@
+description: "States use this method to round a household's monthly income and deductions under the Supplemental Nutrition Assistance Program: 0 keeps cents and rounds only net income, 1 rounds each amount to the nearest dollar, and 2 drops the cents of each amount."
+# 7 CFR 273.10(e)(1)(ii) lets a state (A) "Round down each income and allotment
+# calculation that ends in 1 through 49 cents and round up each calculation that
+# ends in 50 through 99 cents" or (B) use the rounding procedure of its cash
+# assistance program, which can keep the cents. The codes are numbers because the
+# parameter engine looks up only numbers by state.
+# 0: keep cents. Nothing rounds until net income, which rounds to the nearest
+#    dollar, 50 cents up. A state is also 0 if its rule wasn't found, or wasn't
+#    checked (no comment below).
+# 1: round half up. Each step rounds to the nearest dollar, 50 cents up.
+# 2: drop cents. Each step drops its cents.
+# The other files in this folder list the states whose rules differ at one step.
+# In every state, 30 percent of net income then rounds up to a whole dollar.
+#
+# Each value is the state's current rule, applied to every year, except where a
+# change is dated. Where a comment says net income keeps its cents, the model still
+# rounds net income first. That can move a benefit by $1 a month.
+AK:
+  2005-01-01: 0
+AL:
+  # "Round down to the nearest dollar calculations that end in 1 through 49
+  # cents. Round up to the nearest dollar calculations that end in 50 through
+  # 99 cents."
+  2005-01-01: 1
+AR:
+  2005-01-01: 0
+AZ:
+  # No rule on cents was found. The state's policy site couldn't be opened.
+  2005-01-01: 0
+CA:
+  # In 2003 the state dropped the cents of averaged income under quarterly
+  # reporting (ACIN I-54-03). The model doesn't. The rule since at least 2011:
+  # "the entire calculation process ... must include exact dollars and cents.
+  # The final figure must be rounded down for calculations that end in 1
+  # through 49 cents and rounded up for calculations that end in 50 through 99
+  # cents."
+  2005-01-01: 0
+CO:
+  # Until August 30, 2024: "Monthly income amounts shall be rounded to the
+  # nearest dollar amounts." The 20 percent deduction rounded the same way.
+  2005-01-01: 1
+  # The state removed those words as "Incorrect language". 4.207.3(A) takes 30
+  # percent of net income from the maximum and says "Round the result down to
+  # the nearest dollar." No earlier step is said to round.
+  2024-09-01: 0
+CT:
+  2005-01-01: 0
+DC:
+  2005-01-01: 0
+DE:
+  2005-01-01: 0
+FL:
+  # Until October 20, 2026: "With the exception of the benefit reduction, cents
+  # resulting from budget calculations are retained at each level". The rule no
+  # longer mentions cents. The state's manual (2410.0601) still rounds only 30
+  # percent of net income, so net income keeps its cents.
+  2005-01-01: 0
+GA:
+  # "In Steps 1-10 leave amounts in dollars and cents." Step 12 rounds net
+  # income "up or down to the nearest dollar".
+  2005-01-01: 0
+GU:
+  2005-01-01: 0
+HI:
+  2005-01-01: 0
+IA:
+  2005-01-01: 0
+ID:
+  2005-01-01: 0
+IL:
+  # "To compute monthly income, drop cents from all figures before and after
+  # each calculation". The page multiplies earned income by .80 and rounds up,
+  # which drops the cents of the 20 percent deduction.
+  2005-01-01: 2
+IN:
+  2005-01-01: 0
+KS:
+  # KEESM 7402 drops "any cents resulting from the subtraction of 30% of net
+  # income from the Thrifty Food Plan". No earlier step is said to round.
+  2005-01-01: 0
+KY:
+  2005-01-01: 0
+LA:
+  # The policy manual (B-640-SNAP) says the state's system rounds income, but
+  # not to what. Two steps are stated: see gross_limit_excess/states.yaml
+  # and shelter_costs/drop_cents_states.yaml.
+  2005-01-01: 0
+MA:
+  # "Round down each income and allotment calculation that ends in .01 through
+  # .49 cents and round up each calculation that ends in .50 through .99
+  # cents."
+  2005-01-01: 1
+MD:
+  # "When doing a manual calculation, compute net monthly income by rounding
+  # down to whole dollar amounts by
+  # dropping all cents. Round down before and after each calculation, except
+  # for the computation of shelter costs and medical costs."
+  2005-01-01: 2
+ME:
+  2005-01-01: 0
+MI:
+  # "Cents are included in the computation for each person's earned income
+  # then dropped before totaling the group's gross earned income." Lines 8,
+  # 19, 20 and 35 drop their cents too.
+  2005-01-01: 2
+MN:
+  2005-01-01: 0
+MO:
+  # "use the exact dollars and cents for income, income exclusions and
+  # deductions". Then "Net income is rounded to the closest dollar."
+  2005-01-01: 0
+MS:
+  2005-01-01: 0
+MT:
+  2005-01-01: 0
+NC:
+  # "use standard rounding procedures to round to two decimals (cents)". Only
+  # the benefit rounds to a whole dollar, so net income keeps its cents.
+  2005-01-01: 0
+ND:
+  2005-01-01: 0
+NE:
+  2005-01-01: 0
+NH:
+  2005-01-01: 0
+NJ:
+  # "round down those income and deduction amounts ending in $.01 through $.49
+  # and round-up those ending in $.50 through $.99 to the nearest dollar. The
+  # CSSA shall use the rounding procedure for both the work allowance and
+  # shelter cost deductions."
+  2005-01-01: 1
+NM:
+  2005-01-01: 0
+NV:
+  2005-01-01: 0
+NY:
+  # "The cents amounts associated with each income and allowable amount ...
+  # shall be utilized throughout the computation of the net monthly income."
+  # So net income keeps its cents.
+  2005-01-01: 0
+OH:
+  # "In calculating gross income (both earned and unearned) the monthly
+  # amounts are to be rounded down to the nearest whole dollar by dropping all
+  # cents." The cents of costs "will be dropped from the total cost". The rule
+  # doesn't mention the 20 percent deduction or half of income. State hearing
+  # decisions subtract them with their cents, then drop the cents of what is
+  # left: see remaining_earnings_states.yaml.
+  2005-01-01: 2
+OK:
+  2005-01-01: 0
+OR:
+  # "when income and deductions are calculated, a figure ending with less than
+  # 50 cents is rounded to the next lower dollar and a figure ending with 50
+  # cents or more is rounded to the next higher dollar."
+  2005-01-01: 1
+PA:
+  # "round down in each income and allotment calculation that ends in 1¢
+  # through 49¢ and round up each calculation that ends in 50¢ through 99¢.
+  # This rounding procedure will be applied to all calculations including
+  # shelter and medical computations."
+  2005-01-01: 1
+RI:
+  2005-01-01: 0
+SC:
+  2005-01-01: 0
+SD:
+  2005-01-01: 0
+TN:
+  # "In calculating net income, figures will be rounded to the nearest dollar.
+  # Such rounding shall occur at all steps in calculating income and budgeting
+  # except for the computation of individual shelter and medical costs".
+  2005-01-01: 1
+TX:
+  # Each amount is entered "including cents". The gross test uses "unrounded
+  # gross income" (A-1341). Item 14 rounds net income to the nearest dollar.
+  2005-01-01: 0
+UT:
+  2005-01-01: 0
+VA:
+  # Step 14 rounds net income to the nearest dollar. No earlier step is said
+  # to round.
+  2005-01-01: 0
+VI:
+  2005-01-01: 0
+VT:
+  2005-01-01: 0
+WA:
+  # "Start with all dollar and cent amounts". Net income then rounds "to the
+  # nearest whole dollar (Round up from $.50 and down from $.49.)".
+  2005-01-01: 0
+WI:
+  # "Use full dollar and cents amounts through line 29", which is 30 percent
+  # of net income. The state's overpayment calculator (F-16030A) rounds net
+  # income to the nearest dollar first, as the model does.
+  2005-01-01: 0
+WV:
+  2005-01-01: 0
+WY:
+  2005-01-01: 0
+metadata:
+  propagate_metadata_to_children: true
+  unit: int
+  period: month
+  label: SNAP rounding method for income and deductions
+  breakdown:
+    - state_code
+  reference:
+    - title: 7 CFR 273.10(e)(1)(ii)
+      href: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+    - title: Alabama DHR Food Assistance Points of Eligibility Manual, section 1004.A, Rounding
+      href: https://apps.dhr.alabama.gov/POE/chapters/Chapter%2010.pdf#page=8
+    - title: California CalFresh Manual 63-411(q)(1), Manual Letter CF-26-01, effective November 19, 2026 (printed page 200)
+      href: https://www.cdss.ca.gov/Portals/9/Regs/ML/FS/ML%20CF-26-01.docx
+    - title: California ACIN I-25-11, quoting the same rule at MPP 63-503.31
+      href: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acin/2011/I-25_11.pdf#page=1
+    - title: Colorado 10 CCR 2506-1, 4.207.3(A)
+      href: https://www.law.cornell.edu/regulations/colorado/10-CCR-2506-1-4.207
+    - title: "Colorado 10 CCR 2506-1, 4.402(A)(2), 4.407(A) and 4.407.2(A), version effective November 30, 2023 #page 83,105-106"
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=83
+    - title: Florida Administrative Code 65A-1.603(1), version effective February 5, 2025
+      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-603
+    - title: Florida DCF ESS Program Policy Manual, chapter 2400, passages 2410.0600 and 2410.0601
+      href: https://ffic.myflfamilies.com/manual/2400.pdf#page=24
+    - title: Georgia SNAP Policy Manual 3610, Completing the Budget
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3610/
+    - title: Illinois IDHS WAG 13-02-00, Computing Gross and Net Monthly Income
+      href: https://www.dhs.state.il.us/page.aspx?item=16176
+    - title: Kansas KEESM 7402, Rounding
+      href: https://content.dcf.ks.gov/EES/KEESM/Current/keesm7400.htm
+    - title: "Louisiana Family Support policy manual, B-640-SNAP, Income Limits, October 1, 2026 #page 1,4"
+      href: https://public.powerdms.com/LADCFS/documents/399187#page=1
+    - title: Louisiana form SNAP 1W, Supplemental Nutrition Assistance Application Worksheet, August 2026
+      href: https://public.powerdms.com/LADCFS/documents/394454#page=2
+    - title: Maryland SNAP Manual 213.6, Rounding, July 2023 (section page 10)
+      href: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20(SNAP)/213%20Determining%20Income%20Deductions/213-Determining-Income-Deductions-JULY%202023.MW.docx
+    - title: Massachusetts 106 CMR 364.500
+      href: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=12
+    - title: "Michigan Bridges Eligibility Manual 556, Computing the SNAP Budget #page 2-6"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2
+    - title: Missouri DSS, Manually Calculating a SNAP Budget, October 2026
+      href: https://dssmanuals.mo.gov/wp-content/uploads/2019/08/manually-calculating-fs-budget.pdf#page=1
+    - title: Missouri Food Stamp Manual 1115.035.35
+      href: https://dssmanuals.mo.gov/food-stamps/1115-000-00/1115-035-00/1115-035-35/
+    - title: "New Jersey N.J.A.C. 10:87-6.16(b) and (c) #page 268-269"
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
+    - title: New York 18 NYCRR 387.15(b) and (e)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-387.15
+    - title: "North Carolina FNS 360.04, D and E #page 6-8"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/FNS-360-Determining-Benefit-Levels-9.30.2026.pdf#page=6
+    - title: "Ohio Administrative Code 5101:4-4-31(T) and (U), effective April 1, 2026 #page 9-10"
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=9
+    - title: Oregon OAR 461-160-0060(3)
+      href: https://ch461rules.odhs.oregon.gov/rules/461-160-0060.pdf#page=1
+    - title: Pennsylvania 55 Pa. Code 501.9(c) and (d)
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
+    - title: Tennessee Rule 1240-01-04-.17(3)
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17
+    - title: Texas Form H1801 instructions, Steps 2 and 3
+      href: https://fhb.hhs.texas.gov/forms/1000-1999/form-h1801-snap-worksheet
+    - title: Texas Works Handbook A-1341, Income Limits and Eligibility Tests
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+    - title: Virginia SNAP Manual, Volume V, Part XIII.C
+      href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/snap/snap-manual/Part_xiii.pdf#page=10
+    - title: Washington EA-Z Manual, Effect of Income and Deductions on Eligibility and Benefit Level
+      href: https://www.dshs.wa.gov/esa/income-table-contents/income-effect-income-and-deductions-eligibility-and-benefit-level
+    - title: Wisconsin FoodShare Worksheet, F-16033
+      href: https://www.dhs.wisconsin.gov/forms/f1/f16033.pdf#page=1
+    - title: Wisconsin FoodShare Overpayment Calculator, F-16030A, line 42
+      href: https://www.dhs.wisconsin.gov/forms/f1/f16030a.xlsx

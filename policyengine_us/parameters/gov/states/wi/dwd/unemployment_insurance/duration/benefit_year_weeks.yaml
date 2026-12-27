@@ -1,0 +1,16 @@
+description: Wisconsin provides this many weeks to collect the maximum benefit amount in a standard benefit year under the Unemployment Insurance program.
+
+values:
+  1989-04-02: 52
+
+metadata:
+  unit: week
+  period: year
+  label: Wisconsin UI standard benefit year length
+  reference:
+    - title: Wis. Stat. § 108.02(5)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108/02/5
+    - title: Wisconsin DWD 2026 Unemployment Insurance Employer Handbook
+      href: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=7
+    - title: "1987 Wis. Act 38 §§ 11, 137(1) #page 2,27"
+      href: https://docs.legis.wisconsin.gov/1987/related/acts/38.pdf#page=2

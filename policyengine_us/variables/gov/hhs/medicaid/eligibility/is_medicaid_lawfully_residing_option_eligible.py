@@ -11,7 +11,7 @@ class is_medicaid_lawfully_residing_option_eligible(Variable):
     # qualified-alien limit and the five-year bar (8 USC 1611(a) and 1613).
     # H.R.1 section 71109 leaves the option unchanged after October 1, 2026.
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v_4_A",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A",
         "https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=3",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/SHO-12-002.pdf#page=1",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=17",

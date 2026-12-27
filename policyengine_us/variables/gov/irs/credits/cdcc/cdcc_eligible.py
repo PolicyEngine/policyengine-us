@@ -7,9 +7,9 @@ class is_cdcc_eligible(Variable):
     label = "CDCC-eligible"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/21#b_1",
-        "https://www.law.cornell.edu/uscode/text/26/21#e_5",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://uscode.house.gov/us/usc/t26/s21/#b-1",
+        "https://uscode.house.gov/us/usc/t26/s21/#e-5",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-1",
         # Publication 503, Who Is a Qualifying Person?
         "https://www.irs.gov/pub/irs-prior/p503--2025.pdf#page=3",
     )

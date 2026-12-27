@@ -1,0 +1,16 @@
+description: Pennsylvania requires a claimant with an earlier benefit year to earn at least this multiple of that year's weekly benefit rate before setting up a new one under the Unemployment Insurance program.
+
+values:
+  # Section 4(w)(2): "an amount equal to or in excess of six (6) times his
+  # weekly benefit rate in effect during such preceding benefit year."
+  # Subsection (w) was last amended by Act 60 of 2012. January 1, 2026 starts
+  # the model's coverage.
+  2026-01-01: 6
+
+metadata:
+  unit: /1
+  period: year
+  label: Pennsylvania UI requalifying wage multiple of the prior weekly benefit rate
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law § 4(w)(2), 43 P.S. § 753(w)(2) (General Assembly text, as amended)
+      href: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1936&ActNum=0001.&SessInd=2#page=18

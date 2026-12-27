@@ -1,0 +1,14 @@
+Source: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
+Fetched 2026-12-18; page text extracted with pandoc (-f html -t plain), which drops scripts and markup.
+
+Library: Policy
+
+340:50-11-113. Financial eligibility factors
+
+Revised 9-15-17
+
+(a) When all household members meet categorical eligibility per Oklahoma Administrative Code (OAC) 340:50-11-111(b)(1)(A) through (B), they are not subject to income limits of the Supplemental Nutrition Assistance Program (SNAP).Income for the household must be verified.
+
+(b) Households authorized to receive services through 2-1-1 Oklahoma are subject to the income limits per OAC 340:50-9-1(b) and the applicable table of the Oklahoma Department of Human Services Appendix C-3, Maximum Food Benefit Allotments and Standards for Income and Deductions when they are not pure SSI and/or TANF households).
+
+(c) Households with a person who is determined to have an intentional program violation in SNAP are subject to income limits per OAC 340:50-9-1(b) and the applicable table of Appendix C-3.

@@ -17,7 +17,7 @@ class md_paa_eligible(Variable):
         # disabled and receive SSI, SSDI, or other federal cash benefit
         # on the basis of those criteria. SSI and SSDI receipt already
         # implies categorical qualification, so the aged/blind/disabled
-        # gate only applies to the broader OASI / survivor and the
+        # gate applies to non-SSDI Social Security and the
         # §300.5 / COMAR 07.03.07.03(G)(1) pending-application pathway,
         # which under COMAR additionally requires DHS to verify ABD
         # status before granting interim PAA — narrower than §300.5
@@ -26,6 +26,12 @@ class md_paa_eligible(Variable):
         # md_paa_pending_federal_benefit input — we don't auto-detect
         # income-denied SSI applicants at the moment, so the caller must
         # set the flag manually.
+        # A section 1619(a) payment is an SSI payment made because of
+        # disability (20 CFR 416.261), so it is "a federal benefit for age,
+        # blindness, or disability" under COMAR 07.03.07.03(A)(2). POMS SI
+        # 02302.010 B.2.b lists Maryland among the States that do not
+        # supplement 1619(a) payments; the model follows COMAR (candidate
+        # us:ssi-state-supplement-section-1619a-recipients).
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         ssdi = person("social_security_disability", period)
         receives_ssdi = ssdi > 0
@@ -40,6 +46,11 @@ class md_paa_eligible(Variable):
         receives_other_oasdi_qualifying = (
             non_ssdi_oasi > 0
         ) & is_categorically_qualifying
+        # Maryland requires the federal payment to cover age, blindness or
+        # disability. Gross railroad benefits also include other annuities.
+        receives_railroad_qualifying = (
+            person("railroad_benefits", period) > 0
+        ) & person("md_paa_receives_qualifying_railroad_annuity", period)
         pending_federal_benefit = (
             person("md_paa_pending_federal_benefit", period)
             & is_categorically_qualifying
@@ -48,6 +59,7 @@ class md_paa_eligible(Variable):
             receives_ssi
             | receives_ssdi
             | receives_other_oasdi_qualifying
+            | receives_railroad_qualifying
             | pending_federal_benefit
         )
         # PAA Manual §500: $2,000 resource limit. Each person's resources

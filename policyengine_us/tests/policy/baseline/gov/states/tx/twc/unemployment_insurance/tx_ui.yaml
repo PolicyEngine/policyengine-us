@@ -1,0 +1,106 @@
+# Tex. Labor Code §§ 207.003, 207.005, and 207.021(c).
+# The first claimed week is the waiting week. § 207.021(c) pays it once
+# benefits paid for the later weeks reach 2 × WBA.
+
+# WBA = $2,500 / 25 = $100. MBA = min(26 × $100, 27% × $4,000) = $1,080.
+# The only claimed week is the waiting week. Nothing is paid after it, and
+# $0 is below 2 × $100 = $200, so the waiting week stays unpaid.
+- name: Texas UI does not pay a one-week spell
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 2_500
+    tx_ui_base_period_wages: 4_000
+    tx_ui_quarters_with_wages: 2
+    weeks_unemployed: 1
+  output:
+    tx_ui: 0
+
+# WBA = $100 and MBA = $1,080. The week after the waiting week pays $100,
+# below 2 × $100 = $200, so the waiting week stays unpaid.
+- name: Texas UI withholds the waiting week below twice the weekly benefit
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 2_500
+    tx_ui_base_period_wages: 4_000
+    tx_ui_quarters_with_wages: 2
+    weeks_unemployed: 2
+  output:
+    tx_ui: 100
+
+# WBA = $2,500 / 25 = $100. The 2 weeks after the waiting week pay
+# 2 × $100 = $200, which reaches 2 × $100 = $200, so the waiting week is
+# released. 3 × $100 = $300, below the $1,080 MBA.
+- name: Texas UI counts the waiting week once it is payable
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 2_500
+    tx_ui_base_period_wages: 4_000
+    tx_ui_quarters_with_wages: 2
+    weeks_unemployed: 3
+  output:
+    tx_ui: 300
+
+# WBA = $5,000 / 25 = $200. Weekly payment = $200 + $50 − $150 = $100.
+# The 3 weeks after the waiting week pay 3 × $100 = $300, below
+# 2 × $200 = $400, so the waiting week stays unpaid.
+- name: Texas UI withholds a partial claimant's waiting week below twice the weekly benefit
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_000
+    tx_ui_base_period_wages: 20_000
+    tx_ui_quarters_with_wages: 4
+    tx_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 4
+  output:
+    tx_ui: 300
+
+# WBA = $200 and weekly payment = $100. The 4 weeks after the waiting week
+# pay 4 × $100 = $400, which reaches 2 × $200 = $400, so the waiting week is
+# released. 5 × $100 = $500, below the $5,200 MBA.
+- name: Texas UI releases a partial claimant's waiting week at twice the weekly benefit
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_000
+    tx_ui_base_period_wages: 20_000
+    tx_ui_quarters_with_wages: 4
+    tx_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 5
+  output:
+    tx_ui: 500
+
+# WBA = $5,000 / 25 = $200. Weekly payment = $200 + $50 − $150 = $100.
+# The 29 weeks after the waiting week pay $2,900 >= 2 × $200 = $400, so the
+# waiting week is released. 30 × $100 = $3,000, below both
+# 26 × $200 = $5,200 and 27% × $20,000 = $5,400.
+- name: Texas UI pays more than 26 partial weeks within the claim balance
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_000
+    tx_ui_base_period_wages: 20_000
+    tx_ui_quarters_with_wages: 4
+    tx_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 30
+  output:
+    tx_ui: 3_000
+
+# WBA = $5,000 / 25 = $200. Weekly payment = $200 + $50 − $230 = $20.
+# The 53rd week is outside the benefit year, so 52 weeks count. The 51 weeks
+# after the waiting week pay $1,020 >= 2 × $200 = $400, so the waiting week
+# is released. 52 × $20 = $1,040, below the $5,200 MBA.
+- name: Texas UI limits weeks to the 52-week benefit year
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_000
+    tx_ui_base_period_wages: 20_000
+    tx_ui_quarters_with_wages: 4
+    tx_ui_gross_weekly_earnings: 230
+    weeks_unemployed: 53
+  output:
+    tx_ui: 1_040

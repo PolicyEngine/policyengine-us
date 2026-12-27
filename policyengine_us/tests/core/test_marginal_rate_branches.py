@@ -651,7 +651,11 @@ def test_raised_branch_preserves_explicit_inputs_and_isolation(
 
 
 def test_ohio_parent_marginal_tax_rate_matches_fresh_simulations():
-    """The reported case: fresh simulations give 0.527, the branch gave -4.70."""
+    """The reported case: fresh simulations give 0.518, the branch gave -4.70.
+
+    household/marginal_tax_rate.yaml works both endpoints:
+    1 - (41,560.84 - 41,078.94) / 1,000 = 0.5181.
+    """
     base_situation = situation([OHIO_PARENT])
     simulation = Simulation(situation=base_situation)
     raised_situation = copy.deepcopy(base_situation)
@@ -664,7 +668,7 @@ def test_ohio_parent_marginal_tax_rate_matches_fresh_simulations():
     rate = simulation.calculate("marginal_tax_rate", YEAR)
 
     assert rate[0] == pytest.approx(1 - (raised - base) / DELTA, abs=TOLERANCE)
-    assert rate[0] == pytest.approx(0.5271, abs=TOLERANCE)
+    assert rate[0] == pytest.approx(0.5181, abs=TOLERANCE)
     assert list(rate[1:]) == [0, 0]
 
 

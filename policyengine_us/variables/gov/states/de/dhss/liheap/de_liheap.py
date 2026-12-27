@@ -11,6 +11,7 @@ class de_liheap(Variable):
     reference = (
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heating_2026.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/state-plans/DE_Plan_2026.pdf#page=9",
+        "https://cdn.diocesanweb.org/beacon/ccwilm/wp-content/uploads/2026/07/LIHEAP_DEAP-PY-2027_INCOME-GUIDELINES.pdf#page=1",
     )
 
     def formula(spm_unit, period, parameters):

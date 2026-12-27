@@ -1,0 +1,20 @@
+description: Virginia requires a claimant paid in an earlier benefit year to work at least this many hours for one employer since that year began, or to meet a days requirement, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # 1997 Acts ch. 202, approved March 9, 1997 and in force July 1, 1997, added "or
+  # (ii) for 240 hours" to § 60.2-614.
+  1997-07-01: 240
+
+metadata:
+  unit: hour
+  period: year
+  label: Virginia UI requalifying hours of work for one employer
+  reference:
+    - title: Code of Virginia § 60.2-614
+      href: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-614/
+    - title: 1997 Virginia Acts of Assembly, Chapter 202
+      href: https://legacylis.virginia.gov/cgi-bin/legp604.exe?971+ful+CHAP0202
+    - title: "Virginia Employment Commission, Guide for Effective Unemployment Insurance Adjudication, 5th edition #page 84"
+      href: https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=84
+    - title: Virginia Employment Commission, Your Unemployment Benefit Rights and Responsibilities
+      href: https://vec.virginia.gov/your-unemployment-benefit-rights-and-responsibilities

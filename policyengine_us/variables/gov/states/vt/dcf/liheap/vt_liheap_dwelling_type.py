@@ -12,6 +12,7 @@ class vt_liheap_dwelling_type(Variable):
     possible_values = VTLIHEAPDwellingType
     default_value = VTLIHEAPDwellingType.SINGLE_FAMILY_OR_MOBILE_HOME
     definition_period = YEAR
+    defined_for = StateCode.VT
     label = "Vermont LIHEAP dwelling type"
     documentation = (
         "Dwelling group of the Vermont standard heating cost tables: a "

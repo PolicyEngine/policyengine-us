@@ -21,12 +21,11 @@ class id_liheap_income_eligible(Variable):
             p.program_year_start_month - 1 - MONTHS_IN_YEAR, "month"
         )
         receives_snap = spm_unit("snap", snap_period) > 0
-        # Annual SSI is a stable-current-receipt proxy because the application
-        # month is not an input. Any member may establish categorical eligibility.
+        # The plan names a period for SNAP but none for SSI, and the application
+        # month is not an input, so SSI in any month of the calendar year counts.
+        # Any member may establish categorical eligibility.
         person = spm_unit.members
-        receives_ssi = spm_unit.any(
-            (person("ssi", period) > 0) | (add(person, period, ["receives_ssi"]) > 0)
-        )
+        receives_ssi = spm_unit.any(any_month(person, period, ["ssi", "receives_ssi"]))
         # Means-tested VA receipt also qualifies, but veterans_benefits does not
         # identify that category. This unmodeled route is not a legal exclusion.
         return (size > 0) & ((income <= limit) | receives_snap | receives_ssi)

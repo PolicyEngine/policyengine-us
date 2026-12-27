@@ -1,0 +1,51 @@
+description: Oklahoma sets this amount as the Temporary Assistance for Needy Families State Standard of Need for units containing only children.
+
+metadata:
+  amount_unit: currency-USD
+  period: month
+  label: Oklahoma TANF children-only State Standard of Need
+  type: single_amount
+  threshold_unit: person
+  reference:
+    - title: Oklahoma TANF State Plan, Appendix C-1, Schedule IX-B
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    - title: OKDHS Appendix C-1, Schedule IX-B
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
+
+brackets:
+  - threshold:
+      2023-07-01: 1
+    amount:
+      2023-07-01: 193
+  - threshold:
+      2023-07-01: 2
+    amount:
+      2023-07-01: 380
+  - threshold:
+      2023-07-01: 3
+    amount:
+      2023-07-01: 535
+  - threshold:
+      2023-07-01: 4
+    amount:
+      2023-07-01: 691
+  - threshold:
+      2023-07-01: 5
+    amount:
+      2023-07-01: 830
+  - threshold:
+      2023-07-01: 6
+    amount:
+      2023-07-01: 974
+  - threshold:
+      2023-07-01: 7
+    amount:
+      2023-07-01: 1_098
+  - threshold:
+      2023-07-01: 8
+    amount:
+      2023-07-01: 1_219
+  - threshold:
+      2023-07-01: 9
+    amount:
+      2023-07-01: 1_333

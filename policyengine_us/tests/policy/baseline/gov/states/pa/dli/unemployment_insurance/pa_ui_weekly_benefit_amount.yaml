@@ -1,0 +1,574 @@
+# Pennsylvania UI weekly benefit rate, § 404(a)-(c) and the 2026 table
+# (56 Pa.B. 448). Part C (qualifying wages) = (first Part A entry + $24) x 100
+# / 63, rounded up (§ 404(e)(2)(i)(B)(IV)(a)). Every row cited below is the
+# published 2026 row.
+
+# 56 Pa.B. 448 line "$1,688—$1,712 | $68 | $2,718": Part C = (1,688 + 24) x 100 / 63
+# = 2,717.46, rounded up to $2,718. $68 is the minimum rate (§ 404(a)(1)).
+- name: First table line at its first entry with exactly the qualifying wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 2_718
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 68
+        pa_ui_monetarily_eligible: true
+
+# Base-year wages $0.01 below the first line's $2,718. No table rate lies
+# below $68, so § 404(a)(3) cannot lower the rate and no rate qualifies.
+- name: First table line with qualifying wages one cent short
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 2_717.99
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+
+# § 404(b) computes highest quarterly wages to the nearest dollar: $1,687.49
+# rounds to $1,687, below the first line's $1,688, so no line applies.
+- name: Highest quarterly wages that round to just below the table
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_687.49
+        pa_ui_base_period_wages: 5_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+
+# $1,687.50 rounds to $1,688, the first line: rate $68, qualifying wages
+# $2,718 <= $2,718.
+- name: Highest quarterly wages that round up onto the first line
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_687.5
+        pa_ui_base_period_wages: 2_718
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 68
+        pa_ui_monetarily_eligible: true
+
+# Line "$1,713—$1,737 | $69 | $2,758": (1,713 + 24) x 100 / 63 = 2,757.14,
+# rounded up to $2,758.
+- name: Second table line
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_713
+        pa_ui_base_period_wages: 2_758
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 69
+        pa_ui_monetarily_eligible: true
+
+# Line "$2,463—$2,487 | $98 | $3,948" repeats the $98 of "$2,438—$2,462":
+# (2,463 + 24) x 100 / 63 = 3,947.62, rounded up to $3,948.
+- name: Second line of the repeated $98 rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 2_463
+        pa_ui_base_period_wages: 3_948
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 98
+        pa_ui_monetarily_eligible: true
+
+# Line "$2,488—$2,512 | $99 | $3,988": after the repeat Part B rises again;
+# (2,488 + 24) x 100 / 63 = 3,987.30, rounded up to $3,988.
+- name: Line after the repeated $98 rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 2_488
+        pa_ui_base_period_wages: 3_988
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 99
+        pa_ui_monetarily_eligible: true
+
+# L&I benefit guide: "If your High Quarter was $7,500, you must have at least
+# $11,924 total qualifying wages in the base year to qualify for the
+# corresponding (weekly) rate (of compensation) of $295." Line
+# "$7,488—$7,512 | $295 | $11,924": 7,512 x 100 / 63 = 11,923.81 -> $11,924.
+- name: L&I worked example at exactly the qualifying wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 11_924
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 295
+        pa_ui_monetarily_eligible: true
+
+# $11,900 < $11,924, so the $295 rate does not qualify. § 404(a)(3): the next
+# two lower rates are $294 (first line "$7,438—$7,462 | $294 | $11,845") and
+# $293; $11,900 >= $11,845, so the rate is $294. § 401(a)(2)'s 37% test, which
+# fails here (11,900 - 7,500 = 4,400 < 0.37 x 11,900 = 4,403), does not apply
+# "as provided in section 404(a)(3)".
+- name: One rate lower under section 404(a)(3)
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 11_900
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 294
+        pa_ui_monetarily_eligible: true
+
+# $11,844.99 is below $294's $11,845 but reaches $293's $11,805 (line
+# "$7,413—$7,437 | $293 | $11,805"), the second of the two lower rates.
+- name: Two rates lower under section 404(a)(3)
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 11_844.99
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 293
+        pa_ui_monetarily_eligible: true
+
+# $11,804.99 is below $293's $11,805, so neither of the two lower rates
+# qualifies and the claimant is ineligible.
+- name: Qualifying wages below both lower rates
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 11_804.99
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+
+# $7,470 falls on "$7,463—$7,487 | $294 | $11,885", the second $294 line.
+# $11,884 < $11,885, so § 404(c) is not met on the claimant's own line. The
+# next two lower rates are $293 ($11,805) and $292; $11,884 >= $11,805 gives
+# $293.
+- name: Second line of a repeated rate one dollar short of its qualifying wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_470
+        pa_ui_base_period_wages: 11_884
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 293
+        pa_ui_monetarily_eligible: true
+
+# Middle of the table: "$9,988—$10,012 | $393 | $15,893"; 10,012 x 100 / 63
+# = 15,892.06 -> $15,893.
+- name: Middle table line at exactly the qualifying wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 15_893
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 393
+        pa_ui_monetarily_eligible: true
+
+# Line "$15,363—$15,387 | $604 | $24,424", the last line below the maximum;
+# 15,387 x 100 / 63 = 24,423.81 -> $24,424.
+- name: Last line below the maximum
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 15_387
+        pa_ui_base_period_wages: 24_424
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 604
+        pa_ui_monetarily_eligible: true
+
+# Top line "$15,388 or more | $605 | Amount required under section
+# 401(a)(2)": 24,426 - 15,388 = 9,038 >= 0.37 x 24,426 = 9,037.62.
+- name: Top line with base-year wages meeting the 37 percent test
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 15_388
+        pa_ui_base_period_wages: 24_426
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 605
+        pa_ui_monetarily_eligible: true
+
+# 24,425 - 15,388 = 9,037 < 0.37 x 24,425 = 9,037.25, so the top line's
+# requirement fails. The rate is the maximum, so § 404(a)(3) does not apply.
+- name: Top line with base-year wages one dollar short of the 37 percent test
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 15_388
+        pa_ui_base_period_wages: 24_425
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+
+# Highest quarterly wages far above $15,388 stay on the "or more" line:
+# 40,000 - 20,000 = 20,000 >= 0.37 x 40,000 = 14,800.
+- name: Maximum rate well above the top line's first entry
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 20_000
+        pa_ui_base_period_wages: 40_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 605
+        pa_ui_monetarily_eligible: true
+
+# The 2026 table repeats $588: "$14,938—$14,962 | $588" and
+# "$14,963—$14,987 | $588 | $23,789" (candidate
+# us-pa:ui-benefit-table-repeated-588-rate). $30,000 >= $23,789.
+- name: Second line of the repeated $588 rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 14_963
+        pa_ui_base_period_wages: 30_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 588
+        pa_ui_monetarily_eligible: true
+
+# Line "$14,988—$15,012 | $589 | $23,829" in the 2026 table; a one-dollar
+# extension from $561 would give $590 here.
+- name: Line after the repeated $588 rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 15_000
+        pa_ui_base_period_wages: 30_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 589
+        pa_ui_monetarily_eligible: true
+
+# § 404(a)(1): the greater of the table rate ($295) and 50% of the full-time
+# weekly wage. 34 Pa. Code § 65.115 computes the wage to the nearest dollar:
+# $699.50 -> $700, and 50% x $700 = $350. The first $350 line is
+# "$8,888—$8,912 | $350 | $14,147", and $14,147 >= $14,147.
+- name: Fifty percent of the full-time weekly wage above the table rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 14_147
+        pa_ui_full_time_weekly_wage: 699.5
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 350
+        pa_ui_monetarily_eligible: true
+
+# $14,146 < $14,147, so base-year wages do not qualify for $350 and
+# § 404(a)(2) redetermines the rate from the table: $295, which $14,146 meets.
+- name: Fifty percent rate that base-year wages do not qualify for
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 14_146
+        pa_ui_full_time_weekly_wage: 700
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 295
+        pa_ui_monetarily_eligible: true
+
+# 50% x $1,400 = $700, capped at the $605 maximum. The $605 line's Part C is
+# the amount § 401(a)(2) requires: 12,000 - 7,500 = 4,500 >= 0.37 x 12,000 =
+# 4,440, so the claimant qualifies for $605.
+- name: Fifty percent rate above the maximum
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_full_time_weekly_wage: 1_400
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 605
+        pa_ui_monetarily_eligible: true
+
+# Highest quarterly wages of $1,000 are below the table, so the rate is 50% x
+# $120 = $60, which base-year wages qualify for at the first line ($2,718 <=
+# $3,000). § 404(a)(1): a rate "less than sixty-eight dollars ($68)" is
+# ineligible.
+- name: Fifty percent rate below the $68 minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_000
+        pa_ui_base_period_wages: 3_000
+        pa_ui_full_time_weekly_wage: 120
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 60
+        pa_ui_monetarily_eligible: false
+
+# A $0 highest quarter means all four quarters paid $0, so the most a real
+# base year can contain is 4 x $0 + $2 = $2 after the rounding tolerance.
+# $4,000 > $2 is inconsistent. Although 50% x $200 = $100 and 18 credit
+# weeks would otherwise pay up to 18 x $100 = $1,800 before reduction, the
+# inconsistent record receives a $0 rate, is ineligible, and pays $0.
+- name: Zero highest-quarter wages with positive base-year and full-time wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 0
+        pa_ui_base_period_wages: 4_000
+        pa_ui_full_time_weekly_wage: 200
+        pa_ui_credit_weeks: 18
+        weeks_unemployed: 19
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+        pa_ui: 0
+
+# The highest quarter is part of the base year, but $4,001 > $4,000, so these
+# inputs cannot describe a base year. The record therefore receives a $0 rate,
+# is ineligible, and pays $0 for 26 claimed weeks.
+- name: Highest-quarter wages exceed base-year wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 4_001
+        pa_ui_base_period_wages: 4_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+        pa_ui: 0
+
+# With highest-quarter wages rounded to $1,688, the four-quarter ceiling plus
+# the rounding tolerance is 4 x $1,688 + $2 = $6,754. Base-year wages of
+# $6,754.01 exceed that ceiling by $0.01, so the record is inconsistent and
+# receives a $0 rate and no eligibility.
+- name: Base-year wages one cent above the four-quarter consistency ceiling
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 6_754.01
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+
+# The consistency ceiling is 4 x $1,688 + $2 = $6,754, so $6,754 is possible.
+# It also exceeds the first 2026 table line's qualifying wages: ($1,688 + $24)
+# x 100 / 63 = $2,717.46, rounded up to $2,718. The rate is therefore $68 and
+# 18 credit weeks make the claimant monetarily eligible.
+- name: Base-year wages exactly at the four-quarter consistency ceiling
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 6_754
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 68
+        pa_ui_monetarily_eligible: true

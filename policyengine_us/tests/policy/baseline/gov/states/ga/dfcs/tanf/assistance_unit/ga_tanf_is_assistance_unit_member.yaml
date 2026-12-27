@@ -1,0 +1,405 @@
+# Georgia DFCS TANF Policy Manual, Sections 1205 (Assistance Units) and 1305 (Age),
+# and Manual Transmittal 79 (spouse of a pregnant woman, effective February 2025)
+
+- name: Case 1, a child who receives SSI is outside the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 10
+        receives_ssi: true
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+
+- name: Case 2, a parent who fails the citizenship rule is outside the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [false, true, true]
+
+- name: Case 3, a lawful permanent resident parent is in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, true]
+
+- name: Case 4, an 18-year-old dependent who is not in school is outside the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 42
+      person2:
+        age: 18
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+
+- name: Case 5, an 18-year-old dependent in secondary school full time is in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 42
+      person2:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, true, true]
+
+- name: Case 6, the spouse of a pregnant woman with no dependent children is in the unit until February 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # The two adults are the tax unit head and spouse, so they share a
+    # marital unit. Manual Transmittal 79 added the spouse rule to Section
+    # 1205 effective February 2025: the husband is in the unit in January
+    # and outside it from February.
+    ga_tanf_is_assistance_unit_member:
+      2025-01: [true, true]
+      2025-02: [false, true]
+
+- name: Case 7, from February 2025 the spouse of a pregnant woman with no dependent children is outside the unit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1205: the husband has no dependent child in the unit, so he
+    # is left out. The pregnant woman stays in.
+    ga_tanf_is_assistance_unit_member: [false, true]
+
+- name: Case 8, the spouse of a pregnant woman stays in the unit when a dependent child is in it.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+        is_pregnant: true
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1205 leaves the spouse out only when he has no dependent
+    # children in the unit. The 5-year-old is a dependent child in the unit.
+    ga_tanf_is_assistance_unit_member: [true, true, true]
+
+- name: Case 9, a mother claimed as a dependent qualifies while a nonstudent sibling filing separately is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The grandparent receives SSI and claims the mother and her toddler.
+      person1: {age: 53, person_id: 1, tax_unit_role_input: HEAD, receives_ssi: true}
+      person2:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_female: true
+        is_full_time_college_student: true
+        is_full_time_student: true
+      person3: {age: 2, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+      # The older sibling in the second home files a separate return.
+      person4: {age: 42, person_id: 4, tax_unit_role_input: HEAD}
+      person5:
+        age: 18.5
+        person_id: 5
+        parent_1_id: 4
+        tax_unit_role_input: HEAD
+        is_full_time_student: false
+        is_in_secondary_school: false
+        employment_income_before_lsr: 10_200
+      person6: {age: 10, person_id: 6, parent_1_id: 4, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person6]}
+      tax_unit3: {members: [person5]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3]}
+      spm_unit2: {members: [person4, person5, person6]}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5, person6], state_code: GA}
+  output:
+    # Sections 1205 and 1305 include the toddler's parent and exclude
+    # the older sibling's $850 monthly wages from the second unit's budget.
+    ga_tanf_is_child: [false, false, true, false, true, true]
+    ga_tanf_is_assistance_unit_member: [false, true, true, true, false, true]
+    ga_tanf_assistance_unit_size: [2, 2]
+    ga_tanf_gross_earned_income: [0, 0, 0, 0, 850, 0]
+    ga_tanf_deemed_income: [0, 0]
+    ga_tanf_ineligible_member_allocation: [0, 0]
+    ga_tanf_countable_income: [0, 0]
+    ga_tanf: [235, 235]
+
+- name: Case 10, reporting twins by count alone excludes the spouse with no dependent children.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 28
+        current_pregnancies: 2
+      person2:
+        age: 30
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false]
+    ga_tanf_unborn_children_in_unit: 2
+    ga_tanf_assistance_unit_size: 3
+    ga_tanf: 280  # Family maximum for the mother and twins.
+
+- name: Case 11, full-time college and part-time secondary attendance at age 18 with and without a younger sibling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Each parent requests inclusion of the 18-year-old. Attendance is satisfactory.
+      person1: {age: 42, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 18.5
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        is_full_time_student: true
+        is_in_secondary_school: false
+      person3: {age: 10, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      person4: {age: 42, person_id: 4, tax_unit_role_input: HEAD}
+      person5:
+        age: 18.5
+        person_id: 5
+        parent_1_id: 4
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: false
+        is_in_secondary_school: true
+      person6: {age: 10, person_id: 6, parent_1_id: 4, tax_unit_role_input: DEPENDENT}
+      # Without a younger sibling, the student's status also determines eligibility.
+      person7: {age: 42, person_id: 7, tax_unit_role_input: HEAD}
+      person8:
+        age: 18.5
+        person_id: 8
+        parent_1_id: 7
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        is_full_time_student: true
+        is_in_secondary_school: false
+      person9: {age: 42, person_id: 9, tax_unit_role_input: HEAD}
+      person10:
+        age: 18.5
+        person_id: 10
+        parent_1_id: 9
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: false
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6]}
+      tax_unit3: {members: [person7, person8]}
+      tax_unit4: {members: [person9, person10]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+      family3: {members: [person7, person8]}
+      family4: {members: [person9, person10]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3]}
+      spm_unit2: {members: [person4, person5, person6]}
+      spm_unit3: {members: [person7, person8]}
+      spm_unit4: {members: [person9, person10]}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5, person6], state_code: GA}
+      household3: {members: [person7, person8], state_code: GA}
+      household4: {members: [person9, person10], state_code: GA}
+  output:
+    # Sections 1305 and 1347 require full-time attendance and include college.
+    ga_tanf_is_assistance_unit_member: [true, true, true, true, false, true, true, true, true, false]
+    ga_tanf_ineligible_member_allocation: [0, 0, 0, 0]
+    ga_tanf_eligible: [true, true, true, false]
+    ga_tanf: [280, 235, 235, 0]
+
+- name: Case 12, a pregnant 18-year-old nonstudent dependent qualifies from July 2023.
+  period: 2023
+  input:
+    people:
+      person1: {age: 42, tax_unit_role_input: HEAD}
+      person2:
+        age: 18
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: false
+        is_pregnant: true
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # HB 129 allows the pregnant applicant to qualify after aging out.
+    ga_tanf_child_age_eligible:
+      2023-07: [false, false]
+    ga_tanf_is_assistance_unit_member:
+      2023-06: [true, false]
+      2023-07: [true, true]
+
+- name: Case 13, the spouse of a pregnant applicant leaves the unit when their only child receives SSI.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 28, is_pregnant: true}
+      person3:
+        age: 5
+        receives_ssi:
+          2025-01: true
+          2025-02: true
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # Section 1205 excludes the child in both months. From February the
+    # spouse has no dependent child in the assistance unit.
+    ga_tanf_is_assistance_unit_member:
+      2025-01: [true, true, false]
+      2025-02: [false, true, false]
+
+- name: Case 14, a 19-year-old who files separately has no effect on his mother's and sister's grant.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 40, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: HEAD
+        is_full_time_student: false
+        employment_income_before_lsr: 14_400
+      person3: {age: 10, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # Section 1305 excludes the older sibling. His parent link identifies
+    # his role even though he files his own return.
+    ga_tanf_is_child: [false, true, true]
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_gross_earned_income: [0, 1_200, 0]
+    ga_tanf_deemed_income: 0
+    ga_tanf_countable_income: 0
+    ga_tanf: 235

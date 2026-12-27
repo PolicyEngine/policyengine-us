@@ -1,0 +1,57 @@
+description: The United States authorizes noncitizens with these immigration statuses to work because of the status itself, not because of a separate application.
+# Left out, because some or all of the people with the status must apply for
+# permission to work under 8 CFR 274a.12(c):
+# - CUBAN_HAITIAN_ENTRANT: parolees (c)(11) and asylum applicants (c)(8)
+# - PAROLED_ONE_YEAR: (c)(11)
+# - DACA: (c)(33)
+# - T_STATUS_OR_PRIMA_FACIE_APPLICATION: the survivor's own T-1 status allows
+#   work, (a)(16), but family members (c)(25) and applicants (c)(40) must apply
+# - QUALIFIED_BATTERED_NONCITIZEN: permission follows an approved petition,
+#   8 U.S.C. 1154(a)(1)(K)
+values:
+  # The model's list starts with the 1987 rule. An earlier one isn't modeled.
+  0000-01-01: []
+  # 8 CFR 274a.12(a), effective June 1, 1987: permanent residents (1), refugees
+  # (3), people granted asylum (5), citizens of Compact of Free Association
+  # countries (8) and people granted withholding of deportation (10).
+  # Conditional entrants are refugees let in before April 1980, a class the rule
+  # doesn't name. The Attorney General's 1997 guidance describes their work
+  # permits as issued under the refugee class, (3).
+  1987-06-01:
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CONDITIONAL_ENTRANT
+    - COFA_RESIDENT
+  # Pub. L. 101-649, § 302(a), created Temporary Protected Status, now paragraph
+  # (12). Everyone granted it is authorized to work: 8 U.S.C. 1254a(a)(1)(B).
+  # Since July 2025 each permission lasts a year at most and then has to be
+  # renewed: 8 U.S.C. 1811(a), 8 CFR 244.12(a). The 2026 rule that put this in
+  # the regulations still says that people with the status are "authorized for
+  # employment 'incident to status'" (91 FR 22952, PDF page 9).
+  1990-11-29:
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CONDITIONAL_ENTRANT
+    - COFA_RESIDENT
+    - TPS
+metadata:
+  label: Immigration statuses that allow work by themselves
+  period: year
+  unit: list
+  reference:
+    - title: 8 CFR 274a.12(a) - Aliens authorized employment incident to status
+      href: https://www.ecfr.gov/current/title-8/section-274a.12#p-274a.12(a)
+    - title: 52 FR 16216 (May 1, 1987) - Control of Employment of Aliens
+      href: https://www.govinfo.gov/content/pkg/FR-1987-05-01/pdf/FR-1987-05-01.pdf#page=300
+    - title: 8 U.S.C. 1254a(a) - Temporary protected status
+      href: https://uscode.house.gov/us/usc/t8/s1254a/#a
+    - title: 8 U.S.C. 1811(a) - Renewal of employment authorization for temporary protected status
+      href: https://uscode.house.gov/us/usc/t8/s1811/#a
+    - title: 91 FR 22952 (April 29, 2026) - USCIS Immigration Fees and Related Procedures Required by H.R.1 Reconciliation Bill
+      href: https://www.govinfo.gov/content/pkg/FR-2026-04-29/pdf/2026-08333.pdf#page=9
+    - title: 62 FR 61344 (November 17, 1997) - Interim Guidance on Verification of Citizenship, Qualified Alien Status and Eligibility
+      href: https://www.govinfo.gov/content/pkg/FR-1997-11-17/pdf/97-29851.pdf#page=22

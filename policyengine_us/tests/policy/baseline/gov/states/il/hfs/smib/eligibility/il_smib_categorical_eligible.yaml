@@ -1,0 +1,135 @@
+# 89 Ill. Adm. Code 120.70(b)(1)(C) requires SSI income and full AABD Medicaid.
+# https://www.ilga.gov/commission/jcar/admincode/089/089001200D00700R.html
+- name: High-income SSI nonrecipient is not eligible via SSI
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: 67
+        # SSI countable earnings: ($5,000 - $85) / 2 = $2,457.50/month,
+        # above the $994 monthly federal benefit rate in 2026.
+        # https://www.ssa.gov/oact/ssir/SSI26/III_ProgramDescription.html
+        employment_income: 60000
+        is_ssi_aged_blind_disabled: true
+        meets_ssi_resource_test: true
+        immigration_status: CITIZEN
+        medicare_quarters_of_coverage: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    is_ssi_eligible: [true]
+    ssi: [0]
+    il_smib_categorical_eligible: [false]
+    msp_eligible: [false]
+    il_smib_eligible: [false]
+    il_smib_person: [0]
+    il_smib: [0]
+
+- name: Person who does not take up SSI is not eligible via SSI
+  period: 2026-01
+  input:
+    age: 67
+    is_ssi_aged_blind_disabled: true
+    meets_ssi_resource_test: true
+    immigration_status: CITIZEN
+    takes_up_ssi_if_eligible: false
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    state_code: IL
+  output:
+    is_ssi_eligible: true
+    # The full 2026 SSI payment would be $994 if taken up.
+    ssi_if_takes_up: 994
+    ssi: 0
+    il_smib_categorical_eligible: false
+
+- name: SSI recipient who does not take up AABD Medicaid gets no buy-in
+  period: 2026-01
+  input:
+    age: 67
+    immigration_status: CITIZEN
+    medicare_quarters_of_coverage: 40
+    takes_up_medicaid_if_eligible: false
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    msp_eligible: false
+    state_code: IL
+  output:
+    ssi: 994
+    medicaid_category: SSI_RECIPIENT
+    medicaid_enrolled: false
+    il_smib: 0
+    il_smib_categorical_eligible: false
+
+- name: SSI recipient with Medicaid through a different category is not eligible via SSI
+  period: 2026-01
+  input:
+    ssi: 994
+    medicaid_category: PARENT
+    medicaid_enrolled: true
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    state_code: IL
+  output:
+    il_smib_categorical_eligible: false
+
+- name: SSI recipient with only Illinois Health Benefits for Immigrants gets no buy-in via SSI
+  period: 2026-01
+  input:
+    age: 67
+    ssi: 994
+    il_hbi_eligible: true
+    is_federal_medicaid_immigration_status_eligible: false
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    state_code: IL
+  output:
+    # State-funded coverage counts as enrollment but does not provide full AABD Medicaid.
+    medicaid_category: SSI_RECIPIENT
+    medicaid_enrolled: true
+    il_smib_categorical_eligible: false
+
+- name: Reported SSI recipient with full AABD Medicaid gets the Part B premium
+  period: 2026-01
+  input:
+    age: 67
+    immigration_status: CITIZEN
+    medicare_quarters_of_coverage: 40
+    ssi: 0
+    receives_ssi: true
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    msp_eligible: false
+    state_code: IL
+  output:
+    medicaid_category: SSI_RECIPIENT
+    medicaid_enrolled: true
+    # One standard monthly Part B premium in 2026.
+    # https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles
+    il_smib: 202.90
+    il_smib_categorical_eligible: true
+
+- name: AABD Medicaid enrollee qualifies via SSI only in the month of receipt
+  period: 2026
+  input:
+    age: 67
+    medicaid_category: SENIOR_OR_DISABLED
+    medicaid_enrolled: true
+    ssi:
+      2026-01: 0
+      2026-02: 0
+    receives_ssi:
+      2026-01: false
+      2026-02: true
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    state_code: IL
+  output:
+    il_smib_categorical_eligible:
+      2026-01: false
+      2026-02: true

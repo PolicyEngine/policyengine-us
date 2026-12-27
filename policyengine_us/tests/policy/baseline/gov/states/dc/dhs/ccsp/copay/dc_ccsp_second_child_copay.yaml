@@ -2,6 +2,7 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: true
     childcare_attending_days_per_month: 10
@@ -14,6 +15,7 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: true
     childcare_attending_days_per_month: 10
@@ -26,6 +28,7 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: true
     childcare_attending_days_per_month: 10
@@ -38,6 +41,7 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: false
     childcare_attending_days_per_month: 10

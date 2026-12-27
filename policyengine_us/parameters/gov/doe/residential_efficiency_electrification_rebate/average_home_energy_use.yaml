@@ -1,0 +1,116 @@
+description: The Department of Energy uses this average annual site energy use of a single-family home in each state, in kilowatt hour-equivalents, to set measured-savings payment rates under the Home Efficiency Rebates program.
+metadata:
+  period: year
+  unit: kWh
+  breakdown:
+    - state_code
+  label: HOMES rebate average annual home energy use by state
+  reference:
+    - title: 42 U.S.C. 18795(c)(2)(A)(iii)
+      href: https://www.law.cornell.edu/uscode/text/42/18795
+    - title: U.S. Department of Energy, HOMES Measured Path Incentive Payment Calculator (2020 Residential Energy Consumption Survey)
+      href: https://www.energy.gov/scep/slsc/home-energy-rebate-program/articles/homes-measured-path-incentive-payment-calculator
+    - title: U.S. Department of Energy, HOMES Measured Path Incentive Payment Calculator workbook, version 6, StateConsumption_SF sheet, Total energy kWh-equiv. column
+      href: https://www.energy.gov/sites/default/files/2025-01/measured-savings-calculator_v6_011325.xlsx
+AL:
+  2020-01-01: 19_845
+AK:
+  2020-01-01: 39_988
+AZ:
+  2020-01-01: 19_724
+AR:
+  2020-01-01: 23_578
+CA:
+  2020-01-01: 18_127
+CO:
+  2020-01-01: 29_495
+CT:
+  2020-01-01: 30_308
+DE:
+  2020-01-01: 22_694
+FL:
+  2020-01-01: 16_705
+GA:
+  2020-01-01: 23_304
+HI:
+  2020-01-01: 9_847
+ID:
+  2020-01-01: 27_626
+IL:
+  2020-01-01: 34_587
+IN:
+  2020-01-01: 29_781
+IA:
+  2020-01-01: 31_473
+KS:
+  2020-01-01: 29_268
+KY:
+  2020-01-01: 23_387
+LA:
+  2020-01-01: 21_230
+ME:
+  2020-01-01: 28_326
+MD:
+  2020-01-01: 25_874
+MA:
+  2020-01-01: 29_926
+MI:
+  2020-01-01: 33_989
+MN:
+  2020-01-01: 33_204
+MS:
+  2020-01-01: 22_898
+MO:
+  2020-01-01: 28_051
+MT:
+  2020-01-01: 27_294
+NE:
+  2020-01-01: 29_230
+NV:
+  2020-01-01: 25_688
+NH:
+  2020-01-01: 30_484
+NJ:
+  2020-01-01: 35_373
+NM:
+  2020-01-01: 23_594
+NY:
+  2020-01-01: 30_987
+NC:
+  2020-01-01: 20_082
+ND:
+  2020-01-01: 34_199
+OH:
+  2020-01-01: 30_122
+OK:
+  2020-01-01: 26_772
+OR:
+  2020-01-01: 22_494
+PA:
+  2020-01-01: 28_947
+RI:
+  2020-01-01: 32_204
+SC:
+  2020-01-01: 19_078
+SD:
+  2020-01-01: 28_546
+TN:
+  2020-01-01: 23_286
+TX:
+  2020-01-01: 21_701
+UT:
+  2020-01-01: 29_692
+VT:
+  2020-01-01: 27_878
+VA:
+  2020-01-01: 23_903
+WA:
+  2020-01-01: 23_300
+WV:
+  2020-01-01: 25_081
+WI:
+  2020-01-01: 30_325
+WY:
+  2020-01-01: 32_166
+DC:
+  2020-01-01: 24_907
