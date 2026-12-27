@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.general import any_month, has_input_for_period
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
     is_calculated,
@@ -22,7 +22,8 @@ def unit_income(spm_unit, period, source):
     # Texas TANF limits and grants change in October, so count the month's own Texas
     # grant. Other states keep the twelfth, and so do a year's total that was entered or
     # that a reform changed, and a home where the entries leave open how income counts
-    # for Texas TANF.
+    # for Texas TANF in any month. A twelfth in some months and the month's own grant in
+    # the others would count too much or too little over the year.
     year = period.this_year
     if any(
         has_input_for_period(spm_unit.simulation, total, year)
@@ -32,7 +33,7 @@ def unit_income(spm_unit, period, source):
     takes_up = spm_unit("takes_up_tanf_if_eligible", year)
     texas_grants = add(spm_unit, year, ["tx_tanf"]) * takes_up
     is_texas_total = is_calculated(spm_unit("tanf", year), texas_grants)
-    settled = ~spm_unit("tx_tanf_has_unsettled_income", period)
+    settled = ~any_month(spm_unit, year, ["tx_tanf_has_unsettled_income"])
     return where(
         is_texas_total & settled, spm_unit("tx_tanf", period) * takes_up, amount
     )
