@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_inherited_pension_income import (
+    infer_inherited_pension,
+)
 
 
 class ny_pension_exclusion(Variable):
@@ -45,34 +48,28 @@ class ny_pension_exclusion(Variable):
                 person("taxable_in_state_and_federal_public_pension_income", period), 0
             )
             pension_income = pension_income + max_(total_pension - public_pension, 0)
-        # A beneficiary gets the exclusion that the decedent would have had,
-        # "regardless of the age of the beneficiary" (20 NYCRR
-        # 112.3(c)(2)(iv)). So the decedent's age counts for an inherited
-        # pension, and the person's own age for all other income.
-        pension_income = pension_income.astype(np.float64)
-        inherited_income = min_(
-            person("ny_inherited_pension_income", period), max_(pension_income, 0)
+        # Without a share we do not know the remaining allowance or which
+        # payments followed the decedent's qualifying birthday. Keep the
+        # ordinary age test on all income for that person.
+        share = person("ny_pension_exclusion_beneficiary_share", period).astype(
+            np.float64
         )
-        age = person("age", period)
-        of_age = age >= p.min_age
-        # When only some people in a simulation enter deceased_spouse_age,
-        # everybody else's reads as zero. They keep their own age.
-        entered_age = person("deceased_spouse_age", period)
-        decedent_age = where(entered_age > 0, entered_age, age)
-        # The entry is the age at the end of the year. A decedent who would be
-        # 59 then qualifies at most for the payments of the last half-year.
-        years = np.floor(decedent_age)
-        decedent_of_age = where(decedent_age == age, of_age, years >= p.min_age)
-        in_age_year = ~decedent_of_age & (years + 1 > p.min_age)
-        entered_share = person("ny_pension_exclusion_beneficiary_share", period)
-        no_share = entered_share < 0
-        share = where(no_share, decedent_of_age, entered_share)
-        # Above the limit, that half-year can fill the exclusion. Until a share
-        # is entered, the person's own age decides there.
-        by_own_age = no_share & in_age_year & (pension_income > p.cap)
-        inherited_income = where(by_own_age, 0, inherited_income)
+        pension_income = pension_income.astype(np.float64)
+        inherited = person("ny_inherited_pension_income", period)
+        # An explicit amount in another family replaces the formula for the
+        # whole array. Restore inference only for people missing an amount.
+        if np.any(inherited < 0):
+            inherited = where(
+                inherited < 0,
+                infer_inherited_pension(person, period),
+                inherited,
+            )
+        inherited_income = where(
+            share >= 0, min_(inherited, max_(pension_income, 0)), 0
+        )
+        of_age = person("age", period) >= p.min_age
         exclusion = of_age * (pension_income - inherited_income) + min_(
-            inherited_income, share * p.cap
+            inherited_income, max_(share, 0) * p.cap
         )
         # The exclusion applies only to pensions included in federal AGI.
         # Dependents' pensions are not; they report them on their own return.

@@ -7,14 +7,16 @@ class ny_pension_exclusion_beneficiary_share(Variable):
     label = "Beneficiary's share of a decedent's New York pension exclusion"
     unit = "/1"
     documentation = (
-        "Part of a deceased person's $20,000 exclusion that the beneficiary "
-        "may use: 1 for the only beneficiary of a person who had reached, or "
-        "would have reached, 59 1/2 before the year, 0.25 for one of four "
-        "equal ones, less if the decedent's own return for the year used part "
-        "of it or the decedent would have reached 59 1/2 only during the "
-        "year, and 0 if that return used all of it. The default of -1 means "
-        "no entry. Then the age of the deceased spouse decides "
-        "(deceased_spouse_age): all of it from 60 at the end of the year."
+        "Enter the available fraction of the deceased worker's $20,000 "
+        "exclusion. Subtract what the worker used in the year of death, "
+        "then multiply the remainder by your beneficiary fraction (1 if "
+        "sole, 0.25 for four equal shares). Before the worker would reach "
+        "59 1/2 enter 0. In that year limit the result to payments received "
+        "after that birthday. Divide by $20,000. Three $4,000 payments all "
+        "after the birthday give 0.6 if the full allowance remains. Enter "
+        "0 if exhausted. Without an entry (-1), your own age decides for "
+        "all income. Enter ny_inherited_pension_income too if ownership "
+        "is unclear."
     )
     definition_period = YEAR
     default_value = -1

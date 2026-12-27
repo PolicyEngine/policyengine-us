@@ -14,9 +14,9 @@
         state_code: NY
   output:
     # 1: 9,000 - 0 on line 26.
-    # 2 and 3: the 18,000 on line 29, beside 40,000 on line 26.
+    # 2 and 3: 18,000 fits within 40,000 on line 26, so infer zero.
     # 4 and 5: the survivor pension equals line 26, so none is on line 29.
-    ny_inherited_pension_income: [9_000, 18_000, 18_000, 0, 0]
+    ny_inherited_pension_income: [9_000, 0, 0, 0, 0]
 
 - name: Without an equal amount, only what line 26 cannot hold counts as inherited on line 29
   period: 2025
@@ -54,11 +54,12 @@
         members: [all_exempt, partly_exempt, taxable_part_only, partly_exempt_beside_new_york, federal_partly_exempt, exempt_part_not_entered, federal_exempt_part_not_entered, just_below_a_third, a_third]
         state_code: NY
   output:
-    # 2 and 4: 20,000 - 5,000. 5: 10,000 = 9,500 on line 26 + 500 exempt.
+    # 2: 20,000 - 5,000. 4: 20,000 fits on line 26 (45,000 - 15,000).
+    # 5: 10,000 = 9,500 on line 26 + 500 exempt.
     # 6: 20,000 is more than all pensions entered, so an entry is missing.
     # 7 and 8: less than a third above line 26 may be an exempt part that is
     # not entered. 9: 24,000 - 16,000 is a third.
-    ny_inherited_pension_income: [0, 15_000, 15_000, 15_000, 0, 0, 0, 0, 8_000]
+    ny_inherited_pension_income: [0, 15_000, 15_000, 0, 0, 0, 0, 0, 8_000]
 
 - name: Amounts within one dollar count as equal
   period: 2025
@@ -74,5 +75,5 @@
         state_code: NY
   output:
     # 1: line 26 is 40,001. 2: line 26 is 40,001.01, which can hold 40,000.
-    # 3: the 18,001 on line 29. 4: line 26 can hold the 18,000.
-    ny_inherited_pension_income: [0, 0, 18_001, 0]
+    # 3 and 4: 18,000 fits on line 26 (40,000), even within $1 of line 29.
+    ny_inherited_pension_income: [0, 0, 0, 0]

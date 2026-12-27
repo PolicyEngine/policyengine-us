@@ -634,6 +634,7 @@
     taxable_public_pension_income: 18_000
     taxable_other_state_public_pension_income: 18_000
     pension_survivors: 18_000
+    ny_pension_exclusion_beneficiary_share: 1
   output:
     # 2025 IT-201 instructions, line 29, Beneficiaries: "you may make this
     # subtraction if the decedent would have been entitled to it, had the
@@ -686,6 +687,7 @@
     deceased_spouse_age: 70
     taxable_private_pension_income: 12_000
     pension_survivors: 12_000
+    ny_pension_exclusion_beneficiary_share: 1
   output:
     # min(12,000, 20,000)
     ny_pension_exclusion: 12_000
@@ -697,7 +699,7 @@
     people:
       would_be_59: {age: 50, deceased_spouse_age: 59, taxable_private_pension_income: 15_000, pension_survivors: 15_000}
       would_be_59_and_9_months: {age: 50, deceased_spouse_age: 59.75, taxable_private_pension_income: 15_000, pension_survivors: 15_000}
-      would_be_60: {age: 50, deceased_spouse_age: 60, taxable_private_pension_income: 15_000, pension_survivors: 15_000}
+      would_be_60: {age: 50, deceased_spouse_age: 60, taxable_private_pension_income: 15_000, pension_survivors: 15_000, ny_pension_exclusion_beneficiary_share: 1}
     tax_units:
       first: {members: [would_be_59]}
       second: {members: [would_be_59_and_9_months]}
@@ -713,8 +715,9 @@
   output:
     # "If the decedent would have become 59 1/2 during 2025, enter only the
     # amount received after the decedent would have become 59 1/2."
-    # Whole years decide. The second decedent would have reached 59 1/2 on
-    # October 1, so a full exclusion would be further from the law than none.
+    # Neither of the first two reports payment dates or an available share.
+    # At 50 the default is zero, even though all payments could be late.
+    # The third reports a full allowance: min(15,000, 20,000).
     ny_pension_exclusion: [0, 0, 15_000]
     ny_agi: [15_000, 15_000, 0]
 
@@ -723,9 +726,9 @@
   absolute_error_margin: 0.004
   input:
     people:
-      below: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 19_999.99, pension_survivors: 19_999.99}
-      at: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 20_000, pension_survivors: 20_000}
-      above: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 20_000.01, pension_survivors: 20_000.01}
+      below: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 19_999.99, pension_survivors: 19_999.99, ny_pension_exclusion_beneficiary_share: 1}
+      at: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 20_000, pension_survivors: 20_000, ny_pension_exclusion_beneficiary_share: 1}
+      above: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 20_000.01, pension_survivors: 20_000.01, ny_pension_exclusion_beneficiary_share: 1}
     tax_units:
       first: {members: [below]}
       second: {members: [at]}
@@ -774,6 +777,7 @@
     deceased_spouse_age: 57
     taxable_private_pension_income: 18_000
     pension_survivors: 8_000
+    ny_pension_exclusion_beneficiary_share: 0
   output:
     # 20 NYCRR 112.3(c)(2)(iv) gives the beneficiary what the decedent would
     # have had, whatever the beneficiary's age: 18,000 - 8,000 + 0.
@@ -831,6 +835,8 @@
     taxable_public_pension_income: 58_000
     taxable_other_state_public_pension_income: 18_000
     pension_survivors: 18_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_inherited_pension_income: 18_000
   output:
     # Line 26 = 58,000 - 18,000. Line 29 = min(18,000, 20,000).
     ny_pension_exclusion: 18_000
@@ -841,7 +847,7 @@
   period: 2025
   input:
     people:
-      head: {age: 57, deceased_spouse_age: 70, taxable_private_pension_income: 12_000.25, pension_survivors: 12_000.25}
+      head: {age: 57, deceased_spouse_age: 70, taxable_private_pension_income: 12_000.25, pension_survivors: 12_000.25, ny_pension_exclusion_beneficiary_share: 1}
       spouse: {age: 63, taxable_private_pension_income: 25_000}
     tax_units:
       tax_unit: {members: [head, spouse]}
@@ -859,7 +865,7 @@
   period: 2025
   input:
     people:
-      younger: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 15_000, pension_survivors: 15_000}
+      younger: {age: 50, deceased_spouse_age: 66, taxable_private_pension_income: 15_000, pension_survivors: 15_000, ny_pension_exclusion_beneficiary_share: 1}
       older: {age: 70, taxable_private_pension_income: 10_000, pension_survivors: 10_000}
     tax_units:
       first: {members: [younger]}
@@ -900,6 +906,8 @@
     taxable_public_pension_income: 40_000
     taxable_private_pension_income: 18_000
     pension_survivors: 18_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_inherited_pension_income: 18_000
   output:
     # Line 26 = 40,000. Line 29 = min(18,000, 20,000) by the decedent's age.
     ny_pension_exclusion: 18_000
@@ -916,6 +924,8 @@
     taxable_public_pension_income: 40_000
     taxable_private_pension_income: 18_000
     pension_survivors: 18_000
+    ny_pension_exclusion_beneficiary_share: 0
+    ny_inherited_pension_income: 18_000
   output:
     # The decedent would not have been entitled to the exclusion before 59 1/2.
     ny_pension_exclusion: 0
@@ -965,6 +975,7 @@
     taxable_public_pension_income: 48_000
     taxable_other_state_public_pension_income: 18_000
     pension_survivors: 8_000
+    ny_pension_exclusion_beneficiary_share: 1
     ny_inherited_pension_income: 8_000
   output:
     ny_pension_exclusion: 8_000
@@ -975,8 +986,8 @@
   period: 2025
   input:
     people:
-      survivor_of_62: {age: 62, deceased_spouse_age: 57, taxable_public_pension_income: 26_000, taxable_other_state_public_pension_income: 14_000, taxable_private_pension_income: 8_000, pension_survivors: 20_000}
-      survivor_of_57: {age: 57, deceased_spouse_age: 66, taxable_public_pension_income: 26_000, taxable_other_state_public_pension_income: 14_000, taxable_private_pension_income: 8_000, pension_survivors: 20_000}
+      survivor_of_62: {age: 62, deceased_spouse_age: 57, taxable_public_pension_income: 26_000, taxable_other_state_public_pension_income: 14_000, taxable_private_pension_income: 8_000, pension_survivors: 20_000, ny_pension_exclusion_beneficiary_share: 0}
+      survivor_of_57: {age: 57, deceased_spouse_age: 66, taxable_public_pension_income: 26_000, taxable_other_state_public_pension_income: 14_000, taxable_private_pension_income: 8_000, pension_survivors: 20_000, ny_pension_exclusion_beneficiary_share: 1}
     tax_units:
       first: {members: [survivor_of_62]}
       second: {members: [survivor_of_57]}
@@ -1023,7 +1034,7 @@
       own_other_state: {age: 57, deceased_spouse_age: 66, tax_exempt_public_pension_income: 10_000, taxable_public_pension_income: 18_000, taxable_other_state_public_pension_income: 18_000, pension_survivors: 10_000}
       own_ira: {age: 54, deceased_spouse_age: 66, tax_exempt_public_pension_income: 24_000, taxable_ira_distributions: 10_000, pension_survivors: 24_000}
       own_other_state_exempt_part_missing: {age: 62, deceased_spouse_age: 57, taxable_public_pension_income: 33_000, taxable_other_state_public_pension_income: 10_000, pension_survivors: 24_000}
-      partly_exempt: {age: 54, deceased_spouse_age: 66, tax_exempt_private_pension_income: 5_000, taxable_private_pension_income: 15_000, taxable_ira_distributions: 10_000, pension_survivors: 20_000}
+      partly_exempt: {age: 54, deceased_spouse_age: 66, tax_exempt_private_pension_income: 5_000, taxable_private_pension_income: 15_000, taxable_ira_distributions: 10_000, pension_survivors: 20_000, ny_pension_exclusion_beneficiary_share: 1}
     tax_units:
       first: {members: [own_other_state]}
       second: {members: [own_ira]}
@@ -1067,12 +1078,10 @@
     households:
       household: {members: [below, at, above, above_58, younger], state_code: NY}
   output:
-    # The decedent reached 59 1/2 in the second half of the year or not at
-    # all, so by law at most half of the inherited pension counts.
-    # 1 and 2: that half, 6,000, is never closer to 12,000 than to 0.
-    # 3: above the limit it can be, so the survivor's own age decides.
-    # 4: a decedent of 58 did not reach 59 1/2. 5: under both ages.
-    ny_pension_exclusion: [7_999.99, 8_000, 20_000, 8_000.01, 0]
+    # Payments need not be uniform. All 12,000 could follow the birthday.
+    # No shares entered: at 62 take min(total, 20,000) in the first four
+    # cases, even before the worker qualifies. At 57 the default is zero.
+    ny_pension_exclusion: [19_999.99, 20_000, 20_000, 20_000, 0]
 
 - name: A share of zero means that nothing is left of the decedent's exclusion
   period: 2025
@@ -1080,7 +1089,7 @@
   input:
     people:
       year_of_death: {age: 54, deceased_spouse_age: 66, taxable_private_pension_income: 3_000, pension_survivors: 3_000, ny_pension_exclusion_beneficiary_share: 0}
-      later_year: {age: 54, deceased_spouse_age: 66, taxable_private_pension_income: 3_000, pension_survivors: 3_000}
+      later_year: {age: 54, deceased_spouse_age: 66, taxable_private_pension_income: 3_000, pension_survivors: 3_000, ny_pension_exclusion_beneficiary_share: 1}
       one_of_two: {age: 41, taxable_private_pension_income: 7_000, pension_survivors: 7_000, ny_pension_exclusion_beneficiary_share: 0.275}
       not_yet_of_age: {age: 70, deceased_spouse_age: 59, taxable_private_pension_income: 45_600, pension_survivors: 45_600, ny_pension_exclusion_beneficiary_share: 0}
       of_age_in_december: {age: 70, deceased_spouse_age: 59, taxable_private_pension_income: 45_600, pension_survivors: 45_600, ny_pension_exclusion_beneficiary_share: 0.19}
@@ -1107,3 +1116,76 @@
     # 5: the decedent would on December 1, so one payment of 45,600 / 12 =
     # 3,800 = 20,000 * 0.19 counts.
     ny_pension_exclusion: [0, 3_000, 5_500, 0, 3_800]
+
+- name: Three late payments can all qualify and a share affects only its own family
+  period: 2025
+  input:
+    people:
+      equal: {age: 59.75, deceased_spouse_age: 59.75, taxable_private_pension_income: 12_000, pension_survivors: 12_000}
+      older: {age: 59.76, deceased_spouse_age: 59.75, taxable_private_pension_income: 12_000, pension_survivors: 12_000}
+      before: {age: 64, deceased_spouse_age: 59, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_pension_exclusion_beneficiary_share: 0}
+      after: {age: 64, deceased_spouse_age: 59, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_pension_exclusion_beneficiary_share: 0.6}
+      missing: {age: 64, deceased_spouse_age: 59, taxable_private_pension_income: 12_000, pension_survivors: 12_000}
+    families:
+      a: {members: [equal]}
+      b: {members: [older]}
+      c: {members: [before]}
+      d: {members: [after]}
+      e: {members: [missing]}
+    tax_units:
+      a: {members: [equal]}
+      b: {members: [older]}
+      c: {members: [before]}
+      d: {members: [after]}
+      e: {members: [missing]}
+    households:
+      a: {members: [equal], state_code: NY}
+      b: {members: [older], state_code: NY}
+      c: {members: [before], state_code: NY}
+      d: {members: [after], state_code: NY}
+      e: {members: [missing], state_code: NY}
+  output:
+    # Without timing, all three older filers keep min(12,000, 20,000).
+    # Before the birthday: 0. After it: 3 * 4,000 = 0.6 * 20,000.
+    ny_pension_exclusion: [12_000, 12_000, 0, 12_000, 12_000]
+
+- name: Equal private and survivor pensions do not establish ownership or the remaining allowance
+  period: 2025
+  input:
+    people:
+      unknown: {age: 52, deceased_spouse_age: 67, taxable_public_pension_income: 30_000, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_pension_exclusion_beneficiary_share: 1}
+      federal: {age: 52, deceased_spouse_age: 67, taxable_public_pension_income: 30_000, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_inherited_pension_income: 0, ny_pension_exclusion_beneficiary_share: 1}
+      private: {age: 52, deceased_spouse_age: 67, taxable_public_pension_income: 30_000, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_inherited_pension_income: 12_000, ny_pension_exclusion_beneficiary_share: 1}
+      omitted: {age: 52, deceased_spouse_age: 67, taxable_private_pension_income: 12_000, pension_survivors: 12_000}
+      sole: {age: 52, deceased_spouse_age: 67, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_pension_exclusion_beneficiary_share: 1}
+      shared: {age: 52, deceased_spouse_age: 67, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_pension_exclusion_beneficiary_share: 0.25}
+      exhausted: {age: 52, deceased_spouse_age: 67, taxable_private_pension_income: 12_000, pension_survivors: 12_000, ny_pension_exclusion_beneficiary_share: 0}
+    families:
+      unknown: {members: [unknown]}
+      federal: {members: [federal]}
+      private: {members: [private]}
+      omitted: {members: [omitted]}
+      sole: {members: [sole]}
+      shared: {members: [shared]}
+      exhausted: {members: [exhausted]}
+    tax_units:
+      unknown: {members: [unknown]}
+      federal: {members: [federal]}
+      private: {members: [private]}
+      omitted: {members: [omitted]}
+      sole: {members: [sole]}
+      shared: {members: [shared]}
+      exhausted: {members: [exhausted]}
+    households:
+      unknown: {members: [unknown], state_code: NY}
+      federal: {members: [federal], state_code: NY}
+      private: {members: [private], state_code: NY}
+      omitted: {members: [omitted], state_code: NY}
+      sole: {members: [sole], state_code: NY}
+      shared: {members: [shared], state_code: NY}
+      exhausted: {members: [exhausted], state_code: NY}
+  output:
+    # Line 26 can hold 12,000. Only explicit private ownership gives
+    # min(12,000, 20,000). At 52 no share gives zero. With no line 26,
+    # min(12,000, 20,000 * share) gives 12,000, 5,000 and zero.
+    ny_pension_exclusion: [0, 0, 12_000, 0, 12_000, 5_000, 0]
