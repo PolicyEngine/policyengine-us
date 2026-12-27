@@ -183,3 +183,118 @@
   output:
     tax_unit_is_required_to_file: true
     la_income_tax_before_non_refundable_credits: 97.53
+
+- name: Self-employment earnings of $400 or more require a federal return, so Louisiana tax applies
+  # 26 U.S.C. 6017: tax_unit_is_required_to_file is true although gross
+  # income of $15,000 is below the $15,750 section 6012 threshold. Net earnings 15,000 x 0.9235 = 13,852.50; self-employment tax
+  # 2,119.43; AGI 15,000 - 1,059.72 = 13,940.28; 3% x (13,940.28 - 12,500).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        self_employment_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: true
+    taxable_self_employment_income: 13_852.50
+    la_income_tax_before_non_refundable_credits: 43.21
+
+- name: Net self-employment earnings just under $400 require no federal return
+  # 433 x 0.9235 = 399.88, below $400, and gross income of $15,433 is below
+  # the $15,750 threshold, so no return is required and no tax is due.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_000
+        self_employment_income: 433
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: false
+    taxable_self_employment_income: 0
+    la_income_tax_before_non_refundable_credits: 0
+
+- name: Net self-employment earnings just over $400 require a federal return
+  # 434 x 0.9235 = 400.80. Self-employment tax 61.32; AGI 15,434 - 30.66 =
+  # 15,403.34; 3% x (15,403.34 - 12,500).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_000
+        self_employment_income: 434
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: true
+    taxable_self_employment_income: 400.80
+    la_income_tax_before_non_refundable_credits: 87.10
+
+- name: A spouse's self-employment earnings require the joint federal return
+  # Gross income of $30,000 is below the $31,500 joint threshold. Net
+  # earnings 27,705; self-employment tax 4,238.87; AGI 30,000 - 2,119.43 =
+  # 27,880.57; 3% x (27,880.57 - 25,000).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+      spouse:
+        age: 40
+        self_employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: true
+    la_income_tax_before_non_refundable_credits: 86.42
+
+- name: The self-employment rule also applies under the graduated rates in 2024
+  # Gross income of $10,000 is below the $14,600 threshold. Net earnings
+  # 9,235; self-employment tax 1,412.96; AGI 10,000 - 706.48 = 9,293.52;
+  # 1.85% x (9,293.52 - 4,500).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        self_employment_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: true
+    la_income_tax_before_non_refundable_credits: 88.68
