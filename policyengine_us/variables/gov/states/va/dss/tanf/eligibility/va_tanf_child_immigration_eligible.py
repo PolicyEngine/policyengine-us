@@ -181,18 +181,22 @@ def _open_link_parent_served(person, year, served):
         has_return = bool(situation.get("tax_units"))
     else:
         has_return = not (len(returns) == 1 and returns[0] == "tax_unit")
+    # Dependents are the other members of the return. A dependent input
+    # for an adult affects the inferred roles, but also defaults that input
+    # to false for children on unrelated returns in the same calculation.
+    head_or_spouse = person("is_tax_unit_head_or_spouse", year)
     age = person("age", year)
     dependent = (
         has_return
         & ~has_parent_ids(person, year)
-        & person("is_tax_unit_dependent", year)
+        & ~head_or_spouse
         & (age < 18)
         & person("is_related_to_head_or_spouse", year)
         & ~person("is_grandparent_raising_grandchild", year)
     )
     filer = (
         served
-        & person("is_tax_unit_head_or_spouse", year)
+        & head_or_spouse
         & ~person("is_tax_unit_dependent", year)
         & ~person("is_grandparent_raising_grandchild", year)
     )
