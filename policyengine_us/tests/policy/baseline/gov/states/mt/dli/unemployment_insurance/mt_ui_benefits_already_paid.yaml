@@ -6,13 +6,10 @@
 # mt_ui_benefits_already_paid_reported. If none is entered, it is the model's own Montana
 # benefit for the year before, if that year's inputs describe the same claim. Two start
 # days less than 52 weeks apart do: "A subsequent benefit year may not be established in
-# Montana until the expiration of the current benefit year" (39-51-201(3)). A blank start day
-# last year reads as January 1. Then the claim is the same only if the three wage inputs are
-# the same in both years, no earlier paid benefit year is new this year (Case 5), the insured
-# wages since that year aren't lower this year (Cases 12 and 13), nothing was paid before last
-# January 1 (Case 14), and last year's weeks_unemployed fit between the claim's first day and
-# January 1 (Cases 10 and 11).
-# If it is, last year has the minimum and maximum of the claim's own first day (Cases 6 and 7).
+# Montana until the expiration of the current benefit year" (39-51-201(3)). If last year's start
+# day is blank, nothing shows which claim that year describes. Then the claim gets what a blank
+# start day gives this year, whatever else is entered for last year (Cases 3, 5 to 7, 10 to 14
+# and 16).
 # Last year describes a claim only if its weeks_unemployed is above zero (Cases 8, 9 and 15). A
 # zero can be a blank: a blank reads as zero once anybody has weeks entered for that year.
 #
@@ -179,16 +176,16 @@
     # 4 x 732 = 2,928 on the maximum of July 2024. The second claim, in 2027, has nothing paid
     # yet, and nothing shows its waiting week. So it gets what a blank start day gives: 6 x
     # 804 = 4,824.
-    # The second claimant leaves the day blank for 2026, which reads January 1, 2026. That is
-    # less than 52 weeks before June 14, and the wages are the same, so it is the same claim.
-    # It paid 8 x 767 = 6,136 in 2026, and 9,204 - 6,136 = 3,068 is left.
+    # The second claimant leaves the day blank for 2026. So nothing shows whether the 9 weeks of
+    # 2026 belong to this claim, and it gets 6 x 804 = 4,824 too. If they do, 8 x 767 = 6,136 was
+    # paid in 2026, and the law gives 9,204 - 6,136 = 3,068. The day for 2026 settles it.
     # The third is the first with a week of the second claim paid in 2026: 7 x 767 = 5,369. The
     # fourth is the first without the week paid in 2025, so 2026 also gives what a blank start
     # day gives: 3 x 767 = 2,301.
-    mt_ui_benefits_already_paid: [0, 6_136, 767, 0]
+    mt_ui_benefits_already_paid: [0, 0, 767, 0]
     mt_ui:
       2026: [2_928, 6_136, 2_928, 2_301]
-      2027: [4_824, 3_068, 5_369, 4_824]
+      2027: [4_824, 4_824, 5_369, 4_824]
 
 - name: Case 4, a claim after a paid year that used up its maximum in 2025, or part of it.
   period: 2026
@@ -243,7 +240,7 @@
     mt_ui_maximum_benefit_amount: [8_784, 8_784, 8_784]
     mt_ui: [0, 2_928, 0]
 
-- name: Case 5, a blank start day last year and the claim that the year describes.
+- name: Case 5, last year's start day shows which claim the year describes.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -327,23 +324,23 @@
     # The first two are laid off every winter. Their claim of November 9, 2025, which is 53
     # days before January 1, 2026, covers the 17 weeks of 2026. They were called back at once
     # in November 2026, so the waiting week of the new claim is in 2027: 9 x 513 = 4,617. The
-    # first leaves the older claim's day blank. But the earlier paid benefit year is new in
-    # 2027, so 2026 describes another claim. The first gets what a blank start day gives in
-    # 2027, which is 9 x 513 too.
+    # first leaves the older claim's day blank, so nothing shows which claim 2026 describes. It
+    # gets what a blank start day gives in 2027, which is 9 x 513 too.
     # The next two are the same, but the older claim also came after a paid benefit year, and
-    # rests on other wages: 13,500, 12,500 and 38,000. The wages show the other claim.
+    # rests on other wages: 13,500, 12,500 and 38,000.
     # The fifth and the sixth have one claim in both years. They served the waiting week in
-    # 2026 and were paid 2 x 513 = 1,026: 10 x 513 = 5,130, with or without the day.
+    # 2026 and were paid 2 x 513 = 1,026, so the law gives 10 x 513 = 5,130. The sixth enters
+    # the day for 2026 and gets that. The fifth leaves it blank and gets 4,617.
     # The seventh to the ninth have the same wages in both years, and an earlier paid benefit
-    # year in both. With the day blank, that fits one claim or two, and the model takes one:
-    # 5,130. That is right for the eighth, whose claim began on November 8, 2026. It is 513
-    # too much for the ninth, whose 3 weeks in 2026 belong to the claim of November 9, 2025.
-    # Last year's start day settles it: 5,130 or 4,617.
-    mt_ui_benefits_already_paid: [0, 0, 0, 0, 1_026, 1_026, 1_026, 1_026, 0]
-    mt_ui_waiting_weeks: [1, 1, 1, 1, 0, 0, 0, 0, 1]
-    mt_ui: [4_617, 4_617, 4_617, 4_617, 5_130, 5_130, 5_130, 5_130, 4_617]
+    # year in both. With the day blank, that can be one claim or two, and the seventh gets
+    # 4,617. That is right for the ninth, whose 3 weeks in 2026 belong to the claim of November
+    # 9, 2025. It is 513 too little for the eighth, whose claim began on November 8, 2026. Last
+    # year's start day settles it: 5,130 or 4,617.
+    mt_ui_benefits_already_paid: [0, 0, 0, 0, 0, 1_026, 0, 1_026, 0]
+    mt_ui_waiting_weeks: [1, 1, 1, 1, 1, 0, 1, 0, 1]
+    mt_ui: [4_617, 4_617, 4_617, 4_617, 4_617, 5_130, 4_617, 5_130, 4_617]
 
-- name: Case 6, a blank start day last year gives that year the maximum of the claim's first day.
+- name: Case 6, a claim that used up its maximum last year, with and without that year's start day.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -369,10 +366,10 @@
     # x 60,000 = 1,140, held to the maximum of 804. 90,000 is 3 x 30,000, which gives 24 weeks:
     # 24 x 804 = 19,296. The second was paid all of it in the 25 weeks of 2026, after the
     # waiting week. Nothing is left for the week of 2027.
-    # The first leaves the day blank for 2026. The entries fit one claim, and 2027's day shows
-    # that it began on July 5. So 2026 has the maximum of 804 too, and nothing is left. On
-    # January's maximum of 767, the 24 weeks would leave 19,296 - 18,408 = 888.
-    mt_ui_benefits_already_paid: [19_296, 19_296]
+    # The first leaves the day blank for 2026, so nothing shows that 2026 describes this claim. It
+    # gets what a blank start day gives. The one week of 2027 is then the waiting week, and
+    # nothing is paid either.
+    mt_ui_benefits_already_paid: [0, 19_296]
     mt_ui: [0, 0]
 
 - name: Case 7, a claim of October with and without last year's start day.
@@ -423,18 +420,19 @@
     # A first claim of Sunday, October 4, 2026: day 277, and 89 days before January 1, 2027. 893
     # is held to the maximum of 804, and 12 x 804 = 9,648. The first two were paid 6 x 804 =
     # 4,824 in 2026, so 9,648 - 4,824 = 4,824 is left for the 7 weeks of 2027. The first leaves
-    # 2026's day blank, so 2026 alone reads January's maximum: 6 x 767 = 4,602. But the claim
-    # that 2027 continues has 804.
+    # 2026's day blank, so 2026 itself reads January's maximum: 6 x 767 = 4,602. For 2027,
+    # nothing shows that 2026 describes this claim, and it gets what a blank start day gives: 6 x
+    # 804 = 4,824. That it is the second's amount is chance.
     # The next two earned 1,600 in their only week of 2026. That is less than 2 x 804, so it is
-    # a week of unemployment, and it was the waiting week: 7 x 804 = 5,628. It is more than 2 x
-    # 767, which 2026 alone reads if the day is blank.
+    # a week of unemployment, and it was the waiting week: 7 x 804 = 5,628. The fourth enters the
+    # day for 2026 and gets that. The third leaves it blank and gets 4,824.
     # The last lived in Idaho in 2026, so 2026 gives no Montana benefit and shows nothing about
     # the claim. It gets what a blank start day gives: 4 x 804 = 3,216.
-    mt_ui_benefits_already_paid: [4_824, 4_824, 0, 0, 0]
-    mt_ui_waiting_weeks: [0, 0, 0, 0, 1]
+    mt_ui_benefits_already_paid: [0, 4_824, 0, 0, 0]
+    mt_ui_waiting_weeks: [1, 0, 1, 0, 1]
     mt_ui:
       2026: [4_602, 4_824, 0, 0, 0]
-      2027: [4_824, 4_824, 5_628, 5_628, 3_216]
+      2027: [4_824, 4_824, 4_824, 5_628, 3_216]
 
 - name: Case 8, last year entered without anyone's weeks out of work.
   period: 2027
@@ -576,16 +574,17 @@
     # the same wages in both years.
     # The first three have the wages of Case 5: 513 a week and at most 11,286. The first two are
     # laid off every winter and have 17 weeks in 2026. At least 9 of them belong to the claim of
-    # November 9, 2025. So 2026 describes that claim, and the first gets what a blank start day
-    # gives, 9 x 513 = 4,617. That is right if the waiting week was in 2027, as for the second,
-    # who enters the older claim's day. The third has 8 weeks in 2026, which fit. The model
-    # takes them as weeks of this claim: 7 x 513 = 3,591 was paid, and 10 x 513 = 5,130 is due.
+    # November 9, 2025. The first leaves the day blank for 2026 and gets what a blank start day
+    # gives in 2027, 9 x 513 = 4,617. That is right if the waiting week was in 2027, as for the
+    # second, who enters the older claim's day. The third has 8 weeks in 2026, which can all be
+    # weeks of this claim. Nothing shows it without the day, so it gets 4,617 too. If they are, 7
+    # x 513 = 3,591 was paid in 2026, and the law gives 10 x 513 = 5,130.
     # The last two have the wages of Case 6: 804 a week and at most 24 x 804 = 19,296. 25 weeks
-    # don't fit before January 1 either, so 2026 doesn't use up the maximum. The 25 weeks of
-    # 2027 pay 24 x 804 = 19,296, with or without the older claim's day.
-    mt_ui_benefits_already_paid: [0, 0, 3_591, 0, 0]
-    mt_ui_waiting_weeks: [1, 1, 0, 1, 1]
-    mt_ui: [4_617, 4_617, 5_130, 19_296, 19_296]
+    # can't all be before January 1 either. The 25 weeks of 2027 pay 24 x 804 = 19,296, with or
+    # without the older claim's day.
+    mt_ui_benefits_already_paid: [0, 0, 0, 0, 0]
+    mt_ui_waiting_weeks: [1, 1, 1, 1, 1]
+    mt_ui: [4_617, 4_617, 4_617, 19_296, 19_296]
 
 - name: Case 11, the same wages on two claims a year apart, and 13 weeks before the second.
   period: 2027
@@ -615,16 +614,17 @@
   output:
     # Two claims of Sunday, November 1, 2026, 61 days before January 1, 2027, with the wages of
     # Case 7: 804 a week and at most 9,648. Both came after a paid benefit year, with the same
-    # wages in both years. 61 / 7 is 8.7, so the claim can have 9 weeks by January 1. 13 don't
-    # fit, so 2026 describes the claim of November 2, 2025, and its payments don't come off the
-    # new maximum. The first gets what a blank start day gives, 6 x 804 = 4,824. The second
-    # enters the older claim's day and gets the same. The law gives 4,824 too, if the claimant had
-    # a job from November 1 to December 31, so that the waiting week is in 2027.
+    # wages in both years. 61 / 7 is 8.7, so the claim can have 9 weeks by January 1. So some of
+    # the 13 weeks belong to the claim of November 2, 2025, and their pay doesn't come off the new
+    # maximum. The first leaves the day blank and gets what a blank start day gives, 6 x 804 =
+    # 4,824. The second enters the older claim's day and gets the same. The law gives 4,824 too,
+    # if the claimant had a job from November 1 to December 31, so that the waiting week is in
+    # 2027.
     mt_ui_benefits_already_paid: [0, 0]
     mt_ui_waiting_weeks: [1, 1]
     mt_ui: [4_824, 4_824]
 
-- name: Case 12, a blank start day last year and pay since the earlier paid year that falls.
+- name: Case 12, a blank start day last year, whatever the pay since the earlier paid year.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -667,19 +667,19 @@
         state_code: {2026: MT, 2027: MT}
   output:
     # The claim of Case 5, from November 8, 2026: 513 a week and at most 11,286. Everyone came
-    # after a paid benefit year and has 3 weeks in 2026, which fit before January 1.
-    # Within one claim, the insured wages since the earlier paid year can only stay the same or
-    # grow. The first has 80,000 for 2026 and 40,000 for 2027. So the two years count from
-    # different paid years, and 2026 describes the claim of November 9, 2025. The first gets what
-    # a blank start day gives, 9 x 513 = 4,617. The second enters the older claim's day and gets
-    # the same. That is right if the waiting week of the new claim is in 2027.
-    # The third has 40,000 for both years, and the fourth earned 10,000 more in 2027. That fits
-    # one claim. It paid 2 x 513 = 1,026 in 2026, and 10 x 513 = 5,130 is due.
-    mt_ui_benefits_already_paid: [0, 0, 1_026, 1_026]
-    mt_ui_waiting_weeks: [1, 1, 0, 0]
-    mt_ui: [4_617, 4_617, 5_130, 5_130]
+    # after a paid benefit year and has 3 weeks in 2026.
+    # The first has 80,000 of insured wages since the earlier paid year for 2026 and 40,000 for
+    # 2027. The third has 40,000 for both years, and the fourth earned 10,000 more in 2027. All
+    # three leave the day blank for 2026. So nothing shows which claim 2026 describes, and they
+    # get what a blank start day gives, 9 x 513 = 4,617. The second enters the day of the claim of
+    # November 9, 2025 and gets the same. That is right if the waiting week of the new claim is in
+    # 2027. If the 3 weeks of 2026 are weeks of the new claim, the law gives 10 x 513 = 5,130, as
+    # for the eighth claimant of Case 5, who enters the day.
+    mt_ui_benefits_already_paid: [0, 0, 0, 0]
+    mt_ui_waiting_weeks: [1, 1, 1, 1]
+    mt_ui: [4_617, 4_617, 4_617, 4_617]
 
-- name: Case 13, pay since the earlier paid year that falls, and a year that used up its maximum.
+- name: Case 13, the same for a year that used up its maximum.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -722,15 +722,17 @@
         state_code: {2026: MT, 2027: MT}
   output:
     # A claim of Sunday, July 5, 2026, 180 days before January 1, 2027, with the wages of Case 6:
-    # 804 a week and at most 24 x 804 = 19,296. 180 / 7 is 25.7, so the 25 weeks of 2026 fit.
-    # The first has 180,000 of insured wages since the earlier paid year for 2026 and 90,000 for
-    # 2027. So 2026 describes the claim of July 6, 2025, and doesn't use up the new maximum. The
-    # 25 weeks of 2027 pay 24 x 804 = 19,296, with or without the older claim's day.
-    # The third has 90,000 for both years, and the fourth 5,000 more for 2027. That fits one
-    # claim. It paid 19,296 in 2026, and nothing is left.
-    mt_ui_benefits_already_paid: [0, 0, 19_296, 19_296]
-    mt_ui_waiting_weeks: [1, 1, 0, 0]
-    mt_ui: [19_296, 19_296, 0, 0]
+    # 804 a week and at most 24 x 804 = 19,296. The insured wages since the earlier paid year fall
+    # from 180,000 to 90,000 for the first two, stay at 90,000 for the third and rise to 95,000
+    # for the fourth.
+    # The second enters the day of the claim of July 6, 2025. So the 25 weeks of 2026 don't use up
+    # the new maximum, and the 25 weeks of 2027 pay 24 x 804 = 19,296. The others leave the day
+    # blank. Nothing shows which claim 2026 describes, so they get what a blank start day gives,
+    # 19,296 too. If the weeks of 2026 are weeks of the claim of July 5, 2026, nothing is left by
+    # law. Case 16 has the last claim with each day entered.
+    mt_ui_benefits_already_paid: [0, 0, 0, 0]
+    mt_ui_waiting_weeks: [1, 1, 1, 1]
+    mt_ui: [19_296, 19_296, 19_296, 19_296]
 
 - name: Case 14, a blank start day last year and a payment made before that year.
   period: 2026
@@ -779,18 +781,17 @@
   output:
     # A claim of Sunday, July 6, 2025, 179 days before January 1, 2026. 1.9% x 51,000 = 969, held
     # to the maximum of 767. 51,000 is 1.7 x 30,000, which gives 12 weeks: 12 x 767 = 9,204.
-    # Everyone came after a paid benefit year and has 11 weeks in 2025. 179 / 7 is 25.6, so they
-    # fit before January 1.
-    # The first enters 732 for 2025 as already paid before January 1, 2025. The claim of July 6,
-    # 2025 can't have been paid by then. So 2025 describes the claim of July 7, 2024, and the
-    # first gets what a blank start day gives, 12 x 767 = 9,204. The second enters the older
-    # claim's day and gets the same. That is right if the waiting week of the new claim is in
-    # 2026.
-    # The third enters no such payment, and the fourth enters zero. That fits one claim. It paid
-    # 10 x 767 = 7,670 in 2025, and 9,204 - 7,670 = 1,534 is left.
-    mt_ui_benefits_already_paid: [0, 0, 7_670, 7_670]
-    mt_ui_waiting_weeks: [1, 1, 0, 0]
-    mt_ui: [9_204, 9_204, 1_534, 1_534]
+    # Everyone came after a paid benefit year and has 11 weeks in 2025.
+    # The first enters 732 for 2025 as already paid before January 1, 2025, the third enters no
+    # such payment, and the fourth enters zero. All three leave the day blank for 2025. So nothing
+    # shows which claim 2025 describes, and they get what a blank start day gives, 12 x 767 =
+    # 9,204. The second enters the day of the claim of July 7, 2024 and gets the same. That is
+    # right if the waiting week of the new claim is in 2026.
+    # If the weeks of 2025 are weeks of the claim of July 6, 2025, it paid 10 x 767 = 7,670 then,
+    # and the law gives 9,204 - 7,670 = 1,534. The day for 2025 settles it.
+    mt_ui_benefits_already_paid: [0, 0, 0, 0]
+    mt_ui_waiting_weeks: [1, 1, 1, 1]
+    mt_ui: [9_204, 9_204, 9_204, 9_204]
 
 - name: Case 15, four families, and only one has weeks out of work in 2026.
   period: 2027
@@ -854,3 +855,48 @@
     mt_ui_benefits_already_paid: [0, 0, 0, 0]
     mt_ui_waiting_weeks: [1, 1, 1, 0]
     mt_ui: [0, 0, 9_204, 9_204]
+
+- name: Case 16, the same entries with last year's start day blank and with each day it can be.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_second_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_base_period_wages: {2026: 90_000, 2027: 90_000}
+        weeks_unemployed: {2026: 25, 2027: 25}
+        unemployment_insurance_benefit_year_start_day: {2027: -180}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 90_000, 2027: 95_000}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_second_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_base_period_wages: {2026: 90_000, 2027: 90_000}
+        weeks_unemployed: {2026: 25, 2027: 25}
+        unemployment_insurance_benefit_year_start_day: {2026: 186, 2027: -180}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 90_000, 2027: 95_000}
+      person3:
+        mt_ui_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_second_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_base_period_wages: {2026: 90_000, 2027: 90_000}
+        weeks_unemployed: {2026: 25, 2027: 25}
+        unemployment_insurance_benefit_year_start_day: {2026: -179, 2027: -180}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 90_000, 2027: 95_000}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The fourth claim of Case 13, of Sunday, July 5, 2026: 804 a week and at most 19,296. The
+    # second enters day 186 for 2026, which is July 5. So the 25 weeks of 2026 are the waiting
+    # week and 24 paid weeks of this claim, and nothing is left. The third enters day -179, which
+    # is July 6, 2025. So the weeks of 2026 belong to an older claim, and the 25 weeks of 2027 pay
+    # 24 x 804 = 19,296.
+    # The first leaves the day blank. All its other entries are the same as theirs, so they can't
+    # show which claim 2026 describes. It gets what a blank start day gives: 19,296.
+    mt_ui_benefits_already_paid: [0, 19_296, 0]
+    mt_ui_waiting_weeks: [1, 0, 1]
+    mt_ui: [19_296, 0, 19_296]

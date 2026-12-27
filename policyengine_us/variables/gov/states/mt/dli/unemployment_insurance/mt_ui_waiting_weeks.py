@@ -23,10 +23,10 @@ class mt_ui_waiting_weeks(Variable):
       week" (39-51-2104(1)(c)(ii)). A claimant paid in an earlier benefit year
       must have met the test for a later one (39-51-2107) by then, so enter the
       claim history and the state for that year too.
-    Otherwise it is 1. If last year has zero weeks, or if its inputs give the week and
-    leave out only the claim history, or only the pay since the earlier paid benefit
-    year, mt_ui pays the claim as one whose waiting week is unknown. Zero pay counts as
-    left out.
+    Otherwise it is 1. If last year's start day is blank, if last year has zero weeks,
+    or if its inputs give the week and leave out only the claim history, or only the pay
+    since the earlier paid benefit year, mt_ui pays the claim as one whose waiting week
+    is unknown. Zero pay counts as left out.
     """
 
     value_type = int

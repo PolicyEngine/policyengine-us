@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
     continues_last_years_claim,
-    read_last_year,
 )
 
 
@@ -19,23 +18,13 @@ class mt_ui_benefits_already_paid(Variable):
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because "A subsequent benefit year may not be established in
     Montana until the expiration of the current benefit year" (39-51-201(3)).
-    Enter the day, the state and weeks_unemployed for both years. If last year has
-    zero weeks, it describes no claim. The zero can be a blank, because a blank
-    reads as zero once anybody in the simulation has weeks entered for that year.
-    Last year's day reads as January 1 if it is blank.
-    Then that year's inputs describe the same claim only if the three wage inputs
-    are the same in both years,
-    unemployment_insurance_received_in_prior_benefit_year doesn't turn from
-    false to true,
-    unemployment_insurance_insured_wages_since_prior_benefit_year isn't lower
-    this year than last year, with both above zero,
-    mt_ui_benefits_already_paid_reported has no amount above zero for last year,
-    because that was paid before last January 1, and weeks_unemployed gives
-    last year no more weeks than there are from the claim's first day to January
-    1, rounded up. If they do, the model works last year's benefit out with the
-    amounts of the claim's own first day. If the year before is not entered
-    either, or describes another claim, it is zero, and mt_ui says what the claim
-    gets.
+    Enter the day, the state and weeks_unemployed for both years. If last year's day
+    is blank or zero, nothing shows which claim that year describes, whatever else
+    is entered for it. If last year has zero weeks, it describes no claim either.
+    The zero can be a blank, because a blank reads as zero once anybody in the
+    simulation has weeks entered for that year. If the year before is not entered,
+    or describes no claim or another one, the amount is zero, and mt_ui says what the
+    claim gets.
     """
 
     value_type = float
@@ -58,10 +47,7 @@ class mt_ui_benefits_already_paid(Variable):
         # chain of years ends where the claims began.
         if np.any(needs_last_year):
             last_year = period.last_year
-            benefit_last_year = read_last_year(
-                person, period, parameters, "mt_ui", needs_last_year
-            )
-            paid_by_model = benefit_last_year + person(
+            paid_by_model = person("mt_ui", last_year) + person(
                 "mt_ui_benefits_already_paid", last_year
             )
         else:

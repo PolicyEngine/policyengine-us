@@ -56,8 +56,10 @@ def test_a_masked_day_is_refused():
     [
         # June 14, 2026, written as a day of 2026 and as a day before 2027.
         (2027, -201, 165, True),
-        # Blank reads as January 1, 2026.
-        (2027, -201, 0, True),
+        # A blank day doesn't show which claim 2026 describes.
+        (2027, -201, 0, False),
+        # January 1, 2026 as a day.
+        (2027, -201, 1, True),
         # June 15, 2025 is 52 weeks before June 14, 2026. June 16 is a day less.
         (2027, -201, -200, False),
         (2027, -201, -199, True),
@@ -76,10 +78,8 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
     def person(variable, period):
         if variable == "unemployment_insurance_benefit_year_start_day":
             return np.array([days[period.start.year]], dtype=np.int32)
-        if variable == "weeks_unemployed":
-            return np.array([1])
-        # The claim history and the wages are the same in both years.
-        return np.array([False])
+        assert variable == "weeks_unemployed"
+        return np.array([1])
 
     person.simulation = None
     assert continues_last_years_claim(person, make_period(year)).tolist() == [
@@ -87,60 +87,21 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
     ]
 
 
-@pytest.mark.parametrize(
-    ("last_years_input", "fits_one_claim"),
-    [
-        ({}, True),
-        # An earlier paid benefit year can't be new within one claim.
-        ({"unemployment_insurance_received_in_prior_benefit_year": False}, False),
-        # Different wages rule out the same base period.
-        ({"mt_ui_high_quarter_wages": 13_999}, False),
-        ({"mt_ui_second_high_quarter_wages": 12_999}, False),
-        ({"mt_ui_base_period_wages": 39_999}, False),
-        # Pay since the earlier paid year can't be lower this year within one claim.
-        (
-            {"unemployment_insurance_insured_wages_since_prior_benefit_year": 30_001},
-            False,
-        ),
-        (
-            {"unemployment_insurance_insured_wages_since_prior_benefit_year": 29_999},
-            True,
-        ),
-        # A payment before last January 1 belongs to an older claim.
-        ({"mt_ui_benefits_already_paid_reported": 0.01}, False),
-        ({"mt_ui_benefits_already_paid_reported": 0}, True),
-        # Only eight weeks start from November 8 to December 31.
-        ({"weeks_unemployed": 9}, False),
-    ],
-)
-def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
-    last_years_input, fits_one_claim
-):
+def test_a_blank_day_last_year_describes_no_claim():
     # A claim of November 8, 2026, in three copies. Last year's day is blank, or it is
     # that day, or November 9, 2025, which is 52 weeks before.
-    start_day = "unemployment_insurance_benefit_year_start_day"
-    this_year = {
-        "unemployment_insurance_received_in_prior_benefit_year": True,
-        "unemployment_insurance_insured_wages_since_prior_benefit_year": 30_000,
-        "mt_ui_high_quarter_wages": 14_000,
-        "mt_ui_second_high_quarter_wages": 13_000,
-        "mt_ui_base_period_wages": 40_000,
-        "mt_ui_benefits_already_paid_reported": -1,
-        "weeks_unemployed": 8,
-    }
-    inputs = {2027: this_year, 2026: {**this_year, **last_years_input}}
     days = {2027: [-54, -54, -54], 2026: [0, 312, -53]}
 
     def person(variable, period):
-        year = period.start.year
-        if variable == start_day:
-            return np.array(days[year], dtype=np.int32)
-        return np.array([inputs[year][variable]] * 3)
+        if variable == "weeks_unemployed":
+            return np.array([8, 8, 8])
+        # No other input is read, so none can make up for the day.
+        assert variable == "unemployment_insurance_benefit_year_start_day"
+        return np.array(days[period.start.year], dtype=np.int32)
 
     person.simulation = None
-    # Only a blank day needs the other inputs.
     assert continues_last_years_claim(person, make_period(2027)).tolist() == [
-        fits_one_claim,
+        False,
         True,
         False,
     ]
