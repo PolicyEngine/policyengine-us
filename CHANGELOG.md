@@ -1,3 +1,10 @@
+## [2.286.13] - 2026-12-27
+
+### Fixed
+
+- Leave one-third of a child's support payments and the support that a parent pays out of the income that Supplemental Security Income counts, and out of Medicaid's income tests for disabled children where those follow SSI. The largest gaps that stay, in amounts a year: a student aged 18 to 21 gets the one-third only when an absent parent's id is entered, and not in the year entered with age 17. Otherwise SSI can be up to $4,056 too low, as before. If a parent at home pays the child's support and doesn't enter the payment, SSI can be up to $4,056 too high. Wages count as a twelfth of the year in each month, so when they change within the year, SSI can end up further from the law than before, by $6,958 in the largest case we worked out (#13331). New Hampshire takes support off both parents' earnings together: in one family where a parent pays more than that parent earns, the blind child's deemed income is $1,800 too high, where it was $2,400 too high.
+
+
 ## [2.286.12] - 2026-12-27
 
 ### Fixed
