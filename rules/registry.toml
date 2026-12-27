@@ -988,6 +988,38 @@ reason = "It reads current law from the current-law copy, and matches the values
 until = "The function reads the value with <entity>.current_law(variable, period), or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "parts_of"
+finding = "entity.get_variable(name, check_existence=True)"
+reason = "The function has to know which entries a listed total adds up, so that the same entries can be added again in cents. Only the variable's own list of parts says that."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "filers_agi"
+finding = "person.entity.get_variable(deduction, check_existence=True)"
+reason = "The list of deductions in the parameters holds amounts of a person and amounts of the whole return. The function asks only which of the two each one is, to add it once."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "dependents_agi"
+finding = "person.entity.get_variable(deduction, check_existence=True)"
+reason = "The list of deductions in the parameters holds amounts of a person and amounts of the whole return. The function asks only which of the two each one is, to find a dependent's own amount."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "dependents_agi"
+finding = "person.entity.get_variable(own)"
+reason = "Some deductions of the whole return also exist for one person and others don't. The function asks only whether that variable exists."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_slcsp_relative_cost_index.py"
 function = "medicaid_slcsp_relative_cost_index.formula"

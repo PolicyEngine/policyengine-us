@@ -14,3 +14,47 @@
     snap_self_employment_expense_deduction: 300
   output:
     snap_self_employment_income_after_expense_deduction: 200
+
+- name: OR SNAP self-employment deduction in 2026 with $15,000 in costs
+  period: 2026
+  input:
+    state_code: OR
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # 50% of $24,000 is $12,000 even with $15,000 in costs.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000  # 24,000 - 12,000
+
+- name: OR SNAP self-employment deduction in 2015 with $15,000 in costs
+  period: 2015
+  input:
+    state_code: OR
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # The 50% rule dates from April 1999, so it covers all of 2015.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000  # 24,000 - 12,000
+
+- name: OR SNAP self-employment deduction in 2026 with $5,000 in costs
+  period: 2026
+  input:
+    state_code: OR
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 5_000
+  output:
+    # 50% of $24,000 is $12,000 even with only $5,000 in costs.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000  # 24,000 - 12,000
+
+- name: IA SNAP self-employment deduction in 2026 with $15,000 in costs
+  period: 2026
+  input:
+    state_code: IA
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # Actual costs of $15,000 exceed 40% of $24,000 ($9,600).
+    snap_self_employment_expense_deduction: 15_000
+    snap_self_employment_income_after_expense_deduction: 9_000  # 24,000 - 15,000
