@@ -1,0 +1,137 @@
+- name: 2024 combined separate filers with either the higher or lower earner paying
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      higher_payer:
+        age: 45
+        employment_income: 20805
+        real_estate_taxes: 7424
+      lower:
+        age: 42
+        employment_income: 17885
+      child:
+        age: 10
+      lower_payer:
+        age: 45
+        employment_income: 17885
+        real_estate_taxes: 7424
+      higher:
+        age: 42
+        employment_income: 20805
+      other_child:
+        age: 10
+    tax_units:
+      first:
+        members: [higher_payer, lower, child]
+      second:
+        members: [lower_payer, higher, other_child]
+    households:
+      first:
+        members: [higher_payer, lower, child]
+        state_code: DE
+      second:
+        members: [lower_payer, higher, other_child]
+        state_code: DE
+  output:
+    # PIT-RES p. 12 limits each filer to half the 10,000 cap.
+    # 18,381 gives 663.288, covered by 110 and 553.362 EITC.
+    # 12,885 gives 261 + 2,885 * .048 - 220 = 179.48.
+    de_itemized_deductions_indv: [2424, 5000, 0, 5000, 2424, 0]
+    de_income_tax: [179.48, 179.48]
+
+- name: 2018 combined separate filers with either the higher or lower earner paying
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      higher_payer:
+        age: 45
+        employment_income: 18000
+        real_estate_taxes: 8600
+      lower:
+        age: 42
+        employment_income: 15500
+      child:
+        age: 10
+      lower_payer:
+        age: 45
+        employment_income: 15500
+        real_estate_taxes: 8600
+      higher:
+        age: 42
+        employment_income: 18000
+      other_child:
+        age: 10
+    tax_units:
+      first:
+        members: [higher_payer, lower, child]
+      second:
+        members: [lower_payer, higher, other_child]
+    households:
+      first:
+        members: [higher_payer, lower, child]
+        state_code: DE
+      second:
+        members: [lower_payer, higher, other_child]
+        state_code: DE
+  output:
+    # PIT-RES p. 12 limits each filer to half the 10,000 cap.
+    # 14,400 gives 472.20, covered by 110 and 399.766 EITC.
+    # 10,500 gives 261 + 500 * .048 - 220 = 65.
+    de_itemized_deductions_indv: [3600, 5000, 0, 5000, 3600, 0]
+    de_income_tax: [65, 65]
+
+- name: A family renting its home keeps the standard deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 20_805
+        rent: 12_000
+      spouse:
+        age: 42
+        employment_income: 17_885
+      child:
+        age: 10
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: DE
+  output:
+    # 17,885 - 3,250 = 14,635. The higher column is covered by credits.
+    # 261 + 4,635 * .048 - 220 = 263.48.
+    de_itemized_deductions_indv: [0, 0, 0]
+    de_income_tax: 263.48
+
+- name: Entered deductions retain the couple's chosen split
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 20_805
+        real_estate_taxes: 7_424
+        de_itemized_deductions_indv: 5_000
+      spouse:
+        age: 42
+        employment_income: 17_885
+        de_itemized_deductions_indv: 2_424
+      child:
+        age: 10
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: DE
+  output:
+    # The smaller column owes 261 + 5,461 * .048 - 220.
+    de_income_tax: 303.13
