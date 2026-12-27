@@ -3,7 +3,6 @@ from policyengine_us.variables.gov.states.tx.tanf.assistance_unit.tx_tanf_immigr
     child_in_group,
     has_unknown_parent,
     lives_with_named_parent,
-    may_be_sibling,
     parent_or_stepparent,
     unmarried_minor_parent,
 )
@@ -26,9 +25,9 @@ class tx_tanf_immigration_disqualified_non_parent(Variable):
         "parents for every child, or show that the filer is a grandparent. Texas does "
         "not count this person's income. The parent of an unmarried parent under 18 "
         "is different: that income counts, and this is false. Without such ids, those "
-        "of a parent under 18 included, this is false too. It is also false for "
-        "someone under 18, or of 18 or 19 at school, who may be a brother or sister of "
-        "a child in the certified group."
+        "of a parent under 18 included, this is false too. If someone under 18, or of 18 "
+        "or 19 at school, may be a brother or sister of a child in the certified group "
+        "and has income, tx_tanf_has_unsettled_income decides instead."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-403",
@@ -61,7 +60,6 @@ class tx_tanf_immigration_disqualified_non_parent(Variable):
             files
             & ~eligible_status
             & ~is_parent
-            & ~may_be_sibling(person, period, parameters)
             & person.spm_unit.any(child)
             & ruled_out
             & ~person.spm_unit.any(open_minor_parent)

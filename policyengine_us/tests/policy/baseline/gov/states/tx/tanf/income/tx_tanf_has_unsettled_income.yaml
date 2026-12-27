@@ -1134,6 +1134,328 @@
       2026-10: [425, 425, 336, 336]
       2026: [5_037, 5_037, 3_987, 3_987]
 
+- name: An id that names the same parent in the home on each child shows one family.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # The second child's other parent is unknown. The mother earns $525.
+      a_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 6_300}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      a_second: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+    tax_units:
+      a: {members: [a_mother, a_child, a_second]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_second: {members: [a_second]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_second], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_mother, a_child, a_second], state_code: {2026: TX}}
+  output:
+    # § 372.409(b): 525 - 120 - 313 = 92 of her income counts. The limit for two children is
+    # 92.25 until September and 92 from October. 188 - 92 = 96 and 191 - 92 = 99.
+    tx_tanf_has_unsettled_income: {2026-10: [false]}
+    tx_regular_tanf: {2026-09: [96], 2026-10: [99], 2026: [1_161]}
+
+- name: A young parent without eligible status is not taken for a child's brother or sister.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # A mother of 19 and her husband of 17, who earns $430. An id names only her.
+      a_mother: {age: {2026: 19}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      a_husband: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, employment_income: {2026: 5_160}}
+      a_child: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      # A grandmother without eligible status earns $1,000. The daughter of 17 earns $125.
+      b_grandmother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 12_000}}
+      b_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, employment_income: {2026: 1_500}}
+      b_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+    tax_units:
+      a: {members: [a_mother, a_husband, a_child]}
+      b: {members: [b_grandmother, b_daughter, b_baby]}
+    marital_units:
+      a_couple: {members: [a_mother, a_husband]}
+      a_child: {members: [a_child]}
+      b_grandmother: {members: [b_grandmother]}
+      b_daughter: {members: [b_daughter]}
+      b_baby: {members: [b_baby]}
+    spm_units:
+      a: {members: [a_mother, a_husband, a_child], is_tanf_enrolled: true}
+      b: {members: [b_grandmother, b_daughter, b_baby], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_mother, a_husband, a_child], state_code: {2026: TX}}
+      b: {members: [b_grandmother, b_daughter, b_baby], state_code: {2026: TX}}
+  output:
+    # a: he is the child's father or stepfather. 430 - 120 is below his own needs of 313, so
+    # nothing counts. Before, (430 - 120) * 0.1 = 31 came off the grant.
+    # b: she is the baby's mother, as an id shows, and nothing is left of her $125. § 372.403
+    # doesn't list the grandmother, because the daughter is not in the certified group.
+    tx_tanf_has_unsettled_income: {2026-10: [false, false]}
+    tx_regular_tanf: {2026-09: [331, 130], 2026-10: [336, 132], 2026: [3_987, 1_566]}
+
+- name: A home keeps its amounts if an adult is certified beside a young parent outside the group.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # Grandfather on SSI with $162.49 a month, and a daughter of 17 without eligible status.
+      a_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      a_grandfather: {age: {2026: 46}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_949.88}}
+      a_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 3}, parent_2_id: {2026: 9}}
+      # The same with $1,500 of wages instead.
+      b_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      b_grandfather: {age: {2026: 46}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true, person_id: {2026: 2}, employment_income: {2026: 18_000}}
+      b_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      b_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 3}, parent_2_id: {2026: 9}}
+      # The first home without ids.
+      c_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      c_grandfather: {age: {2026: 46}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_949.88}}
+      c_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}}
+      c_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
+      # A brother on SSI with $150. The daughter is 18 and at school.
+      d_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      d_daughter: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, is_full_time_student: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      d_brother: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}, survivor_benefits: {2026: 1_800}}
+      d_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+      # The daughter gets SSI and has $150.
+      e_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      e_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}, interest_income: {2026: 1_800}}
+      e_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+      # Nobody on SSI. The grandmother has $83.34.
+      f_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, interest_income: {2026: 1_000.08}}
+      f_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      f_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+      # The baby gets SSI and has $100.
+      g_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      g_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      g_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}, survivor_benefits: {2026: 1_200}}
+      # A new applicant. The baby has $162.50, exactly the limit.
+      h_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      h_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      h_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}, survivor_benefits: {2026: 1_950}}
+      # A child of 17 on SSI with $150 and a child of 7, no ids.
+      i_mother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      i_older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_800}}
+      i_younger: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+      # A brother on SSI has $100 of child support.
+      j_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      j_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      j_brother: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 7}, child_support_received: {2026: 1_200}}
+      j_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+    tax_units:
+      a: {members: [a_grandmother, a_grandfather, a_daughter, a_baby]}
+      b: {members: [b_grandmother, b_grandfather, b_daughter, b_baby]}
+      c: {members: [c_grandmother, c_grandfather, c_daughter, c_baby]}
+      d: {members: [d_grandmother, d_daughter, d_brother, d_baby]}
+      e: {members: [e_grandmother, e_daughter, e_baby]}
+      f: {members: [f_grandmother, f_daughter, f_baby]}
+      g: {members: [g_grandmother, g_daughter, g_baby]}
+      h: {members: [h_grandmother, h_daughter, h_baby]}
+      i: {members: [i_mother, i_older, i_younger]}
+      j: {members: [j_grandmother, j_daughter, j_brother, j_baby]}
+    marital_units:
+      a_couple: {members: [a_grandmother, a_grandfather]}
+      a_daughter: {members: [a_daughter]}
+      a_baby: {members: [a_baby]}
+      b_couple: {members: [b_grandmother, b_grandfather]}
+      b_daughter: {members: [b_daughter]}
+      b_baby: {members: [b_baby]}
+      c_couple: {members: [c_grandmother, c_grandfather]}
+      c_daughter: {members: [c_daughter]}
+      c_baby: {members: [c_baby]}
+      d_grandmother: {members: [d_grandmother]}
+      d_daughter: {members: [d_daughter]}
+      d_brother: {members: [d_brother]}
+      d_baby: {members: [d_baby]}
+      e_grandmother: {members: [e_grandmother]}
+      e_daughter: {members: [e_daughter]}
+      e_baby: {members: [e_baby]}
+      f_grandmother: {members: [f_grandmother]}
+      f_daughter: {members: [f_daughter]}
+      f_baby: {members: [f_baby]}
+      g_grandmother: {members: [g_grandmother]}
+      g_daughter: {members: [g_daughter]}
+      g_baby: {members: [g_baby]}
+      h_grandmother: {members: [h_grandmother]}
+      h_daughter: {members: [h_daughter]}
+      h_baby: {members: [h_baby]}
+      i_mother: {members: [i_mother]}
+      i_older: {members: [i_older]}
+      i_younger: {members: [i_younger]}
+      j_grandmother: {members: [j_grandmother]}
+      j_daughter: {members: [j_daughter]}
+      j_brother: {members: [j_brother]}
+      j_baby: {members: [j_baby]}
+    spm_units:
+      a: {members: [a_grandmother, a_grandfather, a_daughter, a_baby], is_tanf_enrolled: true}
+      b: {members: [b_grandmother, b_grandfather, b_daughter, b_baby], is_tanf_enrolled: true}
+      c: {members: [c_grandmother, c_grandfather, c_daughter, c_baby], is_tanf_enrolled: true}
+      d: {members: [d_grandmother, d_daughter, d_brother, d_baby], is_tanf_enrolled: true}
+      e: {members: [e_grandmother, e_daughter, e_baby], is_tanf_enrolled: true}
+      f: {members: [f_grandmother, f_daughter, f_baby], is_tanf_enrolled: true}
+      g: {members: [g_grandmother, g_daughter, g_baby], is_tanf_enrolled: true}
+      h: {members: [h_grandmother, h_daughter, h_baby], is_tanf_enrolled: false}
+      i: {members: [i_mother, i_older, i_younger], is_tanf_enrolled: true}
+      j: {members: [j_grandmother, j_daughter, j_brother, j_baby], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_grandmother, a_grandfather, a_daughter, a_baby], state_code: {2026: TX}}
+      b: {members: [b_grandmother, b_grandfather, b_daughter, b_baby], state_code: {2026: TX}}
+      c: {members: [c_grandmother, c_grandfather, c_daughter, c_baby], state_code: {2026: TX}}
+      d: {members: [d_grandmother, d_daughter, d_brother, d_baby], state_code: {2026: TX}}
+      e: {members: [e_grandmother, e_daughter, e_baby], state_code: {2026: TX}}
+      f: {members: [f_grandmother, f_daughter, f_baby], state_code: {2026: TX}}
+      g: {members: [g_grandmother, g_daughter, g_baby], state_code: {2026: TX}}
+      h: {members: [h_grandmother, h_daughter, h_baby], state_code: {2026: TX}}
+      i: {members: [i_mother, i_older, i_younger], state_code: {2026: TX}}
+      j: {members: [j_grandmother, j_daughter, j_brother, j_baby], state_code: {2026: TX}}
+  output:
+    # A-221: "No one else is included as caretaker" if the legal parent is in the home and able
+    # to provide care. The model certifies the grandmother, so its largest grant for her and the
+    # baby is 331 until September and 336 from October. By law the baby alone gets 130 and 132,
+    # 1,566 a year. Without the income of someone on SSI, the grant would be 3,987.
+    # a: 331 - 162.49 = 168.51 as before. b: (1,500 - 120) * 0.1 = 138. c: without ids, she may
+    # be the baby's mother or grandmother. d, e and i: 331 - 150 = 181. f: 331 - 83.34 = 247.66.
+    # g: the baby is not in the group, so by law there is no grant, and 100 is over the limit of
+    # 78.25 for the grandmother alone. h: by law the baby's 162.50 is over the limit of 64.
+    # i: the older child may be the mother of the younger one. j: 100 - 75 = 25. In d, e and j,
+    # the grandmother may also get a grant of her own by law, because a child of hers is on SSI.
+    tx_tanf_has_unsettled_income:
+      2026-10: [true, true, true, true, true, true, true, true, true, true]
+    tx_regular_tanf:
+      2026-09: [168.51, 193, 168.51, 181, 181, 247.66, 0, 0, 181, 306]
+      2026-10: [173.51, 198, 173.51, 186, 186, 252.66, 0, 0, 186, 311]
+      2026: [2_037.12, 2_331, 2_037.12, 2_187, 2_187, 2_986.92, 0, 0, 2_187, 3_687]
+
+- name: The rules apply beside a possible young parent if an entry rules that out or no grant rises.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # A child of 17 on SSI with $150 and a child of 8, no ids.
+      a_mother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      a_older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_800}}
+      a_younger: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+      # A child of 5 whose id names the adult as the mother.
+      b_mother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      b_older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_800}}
+      b_younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      # The ids name two other parents.
+      c_mother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      c_older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_800}}
+      c_younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}}
+      # The two children share a parent who lives elsewhere.
+      d_mother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      d_older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 2}, parent_2_id: {2026: 8}, interest_income: {2026: 1_800}}
+      d_younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_2_id: {2026: 8}}
+      # An id names the husband on SSI as the father of the child of 5.
+      e_wife: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      e_husband: {age: {2026: 46}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_949.88}}
+      e_older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}}
+      e_child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
+      # The grandmother has no eligible status. A brother on SSI has $150.
+      f_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}}
+      f_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      f_brother: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}, survivor_benefits: {2026: 1_800}}
+      f_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+      # A mother of 20 claims the father of 17, who gets SSI and has $150.
+      g_mother: {age: {2026: 20}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      g_father: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 2}, interest_income: {2026: 1_800}}
+      g_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # The mother of 17 can be certified. A brother on SSI has $150.
+      h_adult: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      h_mother: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}}
+      h_brother: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 3}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}, survivor_benefits: {2026: 1_800}}
+      h_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+      # A grandmother earns $500, and the daughter of 17 has no eligible status.
+      i_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 6_000}}
+      i_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      i_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+      # A new applicant with $83.34.
+      j_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, interest_income: {2026: 1_000.08}}
+      j_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      j_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+    tax_units:
+      a: {members: [a_mother, a_older, a_younger]}
+      b: {members: [b_mother, b_older, b_younger]}
+      c: {members: [c_mother, c_older, c_younger]}
+      d: {members: [d_mother, d_older, d_younger]}
+      e: {members: [e_wife, e_husband, e_older, e_child]}
+      f: {members: [f_grandmother, f_daughter, f_brother, f_baby]}
+      g: {members: [g_mother, g_father, g_baby]}
+      h: {members: [h_adult, h_mother, h_brother, h_baby]}
+      i: {members: [i_grandmother, i_daughter, i_baby]}
+      j: {members: [j_grandmother, j_daughter, j_baby]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_older: {members: [a_older]}
+      a_younger: {members: [a_younger]}
+      b_mother: {members: [b_mother]}
+      b_older: {members: [b_older]}
+      b_younger: {members: [b_younger]}
+      c_mother: {members: [c_mother]}
+      c_older: {members: [c_older]}
+      c_younger: {members: [c_younger]}
+      d_mother: {members: [d_mother]}
+      d_older: {members: [d_older]}
+      d_younger: {members: [d_younger]}
+      e_couple: {members: [e_wife, e_husband]}
+      e_older: {members: [e_older]}
+      e_child: {members: [e_child]}
+      f_grandmother: {members: [f_grandmother]}
+      f_daughter: {members: [f_daughter]}
+      f_brother: {members: [f_brother]}
+      f_baby: {members: [f_baby]}
+      g_mother: {members: [g_mother]}
+      g_father: {members: [g_father]}
+      g_baby: {members: [g_baby]}
+      h_adult: {members: [h_adult]}
+      h_mother: {members: [h_mother]}
+      h_brother: {members: [h_brother]}
+      h_baby: {members: [h_baby]}
+      i_grandmother: {members: [i_grandmother]}
+      i_daughter: {members: [i_daughter]}
+      i_baby: {members: [i_baby]}
+      j_grandmother: {members: [j_grandmother]}
+      j_daughter: {members: [j_daughter]}
+      j_baby: {members: [j_baby]}
+    spm_units:
+      a: {members: [a_mother, a_older, a_younger], is_tanf_enrolled: true}
+      b: {members: [b_mother, b_older, b_younger], is_tanf_enrolled: true}
+      c: {members: [c_mother, c_older, c_younger], is_tanf_enrolled: true}
+      d: {members: [d_mother, d_older, d_younger], is_tanf_enrolled: true}
+      e: {members: [e_wife, e_husband, e_older, e_child], is_tanf_enrolled: true}
+      f: {members: [f_grandmother, f_daughter, f_brother, f_baby], is_tanf_enrolled: true}
+      g: {members: [g_mother, g_father, g_baby], is_tanf_enrolled: true}
+      h: {members: [h_adult, h_mother, h_brother, h_baby], is_tanf_enrolled: true}
+      i: {members: [i_grandmother, i_daughter, i_baby], is_tanf_enrolled: true}
+      j: {members: [j_grandmother, j_daughter, j_baby], is_tanf_enrolled: false}
+    households:
+      a: {members: [a_mother, a_older, a_younger], state_code: {2026: TX}}
+      b: {members: [b_mother, b_older, b_younger], state_code: {2026: TX}}
+      c: {members: [c_mother, c_older, c_younger], state_code: {2026: TX}}
+      d: {members: [d_mother, d_older, d_younger], state_code: {2026: TX}}
+      e: {members: [e_wife, e_husband, e_older, e_child], state_code: {2026: TX}}
+      f: {members: [f_grandmother, f_daughter, f_brother, f_baby], state_code: {2026: TX}}
+      g: {members: [g_mother, g_father, g_baby], state_code: {2026: TX}}
+      h: {members: [h_adult, h_mother, h_brother, h_baby], state_code: {2026: TX}}
+      i: {members: [i_grandmother, i_daughter, i_baby], state_code: {2026: TX}}
+      j: {members: [j_grandmother, j_daughter, j_baby], state_code: {2026: TX}}
+  output:
+    # § 372.404(17) leaves out the income of the person on SSI.
+    # a: birth statistics start at a mother's age of 10. f: the baby alone is certified.
+    # h: the adult, the mother and the baby are certified.
+    # i and j: the model certifies the grandmother, but the amounts are the same as before.
+    # i: (500 - 120) * 0.1 = 38. j: the income of a new applicant keeps its cents.
+    tx_tanf_has_unsettled_income:
+      2026-10: [false, false, false, false, false, false, false, false, false, false]
+    tx_regular_tanf:
+      2026-09: [331, 331, 331, 331, 331, 130, 331, 382, 293, 247.66]
+      2026-10: [336, 336, 336, 336, 336, 132, 336, 388, 298, 252.66]
+      2026: [3_987, 3_987, 3_987, 3_987, 3_987, 1_566, 3_987, 4_602, 3_531, 2_986.92]
+
 - name: A home without a child has nothing to settle.
   period: 2026-10
   input:

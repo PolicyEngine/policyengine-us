@@ -4,6 +4,21 @@ from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_earned_i
 )
 
 
+def ordinary_countable_income(spm_unit, period, parameters, earned, other, support):
+    """Countable income in 64-bit with the ordinary deductions, from each person's
+    monthly wages, `other` unearned income and child `support`."""
+    person = spm_unit.members
+    p = parameters(period).gov.states.tx.tanf.income
+    after_disregard = income_after_disregard(person, period, parameters, earned)
+    care = spm_unit("tx_tanf_dependent_care_deduction", period)
+    support_deduction = min_(spm_unit.sum(support), p.deductions.child_support)
+    return np.round(
+        max_(spm_unit.sum(after_disregard) - care, 0)
+        + max_(spm_unit.sum(other + support) - support_deduction, 0),
+        10,
+    )
+
+
 def stored_countable_income(spm_unit, period, parameters):
     """Countable income from monthly amounts in 32-bit, with the ordinary deductions.
 

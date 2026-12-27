@@ -15,6 +15,13 @@ def collects_for_others(person, period):
     )
 
 
+def settled_support_counts(person, period):
+    """Whether support entered on someone counts in a home without unsettled income."""
+    on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+    has_child_in_group = person.spm_unit.any(person("tx_tanf_eligible_child", period))
+    return ~on_ssi | (collects_for_others(person, period) & has_child_in_group)
+
+
 class tx_tanf_gross_child_support(Variable):
     value_type = float
     entity = Person
@@ -47,14 +54,5 @@ class tx_tanf_gross_child_support(Variable):
 
     def formula(person, period, parameters):
         support = monthly_income(person, period, ["child_support_received"])
-        on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
-        has_child_in_group = person.spm_unit.any(
-            person("tx_tanf_eligible_child", period)
-        )
         unsettled = person.spm_unit("tx_tanf_has_unsettled_income", period)
-        counts = (
-            ~on_ssi
-            | (collects_for_others(person, period) & has_child_in_group)
-            | unsettled
-        )
-        return where(counts, support, 0)
+        return where(settled_support_counts(person, period) | unsettled, support, 0)

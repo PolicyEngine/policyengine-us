@@ -7,8 +7,12 @@ from policyengine_us.variables.gov.states.tx.tanf.assistance_unit.tx_tanf_immigr
     child_in_group,
     has_unknown_parent,
     may_be_sibling,
+    may_be_uncertified_young_parent,
     parent_or_stepparent,
     shown_parent,
+)
+from policyengine_us.variables.gov.states.tx.tanf.income._stored_countable_income import (
+    ordinary_countable_income,
 )
 from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_gross_earned_income import (
     monthly_income,
@@ -19,6 +23,7 @@ from policyengine_us.variables.gov.states.tx.tanf.income.unearned.tx_tanf_applie
 )
 from policyengine_us.variables.gov.states.tx.tanf.income.unearned.tx_tanf_gross_child_support import (
     collects_for_others,
+    settled_support_counts,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -59,6 +64,37 @@ def may_have_two_families(person, period):
     )
 
 
+def would_raise_grant(spm_unit, period, parameters):
+    """Whether the rules for a home without unsettled income would raise its grant.
+
+    They leave out the income of someone on SSI, round a recipient's income down, and
+    let income of exactly a quarter of the budgetary needs pass.
+    """
+    person = spm_unit.members
+    p = parameters(period).gov.states.tx.tanf
+    on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+    sources = [s for s in p.income.sources.unearned if s != "child_support_received"]
+    earned = monthly_income(person, period, p.income.sources.earned)
+    other = monthly_income(person, period, sources)
+    support = monthly_income(person, period, ["child_support_received"])
+    everyone = ordinary_countable_income(
+        spm_unit, period, parameters, earned, other, support
+    )
+    without_ssi = ordinary_countable_income(
+        spm_unit,
+        period,
+        parameters,
+        earned * ~on_ssi,
+        other * ~on_ssi,
+        support * settled_support_counts(person, period),
+    )
+    rounds_down = spm_unit("tx_tanf_is_continuing_recipient", period)
+    counted = where(rounds_down, np.floor(without_ssi), without_ssi)
+    needs = spm_unit("tx_tanf_budgetary_needs", period)
+    limit = needs * p.needs_standard.recognizable_needs.rate
+    return (counted < everyone) | (everyone == limit)
+
+
 class tx_tanf_has_unsettled_income(Variable):
     value_type = bool
     entity = SPMUnit
@@ -76,8 +112,11 @@ class tx_tanf_has_unsettled_income(Variable):
         "have a child on SSI. It is also true if the ids show a stepparent or a second "
         "family in the model's one certified group, if an adult dependent outside it "
         "has income next to a disqualified parent, or if a mother under 18 is on the "
-        "return of a disqualified parent with income left. In these homes everyone's "
-        "income counts with the ordinary deductions, and the grant keeps its cents. "
+        "return of a disqualified parent with income left. The same goes for an adult "
+        "in the group, such as a grandparent, beside a young parent whom SSI or "
+        "immigration status keeps out of it, or who may be one, if the grant would "
+        "rise. In all these homes everyone's income counts with the ordinary "
+        "deductions, and the grant keeps its cents. "
         "This is false if the open fact makes no difference. A couple whom ids name as "
         "the two parents counts as that. One of them can be a stepparent, because ids "
         "name stepparents too, and no entry shows who is the legal parent."
@@ -145,6 +184,16 @@ class tx_tanf_has_unsettled_income(Variable):
         sibling = may_be_sibling(person, period, parameters) & ~parent & ~shown
         open_sibling = ~eligible_status & sibling & has_income
 
+        # A-221 includes "no one else" as caretaker if the legal parent is in the home and
+        # able to provide care, but the model certifies the adult who claims a young parent.
+        # The home keeps its amount if the grant would rise further above the lawful one.
+        beside_young_parent = spm_unit.any(in_group & ~shown) & spm_unit.any(
+            may_be_uncertified_young_parent(person, period)
+        )
+        open_young_parent = beside_young_parent & would_raise_grant(
+            spm_unit, period, parameters
+        )
+
         # A disqualified parent's income with and without the needs of a person who may
         # be the parent's child. Above the limit, there is no grant either way. The
         # chart from October 2026 rounds a quarter of the budgetary needs.
@@ -182,5 +231,9 @@ class tx_tanf_has_unsettled_income(Variable):
             open_adult | open_filer | two_families | open_sibling | open_support
         )
         return spm_unit.any(group_child) & (
-            spm_unit.any(open_person) | open_outsider | open_needs | open_claimed_parent
+            spm_unit.any(open_person)
+            | open_outsider
+            | open_needs
+            | open_claimed_parent
+            | open_young_parent
         )

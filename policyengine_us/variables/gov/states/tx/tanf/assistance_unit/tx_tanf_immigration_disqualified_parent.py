@@ -5,6 +5,10 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
 )
 
+# Birth statistics start at a mother's age of 10 (National Vital Statistics Reports 73-2,
+# https://www.cdc.gov/nchs/data/nvsr/nvsr73/nvsr73-02.pdf).
+YOUNGEST_PARENT_AGE = 10
+
 
 def certifiable_child(person, period):
     """Children in the certified group, or kept out of it only because of SSI."""
@@ -29,6 +33,17 @@ def has_unknown_parent(person, period):
     return (first == 0) | (second == 0) | (first == second)
 
 
+def shares_named_parent(person, period, member):
+    """Whether an id names the same parent for each person and for `member`, a row."""
+    first = person("parent_1_id", period.this_year)
+    second = person("parent_2_id", period.this_year)
+    shares_parent = np.zeros(person.count, dtype=bool)
+    for parent_id in (first, second):
+        named = (first[member] == parent_id) | (second[member] == parent_id)
+        shares_parent = shares_parent | ((member >= 0) & (parent_id != 0) & named)
+    return shares_parent
+
+
 def may_be_sibling(person, period, parameters):
     """Whether someone of a child's age may be a brother or sister of a child in the
     certified group, with an own return or not.
@@ -45,15 +60,11 @@ def may_be_sibling(person, period, parameters):
 
     child = child_in_group(person, period)
     unknown = has_unknown_parent(person, period)
-    first = person("parent_1_id", period.this_year)
-    second = person("parent_2_id", period.this_year)
     shares_parent = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
-        for parent_id in (first, second):
-            named = (first[member] == parent_id) | (second[member] == parent_id)
-            shares_parent = shares_parent | (
-                (member >= 0) & child[member] & (parent_id != 0) & named
-            )
+        shares_parent = shares_parent | (
+            child[member] & shares_named_parent(person, period, member)
+        )
     open_id = unknown | person.spm_unit.any(child & unknown)
     return young & person.spm_unit.any(child) & (shares_parent | open_id)
 
@@ -72,6 +83,31 @@ def shown_parent(person, period):
     """
     child = child_in_group(person, period)
     return linked_child_count(person, period.this_year, child) > 0
+
+
+def may_be_uncertified_young_parent(person, period):
+    """Whether a dependent of a child's age whom SSI or immigration status keeps out of
+    the certified group is, or may be, the parent of a child in it.
+
+    An id shows it. Without one it stays open if the child's ids name nobody in the home
+    and leave a parent out, this person is old enough, and the two share no parent.
+    """
+    year = period.this_year
+    child = child_in_group(person, period)
+    unknown = has_unknown_parent(person, period)
+    open_child = child & unknown & ~lives_with_named_parent(person, year)
+    age = person("age", year)
+    may_be_parent = shown_parent(person, period)
+    for member in group_member_indices(person.spm_unit):
+        old_enough = age - age[member] >= YOUNGEST_PARENT_AGE
+        may_be_parent = may_be_parent | (
+            (member >= 0)
+            & open_child[member]
+            & old_enough
+            & ~shares_named_parent(person, period, member)
+        )
+    dependent = person("tx_tanf_age_eligible_child", period)
+    return dependent & ~person("tx_tanf_eligible_child", period) & may_be_parent
 
 
 def parent_or_stepparent(person, period):
