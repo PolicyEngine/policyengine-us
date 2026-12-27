@@ -375,9 +375,10 @@ def _income_from_parents(
     are repeated here.
 
     Child support that a parent receives is the child's own income. If there
-    are other children at home, on any tax return, it can be for one of them. The
-    best reading takes the lower of the two incomes. It doesn't divide support
-    for several children. That has to be entered for each child.
+    are other children at home, on any tax return, it can be for one of them, or
+    for several: "If the legal document does not indicate the amount of each
+    person's share, divide the payment equally" (POMS SI 00830.420 D.3). The best
+    reading takes the lowest income of all divisions.
     """
     own, safe_parents, counts, children = parents_at_home
 
@@ -435,10 +436,29 @@ def _income_from_parents(
     # If the support is for this child, the others keep their allocations. If it
     # is for one of them, it isn't this child's income.
     for_this_child = income_with(whole_allocations, parents_support)
+    for_another = income_with(allocations, 0 * parents_support)
+    # A dollar for another child takes two-thirds of a dollar off this child's
+    # income. It can add up to a dollar of the parents' income: nothing below the
+    # SSI rate, half a dollar while their unearned income is within the general
+    # exclusion, and then a dollar. The lowest income is where that begins. If
+    # children share the parents' income, a dollar adds less than two-thirds.
+    whole = np.round(whole_allocations, 2)[own]
+    most = whole - np.round(allocations, 2)[own]
+    general = parameters(period).gov.ssa.ssi.income.exclusions.general * MONTHS_IN_YEAR
+    from_earnings = _apply_ssi_exclusions(total(earned), general, parameters, period)
+    turning_point = (
+        whole
+        - parents_unearned
+        + general
+        + max_(0, rate * MONTHS_IN_YEAR - from_earnings)
+    )
+    for_others = np.zeros(person.count)
+    for_others[own] = where(children > 1, most, min_(max_(0, turning_point), most))
+    for_both = income_with(whole_allocations - for_others, parents_support - for_others)
     has_others = person.household.sum(is_child) - is_child > 0
     return where(
         has_others,
-        min_(for_this_child, income_with(allocations, 0 * parents_support)),
+        min_(min_(for_this_child, for_another), for_both),
         for_this_child,
     )
 
