@@ -1,1 +1,1 @@
-Kentucky CCAP now allocates the family's child care bill to the children who attend when calculating reimbursement.
+Kentucky CCAP now splits one bill for a family's child care among the children who attend, instead of all children, when calculating reimbursement. If a child in care is outside the program, the bill is still split among all children.

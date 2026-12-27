@@ -166,3 +166,172 @@
     # and equal to the $5,016 limit from October.
     # $0 x 9 + ($30 - $15) x 20 days x 3 months = $900.
     ky_child_care_subsidies: 900
+
+- name: Case 4, one bill keeps equal shares for all children when a child in care is too old.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      equal_parent:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      equal_covered:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      equal_too_old:
+        age: 14
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      equal_at_home:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 0
+        childcare_hours_per_day: 8
+      third_parent:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      third_covered:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      third_too_old:
+        age: 14
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      third_at_home:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 0
+        childcare_hours_per_day: 8
+      other_parent:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      other_covered:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      other_at_home:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 0
+        childcare_hours_per_day: 8
+    tax_units:
+      equal:
+        members: [equal_parent, equal_covered, equal_too_old, equal_at_home]
+      third:
+        members: [third_parent, third_covered, third_too_old, third_at_home]
+      other:
+        members: [other_parent, other_covered, other_at_home]
+    spm_units:
+      equal:
+        members: [equal_parent, equal_covered, equal_too_old, equal_at_home]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+      third:
+        members: [third_parent, third_covered, third_too_old, third_at_home]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+      other:
+        members: [other_parent, other_covered, other_at_home]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      equal:
+        members: [equal_parent, equal_covered, equal_too_old, equal_at_home]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      third:
+        members: [third_parent, third_covered, third_too_old, third_at_home]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      other:
+        members: [other_parent, other_covered, other_at_home]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # 922 KAR 2:160 Section 10(4) caps the payment at the charge for the child.
+    # The first two families enter the same: $7,200 for two children in care, of
+    # whom only the child of 4 is covered. If both cost the same, the covered
+    # child's charge is $3,600. If a third of the bill is that child's, it is
+    # $2,400. The entries don't tell, so each of the three children has a share:
+    # $7,200 / 3 = $2,400. Known limit: the first family should get $3,600.
+    # The third family has only the covered child in care: $7,200 / 12 / 20 =
+    # $30 a day, under the $41 rate.
+    ky_child_care_subsidies: [2_400, 2_400, 7_200]
+
+- name: Case 5, each child's own bill settles the share of the covered child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      equal_parent:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      equal_covered:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 3_600
+      equal_too_old:
+        age: 14
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 3_600
+      equal_at_home:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 0
+        childcare_hours_per_day: 8
+      third_parent:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      third_covered:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 2_400
+      third_too_old:
+        age: 14
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 4_800
+      third_at_home:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 0
+        childcare_hours_per_day: 8
+    tax_units:
+      equal:
+        members: [equal_parent, equal_covered, equal_too_old, equal_at_home]
+      third:
+        members: [third_parent, third_covered, third_too_old, third_at_home]
+    spm_units:
+      equal:
+        members: [equal_parent, equal_covered, equal_too_old, equal_at_home]
+      third:
+        members: [third_parent, third_covered, third_too_old, third_at_home]
+    households:
+      equal:
+        members: [equal_parent, equal_covered, equal_too_old, equal_at_home]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      third:
+        members: [third_parent, third_covered, third_too_old, third_at_home]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # The families of case 4 with each child's charge entered. $3,600 / 12 / 20 =
+    # $15 and $2,400 / 12 / 20 = $10 a day, both under the $41 rate, no copay.
+    ky_child_care_subsidies: [3_600, 2_400]
