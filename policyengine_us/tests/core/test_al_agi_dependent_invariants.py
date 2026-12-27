@@ -58,9 +58,12 @@ DEPENDENT_INPUTS = [
     "rental_income",
     "long_term_capital_gains",
     "taxable_public_pension_income",
+    "taxable_private_pension_income",
+    "tax_exempt_private_pension_income",
     # Alabama miscellaneous itemized deduction sources.
     "unreimbursed_business_employee_expenses",
     "tax_preparation_fees",
+    "other_limited_miscellaneous_deductions",
 ]
 UNIT_OUTPUTS = [
     "al_agi",
@@ -118,6 +121,7 @@ def person_amounts(draw):
         "taxable_public_pension_income": public_pension,
         "unreimbursed_business_employee_expenses": draw(small),
         "tax_preparation_fees": draw(st.integers(0, 1_000).map(float)),
+        "other_limited_miscellaneous_deductions": draw(small),
     }
 
 
@@ -166,6 +170,7 @@ def _seeded_amounts(rng):
         "taxable_public_pension_income": public_pension,
         "unreimbursed_business_employee_expenses": some(1, 5_000, 0.3),
         "tax_preparation_fees": some(1, 1_000, 0.3),
+        "other_limited_miscellaneous_deductions": some(1, 5_000, 0.3),
     }
 
 

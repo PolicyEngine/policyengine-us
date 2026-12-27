@@ -162,3 +162,174 @@
     # Without the fallback this unit would fail (0 hours, not a student); the
     # meets_ccdf_activity_test flag rescues it.
     nm_ccap_activity_eligible: true
+
+- name: TANF receipt qualifies after the Child Care Assistance Program Act takes effect.
+  period: 2026-10
+  input:
+    people:
+      enrolled_parent: &parent
+        age: {"2026": 30}
+        weekly_hours_worked: {"2026": 0}
+        is_full_time_student: {"2026": false}
+      other_parent: *parent
+      enrolled_child: &child
+        age: {"2026": 3}
+        is_tax_unit_dependent: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        nm_ccap_provider_type: {2026-08: CENTER, 2026-10: CENTER}
+        nm_ccap_focus_level: {2026-08: TWO_STAR, 2026-10: TWO_STAR}
+      other_child: *child
+    tax_units:
+      enrolled_tax_unit:
+        members: [enrolled_parent, enrolled_child]
+      other_tax_unit:
+        members: [other_parent, other_child]
+    spm_units:
+      enrolled_family:
+        members: [enrolled_parent, enrolled_child]
+        is_tanf_enrolled: {2026-05: true, 2026-06: true, 2026-08: true, 2026-10: true}
+        meets_ccdf_activity_test: {"2026": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+      other_family:
+        members: [other_parent, other_child]
+        is_tanf_enrolled: {2026-05: false, 2026-06: false, 2026-08: false, 2026-10: false}
+        meets_ccdf_activity_test: {"2026": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      enrolled_household:
+        members: [enrolled_parent, enrolled_child]
+        state_code: {"2026": NM}
+      other_household:
+        members: [other_parent, other_child]
+        state_code: {"2026": NM}
+  output:
+    # Neither parent works or studies. The May period starts before the act.
+    # In August and October, the TANF recipient qualifies under Section 4(C)(5).
+    nm_ccap_activity_eligible: {2026-05: [false, false], 2026-06: [true, false], 2026-08: [true, false], 2026-10: [true, false]}
+    nm_ccap_eligible: {2026-05: [false, false], 2026-06: [true, false], 2026-08: [true, false], 2026-10: [true, false]}
+    # Eligible care pays min($735, $12,000 / 12) - $0. Ineligible care pays $0.
+    nm_ccap: {2026-05: [0, 0], 2026-06: [735, 0], 2026-08: [735, 0], 2026-10: [735, 0]}
+
+- name: Family TANF enrollment does not qualify an excluded noncitizen second caretaker.
+  period: 2026-10
+  input:
+    people:
+      working_parent:
+        age: {"2026": 30}
+        weekly_hours_worked: {"2026": 20}
+        immigration_status: {"2026": CITIZEN}
+      nonworking_second_parent:
+        age: {"2026": 30}
+        weekly_hours_worked: {"2026": 0}
+        is_full_time_student: {"2026": false}
+        immigration_status: {"2026": UNDOCUMENTED}
+      child:
+        age: {"2026": 3}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_week: {"2026": 40}
+        nm_ccap_provider_type: {2026-10: CENTER}
+        nm_ccap_focus_level: {2026-10: TWO_STAR}
+    tax_units:
+      unit:
+        members: [working_parent, nonworking_second_parent, child]
+    spm_units:
+      family:
+        members: [working_parent, nonworking_second_parent, child]
+        receives_tanf: {2026-10: true}
+        meets_ccdf_activity_test: {"2026": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      household:
+        members: [working_parent, nonworking_second_parent, child]
+        state_code: {"2026": NM}
+  output:
+    # Under 8.102.410.10(H)(3) and (L) NMAC, the undocumented second parent is
+    # excluded from TANF and must independently satisfy an activity requirement.
+    nm_ccap_activity_eligible: false
+    nm_ccap_eligible: false
+    nm_ccap: 0
+
+- name: Family TANF enrollment does not qualify a second caretaker receiving ongoing SSI.
+  period: 2026-10
+  input:
+    people:
+      working_parent:
+        age: {"2026": 30}
+        weekly_hours_worked: {"2026": 20}
+        immigration_status: {"2026": CITIZEN}
+      nonworking_ssi_parent:
+        age: {"2026": 66}
+        weekly_hours_worked: {"2026": 0}
+        is_full_time_student: {"2026": false}
+        immigration_status: {"2026": CITIZEN}
+        is_disabled: {"2026": false}
+        receives_ssi: {2026-10: true}
+        ssi: {2026-10: 500}
+      child:
+        age: {"2026": 3}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_week: {"2026": 40}
+        nm_ccap_provider_type: {2026-10: CENTER}
+        nm_ccap_focus_level: {2026-10: TWO_STAR}
+    tax_units:
+      unit:
+        members: [working_parent, nonworking_ssi_parent, child]
+    spm_units:
+      family:
+        members: [working_parent, nonworking_ssi_parent, child]
+        receives_tanf: {2026-10: true}
+        meets_ccdf_activity_test: {"2026": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      household:
+        members: [working_parent, nonworking_ssi_parent, child]
+        state_code: {"2026": NM}
+  output:
+    # Under 8.102.410.12(C)(1) NMAC, an ongoing SSI recipient is excluded from
+    # the TANF benefit group and must independently satisfy an activity test.
+    nm_ccap_activity_eligible: false
+    nm_ccap_eligible: false
+    nm_ccap: 0
+
+- name: An SSI recipient caretaker still qualifies through an independent activity.
+  period: 2026-10
+  input:
+    people:
+      working_parent:
+        age: {"2026": 30}
+        weekly_hours_worked: {"2026": 20}
+        immigration_status: {"2026": CITIZEN}
+      working_ssi_parent:
+        age: {"2026": 66}
+        weekly_hours_worked: {"2026": 15}
+        is_full_time_student: {"2026": false}
+        immigration_status: {"2026": CITIZEN}
+        is_disabled: {"2026": false}
+        receives_ssi: {2026-10: true}
+        ssi: {2026-10: 500}
+      child:
+        age: {"2026": 3}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_week: {"2026": 40}
+        nm_ccap_provider_type: {2026-10: CENTER}
+        nm_ccap_focus_level: {2026-10: TWO_STAR}
+    tax_units:
+      unit:
+        members: [working_parent, working_ssi_parent, child]
+    spm_units:
+      family:
+        members: [working_parent, working_ssi_parent, child]
+        receives_tanf: {2026-10: true}
+        meets_ccdf_activity_test: {"2026": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      household:
+        members: [working_parent, working_ssi_parent, child]
+        state_code: {"2026": NM}
+  output:
+    nm_ccap_activity_eligible: true
+    nm_ccap_eligible: true
+    nm_ccap: 735

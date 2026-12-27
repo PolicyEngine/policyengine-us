@@ -9,8 +9,10 @@ metadata:
   reference:
     - title: 13 CSR 40-2.310(9)(A)5
       href: https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-310
-    - title: Missouri DSS Manual 0210.015.30
-      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30/
+    - title: Missouri DSS Manual 0210.015.30.25 Child/Incapacitated Parent Care Costs
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-25/
+    - title: RSMo 208.040.1(1)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.040
 
 brackets:
   - threshold:
@@ -22,6 +24,6 @@ brackets:
     amount:
       1991-01-01: 175
   - threshold:
-      1991-01-01: 18
+      1991-01-01: 19
     amount:
       1991-01-01: 0

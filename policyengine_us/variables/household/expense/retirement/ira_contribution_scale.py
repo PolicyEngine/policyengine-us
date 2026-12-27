@@ -17,8 +17,8 @@ class ira_contribution_scale(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/219#b",
-        "https://www.law.cornell.edu/uscode/text/26/408A#c_2",
+        "https://uscode.house.gov/us/usc/t26/s219/#b",
+        "https://uscode.house.gov/us/usc/t26/s408A/#c-2",
     )
 
     def formula(person, period, parameters):

@@ -47,11 +47,10 @@ class nm_puente_health_member_eligible(Variable):
         "bars the credit (gov.aca.ineligible_coverage, which includes "
         "Medicaid). Last, the member must not be eligible for the federal "
         "credit (is_aca_ptc_eligible): Puente Health replaces a credit the "
-        "person lost, so a person the model counts as credit-eligible, for "
-        "example because Marketplace enrollment is supplied through "
-        "pays_aca_premium, is not a member. Reading 'due to the "
-        "enactment' as 'but for' those sections is a modeling choice. The "
-        "sources name no filing requirement, so none applies."
+        "person lost, so a person the model counts as credit-eligible is not "
+        "a member. Reading 'due to the enactment' as 'but for' those sections "
+        "is a modeling choice. The sources name no filing requirement, so "
+        "none applies."
     )
 
     def formula(person, period, parameters):
@@ -91,7 +90,7 @@ class nm_puente_health_member_eligible(Variable):
         # 8.401.2.11(C)(2) NMAC: the member "has become ineligible for the
         # federal Premium Tax Credit". The paths above find that group from
         # the credit's inputs; this keeps out anyone the model still counts
-        # as credit-eligible, such as when pays_aca_premium is supplied.
+        # as credit-eligible, such as when is_aca_ptc_eligible is supplied.
         federal_credit_eligible = person("is_aca_ptc_eligible", period)
         return (
             (section_71301 | section_71302)

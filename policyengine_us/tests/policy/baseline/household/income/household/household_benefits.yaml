@@ -111,6 +111,20 @@
     # The SPM resource valuation remains separate.
     spm_unit_benefits: 1_000
 
+- name: DC POWER cash reaches annual household benefits once
+  period: 2026
+  input:
+    state_code: DC
+    age: 30
+    dc_power:
+      2026-01: 100
+      2026-12: 200
+    snap: 0
+  output:
+    tanf: 0
+    # January and December POWER payments sum to 100 + 200 = 300.
+    household_benefits: 300
+
 - name: Alaska's 2024 energy relief reaches household benefits for each person.
   period: 2024
   absolute_error_margin: 0.01

@@ -12,6 +12,17 @@ values:
     - claim_of_right_credit
     - net_premium_tax_credit
     - al_other_federal_payment_credits
+  # From 2022, read the federal total of refundable credits instead of naming
+  # each one, so that a credit a reform adds to the total counts too. The total
+  # leaves out credits denied by immigration status, but only the part beyond
+  # the federal tax is denied, so the deduction is zero either way. The total
+  # omits the premium tax credit. 2020 and 2021 keep the named list because
+  # Alabama left some pandemic credits out by separate acts, such as Act
+  # 2021-1, section 2(b).
+  2022-01-01:
+    - income_tax_refundable_credits
+    - net_premium_tax_credit
+    - al_other_federal_payment_credits
 
 metadata:
   unit: list

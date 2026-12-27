@@ -105,3 +105,50 @@
         members: [spouse]
   output:
     ssi_marital_both_eligible: [false, false]
+
+- name: Two minors filing jointly with only the spouse role supplied
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 16
+        is_ssi_aged_blind_disabled: true
+      spouse:
+        age: 17
+        is_tax_unit_spouse: true
+        is_ssi_aged_blind_disabled: true
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [claimant, spouse]
+  output:
+    ssi_marital_both_eligible: [false, false]
+    is_tax_unit_head: [false, false]
+    is_tax_unit_dependent: [true, false]
+
+- name: Two minors filing jointly with both roles supplied
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 16
+        is_tax_unit_head: true
+        is_ssi_aged_blind_disabled: true
+      spouse:
+        age: 17
+        is_tax_unit_spouse: true
+        is_ssi_aged_blind_disabled: true
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [claimant, spouse]
+  output:
+    ssi_marital_both_eligible: [true, true]
+    is_tax_unit_head: [true, false]
+    is_tax_unit_dependent: [false, false]

@@ -180,3 +180,197 @@
   output:
     is_lifeline_eligible: false
     lifeline: 0
+
+- name: A New York household gets the federal rate when Massachusetts supplies both state inputs
+  period: 2024
+  input:
+    people:
+      person1: {}
+      person2: {}
+    spm_units:
+      unit1:
+        members: [person1]
+        is_lifeline_eligible: false
+      unit2:
+        members: [person2]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: MA
+        state_code_str: MA
+      household2:
+        members: [person2]
+        state_code: NY
+        is_rural: false
+        is_on_tribal_land: false
+  output:
+    lifeline: [0, 111] # $9.25 per month for 12 months.
+
+- name: New York households using a state name or FIPS code get the federal rate when Massachusetts supplies both state codes
+  period: 2024
+  input:
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+    spm_units:
+      unit1:
+        members: [person1]
+        is_lifeline_eligible: false
+      unit2:
+        members: [person2]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+      unit3:
+        members: [person3]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: MA
+        state_code_str: MA
+      household2:
+        members: [person2]
+        state_name: NY
+        is_rural: false
+        is_on_tribal_land: false
+      household3:
+        members: [person3]
+        state_fips: 36
+        is_rural: false
+        is_on_tribal_land: false
+  output:
+    lifeline: [0, 111, 111] # $9.25 per month for 12 months in New York.
+
+- name: New York's January FIPS code keeps the federal rate alongside annual Massachusetts codes
+  period: 2024
+  input:
+    people:
+      person1: {}
+      person2: {}
+    spm_units:
+      unit1:
+        members: [person1]
+        is_lifeline_eligible: false
+      unit2:
+        members: [person2]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: MA
+        state_code_str: MA
+      household2:
+        members: [person2]
+        state_fips: {"2024-01": 36}
+        is_rural: false
+        is_on_tribal_land: false
+  output:
+    lifeline: [0, 111] # $9.25 per month for 12 months.
+
+- name: A July state name alongside annual Massachusetts codes keeps the federal Lifeline amount
+  period: 2024
+  input:
+    people:
+      person1: {}
+      person2: {}
+    spm_units:
+      unit1:
+        members: [person1]
+        is_lifeline_eligible: false
+      unit2:
+        members: [person2]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: MA
+        state_code_str: MA
+      household2:
+        members: [person2]
+        state_name: {"2024-07": NY}
+        is_rural: false
+        is_on_tribal_land: false
+  output:
+    lifeline: [0, 111] # $9.25 per month for 12 months.
+
+- name: A FIPS sweep from California to New York pays each state's Lifeline rate
+  period: 2024
+  input:
+    people:
+      person1: {}
+      person2: {}
+    spm_units:
+      unit1:
+        members: [person1]
+        is_lifeline_eligible: false
+      unit2:
+        members: [person2]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: MA
+        state_code_str: MA
+      household2:
+        members: [person2]
+        state_fips: 6
+        is_rural: false
+        is_on_tribal_land: false
+    axes:
+      - - {name: state_fips, period: 2024, index: 1, min: 6, max: 36, count: 2}
+  output:
+    lifeline: [0, 228, 0, 111] # $19 per month in California and $9.25 in New York.
+
+- name: Numeric state name 36 means Oklahoma and numeric state code 36 means Oregon
+  period: 2024
+  input:
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+    spm_units:
+      unit1:
+        members: [person1]
+        is_lifeline_eligible: false
+      unit2:
+        members: [person2]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+      unit3:
+        members: [person3]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: MA
+        state_code_str: MA
+      household2:
+        members: [person2]
+        state_name: 36
+        is_rural: false
+        is_on_tribal_land: false
+      household3:
+        members: [person3]
+        state_code: 36
+        is_rural: false
+        is_on_tribal_land: false
+  output:
+    lifeline: [0, 111, 183] # $9.25 per month in Oklahoma and $15.25 in Oregon.
+    state_name: [MA, OK, OR]
+    state_code: [MA, OK, OR]

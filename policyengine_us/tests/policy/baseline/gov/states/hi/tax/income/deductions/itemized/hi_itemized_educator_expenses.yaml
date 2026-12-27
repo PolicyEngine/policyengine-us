@@ -1,0 +1,51 @@
+# 2026 Hawaii N-11 instructions: Hawaii disallows miscellaneous itemized
+# deductions "except for certain unreimbursed educator expenses" (PDF page 2),
+# which go on Worksheet A-6 line 35 (PDF page 34).
+# https://files.hawaii.gov/tax/forms/2026/n11ins.pdf#page=34
+
+- name: Hawaii allows the educator expense deduction from 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    hi_agi: 80_000
+    hi_interest_deduction: 10_000
+    hi_salt_deduction: 0
+    educator_expense: 1_000
+  output:
+    # 1,000 - 350 = 650. 10,000 + 650. Hawaii AGI is below the 166,800
+    # limitation threshold.
+    hi_total_itemized_deductions: 10_650
+    hi_itemized_deductions: 10_650
+
+- name: Hawaii limits the educator expense deduction with other itemized deductions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    hi_agi: 466_800
+    hi_interest_deduction: 10_000
+    hi_salt_deduction: 0
+    itemized_educator_expense_deduction: 650
+  output:
+    # The smaller of 80% x 10,650 = 8,520 and
+    # 3% x (466,800 - 166,800) = 9,000. 10,650 - 8,520.
+    # Line 2d of the 2026 worksheet leaves all of Worksheet A-6 out of the 80%
+    # base, which gives 8,000. Section 68(c) as of December 31, 2024, which
+    # Hawaii applies, leaves out only its gambling and casualty losses.
+    # Candidate: us-hi:itemized-limitation-other-deductions
+    hi_itemized_deductions_reduction: 8_520
+    hi_itemized_deductions: 2_130
+
+- name: Hawaii has no educator expense deduction in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    hi_agi: 80_000
+    hi_interest_deduction: 10_000
+    hi_salt_deduction: 0
+    educator_expense: 1_000
+  output:
+    hi_total_itemized_deductions: 10_000

@@ -12,6 +12,9 @@ class id_liheap(Variable):
         # PDF pages 1-2
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/state-plans/ID_Plan_2026.pdf#page=9",
+        # Section 2.3 and IDAPA 16.03.08.200.07: heat paid through rent.
+        "https://liheapch.acf.gov/docs/2027/state-plans/ID_Plan_2027.pdf#page=9",
+        "https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=5",
     )
 
     def formula(spm_unit, period, parameters):
@@ -31,6 +34,32 @@ class id_liheap(Variable):
         area = clip(spm_unit("id_liheap_heating_area", period), 1, 3)
         heating = spm_unit("heating_type", period)
         types = heating.possible_values
+        electric_provider = spm_unit("id_liheap_electricity_provider", period)
+        gas_provider = spm_unit("id_liheap_natural_gas_provider", period)
+        electric_providers = electric_provider.possible_values
+        # The chart leaves Avista Area III and Rocky Mountain Area I blank.
+        # Retain the representative-column estimate for unpublished area
+        # combinations, unspecified companies and unlisted smaller utilities.
+        northern_electric = np.isin(
+            electric_provider.decode_to_str(), p.northern_electric_providers
+        ) & (area < 3)
+        rocky_mountain = (
+            electric_provider == electric_providers.ROCKY_MOUNTAIN_POWER
+        ) & (area > 1)
+        electric_amount = select(
+            [northern_electric, rocky_mountain],
+            [
+                p.matrix.electricity_northern[min_(area, 2)][burden_group],
+                p.matrix.electricity_rocky_mountain[max_(area, 2)][burden_group],
+            ],
+            default=p.matrix.electricity[area][burden_group],
+        )
+        avista_gas = (gas_provider == gas_provider.possible_values.AVISTA) & (area < 3)
+        gas_amount = where(
+            avista_gas,
+            p.matrix.natural_gas_avista[min_(area, 2)][burden_group],
+            p.matrix.natural_gas[area][burden_group],
+        )
         chart_amount = select(
             [
                 (heating == types.ELECTRICITY) | (heating == types.SOLAR),
@@ -41,8 +70,8 @@ class id_liheap(Variable):
                 (heating == types.COAL) | (heating == types.WOOD),
             ],
             [
-                p.matrix.electricity[area][burden_group],
-                p.matrix.natural_gas[area][burden_group],
+                electric_amount,
+                gas_amount,
                 p.matrix.oil_or_propane[area][burden_group],
                 p.matrix.coal_or_wood[area][burden_group],
             ],
@@ -61,4 +90,8 @@ class id_liheap(Variable):
         target_bonus = spm_unit.any(vulnerable & qualified) * p.target_bonus.amount
         # The chart's $122 minimum and $1,285 maximum are its own lowest and
         # highest amounts, so no separate limits apply.
-        return where(heat_in_rent, p.rent, chart_amount) + target_bonus
+        # FY2025 paid every heat-in-rent household the chart's rent column.
+        # From FY2026 the chart has no rent column; renters paying heat as a
+        # designated portion of rent receive the fuel and area amount.
+        rent_column = heat_in_rent & (p.rent > 0)
+        return where(rent_column, p.rent, chart_amount) + target_bonus

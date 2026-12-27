@@ -19,7 +19,7 @@ class nj_cdcc_full_year_taxable_income(Variable):
     defined_for = StateCode.NJ
     reference = (
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2022/1040i.pdf#page=44",
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=46",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=46",
     )
 
     def formula(tax_unit, period, parameters):

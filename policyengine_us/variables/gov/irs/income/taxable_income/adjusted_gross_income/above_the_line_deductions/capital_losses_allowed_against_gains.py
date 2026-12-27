@@ -19,15 +19,15 @@ class capital_losses_allowed_against_gains(Variable):
     reference = (
         dict(
             title="26 U.S. Code § 1211(b) - Limitation on capital losses",
-            href="https://www.law.cornell.edu/uscode/text/26/1211#b",
+            href="https://uscode.house.gov/us/usc/t26/s1211/#b",
         ),
         dict(
             title="26 U.S. Code § 62(a)(3) - Losses from sale or exchange of property",
-            href="https://www.law.cornell.edu/uscode/text/26/62#a_3",
+            href="https://uscode.house.gov/us/usc/t26/s62/#a-3",
         ),
         dict(
             title="26 U.S. Code § 852(b)(3)(B) - Capital gain dividends",
-            href="https://www.law.cornell.edu/uscode/text/26/852#b_3_B",
+            href="https://uscode.house.gov/us/usc/t26/s852/#b-3-B",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), Capital Gain Distributions",

@@ -8,8 +8,8 @@ class snap_allowable_medical_expenses(Variable):
     unit = USD
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/7/2014#e_5",
-        "https://www.law.cornell.edu/cfr/text/7/273.9#d_3",
+        "https://uscode.house.gov/us/usc/t7/s2014/#e-5",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(3)",
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(3)(iv)",
     ]
     documentation = (

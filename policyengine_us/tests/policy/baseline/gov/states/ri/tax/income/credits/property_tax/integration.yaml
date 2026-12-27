@@ -95,19 +95,17 @@
 
 # Natural 2025 wage-only households: Part 5 line 14 flows to household
 # income line 32. No program-income or eligibility result is supplied.
-# These cases verify only the ceiling correction and retained financial path;
-# they do not certify the separate domicile/payment/expense gaps.
-# 2025 RI-1040H, Part 1E and physical page 3: household income is
-# $40,730.00 or less. These fractional cases preserve the existing raw
-# engine precision; they do not assert a rule for rounding a filed return.
-# https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf
-- name: Case 4, one-person natural wages 40731 fail the 2025 income ceiling.
+# Section 44-33-9(2): $39,275 adjusted by 2.4% and rounded up to $5
+# yields the inclusive 2025 ceiling of $40,220. Fractional cases check
+# eligibility using the exact household income.
+# https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
+- name: Case 4, one-person natural wages 40221 fail the 2025 income ceiling.
   period: 2025
   input:
     people:
       person1:
         age: 65
-        employment_income: 40_731
+        employment_income: 40_221
         real_estate_taxes: 4_000
         rent: 0
         claimed_as_dependent_on_another_return: false
@@ -131,18 +129,18 @@
         members: [person1]
         state_code: RI
   output:
-    # Wages total 40731; the inclusive 40730 ceiling requires credit 0.
-    ri_property_tax_household_income: 40_731
+    # Wages total 40221; the inclusive 40220 ceiling requires credit 0.
+    ri_property_tax_household_income: 40_221
     ri_property_tax_credit_eligible: false
     ri_property_tax_credit: 0
 
-- name: Case 5, one-person natural wages 40730 reach the 2025 maximum at the inclusive ceiling.
+- name: Case 5, one-person natural wages 40220 reach the 2025 maximum at the inclusive ceiling.
   period: 2025
   input:
     people:
       person1:
         age: 65
-        employment_income: 40_730
+        employment_income: 40_220
         real_estate_taxes: 4_000
         rent: 0
         claimed_as_dependent_on_another_return: false
@@ -166,12 +164,12 @@
         members: [person1]
         state_code: RI
   output:
-    # Wages total 40730; 4000 - .06 * 40730 = 1556.20, capped at 700.
-    ri_property_tax_household_income: 40_730
+    # Wages total 40220; 4000 - .06 * 40220 = 1586.80, capped at 695.
+    ri_property_tax_household_income: 40_220
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
-- name: Case 6, joint natural wages 40731 fail the 2025 income ceiling.
+- name: Case 6, joint natural wages 40221 fail the 2025 income ceiling.
   period: 2025
   input:
     people:
@@ -185,7 +183,7 @@
         is_tax_unit_spouse: false
       person2:
         age: 40
-        employment_income: 10_731
+        employment_income: 10_221
         rent: 0
         claimed_as_dependent_on_another_return: false
         is_tax_unit_head: false
@@ -208,12 +206,12 @@
         members: [person1, person2]
         state_code: RI
   output:
-    # Wages total 40731; the inclusive 40730 ceiling requires credit 0.
-    ri_property_tax_household_income: 40_731
+    # Wages total 40221; the inclusive 40220 ceiling requires credit 0.
+    ri_property_tax_household_income: 40_221
     ri_property_tax_credit_eligible: false
     ri_property_tax_credit: 0
 
-- name: Case 7, joint natural wages 40730 reach the 2025 maximum at the inclusive ceiling.
+- name: Case 7, joint natural wages 40220 reach the 2025 maximum at the inclusive ceiling.
   period: 2025
   input:
     people:
@@ -227,7 +225,7 @@
         is_tax_unit_spouse: false
       person2:
         age: 40
-        employment_income: 10_730
+        employment_income: 10_220
         rent: 0
         claimed_as_dependent_on_another_return: false
         is_tax_unit_head: false
@@ -250,7 +248,7 @@
         members: [person1, person2]
         state_code: RI
   output:
-    # Wages total 40730; 4000 - .06 * 40730 = 1556.20, capped at 700.
-    ri_property_tax_household_income: 40_730
+    # Wages total 40220; 4000 - .06 * 40220 = 1586.80, capped at 695.
+    ri_property_tax_household_income: 40_220
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695

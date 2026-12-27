@@ -108,3 +108,376 @@
     ssi: [44.5, 44.5]
     # 711 - 20 = 691 + SSI 44.50 = 735.50; no restoration to 994 for a couple.
     nc_sa_countable_income: [735.5, 735.5]
+
+- name: Case 8, impairment-related work expenses reduce earned income.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: NC
+    age:
+      2026: 55
+    meets_ssi_disability_criteria:
+      2026: true
+    employment_income:
+      2026: 7_200
+    social_security_disability:
+      2026: 11_040
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # SA-3210 IV: (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # SA-3220 III: 1,397 + 70 - 1,142.50 = 324.50, rounded up to 325.
+    nc_sa: 325
+
+- name: Case 9, the work-expense deduction applies in January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # The "for January" example in SA-3210 IV.C, page 189:
+    # (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # 1,397 + 70 - 1,142.50 = 324.50, rounded up to 325.
+    nc_sa: 325
+
+- name: Case 10, a blind worker's expenses come off after the one-half exclusion.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    is_blind: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # 42 U.S.C. 1382a(b)(4)(A): (920 - 20) + (600 - 65) / 2 - 50 = 1,117.50.
+    nc_sa_countable_income: 1_117.50
+    # 1,397 + 70 - 1,117.50 = 349.50, rounded up to 350.
+    nc_sa: 350
+
+- name: Keep the current SSA budget for an in-home SSI recipient.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 2_400}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: IN_HOME
+    # SSA has verified the wages and has yet to include the new expense.
+    ssi: 26.50
+    medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # (920 - 20) + (200 - 65) / 2 + 26.50 = 994.
+    nc_sa_countable_income: 994
+    # 1,467 - 994 = 473.
+    nc_sa: 473
+
+- name: Deduct zero when the basic cost has yet to be verified.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &raw_charge
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 250
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # (920 - 20) + (600 - 65) / 2 = 1,167.50.
+    nc_sa_countable_income: 1_167.50
+    # 1,467 - 1,167.50 = 299.50, rounded up to 300.
+    nc_sa: 300
+
+- name: Use the verified basic cost when the charge exceeds it.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &high_charge
+    <<: *raw_charge
+    nc_sa_irwe_monthly_basic_cost: 50
+  output:
+    # (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # 1,467 - 1,142.50 = 324.50, rounded up to 325.
+    nc_sa: 325
+
+- name: Verified basic cost leaves a resident ineligible at a lower contracted rate.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_charge
+    nc_sa_facility_rate: 1_000
+  output:
+    # (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # 1,000 + 70 - 1,142.50 = -72.50, floored at zero.
+    nc_sa_eligible: false
+    nc_sa: 0
+    nc_sa_countable_for_hud: 0
+
+- name: Continue the deduction at age 65 with a verified prior disability benefit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &age_65
+    <<: *high_charge
+    # The worker turned 65 in January 2026. In December 2025, without wages, the
+    # worker received SSI as a disabled person: 967 - (920 - 20) = 67.
+    age: {2025: 64, 2026: 65}
+    social_security_disability: {2025: 11_040, 2026: 11_040}
+    ssi: {"2025-12": 67}
+    nc_sa_irwe_age_65_continuation: true
+    medicaid_ltss_irwe_monthly_payments: 90
+    nc_sa_irwe_monthly_basic_cost: 90
+    medicaid_ltss_irwe_monthly_reimbursements: 20
+    medicaid_ltss_irwe_monthly_business_expenses: 20
+    medicaid_ltss_irwe_nonrecurring_payment: 160
+    nc_sa_irwe_nonrecurring_basic_cost: 110
+    medicaid_ltss_irwe_nonrecurring_reimbursement: 20
+    medicaid_ltss_irwe_nonrecurring_business_expenses: 40
+  output:
+    # Deduct (90 - 20 - 20) + (110 - 20 - 40) = 100 from wages.
+    # (920 - 20) + (600 - 65 - 100) / 2 = 1,117.50.
+    nc_sa_countable_income: 1_117.50
+    # 1,467 - 1,117.50 = 349.50, rounded up to 350.
+    nc_sa: 350
+
+- name: Annual SSDI alone cannot establish age-65 continuation.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *age_65
+    # This worker had the same wages in 2025. In December 2025 countable income of
+    # (920 - 20) + (600 - 65) / 2 = 1,167.50 exceeded the $967 federal benefit rate,
+    # so the worker received SSDI and no SSI in the month before turning 65.
+    employment_income: {2025: 7_200, 2026: 7_200}
+    ssi: {"2025-12": 0}
+    nc_sa_irwe_age_65_continuation: false
+  output:
+    # (920 - 20) + (600 - 65) / 2 = 1,167.50.
+    nc_sa_countable_income: 1_167.50
+    # 1,467 - 1,167.50 = 299.50, rounded up to 300.
+    nc_sa: 300
+
+- name: No carryover of a one-time expense.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: {"2026-05": ADULT_CARE_HOME, "2026-06": ADULT_CARE_HOME, "2026-07": ADULT_CARE_HOME}
+    medicaid_ltss_irwe_nonrecurring_payment: {"2026-05": 50, "2026-06": 50}
+    nc_sa_irwe_nonrecurring_basic_cost: {"2026-05": 50, "2026-06": 50}
+    medicaid_ltss_irwe_working_when_paid: {"2026-05": true, "2026-06": true}
+  output:
+    # May and June, each with a payment: (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    # July, without one: (920 - 20) + (600 - 65) / 2 = 1,167.50.
+    nc_sa_countable_income: {"2026-05": 1_142.50, "2026-06": 1_142.50, "2026-07": 1_167.50}
+    # 1,467 less countable income, with 324.50 and 299.50 rounded up.
+    nc_sa: {"2026-05": 325, "2026-06": 325, "2026-07": 300}
+
+# A benefit of $1,636 a month, the amount in Case 2. A disabled worker's
+# benefit continues at the same amount as a retirement benefit from full
+# retirement age.
+- name: Case 6, interest on savings within the resource limit is not counted.
+  # 10A NCAC 71P .0905 uses the SSI income rules of 42 U.S.C. 1382a, and
+  # 42 U.S.C. 1382a(b)(23) excludes interest from countable resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    social_security_retirement: 19_632
+    # 1,800 of savings, under the 2,000 resource limit, at 4% pays 72 a year.
+    bank_account_assets: 1_800
+    taxable_interest_income: 72
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # 19,632 / 12 = 1,636; 1,636 - 20 = 1,616 > 994, so no SSI.
+    ssi: 0
+    # Counting the 6 a month of interest would give 1,622.
+    nc_sa_countable_income: 1_616
+    # 1,792 + 70 - 1,616 = 246. Counting the interest would pay 240.
+    nc_sa: 246
+
+- name: A reimbursed recurring item cannot absorb another item's deduction.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *raw_charge
+    medicaid_ltss_irwe_monthly_payments: 300
+    nc_sa_irwe_monthly_basic_cost: 100
+    medicaid_ltss_irwe_monthly_reimbursements: 250
+    # SA-3210 IV.B.4: max(0, min(250, 50) - 250) + min(50, 50) = 50.
+    nc_sa_irwe_verified_net_cost: 50
+  output:
+    # 920 - 20 + (600 - 65 - 50) / 2 = 1142.50. Round 1467 - 1142.50 up.
+    nc_sa_countable_income: 1142.50
+    nc_sa: 325
+
+- name: A one-time business expense cannot absorb another item's deduction.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *raw_charge
+    employment_income: {2026: 0}
+    self_employment_income: {2026: 7200}
+    medicaid_ltss_irwe_monthly_payments: 0
+    medicaid_ltss_irwe_nonrecurring_payment: 300
+    nc_sa_irwe_nonrecurring_basic_cost: 100
+    medicaid_ltss_irwe_nonrecurring_business_expenses: 250
+    # SA-3210 IV.B.4: max(0, 50 - 250) + (50 - 0) = 50.
+    nc_sa_irwe_verified_net_cost: 50
+  output:
+    # 920 - 20 + (600 - 65 - 50) / 2 = 1142.50. Round 324.50 up.
+    nc_sa_countable_income: 1142.50
+    nc_sa: 325
+
+- name: A verified net cost of zero replaces the gross charge only for its payer.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: [55, 55]}
+    state_code: {2026: [NC, NC]}
+    meets_ssi_disability_criteria: {2026: [true, true]}
+    employment_income: {2026: [7200, 7200]}
+    social_security_disability: {2026: [11040, 11040]}
+    nc_sa_care_setting: [ADULT_CARE_HOME, ADULT_CARE_HOME]
+    medicaid_ltss_irwe_working_when_paid: [true, true]
+    medicaid_ltss_irwe_monthly_payments: [50, 50]
+    nc_sa_irwe_monthly_basic_cost: [50, 50]
+    # Zero is verified for the first household. -1 requests calculation for the second.
+    nc_sa_irwe_verified_net_cost: [0, -1]
+  output:
+    # 900 + (535 - 0 or 50) / 2. Round 1467 less each result half up.
+    nc_sa_countable_income: [1167.50, 1142.50]
+    nc_sa: [300, 325]
+
+- name: Payments a cent below, at and above the verified basic cost.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: &capped_payments
+    medicaid_ltss_irwe_monthly_payments: [49.99, 50, 50.01]
+    age: {2026: [55, 55, 55]}
+    state_code: {2026: [NC, NC, NC]}
+    meets_ssi_disability_criteria: {2026: [true, true, true]}
+    employment_income: {2026: [7200, 7200, 7200]}
+    social_security_disability: {2026: [11040, 11040, 11040]}
+    nc_sa_care_setting: [ADULT_CARE_HOME, ADULT_CARE_HOME, ADULT_CARE_HOME]
+    medicaid_ltss_irwe_working_when_paid: [true, true, true]
+    nc_sa_irwe_monthly_basic_cost: [50, 50, 50]
+  output:
+    # 900 + (535 - min(payment, 50)) / 2.
+    nc_sa_countable_income: [1142.505, 1142.50, 1142.50]
+
+- name: The claim month's age controls across a midyear 65th birthday.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *high_charge
+    age: {2026: 64}
+    monthly_age: 65
+    social_security_disability: {2026: 0}
+    social_security_retirement: {2026: 11040}
+  output:
+    # SA-3210 p. 186: no continuation. 900 + (600 - 65) / 2 = 1167.50.
+    nc_sa_countable_income: 1167.50
+    # Round 1467 - 1167.50 = 299.50 up.
+    nc_sa: 300
+
+- name: Prior disability benefits allow continuation without current disability.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *high_charge
+    # The worker turned 65 in May 2025. In April 2025, without other income, the
+    # worker received the full $967 of SSI as a disabled person.
+    age: {2025: 65, 2026: 66}
+    ssi: {"2025-04": 967}
+    meets_ssi_disability_criteria: {2026: false}
+    is_blind: {2026: false}
+    social_security_disability: {2026: 0}
+    social_security_retirement: {2026: 11040}
+    nc_sa_irwe_age_65_continuation: true
+  output:
+    # 900 + (600 - 65 - 50) / 2 = 1142.50. Round 324.50 up.
+    nc_sa_countable_income: 1142.50
+    nc_sa: 325
+
+- name: Reimbursements a cent below, at and above the capped cost.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *capped_payments
+    medicaid_ltss_irwe_monthly_payments: [250, 250, 250]
+    medicaid_ltss_irwe_monthly_reimbursements: [49.99, 50, 50.01]
+  output:
+    # 900 + (535 - max(50 - reimbursement, 0)) / 2.
+    nc_sa_countable_income: [1167.495, 1167.50, 1167.50]
+
+- name: The verified net total applies only in the supplied months.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *raw_charge
+    medicaid_ltss_irwe_monthly_payments: 0
+    nc_sa_care_setting: {"2026-05": ADULT_CARE_HOME, "2026-06": ADULT_CARE_HOME, "2026-07": ADULT_CARE_HOME}
+    medicaid_ltss_irwe_working_when_paid: {"2026-05": true, "2026-06": true, "2026-07": true}
+    nc_sa_irwe_verified_net_cost: {"2026-05": 50, "2026-06": 50}
+  output:
+    # 900 + 535 / 2 = 1167.50, reduced by 50 / 2 in May and June.
+    nc_sa_countable_income: {"2026-05": 1142.50, "2026-06": 1142.50, "2026-07": 1167.50}
+
+- name: One resident's October age preserves another resident's yearly age.
+  period: 2026-10
+  input:
+    people:
+      birthday:
+        <<: &resident
+          age: {2026: 64}
+          meets_ssi_disability_criteria: {2026: true}
+          employment_income: {2026: 7200}
+          social_security_retirement: {2026: 11040}
+          nc_sa_care_setting: ADULT_CARE_HOME
+          medicaid_ltss_irwe_working_when_paid: true
+          medicaid_ltss_irwe_monthly_payments: 50
+          nc_sa_irwe_monthly_basic_cost: 50
+        monthly_age: 65
+      older:
+        <<: *resident
+        age: {2026: 70}
+    marital_units:
+      first: {members: [birthday]}
+      second: {members: [older]}
+    households:
+      first: {members: [birthday], state_code: {2026: NC}}
+      second: {members: [older], state_code: {2026: NC}}
+  output:
+    # SA-3210 p. 186: neither resident has continuation at age 65 or older.
+    # (920 - 20) + (600 - 65) / 2 = 1167.50. Round 1467 - 1167.50 up to 300.
+    nc_sa_countable_income: [1167.50, 1167.50]
+    nc_sa: [300, 300]

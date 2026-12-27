@@ -1,0 +1,23 @@
+- name: Only recorded disqualifying relationships exclude otherwise eligible children
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 35
+      child:
+        age: 10
+        is_related_to_head_or_spouse: true
+      unknown:
+        age: 10
+      unrelated:
+        age: 10
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, child, unknown, unrelated]
+    households:
+      household:
+        members: [filer, child, unknown, unrelated]
+        state_code: NY
+  output:
+    ny_escc_qualifying_child: [false, true, true, false]

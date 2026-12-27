@@ -56,7 +56,9 @@ def test_acp_lifeline_categorical_eligibility_is_vectorized(monkeypatch):
     def fake_add(entity, period, variables):
         return sum(program_values[variable] for variable in variables)
 
-    monkeypatch.setattr(acp_module, "add", fake_add)
+    monkeypatch.setattr(
+        acp_module, "any_month", lambda *arguments: fake_add(*arguments) > 0
+    )
 
     result = acp_module.is_acp_eligible.formula(spm_unit, "2022", _parameter_tree())
 

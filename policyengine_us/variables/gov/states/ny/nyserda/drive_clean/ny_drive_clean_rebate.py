@@ -23,7 +23,7 @@ class ny_drive_clean_rebate(Variable):
         rebate_amount_based_on_range = p.amount.calc(vehicle_range)
         # Determine whether or not vehicle is over the MSRP threhold,
         # qualifying for the flat rebate
-        vehicle_over_msrp_threshold = vehicle_cost >= p.flat_rebate.msrp_threshold
+        vehicle_over_msrp_threshold = vehicle_cost > p.flat_rebate.msrp_threshold
         # If the vehicle is more expensive than the MSRP treshold, the filer
         # receives the flat rebate, otherwise they receive the range-based rebate
         return purchased_qualifying_vehicle * where(

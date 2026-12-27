@@ -15,7 +15,7 @@ class investment_income_elected_form_4952(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 163(d)(4)(B)",
-            href="https://www.law.cornell.edu/uscode/text/26/163#d_4_B",
+            href="https://uscode.house.gov/us/usc/t26/s163/#d-4-B",
         ),
         dict(
             title="2025 Form 4952, line 4g",

@@ -69,3 +69,119 @@
     # disregard = 0.6667 * 900 = 600.03
     # countable = 900 - 600.03 = 299.97
     il_tanf_countable_earned_income_for_grant_calculation: 299.97
+
+- name: An excluded parent diverts for their own infant whose other parent is in foster care
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &foster_mother_family
+    people:
+      father: &excluded_father
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+        employment_income: {2026: 7_200}
+        person_id: {2026: 1}
+      child: &own_child {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}}
+      foster_mother: &foster_mother
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_in_foster_care: true
+        person_id: {2026: 3}
+      infant: &infant
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 3}
+        taxable_interest_income: {2026: 2_400}
+    tax_units:
+      tax_unit: {members: &foster_family [father, child, foster_mother, infant]}
+    spm_units:
+      spm_unit: {members: *foster_family}
+    households:
+      household: {members: *foster_family, state_code: {2026: IL}}
+  output:
+    # 112.300(h) bars the foster mother and the infant, so the child of 2 is the
+    # whole unit. The infant's $200 of interest stays out.
+    il_tanf_assistance_unit_size: 1
+    # WAG 10-04-02: the father and his infant share $797 x 2 / 3 = $531.33.
+    # $600 - $531.33 = $68.67. Floor($350 - $68.67) = $281.
+    il_tanf_countable_earned_income_for_grant_calculation: 68.67
+    il_tanf_countable_income_for_grant_calculation: 68.67
+    il_tanf: 281
+
+- name: The infant's parent links can come in either order
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *foster_mother_family
+    people:
+      father: *excluded_father
+      child: *own_child
+      foster_mother: *foster_mother
+      infant:
+        <<: *infant
+        parent_1_id: {2026: 3}
+        parent_2_id: {2026: 1}
+  output:
+    il_tanf_countable_earned_income_for_grant_calculation: 68.67
+    il_tanf: 281
+
+- name: An excluded parent doesn't divert for a foster child's infant who isn't theirs
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *foster_mother_family
+    people:
+      father: *excluded_father
+      child: *own_child
+      foster_mother: *foster_mother
+      infant:
+        <<: *infant
+        parent_1_id: {2026: 3}
+        parent_2_id: {2026: 0}
+  output:
+    # $600 - $631 / 2 = $284.50. Floor($350 - $284.50) = $65.
+    il_tanf_countable_earned_income_for_grant_calculation: 284.50
+    il_tanf: 65
+
+- name: An excluded spouse without wages brings no diversion share for a foster child's infant
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {<<: *excluded_father, employment_income: {2026: 0}}
+      worker: {<<: *excluded_father, person_id: {2026: 5}}
+      child: *own_child
+      foster_mother: *foster_mother
+      infant: *infant
+    tax_units:
+      tax_unit: {members: &foster_family_of_five [father, worker, child, foster_mother, infant]}
+    spm_units:
+      spm_unit: {members: *foster_family_of_five}
+    households:
+      household: {members: *foster_family_of_five, state_code: {2026: IL}}
+  output:
+    # The worker has the wages and isn't the infant's parent. Only the two
+    # excluded adults share: $600 - $797 x 2 / 3 = $68.67.
+    il_tanf_countable_earned_income_for_grant_calculation: 68.67
+    il_tanf: 281
+
+- name: An excluded parent's farm loss does not reduce their wages
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {<<: *excluded_father, farm_operations_income: {2026: -3_600}}
+      child: *own_child
+    tax_units:
+      tax_unit: {members: [father, child]}
+    spm_units:
+      spm_unit: {members: [father, child]}
+    households:
+      household: {members: [father, child], state_code: {2026: IL}}
+  output:
+    # All $600 of wages counts: $600 - $631 / 2 = $284.50.
+    il_tanf_countable_earned_income_for_grant_calculation: 284.50
+    il_tanf: 65

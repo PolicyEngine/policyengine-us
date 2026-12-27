@@ -10,12 +10,15 @@ class medicaid_slcsp_state_denominator(Variable):
     label = "Medicaid SLCSP state allocation denominator"
     unit = USD
     definition_period = YEAR
+    current_law_read = True
 
     def formula(person, period, parameters):
         simulation = person.simulation
-        if simulation.baseline is not None and simulation.branch_name != "baseline":
-            baseline_person = simulation.baseline.populations["person"]
-            return baseline_person("medicaid_slcsp_state_denominator", period)
+        if (
+            simulation.compares_with_current_law
+            and simulation.branch_name != "baseline"
+        ):
+            return person.current_law("medicaid_slcsp_state_denominator", period)
 
         state_code = person.household("state_code", period)
         if simulation.is_over_dataset:

@@ -1,0 +1,14 @@
+description: Nevada Medicaid institutional long-term services and supports special income limit as a multiple of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3.0
+metadata:
+  unit: /1
+  period: month
+  label: Nevada Medicaid LTSS special income limit rate
+  reference:
+    - title: Nevada DWSS Medical Assistance Manual B-325.2 (Institutionalized Individuals — 300% SSI FBR)
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=12
+    - title: Nevada DWSS Medical Assistance Manual F-110.1 (Gross Countable Income Test)
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C

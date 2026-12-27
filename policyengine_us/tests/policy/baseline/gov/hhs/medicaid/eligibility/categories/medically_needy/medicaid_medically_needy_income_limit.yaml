@@ -26,12 +26,12 @@
   output:
     # Outputs are [couple, couple, individual]. The annual variable reads the
     # amount in force on January 1, times 12: 2023 879 / 653 (2022-07-01);
-    # 2024 946 / 700 (2024-01-01); 2025 980 / 723 (2024-03-01);
+    # 2024 946 / 700 (2024-01-01); 2025 1,090 / 803 (2024-10-01, CT-24-0026);
     # 2026 1,128 / 835 (2025-03-01); 2027 1,153 / 851 (2026-03-01).
     medicaid_medically_needy_income_limit:
       2023: [10_548, 10_548, 7_836]
       2024: [11_352, 11_352, 8_400]
-      2025: [11_760, 11_760, 8_676]
+      2025: [13_080, 13_080, 9_636]
       2026: [13_536, 13_536, 10_020]
       2027: [13_836, 13_836, 10_212]
 
@@ -602,3 +602,148 @@
       2022: [18_312, 18_312, 13_596]
       2024: [20_436, 20_436, 15_060]
       2025: [21_144, 21_144, 15_648]
+
+- name: Michigan individual spend-down uses each county's shelter area and the statutory floor.
+  period: 2026
+  input:
+    people:
+      area_i: {age: 70}
+      area_ii: {age: 70}
+      area_iii: {age: 70}
+      area_iv: {age: 70}
+      area_v: {age: 70}
+      area_vi: {age: 70}
+      county_unknown: {age: 70}
+      out_of_state: {age: 70}
+    households:
+      alger:
+        members: [area_i]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: ALGER_COUNTY_MI, 2026: ALGER_COUNTY_MI}
+      arenac:
+        members: [area_ii]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: ARENAC_COUNTY_MI, 2026: ARENAC_COUNTY_MI}
+      alcona:
+        members: [area_iii]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: ALCONA_COUNTY_MI, 2026: ALCONA_COUNTY_MI}
+      wayne:
+        members: [area_iv]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: WAYNE_COUNTY_MI, 2026: WAYNE_COUNTY_MI}
+      kent:
+        members: [area_v]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: KENT_COUNTY_MI, 2026: KENT_COUNTY_MI}
+      oakland:
+        members: [area_vi]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: OAKLAND_COUNTY_MI, 2026: OAKLAND_COUNTY_MI}
+      no_county:
+        members: [county_unknown]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: UNKNOWN, 2026: UNKNOWN}
+      rhode_island:
+        members: [out_of_state]
+        state_code: {2025: RI, 2026: RI}
+  output:
+    # RFT 200 assigns areas I-VI. Multiply the RFT 240 monthly levels by
+    # 12 after applying the $363 minimum from MCL 400.106 and RFT 210.
+    # Rhode Island is a control using its existing individual limit.
+    medicaid_medically_needy_income_limit:
+      2025: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_004]
+      2026: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_400]
+
+- name: Michigan annual limit uses RFT 240 in 2024 and applies the December 2024 FIP floor starting in 2025.
+  period: 2025
+  input:
+    people:
+      alger_person: {age: 70}
+      unknown_person: {age: 70}
+    households:
+      alger:
+        members: [alger_person]
+        state_code: {2024: MI, 2025: MI}
+        county: {2024: ALGER_COUNTY_MI, 2025: ALGER_COUNTY_MI}
+      no_county:
+        members: [unknown_person]
+        state_code: {2024: MI, 2025: MI}
+        county: {2024: UNKNOWN, 2025: UNKNOWN}
+  output:
+    # 2024: RFT 240 Area I ($341/mo = $4,092/yr) exceeds the pre-Dec-2024 FIP floor ($306/mo);
+    # unknown county falls back to Area I ($341/mo), not $306/mo.
+    # 2025: Dec 1, 2024 FIP floor ($363/mo = $4,356/yr) applies on January 1.
+    medicaid_medically_needy_income_limit:
+      2024: [4_092, 4_092]
+      2025: [4_356, 4_356]
+
+- name: Michigan married applicants use two-person shelter-area limits in 2024 and the FIP floor from 2025 across all areas.
+  period: 2026
+  input:
+    people:
+      i_head: {age: 70}
+      i_spouse: {age: 68}
+      ii_head: {age: 70}
+      ii_spouse: {age: 68}
+      iii_head: {age: 70}
+      iii_spouse: {age: 68}
+      iv_head: {age: 70}
+      iv_spouse: {age: 68}
+      v_head: {age: 70}
+      v_spouse: {age: 68}
+      vi_head: {age: 70}
+      vi_spouse: {age: 68}
+      unk_head: {age: 70}
+      unk_spouse: {age: 68}
+    marital_units:
+      c_i: {members: [i_head, i_spouse]}
+      c_ii: {members: [ii_head, ii_spouse]}
+      c_iii: {members: [iii_head, iii_spouse]}
+      c_iv: {members: [iv_head, iv_spouse]}
+      c_v: {members: [v_head, v_spouse]}
+      c_vi: {members: [vi_head, vi_spouse]}
+      c_unk: {members: [unk_head, unk_spouse]}
+    tax_units:
+      c_i: {members: [i_head, i_spouse]}
+      c_ii: {members: [ii_head, ii_spouse]}
+      c_iii: {members: [iii_head, iii_spouse]}
+      c_iv: {members: [iv_head, iv_spouse]}
+      c_v: {members: [v_head, v_spouse]}
+      c_vi: {members: [vi_head, vi_spouse]}
+      c_unk: {members: [unk_head, unk_spouse]}
+    households:
+      alger:
+        members: [i_head, i_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: ALGER_COUNTY_MI, 2026: ALGER_COUNTY_MI}
+      arenac:
+        members: [ii_head, ii_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: ARENAC_COUNTY_MI, 2026: ARENAC_COUNTY_MI}
+      alcona:
+        members: [iii_head, iii_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: ALCONA_COUNTY_MI, 2026: ALCONA_COUNTY_MI}
+      wayne:
+        members: [iv_head, iv_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: WAYNE_COUNTY_MI, 2026: WAYNE_COUNTY_MI}
+      kent:
+        members: [v_head, v_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: KENT_COUNTY_MI, 2026: KENT_COUNTY_MI}
+      oakland:
+        members: [vi_head, vi_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: OAKLAND_COUNTY_MI, 2026: OAKLAND_COUNTY_MI}
+      no_county:
+        members: [unk_head, unk_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: UNKNOWN, 2026: UNKNOWN}
+  output:
+    # 2024 (RFT 240 > $403 FIP): Areas I-VI + UNKNOWN -> $458, $466, $475, $500, $516, $541, $458 / mo * 12.
+    # 2026 ($478 FIP floor): Areas I-III & UNKNOWN -> $478; IV-VI -> $500, $516, $541 / mo * 12.
+    medicaid_medically_needy_income_limit:
+      2024: [5_496, 5_496, 5_592, 5_592, 5_700, 5_700, 6_000, 6_000, 6_192, 6_192, 6_492, 6_492, 5_496, 5_496]
+      2026: [5_736, 5_736, 5_736, 5_736, 5_736, 5_736, 6_000, 6_000, 6_192, 6_192, 6_492, 6_492, 5_736, 5_736]

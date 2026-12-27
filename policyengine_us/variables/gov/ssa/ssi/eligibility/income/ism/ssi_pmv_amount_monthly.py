@@ -11,7 +11,7 @@ class ssi_pmv_amount_monthly(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.1140",
+        "https://www.ecfr.gov/current/title-20/section-416.1140",
         "https://secure.ssa.gov/poms.nsf/lnx/0500835300",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320150",
     )

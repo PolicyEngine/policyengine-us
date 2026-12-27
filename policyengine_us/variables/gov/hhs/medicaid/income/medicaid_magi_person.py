@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    magi_dependents,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
+    filer_social_security_addition,
+)
 
 
 class medicaid_magi_person(Variable):
@@ -7,14 +13,10 @@ class medicaid_magi_person(Variable):
     label = "Person-level Medicaid MAGI"
     unit = USD
     documentation = (
-        "Each person's MAGI-based income: their Medicaid AGI plus the MAGI "
-        "additions. A person-level addition, such as tax-exempt interest, is "
-        "the person's own; an addition recorded only for the tax unit is "
-        "divided equally between the head and spouse. The head's and "
-        "spouse's amounts add up to their return's MAGI before any floor. "
-        "This amount is not floored at zero, so one household member's loss "
-        "offsets the others' income in medicaid_household_income, which "
-        "floors the household's total."
+        "Person-level Medicaid AGI plus each person's MAGI additions. "
+        "Filers share return amounts equally. Where tax roles agree, "
+        "dependents keep their own untaxed Social Security and a filer's "
+        "net repayment adds zero. Person MAGI can be negative."
     )
     definition_period = YEAR
     reference = (
@@ -32,6 +34,17 @@ class medicaid_magi_person(Variable):
             if variable.entity.is_person:
                 total = total + person(addition, period)
             else:
-                amount = person.tax_unit(addition, period)
+                if addition == "tax_exempt_social_security":
+                    dependent = magi_dependents(person, period)
+                    amount = filer_social_security_addition(
+                        person.tax_unit, period, dependent
+                    )
+                    total = total + where(
+                        dependent,
+                        person("dependent_tax_exempt_social_security", period),
+                        0,
+                    )
+                else:
+                    amount = person.tax_unit(addition, period)
                 total = total + amount * filer_share(person, period, 0 * amount)
         return total

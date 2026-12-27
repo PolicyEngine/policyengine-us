@@ -1,0 +1,15 @@
+description: The District of Columbia counts earnings from people at or above this age under the Low Income Home Energy Assistance Program.
+# Plan section 1.9 leaves "Earned income of a child under the age of 18"
+# empty.
+values:
+  2025-10-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: District of Columbia LIHEAP minimum age for countable earnings
+  reference:
+    - title: District of Columbia FY2026 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2026/state-plans/DC_Plan_2026.pdf#page=6
+    - title: District of Columbia FY2027 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2027/state-plans/DC_Plan_2027.pdf#page=7

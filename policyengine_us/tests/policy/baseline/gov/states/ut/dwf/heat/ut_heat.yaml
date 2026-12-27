@@ -1377,8 +1377,10 @@
     ut_heat_countable_income: 15_925.20
     ut_heat: 460
 
-# Section 402 counts UI payments. The state UI formula gives 764 per week for
-# 14 weeks: 10,696. Wages 15,000 x 0.8 = 12,000; 12,000 + 10,696 = 22,696,
+# Section 402 counts UI payments. Utah UI: WBA = floor(20,000 / 26) - 5 = 764;
+# duration floor(.27 x 40,000) = 10,800 / 764 = 14.1 -> 14, so MBA = 764 x 14
+# = 10,696; 19 paid weeks after the waiting week (764 x 19 = 14,516) cap at
+# 10,696. Wages 15,000 x 0.8 = 12,000; 12,000 + 10,696 = 22,696,
 # within the 23,940 limit. I=1,891.33, ceil(142.21)=143 => 107;
 # 211/1,891.33=11.16 => 11 => 110; 107+110=217.
 - name: "Case 44, modeled unemployment compensation counts as unearned income."
@@ -1393,9 +1395,8 @@
         ut_ui_base_period_wages: 40_000
         ut_ui_high_quarter_wages: 20_000
         ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 20
+        weeks_unemployed: 20
         ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
     spm_units:
       spm_unit1:
         members: [person1]
@@ -1799,3 +1800,65 @@
   output:
     ut_heat_energy_cost_standard: 3_444
     ut_heat: 264
+
+# Period 2027 represents the March 2027 snapshot of FY2027. These cases have
+# zero income, so the award does not depend on the poverty guideline year.
+# Sources in force for FY2027: section 602 (effective March 1, 2024), section
+# 603 (25% maximum burden, effective March 1, 2024), section 604 (target group,
+# effective October 1, 2026), section 605 (propane or fuel oil, effective
+# March 1, 2023), the Benefit Calculation Worksheet (sections 1-2: income
+# component 250, 10 dollars per burden point) and the FY2027 state plan,
+# section 2.6 (estimated 140 to 800 dollar range):
+# https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/604_Target_Groups.htm
+# https://liheapch.acf.gov/docs/2027/state-plans/UT_Plan_2027.pdf#page=9
+
+# Income component 250 - 0 = 250; zero income takes the 25% maximum burden,
+# 25 points x 10 = 250; target credit 150 (age 60 or older); propane 150.
+# 250 + 250 + 150 + 150 = 800, the plan's maximum.
+- name: "Case 55, FY2027 targeted propane household with zero income reaches the highest formula award."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        immigration_status: CITIZEN
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: PROPANE
+        heating_expense: 1_200
+        ut_heat_dwelling_type: HOUSE
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    ut_heat_eligible: true
+    ut_heat: 800
+
+# Income component 250 + zero-income burden 25 x 10 = 250; no target member
+# and no fuel addition for natural gas: 250 + 250 = 500.
+- name: "Case 56, FY2027 natural gas apartment with zero income and no target member."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        ut_heat_dwelling_type: APARTMENT
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    ut_heat_eligible: true
+    ut_heat: 500

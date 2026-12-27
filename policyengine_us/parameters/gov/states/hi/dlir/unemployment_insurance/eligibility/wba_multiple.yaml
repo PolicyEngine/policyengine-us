@@ -1,0 +1,19 @@
+description: Hawaii requires base period wages of at least this multiple of the weekly benefit amount for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # HRS §383-29(a)(5) applies to benefit years beginning after January 4, 1992.
+  # The multiple applies to the §383-22(b) weekly benefit amount, rounded up
+  # to a whole dollar. HAR §12-5-1 would apply it to the amount before
+  # rounding; candidate us-hi:ui-qualifying-wages-unrounded-wba stays open
+  # until PolicyEngine rules on the regulation.
+  1992-01-05: 26
+
+metadata:
+  unit: /1
+  period: year
+  label: Hawaii UI base period wages weekly benefit multiple
+  reference:
+    - title: HRS §383-29(a)(5)
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+    - title: Hawaii DLIR Unemployment Insurance FAQs
+      href: https://labor.hawaii.gov/ui/faq/

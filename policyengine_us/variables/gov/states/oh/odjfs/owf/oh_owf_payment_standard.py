@@ -20,8 +20,8 @@ class oh_owf_payment_standard(Variable):
         additional_person = max_(size - max_size, 0)
         additional_amount = additional_person * p.additional_person
 
-        # Earlier schedules apply cumulative COLAs to 2017 base amounts;
-        # the 2026 published nominal amounts use a multiplier of 1.
+        # Through 2024, apply cumulative COLAs to 2017 base amounts.
+        # ACT 295 (2025) and ACT 297 (2026) amounts use a multiplier of 1.
         pre_cola_amount = p.amounts[table_size] + additional_amount
 
         return pre_cola_amount * p.cola_multiplier

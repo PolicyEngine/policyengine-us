@@ -290,3 +290,134 @@
       2026:
       - true
       - false
+
+# Florida Appendix A-7, p. 1: $4,288 + $162 = $4,450 per month.
+# $53,400 / 12 = $4,450, which meets the size-five cutoff for both children.
+- name: Florida children ages ten and seventeen at the published size-five Medicaid cutoff
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 53_400
+      infant:
+        age: 0
+      preschooler:
+        age: 3
+      older_child:
+        age: 10
+      teenager:
+        age: 17
+    tax_units:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+    households:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+        state_code: FL
+  output:
+    people:
+      older_child:
+        is_older_child_for_medicaid_fc: true
+        is_medicaid_eligible: true
+        is_chip_eligible: false
+      teenager:
+        is_older_child_for_medicaid_fc: true
+        is_medicaid_eligible: true
+        is_chip_eligible: false
+
+# Appendix A-7, p. 1: $2,399 + $91 = $2,490. $29,880.12 / 12 = $2,490.01.
+- name: FL older child one cent above size-two cutoff, head of household
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 29880.12}
+      child: {age: 18}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      family: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      child: {medicaid_household_size: 2, is_medicaid_eligible: false, is_chip_eligible: true}
+
+# Appendix A-7, p. 1: ($2,399 + $91) x 12 = $29,880.
+- name: FL older child at size-two cutoff, surviving spouse
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 29880}
+      child: {age: 6}
+    tax_units:
+      family: {members: [parent, child], filing_status: SURVIVING_SPOUSE}
+    households:
+      family: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      child: {medicaid_household_size: 2, is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7 extension: $16,248 + 2 x $630 + $659 = $18,167.
+# Round up $157,960 / 12 to $13,164, then round up 5% to $659.
+# $18,167 x 12 = $218,004.
+- name: FL older child at the size-26 Appendix A-7 extension
+  period: 2026
+  input: {state_code: FL, age: 18, medicaid_household_size: 26, medicaid_household_income: 218004}
+  output:
+    is_older_child_for_medicaid_fc: true
+    is_medicaid_eligible: true
+    is_chip_eligible: false
+
+# Georgia's ratio limit rounds $21,640 x 1.38 / 12 up to $2,489.
+- name: GA older child uses Georgia limit
+  period: 2026
+  input: {state_code: GA, age: 10, medicaid_household_size: 2, medicaid_household_income: 29880}
+  output: {is_older_child_for_medicaid_fc: false}
+
+# Florida's 2025 ratio limit rounds $37,650 x 1.38 / 12 up to $4,330.
+- name: FL older child before the annual table
+  period: 2025
+  input: {state_code: FL, age: 10, medicaid_household_size: 5, medicaid_household_income: 53400}
+  output: {is_older_child_for_medicaid_fc: false}
+
+# The model uprates $38,680 by 331.359 / 321.943 for 2027.
+# The rounded-up 138% limit is $4,579. $53,412 / 12 = $4,451.
+- name: FL older child after the annual table
+  period: 2027
+  input: {state_code: FL, age: 10, medicaid_household_size: 5, medicaid_household_income: 53412}
+  output: {is_older_child_for_medicaid_fc: true}
+
+# Appendix A-7 gives $12,217 + 2 x $473 = $13,163 monthly FPL.
+# $16,248 + 2 x $630 + 5% x $13,163 = $18,166.15 before rounding
+# the disregard up. $217,993.20 / 12 = $18,166.10.
+- name: FL older child at size 26 qualifies before rounding the disregard
+  period: 2026
+  input:
+    state_code: FL
+    age: 18
+    medicaid_household_size: 26
+    medicaid_household_income: 217993.20
+  output: {is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7, p. 1: $12,217 + 11 x $473 = $17,420 monthly FPL.
+# The 5% disregard is $871. The cutoff is $16,248 + 11 x $630 + $871
+# = $24,049. $288,600 / 12 = $24,050.
+- name: FL older child size 35 above the Appendix A-7 cutoff
+  period: 2026
+  input: {state_code: FL, age: 18, medicaid_household_size: 35, medicaid_household_income: 288600}
+  output: {is_medicaid_eligible: false, is_chip_eligible: true}
+
+# $29,880 / 12 = $2,490. Florida's cutoff is $2,399 + $91 = $2,490.
+# Georgia's 138% limit rounds up from $21,640 x 1.38 / 12 to $2,489.
+- name: Florida and Georgia children in the same calculation
+  period: 2026
+  input:
+    people:
+      fl_child: {age: 6, medicaid_household_size: 2, medicaid_household_income: 29880}
+      ga_child: {age: 6, medicaid_household_size: 2, medicaid_household_income: 29880}
+    households:
+      florida: {members: [fl_child], state_code: FL}
+      georgia: {members: [ga_child], state_code: GA}
+  output:
+    people:
+      fl_child: {is_older_child_for_medicaid_fc: true}
+      ga_child: {is_older_child_for_medicaid_fc: false}

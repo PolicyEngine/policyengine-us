@@ -15,3 +15,21 @@
     state_code: VT
   output:
     vt_amt: 0
+
+- name: Federal AGI of exactly $150,000 does not exceed the threshold, so no minimum tax.
+  period: 2025
+  input:
+    adjusted_gross_income: 150_000
+    us_govt_interest: 0
+    state_code: VT
+  output:
+    vt_amt: 0
+
+- name: Federal AGI of $150,001 exceeds the threshold, so 3% of AGI.
+  period: 2025
+  input:
+    adjusted_gross_income: 150_001
+    us_govt_interest: 0
+    state_code: VT
+  output:
+    vt_amt: 4_500.03

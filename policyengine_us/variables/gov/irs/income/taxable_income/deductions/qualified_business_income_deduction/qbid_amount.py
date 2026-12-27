@@ -8,9 +8,9 @@ class qbid_amount(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/199A#b_1",
-        "https://www.law.cornell.edu/cfr/text/26/1.199A-1#d_2",
-        "https://www.law.cornell.edu/uscode/text/26/199A#d_3",
+        "https://uscode.house.gov/us/usc/t26/s199A/#b-1",
+        "https://www.ecfr.gov/current/title-26/section-1.199A-1#p-1.199A-1(d)(2)",
+        "https://uscode.house.gov/us/usc/t26/s199A/#d-3",
         "https://www.irs.gov/pub/irs-prior/p535--2018.pdf",
         "https://www.irs.gov/pub/irs-pdf/f8995.pdf",
         "https://www.irs.gov/pub/irs-pdf/f8995a.pdf",

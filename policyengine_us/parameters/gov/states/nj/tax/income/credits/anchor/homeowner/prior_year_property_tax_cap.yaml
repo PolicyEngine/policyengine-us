@@ -1,0 +1,27 @@
+description: New Jersey caps homeowner benefits under the Affordable New Jersey Communities for Homeowners and Renters program at the prior year's property taxes, rather than the current year's, if this is true.
+values:
+  2022-01-01: false
+  2024-01-01: true
+  2026-01-01: false
+
+metadata:
+  unit: bool
+  period: year
+  label: New Jersey ANCHOR homeowner cap uses prior-year property taxes
+  reference:
+    - title: P.L.2025, c.74 (S-2026), FY2026 Appropriations Act - tax year 2024 benefits based on the 2023 property tax amounts
+      href: https://pub.njleg.state.nj.us/Bills/2024/AL25/74_.PDF#page=281
+    - title: P.L.2026, c.27 (A-5327), FY2027 Appropriations Act - tax year 2025 benefits based on the 2024 property tax amounts
+      href: https://pub.njleg.state.nj.us/Bills/2026/AL26/27_.PDF#page=260
+    - title: P.L. 2024, c.88, Section 14 (N.J.S.A. 54:4-8.58a(4)) - payments in each benefit year after 2026 based on the immediately preceding tax year
+      href: https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=14
+# The model year is the tax year of the income ANCHOR uses. Each appropriations
+# act bases homeowner benefits on the property taxes "assessed or as would have
+# been assessed" on the October 1 principal residence for the year before the
+# income year: 2023 taxes for tax year 2024 and 2024 taxes for tax year 2025.
+# No act provides ANCHOR benefits for tax years 2022 or 2023 (the FY2025 act
+# covers tax year 2021 and the FY2026 act tax year 2024), so those years keep
+# the current-year cap. From tax year 2026, N.J.S.A. 54:4-8.58a(4) bases
+# payments in each benefit year on the immediately preceding tax year, which is
+# the income year for a benefit paid the following year; a later appropriations
+# act may again set the prior year.

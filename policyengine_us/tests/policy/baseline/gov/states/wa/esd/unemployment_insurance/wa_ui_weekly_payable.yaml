@@ -1,0 +1,77 @@
+# RCW 50.20.130(2)(a), (3) deducts 75% of earnings over $5, then rounds down.
+
+# $5 in earnings gives $0 excess, so the claimant receives $400.
+- name: Earnings at the disregard leave the full weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 400
+        wa_ui_gross_weekly_earnings: 5
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_weekly_payable: 400
+
+# floor($400 − 0.75 × ($5.01 − $5)) = floor($399.9925) = $399.
+# The first positive deduction is also in ESD's July 2026 earnings chart.
+# https://esd.wa.gov/media/pdf/1046/earnings-deduction-chart-ui-752026pdf/download?inline=#page=1
+- name: One cent above the disregard reduces the payment by one dollar
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 400
+        wa_ui_gross_weekly_earnings: 5.01
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_weekly_payable: 399
+
+# WAC 192-270-075(2)(a) worked example with 20 hours at $10 per hour.
+# floor($400 − 0.75 × ($200 − $5)) = floor($253.75) = $253.
+# https://app.leg.wa.gov/wac/default.aspx?cite=192-270-075
+- name: Washington's regular-benefit earnings deduction example
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 400
+        wa_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_weekly_payable: 253
+
+# max(0, floor($400 − 0.75 × ($540 − $5))) = max(0, floor(-$1.25)) = $0.
+- name: The earnings deduction cannot create a negative benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 400
+        wa_ui_gross_weekly_earnings: 540
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_weekly_payable: 0

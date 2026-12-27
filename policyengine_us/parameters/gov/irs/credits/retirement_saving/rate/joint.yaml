@@ -11,7 +11,7 @@ metadata:
     - title: "IRS Notice 2016-62 #page 2-3"
       href: https://www.irs.gov/pub/irs-drop/n-16-62.pdf#page=2
     - title: 26 U.S. Code § 25B(b)(1)
-      href: https://www.law.cornell.edu/uscode/text/26/25B#b
+      href: https://uscode.house.gov/us/usc/t26/s25B/#b
     - title: IRS | Retirement Savings Contributions Credit (Saver's Credit)
       href: https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-savings-contributions-savers-credit
     - title: Form 8880 - 2023 Credit for Qualified Retirement Savings Contributions
@@ -34,6 +34,8 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/n-24-80.pdf#page=3
     - title: IRS Notice 2025-67, 2026 Amounts Relating to Retirement Plans and IRAs (25B(b)(1)(A)-(D) joint amounts $48,500/$52,500/$80,500)
       href: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=3
+    - title: IRS Notice 2026-66, 2027 Amounts Relating to Retirement Plans and IRAs (25B(b)(1)(A)-(D) joint amounts $50,000/$54,000/$83,000)
+      href: https://www.irs.gov/pub/irs-drop/n-26-66.pdf#page=5
 
 brackets:
   # Thresholds below are the published inclusive band tops; the formula uses
@@ -58,6 +60,7 @@ brackets:
         2024-01-01: 46_000
         2025-01-01: 47_500
         2026-01-01: 48_500
+        2027-01-01: 50_000
     amount:
       2017-01-01: 0.2
       2018-01-01: 0.2
@@ -73,6 +76,7 @@ brackets:
         2024-01-01: 50_000
         2025-01-01: 51_000
         2026-01-01: 52_500
+        2027-01-01: 54_000
     amount:
       2017-01-01: 0.1
       2018-01-01: 0.1
@@ -88,6 +92,7 @@ brackets:
         2024-01-01: 76_500
         2025-01-01: 79_000
         2026-01-01: 80_500
+        2027-01-01: 83_000
     amount:
       2017-01-01: 0
       2018-01-01: 0

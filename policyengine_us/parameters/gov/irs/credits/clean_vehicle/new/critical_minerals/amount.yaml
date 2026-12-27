@@ -3,7 +3,7 @@ metadata:
   reference:
     - title: Inflation Reduction Act
       href: https://www.democrats.senate.gov/imo/media/doc/inflation_reduction_act_of_2022.pdf#page=366
-  label: Credit for clean vehicles meeting the critical mineral requirement.
+  label: Credit for clean vehicles meeting the critical mineral requirement
   unit: currency-USD
   period: year
 values:

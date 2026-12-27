@@ -8,7 +8,7 @@ class savers_credit_qualified_contributions(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/25B#d_2",
+        "https://uscode.house.gov/us/usc/t26/s25B/#d-2",
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=97",
     )
 
