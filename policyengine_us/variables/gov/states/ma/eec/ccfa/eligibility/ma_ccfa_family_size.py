@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
+    reported_amount,
+)
 
 
 class ma_ccfa_family_size(Variable):
@@ -9,8 +12,8 @@ class ma_ccfa_family_size(Variable):
     label = "Family size for Massachusetts Child Care Financial Assistance"
     documentation = (
         "606 CMR 10.02 includes parents or caregivers, their dependent children "
-        "and dependent relatives. An entered spm_unit_size is used only "
-        "when one person is listed. Tax dependency and relationship to "
+        "and dependent relatives. An entered spm_unit_size takes precedence "
+        "even when several people are listed. Tax dependency and relationship to "
         "the filer approximate family support "
         "and kinship. A shared tax unit cannot distinguish an inferred spouse "
         "from an unrelated adult without explicit roles."
@@ -28,7 +31,5 @@ class ma_ccfa_family_size(Variable):
         relative = dependent & person("is_related_to_head_or_spouse", period)
         size = spm_unit.sum(parent | child | (family_unit & relative))
 
-        # Aggregate inputs may provide only one person and a reported size.
-        return where(
-            spm_unit.nb_persons() == 1, spm_unit("spm_unit_size", period), size
-        )
+        entered, supplied = reported_amount(spm_unit, "spm_unit_size", period)
+        return where(supplied, entered, where(spm_unit.nb_persons() == 1, 1, size))

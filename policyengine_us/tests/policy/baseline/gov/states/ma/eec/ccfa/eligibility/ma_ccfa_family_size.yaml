@@ -351,3 +351,26 @@
   output:
     ma_ccfa_family_size: [2, 2]
     ma_ccfa_is_parent: [true, false, true, false, false]
+
+- name: A reported size takes precedence only in the family that enters it.
+  # Both list a parent and child. Only the first reports a third member.
+  # FY2027 85% limits are $10,219 for three and $8,273 for two.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      caregiver: {age: 36}
+      dependent: {age: 4}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [caregiver, dependent]}
+    spm_units:
+      first: {members: [parent, child], spm_unit_size: 3, ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2026-10: 9_000}}
+      second: {members: [caregiver, dependent], ma_ccfa_enrolled: true, ma_ccfa_countable_income: {2026-10: 9_000}}
+    households:
+      first: {members: [parent, child], state_code: MA}
+      second: {members: [caregiver, dependent], state_code: MA}
+  output:
+    ma_ccfa_family_size: [3, 2]
+    ma_ccfa_income_eligible: {2026-10: [true, false]}
