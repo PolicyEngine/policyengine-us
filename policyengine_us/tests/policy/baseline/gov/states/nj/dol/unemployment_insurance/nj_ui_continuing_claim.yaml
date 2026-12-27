@@ -71,3 +71,61 @@
   output:
     # 2024 thresholds are 20 x 283 or 14,200. Floor 60% of average wages.
     nj_ui: [169, 0, 448, 0]
+
+- name: A 2024 claim alone supplies no weeks of unemployment in 2025.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26}
+        nj_ui_base_period_wages: {2024: 52_000}
+        weeks_unemployed: {2024: 12}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    nj_ui: 0
+    total_unemployment_compensation: 0
+
+- name: Only the unrelated household with current weeks receives benefits.
+  period: 2025
+  input:
+    people:
+      past:
+        nj_ui_base_weeks: {2024: 26}
+        nj_ui_base_period_wages: {2024: 52_000}
+        weeks_unemployed: {2024: 12}
+      current:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52_000
+        weeks_unemployed: 12
+    households:
+      first:
+        members: [past]
+        state_code: NJ
+      second:
+        members: [current]
+        state_code: NJ
+  output:
+    # Only the second person has 12 weeks at the 2025 maximum of $875.
+    nj_ui: [0, 10_500]
+    total_unemployment_compensation: [0, 10_500]
+
+- name: A family reporting only ages, wages and rent has no UI claim.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 42_000
+        rent: 18_000
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ui: [0, 0]
+    total_unemployment_compensation: [0, 0]

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_continuing_claims import has_weeks_entered
 
 
 class nj_ui(Variable):
@@ -167,8 +168,8 @@ class nj_ui(Variable):
       with incomes, which can change the weekly benefit rate and the base-year
       test. nj_ui_base_weeks and nj_ui_dependent_count keep the last number
       entered; for a continuing claim, leave them as they are.
-    - Also enter the new year's own weeks_unemployed, which otherwise keeps the
-      last number entered, and nj_ui_gross_weekly_earnings, which grows with
+    - Only weeks_unemployed entered for this year count toward this year's
+      payment. Also enter nj_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
@@ -257,7 +258,11 @@ class nj_ui(Variable):
         # A week straddling January 1 ends in this year.
         elapsed = -np.minimum(start.astype(np.int64), 0) // 7
         remaining = max_(p.duration.benefit_year_weeks - elapsed, 0)
-        weeks = min_(max_(person("weeks_unemployed", period), 0), remaining)
+        weeks = where(
+            has_weeks_entered(person, period),
+            min_(person("weeks_unemployed", period), remaining),
+            0,
+        )
         paid = person("unemployment_insurance_benefits_already_paid", period)
         balance = max_(maximum_benefit_amount - where(start < 0, max_(paid, 0), 0), 0)
         # § 43:21-3(d)(2) limits the dollar total, not the count of weeks.
