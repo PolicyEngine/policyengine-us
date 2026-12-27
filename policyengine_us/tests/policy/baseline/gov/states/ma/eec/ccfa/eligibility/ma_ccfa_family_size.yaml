@@ -5,7 +5,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 35, employment_income_before_lsr: 120_000}
+      parent: {age: 35, own_children_in_household: 1, employment_income_before_lsr: 120_000}
       child: {age: 3}
       roommate: {age: 40}
       caregiver: {age: 35, tax_unit_role_input: HEAD, employment_income_before_lsr: 120_000}
@@ -34,8 +34,8 @@
   period: 2026
   input:
     people:
-      first: {age: 34, tax_unit_role_input: HEAD, person_id: 1}
-      second: {age: 35, person_id: 2}
+      first: {age: 34, own_children_in_household: 1, tax_unit_role_input: HEAD, person_id: 1}
+      second: {age: 35, own_children_in_household: 1, person_id: 2}
       child: {age: 3, tax_unit_role_input: DEPENDENT, person_id: 3, parent_1_id: 1, parent_2_id: 2}
       roommate: {age: 50, person_id: 4}
       unrelated: {age: 40, person_id: 5, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: false}
@@ -60,7 +60,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 35}
+      parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
       roommate: {age: 40}
       caregiver: {age: 35}
@@ -94,7 +94,7 @@
   period: 2021
   input:
     people:
-      parent: {age: 35}
+      parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
       roommate: {age: 40}
     tax_units:
@@ -120,7 +120,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 60_000}
+      parent: {age: 35, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 60_000}
       child: {age: 3}
       roommate: {age: 40}
     tax_units:
@@ -222,7 +222,7 @@
   absolute_error_margin: 0.001
   input:
     people:
-      parent: {age: 35, employment_income_before_lsr: 60_000, weekly_hours_worked_before_lsr: 40}
+      parent: {age: 35, own_children_in_household: 1, employment_income_before_lsr: 60_000, weekly_hours_worked_before_lsr: 40}
       child: {age: 3}
       roommate: {age: 40, employment_income_before_lsr: 50_000}
       caregiver: {age: 35, employment_income_before_lsr: 60_000, weekly_hours_worked_before_lsr: 40}
@@ -249,7 +249,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 35}
+      parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
       roommate: {age: 40}
     tax_units:
@@ -271,7 +271,7 @@
   period: 2021
   input:
     people:
-      parent: {age: 35}
+      parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
       roommate: {age: 40}
       caregiver: {age: 35}
@@ -299,3 +299,31 @@
       2021-08: [false, true]
       2021-09: [false, false]
       2021-10: [true, true]
+
+- name: Unmarried parents filing separately count with or without child counts.
+  # 606 CMR 10.02. Two parents and a child. ($86,678 + $59,782) / 12
+  # = $12,205, above the FY2027 85% limit of $10,219 for three.
+  period: 2026
+  input:
+    people:
+      first: {age: 35, employment_income_before_lsr: 86_678}
+      second: {age: 34, employment_income_before_lsr: 59_782}
+      child: {age: 3}
+      mother: {age: 35, employment_income_before_lsr: 86_678, own_children_in_household: 1}
+      father: {age: 34, employment_income_before_lsr: 59_782, own_children_in_household: 1}
+      dependent: {age: 3}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second]}
+      mother: {members: [mother, dependent]}
+      father: {members: [father]}
+    spm_units:
+      unknown: {members: [first, second, child], ma_ccfa_enrolled: true}
+      known: {members: [mother, father, dependent], ma_ccfa_enrolled: true}
+    households:
+      first: {members: [first, second, child], state_code: MA}
+      second: {members: [mother, father, dependent], state_code: MA}
+  output:
+    ma_ccfa_family_size: [3, 3]
+    ma_ccfa_countable_income: {2026-10: [12_205, 12_205]}
+    ma_ccfa_income_eligible: {2026-10: [false, false]}

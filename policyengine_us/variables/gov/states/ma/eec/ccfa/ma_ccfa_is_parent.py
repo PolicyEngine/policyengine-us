@@ -13,12 +13,11 @@ class ma_ccfa_is_parent(Variable):
     defined_for = StateCode.MA
     documentation = (
         "606 CMR 10.02 and 10.04. Count parents of dependent children, "
-        "their spouses and tax filers claiming a child. When one parent "
-        "claims the child, an unmarried parent filing separately needs "
-        "parent IDs or own_children_in_household to count toward family "
-        "size, income and the work test. A grandparent known only by a "
-        "child count still counts as a parent. If no caregiver is identified, "
-        "use nondependent heads and spouses in the SPM unit."
+        "their spouses and tax filers claiming a child. Without parent IDs, "
+        "child counts or reported parent status, every nondependent head "
+        "or spouse counts, including another adult filing alone. Enter the "
+        "parent's child count to exclude a roommate in a separate tax unit. "
+        "A grandparent known only by a child count still counts as a parent."
     )
     reference = (
         # PDF pages 4-5, 13
@@ -45,4 +44,4 @@ class ma_ccfa_is_parent(Variable):
         )
         spouse = couple & ~dependent & marital_unit.any(caregiver & ~dependent)
         identified = caregiver | spouse
-        return where(person.spm_unit.any(identified), identified, filer)
+        return where(person.spm_unit.any(parent), identified, filer)
