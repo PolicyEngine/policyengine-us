@@ -59,6 +59,12 @@ def month_parts(period, parameters):
     return [(first, before), (first.offset(days_before, "day"), 1 - before)]
 
 
+def month_average(values, period, parameters):
+    """The average of a value for each part of the month, counted by its days."""
+    parts = month_parts(period, parameters)
+    return sum(weight * value for (_, weight), value in zip(parts, values))
+
+
 def schedule_guidelines(spm_unit, period, parameters, day):
     """The yearly guidelines for the unit's column and for its own size."""
     p = parameters(day).gov.states.vt.dcf.ccfap.income.schedule
@@ -111,6 +117,25 @@ def eligibility_entered(spm_unit, period, within):
         is_input = has_input_for_period(spm_unit.simulation, name, period)
         entered = entered | (spm_unit(name, period) & (is_input | ~within))
     return entered
+
+
+def qualifies_in_parts(spm_unit, period, parameters):
+    """Whether the unit qualifies in each part of the month.
+
+    The state pays nothing for the days before a family qualifies. A family that is
+    exempt from the income test qualifies on every day, and so does one whose
+    eligibility the household enters as true.
+    """
+    eligible = spm_unit("vt_ccfap_eligible", period)
+    parts = month_parts(period, parameters)
+    if len(parts) == 1:
+        return [eligible]
+    within = [
+        income_within_schedule(spm_unit, period, parameters, day) for day, _ in parts
+    ]
+    exempt = spm_unit("vt_ccfap_categorically_exempt", period)
+    entered = eligibility_entered(spm_unit, period, sum(within) > 0)
+    return [eligible & (is_within | exempt | entered) for is_within in within]
 
 
 def schedule_rows(day, parameters):

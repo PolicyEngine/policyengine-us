@@ -24,7 +24,7 @@ def within_own_size_limit(spm_unit, period, parameters):
 def within_a_schedule(spm_unit, period, parameters):
     """Whether income is within a schedule in effect in the month."""
     # A family that qualifies only from a new schedule's first day is eligible
-    # in that month. vt_ccfap_family_share leaves it the days before.
+    # in that month. vt_ccfap_child_payment pays nothing for the days before.
     eligible = False
     for day, _ in month_parts(period, parameters):
         eligible = eligible | income_within_schedule(spm_unit, period, parameters, day)

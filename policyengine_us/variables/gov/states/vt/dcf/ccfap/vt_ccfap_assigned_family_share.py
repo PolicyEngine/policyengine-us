@@ -1,4 +1,28 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
+    month_average,
+)
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_rate import (
+    rates_in_parts,
+)
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_family_share import (
+    shares_in_parts,
+)
+
+
+def assign_share(person, period, rate, share):
+    """The part of the family's share that each child's rate takes, youngest first."""
+    spm_unit = person.spm_unit
+    age = person("age", period.this_year)
+    order = person.get_rank(spm_unit, age, rate > 0)
+    remaining = max_(share, 0)
+    assigned = np.zeros_like(rate)
+    for position in range(int(np.max(order, initial=-1)) + 1):
+        is_next = order == position
+        taken = min_(remaining, spm_unit.sum(rate * is_next))
+        assigned = where(is_next, taken, assigned)
+        remaining = remaining - taken
+    return assigned
 
 
 class vt_ccfap_assigned_family_share(Variable):
@@ -27,17 +51,12 @@ class vt_ccfap_assigned_family_share(Variable):
         # modeled here is of that first kind. No source says how much share one
         # certificate takes before the rest moves on. We take it up to the
         # child's rate, the most the state would pay that provider. Children of
-        # the same age take the share in the order they are listed.
-        spm_unit = person.spm_unit
-        rate = person("vt_ccfap_child_rate", period)
-        age = person("age", period.this_year)
-        eligible = spm_unit("vt_ccfap_eligible", period)
-        order = person.get_rank(spm_unit, age, eligible & (rate > 0))
-        remaining = max_(spm_unit("vt_ccfap_family_share", period), 0)
-        assigned = np.zeros_like(rate)
-        for position in range(int(np.max(order, initial=-1)) + 1):
-            is_next = order == position
-            taken = min_(remaining, spm_unit.sum(rate * is_next))
-            assigned = where(is_next, taken, assigned)
-            remaining = remaining - taken
-        return assigned
+        # the same age take the share in the order they are listed. A month with
+        # two schedules or two rate tables assigns the share in each part.
+        rates = rates_in_parts(person, period, parameters)
+        shares = shares_in_parts(person.spm_unit, period, parameters)
+        assigned = [
+            assign_share(person, period, rate, share)
+            for rate, share in zip(rates, shares)
+        ]
+        return month_average(assigned, period, parameters)

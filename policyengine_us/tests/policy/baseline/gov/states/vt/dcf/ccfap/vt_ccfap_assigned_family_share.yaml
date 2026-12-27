@@ -317,3 +317,77 @@
   output:
     vt_ccfap_assigned_family_share: [0, 130, 0]
     vt_ccfap_child_payment: [0, 1_772.33, 1_902.33]
+
+- name: Two siblings' centers from October 6, 2024, the day a family of three qualifies
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 142_010}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 24_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 5
+        pre_subsidy_childcare_expenses: 1_700
+    spm_units:
+      unit: {members: [parent, infant, child]}
+    households:
+      home: {members: [parent, infant, child], state_code: VT}
+  output:
+    # $11,834.17 a month is above $8,607, the last row for 3 or less on the April 7, 2024
+    # schedule. On the October 6 one it is in the $425 row, above $11,834. The state pays
+    # nothing for October 1 to 5. From October 6 the infant's $471 rate takes the whole
+    # share, so the state pays $46 a week there and $204 at the older child's center:
+    # 26/31 x 52 / 12 of that in October, and (26/31 + 2) x 52 / 12 for the year.
+    vt_ccfap_assigned_family_share: {2024-10: [0, 1_544.62, 0]} # 425 x 26/31 x 52 / 12
+    vt_ccfap_child_payment:
+      2024: [0, 565.85, 2_509.42]
+      2024-10: [0, 167.18, 741.42]
+    # The payment above the older child's $1,700 bill stays with that center.
+    household_child_care_subsidies: 2_265.85
+    childcare_expenses: 23_434.15 # 24,000 - 565.85
+
+- name: Two siblings' centers from October 6, 2024, the day a family of seven qualifies
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 100_000}
+      partner: {age: 38, employment_income: 90_000}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      sibling_3: {age: 15, is_tax_unit_dependent: true}
+      preschooler:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 24_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 5
+        pre_subsidy_childcare_expenses: 1_700
+    spm_units:
+      unit:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, preschooler, child]
+    households:
+      home:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, preschooler, child]
+        state_code: VT
+  output:
+    # $190,000 a year is above 400 percent of the 2024 guideline for seven people, $189,360.
+    # $15,833.33 a month is in the $325 row for 6 or more on the October 6, 2024 schedule,
+    # up to $16,609. The preschooler's $439 rate takes the whole share:
+    # ($439 - $325) x (26/31 + 2) x 52 / 12 and $204 x (26/31 + 2) x 52 / 12.
+    vt_ccfap_child_payment: [0, 0, 0, 0, 0, 1_402.32, 2_509.42]
+    household_child_care_subsidies: 3_102.32 # 1,402.32 + 1,700
+    childcare_expenses: 22_597.68 # 24,000 - 1,402.32

@@ -1,26 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
-    eligibility_entered,
-    income_within_schedule,
+    month_average,
     month_parts,
     schedule_monthly_share,
 )
-from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_state_rate import (
-    weekly_state_rate,
-)
-
-
-def monthly_rates_on(spm_unit, period, parameters, day):
-    """The month's rates for the unit's children in care, at that day's rates."""
-    person = spm_unit.members
-    month_rate = 0
-    for start, weight in month_parts(period, parameters):
-        month_rate = month_rate + weight * weekly_state_rate(
-            person, period, parameters, start
-        )
-    day_rate = weekly_state_rate(person, period, parameters, day)
-    child_rate = person("vt_ccfap_child_rate", period)
-    return spm_unit.sum(child_rate * day_rate / month_rate)
 
 
 def share_for_own_size(spm_unit, period, parameters):
@@ -37,30 +20,33 @@ def share_for_own_size(spm_unit, period, parameters):
     return where(exempt, 0, monthly_share)
 
 
+def scheduled_shares(spm_unit, period, parameters):
+    """The month's share on the schedule in effect in each part of the month."""
+    exempt = spm_unit("vt_ccfap_categorically_exempt", period)
+    return [
+        where(exempt, 0, schedule_monthly_share(spm_unit, period, parameters, day))
+        for day, _ in month_parts(period, parameters)
+    ]
+
+
 def share_on_schedules(spm_unit, period, parameters):
     """The month's share on the schedules in effect, each counted by its days."""
-    parts = month_parts(period, parameters)
-    if len(parts) > 1:
-        within = {
-            day: income_within_schedule(spm_unit, period, parameters, day)
-            for day, _ in parts
-        }
-        entered = eligibility_entered(spm_unit, period, sum(within.values()) > 0)
-    monthly_share = 0
-    for day, weight in parts:
-        share = schedule_monthly_share(spm_unit, period, parameters, day)
-        if len(parts) > 1:
-            # Each day the state pays the rates less the share. That is nothing
-            # once the share covers the rates, and nothing before the family
-            # qualifies, so the family then bears the rates. A family whose
-            # eligibility the household enters qualifies on every day.
-            rates = monthly_rates_on(spm_unit, period, parameters, day)
-            qualifies = within[day] | entered
-            borne = where(qualifies, min_(share, rates), rates)
-            share = where(rates > 0, borne, share)
-        monthly_share = monthly_share + weight * share
-    exempt = spm_unit("vt_ccfap_categorically_exempt", period)
-    return where(exempt, 0, monthly_share)
+    shares = scheduled_shares(spm_unit, period, parameters)
+    return month_average(shares, period, parameters)
+
+
+def shares_in_parts(spm_unit, period, parameters):
+    """The month's share to take off the state's rates in each part of the month.
+
+    A share that isn't the schedules' average counts on every day. The household can
+    enter one, and before July 2023 the share for the family's own size can be higher.
+    """
+    month_share = spm_unit("vt_ccfap_family_share", period)
+    if len(month_parts(period, parameters)) == 1:
+        return [month_share]
+    shares = scheduled_shares(spm_unit, period, parameters)
+    scheduled = np.isclose(month_share, month_average(shares, period, parameters))
+    return [where(scheduled, share, month_share) for share in shares]
 
 
 class vt_ccfap_family_share(Variable):

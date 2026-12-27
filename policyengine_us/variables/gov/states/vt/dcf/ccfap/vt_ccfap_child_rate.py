@@ -1,7 +1,34 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
+    month_average,
+    month_parts,
+    qualifies_in_parts,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_state_rate import (
+    weekly_state_rate,
+)
+
+
+def rates_in_parts(person, period, parameters):
+    """The month's rate for the child in each part of the month.
+
+    Each part has the rate table of its own days, and no rate if the family doesn't
+    qualify on them.
+    """
+    month_rate = person("vt_ccfap_child_rate", period).astype(np.float64)
+    qualifies = qualifies_in_parts(person.spm_unit, period, parameters)
+    weekly_rates = [
+        weekly_state_rate(person, period, parameters, day)
+        for day, _ in month_parts(period, parameters)
+    ]
+    average = month_average(weekly_rates, period, parameters)
+    return [
+        qualified * month_rate * (weekly_rate / average)
+        for qualified, weekly_rate in zip(qualifies, weekly_rates)
+    ]
 
 
 class vt_ccfap_child_rate(Variable):

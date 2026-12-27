@@ -602,3 +602,49 @@
     # The statute's 175 percent of the 2026 guideline is 27,320 x 1.75 = 47,810, above
     # the printed $3,984 x 12 = 47,808. The $50 row ends at $4,553 x 12 = 54,636.
     vt_ccfap_family_share: {2026-06: [0, 216.67, 216.67, 325]}
+
+- name: Share above the school-age rate stays the scheduled share in every month of 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 147_000}
+      partner: {age: 38}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $12,250 a month is in the $425 row for 3 or less on both schedules of the year, above
+    # $11,834 and then $12,215. The share is above the $371 rate, so the state pays
+    # nothing. That doesn't lower the share: $425 x 52 = $22,100.
+    vt_ccfap_family_share: {2025: 22_100, 2025-03: 1_841.67, 2025-07: 1_841.67}
+    vt_ccfap: {2025: 0, 2025-03: 0, 2025-07: 0}
+
+- name: Share above the school-age rate stays the scheduled share in every month of 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 151_000}
+      partner: {age: 38}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $12,583.33 a month is in the $425 row for 3 or less on both schedules of the year,
+    # above $12,215 and then $12,522. The share is above the $371 rate, so the state pays
+    # nothing: $425 x 52 = $22,100.
+    vt_ccfap_family_share: {2026: 22_100, 2026-03: 1_841.67}
+    vt_ccfap: {2026: 0, 2026-03: 0}

@@ -2281,10 +2281,10 @@
       home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
       home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
   output:
-    # The first family pays $425 x 52 / 12. The second enters nothing and never
-    # qualifies, so it bears its child's whole rate, $439 x 52 / 12.
+    # Both families have the last row's share, $425 x 52 / 12. The second enters
+    # nothing and never qualifies, so the state pays nothing for its child.
     vt_ccfap: {2026-03: [60.67, 0]}
-    vt_ccfap_family_share: {2026-03: [1_841.67, 1_902.33]}
+    vt_ccfap_family_share: {2026-03: [1_841.67, 1_841.67]}
 
 - name: Family of three at $155,000 whose eligibility is entered has the last share all March 2026
   period: 2026
@@ -2334,12 +2334,11 @@
       home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
       home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
   output:
-    # The first family pays $425 x 52 / 12. The second enters nothing, so it bears the
-    # whole rate for 21 days and the last share for 10: ($439 x 21/31 + $425 x 10/31)
-    # x 52 / 12. It draws nothing here, because the model reads its missing entry as
-    # false beside the first family's.
+    # Both families have the last row's share, $425 x 52 / 12. The second enters nothing.
+    # It draws nothing here, because the model reads its missing entry as false beside
+    # the first family's.
     vt_ccfap: {2026-03: [60.67, 0]}
-    vt_ccfap_family_share: {2026-03: [1_841.67, 1_882.76]}
+    vt_ccfap_family_share: {2026-03: [1_841.67, 1_841.67]}
 
 - name: Family of three with an infant in extended care whose eligibility is entered, March 2025
   period: 2025
@@ -2388,10 +2387,10 @@
       home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
       home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
   output:
-    # The first family pays $425 x 52 / 12. The second enters nothing and never
-    # qualifies, so it bears its infant's whole rate, $640 x 52 / 12.
+    # Both families have the last row's share, $425 x 52 / 12. The second enters
+    # nothing and never qualifies, so the state pays nothing for its infant.
     vt_ccfap: {2025-03: [931.67, 0]}
-    vt_ccfap_family_share: {2025-03: [1_841.67, 2_773.33]}
+    vt_ccfap_family_share: {2025-03: [1_841.67, 1_841.67]}
 
 - name: Entered eligibility above the last row in February 2023
   period: 2023
