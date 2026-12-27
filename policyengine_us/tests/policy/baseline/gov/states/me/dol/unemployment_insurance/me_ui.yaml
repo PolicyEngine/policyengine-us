@@ -758,8 +758,10 @@
         members: [head, spouse, child1, child2]
         state_code: ME
   output:
-    # Head 3 x (400 + 20). Spouse 5 x 400 + 2 x 20.
-    me_ui: [1_260, 2_040, 0, 0]
+    # Head 3 x (400 + 20). Spouse 5 x 400: before October 18, 2021 nothing passes to
+    # the spouse. If the children depend on both spouses, the law gives the spouse
+    # 5 x 400 + 2 x 20 = 2,040. No input shows the main support (issue 13317).
+    me_ui: [1_260, 2_000, 0, 0]
 
 - name: One child in 2020 at 10 dollars
   period: 2020
@@ -798,8 +800,10 @@
         members: [head, spouse, child1]
         state_code: ME
   output:
-    # Head 400 + 10. Spouse 4 x 400 + 3 x 10.
-    me_ui: [410, 1_630, 0]
+    # Head 400 + 10. Spouse 4 x 400. If the child depends on both spouses, the law
+    # gives the spouse 4 x 400 + 3 x 10 = 1,630. If the head alone is the main
+    # support, it gives 1,600.
+    me_ui: [410, 1_600, 0]
 
 - name: Claims from October 24, 2021 at 25 dollars a child
   period: 2021
@@ -919,8 +923,9 @@
         members: [head, spouse, child1]
         state_code: ME
   output:
-    # Five weeks from September 12. Head 400 + 10. Spouse 4 x 400 + 3 x 10.
-    me_ui: [410, 1_630, 0]
+    # Five weeks from September 12. Head 400 + 10. Spouse 4 x 400. If the child
+    # depends on both spouses, the law gives the spouse 4 x 400 + 3 x 10 = 1,630.
+    me_ui: [410, 1_600, 0]
 
 - name: Claims that the start days show apart share no week
   period: 2021
@@ -959,8 +964,9 @@
         members: [head, spouse, child1]
         state_code: ME
   output:
-    # Claims from January 10 and May 30: 10 x (400 + 10) each.
-    me_ui: [4_100, 4_100, 0]
+    # Claims from January 10 and May 30. Head 10 x (400 + 10). Spouse 10 x 400. If the
+    # child depends on both spouses, the law gives the spouse 10 x (400 + 10) = 4,100.
+    me_ui: [4_100, 4_000, 0]
 
 - name: Claims before and after October 18, 2021 each take their own terms
   period: 2021
@@ -1400,3 +1406,87 @@
   output:
     # 9 x (400 + 2 x 25).
     me_ui: [4_050, 0, 0]
+
+- name: Two children in early 2021 whom the head alone supports
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 48000
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 4
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        employment_income: 36000
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 6
+      child1:
+        person_id: 3
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        person_id: 4
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: ME
+  output:
+    # The same entries as in "Two children in early 2021 at 10 dollars each". The law then
+    # paid the allowance only to the main support of a child, so it gives the head
+    # 3 x (400 + 20) and the spouse 5 x 400.
+    me_ui: [1_260, 2_000, 0, 0]
+
+- name: Claims from October 10, 2021 in their weeks of 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 48000
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -83
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        employment_income: 36000
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 17600
+        weeks_unemployed: 5
+        unemployment_insurance_benefit_year_start_day: -83
+      child1:
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # In 2022 the later terms apply. Head 400 + 25. Spouse 4 x 400 + 3 x 25.
+    me_ui: [425, 1_675, 0]

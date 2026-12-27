@@ -6,7 +6,8 @@ class me_ui_paid_weeks(Variable):
     documentation = """
     Weeks with regular Maine UI payments, including the last payment
     that exhausts the balance. The head claims shared children first, and the
-    spouse gets the allowance for paid weeks in which the head isn't paid.
+    spouse gets the allowance for paid weeks in which the head isn't paid,
+    except under the terms before October 18, 2021 (me_ui_dependent_allowance).
     Unless both filers enter unemployment_insurance_benefit_year_start_day,
     the model takes both claims to start together. Less overlap can entitle
     the family to more weeks of allowances.

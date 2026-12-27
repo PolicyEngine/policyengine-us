@@ -36,16 +36,21 @@ class me_ui_dependent_allowance(Variable):
     is blank or in an earlier year. A 2021 claim that ends before October 18
     gets the earlier terms, and one that starts from then on the later terms.
     A claim from after that day needs its start day, or it gets the earlier
-    terms: at most $135 a year too little for each child.
+    terms: at most $135 a year too little for each child, and at most $225 for
+    the spouse's weeks in which the head isn't paid.
     No source we found says which terms apply to a claim open on that day. In
     2021 the model gives it, and the claim of the other filer, the later terms,
     and then passes no allowance from the head to the spouse. In 2022 the
     allowance passes to the spouse as for any other claim.
 
     Not modeled: until October 18, 2021, a child counted only for a claimant
-    who "wholly or mainly" supported the child, and no allowance was due for a
-    week in which the claimant's spouse was employed full time and helped
-    support the children.
+    who "wholly or mainly" supported the child. No input shows that person
+    (issue 13317). So under the earlier terms no allowance passes from the head
+    to the spouse: a spouse who was due it gets at most $260 a year too little
+    for each child on a claim paid in full, and $510 with partial payments all
+    year. Also not modeled: until that day no allowance was due for a week in
+    which the claimant's spouse was employed full time and helped support the
+    children.
     """
     value_type = float
     entity = Person
@@ -133,11 +138,21 @@ def claims_and_change(person, period, parameters, change):
     return before, unsettled
 
 
-def allowance_terms_unsettled(person, period, parameters):
+def allowance_passes_to_spouse(person, period, parameters):
+    """Return whether the allowance can pass from the head to each person for
+    weeks in which only that person is paid.
+
+    It can't for a claim under terms that ask for the child's main support,
+    whom no input shows, or if the terms of the tax unit's claims are unsettled.
+    """
+    p = parameters(period).gov.states.me.dol.unemployment_insurance.dependents
     change = allowance_change_date(person, period)
     if change is None:
-        return np.zeros(person.count, dtype=bool)
-    return claims_and_change(person, period, parameters, change)[1]
+        return np.full(person.count, not p.main_support_required)
+    before, unsettled = claims_and_change(person, period, parameters, change)
+    later = parameters(change).gov.states.me.dol.unemployment_insurance.dependents
+    required = where(before, p.main_support_required, later.main_support_required)
+    return ~required & ~unsettled
 
 
 def child_allowance(person, period, parameters):

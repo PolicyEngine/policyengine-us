@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     weeks_without_other_filer,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
-    allowance_terms_unsettled,
+    allowance_passes_to_spouse,
     child_allowance,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
@@ -26,7 +26,8 @@ class me_ui(Variable):
     both filers' unemployment_insurance_benefit_year_start_day. If either is
     blank, it takes both claims to start together. If the filing day of either
     claim keeps the result of January 1 (me_ui_weekly_benefit_amount), nothing
-    passes to the spouse.
+    passes to the spouse. Nothing passes either for a claim under the terms
+    before October 18, 2021 (me_ui_dependent_allowance).
 
     Later benefit years. "[A]n individual may not receive benefits in a
     benefit year unless, subsequent to the beginning of the next preceding
@@ -267,7 +268,7 @@ class me_ui(Variable):
         _, keeps_january = claim_rate(person, period, parameters)
         later_weeks = where(
             spouse
-            & ~allowance_terms_unsettled(person, period, parameters)
+            & allowance_passes_to_spouse(person, period, parameters)
             & ~keeps_january,
             weeks_without_other_filer(person, period, paid_weeks),
             0,
