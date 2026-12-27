@@ -5,9 +5,6 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_out
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
     is_stepparent_by_ids,
 )
-from policyengine_us.variables.gov.states.nd.dhs.tanf.income.nd_tanf_stepparent_income import (
-    income_left,
-)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
     stepparent_pays_child_care,
@@ -17,10 +14,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     has_parent_ids,
     linked_child_count,
 )
-
-
-# Amounts are stored in single precision. The allowance stays under a cent.
-MAX_DIFFERENCE = 0.005
 
 
 def _every_place_is_known(spm_unit, period, parameters):
@@ -110,69 +103,74 @@ def _parent_on_ssi_has_support(spm_unit, period):
     return spm_unit.any(ssi & grown_up & (support > excluded))
 
 
-def _depends_on_payer_of_child_care(spm_unit, period, parameters):
-    """Whether the grant depends on who pays for child care, and nothing shows it.
+def _payer_of_child_care_is_open(spm_unit, period, parameters):
+    """Whether nothing shows who pays for child care in some month of the year.
 
     Nothing shows it if a stepparent and somebody else in the household have earnings.
     The cost comes off a stepparent's income before the income test, but off a
     parent's only in the grant.
     """
     person = spm_unit.members
-    cost = deductible_child_care(spm_unit, period)
-    stepparent = is_stepparent_by_ids(person, period, parameters)
-    outside = is_outside_by_ids(person, period)
-    earns = person("tanf_gross_earned_income", period) > 0
-    pays = stepparent_pays_child_care(person, period, stepparent, outside)
-    unknown = (cost > 0) & spm_unit.any(earns & stepparent) & ~spm_unit.any(pays)
-    if not np.any(unknown):
-        return unknown
-
-    # The standard and the income of the household without the people who are left out.
-    p = parameters(period).gov.states.nd.dhs.tanf.benefit
-    is_caretaker = person("nd_tanf_is_caretaker", period)
-    qualifies = person("is_person_demographic_tanf_eligible", period)
-    is_child = qualifies & ~is_caretaker
-    deprived = person("nd_tanf_meets_deprivation_requirement", period)
-    ssi = person("nd_tanf_receives_ssi", period)
-    included = ~(ssi | stepparent | outside | (is_child & ~deprived))
-    caretakers = min_(spm_unit.sum(is_caretaker & included), 2).astype(int)
-    children = min_(spm_unit.sum(is_child & included), p.max_children).astype(int)
-    standard = p.standard_of_need[caretakers][children]
-    support = max_(person("nd_tanf_child_support_received", period), 0)
-    excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
-    own_income = (
-        person("nd_tanf_countable_earned_income_person", period)
-        + person("nd_tanf_gross_unearned_income", period)
-        - min_(support, excluded)
-    )
-    household_income = spm_unit.sum(where(included, own_income, 0))
-
-    def income_with_stepparent(child_care):
-        left = income_left(person, period, parameters, stepparent, child_care)
-        return household_income + spm_unit.sum(where(stepparent, left, 0))
-
-    if_parent_pays = income_with_stepparent(0)
-    if_stepparent_pays = income_with_stepparent(spm_unit.project(cost))
-    grant_if_parent_pays = where(
-        if_parent_pays < standard, standard - max_(if_parent_pays - cost, 0), 0
-    )
-    grant_if_stepparent_pays = max_(standard - if_stepparent_pays, 0)
-    difference = np.abs(grant_if_parent_pays - grant_if_stepparent_pays)
-    return unknown & (difference > MAX_DIFFERENCE)
+    is_open = spm_unit.filled_array(False)
+    for month in period.this_year.get_subperiods(MONTH):
+        if not np.any(spm_unit("nd_tanf_work_child_care_expenses", month) > 0):
+            continue
+        earns = person("tanf_gross_earned_income", month) > 0
+        stepparent = is_stepparent_by_ids(person, month, parameters)
+        if not np.any(earns & stepparent):
+            continue
+        outside = is_outside_by_ids(person, month)
+        pays = stepparent_pays_child_care(person, month, stepparent, outside)
+        unknown = (
+            (deductible_child_care(spm_unit, month) > 0)
+            & spm_unit.any(earns & stepparent)
+            & ~spm_unit.any(pays)
+        )
+        # An entry of the stepparent shows that the parent pays.
+        if has_input_for_period(spm_unit.simulation, "nd_tanf_is_stepparent", month):
+            entered = person("nd_tanf_is_stepparent", month)
+            unknown = unknown & ~spm_unit.any(entered)
+        is_open = is_open | unknown
+    return is_open
 
 
 def _can_leave_people_out(spm_unit, period, parameters):
+    """Whether the entries for the month let people be left out."""
     person = spm_unit.members
     child_support = person("child_support_expense", period.this_year)
     alimony = person("alimony_expense", period.this_year)
     pays_both = spm_unit.any(child_support > 0) & spm_unit.any(alimony > 0)
     return (
-        _every_place_is_known(spm_unit, period, parameters)
+        (spm_unit("nd_tanf_unsettled_child_support", period) <= 0)
+        & _every_place_is_known(spm_unit, period, parameters)
         & ~_grown_child_counts(spm_unit, period)
         & ~_minor_caretaker_beside_adult(spm_unit, period)
         & ~_parent_on_ssi_has_support(spm_unit, period)
         & ~pays_both
     )
+
+
+def _can_leave_people_out_all_year(spm_unit, period, parameters):
+    """The same for the month and for each month of the year with an eligible child.
+
+    With one rule in some months and another one in the rest, the year's total could
+    end further from the law than with either.
+    """
+    can = _can_leave_people_out(spm_unit, period, parameters)
+    if not np.any(can):
+        return can
+    person = spm_unit.members
+    for month in period.this_year.get_subperiods(MONTH):
+        eligible_child = (
+            person("is_person_demographic_tanf_eligible", month)
+            & ~person("nd_tanf_is_caretaker", month)
+            & person("nd_tanf_meets_deprivation_requirement", month)
+        )
+        can = can & (
+            ~spm_unit.any(eligible_child)
+            | _can_leave_people_out(spm_unit, month, parameters)
+        )
+    return can & ~_payer_of_child_care_is_open(spm_unit, period, parameters)
 
 
 class nd_tanf_budgets_stepfamily(Variable):
@@ -193,13 +191,19 @@ class nd_tanf_budgets_stepfamily(Variable):
         "for a child at home. Enter it for the child. They stay in too if a parent "
         "under 18 files a return beside an adult caretaker: the manual counts a minor "
         "parent as a child of their own parents' household. And they stay in if the "
-        "grant depends on who pays for child care, and both a stepparent and somebody "
-        "else in the household have earnings. If the stepparent pays, enter what is "
-        "left in nd_tanf_stepparent_income and no cost of child care. If the parent "
-        "pays, enter nd_tanf_is_stepparent, and nd_tanf_is_left_out_child for a child "
-        "of both. Before April 2026 the model "
-        "neither counts support received nor deducts the cost of child care, so a "
-        "family with one of them stays as it is too."
+        "family has a cost of child care that the state takes off, and both a "
+        "stepparent and somebody else in the household have earnings, because nothing "
+        "shows who pays. If the stepparent pays, enter what is left in "
+        "nd_tanf_stepparent_income and no cost of child care. If the parent pays, "
+        "enter nd_tanf_is_stepparent, and nd_tanf_is_left_out_child for a child of "
+        "both. Before April 2026 they stay in as well if support received is entered "
+        "that nd_tanf_excluded_child_support doesn't cover. Each of these reasons "
+        "holds for the whole year, also if it is there in only one month: a mix of "
+        "two rules could take the year's total further from the state's amount. So "
+        "make an entry for every month of the year. Before April 2026 the model "
+        "doesn't deduct the cost of child care, whoever pays it. So they stay in for a "
+        "whole year with such a cost, and in 2026 for the months until March that have "
+        "one."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
@@ -209,15 +213,19 @@ class nd_tanf_budgets_stepfamily(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        unsettled = spm_unit("nd_tanf_unsettled_child_support", period)
+        child_care = add(
+            spm_unit, period.this_year, ["nd_tanf_work_child_care_expenses"]
+        )
+        return (child_care <= 0) & _can_leave_people_out_all_year(
+            spm_unit, period, parameters
+        )
+
+    def formula_2026_01_01(spm_unit, period, parameters):
+        # From April the cost comes off, so only its own months hold until then.
         child_care = spm_unit("nd_tanf_work_child_care_expenses", period)
-        return (
-            (unsettled <= 0)
-            & (child_care <= 0)
-            & _can_leave_people_out(spm_unit, period, parameters)
+        return (child_care <= 0) & _can_leave_people_out_all_year(
+            spm_unit, period, parameters
         )
 
     def formula_2026_04_01(spm_unit, period, parameters):
-        return _can_leave_people_out(
-            spm_unit, period, parameters
-        ) & ~_depends_on_payer_of_child_care(spm_unit, period, parameters)
+        return _can_leave_people_out_all_year(spm_unit, period, parameters)

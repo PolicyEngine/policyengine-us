@@ -814,8 +814,9 @@
   output:
     # The $300 shows that the child has a parent elsewhere, but not who the husband is.
     # Two caretakers and one child: $962 - $300 = $662. With the mother's id he is a
-    # stepfather: $739 - $300 = $439.
-    nd_tanf: [662, 439]
+    # stepfather, and by law it is $739 - $300 = $439. In 2026 he stays a caretaker all the
+    # same, because until March it is open who paid the support out.
+    nd_tanf: [662, 662]
 
 - name: Support for somebody on SSI, by month.
   period: 2026
