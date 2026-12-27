@@ -146,14 +146,14 @@
 - name: Case 9, July 2010 countable income needs no earlier child age limit.
   period: 2010-07
   input:
-    # The state is an annual input even when earnings are monthly.
+    # State, age, support and expenses are annual inputs.
     state_code: {2010: DE}
-    age: 40
+    age: {2010: 40}
     tanf_gross_earned_income: 245
     tanf_gross_unearned_income: 0
-    child_support_received: 0
-    childcare_expenses: 0
-    care_expenses: 0
+    child_support_received: {2010: 0}
+    childcare_expenses: {2010: 0}
+    care_expenses: {2010: 0}
   output:
     # DSSM 4004.2. ($245 - $90 - $30) * 2/3 = $83.333...
     de_tanf_countable_income: 83.333333
