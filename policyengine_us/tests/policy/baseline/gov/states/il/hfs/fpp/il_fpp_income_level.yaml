@@ -27,6 +27,116 @@
   output:
     il_fpp_income_level: 0
 
+- name: Personal AGI equals the poverty guideline.
+  period: 2024
+  input:
+    state_code: IL
+    adjusted_gross_income_person: 20_440
+  output:
+    il_fpp_income_level: 1.0
+
+- name: Personal AGI is just below the income limit.
+  period: 2024
+  input:
+    state_code: IL
+    adjusted_gross_income_person: 43_537
+  output:
+    # $43,537 / $20,440 rounds to 2.13.
+    il_fpp_income_level: 2.13
+
+- name: Personal AGI is zero.
+  period: 2024
+  input:
+    state_code: IL
+    adjusted_gross_income_person: 0
+  output:
+    il_fpp_income_level: 0
+
+- name: Personal AGI alone puts the applicant over the limit.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    adjusted_gross_income_person: 50_000
+  output:
+    il_fpp_income_level: 2.310536
+    il_fpp_income_eligible: false
+    il_fpp_eligible: false
+
+- name: Wages count when the applicant leaves AGI blank.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    employment_income: 30_000
+  output:
+    il_fpp_income_level: 1.386322
+    il_fpp_income_eligible: true
+
+- name: An entered AGI of zero replaces the amount calculated from wages.
+  period: 2026
+  input:
+    state_code: IL
+    employment_income: 30_000
+    adjusted_gross_income_person: 0
+  output:
+    il_fpp_income_level: 0
+    il_fpp_income_eligible: true
+
+- name: Exempt interest counts once on top of personal AGI.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    adjusted_gross_income_person: 45_000
+    tax_exempt_interest_income: 2_000
+  output:
+    il_fpp_income_level: 2.171904
+    il_fpp_income_eligible: false
+
+- name: Entered Medicaid MAGI already includes exempt interest.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    adjusted_gross_income_person: 45_000
+    tax_exempt_interest_income: 2_000
+    medicaid_magi_person: 30_000
+  output:
+    il_fpp_income_level: 1.386322
+    il_fpp_income_eligible: true
+
+- name: Each applicant uses their own entries for AGI and Medicaid MAGI.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 45
+        is_tax_unit_head: true
+        adjusted_gross_income_person: 45_000
+        tax_exempt_interest_income: 2_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 30_000
+      student:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        adjusted_gross_income_person: 50_000
+        medicaid_magi_person: 0
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse, student]
+    households:
+      household:
+        members: [applicant, spouse, student]
+        state_code: IL
+  output:
+    il_fpp_income_level: [2.171904, 1.386322, 0]
+    il_fpp_income_eligible: [false, true, true]
+
 - name: Only the applicant's own deductions lower the applicant's income.
   period: 2024
   absolute_error_margin: 0.001

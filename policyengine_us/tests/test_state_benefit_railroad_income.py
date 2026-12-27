@@ -820,7 +820,8 @@ FEDERAL_GAPS = {
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
-    "adjusted_gross_income_person": "Person AGI: IL BAP",
+    "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
+    "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     # Under IRC 36B(d)(2)(B)(iii), taxpayers add their untaxed Social Security
@@ -830,6 +831,7 @@ FEDERAL_GAPS = {
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
     "medicaid_magi_person": "Person MAGI: IL FPP",
+    "dependent_tax_exempt_social_security": "Dependent's untaxed benefits: IL FPP",
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",

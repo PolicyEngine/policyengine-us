@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
     filer_social_security_addition,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
+    reported_amount,
+)
 
 
 class il_fpp_income_level(Variable):
@@ -35,7 +38,7 @@ class il_fpp_income_level(Variable):
     def formula(person, period, parameters):
         # IDHS MR #22.28 and 42 CFR 435.603(k) use the applicant's own
         # Medicaid MAGI, not household income or unmodified AGI.
-        income = person("medicaid_magi_person", period)
+        income, has_magi = reported_amount(person, "medicaid_magi_person", period)
 
         # medicaid_magi_person divides some amounts of the return equally
         # between spouses. Take those halves out again.
@@ -57,6 +60,27 @@ class il_fpp_income_level(Variable):
             filers = person.tax_unit.sum(~person("is_tax_unit_dependent", period))
             excluded = person.tax_unit("section_911_excluded_income", period)
             income = income - where(filers > 1, excluded * equal_share, 0)
+
+        # Core skips the MAGI calculation for everyone if one person enters it.
+        # Fill the missing amounts from each person's own income. An entered
+        # MAGI takes priority over an entered AGI, even if either is zero.
+        agi, has_agi = reported_amount(person, "adjusted_gross_income_person", period)
+        use_agi = ~has_magi & (has_agi | has_magi.any())
+        if use_agi.any():
+            base = where(
+                has_agi, agi, person("medicaid_adjusted_gross_income_person", period)
+            )
+            if "tax_exempt_interest_income" in additions:
+                base += person("tax_exempt_interest_income", period)
+            if "tax_exempt_social_security" in additions:
+                base += where(
+                    dependent,
+                    person("dependent_tax_exempt_social_security", period),
+                    untaxed,
+                )
+            if "section_911_excluded_income" in additions:
+                base += where(filers == 1, excluded * equal_share, 0)
+            income = where(use_agi, np.round(base, 2), income)
 
         # Fixed household size of 2 per IL FPP policy
         p = parameters(period).gov.states.il.hfs.fpp.eligibility
