@@ -41,7 +41,10 @@ class wa_pte_tax_exempt_social_security(Variable):
             benefits = tax_unit.sum(dependent * person("social_security", period))
             cents = np.rint(total.astype(float) * 100)
             use_total = (tax_unit.count == 1) | (cents != 0)
-            share = total - min_(benefits, max_(0, total))
+            # A total below the dependents' benefits can't include them, so all of it
+            # is the filers' own.
+            includes_dependents = cents >= np.rint(benefits.astype(float) * 100)
+            share = where(includes_dependents, total - benefits, total)
             amount = where(use_total, share, amount)
         if filer_entered:
             return where(np.rint(filer.astype(float) * 100) != 0, filer, amount)

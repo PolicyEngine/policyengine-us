@@ -466,3 +466,27 @@
     wa_pte_categorical_eligible: true
     wa_pte_eligible: true
     wa_senior_disabled_property_tax_exemption: 3_600
+
+- name: Case 17, an entered untaxed total below a grandchild's benefits is the owner's own.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 6_000
+      grandchild:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [owner, grandchild]
+        adjusted_gross_income: 59_000
+        tax_exempt_social_security: 3_000
+    households:
+      household:
+        members: [owner, grandchild]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    wa_pte_tax_exempt_social_security: 3_000
