@@ -239,3 +239,85 @@
   output:
     il_hbwd_countable_unearned_income: 20
     il_hbwd_countable_income: 20
+
+- name: SSDI establishes disability with dividends and a loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    employment_income: 240
+    social_security_disability: 12000
+    dividend_income: 42840
+    short_term_capital_gains: -540
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # The $20 wage exemption leaves $25 to deduct from $1,000 SSDI plus any dividends.
+    il_hbwd_countable_earned_income: {"2025-06": 0}
+    il_hbwd_countable_income: {"2025-06": 4545}
+    il_hbwd_eligible: {"2025-06": true}
+    medicaid: 22956.58
+    il_hbwd_premium: 4056
+
+- name: SSDI establishes disability without dividends or losses
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    employment_income: 240
+    social_security_disability: 12000
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # The $20 wage exemption leaves $25 to deduct from $1,000 SSDI plus any dividends.
+    il_hbwd_countable_earned_income: {"2025-06": 0}
+    il_hbwd_countable_income: {"2025-06": 975}
+    il_hbwd_eligible: {"2025-06": true}
+    medicaid: 22956.58
+    il_hbwd_premium: 672
+
+- name: SSDI establishes disability in separate households
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income: 240
+        social_security_disability: 12000
+        dividend_income: 42840
+        short_term_capital_gains: -540
+      p1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income: 240
+        social_security_disability: 12000
+    tax_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    spm_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    families:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    marital_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    households:
+      unit0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      unit1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # The $20 wage exemption leaves $25 to deduct from $1,000 SSDI plus any dividends.
+    il_hbwd_countable_earned_income: {"2025-06": [0, 0]}
+    il_hbwd_countable_income: {"2025-06": [4545, 975]}
+    il_hbwd_eligible: {"2025-06": [true, true]}
+    medicaid: [22956.58, 22956.58]
+    il_hbwd_premium: [4056, 672]

@@ -27,9 +27,7 @@ class il_hbwd_countable_earned_income(Variable):
         # Per § 120.510(i), earned income exemptions apply only to the
         # disabled/blind worker's earnings, not to the spouse's.
         # Per § 120.510(f), the spouse's income is counted at gross.
-        is_disabled = person("is_disabled", period)
-        is_blind = person("is_blind", period)
-        is_hbwd_worker = is_disabled | is_blind
+        is_hbwd_worker = person("il_hbwd_disability_eligible", period)
 
         p = parameters(period).gov.states.il.dhs.aabd.income.exemption
         # Section 120.510(i) imports 120.362(b)(1) even for blind workers.

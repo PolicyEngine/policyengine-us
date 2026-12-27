@@ -23,7 +23,7 @@ class il_hbwd_countable_income(Variable):
         unearned = person("il_hbwd_countable_unearned_income", period)
         p = parameters(period).gov.states.il.dhs.aabd.income.exemption
         remaining, _ = earnings_after_schedule(person, period, False, p)
-        worker = (person("is_disabled", period) | person("is_blind", period)) & (
+        worker = person("il_hbwd_disability_eligible", period) & (
             person("il_hbwd_gross_earned_income", period) > 0
         )
         unused = where(worker, max_(p.flat - remaining, 0), 0)
