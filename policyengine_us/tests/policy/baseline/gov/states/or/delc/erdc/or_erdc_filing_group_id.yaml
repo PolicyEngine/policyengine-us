@@ -1375,3 +1375,189 @@
     or_erdc_filing_group_id: [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0]
     or_erdc_countable_income: [6_600, 1_600, 1_600]
     or_erdc: [0, 1_350, 1_350]
+
+- name: An id that names another dependent as the minor's parent leaves the same doubt.
+  # A child count of 1 for each adult, and ids name the mothers. First home: the man of 34 lists
+  # a woman of 50 and her child of 10. Her child count means the child of 10, not the man. She can
+  # be his aunt, and he can be the father of the child of 4. Everyone stays together, and $6,600
+  # is above the $6,275 limit for five. Second home: an id also names him as the father of the
+  # child of 10, so the woman of 28 applies alone. Third home: the woman of 26 is 14 years older
+  # than her child.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 28}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 1}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      c: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 3}}
+      d: {age: {2026: 50}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, person_id: {2026: 4}}
+      e: {age: {2026: 10}, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      f: {age: {2026: 28}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 6}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 7}, parent_1_id: {2026: 6}}
+      h: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 8}}
+      i: {age: {2026: 50}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, person_id: {2026: 9}}
+      j: {age: {2026: 10}, person_id: {2026: 10}, parent_1_id: {2026: 9}, parent_2_id: {2026: 8}}
+      k: {age: {2026: 28}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 11}}
+      l: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      m: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 13}}
+      n: {age: {2026: 26}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, person_id: {2026: 14}}
+      o: {age: {2026: 12}, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d, e]}
+      three: {members: [f, g]}
+      four: {members: [h, i, j]}
+      five: {members: [k, l]}
+      six: {members: [m, n, o]}
+    spm_units:
+      first: {members: [a, b, c, d, e]}
+      second: {members: [f, g, h, i, j]}
+      third: {members: [k, l, m, n, o]}
+    households:
+      first: {members: [a, b, c, d, e], state_code: {2026: OR}}
+      second: {members: [f, g, h, i, j], state_code: {2026: OR}}
+      third: {members: [k, l, m, n, o], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [true, false, true]
+    or_erdc: [0, 1_350, 0]
+
+- name: A dependent's child count can mean the filer when an id names her other child.
+  # A man of 34 lists his mother of 55, who doesn't work, and her child of 12. Her child count
+  # is 2, and the id of the child of 12 names her. A woman of 42 lists her child of 4. First
+  # home: the mother's other child can be the man or the child of 4, so everyone stays together.
+  # $1,600 + $3,000 = $4,600 for five pays $5. Second home: an id names her as the man's mother
+  # too, so the woman of 42 applies alone.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 42}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 1}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      c: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 3}}
+      d: {age: {2026: 55}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 2}, person_id: {2026: 4}}
+      e: {age: {2026: 12}, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      f: {age: {2026: 42}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 6}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 7}, parent_1_id: {2026: 6}}
+      h: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 8}, parent_1_id: {2026: 9}}
+      i: {age: {2026: 55}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 2}, person_id: {2026: 9}}
+      j: {age: {2026: 12}, person_id: {2026: 10}, parent_1_id: {2026: 9}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d, e]}
+      three: {members: [f, g]}
+      four: {members: [h, i, j]}
+    spm_units:
+      first: {members: [a, b, c, d, e]}
+      second: {members: [f, g, h, i, j]}
+    households:
+      first: {members: [a, b, c, d, e], state_code: {2026: OR}}
+      second: {members: [f, g, h, i, j], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [true, false]
+    or_erdc: [1_345, 1_350]
+
+- name: Child counts alone keep that doubt, and an id for each parent settles it.
+  # The same two adults of 28 and 34, with a child count of 1 for each adult. First home: he lists
+  # the woman of 50 and her child of 10, without ids. Second home: he lists the woman of 26 and
+  # her child of 12, without ids. In both, the woman can be his partner or a relative, so everyone
+  # stays together and $6,600 is above the $6,275 limit for five. Third home: ids name the man and
+  # the woman of 26 as the parents of the child of 12, so the woman of 28 applies alone with
+  # $1,600. Fourth home: ids name him as the father of the child of 4, who is in his group then.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 28}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      d: {age: {2026: 50}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 10}}
+      f: {age: {2026: 28}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}}
+      h: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      i: {age: {2026: 26}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      j: {age: {2026: 12}}
+      k: {age: {2026: 28}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 1}}
+      l: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      m: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 3}}
+      n: {age: {2026: 26}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, person_id: {2026: 4}}
+      o: {age: {2026: 12}, person_id: {2026: 5}, parent_1_id: {2026: 4}, parent_2_id: {2026: 3}}
+      p: {age: {2026: 28}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 6}}
+      q: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 7}, parent_1_id: {2026: 6}, parent_2_id: {2026: 8}}
+      r: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 8}}
+      s: {age: {2026: 26}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, person_id: {2026: 9}}
+      t: {age: {2026: 12}, person_id: {2026: 10}, parent_1_id: {2026: 9}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d, e]}
+      three: {members: [f, g]}
+      four: {members: [h, i, j]}
+      five: {members: [k, l]}
+      six: {members: [m, n, o]}
+      seven: {members: [p, q]}
+      eight: {members: [r, s, t]}
+    spm_units:
+      first: {members: [a, b, c, d, e]}
+      second: {members: [f, g, h, i, j]}
+      third: {members: [k, l, m, n, o]}
+      fourth: {members: [p, q, r, s, t]}
+    households:
+      first: {members: [a, b, c, d, e], state_code: {2026: OR}}
+      second: {members: [f, g, h, i, j], state_code: {2026: OR}}
+      third: {members: [k, l, m, n, o], state_code: {2026: OR}}
+      fourth: {members: [p, q, r, s, t], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [true, true, false, false]
+    or_erdc_countable_income: [6_600, 6_600, 1_600, 6_600]
+    or_erdc: [0, 0, 1_350, 0]
+
+- name: A dependent young enough to be the filer's daughter fills his child count of 1.
+  # A woman of 19 lists her child of 4 and earns $1,600. A man of 34 earns $5,000 and lists another
+  # woman of 19 and her child of 3. First home: each adult has a child count of 1. The woman on his
+  # return is taken for his daughter, so the other woman applies alone. Second home: ids that name
+  # the mothers of the two children leave that as it is. Third home: ids show that she is his
+  # daughter. Fourth home: ids show that he is the father of the child of 4, and the woman on his
+  # return can be his sister. $6,600 is above the $6,275 limit for five.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 19}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      d: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 3}}
+      f: {age: {2026: 19}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, person_id: {2026: 6}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 7}, parent_1_id: {2026: 6}}
+      h: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 8}}
+      i: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, person_id: {2026: 9}}
+      j: {age: {2026: 3}, person_id: {2026: 10}, parent_1_id: {2026: 9}}
+      k: {age: {2026: 19}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, person_id: {2026: 1}}
+      l: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      m: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 3}}
+      n: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 3}}
+      o: {age: {2026: 3}, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      p: {age: {2026: 19}, employment_income: {2026: 19_200}, weekly_hours_worked_before_lsr: {2026: 25}, person_id: {2026: 6}}
+      q: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_200}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 7}, parent_1_id: {2026: 6}, parent_2_id: {2026: 8}}
+      r: {age: {2026: 34}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 8}}
+      s: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 9}}
+      t: {age: {2026: 3}, person_id: {2026: 10}, parent_1_id: {2026: 9}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d, e]}
+      three: {members: [f, g]}
+      four: {members: [h, i, j]}
+      five: {members: [k, l]}
+      six: {members: [m, n, o]}
+      seven: {members: [p, q]}
+      eight: {members: [r, s, t]}
+    spm_units:
+      first: {members: [a, b, c, d, e]}
+      second: {members: [f, g, h, i, j]}
+      third: {members: [k, l, m, n, o]}
+      fourth: {members: [p, q, r, s, t]}
+    households:
+      first: {members: [a, b, c, d, e], state_code: {2026: OR}}
+      second: {members: [f, g, h, i, j], state_code: {2026: OR}}
+      third: {members: [k, l, m, n, o], state_code: {2026: OR}}
+      fourth: {members: [p, q, r, s, t], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [false, false, false, false]
+    or_erdc_countable_income: [1_600, 1_600, 1_600, 6_600]
+    or_erdc: [1_350, 1_350, 1_350, 0]

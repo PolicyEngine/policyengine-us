@@ -101,7 +101,13 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
     for member, fill in zip(members, fills):
         possible = could_be_own(member) & ~fill & included[member]
         elsewhere = family[member] != family
-        grown.append(possible & ~child[member] & old_enough(member) & elsewhere)
+        # A dependent's count can also mean the filer, such as a man who lists his
+        # mother and her other child.
+        own_filer = ~filer & (tax_head >= 0) & (tax_head[member] == tax_head)
+        own_filer = own_filer & filer[member]
+        grown.append(
+            possible & ~child[member] & old_enough(member) & (elsewhere | own_filer)
+        )
         possible = (
             possible
             & child[member]
@@ -152,7 +158,8 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
     # mother. Another dependent who has a child and is less than 15 years younger
     # than the person can be a sister or a partner. The minor then counts like a
     # grown dependent. A dependent who is old enough to be the person's parent
-    # needs a second child, because the first one is the person.
+    # needs a second child, because the first one is the person. An id that names
+    # the other dependent as the minor's parent shows it at any age.
     has_children = np.maximum(count, linked_child_count(person, year))
     other_age = np.full(person.count, -np.inf)
     for member in members:
@@ -163,12 +170,23 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
             & (has_children[member] > first_is_person)
         )
         other_age = where(applies, np.maximum(other_age, age[member]), other_age)
+
+    def named_parent(member):
+        named = np.zeros(person.count, dtype=bool)
+        for parent_row in (first[member], second[member]):
+            near = age - age[parent_row] < PARENT_AGE_GAP
+            named = named | ((parent_row >= 0) & on_return_with(parent_row) & near)
+        return named
+
+    could_be_hers = age - other_age < PARENT_AGE_GAP
     of_dependent = [
         fill
         & child[member]
         & on_return_with(member)
-        & (other_age - age[member] >= PARENT_AGE_GAP)
-        & (age - other_age < PARENT_AGE_GAP)
+        & (
+            named_parent(member)
+            | (could_be_hers & (other_age - age[member] >= PARENT_AGE_GAP))
+        )
         for member, fill in zip(members, fills)
     ]
     without_ids = left + sum(fills)
