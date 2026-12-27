@@ -19,7 +19,7 @@ class md_tca_payment_countable_income(Variable):
     def formula_2022_11(spm_unit, period, parameters):
         rate = parameters(period).gov.states.md.tca.income.deductions.earned.recipient
         earnings = countable_earnings(spm_unit, period, parameters, rate)
-        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        unearned = spm_unit("md_tca_countable_unearned_income", period)
         # The applicant and recipient disregards differ only for counted
         # earnings. Without any, the income of the eligibility test sets the
         # payment, so an entered countable amount counts here too.

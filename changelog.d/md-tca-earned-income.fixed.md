@@ -1,1 +1,1 @@
-Correct Maryland TCA budgeting of earnings, child and SSI exclusions, self-employment disregards and applicant payments from November 2022.
+Correct Maryland TCA budgeting of earnings, child and SSI exclusions, self-employment disregards and applicant payments, and leave SSI recipients out of the assistance unit's size and income, from November 2022.
