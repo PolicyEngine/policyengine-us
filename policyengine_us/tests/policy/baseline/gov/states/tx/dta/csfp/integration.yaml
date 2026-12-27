@@ -1,0 +1,213 @@
+# Texas CSFP Handbook, Section 3. Participation satisfies only the income test.
+# In 2026 the one-person limit is 1.30 x $15,960 = $20,748.
+# One annual package is $460,000,000 / 707,000 slots rounded to $651.
+- name: Rent deductions leave a 61-year-old above the direct limit receiving SNAP
+  period: 2026
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 19_000
+    takes_up_csfp_if_eligible: true
+    alimony_income: 2_400
+    rent: 14_400
+    takes_up_snap_if_eligible: true
+  output:
+    snap: 1_128
+    tx_dta_csfp_countable_income: 21_400
+    tx_dta_csfp_income_eligible: false
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+- name: Declining SNAP leaves the same person above the direct limit
+  period: 2026
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 19_000
+    takes_up_csfp_if_eligible: true
+    alimony_income: 2_400
+    rent: 14_400
+    takes_up_snap_if_eligible: false
+  output:
+    snap: 0
+    commodity_supplemental_food_program_eligible: false
+    commodity_supplemental_food_program: 0
+
+- name: SNAP qualifies a senior with wages and alimony totaling $22,000
+  period: 2026
+  input:
+    state_code: TX
+    age: 62
+    employment_income_before_lsr: 18_000
+    takes_up_csfp_if_eligible: true
+    alimony_income: 4_000
+    takes_up_snap_if_eligible: true
+  output:
+    snap: 291
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+- name: Receiving both SSI and SNAP gives one package
+  period: 2026
+  input:
+    state_code: TX
+    age: 66
+    employment_income_before_lsr: 19_000
+    takes_up_csfp_if_eligible: true
+    alimony_income: 2_400
+    rent: 14_400
+    ssi: 120
+    takes_up_snap_if_eligible: true
+  output:
+    snap: 1_080
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+- name: SNAP does not waive the age requirement
+  period: 2026
+  input:
+    state_code: TX
+    age: 59
+    employment_income_before_lsr: 21_400
+    takes_up_csfp_if_eligible: true
+    receives_snap: true
+  output:
+    commodity_supplemental_food_program_eligible: false
+    commodity_supplemental_food_program: 0
+
+- name: Reported SNAP qualifies a senior with wages alone
+  period: 2026
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 21_400
+    takes_up_csfp_if_eligible: true
+    receives_snap: true
+    snap: 0
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+- name: SNAP did not bypass the modeled income test in 2025
+  period: 2025
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 19_000
+    takes_up_csfp_if_eligible: true
+    alimony_income: 2_400
+    rent: 14_400
+    takes_up_snap_if_eligible: true
+  output:
+    snap: 1_020
+    commodity_supplemental_food_program_eligible: false
+    commodity_supplemental_food_program: 0
+
+- name: Extra Help alone qualifies a senior
+  period: 2026
+  input:
+    state_code: TX
+    age: 67
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    receives_medicare_part_d_low_income_subsidy: true
+    snap: 0
+    ssi: 0
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+- name: Positive SSI alone qualifies a senior
+  period: 2026
+  input:
+    state_code: TX
+    age: 67
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    ssi: 120
+    snap: 0
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+- name: An excluded unit member cannot qualify through SNAP
+  period: 2026
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 21_400
+    takes_up_csfp_if_eligible: true
+    receives_snap: true
+    is_snap_excluded_member: true
+  output:
+    commodity_supplemental_food_program_eligible: false
+    commodity_supplemental_food_program: 0
+
+- name: SNAP does not override declining CSFP
+  period: 2026
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 21_400
+    takes_up_csfp_if_eligible: false
+    receives_snap: true
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 0
+
+- name: Reported SSI qualifies only the recipient in a couple above $28,132
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 68
+        employment_income_before_lsr: 30_000
+        receives_ssi: true
+        ssi: 0
+        takes_up_csfp_if_eligible: true
+      spouse:
+        age: 66
+        ssi: 0
+        takes_up_csfp_if_eligible: true
+    spm_units:
+      couple:
+        members: [recipient, spouse]
+        snap: 0
+    households:
+      home:
+        members: [recipient, spouse]
+        state_code: TX
+  output:
+    commodity_supplemental_food_program_eligible: [true, false]
+    commodity_supplemental_food_program: [651, 0]
+
+- name: Reported SNAP in one household does not qualify another
+  period: 2026
+  input:
+    people:
+      first:
+        age: 61
+        employment_income_before_lsr: 21_400
+        takes_up_csfp_if_eligible: true
+      second:
+        age: 61
+        employment_income_before_lsr: 21_400
+        takes_up_csfp_if_eligible: true
+    spm_units:
+      participating:
+        members: [first]
+        receives_snap: true
+        snap: 0
+      other:
+        members: [second]
+        snap: 0
+    households:
+      home1:
+        members: [first]
+        state_code: TX
+      home2:
+        members: [second]
+        state_code: TX
+  output:
+    commodity_supplemental_food_program_eligible: [true, false]
+    commodity_supplemental_food_program: [651, 0]

@@ -1,0 +1,14 @@
+description: Texas allows SNAP, SSI or Medicare Part D Extra Help participants to satisfy the Commodity Supplemental Food Program income test through participation.
+values:
+  2000-01-01: false
+  # First documented handbook version available for this rule.
+  2026-04-10: true
+metadata:
+  unit: bool
+  period: month
+  label: Texas CSFP categorical income eligibility in effect
+  reference:
+    - title: "Texas CSFP Handbook, Section 3 #page 14-15"
+      href: https://squaremeals.org/Portals/8/FND%20Forms/Program%20Handbooks/CSFP_Section_3_Managing_Program_V700_260410.pdf?ver=hmAK7EiGlUy3lzXNdvcXMQ%3D%3D#page=14
+    - title: 7 CFR 247.9(b)(1) and (3)
+      href: https://www.ecfr.gov/current/title-7/section-247.9#p-247.9(b)
