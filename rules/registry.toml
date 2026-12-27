@@ -1044,6 +1044,22 @@ reason = "It asks whether this simulation is itself its parent's current-law cop
 until = "The function reads the value with <entity>.current_law(variable, period), or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_us/tools/social_security/stage1_gate.py"
+function = "stores_data_year_input"
+finding = "holder.get_array(period, branch_name)"
+reason = "The function asks whether an entry, for any period, holds something other than its default. policyengine.org's API stores the default of every blank entry, so only the stored values tell the two apart. No amount is taken from them."
+until = "Core lets a formula ask whether an input holds something other than its default, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/tools/social_security/stage1_gate.py"
+function = "stores_data_year_input"
+finding = "holder.variable"
+reason = "The function compares stored entries with the input's own default, which only the variable's definition gives."
+until = "Core lets a formula ask whether an input holds something other than its default, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/household/expense/childcare/childcare_expenses.py"
 function = "reported_childcare_expenses"

@@ -185,12 +185,13 @@ year requested.
 
 With the switch off, Core handles the request unchanged. A request whose
 first day no date can hold, such as the year 10000, reads the switch as
-off. Only where a data-year input is stored does the retirement base run
-``check_switch_off_inputs``. It checks those inputs' keys and
-arrays and refuses a data-year amount or age without a data year, a record
-with a positive data-year amount and no positive public amount for t (one
-stored and aged to zero counts as none), which nothing would pay, and any
-stored ``birth_year``, or calendar-year or date input the levers read.
+off. Only where a data-year input is stored with a value other than its
+default does the retirement base run ``check_switch_off_inputs``. It checks
+those inputs' keys and arrays and refuses a data-year amount or age without
+a data year, a record with a positive data-year amount and no positive
+public amount for t (one stored and aged to zero counts as none), which
+nothing would pay, and any stored ``birth_year``, or calendar-year or date
+input the levers read.
 
 Limits, stated here and handled nowhere:
 
@@ -201,11 +202,12 @@ Limits, stated here and handled nowhere:
   simulation (one through a branch that shares its system leaves the root's
   results); a branch drops what it calculated after the checks looked up
   which inputs it holds. With the switch off, the lookup that decides
-  whether the switch-off check runs (whether any data-year input is stored)
-  records nothing, so data-year inputs stored on a branch after a
-  calculation made without any are checked only on a calculation, made after
-  them, of a period not already calculated on that branch; once that check
-  has run, its own lookups are recorded like the switch-on checks';
+  whether the switch-off check runs (whether any data-year input is stored
+  with a value other than its default) records nothing, so data-year inputs
+  stored on a branch after a calculation made without any are checked only
+  on a calculation, made after them, of a period not already calculated on
+  that branch; once that check has run, its own lookups are recorded like
+  the switch-on checks';
 - row order: on a multi-year dataset core sets each year's arrays by row
   position, so such a dataset keeps one row order in every year;
 - a household situation whose inputs are keyed to one year and scored in a
