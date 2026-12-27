@@ -2454,3 +2454,183 @@
     # 2.20 a unit: (9_600 - 520 x 2.20) / 12 = 704.67. Six months are 4_228.
     ia_cca_countable_income: 3483.33
     ia_cca: 704.67
+
+- name: In 2026 a full-time student of 18 is the parent on the application for the student's infant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 42
+        employment_income: 72_000
+        weekly_hours_worked_before_lsr: 40
+      student:
+        person_id: 2
+        age: 18
+        parent_1_id: 1
+        employment_income: 15_600
+        weekly_hours_worked_before_lsr: 35
+        is_full_time_student: true
+      infant:
+        person_id: 3
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [student]
+      marital_unit_3:
+        members: [infant]
+    families:
+      family:
+        members: [adult, student, infant]
+    tax_units:
+      tax_unit:
+        members: [adult, student, infant]
+    spm_units:
+      spm_unit:
+        members: [adult, student, infant]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, student, infant]
+        state_code: IA
+  output:
+    # The parent on the application is the parent of the child in care (IAC 441-170.1).
+    # Minority ends at 18 (Iowa Code 599.1), so the student applies for the infant, and
+    # the two are a family of two (Employees' Manual 13-G, page 55). Full-time school
+    # meets the need for service. The limit is 160% of the guideline: 1.6 x 21_150 =
+    # 33_840 until June and 1.6 x 21_640 = 34_624 from July. With or without the
+    # student's wages, 15_600 / 12 = 1_300 is level A (level B starts at 1_763 and is
+    # higher from July), so there is no fee. The charge, 9_600 / 12 = 800, is below the
+    # ceiling: 5 days x 2 units x 52 / 12 x 25.66 = 1_111.93. So Iowa pays 800.
+    ia_cca_activity_eligible:
+      2026-01: true
+      2026-12: true
+    ia_cca_family_size:
+      2026-01: 2
+      2026-12: 2
+    ia_cca:
+      2026-01: 800
+      2026-12: 800
+
+- name: In 2026 a full-time student of 18 and a half is the parent on the application for the student's infant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 42
+        employment_income: 72_000
+        weekly_hours_worked_before_lsr: 40
+      student:
+        person_id: 2
+        age: 18.5
+        parent_1_id: 1
+        employment_income: 15_600
+        weekly_hours_worked_before_lsr: 35
+        is_full_time_student: true
+      infant:
+        person_id: 3
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [student]
+      marital_unit_3:
+        members: [infant]
+    families:
+      family:
+        members: [adult, student, infant]
+    tax_units:
+      tax_unit:
+        members: [adult, student, infant]
+    spm_units:
+      spm_unit:
+        members: [adult, student, infant]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, student, infant]
+        state_code: IA
+  output:
+    # The same family half a year later. The amounts are those at 18: 9_600 / 12 = 800.
+    ia_cca_activity_eligible:
+      2026-01: true
+      2026-12: true
+    ia_cca_family_size:
+      2026-01: 2
+      2026-12: 2
+    ia_cca:
+      2026-01: 800
+      2026-12: 800
+
+- name: In 2026 a student's own parent needs no hours of work for the care of the student's infant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 42
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+      student:
+        person_id: 2
+        age: 18.5
+        parent_1_id: 1
+        employment_income: 15_600
+        weekly_hours_worked_before_lsr: 35
+        is_full_time_student: true
+      infant:
+        person_id: 3
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [student]
+      marital_unit_3:
+        members: [infant]
+    families:
+      family:
+        members: [adult, student, infant]
+    tax_units:
+      tax_unit:
+        members: [adult, student, infant]
+    spm_units:
+      spm_unit:
+        members: [adult, student, infant]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, student, infant]
+        state_code: IA
+  output:
+    # The student's own parent isn't the parent of the child in care, so no hours of
+    # work are asked of that parent (IAC 441-170.2(2)"b"). The student is in full-time
+    # school. The amounts are those above: 9_600 / 12 = 800.
+    ia_cca_activity_eligible:
+      2026-01: true
+      2026-12: true
+    ia_cca_family_size:
+      2026-01: 2
+      2026-12: 2
+    ia_cca:
+      2026-01: 800
+      2026-12: 800

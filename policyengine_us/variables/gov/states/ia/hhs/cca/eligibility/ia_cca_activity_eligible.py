@@ -31,9 +31,14 @@ class ia_cca_activity_eligible(Variable):
         # The head and spouse of a tax unit stand in for the parents. Someone
         # who isn't in the family doesn't need these hours.
         applies, _, _ = adults_application(person, period, parameters)
-        # A minor who isn't one applies only for the minor's own child.
+        # Where the entries show whose child is in care (from 2027), a minor
+        # applies only for the minor's own child. Elsewhere, everyone who
+        # applies counts, such as a full-time student of 18 through 2026.
+        has_own_application = spm_unit.project(
+            spm_unit("ia_cca_minor_parent_is_known", period)
+        ) & ~is_of_age(person, period, parameters)
         is_parent = (
-            (applies & is_of_age(person, period, parameters))
+            (applies & ~has_own_application)
             | person("is_tax_unit_head_or_spouse", period.this_year)
         ) & is_in_adults_family(person, period, parameters)
         # Use the pre-labor-supply-response hours to avoid a circular
