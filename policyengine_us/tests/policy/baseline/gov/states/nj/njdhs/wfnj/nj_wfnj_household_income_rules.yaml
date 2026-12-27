@@ -3300,3 +3300,18 @@
     # less 50% of 600. Without the entry a relative and a stranger look alike,
     # and the pupil exemption gives the relative the full 12 x 425.
     nj_wfnj: [4_800, 5_100]
+
+- name: A lone stepparent on SSI has no own children even when named by the child
+  period: 2026
+  input:
+    people:
+      a: {age: 45, person_id: 1, own_children_in_household: 0, receives_ssi: true, pension_income: 300}
+      a1: {age: 8, person_id: 2, parent_1_id: 1}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    # The stepparent's pension does not count. The child gets 12 x 214.
+    nj_wfnj: 2_568
