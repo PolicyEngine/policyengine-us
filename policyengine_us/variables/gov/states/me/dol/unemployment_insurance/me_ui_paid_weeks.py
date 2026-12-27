@@ -8,6 +8,8 @@ class me_ui_paid_weeks(Variable):
     that exhausts the balance. The head claims shared children first, and the
     spouse gets the allowance for paid weeks in which the head isn't paid,
     except under the terms before October 18, 2021 (me_ui_dependent_allowance).
+    A claim's paid weeks begin after its waiting week. A claim that began seven
+    or more days before January 1 is paid from the week that is open on January 1.
     Unless both filers enter unemployment_insurance_benefit_year_start_day,
     the model takes both claims to start together. Less overlap can entitle
     the family to more weeks of allowances.

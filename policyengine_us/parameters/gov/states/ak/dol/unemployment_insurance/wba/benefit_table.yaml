@@ -52,8 +52,8 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #
 # The department applies the table to new claims filed on or after Sunday,
 # January 3, 2027. Through 2026 the amounts follow a constant step, set by
-# min_amount, wage_increment and benefit_increment. In 2027 only claims that keep
-# 2026's amounts read them.
+# min_amount, wage_increment and benefit_increment. From 2027 only claims that keep
+# 2026's amounts use the result of that step.
 brackets:
   - threshold:
       2027-01-01: 2_500

@@ -781,6 +781,26 @@
     wy_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: NJ UI is outside modeled compensation before 2024
+  period: 2023
+  input:
+    state_code: NJ
+    nj_ui: 2_088
+  output:
+    modeled_state_unemployment_compensation: 0
+
+- name: NJ UI reaches total compensation from 2024
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 7_540
+    weeks_unemployed: 12
+  output:
+    # 26 weeks at $290 clear $283. With no report, 12 x $174 counts.
+    modeled_state_unemployment_compensation: 2_088
+    total_unemployment_compensation: 2_088
+
 - name: Programs added from 2026 do not count in 2025
   period: 2025
   input:
