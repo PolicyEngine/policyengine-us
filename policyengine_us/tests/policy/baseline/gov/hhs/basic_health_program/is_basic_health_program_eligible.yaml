@@ -444,3 +444,46 @@
         state_code: NY
   output:
     is_basic_health_program_eligible: [true]
+
+- name: Minnesota BHP requires income above 133 percent unless Medicaid excludes the immigrant by status
+  # 42 USC 18051(e)(1)(B) requires income that exceeds 133% of poverty.
+  # The exception covers lawfully present immigrants barred from Medicaid
+  # by status at or below 133%. Above it, both groups meet the ordinary test.
+  # Projected one-person guideline = $15,960 * 331.359 / 321.943.
+  # One cent on either side gives ratios of 1.33 +/- 0.01 / 16,426.79.
+  period: 2027
+  input:
+    people:
+      citizen_at: &citizen
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_income_level: 1.33
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      citizen_below:
+        <<: *citizen
+        medicaid_income_level: 1.32999939124
+      citizen_above:
+        <<: *citizen
+        medicaid_income_level: 1.33000060876
+      immigrant_at: &immigrant
+        <<: *citizen
+        immigration_status: TPS
+      immigrant_below:
+        <<: *immigrant
+        medicaid_income_level: 1.32999939124
+      immigrant_above:
+        <<: *immigrant
+        medicaid_income_level: 1.33000060876
+    households:
+      h1: {members: [citizen_at], state_code: MN}
+      h2: {members: [citizen_below], state_code: MN}
+      h3: {members: [citizen_above], state_code: MN}
+      h4: {members: [immigrant_at], state_code: MN}
+      h5: {members: [immigrant_below], state_code: MN}
+      h6: {members: [immigrant_above], state_code: MN}
+  output:
+    is_medicaid_immigration_status_eligible: [true, true, true, false, false, false]
+    is_basic_health_program_eligible: [false, false, true, true, true, true]

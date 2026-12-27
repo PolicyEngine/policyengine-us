@@ -1,0 +1,265 @@
+- name: Case 1, railroad retirement benefits count as unearned income.
+  # CCSP Policy Manual 2.5.2 counts "railroad retirement, private pensions, annuities".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 12_000
+  output:
+    dc_ccsp_countable_income: 1_000
+
+- name: Case 2, exclude the disability share of railroad benefits.
+  # CCSP Policy Manual 2.5.3 excludes permanent disability payments.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 12_000
+    railroad_disability_benefits: 6_000
+  output:
+    dc_ccsp_countable_income: 500
+
+- name: Case 3, A negative railroad disability component does not create DC CCSP income.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 0
+    railroad_disability_benefits: -1_200
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: Case 4, DC CCSP floors a negative railroad total at zero.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: -1_200
+    railroad_disability_benefits: 0
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: Case 5, DC CCSP excludes a nonrecurrent railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 12_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 12_000
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: Case 6, DC CCSP deducts disjoint disability and nonrecurrent railroad payments.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 18_000
+    railroad_disability_benefits: 6_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 6_000
+  output:
+    dc_ccsp_countable_income: 500
+
+- name: Case 7, A negative nonrecurrent railroad payment adds no DC CCSP income.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 0
+    dc_ccsp_nonrecurrent_railroad_benefits: -1_200
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: Case 8, DC CCSP deducts a nonrecurrent railroad award only in the year received.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+          2027: 12_000
+        dc_ccsp_nonrecurrent_railroad_benefits:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: DC
+          2027: DC
+  output:
+    dc_ccsp_countable_income:
+      2026-01: 0
+      2027-01: 1_000
+
+- name: Case 9, DC CCSP does not project a one-time railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+        dc_ccsp_nonrecurrent_railroad_benefits:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: DC
+          2027: DC
+  output:
+    # (12_000 - 12_000) / 12 = 0 in 2026. Uprating zero gives zero in 2027.
+    dc_ccsp_countable_income:
+      2026-01: 0
+      2027-01: 0
+
+- name: Case 10, DC CCSP excludes prior-year retroactive disability from projection.
+  # The same $12,000 is a disability and retroactive award. $12,000 - $12,000 = $0. Only the $0 countable base can project.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: DC, 2027: DC}
+    railroad_benefits: {2026: 12000}
+    railroad_disability_benefits: {2026: 12000, 2027: 0}
+    railroad_benefits_retroactive_lump_sum: {2026: 12000}
+  output:
+    dc_ccsp_countable_income: {2026-01: 0, 2027-01: 0}
+
+- name: Case 11, DC CCSP deducts continuing railroad disability from a projected split total once.
+  # ($18,000 - $6,000) / 12 = $1,000. SSA projects this to $1,036.19 in 2027.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: DC, 2027: DC}
+    test_railroad_annuity_part: {2026: 18_000}
+    railroad_disability_benefits: {2026: 6_000}
+  output:
+    dc_ccsp_countable_income: {2026-01: 1_000, 2027-01: 1_036.19}
+
+- name: Case 12, DC CCSP projects the countable share of the split railroad annuity.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: DC, 2025: DC}
+    test_railroad_annuity_part: {2024: 18_000}
+    railroad_disability_benefits: {2024: 6_000}
+  output:
+    dc_ccsp_countable_income: {2024-01: 1_000, 2025-01: 1_024.87}
+
+- name: Case 13, DC CCSP excludes an award reported only as a railroad lump sum.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    # CCSP Policy Manual 2.5.3 excludes nonrecurrent income.
+    # (24,000 - 12,000) / 12 = 1,000.
+    dc_ccsp_countable_income: 1_000
+
+- name: Case 14, DC CCSP deducts an award reported in both lump-sum inputs once.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 12_000
+  output:
+    dc_ccsp_countable_income: 1_000
+
+- name: Case 15, DC CCSP deducts carried-forward disability benefits from newly entered gross benefits.
+  # Manual 2.5.3 excludes permanent disability payments. The model carries the
+  # 6,000 for 2025 forward as 6,282.25 in 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annuitant:
+        age: 60
+        railroad_benefits: {2025: 12_000, 2026: 15_000}
+        railroad_disability_benefits: {2025: 6_000}
+      annuitant_with_award:
+        age: 60
+        railroad_benefits: {2025: 12_000, 2026: 18_000}
+        railroad_disability_benefits: {2025: 6_000}
+        railroad_benefits_retroactive_lump_sum: {2026: 3_000}
+    spm_units:
+      unit_1: {members: [annuitant]}
+      unit_2: {members: [annuitant_with_award]}
+    households:
+      home_1: {members: [annuitant], state_code: {2025: DC, 2026: DC}}
+      home_2: {members: [annuitant_with_award], state_code: {2025: DC, 2026: DC}}
+  output:
+    # (15,000 - 6,282.25) / 12 = 726.48, and
+    # (18,000 - 3,000 - 6,282.25) / 12 = 726.48.
+    dc_ccsp_countable_income: [726.48, 726.48]
+
+- name: Case 16, DC CCSP gives the same income when the carried-forward disability amount is entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: DC, 2026: DC}
+    age: 60
+    railroad_benefits: {2025: 12_000, 2026: 15_000}
+    railroad_disability_benefits: {2025: 6_000, 2026: 6_282.25}
+  output:
+    # (15,000 - 6,282.25) / 12 = 726.48.
+    dc_ccsp_countable_income: 726.48
+
+- name: Case 17, DC CCSP deducts carried-forward disability benefits from newly entered parts of the gross.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: DC, 2026: DC}
+    test_railroad_annuity_part: {2025: 12_000, 2026: 15_000}
+    railroad_disability_benefits: {2025: 6_000}
+  output:
+    dc_ccsp_countable_income: 726.48
+
+- name: Case 18, DC CCSP deducts this year's disability amount when the gross amount is projected.
+  # The model projects the 2025 gross of 12,000 to 12,564.50 and the 2025
+  # disability amount of 6,000 to 6,282.25.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_less:
+        age: 60
+        railroad_benefits: {2025: 12_000}
+        railroad_disability_benefits: {2025: 6_000, 2026: 3_000}
+      enters_nothing:
+        age: 60
+        railroad_benefits: {2025: 12_000}
+        railroad_disability_benefits: {2025: 6_000}
+      enters_more:
+        age: 60
+        railroad_benefits: {2025: 12_000}
+        railroad_disability_benefits: {2025: 6_000, 2026: 8_000}
+    spm_units:
+      unit_1: {members: [enters_less]}
+      unit_2: {members: [enters_nothing]}
+      unit_3: {members: [enters_more]}
+    households:
+      home_1: {members: [enters_less], state_code: {2025: DC, 2026: DC}}
+      home_2: {members: [enters_nothing], state_code: {2025: DC, 2026: DC}}
+      home_3: {members: [enters_more], state_code: {2025: DC, 2026: DC}}
+  output:
+    # (12,564.50 - 3,000) / 12 = 797.04, (12,564.50 - 6,282.25) / 12 = 523.52
+    # and (12,564.50 - 8,000) / 12 = 380.38. The second annuitant gets the same
+    # income in Case 19, where no one else enters an amount for 2026.
+    dc_ccsp_countable_income: [797.04, 523.52, 380.38]
+
+- name: Case 19, DC CCSP projects the disability share when no one enters this year's amounts.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: DC, 2026: DC}
+    age: 60
+    railroad_benefits: {2025: 12_000}
+    railroad_disability_benefits: {2025: 6_000}
+  output:
+    # (12,564.50 - 6,282.25) / 12 = 523.52.
+    dc_ccsp_countable_income: 523.52
