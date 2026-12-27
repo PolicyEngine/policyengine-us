@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
+    deductible_child_care,
+    stepparent_pays_child_care,
+)
 
 
 # Amounts are stored in single precision, so an exact dollar can land a few
@@ -99,8 +103,16 @@ class nd_tanf(Variable):
         return _payment(spm_unit, period, parameters)
 
     def formula_2026_04_01(spm_unit, period, parameters):
-        # The care cost lowers the income used for the grant, not for the
-        # income test, and only when CCAP pays no part of it.
-        expenses = max_(spm_unit("nd_tanf_work_child_care_expenses", period), 0)
-        no_ccap = spm_unit("nd_ccap", period) <= 0
-        return _payment(spm_unit, period, parameters, where(no_ccap, expenses, 0))
+        # The care cost lowers the income used for the grant, not for the income test.
+        # What a stepparent pays is off already, in nd_tanf_stepparent_income.
+        person = spm_unit.members
+        stepparent_pays = stepparent_pays_child_care(
+            person,
+            period,
+            person("nd_tanf_is_stepparent", period),
+            person("nd_tanf_is_outside_household", period),
+        )
+        expenses = where(
+            spm_unit.any(stepparent_pays), 0, deductible_child_care(spm_unit, period)
+        )
+        return _payment(spm_unit, period, parameters, expenses)
