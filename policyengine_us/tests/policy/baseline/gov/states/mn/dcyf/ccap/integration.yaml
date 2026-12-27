@@ -815,3 +815,43 @@
       2026-09: 0  # No benefit while income ineligible.
       2026-10: 686.83
       2026-11: 686.83
+
+- name: Case E, a registration fee paid in November 2024 isn't paid again in December.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+        childcare_hours_per_day: 3
+        childcare_hours_per_week: 12
+        mn_ccap_provider_type:
+          2024-11: CHILD_CARE_CENTER
+          2024-12: CHILD_CARE_CENTER
+        mn_ccap_quality_rating:
+          2024-11: ACCREDITED_OR_3STAR
+          2024-12: ACCREDITED_OR_3STAR
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mn_ccap_eligible:
+          2024-11: true
+          2024-12: true
+        mn_ccap_copay:
+          2024-11: 0
+          2024-12: 0
+        mn_ccap_registration_fee:
+          2024-11: 50
+        spm_unit_pre_subsidy_childcare_expenses: 3_232.32  # 269.36/month
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+        county: AITKIN_COUNTY_MN
+  output:
+    # Care is 269.36 a month, as in Case 17. November adds the 50 fee.
+    mn_ccap:
+      2024-11: 319.36
+      2024-12: 269.36

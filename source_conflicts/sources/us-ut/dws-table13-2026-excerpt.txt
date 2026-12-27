@@ -1,0 +1,10 @@
+Source: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_13_-_Special_Needs_CC_Monthly_Tiered_Participation_Maximum.htm
+Retrieved: 2026-12-01
+Source SHA-256: a0eb524ea833e225efe1db40f6fba7ee5c764ef39a37d3700b5684c3410ffcf0
+Extraction: HTML table cells, whitespace normalized; selected rows.
+
+Table 13 - Special Needs Child Care Monthly Tiered Participation Maximum
+Table Effective: October 1, 2026
+Center - Licensed | Tier 1 = 1 - 14.9 1 - 64.6 monthly | 64.6 | 459 | 459 | 459 | 459 | 459 | 459
+Tier 2 = 15 - 22.9 64.7 – 99.3 monthly | 99.3 | 705 | 705 | 705 | 705 | 705 | 705
+Tier 3 = 23 - 31 .9 98.4 – 138.3 monthly | 138.3 | 981 | 981 | 981 | 981 | 981 | 981

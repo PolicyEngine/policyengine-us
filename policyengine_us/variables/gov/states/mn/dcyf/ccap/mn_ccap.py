@@ -1,6 +1,16 @@
 from policyengine_us.model_api import *
 
 
+def _with_registration_fee(spm_unit, subsidy, period):
+    # A registration payment applies only in the month it was entered
+    # (Minnesota CCAP Policy Manual section 9.3.6).
+    fee_name = "mn_ccap_registration_fee"
+    registration_fee = spm_unit(fee_name, period)
+    if has_input_for_period(spm_unit.simulation, fee_name, period):
+        return subsidy + registration_fee
+    return subsidy
+
+
 class mn_ccap(Variable):
     value_type = float
     entity = SPMUnit
@@ -22,7 +32,7 @@ class mn_ccap(Variable):
             expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
             capped = min_(expenses, spm_unit.sum(max_rate))
             subsidy = max_(capped - spm_unit("mn_ccap_copay", period), 0)
-            return subsidy + spm_unit("mn_ccap_registration_fee", period)
+            return _with_registration_fee(spm_unit, subsidy, period)
         charge = person("mn_ccap_childcare_charge", period)
         has_charge = charge >= 0
         capped_charges = spm_unit.sum(where(has_charge, min_(charge, max_rate), 0))
@@ -51,7 +61,4 @@ class mn_ccap(Variable):
         capped_expenses = capped_charges + min_(unassigned_expenses, unassigned_caps)
         copay = spm_unit("mn_ccap_copay", period)
         subsidy = max_(capped_expenses - copay, 0)
-        # The program also pays the provider's registration fee on the family's
-        # behalf, where charged (optional input, default $0).
-        registration_fee = spm_unit("mn_ccap_registration_fee", period)
-        return subsidy + registration_fee
+        return _with_registration_fee(spm_unit, subsidy, period)
