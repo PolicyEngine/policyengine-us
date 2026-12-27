@@ -180,7 +180,7 @@
     # 0.8 * (5,000 + 4,375) = 7,500, which equals the annual cap.
     il_scretd_deferral_amount: 7_500
 
-- name: An owner with zero home equity cannot defer any property tax.
+- name: One dollar of home equity supports a deferral of 80 cents.
   period: 2026
   input:
     people:
@@ -188,7 +188,7 @@
         age: 70
         employment_income: 50_000
         real_estate_taxes: 10_000
-        home_equity: 0
+        home_equity: 1
     tax_units:
       tax_unit:
         members: [person1]
@@ -199,7 +199,8 @@
         tenure_type: OWNED_WITH_MORTGAGE
   output:
     il_scretd_eligible: true
-    il_scretd_deferral_amount: 0
+    # min(10,000, 7,500, 1 * 0.8) = 0.80
+    il_scretd_deferral_amount: 0.80
 
 - name: Negative home equity cannot produce a negative deferral.
   period: 2026
@@ -221,3 +222,78 @@
   output:
     # No positive equity is available to secure a deferral.
     il_scretd_deferral_amount: 0
+
+# home_equity is 0 when nobody enters it, so 0 leaves the limit out.
+- name: An outright owner who enters no home equity gets the annual maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    il_scretd_deferral_amount: 7_500
+
+- name: A dependent's home equity does not raise the limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: 1_000
+      child:
+        age: 12
+        home_equity: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1, child]
+    households:
+      household:
+        members: [person1, child]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # min(10,000, 7,500, 1,000 * 0.8) = 800
+    il_scretd_deferral_amount: 800
+
+- name: One family's home equity does not limit another family's deferral.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: 1_000
+      person2:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+      household2:
+        members: [person2]
+        state_code: IL
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    # The second family enters no equity, so only the annual maximum applies.
+    il_scretd_deferral_amount: [800, 7_500]

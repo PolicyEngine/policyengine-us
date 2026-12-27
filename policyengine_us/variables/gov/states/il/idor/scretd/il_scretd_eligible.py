@@ -21,8 +21,8 @@ class il_scretd_eligible(Variable):
         # 320 ILCS 30/2(a) and (f) require an owned, qualifying homestead.
         # Tenure proxies ownership; occupancy history, insurance, title
         # details and delinquent tax restrictions are not modeled.
+        # A household that enters no tenure counts as owning, because the
+        # property taxes are entered as this person's own.
         tenure = tax_unit.household("tenure_type", period)
-        owns_home = (tenure == TenureType.OWNED_OUTRIGHT) | (
-            tenure == TenureType.OWNED_WITH_MORTGAGE
-        )
-        return age_eligible & income_eligible & owns_home
+        not_renting = tenure != TenureType.RENTED
+        return age_eligible & income_eligible & not_renting

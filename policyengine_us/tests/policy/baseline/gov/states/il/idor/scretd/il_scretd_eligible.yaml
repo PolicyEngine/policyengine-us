@@ -97,3 +97,23 @@
         tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_eligible: false
+
+- name: Senior who enters no tenure counts as an owner.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+  output:
+    il_scretd_eligible: true
+    il_scretd_deferral_amount: 7_500
