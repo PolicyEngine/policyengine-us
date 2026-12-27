@@ -789,3 +789,93 @@
     # $61,000.35 + $4,999.66 + $8,255.99 = 12 * $6,188.
     # Six months at $1,340 less $424 gives $5,496.
     il_ccap: 5496
+
+- name: Case 24, Two applicants at the limit and one cent above it.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, employment_income: 56253.6, is_tax_unit_head_or_spouse: true}
+      partner0: {age: 36, employment_income: 18002.4, is_tax_unit_head_or_spouse: true}
+      child10: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child20: {age: 2, is_tax_unit_dependent: true}
+      parent1: {age: 35, employment_income: 56253.6, is_tax_unit_head_or_spouse: true}
+      partner1: {age: 36, employment_income: 18002.41, is_tax_unit_head_or_spouse: true}
+      child11: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child21: {age: 2, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent0, partner0, child10, child20]}
+      unit1: {members: [parent1, partner1, child11, child21]}
+    tax_units:
+      claim0: {members: [parent0, partner0, child10, child20]}
+      claim1: {members: [parent1, partner1, child11, child21]}
+    households:
+      home0: {members: [parent0, partner0, child10, child20], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, child11, child21], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $56,253.60 + $18,002.40 = 12 * $6,188. One more cent ends eligibility.
+    # Six months at $1,340 less $424 gives $5,496.
+    il_ccap: [5496, 0]
+
+- name: Case 25, Enrolled at the listed limit and one cent above it.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, employment_income: 98923.95, is_tax_unit_head_or_spouse: true}
+      partner0: {age: 36, employment_income: 10000.05, is_tax_unit_head_or_spouse: true}
+      child10: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child20: {age: 2, is_tax_unit_dependent: true}
+      parent1: {age: 35, employment_income: 98923.95, is_tax_unit_head_or_spouse: true}
+      partner1: {age: 36, employment_income: 10000.06, is_tax_unit_head_or_spouse: true}
+      child11: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child21: {age: 2, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent0, partner0, child10, child20], il_ccap_enrolled: true}
+      unit1: {members: [parent1, partner1, child11, child21], il_ccap_enrolled: true}
+    tax_units:
+      claim0: {members: [parent0, partner0, child10, child20]}
+      claim1: {members: [parent1, partner1, child11, child21]}
+    households:
+      home0: {members: [parent0, partner0, child10, child20], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, child11, child21], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $108,924 = 12 * $9,077. The listed limit gives 6 * ($1,340 - $520).
+    il_ccap: [4920, 0]
+
+- name: Case 26, Nonparent partner counts in the shared unit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64255.76, is_tax_unit_head_or_spouse: true, person_id: 1}
+      partner: {age: 36, employment_income: 10000.24, is_tax_unit_head_or_spouse: true, person_id: 2}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      child2: {age: 2, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 99}
+    spm_units:
+      unit: {members: [parent, partner, child1, child2]}
+    tax_units:
+      claim: {members: [parent, child1, child2]}
+      separate: {members: [partner]}
+    households:
+      home: {members: [parent, partner, child1, child2], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Counting both adults gives $74,256 for four, exactly the limit.
+    # Six months at $1,340 less $424 gives $5,496.
+    il_ccap: 5496
+
+- name: Case 27, Income and guideline entered for the parent and two children.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64255.76, is_tax_unit_head_or_spouse: true, person_id: 1}
+      partner: {age: 36, employment_income: 10000.24, is_tax_unit_head_or_spouse: true, person_id: 2}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      child2: {age: 2, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 99}
+    spm_units:
+      unit: {members: [parent, partner, child1, child2], il_ccap_countable_income: {2026-07: 5354.65, 2026-08: 5354.65, 2026-09: 5354.65, 2026-10: 5354.65, 2026-11: 5354.65, 2026-12: 5354.65}, il_ccap_fpg: {2026-07: 2276.67, 2026-08: 2276.67, 2026-09: 2276.67, 2026-10: 2276.67, 2026-11: 2276.67, 2026-12: 2276.67}}
+    tax_units:
+      claim: {members: [parent, child1, child2]}
+      separate: {members: [partner]}
+    households:
+      home: {members: [parent, partner, child1, child2], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # For three, $5,354.65 exceeds the rounded $5,123 limit.
+    il_ccap: 0
