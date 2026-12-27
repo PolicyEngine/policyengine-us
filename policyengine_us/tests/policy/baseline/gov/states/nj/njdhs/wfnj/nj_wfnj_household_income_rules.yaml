@@ -3315,3 +3315,29 @@
   output:
     # The stepparent's pension does not count. The child gets 12 x 214.
     nj_wfnj: 2_568
+
+- name: One adult's zero count does not change another family's parent link
+  period: 2026
+  input:
+    people:
+      a: {age: 45, person_id: 1, own_children_in_household: 0, receives_ssi: true, pension_income: 300}
+      a1: {age: 8, person_id: 2, parent_1_id: 1}
+      b: {age: 45, person_id: 3, receives_ssi: true, pension_income: 300}
+      b1: {age: 8, person_id: 4, parent_1_id: 3}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # Only the second adult's pension counts, reducing 12 x 214 by 300.
+    nj_wfnj: [2_568, 2_268]

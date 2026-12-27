@@ -31,7 +31,10 @@ def no_own_children(person, year):
         return person.filled_array(False)
     zero = person(name, year) == 0
     # A sparse situation fills every omitted row with the same zero.
-    people = (getattr(sim, "situation_input", None) or {}).get("people", {})
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
     if not people:
         return zero
     entered = []
@@ -63,8 +66,8 @@ class nj_wfnj_family_settled(Variable):
       years younger, apart from the spouse. Spouses at least 12 years apart
       also need a child whose ids name both. Ids can also name a stepparent, so
       a count of zero leaves the grant unchanged unless an id names another
-      parent at home. With two married adults,
-      each of a married couple needs the count, without stepchildren. Without
+      parent at home. For married adults,
+      each spouse needs the count, without stepchildren. Without
       these entries, one adult or a couple with children is enough if neither
       gets SSI and the rules can only raise the grant. Each child also has to be on
       a tax return of one of these adults, or an id or count has to show their
@@ -112,15 +115,17 @@ class nj_wfnj_family_settled(Variable):
         unit = person.spm_unit.reference_entity.members_entity_id
         parent_outside = person.filled_array(False)
         adult_named = person.filled_array(False)
+        parent_home = person.filled_array(False)
         zero_children = no_own_children(person, year)
         other_parent = person.filled_array(False)
         for parent in co_resident_parent_indices(person, year):
             named = parent >= 0
             here = unit[parent] == unit
+            parent_home = parent_home | (named & here)
             adult_named = adult_named | (named & here & ~child[parent])
-            other_parent = other_parent | (named & here & ~child[parent] & ~zero_children[parent])
-        zero_children = no_own_children(person, year)
-        other_parent = person.filled_array(False)
+            other_parent = other_parent | (
+                named & here & ~child[parent] & ~zero_children[parent]
+            )
             parents = parents + (named & here & ~child[parent])
             parent_outside = parent_outside | (named & ~here)
         one_home = ~spm_unit.any(child & parent_outside)
@@ -168,7 +173,9 @@ class nj_wfnj_family_settled(Variable):
         on_adults_return = (tax_unit == first_return) | (tax_unit == last_return)
         related = person("is_related_to_head_or_spouse", year)
         may_be_strangers = spm_unit.any(
-            child & (parents == 0) & (~on_adults_return | with_ids | ~related)
+            child
+            & (parents == 0)
+            & (~on_adults_return | (with_ids & ~parent_home) | ~related)
         )
         may_raise = (
             one_home
@@ -240,7 +247,9 @@ class nj_wfnj_family_settled(Variable):
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
         # A stepparent can be the only adult named by the child.
-        lone_stepparent = spm_unit.any(~child & zero_children) & ~spm_unit.any(child & other_parent)
+        lone_stepparent = spm_unit.any(~child & zero_children) & ~spm_unit.any(
+            child & other_parent
+        )
         parent_unclear = parent_unclear | lone_stepparent
         settled = (may_lower | may_raise) & ~parent_unclear
         return settled & ~spm_unit.any(hours_unknown | school_unknown)

@@ -52,7 +52,9 @@ def entered_by_month(person, period, total, amount):
     exact = stored.astype(np.float64)
     cent = np.round(exact, 2)
     is_whole_cent = np.abs(exact - cent) <= np.spacing(np.abs(stored)) / 2
-    return np.where(is_whole_cent & ~uniform, np.round(cent * MONTHS_IN_YEAR, 2), yearly(amount))
+    return np.where(
+        is_whole_cent & ~uniform, np.round(cent * MONTHS_IN_YEAR, 2), yearly(amount)
+    )
 
 
 def whole_cents(person, period, total, sources):
