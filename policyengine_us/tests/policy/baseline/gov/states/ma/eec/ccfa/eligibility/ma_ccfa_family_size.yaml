@@ -327,3 +327,27 @@
     ma_ccfa_family_size: [3, 3]
     ma_ccfa_countable_income: {2026-10: [12_205, 12_205]}
     ma_ccfa_income_eligible: {2026-10: [false, false]}
+
+- name: Reporting parent status in one household leaves another parent's child count intact.
+  # The second household's unrelated filer is not a parent under 606 CMR 10.02.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 34, is_parent: true}
+      dependent: {age: 3}
+      parent: {age: 35, own_children_in_household: 1}
+      child: {age: 3}
+      roommate: {age: 40}
+    tax_units:
+      first: {members: [caregiver, dependent]}
+      second: {members: [parent, child]}
+      other: {members: [roommate]}
+    spm_units:
+      alone: {members: [caregiver, dependent]}
+      shared: {members: [parent, child, roommate]}
+    households:
+      first: {members: [caregiver, dependent], state_code: MA}
+      second: {members: [parent, child, roommate], state_code: MA}
+  output:
+    ma_ccfa_family_size: [2, 2]
+    ma_ccfa_is_parent: [true, false, true, false, false]

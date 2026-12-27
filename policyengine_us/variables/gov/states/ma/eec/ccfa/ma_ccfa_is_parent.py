@@ -33,6 +33,10 @@ class ma_ccfa_is_parent(Variable):
         parent = (linked_child_count(person, period, child) > 0) | unlinked_parent(
             person, period
         )
+        # An is_parent input in another household can mask this child count.
+        parent |= person("own_children_in_household", period) > linked_child_count(
+            person, period
+        )
         filer = person("is_tax_unit_head_or_spouse", period) & ~dependent
         caregiver = parent | (filer & person.tax_unit.any(child))
 
