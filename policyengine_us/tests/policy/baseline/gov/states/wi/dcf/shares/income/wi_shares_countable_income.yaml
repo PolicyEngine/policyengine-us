@@ -303,3 +303,43 @@
         state_code: WI
   output:
     wi_shares_countable_income: 2_000
+
+- name: Case 15, Wisconsin counts a dated railroad award in the receipt month.
+  # All $12,000 is income in January. February has $0.
+  period: 2026-01
+  input:
+    state_code: WI
+    railroad_benefits: 12000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    railroad_benefits_lump_sum_received: {2026-01: 12_000}
+  output:
+    wi_shares_countable_income: {2026-01: 12000, 2026-02: 0}
+
+- name: Case 16, Wisconsin deducts a railroad recovery in the withholding month.
+  period: 2026-07
+  input:
+    state_code: {2026: WI}
+    railroad_benefits: {2026: 12_000}
+    railroad_benefits_overpayment_withheld: {2026-07: 100}
+  output:
+    wi_shares_countable_income: {2026-07: 900, 2026-08: 1_000}
+
+- name: Case 17, a negative dated entry does not create Wisconsin Shares income.
+  period: 2026-01
+  input:
+    state_code: WI
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    railroad_benefits_lump_sum_received: {2026-01: 12_000, 2026-02: -6_000}
+  output:
+    wi_shares_countable_income: {2026-01: 12_000, 2026-02: 0, 2026-03: 0}
+
+- name: Case 18, Wisconsin leaves out a railroad award without a receipt month.
+  period: 2026-01
+  input:
+    state_code: WI
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    # (24,000 - 12,000) / 12 = 1,000 every month.
+    wi_shares_countable_income: {2026-01: 1_000, 2026-12: 1_000}

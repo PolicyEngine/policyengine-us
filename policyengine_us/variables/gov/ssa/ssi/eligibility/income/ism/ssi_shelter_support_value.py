@@ -5,6 +5,13 @@ class ssi_shelter_support_value(Variable):
     value_type = float
     entity = Person
     label = "Actual monthly value of shelter support received for SSI ISM purposes"
+    documentation = (
+        "The actual monthly value of shelter that others pay for, entered to "
+        "show that it is below SSI's presumed maximum value. An eligible "
+        "couple has one value (20 CFR 416.1147(c)): enter the couple's whole "
+        "amount for either spouse or for both. If the two entries differ, "
+        "the larger one counts for the couple."
+    )
     unit = USD
     definition_period = MONTH
     reference = (
