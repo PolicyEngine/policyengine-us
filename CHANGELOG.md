@@ -1,3 +1,12 @@
+## [2.286.24] - 2026-12-27
+
+### Fixed
+
+- Require a dependent child for South Dakota TANF, so pregnancy alone no longer qualifies.
+- Count each family’s share of non-home real estate equity toward the South Dakota TANF resource limit.
+- Indiana again gives the $1,500 additional exemption ($3,000 for a newborn from 2023) to a married person who files separately and claims the child of the spouse they live with. A widowed person under 62 can now enter which part of a federal civil service pension is inherited (`in_civil_service_survivor_annuity`), and only that part is deducted. Zero means that the whole pension is the person's own. Without the entry the whole pension still counts as inherited. If it is the person's own, state and county tax is then too low, by $795.20 in 2026 in Marion County and by up to $952 in Randolph County, or $996.80 there in 2022.
+
+
 ## [2.286.23] - 2026-12-27
 
 ### Fixed
