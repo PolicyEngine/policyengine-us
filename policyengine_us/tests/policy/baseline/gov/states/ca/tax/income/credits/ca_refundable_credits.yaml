@@ -1,0 +1,35 @@
+- name: San Francisco Working Families Credit is included in tax year 2024
+  period: 2024
+  input: &sf_family
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        ssn_card_type: CITIZEN
+        employment_income: 36_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    eitc_eligible: true
+    # SFHSA's 2024 application provides up to $250 for eligible families.
+    ca_refundable_credits: 250
+    ca_sf_wftc: 250
+
+- name: San Francisco Working Families Credit is unavailable in tax year 2026
+  period: 2026
+  input: *sf_family
+  output:
+    eitc_eligible: true
+    # SFHSA confirms the city credit ended. Wages exceed the 2026 CalEITC limit.
+    ca_refundable_credits: 0
+    ca_sf_wftc: 0

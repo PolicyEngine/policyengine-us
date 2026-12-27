@@ -7,5 +7,5 @@ class hud_unearned_income(Variable):
     label = "HUD unearned income"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/5.609"
+    reference = "https://www.ecfr.gov/current/title-24/section-5.609"
     adds = "gov.hud.annual_income.sources.unearned"

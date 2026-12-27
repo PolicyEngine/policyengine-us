@@ -1,0 +1,58 @@
+description: Connecticut assigns these towns to the Northwest region under the Care 4 Kids program.
+values:
+  2020-01-01:
+    - BARKHAMSTED
+    # Spelling used in the 2026 schedule for Barkhamsted.
+    - BARKHAMSTEAD
+    - BEACON FALLS
+    - BETHEL
+    - BETHLEHEM
+    - BRIDGEWATER
+    - BROOKFIELD
+    - CANAAN
+    - CHESHIRE
+    - COLEBROOK
+    - CORNWALL
+    - DANBURY
+    - GOSHEN
+    - HARTLAND
+    - HARWINTON
+    - KENT
+    - LITCHFIELD
+    - MIDDLEBURY
+    - MORRIS
+    - NAUGATUCK
+    - NEW FAIRFIELD
+    - NEW HARTFORD
+    - NEW MILFORD
+    - NEWTOWN
+    - NORFOLK
+    - NORTH CANAAN
+    - OXFORD
+    - PROSPECT
+    - REDDING
+    - RIDGEFIELD
+    - ROXBURY
+    - SALISBURY
+    - SHARON
+    - SHERMAN
+    - SOUTHBURY
+    - THOMASTON
+    - TORRINGTON
+    - WARREN
+    - WASHINGTON
+    - WATERBURY
+    - WATERTOWN
+    - WINCHESTER
+    - WOLCOTT
+    - WOODBURY
+
+metadata:
+  unit: list
+  period: year
+  label: Connecticut C4K Northwest region towns
+  reference:
+    - title: Care 4 Kids Payment Rate Table effective January 1, 2015
+      href: https://www.ctcare4kids.com/wp-content/uploads/2014/12/Payment-Rate-Table-2015.pdf#page=2
+    - title: Care 4 Kids Weekly Payment Rates effective January 1, 2026
+      href: https://www.ctcare4kids.com/wp-content/uploads/2025/12/Care-4-Kids-Weekly-Payment-Rates-1.1.26.pdf#page=3

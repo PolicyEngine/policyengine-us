@@ -1,0 +1,153 @@
+# K.S.A. 79-32,111c(b) limits the child and dependent care credit to Kansas
+# income tax. K.S.A. 79-32,271(e) applies the food sales tax credit, for 2015
+# through 2024, after all other credits and never refunds it. Form K-40 orders
+# them as line 14 (care), line 17 (EITC) and line 18 (food sales tax).
+# https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0111c.html
+# https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0271.html
+# https://www.ksrevenue.gov/pdf/ip24.pdf#page=8
+
+- name: The care credit is $300 unless Kansas tax is lower
+  period: 2025
+  input:
+    state_code: {2025: [KS, KS, KS, KS]}
+    ks_cdcc_potential: [300, 300, 300, 300]
+    ks_income_tax_before_credits: [0, 100, 300, 500]
+    ks_total_eitc: [0, 0, 0, 0]
+  output:
+    ks_cdcc: [0, 100, 300, 300]
+    ks_non_refundable_credits: [0, 100, 300, 300]
+    ks_income_tax_before_refundable_credits: [0, 0, 0, 200]
+
+- name: The care credit comes before the EITC, and the unused EITC is refunded
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: {2025: [KS, KS, KS]}
+    ks_cdcc_potential: [300, 300, 300]
+    ks_income_tax_before_credits: [200, 500, 900]
+    ks_total_eitc: [400, 400, 400]
+  output:
+    ks_cdcc: [200, 300, 300]
+    ks_nonrefundable_eitc: [0, 200, 400]
+    ks_refundable_eitc: [400, 200, 0]
+    ks_non_refundable_credits: [200, 500, 700]
+    ks_income_tax: [-400, -200, 200]
+
+- name: The food sales tax credit uses only the tax left after the care credit and the EITC
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: {2024: [KS, KS, KS, KS, KS]}
+    ks_fstc_potential: [250, 250, 250, 250, 250]
+    ks_cdcc_potential: [100, 100, 100, 100, 100]
+    ks_total_eitc: [200, 200, 200, 200, 200]
+    ks_income_tax_before_credits: [0, 250, 400, 550, 700]
+  output:
+    ks_cdcc: [0, 100, 100, 100, 100]
+    ks_nonrefundable_eitc: [0, 150, 200, 200, 200]
+    ks_fstc: [0, 0, 100, 250, 250]
+    ks_non_refundable_credits: [0, 250, 400, 550, 550]
+    ks_income_tax: [-200, -50, 0, 0, 150]
+
+- name: The 2021 food sales tax credit is limited to tax
+  period: 2021
+  input:
+    state_code: {2021: [KS, KS]}
+    ks_fstc_potential: [125, 125]
+    ks_income_tax_before_credits: [50, 200]
+    ks_cdcc_potential: [0, 0]
+    ks_total_eitc: [0, 0]
+  output:
+    ks_fstc: [50, 125]
+
+- name: The food sales tax credit ended after 2024, so it reduces no 2025 tax
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: {2025: KS}
+    ks_fstc_potential: 125
+    ks_cdcc_potential: 150
+    ks_total_eitc: 200
+    ks_income_tax_before_credits: 500
+  output:
+    ks_fstc: 0
+    ks_non_refundable_credits: 350
+    ks_income_tax_before_refundable_credits: 150
+
+- name: A retiree with no Kansas tax gets no food sales tax credit
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 60
+        employment_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KS
+  output:
+    ks_income_tax_before_credits: 0
+    ks_fstc_potential: 125
+    ks_fstc: 0
+
+- name: A single parent of three whose Kansas tax is below the care credit
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 24_650
+      child1:
+        age: 4
+      child2:
+        age: 6
+      child3:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+        premium_tax_credit: 0
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        snap: 0
+        tanf: 0
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: KS
+  output:
+    # Federal tax is 10% of $24,650 - $23,625 = $102.50, which limits the
+    # federal credit ($6,000 x 30% = $1,800). Kansas's share is half of that.
+    cdcc: 102.5
+    ks_cdcc_potential: 51.25
+    # Kansas deducts $6,180, exempts $11,480 + 3 x $2,320, and taxes the last
+    # $30 at 5.2%.
+    ks_taxable_income: 30
+    ks_income_tax_before_credits: 1.56
+    ks_cdcc: 1.56
+
+- name: A reform that swaps the two credits also swaps their limits
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    gov.states.ks.tax.income.credits.nonrefundable_before_eitc: [ks_fstc]
+    gov.states.ks.tax.income.credits.nonrefundable_after_eitc: [ks_cdcc]
+    state_code: {2024: KS}
+    ks_fstc_potential: 125
+    ks_cdcc_potential: 300
+    ks_total_eitc: 200
+    ks_income_tax_before_credits: 500
+  output:
+    ks_fstc: 125
+    ks_nonrefundable_eitc: 200
+    # $500 - $125 - $200 = $175 of tax is left for the care credit.
+    ks_cdcc: 175
+    ks_non_refundable_credits: 500
+    ks_income_tax_before_refundable_credits: 0

@@ -1,0 +1,13 @@
+description: Washington sets this minimum age in years for the school-age reimbursement rate when a child attends kindergarten or school under the Working Connections Child Care program.
+values:
+  2023-07-01: 5
+
+metadata:
+  unit: year
+  period: year
+  label: Washington WCCC school-age minimum age in years
+  reference:
+    - title: WAC 110-15-0200(1), Daily child care rates for licensed or certified child care centers and DCYF contracted seasonal day camps
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0200
+    - title: WAC 110-15-0205(2), Daily child care rates for licensed or certified family home child care providers
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0205

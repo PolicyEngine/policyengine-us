@@ -21,3 +21,41 @@
     # ALLEGANY_COUNTY_MD, so this must equal the Allegany baseline above.
     # Before the fix this raised ParameterNotFoundError instead of computing.
     md_flat_rate_county_tax: 909
+
+# Maryland Comptroller's December 22, 2025 Tax Alert, Section II.B:
+# https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf#page=2
+- name: Allegany County's increased flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code_str: MD
+    county_str: ALLEGANY_COUNTY_MD
+    md_taxable_income: 30_000
+  output:
+    # 3.20% * 30,000 = 960
+    md_flat_rate_county_tax: 960
+    md_applicable_local_tax_rate: 0.032
+
+- name: Kent County's prior flat rate (2025)
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    state_code_str: MD
+    county_str: KENT_COUNTY_MD
+    md_taxable_income: 30_000
+  output:
+    # 3.20% * 30,000 = 960
+    md_flat_rate_county_tax: 960
+    md_applicable_local_tax_rate: 0.032
+
+- name: Kent County's increased flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code_str: MD
+    county_str: KENT_COUNTY_MD
+    md_taxable_income: 30_000
+  output:
+    # 3.30% * 30,000 = 990
+    md_flat_rate_county_tax: 990
+    md_applicable_local_tax_rate: 0.033

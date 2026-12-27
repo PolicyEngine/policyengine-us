@@ -1,0 +1,241 @@
+"""Basic Health Program income limits, compared to the cent."""
+
+import numpy as np
+
+from policyengine_us.model_api import add, max_, min_, tax_unit_non_dep_add, where
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    medicaid_claiming_tax_unit_value,
+    medicaid_external_claimed_sum,
+)
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+
+# An income added again is the stored one if the two differ by less than this.
+STORED_ERROR = 0.1
+# Stands in for an income whose cents the entries don't settle.
+UNSETTLED = 1e9
+
+
+def cents(amount, side):
+    """The cents behind a stored 32-bit amount, in 64 bits.
+
+    Side -1 gives the lowest and side 1 the highest amount that fits. From
+    $131,072 a stored step is wider than a cent, so several cents can fit. An
+    amount in fractions of a cent, such as half of the self-employment tax,
+    counts as it is or to the nearest cent.
+    """
+    stored = np.asarray(amount).astype(np.float32)
+    reach = np.spacing(np.abs(stored)).astype(np.float64) / 2
+    edge = side * stored.astype(np.float64) + reach
+    whole = np.floor(np.round(edge * 100, 6)) / 100
+    fraction = max_(edge, side * np.round(side * edge, 2))
+    return side * where(edge - whole <= 2 * reach, whole, fraction)
+
+
+def yearly(person, period, name, side):
+    """A person's yearly amount, added in cents where it sums other entries."""
+    stored = add(person, period, [name])
+    parts = person.entity.get_variable(name, check_existence=True).adds
+    if has_input_for_period(person.simulation, name, period):
+        return cents(stored, side)
+    if name == "irs_employment_income":
+        wages = cents(person("employment_income", period), side)
+        deducted = cents(person("pre_tax_contributions", period), -side)
+        pickup = cents(person("md_famli_employer_pickup", period), side)
+        total = max_(wages - deducted, 0) + pickup
+    elif isinstance(parts, list):
+        total = sum(yearly(person, period, part, side) for part in parts)
+    else:
+        return cents(stored, side)
+    return where(np.abs(total - stored) < STORED_ERROR, total, cents(stored, side))
+
+
+def capital_loss_deduction(tax_unit, period, parameters, gains, side):
+    """The capital losses that 26 USC 1211(b) allows, added again in cents.
+
+    Losses count up to the filers' gains and then up to a yearly limit, as in
+    capital_losses_allowed_against_gains and limited_capital_loss. Those two are
+    differences of stored sums, so they can miss a cent. Entered amounts stay.
+    """
+    person = tax_unit.members
+    irs = parameters(period).gov.irs
+    if "capital_gains" not in irs.gross_income.sources:
+        return 0
+
+    def entered_or(name, amount):
+        entered = has_input_for_period(tax_unit.simulation, name, period)
+        return cents(tax_unit(name, period), side) if entered else amount
+
+    if has_input_for_period(tax_unit.simulation, "capital_losses", period):
+        losses = cents(person("capital_losses", period), side)
+    else:
+        losses = max_(-yearly(person, period, "capital_gains", -side), 0)
+    losses = tax_unit.sum(~person("is_tax_unit_dependent", period) * losses)
+    against_gains = entered_or(
+        "capital_losses_allowed_against_gains", min_(losses, gains)
+    )
+    limit = irs.ald.loss.capital.max[tax_unit("filing_status", period)]
+    beyond_gains = entered_or(
+        "limited_capital_loss", min_(losses - against_gains, limit)
+    )
+    return against_gains + beyond_gains
+
+
+def tax_family_income(tax_unit, period, parameters, side):
+    """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents."""
+    person = tax_unit.members
+    irs = parameters(period).gov.irs
+    filer = ~person("is_tax_unit_dependent", period)
+    # Social Security counts in full, taxable or not, and so does exempt interest.
+    own = (
+        yearly(person, period, "social_security", side)
+        + yearly(person, period, "tax_exempt_interest_income", side)
+        - cents(person("excluded_medicaid_waiver_payments", period), -side)
+    )
+    gains = 0
+    for source in irs.gross_income.sources:
+        if source not in ["taxable_social_security", "other_net_gain_gross_income"]:
+            amount = yearly(person, period, source, side)
+            # Business losses count here, and capital losses as a deduction.
+            if source in ["capital_gains", "non_sch_d_capital_gains"]:
+                amount = max_(amount, 0)
+                gains = gains + amount
+            own = own + amount
+    total = (
+        tax_unit.sum(filer * own)
+        + cents(tax_unit("other_net_gain", period), side)
+        + cents(tax_unit("section_911_excluded_income", period), side)
+    )
+    total = total - capital_loss_deduction(
+        tax_unit, period, parameters, tax_unit.sum(filer * gains), -side
+    )
+    for name in [name for name in irs.ald.deductions if name != "loss_ald"]:
+        amount = tax_unit_non_dep_add(
+            tax_unit,
+            period,
+            [name],
+            include_dependents=irs.ald.filer_amounts_recorded_on_dependents,
+        )
+        total = total - cents(amount, -side)
+    # A dependent's income counts if they must file a return.
+    files = (
+        ~filer
+        & person("is_aca_tax_family_member", period)
+        & person("medicaid_person_is_required_to_file", period)
+    )
+    own_deductions = cents(person("above_the_line_deductions_person", period), -side)
+    total = max_(total + tax_unit.sum(files * (own - own_deductions)), 0)
+    matches = np.abs(total - tax_unit("aca_magi", period)) < STORED_ERROR
+    return where(matches, total, side * UNSETTLED)
+
+
+def with_claims(person, period, own, brought):
+    """A tax unit's amount and what people claimed from other tax units bring.
+
+    Somebody claimed from another tax unit gets the amount of the unit that
+    claims them.
+    """
+    total = own + medicaid_external_claimed_sum(
+        person, period, person.tax_unit("tax_unit_id", period), brought
+    )
+    total = np.round(total, 6)  # without the noise of adding
+    return where(
+        person("medicaid_has_known_claiming_tax_unit", period),
+        medicaid_claiming_tax_unit_value(person, period, total),
+        total,
+    )
+
+
+def tax_family_size(person, period):
+    """The people of 26 CFR 1.36B-1(d), without expected children."""
+    own = person.tax_unit("aca_tax_family_size", period)
+    return with_claims(person, period, own, np.ones(person.count))
+
+
+def medicaid_household_members(person, period):
+    """The people in the Medicaid household, without expected children."""
+    size = person("medicaid_household_size", period)
+    return size - person("medicaid_household_pregnancies", period)
+
+
+def exceeds_own_floor(person, period, parameters, floor):
+    """Whether the stored ratio is above a state's own floor.
+
+    Minnesota uses the poverty line of the year before (Minn. Stat. 256L.04,
+    subd. 7b). So a ratio at the floor is above the state's own floor if that
+    line was lower than this year's. For somebody whom a bigger family claims on
+    its return, the ratio of their own Medicaid household doesn't tell.
+    """
+    level = person("medicaid_income_level", period)
+    above = level > floor
+    at_floor = (level >= floor) & ~above
+    if not at_floor.any():
+        return above
+    size = person("medicaid_household_size", period)
+    state_group = person.household("state_group_str", period)
+    this_year, last_year = [
+        fpg(size, state_group, period, parameters, year_lag=lag) for lag in [0, 1]
+    ]
+    claimed = person("medicaid_has_known_claiming_tax_unit", period) | (
+        person("is_tax_unit_dependent", period)
+        & person.tax_unit("medicaid_expects_to_file", period)
+    )
+    members = medicaid_household_members(person, period)
+    in_bigger_family = claimed & (members < tax_family_size(person, period))
+    return above | (at_floor & (last_year < this_year) & ~in_bigger_family)
+
+
+def income_exceeds(person, period, parameters, *shares):
+    """Whether income is above each of these shares of the poverty line.
+
+    Compares dollars, to the cent, for the family and the income that 42 CFR
+    600.5 names: those of 26 CFR 1.36B-1(d) and (e)(1). The stored ratio of the
+    Medicaid household decides if the entries don't settle that family or the
+    side of a limit on which its income falls.
+    """
+    level = person("medicaid_income_level", period)
+    exceeds = [level > share for share in shares]
+    entries = ["income_level", "household_income", "household_size"]
+    if any(
+        has_input_for_period(person.simulation, f"medicaid_{entry}", period)
+        for entry in entries
+    ):
+        return exceeds
+
+    state_group = person.household("state_group_str", period)
+
+    def limits(size):
+        guideline = fpg(size, state_group, period, parameters)
+        return [np.round(share * guideline, 6) for share in shares]
+
+    tax_unit = person.tax_unit.reference_entity
+    files = person("medicaid_person_is_required_to_file", period)
+    size = tax_family_size(person, period)
+    lowest, highest = [
+        with_claims(person, period, income, files * income)
+        for income in [
+            tax_unit.project(tax_family_income(tax_unit, period, parameters, side))
+            for side in [-1, 1]
+        ]
+    ]
+    # 26 CFR 1.36B-1(d) counts only relatives who are on a return. Without a return,
+    # the ratio's answer stays if Medicaid counts other people than the tax unit.
+    nobody, everybody = np.zeros(person.count), np.ones(person.count)
+    claims = with_claims(person, period, nobody, everybody) > 0
+    claimed_elsewhere = person("medicaid_has_known_claiming_tax_unit", period)
+    expects = person.tax_unit("medicaid_expects_to_file", period)
+    on_return = claimed_elsewhere | claims | expects
+    income = person("medicaid_household_income", period)
+    same_people = (size == medicaid_household_members(person, period)) & (
+        np.abs(lowest - income) < STORED_ERROR
+    )
+    # It also stays without a known tax family, or if the range of incomes
+    # includes a limit.
+    settled = claimed_elsewhere | person("is_aca_tax_family_member", period)
+    settled = settled & (on_return | same_people)
+    for limit in limits(size):
+        settled = settled & ((lowest > limit) == (highest > limit))
+    return [
+        where(settled, lowest > limit, stored)
+        for limit, stored in zip(limits(size), exceeds)
+    ]

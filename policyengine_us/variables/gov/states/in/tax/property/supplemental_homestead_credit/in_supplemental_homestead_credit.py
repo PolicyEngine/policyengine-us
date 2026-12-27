@@ -5,6 +5,7 @@ class in_supplemental_homestead_credit(Variable):
     value_type = float
     entity = TaxUnit
     label = "Indiana supplemental homestead credit"
+    documentation = "Applies to property taxes first due and payable in 2026 or later."
     unit = USD
     definition_period = YEAR
     reference = (
@@ -16,7 +17,7 @@ class in_supplemental_homestead_credit(Variable):
     )
     defined_for = StateCode.IN
 
-    def formula(tax_unit, period, parameters):
+    def formula_2026(tax_unit, period, parameters):
         # IC 6-1.1-20.6-7.7 applies to property taxes first due and payable
         # in 2026 and after. Subsection (b) limits the credit to a person who
         # qualifies for the homestead standard deduction under IC 6-1.1-12-37

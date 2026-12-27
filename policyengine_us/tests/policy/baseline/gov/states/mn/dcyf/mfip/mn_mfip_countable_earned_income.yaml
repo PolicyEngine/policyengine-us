@@ -64,3 +64,79 @@
     # After flat: max(1500-130, 0) = $1,370
     # After 50%: $685
     mn_mfip_countable_earned_income: 685
+
+- name: A full-time student's wages don't count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 38}
+      student: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 7_200}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: MN}
+  output:
+    mn_mfip_countable_earned_income: 0
+    # $1,114 - $453 of food = $661.
+    mn_mfip: 661
+
+- name: Which students are exempt in January 2026.
+  period: 2026-01
+  input:
+    people:
+      dropout: {age: 16, is_full_time_student: false}
+      high_school: {age: 16, is_full_time_student: true}
+      college: {age: 17, is_full_time_college_student: true, is_full_time_student: true}
+      turned_18: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    households:
+      home: {members: [dropout, high_school, college, turned_18], state_code: MN}
+  output:
+    mn_mfip_has_exempt_student_earnings: [false, true, true, false]
+
+- name: The student rule changes in August 2016.
+  period: 2016
+  input:
+    people:
+      parent: {age: 38}
+      student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7_200}
+      college: {age: 17, is_full_time_college_student: true, is_full_time_student: true}
+    spm_units:
+      unit: {members: [parent, student, college]}
+    households:
+      home: {members: [parent, student, college], state_code: MN}
+  output:
+    mn_mfip_has_exempt_student_earnings:
+      2016-07: [false, true, false]
+      2016-08: [false, false, true]
+    # ($7,200 / 12 - $65) * 50% = $267.50 from August.
+    mn_mfip_countable_earned_income: {2016-07: 0, 2016-08: 267.5}
+
+- name: The wages of a student who turns 18 in March count from March.
+  period: 2026
+  input:
+    state_code: MN
+    age: 17
+    monthly_age: {2026-02: 17, 2026-03: 18}
+    is_full_time_student: true
+    tanf_gross_earned_income: {2026-02: 600, 2026-03: 600}
+  output:
+    mn_mfip_countable_earned_income: {2026-02: 0, 2026-03: 267.5}
+
+- name: An earner can't pass on an unused flat disregard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, employment_income_before_lsr: 12_000}
+      one_dollar: {age: 33, employment_income_before_lsr: 12}
+      at_limit: {age: 33, employment_income_before_lsr: 780}
+      dollar_over: {age: 33, employment_income_before_lsr: 792}
+    spm_units:
+      unit: {members: [first, one_dollar, at_limit, dollar_over]}
+    households:
+      home: {members: [first, one_dollar, at_limit, dollar_over], state_code: MN}
+  output:
+    mn_mfip_earned_income_after_flat_disregard: [935, 0, 0, 1]
+    # ($935 + $1) * 50% = $468.
+    mn_mfip_countable_earned_income: 468

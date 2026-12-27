@@ -1,0 +1,15 @@
+description: Alabama requires a claimant paid in a prior benefit year to earn insured wages of at least this multiple of that year's weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # Ala. Code § 25-4-77(a)(6). Act 2022-301 restated the section for weeks from
+  # January 1, 2023. The test is older, but its enactment date is unverified;
+  # January 1, 2020 is where base_period_high_quarter_multiple starts.
+  2020-01-01: 8
+
+metadata:
+  unit: /1
+  period: year
+  label: Alabama UI requalifying wages multiple of the prior weekly benefit amount
+  reference:
+    - title: Code of Alabama 1975, Section 25-4-77(a)(6)
+      href: https://alaleg.gov/code-of-alabama?section=25-4-77

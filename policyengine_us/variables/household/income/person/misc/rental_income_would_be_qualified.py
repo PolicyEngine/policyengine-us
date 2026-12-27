@@ -9,5 +9,5 @@ class rental_income_would_be_qualified(Variable):
         "Whether rental income would be considered qualified business income."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/199A#c_3_A"
+    reference = "https://uscode.house.gov/us/usc/t26/s199A/#c-3-A"
     default_value = True

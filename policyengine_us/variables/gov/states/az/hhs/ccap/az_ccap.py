@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.az.hhs.ccap.eligibility.az_ccap_eligible import (
+    assisted_children,
+)
 
 
 class az_ccap(Variable):
@@ -14,7 +17,10 @@ class az_ccap(Variable):
     )
 
     def formula(spm_unit, period):
-        max_reimbursement = add(spm_unit, period, ["az_ccap_max_reimbursement"])
+        reimbursement = spm_unit.members("az_ccap_max_reimbursement", period)
+        max_reimbursement = spm_unit.sum(
+            reimbursement * assisted_children(spm_unit, period)
+        )
         childcare_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         copay = spm_unit("az_ccap_copay", period)
         return max_(min_(childcare_expenses, max_reimbursement) - copay, 0)

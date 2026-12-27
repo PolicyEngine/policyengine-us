@@ -1,0 +1,36 @@
+# The immigration rule starts where the state's manual shows it: February 2017 for the
+# payment size and savings, October 2021 for income. Earlier years keep the older result.
+- name: Before February 2017 an undocumented child counts in the size and the child's savings count
+  period: 2016
+  input:
+    people:
+      parent: {age: 39}
+      sibling: {age: 15, immigration_status: UNDOCUMENTED, bank_account_assets: 4_000}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, sibling, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 3
+    nc_tanf_countable_resources: 4_000
+
+- name: Before October 2021 an undocumented sibling's child support counts, but not the savings
+  period: 2020
+  input:
+    people:
+      parent: {age: 39}
+      sibling: {age: 15, immigration_status: UNDOCUMENTED, child_support_received: 2_400, bank_account_assets: 4_000}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, sibling, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 2
+    nc_tanf_countable_gross_unearned_income: 2_400
+    nc_tanf_countable_resources: 0

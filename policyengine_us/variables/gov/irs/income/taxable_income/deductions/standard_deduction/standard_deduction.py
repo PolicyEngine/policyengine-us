@@ -10,7 +10,7 @@ class standard_deduction(Variable):
     reference = (
         # IRC 63(c)(1) (the sum) and 63(c)(6)(A) (zero for a separate filer
         # whose spouse itemizes).
-        "https://www.law.cornell.edu/uscode/text/26/63#c",
+        "https://uscode.house.gov/us/usc/t26/s63/#c",
     )
 
     def formula(tax_unit, period, parameters):

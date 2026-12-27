@@ -1,0 +1,72 @@
+- name: Case 1, no noncovered pension means no reduction.
+  period: 2023
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 10
+  output:
+    # The reduction is limited to half of a $0 pension.
+    ss_wep_reduction: 0
+    ss_pia: 1_607.00
+
+- name: Case 2, 30 years of substantial earnings exempts the worker.
+  period: 2023
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 30
+    noncovered_pension: 24_000
+  output:
+    # 30 or more years: the full 90% first factor applies.
+    ss_wep_reduction: 0
+    ss_pia: 1_607.00
+
+- name: Case 3, AIME below the first bend point in 2021.
+  period: 2021
+  input:
+    ss_aime: 903
+    years_of_substantial_earnings: 21
+    noncovered_pension: 24_000
+  output:
+    # 2021 first bend point: $996. Regular PIA = 90% of $903 = $812.70
+    # 21 years: first factor 45%, reduction (90% - 45%) x $903 = $406.35
+    # Half of the $2,000 monthly pension = $1,000, which does not bind
+    # PIA = $812.70 - $406.35 = $406.35, rounded down to $406.30
+    ss_wep_reduction: 406.35
+    ss_pia: 406.30
+
+- name: Case 4, 24 years of substantial earnings in 2022.
+  period: 2022
+  input:
+    ss_aime: 2_000
+    years_of_substantial_earnings: 24
+    noncovered_pension: 36_000
+  output:
+    # 2022 bend points: $1,024 and $6,172
+    # Regular PIA = 90% of $1,024 = $921.60
+    #   + 32% of ($2,000 - $1,024) = 32% of $976 = $312.32
+    #   = $1,233.92
+    # 24 years: first factor 60%, reduction (90% - 60%) x $1,024 = $307.20
+    # PIA = $1,233.92 - $307.20 = $926.72, rounded down to $926.70
+    ss_wep_reduction: 307.2
+    ss_pia: 926.70
+
+- name: Case 5, government and foreign pensions both count toward the limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_government_pension: 2_400
+    noncovered_other_pension: 6_000
+  output:
+    # Noncovered pension = $2,400 + $6,000 = $8,400, or $700 a month
+    # 2023 first bend point $1,115; 20 years: first factor 40%
+    # Factor reduction = (90% - 40%) x $1,115 = $557.50
+    # Half of the $700 monthly pension = $350, which binds
+    # Regular PIA = 90% x $1,115 + 32% x ($3,001 - $1,115) = $1,607.02
+    # PIA = $1,607.02 - $350 = $1,257.02, rounded down to $1,257.00
+    # The offset reads only the $200 monthly government pension:
+    # 2/3 x $200 = $133.33, rounded up to $133.40, x 12 = $1,600.80
+    noncovered_pension: 8_400
+    ss_wep_reduction: 350
+    ss_pia: 1_257.00
+    ss_gpo_amount: 1_600.80

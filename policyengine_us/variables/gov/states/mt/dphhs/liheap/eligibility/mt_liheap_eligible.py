@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dphhs.liheap.eligibility._application import (
+    application_months,
+    heating_season,
+)
 
 
 class mt_liheap_eligible(Variable):
@@ -22,7 +26,6 @@ class mt_liheap_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mt.dphhs.liheap.eligibility
         size = spm_unit("mt_liheap_household_size", period)
         # Categorically eligible households need no income or resource test
         # (ARM 37.70.402(2)).
@@ -39,9 +42,15 @@ class mt_liheap_eligible(Variable):
             + spm_unit.household("household_rental_property_equity", period)
         )
         business_equity = spm_unit.household("household_business_assets_equity", period)
-        non_business_eligible = non_business_resources <= p.resources.limit.calc(size)
-        business_eligible = business_equity <= p.resources.business_equity_limit
-        resource_eligible = non_business_eligible & business_eligible
+        resource_eligible = spm_unit.filled_array(False)
+        for applies, application in application_months(spm_unit, period):
+            season = heating_season(application)
+            p = parameters(season).gov.states.mt.dphhs.liheap.eligibility.resources
+            resource_eligible |= (
+                applies
+                & (non_business_resources <= p.limit.calc(size))
+                & (business_equity <= p.business_equity_limit)
+            )
         financially_eligible = is_categorical | (income_eligible & resource_eligible)
         # ARM 37.70.402(1): the household must be obligated to pay for heating
         # fuel, directly or through rent. An unreported fuel (UNSPECIFIED)

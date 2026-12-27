@@ -8,7 +8,10 @@ class in_agi_tax(Variable):
     definition_period = YEAR
     unit = USD
     reference = (
-        "http://iga.in.gov/legislative/laws/2021/ic/titles/006#6-3-2-1"  # (a)(3)
+        # IC 6-3-2-1(b)(1)-(8)
+        "https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-1",
+        # 2026 Form IT-40, line 8
+        "https://forms.in.gov/Download.aspx?id=17294#page=1",
     )
     defined_for = StateCode.IN
 
