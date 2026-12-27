@@ -33,12 +33,11 @@ def _ky_ssp_month_before(person, period):
     earlier = person("ky_ssp_category", before)
     entered = has_input_for_period(person.simulation, "ky_ssp_category", before)
     # An entry for one household gives everyone else in the run NONE
-    # (https://github.com/PolicyEngine/policyengine-core/issues/810). So for a
-    # December and several households, NONE for both spouses may be no entry at all.
+    # (https://github.com/PolicyEngine/policyengine-core/issues/810), and that
+    # counts as entered.
     shown = earlier != earlier.possible_values.NONE
     either = shown | shown[_ky_ssp_spouse_row(person, period)]
-    trusted = person.household.count == 1 or period.start.month > 1
-    return earlier, either | (entered and trusted)
+    return earlier, either | entered
 
 
 def _ky_ssp_first_month(person, period):
@@ -46,7 +45,7 @@ def _ky_ssp_first_month(person, period):
     because the separate budgets start in the next one.
 
     The category of the month before shows it. For a January, that takes an entry
-    for December. Without one, the person was there before.
+    for December. If the run has none, the person was there before.
     """
     earlier, known = _ky_ssp_month_before(person, period)
     category = person("ky_ssp_category", period)
@@ -164,12 +163,14 @@ def _ky_ssp_federal_ssi(person, period, parameters):
         # entry for one person gives everyone else in the run zero
         # (https://github.com/PolicyEngine/policyengine-core/issues/810). It leaves
         # the payment open for someone who could have SSI, except at home beside a
-        # spouse with an own budget. In the same care arrangement the zero counts.
+        # spouse with an own budget. The zero counts if both spouses are in the same
+        # personal care home or both receive community integration.
         unclear = couple & (ssi == 0) & (lawful > 0)
         own_budget = in_care & ~_ky_ssp_first_month(person, period)
         at_home = category == category.possible_values.NONE
         unclear = unclear & ~(at_home & own_budget[partner])
-        same_care = in_care & (category == category[partner])
+        family_home = category == category.possible_values.FCH
+        same_care = in_care & (category == category[partner]) & ~family_home
         return ssi, pooled | ((unclear | unclear[partner]) & ~same_care)
     # Two caretaker spouses who live together pool the SSI that the model pays, also
     # when only one of them takes it up.

@@ -34,9 +34,9 @@ class ky_ssp_payment_shortfall(Variable):
         "unless they share an arrangement and one would be ineligible alone. "
         "In the first month, each counts half of the couple's income. Two "
         "spouses split one shortfall if nothing is entered for the month "
-        "before, if they have different arrangements and SSI is entered as "
-        "zero for one who could have it, or if only one of two caretaker "
-        "spouses takes it up."
+        "before, if they have different arrangements or share a family care "
+        "home and SSI is entered as zero for one who could have it, or if "
+        "only one of two caretaker spouses takes it up."
     )
     unit = USD
     definition_period = MONTH

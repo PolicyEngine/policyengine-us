@@ -618,7 +618,7 @@
       2026-01: [616, 0]
       2026-02: [616, 0]
 
-- name: One household's December entry gives another household no first month in January
+- name: One household's December entry gives another household a first month in January
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -645,10 +645,43 @@
       second: {members: [c, d], state_code: {2025: KY, 2026: KY}}
   output:
     # The second couple's December reads NONE without an entry
-    # (https://github.com/PolicyEngine/policyengine-core/issues/810).
-    # First couple, MS 2400 D.1: $1,610 - $3,100 / 2. Second couple, C.3:
-    # $1,610 - $1,500 and $1,610 - $300 - $714 of SSI.
-    ky_ssp: [60, 0, 110, 596]
+    # (https://github.com/PolicyEngine/policyengine-core/issues/810), so January
+    # counts as its first month. First couple, MS 2400 D.1: $1,610 - $3,100 / 2.
+    # Second couple, C.2: $1,610 - ($1,500 + $300) / 2 for each. Its income exceeds
+    # the couple's SSI rate of $1,491.
+    ky_ssp: [60, 0, 710, 710]
+
+- name: Two couples enter a personal care home in January with December entered for both
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 70}
+        ky_ssp_category: {2025-12: NONE, 2026-01: PCH}
+      b:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 37_200}
+        ky_ssp_category: {2025-12: NONE, 2026-01: NONE}
+      c:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 18_000}
+        ky_ssp_category: {2025-12: NONE, 2026-01: PCH}
+      d:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 3_600}
+        ky_ssp_category: {2025-12: NONE, 2026-01: PCH}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: {2025: KY, 2026: KY}}
+      second: {members: [c, d], state_code: {2025: KY, 2026: KY}}
+  output:
+    # MS 2400 counts half of the couple's income in the first month. E and D.1:
+    # $1,610 - $3,100 / 2. C.2: $1,610 - ($1,500 + $300) / 2 for each. Neither
+    # couple has SSI, because its income exceeds the couple's rate of $1,491.
+    ky_ssp: [60, 0, 710, 710]
 
 - name: The resident's SSI is for one person when the other spouse stays at home
   period: 2026-01
@@ -1210,11 +1243,34 @@
       second: {members: [c, d], state_code: KY}
   output:
     # By law the couple's SSI is ($1,491 - $1,060) / 2 = $215.50 each. Without an
-    # entry the second spouse reads zero, which counts as entered:
-    # $1,166 - $215.50 and $1,166 - $1,080. With both entries the second spouse
-    # would be ineligible alone ($1,295.50), so MS 2400 C.5 counts half for each:
-    # $1,166 - ($1,080 + $431) / 2.
-    ky_ssp: [950.50, 86, 410.50, 410.50]
+    # entry the second spouse reads zero but could have SSI, so the couple keeps one
+    # budget: $1,166 - ($1,080 + $215.50) / 2 for each. With both entries the second
+    # spouse would be ineligible alone ($1,295.50), so MS 2400 C.5 counts half for
+    # each: $1,166 - ($1,080 + $431) / 2.
+    ky_ssp: [518.25, 518.25, 410.50, 410.50]
+
+- name: SSI entered for one spouse in a family care home, with and without the entry that the other doesn't take it up
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: FCH, ssi: 431}
+      b: {age: 70, ky_ssp_category: FCH, social_security: 12_960}
+      c: {age: 70, ky_ssp_category: FCH, ssi: 431}
+      d: {age: 70, ky_ssp_category: FCH, social_security: 12_960, takes_up_ssi_if_eligible: false}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    # The second spouse of the first couple reads zero but could have SSI, so the
+    # couple keeps one budget: $1,166 - ($1,080 + $431) / 2 for each. In the second
+    # couple the zero is a fact. $1,080 exceeds $497, so 20 CFR 416.1163(d)(2) gives
+    # the other spouse $1,491 - $1,060 = $431 of SSI. MS 2400 C.3: $1,166 - $431 and
+    # $1,166 - $1,080.
+    ky_ssp: [410.50, 410.50, 735, 86]
 
 - name: Spouses in two homes of the same kind, entered as one household and as two
   period: 2026-01
