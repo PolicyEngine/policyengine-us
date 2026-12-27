@@ -39,7 +39,8 @@ def medicaid_income_eligible(
     and other direct consumers of medicaid_income_level (state programs and
     CHIP premiums) are unchanged and compare the raw ratio against their
     limits; a follow-up issue tracks them. The Basic Health Program compares
-    the raw ratio too, except within cents of its limits outside Minnesota.
+    the raw ratio in Minnesota, and elsewhere only if it can't tell the income
+    of the tax family.
 
     States apply those standards through published monthly dollar tables.
     Missouri's MAGI Appendix A converts each FPL percentage to a monthly

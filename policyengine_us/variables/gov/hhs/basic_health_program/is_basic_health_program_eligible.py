@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.basic_health_program._income import (
+    exceeds_own_floor,
     income_exceeds,
 )
 
@@ -66,12 +67,13 @@ class is_basic_health_program_eligible(Variable):
             person, period, parameters, p.income_floor, income_limit
         )
         # Minnesota has its own rules for the family and for the year of the
-        # poverty line, and the model has neither. There the stored ratio decides,
-        # and a ratio at the floor counts as above it.
+        # poverty line, and the model has neither. There the stored ratio decides.
         income_level = person("medicaid_income_level", period)
         own_income_rules = np.isin(state, p.own_income_rule_states)
         above_floor = where(
-            own_income_rules, income_level >= p.income_floor, above_floor
+            own_income_rules,
+            exceeds_own_floor(person, period, parameters, p.income_floor),
+            above_floor,
         )
         above_limit = where(own_income_rules, income_level > income_limit, above_limit)
         standard_income_range = above_floor & ~above_limit

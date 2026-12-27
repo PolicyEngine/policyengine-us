@@ -5,7 +5,9 @@ values:
   # if they file separately. 256L.04, subd. 7b: the limits change each January 1,
   # to the poverty line in effect when open enrollment for that year started.
   # The model has neither rule, so there the stored ratio of income to this
-  # year's line decides, and a ratio of exactly 1.33 counts as above the floor.
+  # year's line decides. A ratio of exactly 1.33 counts as above the floor if the
+  # line of the year before was lower, but not for somebody whom a bigger family
+  # claims on its return.
   2015-01-01:
     - MN
 

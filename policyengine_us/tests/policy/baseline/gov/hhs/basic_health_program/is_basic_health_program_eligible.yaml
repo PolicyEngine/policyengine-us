@@ -446,9 +446,10 @@
     is_basic_health_program_eligible: [true]
 
 - name: Minnesota keeps a stored ratio of exactly 133 percent above the floor
-  # Minn. Stat. 256L.04, subd. 7b, uses the poverty line of the year before, so
-  # 133% of this year's line is above the state's own floor. The model doesn't
-  # have that rule yet and compares the stored ratio, 1.33 included.
+  # Minn. Stat. 256L.04, subd. 7b, uses the poverty line of the year before. The
+  # one for 2026 is lower than the projected one for 2027, so here 133% of this
+  # year's line is above the state's own floor. In a year whose line didn't rise,
+  # it isn't.
   # Projected one-person guideline = $15,960 * 331.359 / 321.943.
   # One cent on either side gives ratios of 1.33 +/- 0.01 / 16,426.79.
   period: 2027
