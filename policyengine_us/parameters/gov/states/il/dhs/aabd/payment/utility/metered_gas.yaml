@@ -12,7 +12,7 @@ metadata:
   label: Illinois AABD metered gas allowance by area 
   reference:
     - title: Ill. Admin. Code tit. 89, § 113.259 - AABD Fuel and Utility Allowances by Area
-      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.259
+      href: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02590R.html
 
 AREA_1: 
   1:
@@ -31,10 +31,11 @@ AREA_1:
     2020-01-01: 16.15
   8: 
     2020-01-01: 16.15
+  # Section 113.259, Area 1, provides a separate rate for sizes 9-10.
   9:
-    2020-01-01: 16.15
+    2020-01-01: 16.85
   10:
-    2020-01-01: 16.15
+    2020-01-01: 16.85
   11: 
     2020-01-01: 16.15
   12:

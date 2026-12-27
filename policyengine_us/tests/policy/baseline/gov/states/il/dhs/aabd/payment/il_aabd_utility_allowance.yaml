@@ -60,6 +60,18 @@
   output:
     il_aabd_utility_allowance: 11.9
 
+- name: Area 1 metered gas allowance for household sizes 8 through 11
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_size: [8, 9, 10, 11]
+    county_str: [COOK_COUNTY_IL, COOK_COUNTY_IL, COOK_COUNTY_IL, COOK_COUNTY_IL]
+    gas_expense: [240, 240, 240, 240]
+    state_code: [IL, IL, IL, IL]
+  output:
+    # 89 Ill. Adm. Code 113.259, Area 1: only sizes 9-10 receive $16.85.
+    il_aabd_utility_allowance: [16.15, 16.85, 16.85, 16.15]
+
 - name: Case 7, the deprecated metered_gas_expense input is no longer read.
   period: 2022-01
   input:
