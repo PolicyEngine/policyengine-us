@@ -206,3 +206,21 @@
     ne_liheap_household_size: 1
     # 4,000 + 6,000 * 1 / 2 = 7,000.
     ne_liheap_gross_income: 7_000
+
+- name: Case 7, a source that a reform adds to the shared SNAP list is counted once.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    gov.usda.snap.income.sources.unearned: [strike_benefits, interest_income]
+    state_code: NE
+    age: 45
+    strike_benefits: 6_000
+    interest_income: 500
+    railroad_benefits: 1_000
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+  output:
+    # The shared list holds the 6,000 and the 500. Only the 1,000 is added.
+    ne_liheap_gross_income: 7_500
