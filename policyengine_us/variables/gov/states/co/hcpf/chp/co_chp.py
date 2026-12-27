@@ -42,8 +42,8 @@ class co_chp(Variable):
             expense = person(element + "_expense", period)
             saving += max_(0, expense - copay)
             total_expense += expense
-        # Copayments are due per visit and per prescription, by type of drug.
-        # A year's expense shows neither, so an entered total comes first.
+        # Annual expenses do not identify chargeable visits or drug types.
+        # Use the member's actual charges when available.
         copays_charged = person("co_chp_copays_charged", period)
-        has_total = in_income_range & (copays_charged >= 0)
+        has_total = person("co_chp_eligible", period) & (copays_charged >= 0)
         return where(has_total, max_(0, total_expense - copays_charged), saving)

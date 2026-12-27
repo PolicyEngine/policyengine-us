@@ -540,3 +540,34 @@
       child:
         co_chp_eligible: true
         co_chp: 95
+
+- name: Case 29, a zero for a Medicaid child or an adult leaves scheduled savings unchanged.
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 30_000}
+      child: {age: 9, physician_services_expense: 168, co_chp_copays_charged: 0}
+      other_parent: {age: 36, employment_income: 51_936}
+      adult: {age: 19, physician_services_expense: 168, co_chp_copays_charged: 0}
+    families:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, adult]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, adult]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, adult]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other_parent]}
+      d: {members: [adult]}
+    households:
+      first: {members: [parent, child], state_code: CO}
+      second: {members: [other_parent, adult], state_code: CO}
+  output:
+    people:
+      # The statewide schedule takes $2 and $10 respectively from $168.
+      child: {is_medicaid_eligible: true, co_chp_eligible: false, co_chp: 166}
+      adult: {co_chp_eligible: false, co_chp: 158}
