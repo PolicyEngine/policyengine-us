@@ -923,6 +923,62 @@
     # $100 = $141.
     fl_tca: [203, 141, 0]
 
+- name: A student mother of 19 on SSI can have support of her own beside a parent in the home
+  period: 2026-04
+  input:
+    people:
+      grandmother_a: {age: {2026: 45}, pre_subsidy_rent: {2026: 9_600}}
+      mother_a: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, child_support_received: {2026: 2_400}}
+      child_a: {age: {2026: 1}}
+      grandmother_b: {age: {2026: 45}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      mother_b: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, child_support_received: {2026: 2_772}}
+      child_b: {age: {2026: 4}}
+      grandmother_c: {age: {2026: 45}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      mother_c: {age: {2026: 19}, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400}
+      child_c: {age: {2026: 1}, person_id: {2026: 3}, parent_1_id: {2026: 2}, child_support_received: {2026: 2_400}}
+    tax_units:
+      a_grandmother: {members: [grandmother_a]}
+      a_mother: {members: [mother_a, child_a]}
+      b_grandmother: {members: [grandmother_b]}
+      b_mother: {members: [mother_b, child_b]}
+      c_grandmother: {members: [grandmother_c]}
+      c_mother: {members: [mother_c, child_c]}
+    spm_units:
+      a: {members: [grandmother_a, mother_a, child_a]}
+      b: {members: [grandmother_b, mother_b, child_b]}
+      c: {members: [grandmother_c, mother_c, child_c]}
+    households:
+      a: {members: [grandmother_a, mother_a, child_a], state_code: {2026: FL}}
+      b: {members: [grandmother_b, mother_b, child_b], state_code: {2026: FL}}
+      c: {members: [grandmother_c, mother_c, child_c], state_code: {2026: FL}}
+  output:
+    # The mother files the child's return. Nobody marks her as a parent.
+    # a: $2,400 / 12 = $200. The support can be the mother's own or the child's, so
+    # nobody is left out: $303 - $200 = $103. By law, $180 or $0 for the child alone.
+    # b: the one of 45 gets SSI too: $303 - $2,772 / 12 = $72. By law, $180 or $0.
+    # c: the support is entered on the child, and parent ids show that the one of 45 is
+    # the grandmother. $200 is above the $180 for the child alone: $0.
+    fl_tca: [103, 72, 0]
+
+- name: Entries for each person show that the support is the student mother's own
+  period: 2026-04
+  input:
+    people:
+      grandmother_a: {age: {2026: 45}, pre_subsidy_rent: {2026: 9_600}, fl_tca_is_in_filing_unit: false, fl_tca_monthly_unearned_income: 0}
+      mother_a: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, child_support_received: {2026: 2_400}, fl_tca_is_in_filing_unit: false, fl_tca_monthly_unearned_income: 0}
+      child_a: {age: {2026: 1}, fl_tca_is_in_filing_unit: true, fl_tca_monthly_unearned_income: 0}
+    tax_units:
+      a_grandmother: {members: [grandmother_a]}
+      a_mother: {members: [mother_a, child_a]}
+    spm_units:
+      a: {members: [grandmother_a, mother_a, child_a]}
+    households:
+      a: {members: [grandmother_a, mother_a, child_a], state_code: {2026: FL}}
+  output:
+    # The mother is a grown parent of the child, so the grandmother is outside the group
+    # too. The $200 is the mother's own, and she gets SSI: $180 for the child.
+    fl_tca: 180
+
 - name: Support entered on a parent can be for a grown child whom parent ids show
   period: 2026-04
   input:

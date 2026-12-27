@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    can_be_sibling_of_student_parent,
+    gets_ssi,
+    is_payee_by_mark_or_return,
+    reached_age_limit,
+)
 
 
 class fl_tca_gross_earned_income(Variable):
@@ -20,16 +26,28 @@ class fl_tca_gross_earned_income(Variable):
         # those of a student past the age limit who qualifies because of her own
         # pregnancy: she isn't in the group as a minor child (DCF 2420.0363). The
         # earnings of a person outside the filing unit don't count.
+        # If nobody is left out because the entries fit two families, the earnings of
+        # two kinds of students still don't count, as before: those on SSI, unless a
+        # mark, the tax unit or age makes them the payee, and those under the age limit
+        # beside an only adult who can be their brother or sister.
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
         age = np.floor(person("age_in_month", period))
         own_grant = person("fl_tca_pregnancy_eligible", period) & ~person(
             "fl_tca_minor_child", period
         )
+        in_unit = person("fl_tca_is_in_filing_unit", period)
+        receives_ssi = gets_ssi(person, period)
+        on_ssi = receives_ssi & ~is_payee_by_mark_or_return(person, period, parameters)
+        beside_sibling = (
+            ~reached_age_limit(person, period, parameters)
+            & person.spm_unit.any(in_unit & receives_ssi)
+            & can_be_sibling_of_student_parent(person, period, parameters)
+        )
+        counts = person("fl_tca_is_payee", period) | own_grant
         excluded = (
             (age <= p.student_max_age)
             & person("fl_tca_is_full_time_high_school_student", period)
-            & ~person("fl_tca_is_payee", period)
-            & ~own_grant
-        ) | ~person("fl_tca_is_in_filing_unit", period)
+            & (~counts | on_ssi | beside_sibling)
+        ) | ~in_unit
         earnings = person("fl_tca_monthly_earned_income", period)
         return where(excluded, 0, earnings)

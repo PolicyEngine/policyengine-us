@@ -526,6 +526,62 @@
     # $241 if it is for the child on SSI.
     fl_tca: [0, 95, 0, 180, 0, 0, 0, 41, 95]
 
+- name: Children who share an SPM unit without an adult keep the grant from before
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_aged_36 {age: {2026: 36}}
+      child_a: &renter_aged_8_on_ssi {age: {2026: 8}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      sister_a: &sister_aged_10 {age: {2026: 10}}
+      parent_b: *parent_aged_36
+      child_b: *renter_aged_8_on_ssi
+      sister_b: &sister_on_ssi {age: {2026: 10}, ssi: 400}
+      parent_c: {age: {2026: 36}, person_id: {2026: 1}}
+      child_c:
+        <<: *renter_aged_8_on_ssi
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      sister_c:
+        <<: *sister_on_ssi
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+      parent_d: {age: {2026: 36}, ssi: 400}
+      child_d: *renter_aged_8_on_ssi
+      sister_d: *sister_on_ssi
+      mother_e: {age: {2026: 17}, person_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, pre_subsidy_rent: {2026: 9_600}}
+      baby_e: {age: {2026: 1}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400}
+    tax_units:
+      a: {members: [parent_a, child_a, sister_a]}
+      b: {members: [parent_b, child_b, sister_b]}
+      c: {members: [parent_c, child_c, sister_c]}
+      d: {members: [parent_d, child_d, sister_d]}
+      e: {members: [mother_e, baby_e]}
+    spm_units:
+      a_parent: {members: [parent_a]}
+      a_child: {members: [child_a, sister_a]}
+      b_parent: {members: [parent_b]}
+      b_child: {members: [child_b, sister_b]}
+      c_parent: {members: [parent_c]}
+      c_child: {members: [child_c, sister_c]}
+      d_parent: {members: [parent_d]}
+      d_child: {members: [child_d, sister_d]}
+      e: {members: [mother_e, baby_e]}
+    households:
+      a: {members: [parent_a, child_a, sister_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b, sister_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, sister_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d, sister_d], state_code: {2026: FL}}
+      e: {members: [mother_e, baby_e], state_code: {2026: FL}}
+  output:
+    # In each home, the first amount is the parent's and the second the children's.
+    # a: by law $241 for the parent and the sister of 10. The model has one group for
+    # an SPM unit, so nobody is left out: $241 for the two children.
+    # b, c: both children get SSI. By law the parent gets $180. The children keep $241,
+    # as before, also with parent ids.
+    # d: everybody in the home gets SSI, so nobody is left to pay for.
+    # e: the mother of 17 has no other home, and her baby on SSI is left out: $180.
+    fl_tca: [0, 241, 0, 241, 0, 241, 0, 0, 180]
+
 - name: A child alone in an SPM unit does not get the month that only a birthday adds
   period: 2026
   input:

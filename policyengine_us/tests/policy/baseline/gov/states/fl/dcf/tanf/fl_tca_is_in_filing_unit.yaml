@@ -770,6 +770,363 @@
     # nobody is left out: $303 - $50 = $253.
     fl_tca: [191, 253]
 
+- name: Wages of a student of 19 and child support in the home keep everybody in the group
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_aged_24 {age: {2026: 24}, pre_subsidy_rent: {2026: 9_600}}
+      student_a: &earns_700_at_19 {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 8_400}}
+      child_a: &with_310 {age: {2026: 2}, ssi: 400, child_support_received: {2026: 3_720}}
+      parent_b: *parent_aged_24
+      student_b: *earns_700_at_19
+      child_b: {age: {2026: 2}, ssi: 400, child_support_received: {2026: 3_000}}
+      parent_c: *parent_aged_24
+      student_c: *earns_700_at_19
+      child_c: {age: {2026: 2}, ssi: 400, child_support_received: {2026: 4_368}}
+      second_c: {age: {2026: 1}}
+      parent_d: *parent_aged_24
+      student_d: *earns_700_at_19
+      child_d: {age: {2026: 2}, ssi: 400}
+      parent_e:
+        <<: *parent_aged_24
+        own_children_in_household: {2026: 1}
+      student_e:
+        <<: *earns_700_at_19
+        own_children_in_household: {2026: 1}
+      child_e: *with_310
+      parent_f: *parent_aged_24
+      student_f: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      child_f: *with_310
+      parent_g: *parent_aged_24
+      student_g:
+        <<: *earns_700_at_19
+        ssi: 400
+      child_g: {age: {2026: 2}, child_support_received: {2026: 2_400}}
+    tax_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c, second_c]}
+      d: {members: [parent_d, student_d, child_d]}
+      e: {members: [parent_e, student_e, child_e]}
+      f: {members: [parent_f, student_f, child_f]}
+      g: {members: [parent_g, student_g, child_g]}
+    spm_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c, second_c]}
+      d: {members: [parent_d, student_d, child_d]}
+      e: {members: [parent_e, student_e, child_e]}
+      f: {members: [parent_f, student_f, child_f]}
+      g: {members: [parent_g, student_g, child_g]}
+    households:
+      a: {members: [parent_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, student_c, child_c, second_c], state_code: {2026: FL}}
+      d: {members: [parent_d, student_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, student_e, child_e], state_code: {2026: FL}}
+      f: {members: [parent_f, student_f, child_f], state_code: {2026: FL}}
+      g: {members: [parent_g, student_g, child_g], state_code: {2026: FL}}
+  output:
+    # Nobody is marked as a parent in a to d and f. If the student is the father, his
+    # $700 - $90 = $610 is above the $241 for two and the $303 for three. If he isn't,
+    # the parent gets $180 alone, or $241 with the second child.
+    # a: nobody is left out: $303 - $3,720 / 12 = $310 leaves nothing. $0 is right if
+    # he is the father.
+    # b: $303 - $250 = $53.
+    # c: $364 - $364 = $0.
+    # d: without support, the child on SSI is left out: $241. With everybody in the
+    # group it would be $303, further from both right amounts.
+    # e: the entries show both parents. The student's wages count: $0.
+    # f: without wages, the two are taken for the parents: $241.
+    # g: the wages of somebody on SSI don't count: $241 - $2,400 / 12 = $41.
+    fl_tca: [0, 53, 0, 241, 0, 241, 41]
+
+- name: Wages of a married student of 19 on another tax return keep everybody in the group beside support
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, pre_subsidy_rent: {2026: 9_600}}
+      student: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 6_120}}
+      child: {age: {2026: 5}, ssi: 400, child_support_received: {2026: 3_516}}
+    marital_units:
+      couple: {members: [parent, student]}
+      child: {members: [child]}
+    tax_units:
+      a: {members: [parent, child]}
+      b: {members: [student]}
+    spm_units:
+      a: {members: [parent, student, child]}
+    households:
+      a: {members: [parent, student, child], state_code: {2026: FL}}
+  output:
+    # By law the student's $6,120 / 12 = $510, less $90, is above the $241 for two: $0.
+    # The model doesn't count these wages, because the student files alone. If the
+    # child on SSI left with the support, the grant would be $241. So nobody is left
+    # out: $303 - $3,516 / 12 = $10.
+    fl_tca: 10
+
+- name: Wages of a student parent on SSI do not count while the entries fit two families
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 23}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student: {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, employment_income_before_lsr: {2026: 6_120}, survivor_benefits: {2026: 1_200}}
+      child: {age: {2026: 1}}
+    tax_units:
+      a: {members: [parent, student, child]}
+    spm_units:
+      a: {members: [parent, student, child]}
+    households:
+      a: {members: [parent, student, child], state_code: {2026: FL}}
+  output:
+    # The $1,200 / 12 = $100 can be for the student or for the child, so nobody is left
+    # out: $303 - $100 = $203. By law, $241 or $141, without the wages in both cases.
+    fl_tca: 203
+
+- name: Wages of a student parent count although support keeps everybody in the group
+  period: 2026-04
+  input:
+    people:
+      adult: {age: {2026: 26}, employment_income_before_lsr: {2026: 960}, pre_subsidy_rent: {2026: 9_600}}
+      student: {age: {2026: 18}, own_children_in_household: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 4_320}, child_support_received: {2026: 2_280}}
+      child: {age: {2026: 3}, ssi: 400}
+      second: {age: {2026: 2}}
+    tax_units:
+      a: {members: [adult, student, child, second]}
+    spm_units:
+      a: {members: [adult, student, child, second]}
+    households:
+      a: {members: [adult, student, child, second], state_code: {2026: FL}}
+  output:
+    # The $2,280 / 12 = $190 in support can be for either child, so nobody is left out.
+    # The student's $4,320 / 12 = $360, less $90, is $270. With the $190 that is above
+    # the $364 for four: $0. That is right if the support is for the child of 2. If it
+    # is for the child on SSI, $303 - ($360 - $200) / 2 = $223 is right.
+    fl_tca: 0
+
+- name: Entries for each person show that support is for a child on SSI beside a student parent with wages
+  period: 2026-04
+  input:
+    people:
+      adult: {age: {2026: 26}, employment_income_before_lsr: {2026: 960}, pre_subsidy_rent: {2026: 9_600}, fl_tca_is_in_filing_unit: true, fl_tca_monthly_unearned_income: 0}
+      student: {age: {2026: 18}, own_children_in_household: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 4_320}, child_support_received: {2026: 2_280}, fl_tca_is_in_filing_unit: true, fl_tca_monthly_unearned_income: 0}
+      child: {age: {2026: 3}, ssi: 400, fl_tca_is_in_filing_unit: false, fl_tca_monthly_unearned_income: 0}
+      second: {age: {2026: 2}, fl_tca_is_in_filing_unit: true, fl_tca_monthly_unearned_income: 0}
+    tax_units:
+      a: {members: [adult, student, child, second]}
+    spm_units:
+      a: {members: [adult, student, child, second]}
+    households:
+      a: {members: [adult, student, child, second], state_code: {2026: FL}}
+  output:
+    # The home is as in the case above, and the support is for the child on SSI.
+    fl_tca: 223
+
+- name: Wages of a student parent on SSI do not count, whoever a survivor benefit is for
+  period: 2026-04
+  input:
+    people:
+      parent_a: &marked_parent_aged_24 {age: {2026: 24}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student_a: &marked_student_on_ssi {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}}
+      child_a: &child_aged_1 {age: {2026: 1}}
+      parent_b: *marked_parent_aged_24
+      student_b:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 3_000}
+      child_b: *child_aged_1
+      parent_c: *marked_parent_aged_24
+      student_c:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 6_000}
+      child_c: *child_aged_1
+      parent_d: *marked_parent_aged_24
+      student_d: *marked_student_on_ssi
+      child_d: *child_aged_1
+      parent_e: *marked_parent_aged_24
+      student_e:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 3_000}
+      child_e: *child_aged_1
+      parent_f: *marked_parent_aged_24
+      student_f:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 6_000}
+      child_f: *child_aged_1
+      parent_g: *marked_parent_aged_24
+      student_g:
+        <<: *marked_student_on_ssi
+        survivor_benefits: {2026: 0}
+      child_g: &child_with_62_a_month {age: {2026: 1}, survivor_benefits: {2026: 744}}
+      parent_h: *marked_parent_aged_24
+      student_h:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 3_000}
+        survivor_benefits: {2026: 0}
+      child_h: *child_with_62_a_month
+      parent_i: *marked_parent_aged_24
+      student_i:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 6_000}
+        survivor_benefits: {2026: 0}
+      child_i: *child_with_62_a_month
+      parent_j: *marked_parent_aged_24
+      student_j:
+        <<: *marked_student_on_ssi
+        survivor_benefits: {2026: 0}
+      child_j: *child_with_62_a_month
+      parent_k: *marked_parent_aged_24
+      student_k:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 3_000}
+        survivor_benefits: {2026: 0}
+      child_k: *child_with_62_a_month
+      parent_l: *marked_parent_aged_24
+      student_l:
+        <<: *marked_student_on_ssi
+        employment_income_before_lsr: {2026: 6_000}
+        survivor_benefits: {2026: 0}
+      child_l: *child_with_62_a_month
+    tax_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c]}
+      d_parent: {members: [parent_d]}
+      d_student: {members: [student_d, child_d]}
+      e_parent: {members: [parent_e]}
+      e_student: {members: [student_e, child_e]}
+      f_parent: {members: [parent_f]}
+      f_student: {members: [student_f, child_f]}
+      g: {members: [parent_g, student_g, child_g]}
+      h: {members: [parent_h, student_h, child_h]}
+      i: {members: [parent_i, student_i, child_i]}
+      j_parent: {members: [parent_j]}
+      j_student: {members: [student_j, child_j]}
+      k_parent: {members: [parent_k]}
+      k_student: {members: [student_k, child_k]}
+      l_parent: {members: [parent_l]}
+      l_student: {members: [student_l, child_l]}
+    spm_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [parent_b, student_b, child_b]}
+      c: {members: [parent_c, student_c, child_c]}
+      d: {members: [parent_d, student_d, child_d]}
+      e: {members: [parent_e, student_e, child_e]}
+      f: {members: [parent_f, student_f, child_f]}
+      g: {members: [parent_g, student_g, child_g]}
+      h: {members: [parent_h, student_h, child_h]}
+      i: {members: [parent_i, student_i, child_i]}
+      j: {members: [parent_j, student_j, child_j]}
+      k: {members: [parent_k, student_k, child_k]}
+      l: {members: [parent_l, student_l, child_l]}
+    households:
+      a: {members: [parent_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, student_c, child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, student_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, student_e, child_e], state_code: {2026: FL}}
+      f: {members: [parent_f, student_f, child_f], state_code: {2026: FL}}
+      g: {members: [parent_g, student_g, child_g], state_code: {2026: FL}}
+      h: {members: [parent_h, student_h, child_h], state_code: {2026: FL}}
+      i: {members: [parent_i, student_i, child_i], state_code: {2026: FL}}
+      j: {members: [parent_j, student_j, child_j], state_code: {2026: FL}}
+      k: {members: [parent_k, student_k, child_k], state_code: {2026: FL}}
+      l: {members: [parent_l, student_l, child_l], state_code: {2026: FL}}
+  output:
+    # The student earns $0, $250 or $500 a month. By law these wages never count,
+    # because the student gets SSI (DCF 2220.0409). $744 / 12 = $62.
+    # a to c on one tax return, d to f on two: the $62 is entered on the student. If it
+    # is the student's own, $241 for the parent and the child is right. If it is the
+    # child's, $241 - $62 = $179 is. So nobody is left out: $303 - $62 = $241.
+    # g to l: the same six homes with the $62 entered on the child: $179.
+    fl_tca: [241, 241, 241, 241, 241, 241, 179, 179, 179, 179, 179, 179]
+
+- name: Entries for each person show that a survivor benefit is the student parent's own
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 24}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}, fl_tca_is_in_filing_unit: true}
+      student_a: {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}, employment_income_before_lsr: {2026: 6_000}, fl_tca_is_in_filing_unit: false}
+      child_a: {age: {2026: 1}, fl_tca_is_in_filing_unit: true}
+      parent_b: {age: {2026: 24}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}, fl_tca_is_in_filing_unit: true}
+      student_b: {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}, employment_income_before_lsr: {2026: 6_000}, fl_tca_is_in_filing_unit: false}
+      child_b: {age: {2026: 1}, fl_tca_is_in_filing_unit: true}
+    tax_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b_parent: {members: [parent_b]}
+      b_student: {members: [student_b, child_b]}
+    spm_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [parent_b, student_b, child_b]}
+    households:
+      a: {members: [parent_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, student_b, child_b], state_code: {2026: FL}}
+  output:
+    # The student with $500 in wages and $62 in benefits a month is left out: $241 for
+    # the parent and the child, on one tax return and on two.
+    fl_tca: [241, 241]
+
+- name: Wages of other students on SSI count only if a mark, the tax unit or age makes them the payee
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 24}, pre_subsidy_rent: {2026: 9_600}}
+      student_a: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}, employment_income_before_lsr: {2026: 6_000}}
+      child_a: {age: {2026: 1}}
+      student_b: {age: {2026: 19}, pre_subsidy_rent: {2026: 9_600}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}, employment_income_before_lsr: {2026: 6_000}}
+      sister_b: {age: {2026: 16}}
+      parent_c: {age: {2026: 44}, pre_subsidy_rent: {2026: 9_600}}
+      student_c: {age: {2026: 19}, is_pregnant: {2026: true}, current_pregnancy_month: {2026-04: 9}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}, employment_income_before_lsr: {2026: 6_000}}
+      child_c: {age: {2026: 2}}
+      parent_d: {age: {2026: 24}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student_d: {age: {2026: 19}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}, employment_income_before_lsr: {2026: 6_000}}
+      child_d: {age: {2026: 1}}
+      mother_e: {age: {2026: 17}, pre_subsidy_rent: {2026: 9_600}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, survivor_benefits: {2026: 744}, employment_income_before_lsr: {2026: 6_000}}
+      baby_e: {age: {2026: 1}}
+    marital_units:
+      a_parent: {members: [parent_a, student_a]}
+      a_child: {members: [child_a]}
+      b_student: {members: [student_b]}
+      b_sister: {members: [sister_b]}
+      c_parent: {members: [parent_c]}
+      c_student: {members: [student_c]}
+      c_child: {members: [child_c]}
+      d_parent: {members: [parent_d]}
+      d_student: {members: [student_d]}
+      d_child: {members: [child_d]}
+      e_mother: {members: [mother_e]}
+      e_baby: {members: [baby_e]}
+    tax_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b_student: {members: [student_b]}
+      b_sister: {members: [sister_b]}
+      c: {members: [parent_c, student_c, child_c]}
+      d: {members: [parent_d, student_d, child_d]}
+      e: {members: [mother_e, baby_e]}
+    spm_units:
+      a: {members: [parent_a, student_a, child_a]}
+      b: {members: [student_b, sister_b]}
+      c: {members: [parent_c, student_c, child_c]}
+      d: {members: [parent_d, student_d, child_d]}
+      e: {members: [mother_e, baby_e]}
+    households:
+      a: {members: [parent_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [student_b, sister_b], state_code: {2026: FL}}
+      c: {members: [parent_c, student_c, child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, student_d, child_d], state_code: {2026: FL}}
+      e: {members: [mother_e, baby_e], state_code: {2026: FL}}
+  output:
+    # Each student gets SSI, earns $500 and has $62 in survivor benefits a month. The
+    # benefit can be for the small child or the sister, so nobody is left out.
+    # a: married to the parent. Without the wages, $303 - $62 = $241. By law, $241 if
+    # the benefit is the student's own and $179 if it is the child's.
+    # b: the only adult, on another tax return than the sister of 16: $241 - $62 = $179.
+    # By law, $180 or $118 for the sister alone.
+    # c: in the ninth month of pregnancy, beside a parent of 44: $303 - $62 = $241.
+    # d, e: a marked parent of 19, and a mother of 17 without an adult. Their wages of
+    # $500 - $90 = $410 still count, as before: $0. By law, $241 or $179 for d and $180
+    # or $118 for e.
+    fl_tca: [241, 179, 241, 0, 0]
+
 - name: Entries for each person show a partner or sister who is not a parent
   period: 2026-04
   input:
@@ -794,7 +1151,7 @@
     # b: the student is alone in the group. The support belongs to the child on SSI.
     fl_tca: [180, 180]
 
-- name: The only adult beside a student parent is taken for the other parent
+- name: The only adult beside a student parent can be the other parent or a sister
   period: 2026-04
   input:
     people:
@@ -809,8 +1166,118 @@
       a: {members: [adult, student, child], state_code: {2026: FL}}
   output:
     # If the one of 23 is the other parent, $241 for two is right. If she is the
-    # student's sister, $180 for the student alone is. The case above settles it.
-    fl_tca: 241
+    # student's sister, $180 for the student alone is. So nobody is left out:
+    # $303 - $1,200 / 12 = $203. The case above settles it.
+    fl_tca: 203
+
+- name: Support for a child on SSI decides whether an only adult can be the student parent's sister
+  period: 2026-04
+  input:
+    people:
+      adult_a: &renter_aged_23 {age: {2026: 23}, pre_subsidy_rent: {2026: 9_600}}
+      student_a: &student_parent_aged_18 {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      child_a: {age: {2026: 3}, ssi: 400}
+      adult_b: *renter_aged_23
+      student_b: *student_parent_aged_18
+      child_b: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 732}}
+      adult_c: *renter_aged_23
+      student_c: *student_parent_aged_18
+      child_c: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 756}}
+      adult_d: *renter_aged_23
+      student_d: *student_parent_aged_18
+      child_d: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 2_880}}
+      adult_e: *renter_aged_23
+      student_e: *student_parent_aged_18
+      child_e: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 2_892}}
+      adult_f: *renter_aged_23
+      student_f:
+        <<: *student_parent_aged_18
+        employment_income_before_lsr: {2026: 3_600}
+      child_f: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_800}}
+      adult_g: *renter_aged_23
+      student_g: {age: {2026: 18}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      child_g: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_200}}
+      adult_h: {age: {2026: 23}, pre_subsidy_rent: {2026: 9_600}, child_support_received: {2026: 1_200}}
+      student_h: *student_parent_aged_18
+      child_h: {age: {2026: 3}, ssi: 400}
+      adult_i: {age: {2026: 23}}
+      student_i: *student_parent_aged_18
+      child_i: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_200}}
+      adult_j: {age: {2026: 23}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      student_j: {age: {2026: 18}, person_id: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      child_j: {age: {2026: 3}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 1}, ssi: 400, child_support_received: {2026: 1_200}}
+      adult_k: {age: {2026: 31}, pre_subsidy_rent: {2026: 9_600}}
+      student_k: *student_parent_aged_18
+      child_k: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_200}}
+      adult_l: *renter_aged_23
+      student_l:
+        <<: *student_parent_aged_18
+        employment_income_before_lsr: {2026: 3_600}
+      child_l: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 4_800}}
+      adult_m: *renter_aged_23
+      student_m: {age: {2026: 18}, monthly_age: {2026-03: 18, 2026-04: 19}, social_security_birth_day: {2026: 30}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 8_400}}
+      child_m: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_200}}
+    tax_units:
+      a: {members: [adult_a, student_a, child_a]}
+      b: {members: [adult_b, student_b, child_b]}
+      c: {members: [adult_c, student_c, child_c]}
+      d: {members: [adult_d, student_d, child_d]}
+      e: {members: [adult_e, student_e, child_e]}
+      f: {members: [adult_f, student_f, child_f]}
+      g: {members: [adult_g, student_g, child_g]}
+      h: {members: [adult_h, student_h, child_h]}
+      i: {members: [adult_i, student_i, child_i]}
+      j: {members: [adult_j, student_j, child_j]}
+      k: {members: [adult_k, student_k, child_k]}
+      l: {members: [adult_l, student_l, child_l]}
+      m_adult: {members: [adult_m]}
+      m_student: {members: [student_m, child_m]}
+    spm_units:
+      a: {members: [adult_a, student_a, child_a]}
+      b: {members: [adult_b, student_b, child_b]}
+      c: {members: [adult_c, student_c, child_c]}
+      d: {members: [adult_d, student_d, child_d]}
+      e: {members: [adult_e, student_e, child_e]}
+      f: {members: [adult_f, student_f, child_f]}
+      g: {members: [adult_g, student_g, child_g]}
+      h: {members: [adult_h, student_h, child_h]}
+      i: {members: [adult_i, student_i, child_i]}
+      j: {members: [adult_j, student_j, child_j]}
+      k: {members: [adult_k, student_k, child_k]}
+      l: {members: [adult_l, student_l, child_l]}
+      m: {members: [adult_m, student_m, child_m]}
+    households:
+      a: {members: [adult_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [adult_b, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [adult_c, student_c, child_c], state_code: {2026: FL}}
+      d: {members: [adult_d, student_d, child_d], state_code: {2026: FL}}
+      e: {members: [adult_e, student_e, child_e], state_code: {2026: FL}}
+      f: {members: [adult_f, student_f, child_f], state_code: {2026: FL}}
+      g: {members: [adult_g, student_g, child_g], state_code: {2026: FL}}
+      h: {members: [adult_h, student_h, child_h], state_code: {2026: FL}}
+      i: {members: [adult_i, student_i, child_i], state_code: {2026: FL}}
+      j: {members: [adult_j, student_j, child_j], state_code: {2026: FL}}
+      k: {members: [adult_k, student_k, child_k], state_code: {2026: FL}}
+      l: {members: [adult_l, student_l, child_l], state_code: {2026: FL}}
+      m: {members: [adult_m, student_m, child_m], state_code: {2026: FL}}
+  output:
+    # $241 for two is right if the adult is the other parent, and $180 for the student
+    # alone if she is a sister. With everybody in the group, the grant is $303 less
+    # the support. From $62 up to $240 a month, that can be nearer to the $180.
+    # a, b: no support, and $732 / 12 = $61: the child on SSI is left out.
+    # c, d: $303 - $756 / 12 = $240, and $303 - $240 = $63.
+    # e: $2,892 / 12 = $241 is as much as the standard for two: left out.
+    # f: the grant is as before, without the student's wages: $303 - $150 = $153.
+    # g, h: the same without a mark, or with the support on the adult: $303 - $100.
+    # i: without rent, $198 - $100 = $98.
+    # j: the ids name both parents: $241.
+    # k: the one of 31 is 13 years older and can be the student's own parent: $241.
+    # l: $4,800 / 12 = $400 is above the standard for two: left out. The student's $300
+    # leaves $241 - ($300 - $200) / 2 = $191. If the adult is a sister, $300 - $90 = $210
+    # is above the $180 for the student alone, and $0 is right.
+    # m: the student turns 19 this month and files the child's return. The wages of
+    # $700 count, as before: $0.
+    fl_tca: [241, 241, 240, 63, 241, 153, 203, 203, 98, 241, 241, 191, 0]
 
 - name: A student with wages who can be a small child's parent keeps everybody in until an entry settles it
   period: 2026-04
@@ -945,6 +1412,70 @@
     fl_tca:
       2026-01: [0, 80, 0, 141, 0, 180, 0]
       2026-02: [0, 0, 0, 0, 0, 0, 0]
+
+- name: In a month that only a birthday adds, a pregnant parent keeps the grant for one if the entries fit two families
+  period: 2026-04
+  input:
+    people:
+      mother_a: &in_the_ninth_month {age: {2026: 38}, is_pregnant: {2026: true}, current_pregnancy_month: {2026-04: 9}, pre_subsidy_rent: {2026: 9_600}}
+      partner_a: &partner_on_ssi {age: {2026: 40}, ssi: 400}
+      child_a: {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}, child_support_received: {2026: 2_280}}
+      mother_b: *in_the_ninth_month
+      partner_b: *partner_on_ssi
+      child_b: {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}, child_support_received: {2026: 1_200}}
+      mother_c: *in_the_ninth_month
+      child_c: {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}, child_support_received: {2026: 1_200}}
+      mother_d: *in_the_ninth_month
+      partner_d: *partner_on_ssi
+      child_d: {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}, child_support_received: {2026: 1_200}}
+      sister_d: {age: {2026: 9}}
+      mother_e:
+        <<: *in_the_ninth_month
+        employment_income_before_lsr: {2026: 4_320}
+      partner_e: {age: {2026: 45}}
+      child_e: {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}}
+      mother_f:
+        <<: *in_the_ninth_month
+        employment_income_before_lsr: {2026: 4_320}
+        person_id: {2026: 1}
+      partner_f: {age: {2026: 45}, person_id: {2026: 2}}
+      child_f: {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      a_mother: {members: [mother_a, child_a]}
+      a_partner: {members: [partner_a]}
+      b_mother: {members: [mother_b, child_b]}
+      b_partner: {members: [partner_b]}
+      c: {members: [mother_c, child_c]}
+      d_mother: {members: [mother_d, child_d, sister_d]}
+      d_partner: {members: [partner_d]}
+      e: {members: [mother_e, partner_e, child_e]}
+      f: {members: [mother_f, partner_f, child_f]}
+    spm_units:
+      a: {members: [mother_a, partner_a, child_a]}
+      b: {members: [mother_b, partner_b, child_b]}
+      c: {members: [mother_c, child_c]}
+      d: {members: [mother_d, partner_d, child_d, sister_d]}
+      e: {members: [mother_e, partner_e, child_e]}
+      f: {members: [mother_f, partner_f, child_f]}
+    households:
+      a: {members: [mother_a, partner_a, child_a], state_code: {2026: FL}}
+      b: {members: [mother_b, partner_b, child_b], state_code: {2026: FL}}
+      c: {members: [mother_c, child_c], state_code: {2026: FL}}
+      d: {members: [mother_d, partner_d, child_d, sister_d], state_code: {2026: FL}}
+      e: {members: [mother_e, partner_e, child_e], state_code: {2026: FL}}
+      f: {members: [mother_f, partner_f, child_f], state_code: {2026: FL}}
+  output:
+    # a, b: the partner on SSI files alone and can be a parent or not. So nobody is left
+    # out, and only the mother qualifies, because of her pregnancy: $180 for one.
+    # a: $2,280 / 12 = $190 in support leaves nothing. By law, $241 - $190 = $51 for
+    # her and the child, whoever the partner is.
+    # b: $180 - $100 = $80. By law, $241 - $100 = $141.
+    # c: without a partner the entries are clear: $141.
+    # d: the sister of 9 is a minor child in every month: $364 - $100 = $264.
+    # e: $4,320 / 12 = $360 in wages, less $90, is $270. That is above the $180 for one
+    # and the $241 for two, but below the $303 for three if the partner is a parent.
+    # f: the ids name both parents: $303 - ($360 - $200) / 2 = $223.
+    fl_tca: [0, 80, 141, 264, 0, 223]
 
 - name: The months before the birthday month keep the grant of everybody in the home
   period: 2026

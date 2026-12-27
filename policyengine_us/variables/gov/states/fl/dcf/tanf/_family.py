@@ -1,6 +1,12 @@
 import numpy as np
 
-from policyengine_us.model_api import where
+from policyengine_us.model_api import (
+    add,
+    max_,
+    min_,
+    select,
+    where,
+)
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
 )
@@ -33,8 +39,68 @@ def gets_ssi(person, period):
     return (person("ssi", period) > 0) | person("receives_ssi", period)
 
 
+def is_payee_by_mark_or_return(person, period, parameters):
+    """Whether a mark, the tax unit or age alone makes a person the payee.
+
+    ``fl_tca_is_payee`` finds more students, because their wages count by law. The
+    wages of an SSI recipient never do (DCF 2220.0409), so this narrower rule holds
+    for a student on SSI who is still in the group. A person under the age limit is
+    a payee here only if everybody in the SPM unit is under it.
+    """
+    year = period.this_year
+    age = person("age", year)
+    under_limit = ~reached_age_limit(person, period, parameters)
+    marked = (
+        person("is_parent", year)
+        | person("is_mother", year)
+        | person("is_father", year)
+    )
+    heads_family = (
+        person("is_tax_unit_head", year)
+        & (age >= 18)
+        & (person.tax_unit.sum(under_limit) > under_limit)
+    )
+    oldest = person.get_rank(person.spm_unit, -age) == 0
+    all_under_limit = ~person.spm_unit.any(~under_limit)
+    return where(
+        under_limit,
+        all_under_limit & (marked | heads_family | oldest),
+        marked | heads_family,
+    )
+
+
+def payment_standard(spm_unit, period, parameters, size):
+    """The payment standard for ``size`` people, by shelter costs.
+
+    Section 414.095(10) sets it by shelter tier. The shelter obligation is the
+    responsibility to pay for the cost of housing (rule 65A-4.220(2)(b)). It uses
+    pre-subsidy rent to avoid a circular dependency: tanf -> fl_tca -> housing_cost
+    -> rent -> housing_assistance -> hud_annual_income -> tanf.
+    """
+    p = parameters(period).gov.states.fl.dcf.tanf
+    shelter_costs = [
+        "pre_subsidy_rent",
+        "real_estate_taxes",
+        "homeowners_association_fees",
+        "mortgage_payments",
+        "homeowners_insurance",
+    ]
+    monthly_shelter = add(spm_unit, period, shelter_costs)
+    capped_size = min_(size, p.max_family_size)
+    zero_shelter = monthly_shelter == 0
+    low_shelter = (monthly_shelter > 0) & (monthly_shelter <= p.shelter_cost_threshold)
+    return select(
+        [zero_shelter, low_shelter],
+        [
+            p.payment_standard.zero_shelter[capped_size],
+            p.payment_standard.low_shelter[capped_size],
+        ],
+        default=p.payment_standard.high_shelter[capped_size],
+    )
+
+
 def is_child_in_own_unit(person, period, parameters):
-    """Whether a minor child has an SPM unit alone and somebody to live with.
+    """Whether a minor child has an SPM unit without an adult and lives with somebody.
 
     Another SPM unit of the household has an adult, or a parent id names somebody
     there. The model has one group for an SPM unit, so it can't count that person's
@@ -42,12 +108,20 @@ def is_child_in_own_unit(person, period, parameters):
     grant (DCF 2220.0409). The month that only a birthday adds doesn't count.
     """
     minor_child = person("fl_tca_minor_child", period)
-    alone = person.spm_unit("spm_unit_size", period.this_year) == 1
+    adult_in_unit = person.spm_unit.any(~minor_child)
     adult_at_home = person.household.any(~minor_child)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    parent_in_other_unit = np.any(
+        [
+            (row >= 0) & (unit[row] != unit)
+            for row in co_resident_parent_indices(person, period)
+        ],
+        axis=0,
+    )
     return (
         minor_child
-        & alone
-        & (adult_at_home | has_parent_at_home(person, period))
+        & ~adult_in_unit
+        & (adult_at_home | parent_in_other_unit)
         & person.household.any(~gets_ssi(person, period))
         & ~reached_age_limit(person, period, parameters)
     )
@@ -144,9 +218,82 @@ def lives_with_own_parent(person, period, years_older):
     return has_parent_at_home(person, period) | claimed
 
 
+def birthday_month_is_in_doubt(person, period, parameters, in_unit):
+    """Whether a month that only a birthday adds can fit two families.
+
+    A child counts through the month of the birthday (rule 65A-4.207(2)). If nobody
+    else is a minor child, and an SSI recipient is still ``in_unit`` or one of several
+    adults there whom no minor child's id names, the entries don't show who is in the
+    child's family. Then the grant for a pregnancy stays as it is without the child.
+    """
+    spm_unit = person.spm_unit
+    minor_child = person("fl_tca_minor_child", period)
+    adult = in_unit & ~minor_child
+    unnamed = (
+        adult
+        & (linked_child_count(person, period, minor_child) == 0)
+        & ~person("fl_tca_pregnancy_eligible", period)
+    )
+    fits_two_families = spm_unit.any(in_unit & gets_ssi(person, period)) | (
+        (spm_unit.sum(adult) > 1) & spm_unit.any(unnamed)
+    )
+    before_birthday = minor_child & ~reached_age_limit(person, period, parameters)
+    return fits_two_families & ~spm_unit.any(before_birthday)
+
+
+def can_be_sibling_of_student_parent(person, period, parameters):
+    """Whether the only adult beside a student parent decides the grant.
+
+    A minor child in high school can be the parent of a smaller child on SSI. Then
+    the only adult, who is less than ``YOUNGEST_PARENT_AGE`` years older, can be the
+    other parent or the student's brother or sister. Nobody names or marks the adult.
+    It decides the grant if the support for the child on SSI is at least what that
+    child adds to the payment standard, and below the standard for the others.
+    """
+    spm_unit = person.spm_unit
+    age = person("age", period.this_year)
+    minor_child = person("fl_tca_minor_child", period)
+    receives_ssi = gets_ssi(person, period)
+    student_parent = (
+        minor_child
+        & person("fl_tca_is_full_time_high_school_student", period)
+        & can_be_parent(person, period, minor_child)
+    )
+    student_age = spm_unit.max(np.where(student_parent, age, -np.inf))
+    adult = (
+        ~minor_child
+        & ~receives_ssi
+        & (spm_unit.sum(~minor_child) == 1)
+        & ~person("is_parent", period.this_year)
+        & (linked_child_count(person, period, minor_child) == 0)
+        & (age - student_age < YOUNGEST_PARENT_AGE)
+    )
+
+    # Support on a child is the child's own. On a payee, it is for the child on SSI if
+    # there is no other child.
+    support = monthly_average(person, "child_support_received", period)
+    child = minor_child & ~person("fl_tca_is_payee", period)
+    only_ssi_children = ~spm_unit.any(child & ~receives_ssi)
+    ssi_child_support = spm_unit.sum(
+        support * where(child, receives_ssi, only_ssi_children)
+    )
+    group = spm_unit.reference_entity
+    size = group.nb_persons()
+    others = max_(size - group.sum(receives_ssi).astype(int), 1)
+    standard = group.project(payment_standard(group, period, parameters, size))
+    left = group.project(payment_standard(group, period, parameters, others))
+    return (
+        spm_unit.any(adult)
+        & spm_unit.any(child & receives_ssi)
+        & (ssi_child_support >= standard - left)
+        & (ssi_child_support < left)
+    )
+
+
 def entries_fit_other_families(
     person,
     period,
+    parameters,
     minor_child,
     student,
     receives_ssi,
@@ -169,11 +316,13 @@ def entries_fit_other_families(
       lives with a parent of their own can be such a child, and so can a grown
       child of the person who has the entry, and a minor parent on SSI.
     - An adult who stays may be neither a parent nor the only caretaker, and the
-      adult or somebody who leaves has income, or the adult is pregnant.
+      adult or somebody who leaves has income, or the adult is pregnant. The only
+      adult beside a student parent can be the student's brother or sister.
     - Somebody who can be a parent has a benefit that can be for a minor child, and
       the person or a minor child receives SSI.
     - A minor child in high school has wages that don't count, and can be the
-      parent of a smaller child.
+      parent of a smaller child. So can a student of 19 beside somebody who leaves
+      with income.
     - The minor children can belong to two families, and the model has one group
       for an SPM unit.
     """
@@ -192,7 +341,8 @@ def entries_fit_other_families(
     child = (minor_child | student) & ~person("fl_tca_is_payee", period)
     child_stays = child & stays
     child_leaves = child & (leaves | ~minor_child)
-    grown_child = leaves & ~minor_child & ~student
+    # A student of 19 on SSI who files a child's return is a payee and a grown child.
+    grown_child = leaves & ~minor_child & ~child
     grown_child &= spm_unit.max(age) - age >= YOUNGEST_PARENT_AGE
     # A court can order support past 18 for a person whose incapacity began before
     # (section 743.07(2)). A grown child without SSI is taken to have none.
@@ -284,7 +434,8 @@ def entries_fit_other_families(
         (receives_ssi & only_adult) | (can_have_child & (receives_ssi | child_on_ssi))
     )
 
-    # Wages of a student who isn't a payee. They count if the student is a parent.
+    # Wages of a student who isn't a payee. They count if the student is a parent. For a
+    # student of 19 who stays, that matters if income leaves with somebody else.
     unclear_wages = (
         minor_child
         & person("fl_tca_is_full_time_high_school_student", period)
@@ -293,6 +444,15 @@ def entries_fit_other_families(
         & can_have_child
         & ~has_parent_at_home(person, period)
         & spm_unit.any(leaves)
+    )
+    unclear_wages |= (
+        student
+        & stays
+        & ~person("fl_tca_is_payee", period)
+        & (person("fl_tca_monthly_earned_income", period) != 0)
+        & (can_have_child | married)
+        & spm_unit.any(leaves)
+        & changes_income
     )
 
     # Families. A minor parent and her child are in one family with her parent.
@@ -317,5 +477,6 @@ def entries_fit_other_families(
         & (
             spm_unit.any(unclear_support | unclear | unclear_benefit | unclear_wages)
             | two_families
+            | can_be_sibling_of_student_parent(person, period, parameters)
         )
     )

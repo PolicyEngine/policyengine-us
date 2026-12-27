@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    birthday_month_is_in_doubt,
+)
 
 
 class fl_tca_assistance_group_size(Variable):
@@ -16,7 +19,10 @@ class fl_tca_assistance_group_size(Variable):
     )
     documentation = """
     Without a minor child, only the person who qualifies because of pregnancy
-    is in the group. DCF leaves the other parent out of it. With a minor child,
+    is in the group. DCF leaves the other parent out of it. The model keeps that
+    group in a month in which only a birthday makes anybody a minor child, if the
+    entries can fit two families: an SSI recipient is still counted, or one of
+    several adults whom no minor child's parent id names. With a minor child,
     the model counts everybody in the SPM unit except the people whom
     fl_tca_is_in_filing_unit leaves out. Florida also leaves out a parent who is
     an ineligible noncitizen and counts part of that parent's income, which the
@@ -30,7 +36,8 @@ class fl_tca_assistance_group_size(Variable):
     def formula(spm_unit, period, parameters):
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
-        has_child = spm_unit.any(members("fl_tca_minor_child", period))
+        in_doubt = birthday_month_is_in_doubt(members, period, parameters, in_unit)
+        has_child = spm_unit.any(members("fl_tca_minor_child", period) & ~in_doubt)
         pregnant = spm_unit.sum(members("fl_tca_pregnancy_eligible", period) & in_unit)
         pregnancy_only = ~has_child & (pregnant > 0)
         size = spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(~in_unit)

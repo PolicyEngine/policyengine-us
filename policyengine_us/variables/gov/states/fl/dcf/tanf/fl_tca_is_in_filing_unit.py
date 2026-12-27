@@ -60,7 +60,10 @@ class fl_tca_is_in_filing_unit(Variable):
       parent ids for each minor child, with parent_2_id if both parents live
       in the home. Two adults less than 13 years apart on one tax return are
       taken for the parents if nobody is marked as one, neither has income other
-      than wages and support, and nobody on SSI has any income but support.
+      than wages and support, and nobody on SSI has any income but support. The
+      only adult beside a student parent can be the student's brother or sister.
+      If support for a child on SSI then decides the grant, enter parent_2_id for
+      the other parent, or this variable for each person.
     - Somebody who can be a parent has a benefit that can be a child's, and the
       person or a minor child receives SSI. Enter a child's benefit on the child.
       If it is the person's own, enter this variable for each person. Social
@@ -68,15 +71,17 @@ class fl_tca_is_in_filing_unit(Variable):
       the person's own.
     - A minor child in high school has wages, can be the parent of a smaller
       child, and has no parent id that names an own parent. Mark the student as a
-      parent, or enter that parent id.
+      parent, or enter that parent id. The same holds for a student of 19 who can
+      be a parent, if somebody who is left out has income or anybody has support.
     - The minor children can belong to two families. Enter parent ids for each.
       If they show two families, still nobody is left out, because the model
       has one group for an SPM unit.
     In a month in which only a birthday makes anybody a minor child (rule
-    65A-4.207(2)), nobody is in the group in these cases, so there is no grant.
+    65A-4.207(2)), nobody is in the group in these cases, so there is no grant,
+    unless somebody qualifies because of pregnancy.
     Nobody is left out either if a minor child in the household has an SPM unit
-    alone and an adult lives in another one, or a parent id names somebody there,
-    unless everybody in the household receives SSI.
+    without an adult and an adult lives in another one, or a parent id names
+    somebody there, unless everybody in the household receives SSI.
     Entering this variable for everybody settles who is in the group.
     With no minor child, the student can be the father of an unborn child, whose
     income counts (DCF 2220.0410.01). An entry for one person sets everybody
@@ -139,6 +144,7 @@ class fl_tca_is_in_filing_unit(Variable):
         fits_other_family = entries_fit_other_families(
             person,
             period,
+            parameters,
             minor_child,
             student,
             receives_ssi,
@@ -147,8 +153,8 @@ class fl_tca_is_in_filing_unit(Variable):
             where(in_school & ~payee, 0, earned),
             only_birthday_month,
         )
-        # If a child of the household has an SPM unit alone, nobody in the household
-        # is left out either, except in such a month.
+        # If a child of the household has an SPM unit without an adult, nobody in the
+        # household is left out either, except in such a month.
         has_child_in_own_unit = person.household.any(
             is_child_in_own_unit(person, period, parameters)
         )

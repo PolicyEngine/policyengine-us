@@ -19,8 +19,8 @@ class fl_tca_eligible(Variable):
         # A minor child who lives with somebody (section 414.095(2)(a)4), or a
         # pregnancy far enough along (section 414.095(5)). Somebody must also be
         # left to pay for: the only child may receive SSI, but not everybody.
-        # A child alone in the SPM unit lives with somebody if an adult has
-        # another SPM unit in the household or a parent id names somebody there.
+        # A child without an adult in the SPM unit lives with somebody if an adult
+        # has another one in the household or a parent id names somebody there.
         # If everybody there receives SSI, nobody can get a grant.
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
