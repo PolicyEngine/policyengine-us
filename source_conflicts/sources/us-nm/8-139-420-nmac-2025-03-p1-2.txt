@@ -1,0 +1,163 @@
+Source: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
+Pages 1-2, fetched 2026-12-18, text extracted with pdftotext (poppler), reading order.
+
+TITLE 8
+SOCIAL SERVICES
+CHAPTER 139 FOOD STAMP PROGRAM
+PART 420
+RECIPIENT REQUIREMENTS - SPECIAL HOUSEHOLDS
+8.139.420.1
+ISSUING AGENCY: New Mexico Health Care Authority.
+[8.139.420.1 NMAC - Rp 8.138.420.1 NMAC, 7/16/2024]
+8.139.420.2
+SCOPE: General public.
+[8.139.420.2 NMAC - Rp 8.138.420.2 NMAC, 7/16/2024]
+8.139.420.3
+STATUTORY AUTHORITY: The food stamp program is authorized by the Food Stamp Act of
+1977 as amended (7 U.S.C. 2011 et. seq.). Regulations issued pursuant to the act are contained in 7 CFR Parts 270282. State authority for administering the food stamp program is contained in Chapter 27 NMSA, 1978. Section 98-1 et seq. NMSA 1978 establishes the health care authority (HCA) as a single, unified department to administer
+laws and exercise functions relating to health care facility licensure and health care purchasing and regulation.
+[8.139.420.3 NMAC - Rp 8.138.420.3 NMAC, 7/16/2024]
+8.139.420.4
+DURATION: Permanent.
+[8.139.420.4 NMAC - Rp 8.138.420.4 NMAC, 7/16/2024]
+8.139.420.5
+EFFECTIVE DATE: July 16, 2024, unless a later date is cited below a section.
+[8.139.420.5 NMAC - Rp 8.138.420.5 NMAC, 7/16/2024]
+8.139.420.6
+OBJECTIVE: Issuance of the revised food stamp program policy manual is intended to be used
+in administration of the food stamp program in New Mexico. This revision incorporated the latest federal policy
+changes in the food stamp program not yet filed. In addition, current policy citations were rewritten for clarification
+purposes or were simply reformatted. Issuance of the revised policy manual incorporated a new format which is the
+same in all income support division policy manuals. A new numbering system was designated so that similar topics
+in different programs carry the same number. The revised format and numbering standards were designed to create
+continuity among ISD programs and to facilitate access to policy throughout the HCA.
+[8.139.420.6 NMAC - Rp 8.138.420.6 NMAC, 7/16/2024]
+8.139.420.7
+
+DEFINITIONS: [RESERVED]
+
+8.139.420.8
+CATEGORICAL ELIGIBILITY (CE): All members of a food stamp household must maintain
+CE status for the household to be considered CE. Categorically eligible one and two person households are entitled
+to the minimum food stamp benefit amount, except in an initial month if the prorated benefit is less than ten dollars
+($10).
+A.
+Determining CE: Households may be CE by receiving financial assistance or by receiving a noncash TANF/MOE funded benefit or service, known as broad-based CE.
+(1)
+Financial assistance/SSI CE: A food stamp household is considered CE for the entire
+month when all of its members receive or has been determined eligible to receive any combination of the benefits or
+services from the following:
+(a)
+financial assistance;
+(b)
+financial, in-kind benefits, or services funded either under Title IV-A of the
+Social Security Act or by the state as part of the TANF maintenance of effort;
+(c)
+SSI under Section 1619(a) or 1619(b) of the Social Security Act (42 U.S.C.
+1382h(a) or (b)).
+(2)
+Broad-based CE due to receiving a non-cash TANF/MOE funded benefit or service:
+A food stamp household is considered to be a broad-based CE household for the month of application and the entire
+certification period when the household’s gross income is less than two hundred percent FPG and the household has
+received a non-cash TANF/MOE funded benefit or service.
+(3)
+Households not entitled to CE: A household shall not be considered CE if:
+(a)
+any member is disqualified for an IPV;
+(b)
+any member is disqualified for failure to comply with work registration or E&T
+requirements, including voluntarily quitting a job or reducing employment hours without good cause;
+
+8.139.420 NMAC
+
+1
+
+violations;
+determine eligibility;
+
+(c)
+
+any member is disqualified because of fleeing felon status or parole/probation
+
+(d)
+(e)
+
+the household is institutionalized; or
+the household refuses to cooperate in providing information that is necessary to
+
+(f)
+households that lose eligibility because an individual member received
+substantial lottery or gambling winnings will remain ineligible until they meet the income and resource limits
+detailed in 7 CFR 273.8 and 273.9. The next time such a household reapplies and is certified for SNAP after losing
+eligibility under this rule, the household would not be considered categorically eligible. This requirement is not
+permanent; it applies only to the first time a household is certified under regular SNAP rules following the loss of
+eligibility for substantial lottery and gambling winnings.
+(4)
+Households may be CE if they contain non-household members such as ineligible
+students, ineligible non-citizens, ABAWDs who are ineligible due to time limits.
+B.
+Eligibility factors for CE households: All CE households are subject to food stamp eligibility
+requirements, including, but not limited to, verification of household composition, if questionable; benefit
+determination (income and deductions); disqualification for any reason; claims recovery and restored benefits;
+notices and fair hearings; and all reporting requirements.
+(1)
+Financial assistance/SSI households: Households entitled to CE because of receipt of
+financial assistance or SSI do not have to provide verification of the following eligibility factors:
+(a)
+resources;
+(b)
+social security number;
+(c)
+sponsored non-citizen information; and
+(d)
+residency.
+(2)
+Broad-based households: Households entitled to CE because they received a non-cash
+TANF/MOE funded benefit or service do not have to verify resources.
+C.
+Case management for all CE households:
+(1)
+Applicant households: Caseworkers shall postpone denying a potentially CE household
+until the 30th day to allow financial assistance or SSI benefit approval. If within 30 days following the denial date,
+the caseworker becomes aware of, approval which makes the household CE benefits shall be paid using the original
+application and any other information which has become available since that time.
+(2)
+Responsibility to report changes: CE households subject to simplified or regular
+reporting must report changes in accordance with 8.139.120 NMAC.
+(3)
+Action on changes to CE status: When a household reports a change or the HCA
+becomes aware of a change, the caseworker shall take action to determine if the household is still entitled to
+continue CE.
+(a)
+Financial assistance: When the household reports a loss or the HCA becomes
+aware of a loss of SSI or financial assistance, the household should be evaluated for broad-based CE.
+(b)
+Broad-based CE: The caseworker shall take action to determine if the
+household still meets the criteria for broad-based CE status per Paragraph (2) of Subsection A above. Should the
+reported change result in a loss of broad-based CE the household will be notified in writing. Any household no
+longer entitled to broad-based CE status may still participate in the food stamp program and are subject to all
+eligibility requirements including resource and reduced income limits.
+[8.139.420.8 NMAC - Rp 8.138.420.8 NMAC, 7/16/2024; A, 3/1/2025]
+8.139.420.9
+SPONSORED NON-CITIZENS:
+A.
+Definition of a sponsored non-citizen: A non-citizen lawfully admitted for permanent resident
+status into the United States, for which an individual has executed an affidavit of support pursuant to section 213A
+of the Immigration and Nationality Act. Not all lawful non-citizens are sponsored. Only in the event that the
+sponsored non-citizen is eligible in accordance with of 8.139.410.9 NMAC shall the HCA consider available to the
+household the income and resources of the sponsor and spouse.
+B.
+Date of entry or date of admission: The date established by the immigration and naturalization
+service (INS) as the date the sponsored non-citizen was admitted for permanent residence.
+C.
+Sponsor: An individual who has executed an affidavit of support or similar agreement on behalf
+of a non-citizen, as a condition of the non-citizen’s entry or admission into the United States as a permanent
+resident.
+D.
+Exempt non-citizens: The provisions of this section do not apply to the following:
+
+8.139.420 NMAC
+
+2
+
+

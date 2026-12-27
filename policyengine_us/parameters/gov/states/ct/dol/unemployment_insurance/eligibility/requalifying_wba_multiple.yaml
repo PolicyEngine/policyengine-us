@@ -1,0 +1,20 @@
+description: Connecticut requires a claimant paid in an earlier benefit year to be paid wages of at least this multiple of the new weekly benefit amount, or a flat minimum if larger, since that year began under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-236(a)(8): "the greater of three hundred dollars or five times the
+  # individual's weekly benefit rate". P.A. 75-105 changed ten times to five.
+  # July 1, 1994, when the current two-quarter benefit rate formula took
+  # effect, starts this parameter series; it is not the date of the rule.
+  1994-07-01: 5
+
+metadata:
+  unit: /1
+  period: year
+  label: Connecticut UI requalifying wages multiple of weekly benefit amount
+  reference:
+    - title: Conn. Gen. Stat. § 31-236(a)(8)
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-236
+    - title: Regs., Conn. State Agencies § 31-236-55, Second benefit year
+      href: https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_31Subtitle_31-236Section_31-236-55
+    - title: CT DOL, Employer's Guide to Unemployment Compensation (April 2026), Requalification Requirement for a Subsequent Benefit Year
+      href: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=29

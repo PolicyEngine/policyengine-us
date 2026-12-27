@@ -11,7 +11,7 @@ class wa_pte_va_total_disability_rating(Variable):
         # RCW 84.36.381(3)(a)(ii)(B)
         "https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.381",
         # 38 CFR 3.340(a)(2)
-        "https://www.law.cornell.edu/cfr/text/38/3.340",
+        "https://www.ecfr.gov/current/title-38/section-3.340",
     )
 
     def formula(person, period, parameters):

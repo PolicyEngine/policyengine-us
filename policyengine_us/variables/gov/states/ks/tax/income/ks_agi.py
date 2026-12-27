@@ -13,4 +13,4 @@ class ks_agi(Variable):
     )
     defined_for = StateCode.KS
     adds = ["adjusted_gross_income", "ks_additions"]
-    subtracts = ["ks_agi_subtractions"]
+    subtracts = ["ks_subtractions"]

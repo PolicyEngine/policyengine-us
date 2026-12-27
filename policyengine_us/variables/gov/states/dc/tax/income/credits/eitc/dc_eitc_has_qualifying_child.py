@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class dc_eitc_has_qualifying_child(Variable):
@@ -34,7 +35,7 @@ class dc_eitc_has_qualifying_child(Variable):
         person = tax_unit.members
         p = parameters(period).gov.states.dc.tax.income.credits.eitc
         meets_identification = where(
-            p.qualifying_child_tin_required, person("has_tin", period), True
+            p.qualifying_child_tin_required, has_taxpayer_number(person, period), True
         )
         qualifying_child = (
             person("is_eitc_qualifying_child", period) & meets_identification

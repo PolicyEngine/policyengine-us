@@ -7,8 +7,10 @@ metadata:
   breakdown:
     - filing_status
   reference:
-    - title: Connecticut General Statutes, Chapter 229, Sec. 12-700, (10), (A)(iii)-(v) for single filers; (B)(iii)-(v) for head of household; (C)(iii)-(v) for married; (D)(iii)-(v) for separate
+    - title: Connecticut General Statutes, Chapter 229, Sec. 12-700(a)(9)(A)(iii), (B)(iii), (C)(iii), (D)(iii) for 2015-2023 and (a)(10)(A)(iv), (B)(iv), (C)(iv), (D)(iv) for 2024 and later
       href: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+    - title: 2026 Form CT-1040 Connecticut Resident Income Tax Return Instructions
+      href: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=22
     - title: 2025 Form CT-1040 Connecticut Resident Income Tax Return Instructions
       href: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=22
     - title: 2024 Form CT-1040 Connecticut Resident Income Tax Return Instructions

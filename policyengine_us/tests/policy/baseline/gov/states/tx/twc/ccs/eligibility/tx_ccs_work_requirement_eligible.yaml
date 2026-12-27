@@ -105,6 +105,58 @@
   output:
     tx_ccs_work_requirement_eligible: true
 
+- name: A teen applicant's monthly high school attendance controls the work test
+  period: 2026-09
+  input:
+    people:
+      teen:
+        age: {2026: 17}
+        person_id: {2026: 1}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: true}
+        tx_ccs_school_attendance: {2026-09: NONE, 2026-10: SECONDARY}
+      child: {age: {2026: 2}, parent_1_id: {2026: 1}, is_citizen_or_legal_immigrant: {2026: true}}
+    households:
+      home: {members: [teen, child], state_code: {2026: TX}}
+  output:
+    # Zero hours falls short of 25. High school attendance satisfies the requirement.
+    tx_ccs_work_requirement_eligible: {2026-09: false, 2026-10: true}
+    tx_ccs_eligible: {2026-09: false, 2026-10: true}
+
+- name: A teen applicant's disability exemption still applies outside school
+  period: 2026-09
+  input:
+    people:
+      teen:
+        age: {2026: 17}
+        person_id: {2026: 1}
+        weekly_hours_worked: {2026: 0}
+        is_disabled: {2026: true}
+        is_full_time_student: {2026: true}
+        tx_ccs_school_attendance: NONE
+      child: {age: {2026: 2}, parent_1_id: {2026: 1}}
+    households:
+      home: {members: [teen, child], state_code: {2026: TX}}
+  output:
+    tx_ccs_work_requirement_eligible: true
+
+- name: An independent work exemption still applies to a teen outside school
+  period: 2026-09
+  input:
+    people:
+      teen:
+        age: {2026: 17}
+        person_id: {2026: 1}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: false}
+        tx_ccs_work_exempt: {2026: true}
+        tx_ccs_school_attendance: NONE
+      child: {age: {2026: 2}, parent_1_id: {2026: 1}}
+    households:
+      home: {members: [teen, child], state_code: {2026: TX}}
+  output:
+    tx_ccs_work_requirement_eligible: true
+
 - name: Two parents, one student, other works 25 hours - eligible
   period: 2024-01
   input:

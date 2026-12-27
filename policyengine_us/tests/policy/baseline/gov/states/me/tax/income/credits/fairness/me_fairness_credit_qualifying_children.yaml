@@ -265,3 +265,70 @@
   output:
     ctc_qualifying_children: 1
     me_fairness_credit_qualifying_children: 1
+
+- name: Maine still counts dependents in 2025 when the federal amounts are zero
+  # Maine tests who qualifies under the Code as of December 31, 2025 (36 MRSA
+  # 111(1-A)), not the federal dollar amounts.
+  period: 2025
+  input:
+    # The federal child, refundable and other dependent amounts, all repealed.
+    gov.irs.credits.ctc.amount.base[0].amount: 0
+    gov.irs.credits.ctc.refundable.individual_max: 0
+    gov.irs.credits.ctc.amount.adult_dependent: 0
+    people:
+      head:
+        age: 45
+      dependent1:
+        age: 10
+        is_tax_unit_dependent: true
+      dependent2:
+        age: 20
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, dependent1, dependent2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        me_sales_and_property_tax_fairness_credit_income: 10_000
+    households:
+      household:
+        members: [head, dependent1, dependent2]
+        state_code: ME
+  output:
+    ctc_individual_maximum: [0, 0, 0]
+    me_fairness_credit_qualifying_children: 2
+    # 2025 Schedule PTFC/STFC line 8 table, head of household, line 13a is more
+    # than 1: $4,050.
+    me_property_tax_fairness_credit_benefit_base: 4_050
+    # 2025 Schedule PTFC/STFC line 17 table, head of household, $0-$38,200, line
+    # 13a is 2: $250.
+    me_sales_tax_fairness_credit: 250
+
+- name: Maine counts only the Child Tax Credit child in 2017 when the federal amounts are zero
+  # The credit for other dependents starts in 2018, so the 17-year-old does not
+  # count.
+  period: 2017
+  input:
+    # The federal child, refundable and other dependent amounts, all repealed.
+    gov.irs.credits.ctc.amount.base[0].amount: 0
+    gov.irs.credits.ctc.refundable.individual_max: 0
+    gov.irs.credits.ctc.amount.adult_dependent: 0
+    people:
+      head:
+        age: 45
+      dependent1:
+        age: 8
+        is_tax_unit_dependent: true
+      dependent2:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, dependent1, dependent2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, dependent1, dependent2]
+        state_code: ME
+  output:
+    ctc_individual_maximum: [0, 0, 0]
+    me_fairness_credit_qualifying_children: 1

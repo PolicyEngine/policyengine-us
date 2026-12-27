@@ -23,5 +23,5 @@ class assigned_ct_temporary_premium_assistance(Variable):
 
     def formula(tax_unit, period, parameters):
         return tax_unit("ct_temporary_premium_assistance", period) * tax_unit(
-            "takes_up_aca_if_eligible", period
+            "effective_takes_up_aca", period
         )

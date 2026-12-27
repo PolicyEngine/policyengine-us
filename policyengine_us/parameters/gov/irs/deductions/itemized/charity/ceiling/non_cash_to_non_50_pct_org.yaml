@@ -9,8 +9,8 @@ metadata:
   label: Charitable deduction limit for non-50% limit organizations
   reference:
     - title: 26 U.S. Code § 170(b)(1)(B) - General 30% limit for non-50% limit organizations
-      href: https://www.law.cornell.edu/uscode/text/26/170#b_1_B
+      href: https://uscode.house.gov/us/usc/t26/s170/#b-1-B
     - title: 26 U.S. Code § 170(b)(1)(D)(i)(II)
-      href: https://www.law.cornell.edu/uscode/text/26/170#b_1_D
+      href: https://uscode.house.gov/us/usc/t26/s170/#b-1-D
 values:
   2013-01-01: 0.3

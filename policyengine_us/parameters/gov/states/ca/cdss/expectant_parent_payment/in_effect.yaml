@@ -1,0 +1,13 @@
+description: California provides the statewide expectant parent payment when this is true.
+
+values:
+  0000-01-01: false
+  2022-01-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: California expectant parent payment in effect
+  reference:
+    - title: California Department of Social Services All County Letter 21-123
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2021/21-123.pdf#page=4

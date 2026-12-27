@@ -9,7 +9,7 @@ class ca_foster_care_minor_dependent(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states.ca.foster_care
         age_eligible = age < p.age_threshold
         in_foster_care = person("is_in_foster_care", period)

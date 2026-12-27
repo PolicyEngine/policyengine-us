@@ -8,7 +8,10 @@ values:
   # rounds it to $100, multiplies by 1.21 / 52 and rounds once to the cent. For
   # 2026, 64,471.82 rounds to 64,500, and 64,500 * 1.21 / 52 = 1,500.87. DLIR's
   # notices use the average before rounding (1,500.21 for 2026), so the values
-  # here run from 0.84 below to 1.15 above the published bases.
+  # here run from 0.84 below to 1.15 above the published bases. The 2027 notice
+  # gives the base, 1,564.18, and not the average. The average behind it is about
+  # 67,221 (1,564.18 * 52 / 1.21), which rounds to 67,200, and 67,200 * 1.21 / 52
+  # = 1,563.69.
   0000-01-01: 0
   2004-01-01: 721.35
   2005-01-01: 751.60
@@ -33,6 +36,7 @@ values:
   2024-01-01: 1_375.21
   2025-01-01: 1_442.69
   2026-01-01: 1_500.87
+  2027-01-01: 1_563.69
 
 metadata:
   period: week
@@ -89,3 +93,5 @@ metadata:
       href: https://labor.hawaii.gov/dcd/files/2023/05/2025-Max-Weekly-Wage-Base-Rev-2025.03.pdf#page=1
     - title: Hawaii DLIR, 2026 maximum weekly wage base notice
       href: https://labor.hawaii.gov/dcd/files/2025/12/2026-Maximum-Weekly-Wage-Base.pdf#page=1
+    - title: Hawaii DLIR, 2027 maximum weekly wage base notice
+      href: https://labor.hawaii.gov/dcd/files/2026/12/2027-Maximum-Weekly-Wage-Base-Weekly-Benefit-Amount.pdf#page=1

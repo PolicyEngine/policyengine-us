@@ -16,19 +16,18 @@ class collectibles_gain_or_loss(Variable):
         "long_term_capital_gains already includes it. For an amount already "
         "netted, as on Schedule D line 18, use "
         "long_term_capital_gains_on_collectibles; enter one or the other. "
-        "Federal only: Massachusetts' collectibles deduction reads "
-        "long_term_capital_gains_on_collectibles."
+        "Massachusetts also reads this amount to apply its own loss ordering."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.long_term_capital_gains"
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(4)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_4",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-4",
         ),
         dict(
             title="26 U.S. Code § 1(h)(5)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_5",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-5",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), 28% Rate Gain Worksheet—Line 18, lines 1, 3 and 4",

@@ -243,3 +243,26 @@
     # the filing exception: $9,160 + $2,320 = $11,480. The K-40 instruction
     # to enter zero dependents for actually claimed taxpayers gives $9,160.
     ks_exemptions: 11_480
+
+- name: 2026 surviving spouse with one child gets no head of household exemption
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      household:
+        members: [parent, child]
+        state_code: KS
+  output:
+    # K.S.A. 79-32,121(a)(2) $9,160 + (a)(3) $2,320 for the child = $11,480.
+    # The (b)(1) additional $2,320 goes only to a head of household as
+    # defined in IRC 2(b), which leaves out a surviving spouse.
+    ks_exemptions: 11_480

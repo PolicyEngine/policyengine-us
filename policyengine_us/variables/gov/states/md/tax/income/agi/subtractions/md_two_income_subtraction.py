@@ -61,7 +61,8 @@ class md_two_income_subtraction(Variable):
         # that is their own. The allowed business and capital losses in
         # loss_ald are each split by the spouses' own losses of that kind,
         # and deductions go to their owner where a person-level amount
-        # records one. Whatever has no owner is split equally.
+        # records one. Whatever has no owner is split equally. When a
+        # reform repeals the loss deduction, AGI holds no loss to split.
         filer = is_head | is_spouse
         own_business = 0
         for source in BUSINESS_LOSS_SOURCES:
@@ -72,9 +73,15 @@ class md_two_income_subtraction(Variable):
         capital_part = add(
             tax_unit,
             period,
-            ["limited_capital_loss", "capital_losses_allowed_against_gains"],
+            without_repealed_deductions(
+                parameters,
+                period,
+                ["limited_capital_loss", "capital_losses_allowed_against_gains"],
+            ),
         )
-        loss_ald = tax_unit("loss_ald", period)
+        loss_ald = add(
+            tax_unit, period, above_the_line(parameters, period, ["loss_ald"])
+        )
         business_part = max_(0, loss_ald - capital_part)
         head_loss = _head_part(
             business_part,

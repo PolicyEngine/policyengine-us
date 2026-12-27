@@ -1,7 +1,7 @@
 description: The Bureau of Labor Statistics publishes this monthly Consumer Price Index for All Urban Consumers, not seasonally adjusted.
 values:
-  # BLS series CUUR0000SA0 (U.S. city average, all items, 1982-84=100), as
-  # the BLS public data API returned it on 2026-10-06. Published to one
+  # BLS series CUUR0000SA0 (U.S. city average, all items, 1982-84=100),
+  # updated from the BLS public data API on 2026-12-13. Published to one
   # decimal through 2006 and three decimals from 2007.
   1997-01-01: 159.1
   1997-02-01: 159.6
@@ -362,10 +362,13 @@ values:
   2026-06-01: 333.952
   2026-07-01: 333.918
   2026-08-01: 334.980
+  2026-09-01: 336.940
+  2026-10-01: 337.511
+  2026-11-01: 336.040
 metadata:
   unit: currency-USD
   label: CPI-U, not seasonally adjusted
   economy: false
   reference:
-    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), January 1997 through August 2026
+    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), January 1997 through November 2026
       href: https://data.bls.gov/timeseries/CUUR0000SA0

@@ -1,0 +1,133 @@
+# Va. Code §§ 60.2-226(A) and 60.2-603(A).
+# https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-226/
+# https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-603/
+
+# § 60.2-603(A): $300 - max($100 - $100, $0) = $300.
+- name: Earnings at the disregard preserve the weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 300
+        va_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_weekly_payable: 300
+
+# § 60.2-603(A): $100.01 - $100 = $0.01, rounded up to $1. $300 - $1 = $299.
+- name: Earnings one cent above the disregard reduce the benefit by one dollar
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 300
+        va_ui_gross_weekly_earnings: 100.01
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_weekly_payable: 299
+
+# VEC Benefits Information worked example under § 60.2-603(A).
+# https://vec.virginia.gov/unemployed/benefits-information
+# $200 - $100 = $100. $300 - $100 = $200.
+- name: VEC example with a 300 dollar benefit and 200 dollars of earnings
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 300
+        va_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_weekly_payable: 200
+
+# § 60.2-226(A): $300 < $300 + $100, so this part-time week qualifies.
+# § 60.2-603(A): $300 - ($300 - $100) = $100.
+- name: Part-time earnings equal to the weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 300
+        va_ui_gross_weekly_earnings: 300
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_weekly_payable: 100
+
+# § 60.2-226(A): $399.01 < $400. Under § 60.2-603(A), round up
+# $399.01 - $100 = $299.01 to $300. $300 - $300 = $0.
+- name: Rounding the excess to the weekly benefit leaves zero payable
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 300
+        va_ui_gross_weekly_earnings: 399.01
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_weekly_payable: 0
+
+# § 60.2-226(A): $400 = $300 + $100, so this week does not qualify.
+- name: Earnings equal to the weekly benefit plus the disregard
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 300
+        va_ui_gross_weekly_earnings: 400
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_weekly_payable: 0
+
+# § 60.2-226(A): $450 > $300 + $100, so this week does not qualify.
+- name: Earnings above the weekly benefit plus the disregard leave zero payable
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 300
+        va_ui_gross_weekly_earnings: 450
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_weekly_payable: 0

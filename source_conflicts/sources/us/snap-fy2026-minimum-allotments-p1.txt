@@ -1,0 +1,9 @@
+Source: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy26MinimumAllotments.pdf#page=1
+Extraction: PDF page 1 text excerpt, with table spacing normalized.
+
+Supplemental Nutrition Assistance Program (SNAP) Fiscal Year (FY) 2026 Minimum Allotments
+The following table provides the monthly minimum allotment for FY 2026 (effective October 1, 2025, through September 30, 2026).
+
+Table 1: Minimum Monthly Allotment
+Household Size | 48 States & District of Columbia | Alaska (Urban) | Alaska (Rural 1) | Alaska (Rural 2) | Guam | Hawaii | Virgin Islands
+1-2 | $24 | $31 | $39 | $48 | $35 | $41 | $31

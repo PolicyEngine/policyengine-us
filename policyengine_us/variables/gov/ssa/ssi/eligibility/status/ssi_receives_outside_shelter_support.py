@@ -7,6 +7,6 @@ class ssi_receives_outside_shelter_support(Variable):
     label = "Receives shelter support from others for SSI ISM purposes"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.1140",
+        "https://www.ecfr.gov/current/title-20/section-416.1140",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500835300",
     )

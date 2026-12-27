@@ -9,9 +9,9 @@ class nv_liheap_eligible(Variable):
     defined_for = StateCode.NV
     reference = (
         "https://www.leg.state.nv.us/nrs/nrs-702.html#NRS702Sec260",
-        # PDF pages 31, 34, 43, 60-61
+        # PDF pages 31, 34, 37, 43, 60-61
         "https://dss.nv.gov/uploadedFiles/dwssnvgov/content/Energy/FY%202026%20EAP%20Manual%2008.2025%20ADA.pdf#page=31",
-        # PDF pages 31, 34, 43, 60-61
+        # PDF pages 31, 34, 37, 43, 60-61
         "https://www.dss.nv.gov/contentassets/b3bcdb93ea2d4b3f8dc252451a34cbe4/2027-eap-state-manual--08.25.26-1.pdf#page=31",
         # PDF pages 4-5, 8
         "https://liheapch.acf.gov/docs/2026/state-plans/NV_Plan_2026.pdf#page=4",
@@ -52,6 +52,13 @@ class nv_liheap_eligible(Variable):
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
         )
-        energy_burden = spm_unit("nv_liheap_energy_cost", period) > 0
-        housing_eligible = ~(utilities_in_rent & subsidized) | energy_burden
+        # Section 503 excludes these tenants only when they are not billed
+        # separately for their energy costs, so the bills count here before
+        # the Appendix A vendor deduction that nv_liheap_energy_cost applies.
+        # heating_expense is the electricity bill for electric and solar heat.
+        billed_separately = (
+            spm_unit("heating_expense", period)
+            + spm_unit("pre_subsidy_electricity_expense", period)
+        ) > 0
+        housing_eligible = ~(utilities_in_rent & subsidized) | billed_separately
         return (size > 0) & income_eligible & heating_type_reported & housing_eligible

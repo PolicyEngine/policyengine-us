@@ -2,6 +2,7 @@
   period: 2022
   absolute_error_margin: 0
   input:
+    state_code: NJ
     nj_property_tax_credit_eligible: true
     nj_taking_property_tax_deduction: false
     filing_status: JOINT
@@ -13,6 +14,7 @@
   period: 2022
   absolute_error_margin: 0
   input:
+    state_code: NJ
     nj_property_tax_credit_eligible: true
     nj_taking_property_tax_deduction: true
     filing_status: JOINT
@@ -24,9 +26,21 @@
   period: 2022
   absolute_error_margin: 0
   input:
+    state_code: NJ
     nj_property_tax_credit_eligible: true
     nj_taking_property_tax_deduction: false
     filing_status: SEPARATE
     cohabitating_spouses: true
+  output:
+    nj_property_tax_credit: 25
+
+- name: Separate filer who lives apart from their spouse gets a $25 property tax credit
+  period: 2023
+  input:
+    state_code: NJ
+    nj_property_tax_credit_eligible: true
+    nj_taking_property_tax_deduction: false
+    filing_status: SEPARATE
+    cohabitating_spouses: false
   output:
     nj_property_tax_credit: 25

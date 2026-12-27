@@ -27,11 +27,16 @@ class vt_renter_credit_capital_loss_add_back(Variable):
     def formula(tax_unit, period, parameters):
         # Losses absorbed by gains outside each person's capital_gains
         # (another filer's gains, or capital gain distributions reported
-        # without Schedule D), and the net capital loss up to the limit.
+        # without Schedule D), and the net capital loss up to the limit. They
+        # are part of loss_ald, so a reform that repeals it deducts neither.
         deducted_outside_capital_gains = add(
             tax_unit,
             period,
-            ["capital_losses_allowed_against_gains", "limited_capital_loss"],
+            without_repealed_deductions(
+                parameters,
+                period,
+                ["capital_losses_allowed_against_gains", "limited_capital_loss"],
+            ),
         )
         # As in those two, no capital loss is deducted when a reform takes
         # capital gains out of gross income.

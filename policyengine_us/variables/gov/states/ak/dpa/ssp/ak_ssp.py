@@ -11,7 +11,6 @@ class ak_ssp(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.AK
-    exhaustive_parameter_dependencies = "gov.states.ak.dpa.ssp"
     reference = (
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ak.pdf#page=1",
         "https://www.akleg.gov/basis/statutes.asp#47.25.430",

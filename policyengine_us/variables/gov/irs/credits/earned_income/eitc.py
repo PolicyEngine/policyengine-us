@@ -6,7 +6,7 @@ class eitc(Variable):
     entity = TaxUnit
     definition_period = YEAR
     label = "Federal earned income credit"
-    reference = "https://www.law.cornell.edu/uscode/text/26/32#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s32/#a"
     unit = USD
     defined_for = "eitc_eligible"
 

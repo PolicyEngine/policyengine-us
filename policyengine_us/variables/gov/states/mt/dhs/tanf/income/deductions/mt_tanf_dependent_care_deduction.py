@@ -7,6 +7,7 @@ class mt_tanf_dependent_care_deduction(Variable):
     label = "Montana Temporary Assistance for Needy Families (TANF) dependent care deduction"
     unit = USD
     definition_period = MONTH
+    # PDF pages 1-2
     reference = (
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/tanf602-1jan012018.pdf#page=1"
     )
@@ -16,7 +17,6 @@ class mt_tanf_dependent_care_deduction(Variable):
         p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
         person = spm_unit.members
 
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
         is_child = person("mt_tanf_eligible_child", period)
         is_adult = person("is_adult", period.this_year)
         is_incapable_of_self_care = person(
@@ -24,9 +24,7 @@ class mt_tanf_dependent_care_deduction(Variable):
         )
         # Mont. Admin. r. 37.78.406(2)(c) imposes no dependency requirement
         # on the incapacitated adult, so an incapacitated spouse qualifies.
-        is_eligible_person = (is_dependent & is_child) | (
-            is_adult & is_incapable_of_self_care
-        )
+        is_eligible_person = is_child | (is_adult & is_incapable_of_self_care)
 
         # Per TANF manual 602-1, the disregard covers care for each minor
         # child or incapacitated adult, so adult care expenses count too.

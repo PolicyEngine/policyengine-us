@@ -10,7 +10,7 @@ class marketplace_csr_actuarial_value(Variable):
     label = "Marketplace cost-sharing reduction actuarial value"
     unit = "/1"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/45/156.420#a"
+    reference = "https://www.ecfr.gov/current/title-45/section-156.420#p-156.420(a)"
     defined_for = "marketplace_csr_eligible"
 
     def formula(tax_unit, period, parameters):

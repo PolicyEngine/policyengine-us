@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
+    supplement_medicaid_enrolled,
+)
 
 
 class in_ssp_rcap_eligible(Variable):
@@ -19,10 +22,6 @@ class in_ssp_rcap_eligible(Variable):
         # Indiana RCAP page: "at least 65 years of age, or blind or disabled."
         is_abd = person("is_ssi_aged_blind_disabled", period.this_year)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        on_medicaid = person(
-            "medicaid_enrolled_for_ssi_state_supplement", period.this_year
-        )
-        is_recipient = receives_ssi | on_medicaid
         age = person("age", period.this_year)
         p = parameters(period).gov.states["in"].fssa.ssp
         age_eligible = age >= p.age_threshold
@@ -31,4 +30,7 @@ class in_ssp_rcap_eligible(Variable):
         in_residential = (living_arrangement == arrangements.LICENSED_RESIDENTIAL) | (
             living_arrangement == arrangements.UNLICENSED_RESIDENTIAL
         )
-        return is_abd & is_recipient & age_eligible & in_residential
+        candidate = is_abd & age_eligible & in_residential
+        return (candidate & receives_ssi) | supplement_medicaid_enrolled(
+            person, period, candidate & ~receives_ssi, "IN"
+        )

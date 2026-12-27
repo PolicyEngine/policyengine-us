@@ -171,3 +171,292 @@
         state_code: LA
   output:
     la_retirement_exemption_person: [0, 12_324]
+
+- name: 2025 aged head with 401(k) and IRA distributions qualifies under Code 06E
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: 1
+        taxable_401k_distributions: 8_000
+        taxable_ira_distributions: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_000
+
+- name: 2026 aged head combining private pension and IRA distributions is capped at $12,324
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 68
+        is_tax_unit_head: 1
+        taxable_private_pension_income: 5_000
+        taxable_ira_distributions: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_324
+
+- name: 2026 head under 65 with IRA distributions gets no Code 06E exemption
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 64
+        is_tax_unit_head: 1
+        taxable_ira_distributions: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 0
+
+- name: 2024 aged head with 401(k) and IRA distributions is capped at $6,000 pre-2025 limit
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: 1
+        taxable_401k_distributions: 4_000
+        taxable_ira_distributions: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 6_000
+
+- name: 2025 aged head with Roth conversion and public/military pensions applies Code 06E cleanly to la_agi
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: 1
+        taxable_public_pension_income: 20_000
+        military_retirement_pay: 15_000
+        taxable_roth_conversions: 10_000
+        taxable_ira_distributions: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_000
+    # 50,000 federal AGI - 20,000 public (02E/03E/05E) - 15,000 military (04E) - 12,000 Code 06E cap
+    la_agi: 3_000
+
+- name: 2025 single filer with taxable pension reported as an aggregate
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 68
+        taxable_pension_income: 40_000
+    households:
+      household:
+        members: [filer]
+        state_code: LA
+  output:
+    # Schedule E Code 06E and R.S. 47:44.1(A): min(40,000, 12,000).
+    la_retirement_exemption_person: 12_000
+    la_agi: 28_000
+    # IT-540 lines 8 and 11: (28,000 - 12,500) * 3%.
+    la_income_tax_before_refundable_credits: 465
+
+- name: 2026 joint filers with aggregate and classified pensions
+  period: 2026
+  input:
+    people:
+      head:
+        age: 65
+        is_tax_unit_head: true
+        taxable_pension_income: 40_000
+        # The aggregate includes this fully exempt Louisiana public pension.
+        taxable_public_pension_income: 35_000
+      spouse:
+        age: 67
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: LA
+  output:
+    # Code 06E excludes the 35,000 public pension from the head's 40,000.
+    # RIB 26-019 caps the spouse's 15,000 private pension at 12,324.
+    la_retirement_exemption_person: [5_000, 12_324]
+
+- name: Schedule E with 11999.99 from another state
+  period: 2025
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 11999.99
+    taxable_other_state_public_pension_income: 11999.99
+  output:
+    # Code 06E = min(pension, 12,000) at age 65. Codes 02E to 05E add zero.
+    la_retirement_exemption_person: 11999.99
+    la_agi_exempt_income: 11999.99
+
+- name: Schedule E with 12000 from another state
+  period: 2025
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 12000
+    taxable_other_state_public_pension_income: 12000
+  output:
+    # Code 06E = min(pension, 12,000) at age 65. Codes 02E to 05E add zero.
+    la_retirement_exemption_person: 12000
+    la_agi_exempt_income: 12000
+
+- name: Schedule E with 12000.01 from another state
+  period: 2025
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 12000.01
+    taxable_other_state_public_pension_income: 12000.01
+  output:
+    # Code 06E = min(pension, 12,000) at age 65. Codes 02E to 05E add zero.
+    la_retirement_exemption_person: 12000
+    la_agi_exempt_income: 12000
+
+- name: Louisiana applies the 2024 retirement limit to another state's pension
+  period: 2024
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 50000
+    taxable_other_state_public_pension_income: 50000
+  output:
+    # R.S. 47:44.1(A) allows min(50,000, 6000) under code 06E.
+    la_agi_exempt_income: 6000
+
+- name: Louisiana applies the 2025 retirement limit to another state's pension
+  period: 2025
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 50000
+    taxable_other_state_public_pension_income: 50000
+  output:
+    # R.S. 47:44.1(A) allows min(50,000, 12000) under code 06E.
+    la_agi_exempt_income: 12000
+
+- name: Louisiana applies the 2026 retirement limit to another state's pension
+  period: 2026
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 50000
+    taxable_other_state_public_pension_income: 50000
+  output:
+    # R.S. 47:44.1(A) allows min(50,000, 12324) under code 06E.
+    la_agi_exempt_income: 12324
+
+- name: Louisiana exempts only the home half at age 64
+  period: 2025
+  input:
+    state_code: LA
+    age: 64
+    taxable_public_pension_income: 50000
+    taxable_other_state_public_pension_income: 25000
+  output:
+    # 50,000 - 25,000 fully exempt + 0 under code 06E before 65.
+    la_agi_exempt_income: 25000
+    la_retirement_exemption_person: 0
+
+- name: Louisiana code 06E with 5999.99 in 2024
+  period: 2024
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 5999.99
+    taxable_other_state_public_pension_income: 5999.99
+  output:
+    # Before the 2025 increase, min(5999.99, 6000) = 5999.99.
+    la_retirement_exemption_person: 5999.99
+
+- name: Louisiana code 06E with 6000 in 2024
+  period: 2024
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 6000
+    taxable_other_state_public_pension_income: 6000
+  output:
+    # Before the 2025 increase, min(6000, 6000) = 6000.
+    la_retirement_exemption_person: 6000
+
+- name: Louisiana code 06E with 6000.01 in 2024
+  period: 2024
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 6000.01
+    taxable_other_state_public_pension_income: 6000.01
+  output:
+    # Before the 2025 increase, min(6000.01, 6000) = 6000.
+    la_retirement_exemption_person: 6000
+
+- name: Louisiana code 06E with 12323.99 in 2026
+  period: 2026
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 12323.99
+    taxable_other_state_public_pension_income: 12323.99
+  output:
+    # After the 2.7% adjustment, min(12323.99, 12324) = 12323.99.
+    la_retirement_exemption_person: 12323.99
+
+- name: Louisiana code 06E with 12324 in 2026
+  period: 2026
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 12324
+    taxable_other_state_public_pension_income: 12324
+  output:
+    # After the 2.7% adjustment, min(12324, 12324) = 12324.
+    la_retirement_exemption_person: 12324
+
+- name: Louisiana code 06E with 12324.01 in 2026
+  period: 2026
+  input:
+    state_code: LA
+    age: 65
+    taxable_public_pension_income: 12324.01
+    taxable_other_state_public_pension_income: 12324.01
+  output:
+    # After the 2.7% adjustment, min(12324.01, 12324) = 12324.
+    la_retirement_exemption_person: 12324

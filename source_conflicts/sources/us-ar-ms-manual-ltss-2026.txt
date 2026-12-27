@@ -1,0 +1,46 @@
+Source: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333
+Extracted: Verbatim Arkansas DHS Medical Services Policy Manual (Code of Arkansas Rules Part 1333) text on 2026-12-04
+
+=== MS E-451 Assets Disregarded as Income (p. 163) ===
+6. Dividends from insurance policies are not counted as income in determining eligibility, but are counted in determining net income for LTSS patient liability.
+
+=== MS E-502 Excess Resource Determinations (p. 168) ===
+NOTE:When one spouse enters a nursing facility (NF) and the other does not, the spousal rules at MS H-200 apply. When both spouses enter a NF, the couple’s standard will apply for the month of entry, but the resources of each will be compared to the individual standard in the month after entry into a NF. For a married couple in Waiver cases, the couple’s standard will apply if both apply for Waiver services. When only one spouse applies for waiver services, the spousal rules apply.
+
+=== MS F-152 DCO Institutional Status (MS Manual 01/01/22, p. 235) ===
+Evidence of institutional status includes without limitation, any written document or record from a hospital or nursing facility that verifies that the individual was in the hospital or nursing facility for thirty (30) consecutive calendar days. Refer to MS F-150.
+When an individual cannot meet the institutional status requirement, the application will be denied, unless the individual dies before meeting the thirty-day requirement. In that case, certification may be made for the actual days spent in the facility.
+With medical documentation, such as a physician's statement, hospital records, etc., that the patient is "likely to remain" in the institution or facility for a period of thirty (30) days, the rules may be applied and the individual may be certified, if the individual is otherwise eligible, before a period of thirty (30) days has passed. If the case was opened and the patient does not remain institutionalized thirty (30) days, no penalty will be imposed on the patient if there is likely to remain documentation in the case record. "Likely to remain" applies only to individuals in facilities with community spouses. Single individuals must meet the thirty (30) day institutionalization requirement.
+
+=== MS E-517 Home Equity Limit - Long Term Services and Supports (p. 188) ===
+EXCEPTIONS: The home equity limit does not apply to:
+1. Individuals who applied and were determined eligible prior to January 1, 2006 and who have had no break in LTSS eligibility since January 1, 2006.
+2. Individuals whose spouse, children under the age of 21, or child who is blind or has a disability is residing in the home.
+
+=== MS H-111 Requirements for an Income Trust (MS Manual 08/29/22, p. 263) ===
+2. Consideration of Income
+An individual with gross monthly countable income (excluding VA A&A and CME/UME) that exceeds the federal cap of three (3) times the SSI payment for an individual living in their own home, may establish eligibility through an income trust.
+Individuals are not required to place all their income into a Miller Income Trust to be eligible for Health Care. Any income, other than VA A&A and CME/UME, that exceeds the income limit must be placed in the trust.
+Income received by an individual and placed in the trust, or an individual's income paid to the trust by direct deposit, is not countable income for eligibility purposes but will be countable toward patient liability.
+
+=== MS H-112 Income Trust Application Process (MS Manual 08/29/22, p. 265) ===
+NOTE: If an individual receives income from a LTC insurance policy that puts them over the income limit, an income trust is not required unless the other countable income, without counting the LTC insurance payments, puts them over the income limit.
+
+=== H-201 Treatment of Income and Resources for Certain Institutionalized Spouses (Manual 07/13/15, p. 269) ===
+As of September 30, 1989, the Medicare Catastrophic Coverage Act (MCCA) of 1988 (P. L. 100-360) requires special treatment of the income and resources of institutionalized individuals who are legally married to spouses living in the community.
+
+=== MS H-205 Determining Resources of the IS After CSRA Computation (pp. 272-273) ===
+When determined eligible, it will be necessary for the IS or representative (guardian or power of attorney) to sign the statement on the reverse side of the DCO-713, agreeing to transfer the described property to the CS. If the IS or representative refuses to sign, then the combined resources will be considered fully available to him/her and the IS will not be resource eligible at that time.
+
+=== MS H-210 Time Period for Transfer of CSRA to Community Spouse (p. 276) ===
+He/she will be given a period of 12 months (from the date the notice of approval is completed) to transfer the property in the amount of the CSRA to the CS. If the transfer has not been made by the end of the 12 month period, the case will be closed, and the IS will not be eligible in the 13th month.
+
+=== MS H-401 Income Eligibility Determination for the Institutionalized Spouse (p. 299) ===
+If an IS is receiving full SSI payment for the first three months of institutionalization, the SSI payment will be disregarded as income.
+
+=== Arkansas Miller Trust Remainder-Payback Scope Conflict (42 U.S.C. § 1396p(d)(4)(B)(ii) vs. AR MS H-111 p. 263) ===
+42 U.S.C. § 1396p(d)(4)(B)(ii) (https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm):
+"(ii) the State will receive all amounts remaining in the trust upon the death of such individual up to an amount equal to the total medical assistance paid on behalf of the individual under a State plan under this subchapter;"
+AR DHS Medical Services Policy Manual MS H-111 (MS Manual 08/29/22, p. 263, https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=263):
+"The trust must contain a provision that all assets remaining in the trust at the individual’s death will be transferred to DHS up to an amount equal to medical paymentsmade by DHS onbehalf of the individual subsequent to establishment of the trust."
+Conflict (us-ar:medicaid-ltss-qit-payback-scope): Federal statute requires remainder payback up to total medical assistance paid on behalf of the individual, whereas AR MS H-111 p. 263 limits payback to medical payments made subsequent to establishment of the trust. PolicyEngine US follows federal statute in its caller input contract (medicaid_ltss_unearned_income_deposited_to_qit and medicaid_ltss_earned_income_deposited_to_qit).

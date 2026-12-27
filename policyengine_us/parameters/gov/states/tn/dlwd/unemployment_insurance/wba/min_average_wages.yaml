@@ -1,0 +1,14 @@
+description: Tennessee requires this minimum average wage amount in the two highest base period quarters under the Unemployment Insurance program.
+
+values:
+  1992-07-05: 780.01
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Tennessee UI minimum average high-quarter wages
+  reference:
+    - title: Tennessee Code § 50-7-301(b)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=285
+    - title: Tennessee Department of Labor and Workforce Development, Do I Qualify?
+      href: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html

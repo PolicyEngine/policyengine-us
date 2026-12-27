@@ -14,8 +14,8 @@ class exemptions_count(Variable):
         "would-be claimant does not meet the filing exception."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/151#d_2",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://uscode.house.gov/us/usc/t26/s151/#d-2",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-1",
         # Publication 501, Dependent Taxpayer Test.
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=11",
         # 2017 Form 1040, line 6a: "If someone can claim you as a dependent,

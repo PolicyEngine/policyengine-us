@@ -12,12 +12,19 @@ class ca_eitc_earned_income(Variable):
         "https://www.ftb.ca.gov/forms/2023/2023-3514-instructions.html",  # Lines 13-19, Worksheet 3
         "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",
         "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de231eb.pdf#page=3",  # HSA payroll contributions
+        "https://www.ftb.ca.gov/file/personal/income-types/in-home-support-services.html",
     )
     defined_for = StateCode.CA
 
     def formula(tax_unit, period, parameters):
-        # FTB 3514 line 13: filers' California taxable wages (W-2 box 16).
+        # FTB 3514 line 13: filers' California taxable wages (W-2 box 16),
+        # including all Medicaid waiver and IHSS payments.
         filer_wages = tax_unit_non_dep_sum("ca_taxable_wages", tax_unit, period)
+        # FTB 3514 line 14: payments nontaxable for federal purposes that
+        # the filer does not elect to include.
+        excluded_waiver_payments = tax_unit_non_dep_sum(
+            "ca_eitc_excluded_medicaid_waiver_payments", tax_unit, period
+        )
 
         # FTB 3514 line 19 nets wages and business income or losses for the
         # whole return. Worksheet 3 includes farm income and partnership
@@ -36,4 +43,10 @@ class ca_eitc_earned_income(Variable):
         self_employment_tax_ald = tax_unit_non_dep_sum(
             "self_employment_tax_ald_person", tax_unit, period
         )
-        return max_(0, filer_wages + self_employment_income - self_employment_tax_ald)
+        return max_(
+            0,
+            filer_wages
+            - excluded_waiver_payments
+            + self_employment_income
+            - self_employment_tax_ald,
+        )

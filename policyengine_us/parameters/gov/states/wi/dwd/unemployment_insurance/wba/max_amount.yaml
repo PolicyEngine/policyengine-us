@@ -1,0 +1,14 @@
+description: Wisconsin limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2014-01-05: 370
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Wisconsin UI maximum weekly benefit amount
+  reference:
+    - title: Wis. Stat. § 108.05(1)(r)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108/05/1/r
+    - title: Wisconsin DWD 2026 Unemployment Insurance Employer Handbook
+      href: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=6

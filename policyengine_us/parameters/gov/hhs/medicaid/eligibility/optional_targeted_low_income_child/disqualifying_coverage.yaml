@@ -1,0 +1,17 @@
+description: Health coverage sources that keep a child out of the Medicaid optional targeted low-income children group, which takes only children not covered by a group health plan or health insurance coverage.
+values:
+  0000-01-01:
+    - has_esi
+    - has_marketplace_health_coverage_at_interview
+    - has_non_marketplace_direct_purchase_health_coverage_at_interview
+metadata:
+  unit: list
+  period: year
+  label: Medicaid optional targeted low-income child disqualifying coverage sources
+  reference:
+    - title: 42 CFR 435.4, definition of optional targeted low-income child
+      href: https://www.ecfr.gov/current/title-42/section-435.4
+    - title: 42 CFR 457.310(b)(2), no group health plan or health insurance coverage
+      href: https://www.ecfr.gov/current/title-42/section-457.310#p-457.310(b)(2)
+    - title: 42 U.S.C. 300gg-91, group health plan and health insurance coverage
+      href: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section300gg-91&num=0&edition=prelim

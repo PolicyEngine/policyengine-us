@@ -1,0 +1,12 @@
+description: Oregon requires at least this amount of base-period wages for the wage route under the Unemployment Insurance program.
+
+values:
+  1970-01-01: 1_000
+
+metadata:
+  unit: currency-USD
+  label: Oregon UI minimum base-period wages
+  period: year
+  reference:
+    - title: ORS 657.150(2)(a)(A)
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors657.html

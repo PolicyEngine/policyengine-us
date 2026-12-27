@@ -13,6 +13,7 @@ class ia_liheap_dwelling_type(Variable):
     possible_values = IALIHEAPDwellingType
     default_value = IALIHEAPDwellingType.DETACHED
     definition_period = YEAR
+    defined_for = StateCode.IA
     label = "Iowa LIHEAP dwelling type"
     documentation = (
         "Dwelling category of the Iowa LIHEAP payment matrix: a detached "

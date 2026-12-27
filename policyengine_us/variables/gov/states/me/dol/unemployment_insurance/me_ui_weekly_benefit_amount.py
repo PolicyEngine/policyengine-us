@@ -1,0 +1,95 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import filers
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
+
+
+class me_ui_weekly_benefit_amount(Variable):
+    documentation = """
+    26 M.R.S. § 1191(2) pays 1/22 of the average wages of the two highest
+    base-period quarters, up to a maximum. The maximum is the one for "claimants
+    requesting insured status determination", which changes each June 1. A claim
+    with unemployment_insurance_benefit_year_start_day takes the maximum in force
+    on that day and keeps it after January 1. These claims take the maximum of
+    January 1 of the period:
+    - A claim whose start day is blank, zero or after the end of the period.
+    - A claim that can have been filed before or after a new maximum. The inputs
+      don't show the filing day, which can be up to 34 days after the start.
+    - A claim that meets the base-period minimums of January 1, which the model
+      tests, but misses those of a possible filing day. The law can pay it
+      nothing.
+    In the last two cases a couple keeps the whole result of January 1. The other
+    filer's claim takes that maximum too, every dependent below the age limits
+    counts, and me_ui passes no allowance to the spouse.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Maine UI weekly benefit amount"
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.ME
+    reference = (
+        "https://www.legislature.maine.gov/statutes/26/title26sec1191.html",
+        "https://www.maine.gov/unemployment/claimsfaq/",
+        # Rules 12-172, ch. 3, § 2(D)
+        "https://www.law.cornell.edu/regulations/maine/12-172-C-M-R-ch-3-SS-2",
+    )
+
+    def formula(person, period, parameters):
+        return claim_rate(person, period, parameters)[0]
+
+
+def weekly_amount(person, period, p):
+    two_quarter_average = (
+        person("me_ui_high_quarter_wages", period)
+        + person("me_ui_second_high_quarter_wages", period)
+    ) / 2
+    amount = np.floor(two_quarter_average / p.divisor)
+    return min_(max_(amount, p.min_amount), p.max_amount)
+
+
+def claim_rate(person, period, parameters):
+    """Return each claim's weekly benefit amount, and whether its filing day or
+    that of the other filer's claim keeps the result of January 1.
+    """
+    p = parameters(period).gov.states.me.dol.unemployment_insurance
+    january = weekly_amount(person, period, p.wba)
+    days = np.asarray(person("unemployment_insurance_benefit_year_start_day", period))
+    if not days.any():
+        return january, np.zeros(person.count, dtype=bool)
+    second = person("me_ui_second_high_quarter_wages", period)
+    total = person("me_ui_base_period_wages", period)
+
+    def meets_minimums(eligibility):
+        return (second >= eligibility.two_quarter_wage_minimum) & (
+            total >= eligibility.base_period_wage_minimum
+        )
+
+    def rate_on_day(tree, undated):
+        if undated:
+            return np.full(person.count, np.nan)
+        ui = tree.gov.states.me.dol.unemployment_insurance
+        due_nothing = meets_minimums(p.eligibility) & ~meets_minimums(ui.eligibility)
+        return where(due_nothing, np.nan, weekly_amount(person, period, ui.wba))
+
+    # Not a number if the possible filing days give different rates, or if the
+    # claim misses the minimums of one of them.
+    rate = meets_at_start(
+        person,
+        period,
+        parameters,
+        "2023-06-01",
+        rate_on_day,
+        # An employer's form for a week of partial unemployment counts as the
+        # claim if it is "filed within 4 weeks from the week covered by such
+        # claim" (Rules 12-172, ch. 3, § 2(D)): 34 days after the start.
+        last_filing_day=34,
+        maximum="gov.states.me.dol.unemployment_insurance.wba.max_amount",
+    )
+    dated = (days != 0) & (days <= period.size_in_days)
+    keeps_january = dated & np.isnan(rate)
+    filer = filers(person, period)
+    claims_weeks = person("weeks_unemployed", period) > p.waiting_weeks
+    couple_keeps = person.tax_unit.any(filer & claims_weeks & keeps_january)
+    keeps_january = keeps_january | (filer & couple_keeps)
+    return where(dated & ~keeps_january, rate, january), keeps_january
