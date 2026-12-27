@@ -75,7 +75,7 @@
       2019-04: [0.2194092827, 0.2194092827, 0.2194092827]
       2019-12: [0.2194092827, 0.2194092827, 0.2194092827]
 
-# Appendix A lists $386 for three people from July 2017 through March 2018.
+# Appendix A lists $386 for three people from April 2017 through March 2018.
 # Income and limits use the same annual guideline of $20,420 in 2017.
 - name: Missouri parent at the $386 monthly MHF limit for three in July 2017
   period: 2017
@@ -90,11 +90,11 @@
     households:
       household: {members: [parent, child1, child2], state_code: MO}
   output:
-    # $386 x 12 = $4,632. April and June still use $387.
+    # $386 x 12 = $4,632. The table starts in April, whose limit is the yearly one.
     medicaid_income_level: [0.2268364349, 0.2268364349, 0.2268364349]
-    mo_mhf_parent_income_limit: [0.2274240940, 0.2274240940, 0.2274240940]
+    mo_mhf_parent_income_limit: [0.2268364349, 0.2268364349, 0.2268364349]
     mo_mhf_parent_income_limit_monthly:
-      2017-06: [0.2274240940, 0.2274240940, 0.2274240940]
+      2017-06: [0.2268364349, 0.2268364349, 0.2268364349]
       2017-07: [0.2268364349, 0.2268364349, 0.2268364349]
 
 - name: Missouri parent at $386.01 a month exceeds the July 2017 MHF limit for three
@@ -149,3 +149,41 @@
     mo_mhf_parent_income_limit_monthly:
       2018-03: [0.2229066410, 0.2229066410, 0.2229066410]
       2018-04: [0.2240615977, 0.2240615977, 0.2240615977]
+
+# Appendix A, three people: $385 from July 2016 through March 2017 and $386 from
+# April 2017. $301 + 5% x ($20,160 / 12) = $385. Divide by the 2017 guideline of
+# $20,420: $385 x 12 / $20,420 and $386 x 12 / $20,420.
+- name: Missouri's limit for three people becomes $386 in April 2017
+  period: 2017
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_632}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    mo_mhf_parent_income_limit_monthly:
+      2017-03: [0.2262487757, 0.2262487757, 0.2262487757]
+      2017-04: [0.2268364349, 0.2268364349, 0.2268364349]
+      2017-05: [0.2268364349, 0.2268364349, 0.2268364349]
+    # $4,632 / 12 = $386 a month, exactly the limit.
+    is_parent_for_medicaid: [true, false, false]
+
+- name: Missouri parent of two with a cent a month over $386 in 2017 isn't eligible as a parent
+  period: 2017
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_632.12}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    # $386.01 x 12 = $4,632.12.
+    is_parent_for_medicaid: [false, false, false]

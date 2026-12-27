@@ -146,7 +146,7 @@ disregard_fpg_year_lag:
     2021-04-01: 0
 three_person_table_limit:
   description: >-
-    From July 2017 through March 2018, Missouri's table is $1 lower than
+    From April 2017 through March 2018, Missouri's table is $1 lower than
     the calculated limit for some household sizes. For three people it
     lists $386 instead of $387. Zero means to use the calculated limit.
   metadata:
@@ -154,9 +154,9 @@ three_person_table_limit:
     period: month
     label: Missouri MHF adult table limit for three people
     reference:
-      - title: Missouri DSS MAGI Appendix A (July 2017 through March 2018), MHF Adult row
+      - title: Missouri DSS MAGI Appendix A (April 2017 through March 2018), MHF Adult row
         href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
   values:
     2014-01-01: 0
-    2017-07-01: 386
+    2017-04-01: 386
     2018-04-01: 0

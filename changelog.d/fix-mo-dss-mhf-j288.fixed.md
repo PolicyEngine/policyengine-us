@@ -1,1 +1,1 @@
-Add Missouri's month-by-month MHF parent income limit for 2014 on, including the January-March tables and the July 2021 move to adult expansion. No yearly eligibility or amount changes.
+Add Missouri's month-by-month MHF parent income limit for 2014 on, including the January-March tables, the table's $386 for three people from April 2017 and the July 2021 move to adult expansion. The yearly limit for three people in 2017 falls from $387 to $386 a month. No other yearly limit changes.

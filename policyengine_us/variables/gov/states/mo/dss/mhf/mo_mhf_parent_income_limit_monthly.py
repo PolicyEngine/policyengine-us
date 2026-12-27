@@ -19,7 +19,7 @@ class mo_mhf_parent_income_limit_monthly(Variable):
         "Monthly limit as a share of the calendar year's federal poverty "
         "guideline. Before July 2021, the model adds 5% of the monthly "
         "guideline to the frozen MHF limit. It rounds the sum to cents, "
-        "then up to a whole dollar. From July 2017 through March 2018, "
+        "then up to a whole dollar. From April 2017 through March 2018, "
         "Missouri's table is $1 lower for some household sizes. The model "
         "uses the table's $386 for three people. Other sizes keep the "
         "calculated limit. Missouri updates the guideline every April 1. "
