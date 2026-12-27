@@ -1,0 +1,190 @@
+# Hours of care left out for a school-age child. Rule 6M-4.500(3)(c) and Rule
+# 6M-4.400(2)(b) describe a school-age child's care as part time in the school
+# year, and as full time in a break only if the child is authorized for it. So
+# without hours the care is part time, unless the entries say full time. Zero
+# hours read as left out, because websites fill in zero for everybody.
+#
+# Miami-Dade, licensed or exempt provider, 20 days a month. School Age is $22.14
+# a day full time and $16.75 part time, Preschool 4 is $28 full time. The family
+# of 3 has $2,500 a month, below 150% of the poverty guideline, and no copay,
+# unless the case says otherwise.
+
+- name: An 8-year-old without hours of care gets the part-time rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $16.75 * 20 * 12
+    fl_sr: 4_020
+    # ($335 - $300) * 12
+    fl_sr_payment_above_bill: 420
+    childcare_expenses: 0
+    household_child_care_subsidies: 3_600
+
+- name: Zero hours entered for everybody read the same as hours left out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40, childcare_hours_per_day: 0}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40, childcare_hours_per_day: 0}
+      child: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 0, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $16.75 * 20 * 12
+    fl_sr: 4_020
+    household_child_care_subsidies: 3_600
+
+- name: An 8-year-old with 3 hours a day gets the part-time rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 3, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $16.75 * 20 * 12
+    fl_sr: 4_020
+    household_child_care_subsidies: 3_600
+
+- name: An 8-year-old with 8 hours a day gets the full-time rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $22.14 * 20 * 12
+    fl_sr: 5_313.60
+    household_child_care_subsidies: 3_600
+
+- name: A 4-year-old without hours of care keeps the full-time rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $28 * 20 * 12
+    fl_sr: 6_720
+    household_child_care_subsidies: 3_600
+
+- name: A summer month is full time only when the entries say so.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        fl_sr_time_category: {"2026-07": FULL_TIME}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # June has no entry: $16.75 * 20. July is entered as full time: $22.14 * 20.
+    # The year is 11 * $335 + $442.80.
+    fl_sr: {"2026-06": 335, "2026-07": 442.80, "2026": 4_127.80}
+
+- name: Without hours an 8-year-old's family owes the part-time copay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 43_200, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $3,600 a month is above 150% of the guideline. The part-time copay is 2%,
+    # $72 a month, and the payment ($335 - $72) * 12.
+    fl_sr_copay: 864
+    fl_sr: 3_156
+    # The family owes its copay, and is credited $3,600 - $864.
+    childcare_expenses: 864
+    household_child_care_subsidies: 2_736
+
+- name: A kindergartner without hours of care gets the part-time school-age rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 5, is_in_k12_school: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $16.75 * 20 * 12
+    fl_sr: 4_020
+    household_child_care_subsidies: 3_600
+
+- name: Hours left out are part time only for school-age children in the program.
+  period: 2026-01
+  input:
+    people:
+      four: {age: 4}
+      five_left_out: {age: 5}
+      kindergartner: {age: 5, is_in_k12_school: true}
+      six: {age: 6}
+      twelve: {age: 12}
+      thirteen: {age: 13}
+    households:
+      household:
+        members: [four, five_left_out, kindergartner, six, twelve, thirteen]
+        state_code: FL
+  output:
+    fl_sr_time_category: [FULL_TIME, FULL_TIME, PART_TIME, PART_TIME, PART_TIME, FULL_TIME]

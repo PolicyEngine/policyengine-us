@@ -1,4 +1,5 @@
 # Missing-hours convention: zero is the numeric default, not evidence of part-time care.
+# school_age.yaml covers school-age children, whose care is part time without hours.
 # Benefit expectations reuse the documented full-time arithmetic in ../integration.yaml.
 - name: Omitted hours use the full-time fallback for classification.
   period: 2026-01
