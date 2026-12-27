@@ -125,3 +125,29 @@
     # 7% * 5,951 = 416.57 and 7% * 7,655 = 535.85, in whole dollars.
     ak_ccap_income_eligible: [true, true]
     ak_ccap_copay: [417, 536]
+
+- name: The default date entered for the year counts as no date.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34, immigration_status: CITIZEN, employment_income: 84_000}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 21_600
+        ak_ccap_certification_start_date: {2027: "9999-12-31"}
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # The same as without a date: 945 - 7% * 7,000 = 455. 12 * 455 = 5,460.
+    ak_ccap_countable_income_at_certification: {2027-01: 0, 2027-12: 0}
+    ak_child_care_subsidies: 5_460
