@@ -594,3 +594,83 @@
   output:
     # Section 330.3 exempts preventive services.
     co_chp: 110
+
+- name: Case 32, only one family enters both emergency copayments.
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 51_936}
+      child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 642
+        co_chp_copays_charged: 60
+      other_parent: {age: 36, employment_income: 51_936}
+      other_child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 642
+    families:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other_parent]}
+      d: {members: [other_child]}
+    households:
+      first: {members: [parent, child], state_code: CO}
+      second: {members: [other_parent, other_child], state_code: CO}
+  output:
+    people:
+      # Two $321 visits without admission cost $30 each: $642 - $60.
+      child: {co_chp: 582}
+      # Without a total the schedule takes $30 only once.
+      other_child: {co_chp: 612}
+
+- name: Case 33, only one family enters the inpatient copayment after emergency admission.
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 51_936}
+      child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 321
+        inpatient_expense: 710
+        co_chp_copays_charged: 20
+      other_parent: {age: 36, employment_income: 51_936}
+      other_child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 321
+        inpatient_expense: 710
+    families:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other_parent]}
+      d: {members: [other_child]}
+    households:
+      first: {members: [parent, child], state_code: CO}
+      second: {members: [other_parent, other_child], state_code: CO}
+  output:
+    people:
+      # Section 320.1 waives the ER charge on admission: $321 + $710 - $20.
+      child: {co_chp: 1_011}
+      # Without a total the schedule also takes $30 for the ER.
+      other_child: {co_chp: 981}
