@@ -1,0 +1,212 @@
+# A rise in income during the twelve months of a certification leaves the copay as
+# it was, and a fall lowers it (manual before December 2026, PDF pp. 285 and 288-290;
+# manual effective December 1, 2026, sections 4270-4 and 4270-10, PDF pp. 73 and 78).
+# From December 1, 2026 the family stays eligible up to 105% of the median
+# (7 AAC 41.305(a), Register 260).
+# https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=285
+# https://content.govdelivery.com/attachments/AKDHSS/2026/12/01/file_attachments/3878494/FAMILY%20CCAP%20Policies%20and%20Procedures%20Manual%20eff120126.pdf#page=73
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=8
+# February 2022 schedule for two: median 5,897, 8% from 3,597, 9% from 4,305, limit 5,012.
+# January 2026 schedule for two: median 7,290, 6% from 4,520, 7% from 5,395, limit 7,655.
+
+- name: Wages rise from 4,000 to 5,100 two months into a November 2026 certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34, 2027: 35}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+        employment_income: {2026: 48_000, 2027: 61_200}
+      child: &preschooler
+        age: {2026: 4, 2027: 4}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_600, 2027: 9_600}
+        ak_ccap_certification_start_date: &november_2026
+          2027-01: "2026-11-01"
+          2027-02: "2026-11-01"
+          2027-03: "2026-11-01"
+          2027-04: "2026-11-01"
+          2027-05: "2026-11-01"
+          2027-06: "2026-11-01"
+          2027-07: "2026-11-01"
+          2027-08: "2026-11-01"
+          2027-09: "2026-11-01"
+          2027-10: "2026-11-01"
+          2027-11: "2027-11-01"
+          2027-12: "2027-11-01"
+    households:
+      home: &anchorage
+        members: [parent, child]
+        state_code: {2026: AK, 2027: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK, 2027: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Certified at 48,000 / 12 = 4,000 under the 2022 schedule: 8% * 4,000 = 320.
+    # 61,200 / 12 = 5,100 is within 7,655, so the family and its copay stay.
+    # January through October: 800 - 320 = 480.
+    # Renewal in November, 2026 schedule: 6% * 5,100 = 306. 800 - 306 = 494.
+    # 10 * 480 + 2 * 494 = 5,788.
+    ak_ccap_copay:
+      2027-01: 320
+      2027-10: 320
+      2027-11: 306
+    ak_ccap:
+      2027-01: 480
+      2027-10: 480
+      2027-11: 494
+    ak_child_care_subsidies: 5_788
+
+- name: The same raise when only 2027 income is entered.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, employment_income: 61_200}
+      child: *preschooler
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: *november_2026
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # The income at certification isn't known, so the 2022 schedule applies to
+    # 5,100: 9% * 5,100 = 459. 800 - 459 = 341 through October, then 494.
+    # 10 * 341 + 2 * 494 = 4,398.
+    ak_ccap_countable_income_at_certification:
+      2027-01: 0
+    ak_ccap:
+      2027-01: 341
+      2027-11: 494
+    ak_child_care_subsidies: 4_398
+
+- name: The same raise when the income at certification is entered.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2027: AK}
+    spm_unit_size: {2027: 2}
+    ak_ccap_certification_start_date: "2026-11-01"
+    ak_ccap_countable_income: 5_100
+    ak_ccap_countable_income_at_certification: 4_000
+  output:
+    # 8% * 4,000 = 320, as in the first case.
+    ak_ccap_income_eligible: true
+    ak_ccap_copay_rate: 0.08
+    ak_ccap_copay: 320
+
+- name: A family certified in November 2026 stays eligible through 7,655.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [AK, AK, AK, AK, AK], 2027: [AK, AK, AK, AK, AK]}
+    spm_unit_size: {2026: [2, 2, 2, 2, 2], 2027: [2, 2, 2, 2, 2]}
+    ak_ccap_certification_start_date: ["2026-11-01", "2026-11-01", "2026-11-01", "2026-11-01", "2026-11-01"]
+    ak_ccap_countable_income:
+      2026-11: [4_000, 4_000, 4_000, 4_000, 4_000]
+      2027-01: [5_012, 5_012.01, 7_654.99, 7_655, 7_655.01]
+  output:
+    # 105% * 7,290 = 7,654.50, posted as 7,655. The old limit was 5,012.
+    ak_ccap_income_eligible: [true, true, true, true, false]
+    ak_ccap_copay: [320, 320, 320, 320, 320]
+
+- name: Before December 2026 the limit of the certification's schedule ends eligibility.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [AK, AK]}
+    spm_unit_size: {2026: [2, 2]}
+    ak_ccap_certification_start_date: ["2026-06-01", "2026-06-01"]
+    ak_ccap_countable_income:
+      2026-06: [4_000, 4_000]
+      2026-11: [5_012, 5_012.01]
+  output:
+    # 85% * 5,897 = 5,012.45, posted as 5,012. The copay stays 8% * 4,000 = 320.
+    ak_ccap_income_eligible: [true, false]
+    ak_ccap_copay: [320, 320]
+
+- name: A fall in income lowers the copay on the certification's schedule.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: AK, 2027: AK}
+    spm_unit_size: {2026: 2, 2027: 2}
+    ak_ccap_certification_start_date: "2026-11-01"
+    ak_ccap_countable_income: {2026-11: 4_000, 2027-01: 3_000}
+  output:
+    # 2022 schedule: 3,000 is from 43% (2,536) to under 52% (3,066) of 5,897.
+    # 6% * 3,000 = 180.
+    ak_ccap_income_eligible: true
+    ak_ccap_copay: 180
+
+- name: A family above the limit when it was certified has no eligibility to keep.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [AK, AK]}
+    spm_unit_size: {2026: [2, 2]}
+    ak_ccap_certification_start_date: ["2026-11-01", "2026-12-01"]
+    ak_ccap_countable_income:
+      2026-11: [5_500, 5_500]
+      2026-12: [5_500, 5_500]
+  output:
+    # 5,500 is above the November limit of 5,012 and within December's 7,655,
+    # so only the family certified in December qualifies.
+    ak_ccap_income_eligible: [false, true]
+
+- name: A raise ends the hold at renewal and a year after the date.
+  period: 2027-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [AK, AK, AK, AK], 2027: [AK, AK, AK, AK]}
+    spm_unit_size: {2026: [2, 2, 2, 2], 2027: [2, 2, 2, 2]}
+    ak_ccap_certification_start_date: ["2026-11-30", "2026-12-01", "2027-10-31", "2027-11-01"]
+    ak_ccap_countable_income:
+      2026-11: [2_000, 2_000, 2_000, 2_000]
+      2026-12: [2_100, 2_100, 2_100, 2_100]
+      2027-10: [2_200, 2_200, 2_200, 2_200]
+      2027-11: [2_300, 2_300, 2_300, 2_300]
+  output:
+    # The income of the first month counts from the second to the twelfth month.
+    ak_ccap_countable_income_at_certification: [0, 2_100, 2_200, 0]
+    # 2022 schedule: 2,300 is from 35% (2,064) to under 43% (2,536), 5%, 115.
+    # 2026 schedule: from 26% (1,895) to under 38% (2,770), 3%:
+    # 63 on 2,100, 66 on 2,200 and 69 on 2,300.
+    ak_ccap_copay: [115, 63, 66, 69]
+
+- name: A family of eighteen keeps its copay outside the posted sizes.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: AK, 2027: AK}
+    spm_unit_size: {2026: 18, 2027: 18}
+    hhs_smi: {2027: 216_000}
+    ak_ccap_certification_start_date: "2026-11-01"
+    ak_ccap_countable_income: {2026-11: 9_000, 2027-01: 18_000}
+  output:
+    # No schedule lists eighteen people, so the entered median counts:
+    # 216,000 / 12 = 18,000. The limit is 105%, 18,900, no longer 85%, 15,300.
+    # 9,000 is 50% of the median: 6% * 9,000 = 540.
+    ak_ccap_income_eligible: true
+    ak_ccap_copay: 540
+
+- name: The date that stands for no entry changes nothing.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [AK, AK], 2027: [AK, AK]}
+    spm_unit_size: {2026: [2, 2], 2027: [2, 2]}
+    hhs_smi: {2027: [90_000, 90_000]}
+    ak_ccap_certification_start_date: ["9999-12-31", "2027-02-01"]
+    ak_ccap_countable_income: {2026-11: [2_000, 2_000], 2027-01: [3_000, 3_000]}
+  output:
+    # Without a date the HHS median and the earlier percentages apply. The entered
+    # median is 90,000 / 12 = 7,500, and 3,000 is 40% of it: 5% * 3,000 = 150.
+    ak_ccap_countable_income_at_certification: [0, 0]
+    ak_ccap_copay: [150, 150]

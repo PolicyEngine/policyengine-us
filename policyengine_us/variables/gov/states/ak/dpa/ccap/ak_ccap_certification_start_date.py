@@ -13,7 +13,8 @@ class ak_ccap_certification_start_date(Variable):
         "early renewal. A date after the month counts as missing. Without a "
         "date, use the published schedule if it covers all possible starts "
         "of a twelve-month certification. Otherwise use HHS median income "
-        "and the earlier percentages, retaining cents in the copay."
+        "and the earlier percentages, retaining cents in the copay. For the "
+        "twelve months from the date, a rise in income leaves the copay as it was."
     )
     definition_period = MONTH
     set_input = set_input_dispatch_by_period

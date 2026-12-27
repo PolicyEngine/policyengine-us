@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ak.dpa.ccap._fics import fics_groups
+from policyengine_us.variables.gov.states.ak.dpa.ccap._fics import (
+    fics_groups,
+    months_since_certification,
+)
 
 
 class ak_ccap_income_eligible(Variable):
@@ -12,19 +15,39 @@ class ak_ccap_income_eligible(Variable):
         "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=907",
         # PDF pages 195, 250, 288, 290.
         "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=195",
+        "https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=8",
+        "https://content.govdelivery.com/attachments/AKDHSS/2026/12/01/file_attachments/3878494/FAMILY%20CCAP%20Policies%20and%20Procedures%20Manual%20eff120126.pdf#page=73",
     )
 
     def formula(spm_unit, period, parameters):
-        smi_rate = parameters.gov.states.ak.dpa.ccap.income.smi_rate
+        p = parameters.gov.states.ak.dpa.ccap.income
         countable = spm_unit("ak_ccap_countable_income", period)
+        certified = spm_unit("ak_ccap_countable_income_at_certification", period)
+        running = months_since_certification(spm_unit, period) > 0
+        size = spm_unit("spm_unit_size", period)
         hhs_smi = spm_unit("hhs_smi", period)
-        eligible = np.empty(countable.shape, dtype=bool)
-        for instant, selected, fics_smi in fics_groups(spm_unit, period, parameters):
-            rate = smi_rate(instant)
-            limit = where(
+        current = period.start.date
+
+        def income_limit(instant, selected, fics_smi):
+            rate = p.smi_rate(instant)
+            return where(
                 fics_smi > 0,
                 np.floor(fics_smi * rate + 0.5),
                 hhs_smi[selected] * rate,
             )
+
+        eligible = np.empty(countable.shape, dtype=bool)
+        for instant, selected, fics_smi in fics_groups(spm_unit, period, parameters):
+            limit = income_limit(instant, selected, fics_smi)
+            if p.smi_rate(current) > p.smi_rate(instant):
+                # From December 1, 2026, 7 AAC 41.305(a) bars a new determination
+                # during the twelve months while income is within 105 percent of
+                # the SMI in 7 AAC 41.335(b). A family above its limit at
+                # certification had none to keep.
+                raised = income_limit(
+                    current, selected, p.fics_smi(current).calc(size[selected])
+                )
+                keeps = running[selected] & (certified[selected] <= limit)
+                limit = where(keeps, raised, limit)
             eligible[selected] = countable[selected] <= limit
         return eligible

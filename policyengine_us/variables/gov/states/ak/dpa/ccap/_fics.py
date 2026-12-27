@@ -1,5 +1,22 @@
 import numpy as np
 
+MONTHS_CERTIFIED = 12
+
+
+def months_since_certification(spm_unit, period):
+    """Count months since a running certification began, 0 in its first month or without one."""
+    start = spm_unit("ak_ccap_certification_start_date", period)
+    month = np.datetime64(period.start.date, "M")
+    months = (month - start.astype("datetime64[M]")).astype(int)
+    return np.where((months > 0) & (months < MONTHS_CERTIFIED), months, 0)
+
+
+def contribution_income(spm_unit, period):
+    """Hold the contribution when income rises during a certification, lower it when income falls."""
+    countable = spm_unit("ak_ccap_countable_income", period)
+    certified = spm_unit("ak_ccap_countable_income_at_certification", period)
+    return np.where(certified > 0, np.minimum(countable, certified), countable)
+
 
 def fics_groups(spm_unit, period, parameters):
     """Group families by schedule date and look up the corresponding monthly SMI."""
