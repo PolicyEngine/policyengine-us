@@ -831,7 +831,7 @@ def ca_wdp_income_tests(person, period, parameters):
     )
     # MC 338 B, line 8, has a student deduction. MC 338 has none. With deemor,
     # the limit is that of one person, and not of a couple.
-    student_exclusion = is_child * sum(
+    monthly_student_exclusions = [
         ssi_student_exclusion(
             person,
             month,
@@ -840,7 +840,8 @@ def ca_wdp_income_tests(person, period, parameters):
             deemor=True,
         )
         for month in period.get_subperiods(MONTH)
-    )
+    ]
+    student_exclusion = is_child * sum(monthly_student_exclusions)
     # Without an entry, the model takes everyone aged 5 to 17 for a student.
     is_school_entered = any(
         has_input_for_period(person.simulation, name, period)
