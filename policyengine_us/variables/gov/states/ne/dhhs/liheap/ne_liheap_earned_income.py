@@ -35,7 +35,11 @@ class ne_liheap_earned_income(Variable):
         # inputs give neither, so both are left out (issue 13304), as is
         # Nebraska's tax-return/49%-ledger distinction.
         p = parameters(period).gov.states.ne.dhhs.liheap
-        earned = 0
+        # Add whole cents in double precision. Stored amounts are single
+        # precision, and their sum can land a fraction of a cent over a limit
+        # that the household is exactly at.
+        cents = 0
         for source in p.earned_income_sources:
-            earned = earned + max_(person(source, period), 0)
-        return spm_unit.sum(earned * countable * share)
+            amount = max_(person(source, period), 0).astype(np.float64)
+            cents = cents + np.rint(amount * 100)
+        return spm_unit.sum(cents * countable * share) / 100

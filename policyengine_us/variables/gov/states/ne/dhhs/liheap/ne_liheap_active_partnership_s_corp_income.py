@@ -13,8 +13,8 @@ class ne_liheap_active_partnership_s_corp_income(Variable):
 
     def formula(person, period, parameters):
         # A partnership loss does not reduce S corporation profit, or the
-        # reverse. Each input is already a net over businesses of its kind,
-        # and a passive loss reduces neither. FY2026 475 NAC
+        # reverse. Each input is one total per kind and does not show the
+        # single businesses in it. A passive loss reduces neither. FY2026 475 NAC
         # 3-002.04(B)(i), p. 44, says "for each source of self-employment".
         # The July 28, 2026 text drops that phrase. 7 CFR 273.11(a)(2)(i)
         # could allow netting, but the farm-only offset in (a)(2)(ii)

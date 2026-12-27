@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.ne.dhhs.liheap.ne_liheap_gross_income import (
+    undo_storage_rounding,
+)
 
 
 class ne_liheap_payment_fpg_ratio(Variable):
@@ -14,8 +17,9 @@ class ne_liheap_payment_fpg_ratio(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.liheap
-        gross = spm_unit("ne_liheap_gross_income", period)
-        earned = spm_unit("ne_liheap_earned_income", period)
+        # A household exactly at a payment band stays in it.
+        gross = undo_storage_rounding(spm_unit("ne_liheap_gross_income", period))
+        earned = undo_storage_rounding(spm_unit("ne_liheap_earned_income", period))
         income = max_(gross - earned * p.earned_income_disregard, 0)
         size = spm_unit("ne_liheap_household_size", period)
         state_group = spm_unit.household("state_group_str", period)

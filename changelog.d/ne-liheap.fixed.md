@@ -1,1 +1,1 @@
-Nebraska's Low Income Home Energy Assistance Program counts strike pay, railroad retirement, trust and estate income, state paid leave, and partnership and S corporation profits, for heating and for cooling.
+Nebraska's Low Income Home Energy Assistance Program counts strike pay, railroad retirement, trust and estate income, state paid leave, and partnership and S corporation profits, for heating and for cooling. A household exactly at the income limit or at a payment row is no longer placed over it by rounding.

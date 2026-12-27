@@ -1,6 +1,20 @@
 from policyengine_us.model_api import *
 
 
+def undo_storage_rounding(amount):
+    """Return the whole cents that a stored, single-precision amount stands for.
+
+    An amount further from a whole cent than storage can move it stays as it is,
+    such as a prorated share with a third of a cent.
+    """
+    exact = amount.astype(np.float64)
+    cents = np.rint(exact * 100) / 100
+    storage_error = np.spacing(np.abs(amount).astype(np.float32)) / 2
+    return where(
+        np.abs(exact - cents) <= storage_error.astype(np.float64) * 1.001, cents, exact
+    )
+
+
 class ne_liheap_gross_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -24,7 +38,9 @@ class ne_liheap_gross_income(Variable):
         person = spm_unit.members
         # Gross roomer and boarder receipts do not identify net earnings
         # or where they were reported. Keep reported rent unearned.
-        unearned = max_(add(person, period, p.unearned), 0)
+        # Add whole cents in double precision, as for earned income.
+        shared = max_(add(person, period, p.unearned), 0).astype(np.float64)
+        unearned_cents = np.rint(shared * 100)
         # 475 NAC 3-002.02(B) also counts income that the model's shared SNAP
         # list leaves out. Skip a source the shared list already has, so that
         # adding one there cannot count it twice here. A loss in one source
@@ -32,16 +48,18 @@ class ne_liheap_gross_income(Variable):
         ne = parameters(period).gov.states.ne.dhhs.liheap
         for source in ne.additional_unearned_income_sources:
             if source not in p.unearned:
-                unearned = unearned + max_(person(source, period), 0)
+                amount = max_(person(source, period), 0).astype(np.float64)
+                unearned_cents = unearned_cents + np.rint(amount * 100)
         included = person("is_snap_immigration_status_eligible", period.first_month)
         size = spm_unit("ne_liheap_household_size", period)
         # The same 475 NAC 3-002.06(A)-(B) proration applies to unearned income.
         fraction = size / max_(spm_unit("spm_unit_size", period), 1)
         share = where(included, 1, spm_unit.project(fraction))
         unit_unearned = add(spm_unit, period, p.unearned_spm_unit)
-        earned = spm_unit("ne_liheap_earned_income", period)
+        earned = undo_storage_rounding(spm_unit("ne_liheap_earned_income", period))
         # Annual inputs approximate the agency's anticipated income at the
         # application date. 475 NAC 3-002.08 compares a striker's income before
         # the strike with current income and counts the higher; the inputs do
         # not give the income before the strike, so it is not applied.
-        return earned + spm_unit.sum(unearned * share) + max_(unit_unearned, 0)
+        unearned = spm_unit.sum(unearned_cents * share) / 100
+        return earned + unearned + max_(unit_unearned, 0)

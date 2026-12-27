@@ -528,3 +528,73 @@
   output:
     ne_liheap_income_eligible: [true, false]
     ne_liheap: [400, 0]
+
+# Three kinds of income that add up to the FY2027 one-person limit to the cent:
+# 21,000.05 + 1,400.05 + 1,539.90 = 23,940.00, Tier 4 ($280 and $478).
+- name: Case 22, three incomes exactly at the income limit, a cent under and a cent over it.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [72, 72, 72]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    social_security_retirement: [21_000.05, 21_000.05, 21_000.05]
+    railroad_benefits: [1_400.05, 1_400.05, 1_400.05]
+    estate_income: [1_539.90, 1_539.89, 1_539.91]
+  output:
+    ne_liheap: [280, 280, 0]
+    ne_liheap_cooling: [478, 478, 0]
+
+# Five of six members are eligible. (52,000.01 + 9,000.01) x 5 / 6 + 7,186.65 = 58,020,
+# exactly 150% of 38,680. A cent more for the eligible parent is over the limit.
+- name: Case 23, two prorated incomes exactly at the income limit and a cent over it.
+  period: 2027
+  input:
+    people:
+      parent_1: {age: 42, immigration_status: UNDOCUMENTED, interest_income: 52_000.01, estate_income: 9_000.01, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_2: {age: 41, immigration_status: CITIZEN, interest_income: 7_186.65, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_1: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_2: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_3: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_4: {age: 7, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_3: {age: 42, immigration_status: UNDOCUMENTED, interest_income: 52_000.01, estate_income: 9_000.01, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_4: {age: 41, immigration_status: CITIZEN, interest_income: 7_186.66, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_5: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_6: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_7: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_8: {age: 7, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      spm_unit1: {members: [parent_1, parent_2, child_1, child_2, child_3, child_4], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit2: {members: [parent_3, parent_4, child_5, child_6, child_7, child_8], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      household1: {members: [parent_1, parent_2, child_1, child_2, child_3, child_4], state_code: NE}
+      household2: {members: [parent_3, parent_4, child_5, child_6, child_7, child_8], state_code: NE}
+  output:
+    ne_liheap_income_eligible: [true, false]
+    ne_liheap: [280, 0]
+
+# Payment income at the 100% row to the cent: 8,000.25 x 0.8 + 9,559.80 = 15,960.00,
+# Tier 2 ($550 and $595). A cent more is Tier 3 ($400 and $525).
+- name: Case 24, wages and other income exactly at a payment row and a cent over it.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [72, 72, 72, 72]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true, true]
+    ssi: [0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    employment_income: [8_000.25, 8_000.25, 8_000.25, 8_000.25]
+    railroad_benefits: [9_559.80, 9_559.81, 0, 0]
+    social_security_retirement: [0, 0, 9_559.80, 9_559.81]
+  output:
+    ne_liheap: [550, 400, 550, 400]
+    ne_liheap_cooling: [595, 525, 595, 525]
