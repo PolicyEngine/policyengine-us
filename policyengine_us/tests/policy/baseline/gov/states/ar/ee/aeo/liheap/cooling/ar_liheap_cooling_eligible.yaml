@@ -22,13 +22,10 @@
     ar_liheap_cooling_eligible: [true, false]
     ar_liheap_cooling: [60, 0]
 
-# A bill payer needs its own electric bill, since Arkansas's energy burden is a utility bill the
-# household receives and summer pays electric benefits only. It also needs a cooling cost: a
-# PolicyEngine convention with no Arkansas source, not part of Arkansas's energy-burden rule.
+# A direct electric bill establishes the summer burden without a separate cooling report.
 # Full-time Arkansas minimum wage (11 x 40 x 52 = 22_880; x 0.8 = 18_304; MCI 1_525) puts each
-# household in the FY2026 1510-1569 row, 77 for 1&2. No cooling cost, or no electric bill,
-# gives no summer grant.
-- name: Case 2, a cooling cost and an electric bill are both required.
+# household in the FY2026 1510-1569 row, 77 for 1&2. A report alone is insufficient.
+- name: Case 2, an electric bill qualifies with or without a cooling report.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -42,8 +39,8 @@
     has_cooling_expense: [true, false, true]
     pre_subsidy_electricity_expense: [1_800, 1_800, 0]
   output:
-    ar_liheap_cooling_eligible: [true, false, false]
-    ar_liheap_cooling: [77, 0, 0]
+    ar_liheap_cooling_eligible: [true, true, false]
+    ar_liheap_cooling: [77, 77, 0]
 
 # With no income both households pass the income test (0 <= limit), so only the qualified
 # member requirement separates them: an undocumented adult alone has household size 0.
@@ -173,3 +170,31 @@
   output:
     ar_liheap_cooling_eligible: true
     ar_liheap_cooling: 77
+
+- name: Case 8, a positive bill alone suffices outside public and assisted housing.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR, AR, AR]
+    age: [45, 45, 45, 45, 45, 45]
+    employment_income_before_lsr: [22_880, 22_880, 22_880, 22_880, 22_880, 22_880]
+    gas_expense: [900, 900, 900, 900, 900, 900]
+    pre_subsidy_electricity_expense: [0, 0.01, 1_800, 1_800, 1_800, 1_800]
+    has_cooling_expense: [false, false, false, true, false, true]
+    receives_housing_assistance: [false, false, true, true, false, false]
+    is_in_public_housing: [false, false, false, false, true, true]
+  output:
+    ar_liheap_cooling: [0, 77, 0, 77, 0, 77]
+
+- name: Case 9, an 18-year-old high school student working full time needs both a bill and a cooling report.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR, AR, AR]
+    age: [18, 18, 18, 18, 18, 18]
+    is_in_secondary_school: [true, true, true, true, true, true]
+    weekly_hours_worked_before_lsr: [39, 40, 41, 39, 40, 41]
+    employment_income_before_lsr: [22_308, 22_880, 23_452, 22_308, 22_880, 23_452]
+    pre_subsidy_electricity_expense: [1_800, 1_800, 1_800, 1_800, 1_800, 1_800]
+    has_cooling_expense: [false, false, false, true, true, true]
+  output:
+    # The existing income rule excludes these wages, giving the first matrix row.
+    ar_liheap_cooling: [242, 0, 0, 242, 242, 242]
