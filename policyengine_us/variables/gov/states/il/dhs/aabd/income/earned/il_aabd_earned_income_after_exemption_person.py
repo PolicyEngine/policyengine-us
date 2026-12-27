@@ -13,6 +13,12 @@ def earnings_after_schedule(person, period, blind, exemption):
         ["self_employment_income", "sstb_self_employment_income", "rental_income"],
     )
     care = person("il_aabd_child_care_expense_exemption", period)
+    return apply_earnings_schedule(earnings, profits, expenses, care, blind, exemption)
+
+
+def apply_earnings_schedule(
+    earnings, profits, expenses, care, blind, exemption, factor=1
+):
     profit_expenses = min_(
         max_(profits, 0), where(profits >= earnings, expenses, min_(care, expenses))
     )
@@ -21,8 +27,8 @@ def earnings_after_schedule(person, period, blind, exemption):
     basis = max_(earnings - profit_expenses, 0)
     disregard = where(
         blind,
-        exemption.blind.calc(basis),
-        exemption.elderly_or_disabled.calc(basis),
+        exemption.blind.calc(basis, factor=factor),
+        exemption.elderly_or_disabled.calc(basis, factor=factor),
     )
     return basis - disregard, wage_expenses
 

@@ -321,3 +321,113 @@
     il_hbwd_eligible: {"2025-06": [true, true]}
     medicaid: [22956.58, 22956.58]
     il_hbwd_premium: [4056, 672]
+
+- name: Blind worker at the HBWD limit at equality
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    is_blind: true
+    employment_income: 61629
+    dividend_income: 817
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
+    il_hbwd_income_eligible: {"2025-06": true}
+    il_hbwd_eligible: {"2025-06": true}
+    medicaid: 22956.58
+    il_hbwd_premium: {"2025-06": 106}
+
+- name: Blind worker at the HBWD limit one cent above
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    is_blind: true
+    employment_income: 61629.01
+    dividend_income: 817
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
+    il_hbwd_income_eligible: {"2025-06": false}
+    il_hbwd_eligible: {"2025-06": false}
+    medicaid: 0
+    il_hbwd_premium: {"2025-06": 0}
+
+- name: Blind worker at the HBWD limit one cent below
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    is_blind: true
+    employment_income: 61628.99
+    dividend_income: 817
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
+    il_hbwd_income_eligible: {"2025-06": true}
+    il_hbwd_eligible: {"2025-06": true}
+    medicaid: 22956.58
+    il_hbwd_premium: {"2025-06": 106}
+
+- name: Blind worker at the HBWD limit in separate households
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        is_blind: true
+        employment_income: 61629
+        dividend_income: 817
+      p1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        is_blind: true
+        employment_income: 61629.01
+        dividend_income: 817
+      p2:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        is_blind: true
+        employment_income: 61628.99
+        dividend_income: 817
+    tax_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+      unit2: {members: [p2]}
+    spm_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+      unit2: {members: [p2]}
+    families:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+      unit2: {members: [p2]}
+    marital_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+      unit2: {members: [p2]}
+    households:
+      unit0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      unit1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+      unit2: {members: [p2], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
+    il_hbwd_income_eligible: {"2025-06": [true, false, true]}
+    il_hbwd_eligible: {"2025-06": [true, false, true]}
+    medicaid: [22956.58, 0, 22956.58]
+    il_hbwd_premium: {"2025-06": [106, 0, 106]}

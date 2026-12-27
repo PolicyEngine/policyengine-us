@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import (
+    MONTH_TO_YEAR_CENTS,
+    use_entered_amount,
+    yearly_countable_income,
+)
 
 
 class il_hbwd_income_eligible(Variable):
@@ -14,10 +19,13 @@ class il_hbwd_income_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.hfs.hbwd.eligibility
-        # Income limit is 350% of FPL
-        fpg = person.spm_unit("spm_unit_fpg", period)
-        income_limit = fpg * p.income.limit
-        # Check household countable income against limit
-        # Per § 120.510(f), counts individual + spouse income
-        countable_income = person.spm_unit("il_hbwd_countable_income", period)
-        return countable_income <= income_limit
+        earned, other = yearly_countable_income(
+            person, period, parameters, senior=False
+        )
+        # Section 120.510(f) counts the unit's income.
+        stored = person.spm_unit("il_hbwd_countable_income", period).astype(float)
+        income = use_entered_amount(
+            person.spm_unit.sum(earned + other), stored * MONTH_TO_YEAR_CENTS
+        )
+        fpg = person.spm_unit("spm_unit_fpg", period.this_year).astype(float)
+        return income <= fpg * p.income.limit * 100
