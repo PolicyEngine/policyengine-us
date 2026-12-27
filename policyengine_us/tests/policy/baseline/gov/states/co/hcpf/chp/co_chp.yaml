@@ -571,3 +571,26 @@
       # The statewide schedule takes $2 and $10 respectively from $168.
       child: {is_medicaid_eligible: true, co_chp_eligible: false, co_chp: 166}
       adult: {co_chp_eligible: false, co_chp: 158}
+
+- name: Case 30, leave out the total when $10 of $110 predates enrollment.
+  period: 2026
+  input:
+    state_code: CO
+    age: 9
+    medicaid_income_level: 2.4
+    physician_services_expense: 110
+  output:
+    # The scheduled $10 copayment leaves $100.
+    co_chp: 100
+
+- name: Case 31, enter zero when all $110 was covered preventive care.
+  period: 2026
+  input:
+    state_code: CO
+    age: 9
+    medicaid_income_level: 2.4
+    physician_services_expense: 110
+    co_chp_copays_charged: 0
+  output:
+    # Section 330.3 exempts preventive services.
+    co_chp: 110

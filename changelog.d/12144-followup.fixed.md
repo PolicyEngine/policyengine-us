@@ -1,1 +1,1 @@
-Let a Colorado CHP+ member enter the copayments charged in the year, so that savings count every visit, the type of each drug and waived copayments.
+Let a Colorado CHP+ member enter the copayments charged in the year, so that savings count every visit, the type of each drug and waived copayments. Only a member's total counts. Enter it only if CHP+ covered all expenses entered for the nine services during membership. Otherwise leave it out. Without a total, savings are unchanged.
