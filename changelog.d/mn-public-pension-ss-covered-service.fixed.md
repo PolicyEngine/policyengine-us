@@ -1,1 +1,0 @@
-Apply Minnesota’s Social Security coverage and receipt rules to reported pension amounts when calculating the public pension subtraction from 2023 onward and allocate the subtraction between spouses using qualifying pensions.
