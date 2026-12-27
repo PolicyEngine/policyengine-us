@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
@@ -118,12 +119,28 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         # And for savings, if an adult who may be no parent has some of them and only
         # the age or disability of a person on SSI keeps the total under the limit.
-        savings = dc_cash_assets(person, period) * ~receives_ssi * ~gac_child
-        over_limit = (
-            np.round(home.sum(savings), 2)
-            > parameters(period).gov.usda.snap.asset_test.limit.standard
-        )
+        accounts = dc_cash_assets(person, period)
+        savings = accounts * ~receives_ssi * ~gac_child
+        usda = parameters(period).gov.usda
+        limit = usda.snap.asset_test.limit.standard
+        over_limit = np.round(home.sum(savings), 2) > limit
         savings_unknown = home.any(unknown & (savings > 0)) & over_limit
+        # A pooled total can hide an SSI recipient's savings. Keep the
+        # higher limit until their accounts are listed or the rest fits.
+        year = period.this_year
+        if has_input_for_period(person.simulation, "spm_unit_cash_assets", year):
+            total = home("spm_unit_cash_assets", year).astype(np.float64)
+            listed = home.sum(accounts * (receives_ssi | gac_child))
+            rest = np.round(np.round(total, 2) - listed, 2)
+            higher_limit = (
+                person("age_in_month", period) >= usda.elderly_age_threshold
+            ) | person("is_disabled", period)
+            savings_unknown |= (
+                home.any(receives_ssi & higher_limit & ~gac_child)
+                & ~home.any(higher_limit & ~receives_ssi & ~gac_child)
+                & home.any(receives_ssi & ~gac_child & (accounts == 0))
+                & (rest > limit)
+            )
         # A relative who claims a child is in the unit only on request (4-205.15(d)).
         # Only two parent ids that name other people show such a relative.
         claims = head_or_spouse & person.tax_unit.any(related_child)
@@ -135,7 +152,6 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # one family, or if the other adult is pregnant.
         other_adult = ~child & ~claims
         returns = home.sum(claims & person("is_tax_unit_head", period))
-        year = period.this_year
         with_ids = related_child & has_parent_ids(person, year)
         entered = person("is_parent", year) | with_ids
         several = (home.sum(related_child) > 1) & (

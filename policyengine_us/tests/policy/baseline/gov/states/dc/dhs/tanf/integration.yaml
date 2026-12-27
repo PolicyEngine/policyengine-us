@@ -1234,3 +1234,93 @@
     # Unallocated support leaves $781 - $450. With shares entered, deduct
     # only support for the child in the unit above $150 from $612.
     dc_tanf: [331, 462, 162, 612]
+
+- name: Case 37, a unit total alone does not identify savings of a parent on SSI.
+  period: 2026-09
+  input:
+    people:
+      parent_1: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 65}, ssi: {2026: 9600}, bank_account_assets: {2026: 500}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_5: {age: {2026: 65}, ssi: {2026: 9600}, bank_account_assets: {2026: 499.99}}
+      child_5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_6: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_7: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_7: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_8: {age: {2026: 65}, ssi: {2026: 9600}, bank_account_assets: {2026: 500}}
+      child_8: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 3000.01}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], spm_unit_cash_assets: {2026: 3000}}
+      unit_2: {members: [parent_2, child_2], spm_unit_cash_assets: {2026: 3000.01}}
+      unit_3: {members: [parent_3, child_3], spm_unit_cash_assets: {2026: 3500}}
+      unit_4: {members: [parent_4, child_4], spm_unit_cash_assets: {2026: 3500}}
+      unit_5: {members: [parent_5, child_5], spm_unit_cash_assets: {2026: 3500}}
+      unit_6: {members: [parent_6, child_6], spm_unit_cash_assets: {2026: 4500}}
+      unit_7: {members: [parent_7, child_7], spm_unit_cash_assets: {2026: 4500.01}}
+      unit_8: {members: [parent_8, child_8]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_parent_3: {members: [parent_3, child_3]}
+      tax_parent_4: {members: [parent_4, child_4]}
+      tax_parent_5: {members: [parent_5, child_5]}
+      tax_parent_6: {members: [parent_6, child_6]}
+      tax_parent_7: {members: [parent_7, child_7]}
+      tax_parent_8: {members: [parent_8, child_8]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_5, child_5], state_code: {2026: DC}}
+      home_6: {members: [parent_6, child_6], state_code: {2026: DC}}
+      home_7: {members: [parent_7, child_7], state_code: {2026: DC}}
+      home_8: {members: [parent_8, child_8], state_code: {2026: DC}}
+  output:
+    # At $3,000 the child gets $504. An unresolved total above $3,000
+    # retains both people and the $4,500 limit. A listed $500 leaves
+    # $3,000, but $499.99 leaves one cent too much. The last household
+    # lists accounts only and stays over the limit.
+    dc_tanf: [504, 629, 629, 504, 0, 629, 0, 0]
+
+- name: Case 38, a disabled parent or an older grandparent on SSI lists savings.
+  period: 2026-09
+  input:
+    people:
+      parent_1: {age: {2026: 40}, ssi: {2026: 9600}, is_disabled: {2026: true}, weekly_hours_worked: {2026: 35}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 40}, ssi: {2026: 9600}, is_disabled: {2026: true}, weekly_hours_worked: {2026: 35}, bank_account_assets: {2026: 500}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 40}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_3: {ssi: {2026: 9600}, age: {2026: 70}}
+      parent_4: {age: {2026: 40}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_4: {ssi: {2026: 9600}, age: {2026: 70}, bank_account_assets: {2026: 500}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], spm_unit_cash_assets: {2026: 3500}}
+      unit_2: {members: [parent_2, child_2], spm_unit_cash_assets: {2026: 3500}}
+      unit_3: {members: [parent_3, child_3, grandparent_3], spm_unit_cash_assets: {2026: 3500}}
+      unit_4: {members: [parent_4, child_4, grandparent_4], spm_unit_cash_assets: {2026: 3500}}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_parent_3: {members: [parent_3, child_3]}
+      tax_grandparent_3: {members: [grandparent_3]}
+      tax_parent_4: {members: [parent_4, child_4]}
+      tax_grandparent_4: {members: [grandparent_4]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, child_3, grandparent_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, child_4, grandparent_4], state_code: {2026: DC}}
+  output:
+    # Listing $500 leaves $3,000 and removes the SSI recipient.
+    # The parent's $160 monthly earnings are fully disregarded.
+    dc_tanf: [629, 504, 803, 629]
