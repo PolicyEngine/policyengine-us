@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    tax_unit_parent_indices,
+)
 
 
 class mn_cdcc(Variable):
@@ -66,8 +70,19 @@ class mn_cdcc(Variable):
             # maximum for one child, with or without actual expenses. The rule
             # also applies after 2020, where it is not modeled yet.
             person = tax_unit.members
+            # The child must be the couple's own, not a grandchild or another
+            # person's child. Without parent ids, a newborn counts as theirs.
+            filer = person("is_tax_unit_head_or_spouse", period)
+            first, second = tax_unit_parent_indices(person, period)
+            own_child = (
+                ((first >= 0) & filer[first])
+                | ((second >= 0) & filer[second])
+                | ~has_parent_ids(person, period)
+            )
             newborns = tax_unit.sum(
-                person("is_cdcc_eligible", period) & (person("age", period) < 1)
+                person("is_cdcc_eligible", period)
+                & (person("age", period) < 1)
+                & own_child
             )
             filing_status = tax_unit("filing_status", period)
             joint = filing_status == filing_status.possible_values.JOINT

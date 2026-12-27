@@ -207,3 +207,120 @@
     # which does not say which child they are for.
     mn_cdcc: 600
     mn_income_tax: -480.29
+
+- name: Minnesota income tax of a 2018 couple that claims a grandchild born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      grandparent_a:
+        age: 45
+        employment_income: 45_000
+        person_id: 1
+      grandparent_b:
+        age: 44
+        person_id: 2
+      grandchild:
+        age: 0
+        person_id: 3
+        parent_1_id: 4 # The mother, who lives elsewhere.
+    tax_units:
+      tax_unit:
+        members: [grandparent_a, grandparent_b, grandchild]
+        filing_status: JOINT
+    households:
+      household:
+        members: [grandparent_a, grandparent_b, grandchild]
+        state_code: MN
+  output:
+    # 1,045.93 before refundable credits, less a working family credit of 63.53.
+    # Minn. Stat. 290.067, subd. 1(c), and Schedule M1CD, page 2, count costs
+    # that nobody paid only for the couple's own child.
+    mn_cdcc: 0
+    mn_income_tax: 982.39
+
+- name: Minnesota income tax of the same 2018 couple without the parent ids of the grandchild
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      grandparent_a:
+        age: 45
+        employment_income: 45_000
+      grandparent_b:
+        age: 44
+      grandchild:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [grandparent_a, grandparent_b, grandchild]
+        filing_status: JOINT
+    households:
+      household:
+        members: [grandparent_a, grandparent_b, grandchild]
+        state_code: MN
+  output:
+    # Known gap: this couple's tax is 982.39 by law, because the credit is for
+    # the couple's own child. Without parent_1_id the entries are the same as
+    # those of a couple with its own child, whose tax is 382.39 by law.
+    mn_cdcc: 600
+    mn_income_tax: 382.39
+
+- name: Minnesota income tax of a 2018 couple with a child born in the year and care benefits from an employer
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+        dependent_care_employer_benefits: 1_000
+      parent_b:
+        age: 30
+      child:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # Minn. Stat. 290.067, subd. 1(c)(3): a couple that takes part in a
+    # dependent care assistance program gets nothing for costs it did not pay.
+    # One parent has no earnings, so the 1,000 stays taxable (IRC 129(b)).
+    mn_cdcc: 0
+    mn_income_tax: 982.39
+
+- name: Minnesota income tax of a 2018 couple with twins born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 40_000
+      parent_b:
+        age: 30
+      twin_a:
+        age: 0
+      twin_b:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, twin_a, twin_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, twin_a, twin_b]
+        state_code: MN
+  output:
+    # 40,000 - 13,000 - 4 * 4,150 = 10,400, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 556.40
+    # 11% * 19,130 - 10.82% * (40,000 - 32,060).
+    mn_wfc: 1_245.19
+    # 22% of 6,000, the amount for two or more children born in the year.
+    mn_cdcc: 1_320
+    mn_income_tax: -2_008.79
