@@ -66,17 +66,30 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
         )
         if supplied_parent is None and supplied_parent_month is None:
             # SSI takes the support a parent pays off first (20 CFR
-            # 416.1161(a)(10)). The 209(b) states have their own methods, so
-            # it stays in there.
+            # 416.1161(a)(10)), and divides a parent's income between two
+            # children after it leaves out one-third of a child's support
+            # (416.1165(e)(3)). The 209(b) states have their own methods, so
+            # both amounts stay in there.
             support_deducted = applies_ssi_support_rule(person, period, ["VA"])
-            keeps_support = ~support_deducted & (
-                person.household.sum(person("child_support_expense", period)) > 0
+            child_support_excluded = applies_ssi_support_rule(
+                person, period, ["MN", "VA"]
+            )
+            paid, received = [
+                person.household.sum(person(name, period)) > 0
+                for name in ("child_support_expense", "child_support_received")
+            ]
+            keeps_support = (~support_deducted & paid) | (
+                ~child_support_excluded & received
             )
             if np.any(keeps_support):
                 parent_deemed = parent_deemed + where(
                     keeps_support,
                     ssi_parental_deemed_income(
-                        person, period, parameters, support_deducted=False
+                        person,
+                        period,
+                        parameters,
+                        support_deducted=support_deducted,
+                        child_support_excluded=child_support_excluded,
                     )
                     - ssi_parental_deemed_income(person, period, parameters),
                     0,

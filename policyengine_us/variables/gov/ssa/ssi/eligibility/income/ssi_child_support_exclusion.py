@@ -15,7 +15,9 @@ class ssi_child_support_exclusion(Variable):
     definition_period = MONTH
     documentation = (
         "One-third of the support that a child living with a parent or "
-        "another caretaker receives from an absent parent. "
+        "another caretaker receives from an absent parent. For a student "
+        "aged 18 to 21 it applies only when both parents' ids are entered "
+        "and one of them names nobody in the household. "
         "ssi_unearned_income still holds the full amount, because an "
         "ineligible child's income in a deeming computation keeps it (POMS "
         "SI 00830.420 B.1)."
@@ -44,12 +46,22 @@ class ssi_child_support_exclusion(Variable):
             & (age >= 18)
             & (age < p.blind_or_disabled_working_student.age_limit)
         )
+        parent_1, parent_2 = co_resident_parent_indices(person, period)
+        # NOTE: the inputs don't say who pays the support. A parent at home can
+        # pay an adult student directly, and POMS SI 00830.420 B.3.b counts
+        # that in full. So a student's third stays out only when the ids show
+        # a parent who lives elsewhere.
+        parent_1_id = person("parent_1_id", period.this_year)
+        parent_2_id = person("parent_2_id", period.this_year)
+        both_named = (
+            (parent_1_id != 0) & (parent_2_id != 0) & (parent_1_id != parent_2_id)
+        )
+        student = student & both_named & ((parent_1 < 0) | (parent_2 < 0))
         # 416.1866(a): someone who lives with a parent is ordinarily not the
         # head of a household. A parent's id shows that, or the tax return of
         # someone at home who claims the child. Without either, the full
         # amount counts, as for the son in "his own apartment" in POMS SI
         # 00830.420 C.2.
-        parent_1, parent_2 = co_resident_parent_indices(person, period)
         household_id = household.reference_entity.members_entity_id
         head_household = person.tax_unit.max(
             where(person("is_tax_unit_head", period), household_id, -1)
@@ -67,15 +79,11 @@ class ssi_child_support_exclusion(Variable):
         # absent, so support from that parent counts in full.
         # NOTE: the inputs don't say who pays a child's support. Support that
         # someone at home pays while another adult lives there to receive it
-        # is therefore taken as this child's. A student aged 18 or older is one
-        # of the payer's other adults too, so it then takes a second one.
+        # is therefore taken as this child's. A student aged 18 or older can be
+        # that adult.
         paid = max_(person("child_support_expense", period), 0)
         other_adults = household.sum(~minor) - ~minor
-        paid_at_home = where(
-            minor,
-            household.sum(paid * (other_adults > 0)),
-            household.sum(paid * (other_adults > 1)),
-        )
+        paid_at_home = household.sum(paid * (other_adults > 0))
         received = max_(person("child_support_received", period), 0)
         from_absent_parent = max_(received - paid_at_home, 0)
         # 416.1124(a): exclusions never bring unearned income below zero.

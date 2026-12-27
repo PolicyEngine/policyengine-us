@@ -168,6 +168,66 @@
     # excludes. None of that comes off the mother's $4,000. $547.50 x 12 = $6,570
     ssi: [0, 0, 6_570]
 
+- name: Wages that fall in July count like steady wages with the same yearly total
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      steady_parent:
+        # Earns $2,601 a month all year.
+        age: 40
+        person_id: 1
+        employment_income: 31_212
+        child_support_expense: 2_400
+      steady_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+      falling_parent:
+        # Earns $3,801 a month from January to June, then $1,401.
+        age: 40
+        person_id: 3
+        employment_income: 31_212
+        child_support_expense: 2_400
+      falling_child:
+        age: 10
+        person_id: 4
+        parent_1_id: 3
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+    tax_units:
+      steady_tax_unit:
+        members: [steady_parent, steady_child]
+      falling_tax_unit:
+        members: [falling_parent, falling_child]
+    marital_units:
+      steady_unit0:
+        members: [steady_parent]
+      steady_unit1:
+        members: [steady_child]
+      falling_unit0:
+        members: [falling_parent]
+      falling_unit1:
+        members: [falling_child]
+    households:
+      steady_household:
+        members: [steady_parent, steady_child]
+      falling_household:
+        members: [falling_parent, falling_child]
+  output:
+    # ($2,601 - $200 - $20 - $65) / 2 - $1,029 = $129 is deemed.
+    # $129 + $360 x 2/3 - $20 = $349 counts. $349 x 12 = $4,188 and
+    # ($1,029 - $349) x 12 = $8,160.
+    # NOTE: wages are a yearly entry, and SSI reads a twelfth of them in each
+    # month. 20 CFR 416.1165 deems by the month: $729 from January to June and $0
+    # after that. The second child should have ($729 + $240 - $20) x 6 +
+    # ($240 - $20) x 6 = $7,014 of countable income and $5,334 of SSI. No entry
+    # holds wages by month yet.
+    ssi_countable_income: [0, 4_188, 0, 4_188]
+    ssi: [0, 8_160, 0, 8_160]
+
 - name: Alimony that a parent pays stays in
   period: 2026
   absolute_error_margin: 0.01

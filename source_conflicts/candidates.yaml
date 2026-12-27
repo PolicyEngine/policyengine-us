@@ -39318,4 +39318,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13097
   state: unreviewed
-  note: The model counts the SSI payment, as the rule and the manual's text do.
+  note: The model counts the SSI payment, as the rule and the manual's text do. The manual's first example for adults, on its PDF page 43, counts a $471 SSI payment as income.
