@@ -193,3 +193,26 @@
     # Foster care is exempt. The first three remaining children pay
     # (20 + 20 + 10) x $0.50 = $25. Ordinary care costs 4 x 20 x $0.50.
     az_ccap_copay: [25, 40]
+
+- name: Transitional care charges all four children before the October 2025 waiver.
+  period: 2025-09
+  input:
+    people:
+      a: &september_child
+        age: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
+        az_ccap_assisted_child: {2025-09: true}
+      b: *september_child
+      c: *september_child
+      d: *september_child
+    spm_units:
+      family:
+        members: [a, b, c, d]
+        az_ccap_transitional_child_care: {2025-09: true}
+        az_ccap_fee_level: {2025-09: 1}
+        az_ccap_copay_exempt: false
+    households:
+      home: {members: [a, b, c, d], state_code: {2025: AZ}}
+  output:
+    # The earlier rule charges 4 x 20 x $0.50.
+    az_ccap_copay: 40

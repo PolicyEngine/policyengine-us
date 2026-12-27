@@ -1,5 +1,6 @@
 description: Arizona charges a Transitional Child Care copay for at most this many children in a family.
 values:
+  0000-01-01: .inf
   2025-10-01: 3
 metadata:
   unit: person
