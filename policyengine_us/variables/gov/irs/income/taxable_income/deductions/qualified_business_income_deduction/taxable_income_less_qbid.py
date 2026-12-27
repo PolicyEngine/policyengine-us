@@ -8,7 +8,7 @@ class taxable_income_less_qbid(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/199A#e_1",
+        "https://uscode.house.gov/us/usc/t26/s199A/#e-1",
         # P.L. 119-21, sec. 70111(b)(1), adds "without regard to section 68"
         # to section 199A(e)(1) from 2026.
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",

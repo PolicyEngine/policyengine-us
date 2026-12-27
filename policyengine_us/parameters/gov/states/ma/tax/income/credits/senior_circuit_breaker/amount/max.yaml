@@ -11,6 +11,7 @@ values:
   2023-01-01: 2_590
   2024-01-01: 2_730
   2025-01-01: 2_820
+  2026-01-01: 2_890
 metadata:
   unit: currency-USD
   period: year
@@ -42,6 +43,8 @@ metadata:
       href: https://www.mass.gov/doc/2023-schedule-cb-circuit-breaker-credit/download
     - title: 2025 Schedule CB Circuit Breaker Credit
       href: https://www.mass.gov/doc/2025-schedule-cb-circuit-breaker-credit/download
+    - title: Massachusetts DOR TIR 26-6, IV. Credit calculation (tax year 2026)
+      href: https://www.mass.gov/technical-information-release/tir-26-6-annual-update-of-real-estate-tax-credit-for-certain-persons-age-65-and-older
     - title: Massachusetts DOR TIR-17-8, IV. Credit calculation (tax year 2017)
       href: https://www.mass.gov/technical-information-release/tir-17-8-annual-update-of-real-estate-tax-credit-for-certain-persons-age-65-and-older
     - title: Massachusetts DOR TIR-18-10, IV. Credit calculation (tax year 2018)

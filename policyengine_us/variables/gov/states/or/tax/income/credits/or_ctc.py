@@ -16,11 +16,11 @@ class or_ctc(Variable):
         # beginning before January 1, 2029.
         if not p.in_effect:
             return 0
-        # Get age and dependent status of all people in the tax unit.
         person = tax_unit.members
         age = person("age", period)
-        dependent = person("is_tax_unit_dependent", period)
-        # Get the number of qualifying dependents in the tax unit.
+        # ORS 315.273(1)-(2) requires a qualifying child under IRC 152(c)
+        # without a citizenship or identification test.
+        qualifying_child = person("is_irs_qualifying_child", period)
         age_eligible = age < p.ineligible_age
         # HB 3235 (2023) section 2 counts dependents as defined in IRC 152(a),
         # disregarding only 152(b)(3), so IRC 152(b)(1) applies: a return on
@@ -29,7 +29,7 @@ class or_ctc(Variable):
         dependent_filer = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        eligible = age_eligible & dependent & ~dependent_filer
+        eligible = age_eligible & qualifying_child & ~dependent_filer
         count_eligible = tax_unit.sum(eligible)
         # Cap the number of qualifying dependents.
         capped_count_eligible = min_(count_eligible, p.child_limit)
@@ -40,5 +40,7 @@ class or_ctc(Variable):
         qualifying_income = tax_unit("or_ctc_qualifying_income", period)
         excess_income = max_(qualifying_income - p.reduction.start, 0)
         percent_reduction = min_(excess_income / p.reduction.width, 1)
-        # Return reduced amount.
-        return max_credit * (1 - percent_reduction)
+        # ORS 315.273(3)(c) excludes married taxpayers filing separately.
+        filing_status = tax_unit("filing_status", period)
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        return where(separate, 0, max_credit * (1 - percent_reduction))

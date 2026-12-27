@@ -1,0 +1,9 @@
+Source: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=3
+Retrieved: 2026-12-01
+SHA256 of source PDF: 238a047de898656091878a4bb470fbf8a21141a17978040118d7d928fb4d04ab
+Vermont DCF Bulletin 25-04, P-2740B, PDF page 3. Excerpts extracted with pdftotext -layout.
+
+100 Percent Payment Maximum
+
+1/1/25     1/1/24 – 12/31/24
+Couple              $1,731.25      $1,696.25

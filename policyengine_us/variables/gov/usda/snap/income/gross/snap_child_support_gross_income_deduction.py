@@ -12,8 +12,8 @@ class snap_child_support_gross_income_deduction(Variable):
     )
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2014#e_4",
-        "https://www.law.cornell.edu/cfr/text/7/273.9#c_17",
+        "https://uscode.house.gov/us/usc/t7/s2014/#e-4",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(17)",
     )
 
     def formula(spm_unit, period, parameters):

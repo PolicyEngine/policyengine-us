@@ -1,0 +1,27 @@
+- name: Case 1, 2025 additions include deductions taken after federal AGI.
+  period: 2025
+  input:
+    state_code: SC
+    sc_state_tax_addback: 1_000
+    qualified_business_income_deduction: 2_000
+    sc_obbba_addback: 3_000
+    sc_other_additions: 500
+  output:
+    # 2025 SC1040 instructions, lines a and e, total all four amounts.
+    sc_additions: 6_500
+
+- name: Case 2, 2026 additions include only the adjustment to federal AGI.
+  period: 2026
+  input:
+    state_code: SC
+    age: 40
+    filing_status: SINGLE
+    adjusted_gross_income: 40_000
+    sc_state_tax_addback: 1_000
+    qualified_business_income_deduction: 2_000
+    sc_obbba_addback: 3_000
+    sc_other_additions: 500
+  output:
+    # Act 110 §§2–3 and 8. Taxable income is $40,000 + $500 - $15,000.
+    sc_taxable_income: 25_500
+    sc_additions: 500

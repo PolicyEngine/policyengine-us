@@ -1,0 +1,10 @@
+description: The Congressional Budget Office's option limiting head of household filing status to unmarried filers with a qualifying child under age 17 applies if this is true.
+values:
+  0000-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: CBO head of household child limit in effect
+  reference:
+    - title: CBO, Options for Reducing the Deficit, 2027 to 2036, Option 39, Eliminate or Modify Head-of-Household Filing Status
+      href: https://www.cbo.gov/system/files/2026-12/62259-budget-options.pdf#page=57

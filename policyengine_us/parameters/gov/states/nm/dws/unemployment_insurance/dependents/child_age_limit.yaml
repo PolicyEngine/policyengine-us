@@ -1,0 +1,10 @@
+description: New Mexico limits the dependent allowance to unemancipated children under this age under the Unemployment Insurance program.
+values:
+  2011-07-01: 18
+metadata:
+  unit: year
+  period: year
+  label: New Mexico UI dependent child age limit
+  reference:
+    - title: NMSA 1978 § 51-1-4(C)
+      href: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=9

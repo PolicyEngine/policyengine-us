@@ -1,0 +1,30 @@
+description: Iowa counts these sources as unearned income under the Family Investment Program.
+
+# Rule 441-41.27(7)"ae" exempts interest and dividends. The July 2010, April 2025
+# and January 2026 editions of chapter 41 all say so.
+values:
+  2010-07-01:
+    - veterans_benefits
+    - survivor_benefits
+    - rental_income
+    - child_support_received
+    - alimony_income
+    - financial_assistance
+    - miscellaneous_income
+    - pension_income
+    - military_retirement_income
+    - total_unemployment_compensation
+    - gi_cash_assistance
+    - social_security
+
+metadata:
+  unit: list
+  period: year
+  label: Iowa FIP unearned income sources
+  reference:
+    - title: "Iowa Administrative Code 441-41.27(239B) - Income #page 20,25"
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=20
+    - title: Iowa HHS Employees' Manual 4-E, page 29, retirement benefits
+      href: https://hhs.iowa.gov/media/3970/download#page=34
+    - title: Iowa Administrative Code 441-41.27(7)(ae), July 2010 edition
+      href: https://www.legis.iowa.gov/docs/iac/chapter/07-14-2010.441.41.pdf#page=27

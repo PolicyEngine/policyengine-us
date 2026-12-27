@@ -1,0 +1,24 @@
+description: Arizona sets this maximum number of full weekly benefits in the benefit-year award based on the most recently published quarterly unemployment rate under the Unemployment Insurance program.
+
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Arizona UI maximum full-benefit weeks by unemployment rate
+  reference:
+    - title: A.R.S. § 23-780(A)
+      href: https://www.azleg.gov/ars/23/00780.htm
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=10
+
+# Candidate: us-az:ui-duration-at-five-percent
+brackets:
+  - threshold:
+      2022-07-01: 0
+    amount:
+      2022-07-01: 24
+  - threshold:
+      2022-07-01: 0.05
+    amount:
+      2022-07-01: 26

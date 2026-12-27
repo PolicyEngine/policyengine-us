@@ -112,3 +112,16 @@
     # 110% x (15,960 + 5,680 x 10) = 80,036 for 11 people, above the 79,402
     # FY2027 60% SMI limit.
     ms_liheap_eligible: [true, false]
+- name: Case 8, FY2027 income at and one dollar above the one-person limit.
+  period: 2027
+  input:
+    state_code: [MS, MS]
+    age: [40, 40]
+    ms_liheap_income: [28_087, 28_088]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    heating_expense: [1_000, 1_000]
+  output:
+    # HHS Attachment 4 for FY2027 prints 28,087 as 60% of state median income
+    # for one person in Mississippi: 52% of 54,015 is 28,087.80. The FY2027
+    # benefit matrix prints 28,088 as the top of its last one-person band.
+    ms_liheap_eligible: [true, false]

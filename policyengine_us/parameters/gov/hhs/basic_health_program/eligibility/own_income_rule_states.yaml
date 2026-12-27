@@ -1,0 +1,22 @@
+description: These states set the family and the poverty line of the Basic Health Program income test in their own statutes.
+
+values:
+  # Minnesota. 256L.01, subd. 3a: spouses who live together are one family even
+  # if they file separately. 256L.04, subd. 7b: the limits change each January 1,
+  # to the poverty line in effect when open enrollment for that year started.
+  # The model has neither rule, so there the stored ratio of income to this
+  # year's line decides. A ratio of exactly 1.33 counts as above the floor if the
+  # line of the year before was lower, but not for somebody whom a bigger family
+  # claims on its return.
+  2015-01-01:
+    - MN
+
+metadata:
+  unit: list
+  period: year
+  label: Basic Health Program states with their own income rules
+  reference:
+    - title: Minnesota Statutes 256L.01, subdivision 3a - Family
+      href: https://www.revisor.mn.gov/statutes/cite/256L.01#stat.256L.01.3a
+    - title: Minnesota Statutes 256L.04, subdivision 7b - Annual income limits adjustment
+      href: https://www.revisor.mn.gov/statutes/cite/256L.04#stat.256L.04.7b

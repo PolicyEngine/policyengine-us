@@ -12,7 +12,7 @@ class is_medicaid_long_term_care_eligible(Variable):
         "does not determine ordinary Medicaid eligibility."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#f",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#f",
         "https://www.congress.gov/bill/119th-congress/house-bill/1/text",
     )
 

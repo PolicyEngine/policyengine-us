@@ -19,6 +19,10 @@ class self_employed_pension_contribution_ald_person(Variable):
     )
 
     def formula(person, period, parameters):
+        if not above_the_line(
+            parameters, period, ["self_employed_pension_contribution_ald"]
+        ):
+            return 0
         contributions = person("self_employed_pension_contributions", period)
         # The limit applies again here so the deduction stays within it when
         # contributions are supplied directly rather than from desired

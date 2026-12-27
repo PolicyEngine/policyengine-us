@@ -541,3 +541,38 @@
     mt_ctc_qualifying_children: 0
     mt_ctc_eligible: false
     mt_ctc: [0, 0, 0]
+
+# The reform pays dependents through age 17 and has no relationship test: an
+# unrelated child gets a section 24 credit too, the credit for other dependents
+# (IRC 24(h)(4)(A)).
+- name: Unrelated dependents of 3, 16 and 17 all get the credit
+  period: 2025
+  reforms: policyengine_us.reforms.states.mt.ctc.mt_ctc.mt_ctc
+  input:
+    gov.contrib.states.mt.ctc.in_effect: true
+    people:
+      head: {age: 34, is_tax_unit_head: true, employment_income: 30_000}
+      dep1: {age: 3, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      dep2: {age: 16, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      dep3: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {tax_unit: {members: [head, dep1, dep2, dep3]}}
+    households: {household: {members: [head, dep1, dep2, dep3], state_code: MT}}
+  output:
+    ctc_qualifying_children: 0
+    mt_ctc_qualifying_children: 3
+    # 1,800 for the child of 3 plus 1,500 each for the two teenagers.
+    mt_ctc: [4_800, 0, 0, 0]
+
+- name: A 16-year-old filer counts her child but not herself
+  period: 2025
+  reforms: policyengine_us.reforms.states.mt.ctc.mt_ctc.mt_ctc
+  input:
+    gov.contrib.states.mt.ctc.in_effect: true
+    people:
+      head: {age: 16, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 10_000}
+      own: {age: 1, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: MT}}
+  output:
+    mt_ctc_qualifying_child: [false, true]
+    mt_ctc: [1_800, 0]

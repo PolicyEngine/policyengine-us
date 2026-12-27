@@ -19,6 +19,11 @@ class snap_region(Variable):
     entity = Household
     definition_period = YEAR
     label = "SNAP region"
+    documentation = (
+        "Puerto Rico uses CONTIGUOUS_US only as a placeholder for regional "
+        "lookups. It does not set a benefit because is_snap_eligible excludes "
+        "households in Puerto Rico."
+    )
 
     def formula(household, period):
         state_group = household("state_group", period)
@@ -27,6 +32,7 @@ class snap_region(Variable):
             .map(
                 {
                     "AK": SNAPRegion.AK_URBAN,
+                    "PR": SNAPRegion.CONTIGUOUS_US,
                     **{key: value for key, value in SNAPRegion._member_map_.items()},
                 }
             )

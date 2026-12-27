@@ -352,3 +352,34 @@
     # line 14 = 1,200 x .200 = 240.
     ny_cdcc_max: 6_000
     ny_cdcc: 240
+
+- name: 2025 working parent with negative New York AGI receives the credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 23
+        employment_income: 2_000
+        short_term_capital_gains: -3_000
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 9_600
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # The capital loss reduces wages of $2,000 to AGI of -$1,000.
+    adjusted_gross_income: -1_000
+    ny_agi: -1_000
+    # 2025 IT-216 lines 5–8 limit expenses to $2,000 of earned income.
+    ny_cdcc_max: 2_000
+    # IT-216-I pages 5 and 7 prescribe 0.35 and 1.100 at these AGIs.
+    ny_cdcc_federal_rate: 0.35
+    ny_cdcc_rate: 1.1
+    # IT-216 line 14: $2,000 × 0.35 × 1.100 = $770.
+    ny_cdcc: 770

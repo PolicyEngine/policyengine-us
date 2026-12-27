@@ -205,3 +205,120 @@
   output:
     # Negative SE income floors at 0
     ri_works_countable_earned_income: 0
+
+
+- name: A parent's own wages are excluded while the parent receives SSI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        ssi: 550
+        employment_income_before_lsr: 8_400
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: &ssi_family [parent, child]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *ssi_family
+        state_code: RI
+  output:
+    # The parent's $8,400 / 12 = $700 in monthly wages is excluded.
+    ri_works_countable_earned_income: 0
+    ri_works_countable_income: 0
+
+- name: The current per-earner calculation applies the disregard to both earners.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, tanf_gross_earned_income: 1_000}
+      partner: {age: 34, tanf_gross_earned_income: 1_000}
+      child: {age: 6}
+    spm_units: {family: {members: [worker, partner, child]}}
+    households: {family: {members: [worker, partner, child], state_code: RI}}
+  output:
+    # Under 218-RICR-20-00-2.15.5(B)(1)(b), each counts ($1,000 - $525) / 2.
+    # $237.50 + $237.50 = $475.
+    ri_works_countable_earned_income: 475
+
+- name: A sibling outside the assistance unit cannot use the participating child's care cap.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, tanf_gross_earned_income: 1_525}
+      child: {age: 7, immigration_status: CITIZEN}
+      sibling:
+        age: 6
+        immigration_status: UNDOCUMENTED
+        ri_works_verified_dependent_care_expenses: 175
+    spm_units: {family: {members: [parent, child, sibling], childcare_expenses: 2_100}}
+    households: {family: {members: [parent, child, sibling], state_code: RI}}
+  output:
+    # The participating child has no bill. Count ($1,525 - $525) / 2 = $500.
+    # The two-person grant is $701 - $500 = $201.
+    ri_works_dependent_care_deduction: 0
+    ri_works_countable_earned_income: 500
+    ri_works_payment_standard: 701
+    ri_works: 201
+
+- name: An aged-out nonstudent sibling's earnings do not reduce the remaining family's grant.
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {"2026": 35}}
+      youth: {age: {"2026": 17}, monthly_age: {"2026-02": 18.1}, tanf_gross_earned_income: {"2026-02": 1_000}}
+      child: {age: {"2026": 6}}
+    spm_units: {family: {members: [parent, youth, child]}}
+    households: {family: {members: [parent, youth, child], state_code: {"2026": RI}}}
+  output:
+    # Youth is outside the assistance unit and not a legally responsible caregiver.
+    ri_works_countable_earned_income: 0
+    ri_works_payment_standard: 701
+    ri_works: 701
+
+- name: A separate-return aged-out nonstudent sibling's earnings do not reduce the remaining family's grant.
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {"2026": 35}}
+      youth: {age: {"2026": 17}, monthly_age: {"2026-02": 18.1}, tanf_gross_earned_income: {"2026-02": 1_000}}
+      child: {age: {"2026": 6}}
+    tax_units:
+      parent_unit: {members: [parent, child]}
+      youth_unit: {members: [youth]}
+    spm_units: {family: {members: [parent, youth, child]}}
+    households: {family: {members: [parent, youth, child], state_code: {"2026": RI}}}
+  output:
+    ri_works_countable_earned_income: 0
+    ri_works_payment_standard: 701
+    ri_works: 701
+
+- name: Multi-SPM-unit simulation keeps child-tax-unit caregiver separate from an adult-only SPM unit.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 40}
+      adult_b: {age: 42}
+      grandparent: {age: 65, receives_ssi: true}
+      parent: {age: 32, tanf_gross_earned_income: 725}
+      child: {age: 6}
+    tax_units:
+      unit_a: {members: [adult_a, adult_b]}
+      grandparent_unit: {members: [grandparent]}
+      parent_unit: {members: [parent, child]}
+    spm_units:
+      adult_only_unit: {members: [adult_a, adult_b]}
+      multigen_unit: {members: [grandparent, parent, child]}
+    households:
+      hh_a: {members: [adult_a, adult_b], state_code: RI}
+      hh_b: {members: [grandparent, parent, child], state_code: RI}
+  output:
+    # Adult-only unit has no child so ineligible ($0).
+    # Multigen unit identifies parent+child as the 2-person assistance unit ($701),
+    # with ($725 - $525) / 2 = $100 countable earned income -> $601 grant.
+    ri_works_countable_earned_income: [0, 100]
+    ri_works_payment_standard: [701, 701]
+    ri_works: [0, 601]

@@ -6,10 +6,27 @@
   output:
     ok_federal_eitc_demographic_eligible: false
 
-- name: No children and over 25, ineligible.
+- name: A 25-year-old without children is old enough.
   period: 2022
   input:
     age: 25
+    state_code: OK
+  output:
+    ok_federal_eitc_demographic_eligible: true
+
+- name: A 64-year-old without children is young enough.
+  period: 2022
+  input:
+    age: 64
+    state_code: OK
+  output:
+    ok_federal_eitc_demographic_eligible: true
+
+- name: A 65-year-old without children is too old.
+  period: 2022
+  input:
+    age: 65
+    state_code: OK
   output:
     ok_federal_eitc_demographic_eligible: false
 

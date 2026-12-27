@@ -1,0 +1,19 @@
+description: New Jersey disregards at least this amount of weekly remuneration before reducing the weekly benefit under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-3(b), for benefit years commencing on or after July 1,
+  # 1961: remuneration "in excess of 20% of his weekly benefit rate (fractional
+  # part of a dollar omitted) or $5.00, whichever is the greater". Section
+  # 43:21-19(m)(2) uses the same disregard to decide whether a week is one of
+  # unemployment.
+  1961-07-01: 5
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: New Jersey UI minimum weekly earnings disregard
+  reference:
+    - title: N.J.S.A. 43:21-3(b)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: N.J.S.A. 43:21-19(m)(2)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 
 
 class md_anne_arundel_county_tax(Variable):
@@ -11,7 +12,7 @@ class md_anne_arundel_county_tax(Variable):
     reference = "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=25"
 
     def formula(tax_unit, period, parameters):
-        county = tax_unit.household("county_str", period)
+        county = md_county_str(tax_unit.household, period)
         is_anne_arundel = county == "ANNE_ARUNDEL_COUNTY_MD"
 
         filing_status = tax_unit("filing_status", period)

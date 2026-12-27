@@ -1,0 +1,141 @@
+Source: https://web.archive.org/web/20231211055920/https://www.in.gov/fssa/dfr/files/3400.pdf#page=31
+Pages 31, 34 and 35 of the copy archived December 11, 2023, fetched 2026-12-24, text extracted with pdftotext -layout (poppler).
+PDF SHA256: 4100933b1a496c9793679fecdc9a984075a3e946f00c4e5ba4cbc40e0d34195c
+
+3445.00.00           BENEFIT CALCULATION (S)
+
+     The method used to determine an AG's benefit is dependent on the composition of the AG.
+     However, all AGs are given a standard deduction. AGs with earned income are allowed an earned
+     income deduction.
+
+3445.05.00           STANDARD DISREGARD (S)
+
+     All AGs are allowed a standard deduction based on the household size as determined by federal
+     regulations. The current standard amounts are listed in Section 3025.10.00. The amount is
+     established by federal regulations and is adjusted each October. (f23)
+
+3445.10.00           EARNED INCOME DEDUCTION (S)
+
+     Twenty percent of gross earned income is allowed as a deduction. No additional deductions are
+     allowed from earned income except for costs of self-employment. (f24)
+
+     The earned income deduction is not allowed on any portion of income earned under a work
+     supplementation (Grant Diversion) program that is attributable to public assistance (TANF). If
+     there is additional money received by the client that is non-subsidized, the earned income
+     deduction will be applied to this portion of the client's income.
+
+3445.15.00           CATEGORICALLY ELIGIBLE AGS (S)
+
+     An AG comprised entirely of persons receiving or authorized to receive TANF and/or SSI does not
+     have the gross or net income figure compared to the limits to determine eligibility. Such AGs are
+     considered categorically eligible for the SNAP program but may or may not receive a SNAP
+     allotment.
+
+     The allotment for these AGs is designated on the issuance charts. These AGs are to be suspended
+     if not eligible for an allotment. Their benefit level is determined as other AGs according to the
+     following sections.
+
+     In addition to the income and resource information other eligibility factors deemed to be met and
+     verified for categorically eligible SNAP AGs include Social Security number, sponsored alien
+     information and residency.
+
+3445.20.00           GROSS INCOME ELIGIBILITY DETERMINATION (S)
+
+     The total gross income of all AG members and disqualified members is the gross income. This
+     figure will include both earned and unearned income.
+
+     Exempt income is not included in this total. This gross income figure is compared to the Gross
+     Income Eligibility Standards to determine eligibility for AGs which do not contain an
+     elderly/disabled member and/or is not categorically eligible.
+     If the net income exceeds the limit the AG is denied benefits except for categorically eligible
+     assistance groups (which will be suspended).
+
+3445.40.05           PRORATING BENEFITS (S)
+
+     An AG’s allotment for the initial month of entitlement is based on the day of the month it applies
+     for benefits. AGs receive allotments prorated from the day of application to the end of the month.
+     (f25)
+
+     An exception to the above occurs with migrant and seasonal farm workers. These AGS do not have
+     their allotment prorated. They receive a full month's allotment for the initial month of
+     participation if the AG has participated in the SNAP program in any state within 30 days prior to
+     the date of application.
+
+     At application, AGs which provide untimely verifications (after the 30th day) will not receive
+     benefits for the month in which the application was filed if the household was at fault for the
+     delay. (f25a)
+
+     The eligibility system calculates the prorated allotment, provided verifications are input into
+     eligibility system on the day they are received. However, if the proration must be completed off-
+     line the following formula may be used:
+          • The full month’s benefits are multiplied by the:
+                   o (Number of days in the month minus the date of the application + 1) divided by
+                       the:
+                   o Number of days in the month
+          • Equals the allotment amount.
+
+
+      EXAMPLE:
+
+      The date of application is 5/20/XXXX and the full month allotment for the AG is $218.
+
+          1. Number of days in may is 31, minus the date of the application (5/20) = 11 + 1= 12
+          2. 12÷31 (number of days in May) = .387
+          3. 218 times .387 = $84
+
+      218 divided by 31 (number of days in the month) times 12 equals the prorated benefit amount.
+
+
+     To figure the 2nd month proration, the worker will enter the date the final verification(s) came in
+     by entering this date in eligibility system. The system will automatically prorate the 2nd month's
+     benefits from this date.
+
+3445.50.00           BUDGETING AGS WITH DISQUALIFIED MEMBERS (S)
+
+     Individual AG members may be disqualified for:
+         •   IPV;
+         •   failure to obtain or refusal to provide an SSN;
+         •   failure to comply with a work requirement;
+         •   ineligibility as an alien;
+         •   failure to comply with ABAWD (Able Bodied Adults Without Dependents) requirements.
+         •   fleeing to avoid prosecution, custody, or confinement after conviction.
+         •   violating a condition of federal or state probation or parole
+         •   felony conviction under state or federal law for an offense related to the possession, use
+             or distribution of a controlled substance.
+
+     During the period an AG member is disqualified, the following procedures are used to determine
+     the eligibility and benefit level of any remaining AG members. (f26) The eligibility system
+     determines the amounts of resources, income, and expenses of disqualified members
+     automatically.
+
+     The entire amount of income and expenses of an AG member disqualified for IPV, Work
+     Registration, IMPACT, fleeing felon, parole/probation violation or felony drug conviction is
+     considered in the eligibility and benefit calculation.
+
+     A prorated share of the income and expenses of the SSN ineligible member, ineligible alien
+     disqualified member, or ABAWD non-compliance member is counted as income to the remaining
+     members. This prorated share is calculated by first subtracting the allowable exclusions from the
+     disqualified member's income and dividing the income evenly among the AG members, including
+     the disqualified member.
+
+     All but the disqualified members' share is counted as income to the remaining AG members. The
+     20% earned income deduction applies to the prorated income.
+
+     An ineligible individual(s) is not considered when determining the AG's gross/net income limits or
+     allotment level. The eligibility system determines the prorated income and determines the
+     eligibility/allotment.
+
+     The resources of all disqualified members are considered in their entirety along with the resources
+     of eligible members to determine eligibility. However, the disqualified member is not included
+     when determining the AG’s size for the purpose of comparing the AG’s resources with the
+     resource eligibility limits. This means the AG would be subject to the $2000 rather than $3000
+     limit if the only elderly/disabled member is the disqualified member.
+
+     The resources and income of the sponsor and the sponsor's spouse are not included in
+     determining the resources and income of an ineligible sponsored alien.
+
+3445.55.00           BENEFIT CALCULATION WITH INCOME FROM SPONSORS (S)
+
+     If an alien is sponsored by an individual rather than an organization, a portion of the sponsor'
+     income is available to meet the needs of the alien.
+

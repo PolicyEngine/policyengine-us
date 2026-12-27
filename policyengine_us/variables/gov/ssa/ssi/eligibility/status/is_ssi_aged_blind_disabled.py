@@ -8,7 +8,7 @@ class is_ssi_aged_blind_disabled(Variable):
     definition_period = YEAR
     documentation = "Indicates whether a person is aged, blind, or disabled for the Supplemental Security Income program"
     label = "SSI aged, blind, or disabled"
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382c#a_1"
+    reference = "https://uscode.house.gov/us/usc/t42/s1382c/#a-1"
 
     def formula(person, period, parameters):
         simulation: Simulation = person.simulation

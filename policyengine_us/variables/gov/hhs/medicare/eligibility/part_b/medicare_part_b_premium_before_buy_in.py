@@ -10,7 +10,7 @@ class medicare_part_b_premium_before_buy_in(Variable):
     defined_for = "medicare_part_b_enrolled"
     reference = (
         "https://www.ecfr.gov/current/title-42/section-407.42",
-        "https://www.law.cornell.edu/uscode/text/42/1395v#d",
+        "https://uscode.house.gov/us/usc/t42/s1395v/#d",
     )
     documentation = (
         "Annual Medicare Part B premium a Part B enrollee owes, net of "

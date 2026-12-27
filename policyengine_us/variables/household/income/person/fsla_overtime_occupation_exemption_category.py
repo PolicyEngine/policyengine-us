@@ -16,7 +16,7 @@ class fsla_overtime_occupation_exemption_category(Variable):
     default_value = OvertimeExemptionCategory.NONE
     entity = Person
     label = "FSLA occupation categories for overtime exemption"
-    reference = "https://www.law.cornell.edu/uscode/text/29/213"
+    reference = "https://uscode.house.gov/us/usc/t29/s213/"
     definition_period = YEAR
 
     def formula(person, period, parameters):

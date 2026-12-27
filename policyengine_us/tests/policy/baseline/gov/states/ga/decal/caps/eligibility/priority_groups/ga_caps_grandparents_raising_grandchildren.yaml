@@ -1,0 +1,155 @@
+# GA CAPS Grandparents Raising Grandchildren priority group (CAPS/00-7, 7.13).
+# DFCS limits its program to grandparents aged 55 or older or with a disability who
+# receive TANF cash assistance for the grandchild.
+
+- name: Case 1, grandparent aged 55 who receives TANF for the grandchild.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        is_grandparent_raising_grandchild: true
+        age: 55
+      person2:
+        age: 5
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_caps_grandparents_raising_grandchildren: true
+
+- name: Case 2, grandparent aged 54 without a disability.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        is_grandparent_raising_grandchild: true
+        age: 54
+      person2:
+        age: 5
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_caps_grandparents_raising_grandchildren: false
+
+- name: Case 3, grandparent aged 40 with a disability.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        is_grandparent_raising_grandchild: true
+        age: 40
+        is_disabled: true
+      person2:
+        age: 5
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_caps_grandparents_raising_grandchildren: true
+
+- name: Case 4, grandparent aged 50 whose spouse is 56.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        is_grandparent_raising_grandchild: true
+        age: 50
+      person2:
+        age: 56
+      person3:
+        age: 5
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # DFCS accepts the age or disability of the grandparent's spouse.
+    ga_caps_grandparents_raising_grandchildren: true
+
+- name: Case 5, grandparent aged 58 without TANF cash assistance.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        is_grandparent_raising_grandchild: true
+        age: 58
+      person2:
+        age: 5
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_caps_grandparents_raising_grandchildren: false
+
+- name: Case 6, adult aged 58 on TANF who is not a grandparent raising a grandchild.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 58
+      person2:
+        age: 5
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_caps_grandparents_raising_grandchildren: false

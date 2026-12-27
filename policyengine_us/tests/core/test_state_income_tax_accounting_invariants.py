@@ -31,10 +31,10 @@ this test replaced, comes back.
 
 Properties 2 and 3 must hold for every tax unit and household, so the tests
 draw a seeded population in each of the 50 states and DC and run it as one
-vectorized simulation. Where a state's ``xx_income_tax`` is a sum, property 1
-already implies property 2, so the states that compute it with a formula get
-more: a seeded 2023 population, for Montana's separate filing on one form, and
-Hypothesis draws in 2023 and 2025. YAML cases cannot express these
+vectorized simulation. The states that compute ``xx_income_tax`` with a
+formula and Montana also get a seeded 2023 population and Hypothesis draws
+in 2023 and 2025. The 2023 cases cover Montana's separate filing on one form.
+YAML cases cannot express these
 properties: each compares two computed totals on every row instead of one
 total with a stated amount.
 """
@@ -64,9 +64,6 @@ STATES_WITHOUT_INCOME_TAX = {"AK", "FL", "NV", "SD", "TN", "TX", "WY"}
 # These states compute ``xx_income_tax`` with a formula, so property 1 cannot
 # read its parts. Property 2 covers them.
 STATES_WITH_FORMULA_INCOME_TAX = {
-    # Lower of the joint return and separate returns on one form, each after
-    # refundable credits.
-    "MT",
     # No tax at or below the filing threshold. The zero-out is in both
     # nj_income_tax_before_refundable_credits and nj_income_tax; the second
     # copy keeps tests that set the first as an input right.
@@ -75,6 +72,8 @@ STATES_WITH_FORMULA_INCOME_TAX = {
     # the retirement income exclusion election.
     "WI",
 }
+
+STATES_WITH_ACCOUNTING_SCENARIOS = STATES_WITH_FORMULA_INCOME_TAX | {"MT"}
 
 
 def _list_members(parameter):
@@ -464,7 +463,7 @@ def formula_state_households(draw):
                 st.one_of(st.just(0.0), st.integers(1, 12_000).map(float))
             )
         }
-    state = draw(st.sampled_from(sorted(STATES_WITH_FORMULA_INCOME_TAX)))
+    state = draw(st.sampled_from(sorted(STATES_WITH_ACCOUNTING_SCENARIOS)))
     return state, [unit]
 
 
@@ -473,12 +472,12 @@ def test_formula_states_keep_the_properties_in_2023():
     households = [
         (state, units)
         for state, units in _seeded_households()
-        if state in STATES_WITH_FORMULA_INCOME_TAX
+        if state in STATES_WITH_ACCOUNTING_SCENARIOS
     ]
     simulation = Simulation(situation=_situation(households, 2023))
     separately = np.asarray(simulation.calculate("mt_files_separately", 2023))
     assert separately.sum() >= 1
-    for state in sorted(STATES_WITH_FORMULA_INCOME_TAX):
+    for state in sorted(STATES_WITH_ACCOUNTING_SCENARIOS):
         _check_state_income_tax_equals_own_income_tax(simulation, state, 2023)
     _check_household_totals(simulation, 2023)
 
@@ -500,6 +499,6 @@ def test_formula_states_keep_the_properties_in_2023():
 )
 def test_formula_states_keep_the_properties(households, year):
     simulation = Simulation(situation=_situation(households, year))
-    for state in sorted(STATES_WITH_FORMULA_INCOME_TAX):
+    for state in sorted(STATES_WITH_ACCOUNTING_SCENARIOS):
         _check_state_income_tax_equals_own_income_tax(simulation, state, year)
     _check_household_totals(simulation, year)
