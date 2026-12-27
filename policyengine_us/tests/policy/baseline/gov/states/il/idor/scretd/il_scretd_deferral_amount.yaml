@@ -180,6 +180,76 @@
     # 0.8 * (5,000 + 4,375) = 7,500, which equals the annual cap.
     il_scretd_deferral_amount: 7_500
 
+- name: The spouse leaves out their share of home equity.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 40_000
+        real_estate_taxes: 10_000
+        home_equity: 5_000
+      person2:
+        age: 68
+        employment_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    il_scretd_deferral_amount: 7_500
+
+- name: The spouse reports zero equity and the head reports $5,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 40_000
+        real_estate_taxes: 10_000
+        home_equity: 5_000
+      person2:
+        age: 68
+        employment_income: 10_000
+        home_equity: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    il_scretd_deferral_amount: 4_000
+
+- name: The head leaves out their share of home equity.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 40_000
+        real_estate_taxes: 10_000
+      person2:
+        age: 68
+        employment_income: 10_000
+        home_equity: 4_375
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    il_scretd_deferral_amount: 7_500
+
 - name: One dollar of home equity supports a deferral of 80 cents.
   period: 2026
   input:
@@ -223,7 +293,26 @@
     # No positive equity is available to secure a deferral.
     il_scretd_deferral_amount: 0
 
-# home_equity is 0 when nobody enters it, so 0 leaves the limit out.
+- name: An outright owner who reports zero equity cannot defer any tax.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    il_scretd_deferral_amount: 0
+
 - name: An outright owner who enters no home equity gets the annual maximum.
   period: 2026
   input:
@@ -242,6 +331,29 @@
         tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_deferral_amount: 7_500
+
+- name: The equity limit still applies when a dependent leaves equity blank.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: 9_374.99
+      child:
+        age: 12
+    tax_units:
+      tax_unit:
+        members: [person1, child]
+    households:
+      household:
+        members: [person1, child]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # 80% of $9,374.99 is $7,499.992, or $7,499.99 to the nearest cent.
+    il_scretd_deferral_amount: 7_499.99
 
 - name: A dependent's home equity does not raise the limit.
   period: 2026

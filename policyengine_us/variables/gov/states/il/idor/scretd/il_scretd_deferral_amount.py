@@ -6,12 +6,10 @@ class il_scretd_deferral_amount(Variable):
     entity = TaxUnit
     label = "Illinois Senior Citizens Real Estate Tax Deferral amount"
     documentation = (
-        "The most that a new deferral can be in the year: the property taxes, up "
-        "to the annual maximum and to 80% of the home equity of the head and "
-        "spouse. The equity limit needs home_equity. An owner whose equity is "
-        "exactly $0 can't be told apart from one who didn't enter it, so 0 "
-        "leaves the limit out. Earlier deferrals, interest and lien fees also "
-        "count towards the 80%, but have no input."
+        "The deferral cannot exceed the property taxes or the annual maximum. "
+        "The 80% equity limit applies when the head and any spouse each enter "
+        "their share of home equity. Zero counts as an entry. Earlier deferrals, "
+        "interest and lien fees also count toward the limit but have no input."
     )
     unit = USD
     definition_period = YEAR
@@ -32,13 +30,23 @@ class il_scretd_deferral_amount(Variable):
         # The statutory ceiling includes earlier deferrals and interest.
         # We model the maximum new principal assuming no outstanding
         # deferral balance, accrued interest or lien fees.
-        # home_equity is 0 when nobody enters it. As ny_mortgage_interest_deduction
-        # does for the home's value, take 0 as unknown and apply no limit.
-        home_equity = tax_unit_non_dep_add(tax_unit, period, ["home_equity"])
-        equity_limit = where(
-            home_equity == 0, np.inf, max_(home_equity, 0) * p.max_equity_share
+        person = tax_unit.members
+        filer = ~person("is_tax_unit_dependent", period)
+        equity = person("home_equity", period)
+        # Check for negative zero before adding. A loss or an entered zero counts.
+        missing = (equity == 0) & np.signbit(equity)
+        complete = (
+            has_input_for_period(tax_unit.simulation, "home_equity", period)
+            & tax_unit.any(filer)
+            & ~tax_unit.any(filer & missing)
         )
-        capped_deferral = min_(
-            min_(real_estate_taxes, p.max_annual_deferral), equity_limit
+        # Round each share to cents before adding the shares.
+        share_cents = np.rint(equity.astype(np.float64) * 100)
+        equity_cents = tax_unit.sum(where(filer, share_cents, 0))
+        limit_cents = np.rint(max_(equity_cents, 0) * p.max_equity_share)
+        base = min_(real_estate_taxes, p.max_annual_deferral)
+        base_cents = np.rint(base.astype(np.float64) * 100)
+        capped_deferral = where(
+            complete & (limit_cents < base_cents), limit_cents / 100, base
         )
         return where(eligible, capped_deferral, 0)
