@@ -6,6 +6,8 @@ class id_tafi_age(Variable):
     entity = Person
     label = "Age in the Idaho TAFI eligibility month"
     documentation = "Age for the eligibility month. 999 uses monthly_age, which defaults to annual age."
+    # An age holds in every month. A flow would split a yearly entry over twelve months.
+    quantity_type = STOCK
     definition_period = MONTH
     default_value = 999.0
 

@@ -499,3 +499,31 @@
     spm_units: {unit: {members: [parent, child]}}
     households: {home: {members: [parent, child], state_code: {2026: ID}}}
   output: {id_tafi: 0}  # $53 > $0, so the one-payment rule bars the $309 grant.
+
+- name: Yearly defaults in every new entry leave the grant unchanged in January 2025
+  period: 2025-01
+  input:
+    people:
+      parent: {age: {2025: 35}, id_tafi_age: {2025: 999}, id_tafi_caretaker_status: {2025: UNKNOWN}, id_tafi_child_has_married: {2025: false}, id_tafi_child_only_recipient: {2025: false}, id_tafi_medically_unable_to_work: {2025: false}, id_tafi_months_until_due: {2025: -1}, id_tafi_receives_foster_care_payment: {2025: false}}
+      child: {age: {2025: 8}, id_tafi_age: {2025: 999}, id_tafi_caretaker_status: {2025: UNKNOWN}, id_tafi_child_has_married: {2025: false}, id_tafi_child_only_recipient: {2025: false}, id_tafi_medically_unable_to_work: {2025: false}, id_tafi_months_until_due: {2025: -1}, id_tafi_receives_foster_care_payment: {2025: false}}
+    spm_units: {unit: {members: [parent, child], id_tafi_cash_assets: {2025: -1}, id_tafi_countable_real_estate_equity: {2025: 0}}}
+    households: {home: {members: [parent, child], state_code: {2025: ID}}}
+  output:
+    # 999 stays 999 in the month instead of 999 / 12 = 83.25, so the child counts
+    # as 8 < 18. No income leaves the maximum grant: $309 - $0.
+    id_tafi_age: [999, 999]
+    id_tafi: 309
+
+- name: Yearly defaults in every new entry leave the grant unchanged in July 2026
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, id_tafi_age: {2026: 999}, id_tafi_caretaker_status: {2026: UNKNOWN}, id_tafi_child_has_married: {2026: false}, id_tafi_child_only_recipient: {2026: false}, id_tafi_medically_unable_to_work: {2026: false}, id_tafi_months_until_due: {2026: -1}, id_tafi_receives_foster_care_payment: {2026: false}}
+      child: {age: {2026: 8}, id_tafi_age: {2026: 999}, id_tafi_caretaker_status: {2026: UNKNOWN}, id_tafi_child_has_married: {2026: false}, id_tafi_child_only_recipient: {2026: false}, id_tafi_medically_unable_to_work: {2026: false}, id_tafi_months_until_due: {2026: -1}, id_tafi_receives_foster_care_payment: {2026: false}}
+    spm_units: {unit: {members: [parent, child], id_tafi_cash_assets: {2026: -1}, id_tafi_countable_real_estate_equity: {2026: 0}}}
+    households: {home: {members: [parent, child], state_code: {2026: ID}}}
+  output:
+    # 999 stays 999 in the month instead of 999 / 12 = 83.25, so the child counts
+    # as 8 < 18. No income leaves the maximum grant: $309 - $0.
+    id_tafi_age: [999, 999]
+    id_tafi: 309
