@@ -11,12 +11,10 @@ class snap_countable_housing_cost(Variable):
     unit = USD
     definition_period = MONTH
     documentation = (
-        "Rent, property taxes and other housing costs that count toward SNAP's "
-        "shelter deduction, without utilities. What an ineligible member pays "
-        "or is billed for counts at that member's share, and what the others "
-        "pay counts in full. Rent and property taxes belong to the person they "
-        "are entered for. If the payer of any housing or dependent care cost "
-        "isn't known, each member is assumed to pay the same amount."
+        "Housing costs excluding utilities. Without a marked payer, split all "
+        "costs evenly because rent and tax entries do not identify who was "
+        "billed. Otherwise prorate only marked members' own rent and taxes "
+        "and their shares of common costs, subject to state rules."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)",
@@ -27,24 +25,25 @@ class snap_countable_housing_cost(Variable):
         person = spm_unit.members
         housing_cost = add(spm_unit, period, ["housing_cost"])
         expense_share = spm_unit("snap_expense_counted_share", period)
-        paid = add(person, period, ["rent", "real_estate_taxes"])
+        year = period.this_year
+        payer = person("pays_shelter_and_care_costs", year)
+        paid = person("rent", year).astype(float) + person(
+            "real_estate_taxes", year
+        ).astype(float)
         uncounted_share = 1 - person("snap_income_counted_share", period)
-        # The other housing costs are entered for the whole SPM unit.
-        unit_cost = housing_cost - spm_unit.sum(paid)
+        unit_cost = spm_unit("housing_cost", year).astype(float) - spm_unit.sum(paid)
         by_payer = (
             housing_cost
-            - spm_unit.sum(paid * uncounted_share)
-            - unit_cost * (1 - expense_share)
+            - (
+                spm_unit.sum(paid * payer * uncounted_share)
+                + unit_cost * (1 - expense_share)
+            )
+            / MONTHS_IN_YEAR
         )
-        # The same entries can fit a family whose ineligible member pays the
-        # unit's other costs and one whose eligible member does. Until someone
-        # is named, both keep the even split for all of their costs.
-        named = spm_unit.any(person("pays_shelter_and_care_costs", period.this_year))
-        care = spm_unit("snap_dependent_care_deduction", period)
-        all_known = (unit_cost < HALF_A_CENT) & (care == 0)
+        # No amount, including a rounded care deduction, identifies a payer.
+        # An inconsistent annual total cannot establish the allocation either.
         uses_payers = (
-            (named | all_known)
-            # A total entered below the sum of its parts says nothing about them.
+            spm_unit.any(payer)
             & (unit_cost > -HALF_A_CENT)
             & spm_unit("snap_expense_payers_matter", period)
         )

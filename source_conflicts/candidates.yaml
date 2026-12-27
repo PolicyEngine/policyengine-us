@@ -39735,7 +39735,7 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/even_expense_split_if_contributing_states.yaml
     prs: []
   state: unreviewed
-  note: No statute is supplied. California's own sections differ from each other. Until one reading is chosen, the model keeps its even split among all members if the ineligible noncitizen has income or pays part of the costs. All the texts count the rent in full when that person has no income and pays nothing, and so does the model. A capture of the texts is source_conflicts/sources/us-ca/mpp-63-502-373-375-and-63-503-442-2006.txt.
+  note: No statute is supplied. California's own sections differ from each other. Until one reading is chosen, the model keeps its even split among all members if the ineligible noncitizen has income or pays part of the costs. All the texts count the rent in full when that person has no income and pays nothing, and so does the model when the eligible payer is marked. A capture of the texts is source_conflicts/sources/us-ca/mpp-63-502-373-375-and-63-503-442-2006.txt.
 - id: us-ky:snap-ineligible-member-expenses
   program: snap
   years:
@@ -39786,4 +39786,4 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/even_expense_split_if_contributing_states.yaml
     prs: []
   state: unreviewed
-  note: No statute is supplied. Until one reading is chosen, the model keeps its even split among all members if the ineligible member has income or pays part of the costs, and counts the costs in full if that person has no income and pays nothing. Both texts agree on two more families, and the model still splits their costs evenly. The texts count rent in full if an eligible member pays it while the ineligible member has income, and they divide rent that an ineligible member with income pays. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.
+  note: No statute is supplied. Until one reading is chosen, the model keeps its even split among all members if the ineligible member has income or pays part of the costs, and counts the costs in full if that person has no income, pays nothing and the eligible payer is marked. Both texts agree on two more families, and the model still splits their costs evenly. The texts count rent in full if an eligible member pays it while the ineligible member has income, and they divide rent that an ineligible member with income pays. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.

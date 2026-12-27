@@ -20,6 +20,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -47,6 +48,7 @@
         age: 38
         immigration_status: UNDOCUMENTED
         rent: 10_800
+        pays_shelter_and_care_costs: true
       parent2:
         age: 35
         employment_income: 21_600
@@ -77,11 +79,13 @@
         age: 38
         immigration_status: UNDOCUMENTED
         rent: 5_400
+        pays_shelter_and_care_costs: true
       parent2:
         age: 35
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 5_400
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -258,6 +262,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -281,6 +286,7 @@
         age: 38
         immigration_status: UNDOCUMENTED
         rent: 10_800
+        pays_shelter_and_care_costs: true
       parent2:
         age: 35
         employment_income: 21_600
@@ -311,6 +317,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -339,6 +346,7 @@
         employment_income: 10_800
         employment_income_before_lsr: 10_800
         real_estate_taxes: 4_800
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -368,6 +376,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 10
         is_snap_ineligible_student: false
@@ -474,6 +483,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -501,6 +511,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -530,6 +541,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 5
     spm_units:
@@ -560,6 +572,7 @@
         employment_income: 21_600
         employment_income_before_lsr: 21_600
         rent: 10_800
+        pays_shelter_and_care_costs: true
       child:
         age: 10
         is_snap_ineligible_student: false
@@ -602,3 +615,185 @@
   output:
     # 1,231 - 300 = 931; 900 - 466 = 434; 931 - 434 = 497; 785 - 150 = 635.
     snap: 635
+
+# Payment alone cannot distinguish a bill entirely in A's name, a third
+# billed to B, or all billed to B. The last two keep the same fallback.
+# At $990, the split counts $880. Net income is 1,231 + 616 - 880 = 967
+# then 1,223 + 612 - 880 = 955. Benefits are 9 x 255 + 3 x 275 = 3,120.
+# With A marked, $110 more counts, adding 12 x 33 = 396.
+# At $810, the split counts $720. Net income is 991 + 496 - 720 = 767
+# then 983 + 492 - 720 = 755. Benefits are 9 x 315 + 3 x 335 = 3,840.
+# With A marked, $90 more counts, adding 12 x 27 = 324.
+
+- name: Tennessee annual rent of 11880 with billing unknown.
+  period: 2026
+  input:
+    people:
+      a0: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880}
+      b0: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c0: {age: 7}
+    spm_units:
+      u0: {members: [a0, b0, c0], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+    households:
+      h0: {members: [a0, b0, c0], state_code: TN}
+  output:
+    snap: 3120
+
+- name: Tennessee annual rent of 11880 when A pays and is billed.
+  period: 2026
+  input:
+    people:
+      a1: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880, pays_shelter_and_care_costs: true}
+      b1: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c1: {age: 7}
+    spm_units:
+      u1: {members: [a1, b1, c1], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+    households:
+      h1: {members: [a1, b1, c1], state_code: TN}
+  output:
+    snap: 3516
+
+- name: Tennessee annual rent of 9720 with billing unknown.
+  period: 2026
+  input:
+    people:
+      a2: {age: 36, employment_income: 18000, employment_income_before_lsr: 18000, rent: 9720}
+      b2: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c2: {age: 7}
+    spm_units:
+      u2: {members: [a2, b2, c2], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+    households:
+      h2: {members: [a2, b2, c2], state_code: TN}
+  output:
+    snap: 3840
+
+- name: Tennessee annual rent of 9720 when A pays and is billed.
+  period: 2026
+  input:
+    people:
+      a3: {age: 36, employment_income: 18000, employment_income_before_lsr: 18000, rent: 9720, pays_shelter_and_care_costs: true}
+      b3: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c3: {age: 7}
+    spm_units:
+      u3: {members: [a3, b3, c3], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+    households:
+      h3: {members: [a3, b3, c3], state_code: TN}
+  output:
+    snap: 4164
+
+- name: A marked payer affects only their own Tennessee family.
+  period: 2026
+  input:
+    people:
+      a0: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880}
+      b0: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c0: {age: 7}
+      a1: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880, pays_shelter_and_care_costs: true}
+      b1: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c1: {age: 7}
+      a2: {age: 36, employment_income: 18000, employment_income_before_lsr: 18000, rent: 9720}
+      b2: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c2: {age: 7}
+      a3: {age: 36, employment_income: 18000, employment_income_before_lsr: 18000, rent: 9720, pays_shelter_and_care_costs: true}
+      b3: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c3: {age: 7}
+    spm_units:
+      u0: {members: [a0, b0, c0], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+      u1: {members: [a1, b1, c1], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+      u2: {members: [a2, b2, c2], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+      u3: {members: [a3, b3, c3], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+    households:
+      h0: {members: [a0, b0, c0], state_code: TN}
+      h1: {members: [a1, b1, c1], state_code: TN}
+      h2: {members: [a2, b2, c2], state_code: TN}
+      h3: {members: [a3, b3, c3], state_code: TN}
+  output:
+    snap: [3120, 3516, 3840, 4164]
+
+# Neither $4 / 12 x 8/9 (rounded to zero) nor $0.05 / 12 changes
+# the rounded budget. The $300 monthly control deducts $267, giving
+# 9 x 376 + 3 x 395 = 4,569. With A marked it deducts $300 and counts
+# all rent, giving 9 x 423 + 3 x 443 = 5,136.
+
+- name: Tennessee keeps the split even for tiny annual costs.
+  period: 2026
+  input:
+    people:
+      a0: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880, pays_shelter_and_care_costs: false}
+      b0: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c0: {age: 7}
+      a1: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880}
+      b1: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c1: {age: 7}
+      a2: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880}
+      b2: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c2: {age: 7}
+      a3: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880, pays_shelter_and_care_costs: true}
+      b3: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c3: {age: 7}
+    spm_units:
+      u0: {members: [a0, b0, c0], tanf: 0, childcare_expenses: 4, mortgage_payments: 0}
+      u1: {members: [a1, b1, c1], tanf: 0, childcare_expenses: 0, mortgage_payments: 0.05}
+      u2: {members: [a2, b2, c2], tanf: 0, childcare_expenses: 3600, mortgage_payments: 0}
+      u3: {members: [a3, b3, c3], tanf: 0, childcare_expenses: 3600, mortgage_payments: 0}
+    households:
+      h0: {members: [a0, b0, c0], state_code: TN}
+      h1: {members: [a1, b1, c1], state_code: TN}
+      h2: {members: [a2, b2, c2], state_code: TN}
+      h3: {members: [a3, b3, c3], state_code: TN}
+  output:
+    snap: [3120, 3120, 4569, 5136]
+
+# Washington keeps the older split at $100 a month of B's wages.
+# With $880 counted, 9 x 231 + 3 x 251 = 2,832. WAC 388-450-0140(3)(c)
+# would count $990 when B owes and pays nothing, adding 12 x 33.
+
+- name: Washington keeps the split when B earns wages.
+  period: 2026
+  input:
+    people:
+      a0: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880}
+      b0: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 0, employment_income_before_lsr: 0}
+      c0: {age: 7}
+      a1: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880}
+      b1: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 1, employment_income_before_lsr: 1}
+      c1: {age: 7}
+      a2: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880}
+      b2: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 1200, employment_income_before_lsr: 1200}
+      c2: {age: 7}
+      a3: {age: 36, employment_income: 21600, employment_income_before_lsr: 21600, rent: 11880, pays_shelter_and_care_costs: true}
+      b3: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 1200, employment_income_before_lsr: 1200}
+      c3: {age: 7}
+    spm_units:
+      u0: {members: [a0, b0, c0], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+      u1: {members: [a1, b1, c1], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+      u2: {members: [a2, b2, c2], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+      u3: {members: [a3, b3, c3], tanf: 0, childcare_expenses: 0, mortgage_payments: 0}
+    households:
+      h0: {members: [a0, b0, c0], state_code: WA}
+      h1: {members: [a1, b1, c1], state_code: WA}
+      h2: {members: [a2, b2, c2], state_code: WA}
+      h3: {members: [a3, b3, c3], state_code: WA}
+  output:
+    snap: [3120, 3120, 2832, 2832]
+
+- name: Property tax entries alone do not establish who was billed in Tennessee.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 36, real_estate_taxes: 5400}
+      b: {age: 39, immigration_status: UNDOCUMENTED}
+      c: {age: 7}
+      d: {age: 36, pays_shelter_and_care_costs: true}
+      e: {age: 39, immigration_status: UNDOCUMENTED, real_estate_taxes: 5400}
+      f: {age: 7}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: TN}
+      second: {members: [d, e, f], state_code: TN}
+  output:
+    # No payer gives 450 x 8/9. With D marked, E's unmarked $450 counts in full.
+    snap_countable_housing_cost: [400, 450]

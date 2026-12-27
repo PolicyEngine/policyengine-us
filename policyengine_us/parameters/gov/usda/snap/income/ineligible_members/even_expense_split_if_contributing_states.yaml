@@ -8,9 +8,10 @@ values:
   # 63-503.442(c)(3).
   # Washington divides an ineligible member's costs "when the ineligible member
   # has income" (WAC 388-450-0140(3)(c)).
-  # The model keeps the even split that it had for those households. If the
-  # ineligible member has no income and pays nothing, all of the texts count the
-  # costs in full.
+  # Even with income, if that member pays nothing and is billed for nothing,
+  # both Washington and federal rules count the eligible member's costs in
+  # full. The model still splits them evenly in that case. Without income
+  # or contributions, a marked eligible payer's costs count in full.
   # The date is the first date of the lists beside this one, not that of a rule.
   2018-01-01:
     - CA

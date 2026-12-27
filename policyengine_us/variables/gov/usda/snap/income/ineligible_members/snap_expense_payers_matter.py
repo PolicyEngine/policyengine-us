@@ -11,7 +11,7 @@ class snap_expense_payers_matter(Variable):
         "is billed for, as the federal rule says. If not, the model splits all "
         "of the SPM unit's costs evenly among its members. California, Kentucky "
         "and Washington have texts of their own for ineligible noncitizens, and "
-        "households keep the even split where those texts leave the amount open."
+        "the model keeps the even split for some of those households."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)",
@@ -32,7 +32,9 @@ class snap_expense_payers_matter(Variable):
                 "snap_unearned_income_person",
             ],
         )
-        paid = add(person, period, ["rent", "real_estate_taxes"])
+        paid = person("rent", period.this_year).astype(float) + person(
+            "real_estate_taxes", period.this_year
+        ).astype(float)
         payer = person("pays_shelter_and_care_costs", period.this_year)
         contributes = prorated & ((income != 0) | (paid > 0) | payer)
         always_split = np.isin(state, p.even_expense_split_states)
