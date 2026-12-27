@@ -58,3 +58,38 @@
         state_code: AK
   output:
     ak_ccap_countable_unearned_income: 0
+
+- name: Case 4, Alaska leaves out a railroad lump-sum death payment.
+  # Manual 4080-3 C(2)(f): lump sums count only above $500.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AK
+    railroad_benefits: 12_255
+    railroad_benefits_nonretroactive_lump_sum: 255
+  output:
+    # (12,255 - 255) / 12 = 1,000.
+    ak_ccap_countable_unearned_income: 1_000
+
+- name: Case 5, Alaska counts the part of a railroad lump sum above $500.
+  # Manual 4080-3 C(2)(f): "The amount over $500.00 is pro-rated". The model
+  # spreads it over the calendar year. The manual prorates "$1,000.00 and
+  # over" over 12 months, so the second amount is the model's convention.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      at_exemption: {age: 40, railroad_benefits: 12_500, railroad_benefits_retroactive_lump_sum: 500}
+      above: {age: 40, railroad_benefits: 12_512, railroad_benefits_retroactive_lump_sum: 512}
+      well_above: {age: 40, railroad_benefits: 13_700, railroad_benefits_retroactive_lump_sum: 1_700}
+    spm_units:
+      unit_1: {members: [at_exemption]}
+      unit_2: {members: [above]}
+      unit_3: {members: [well_above]}
+    households:
+      home_1: {members: [at_exemption], state_code: AK}
+      home_2: {members: [above], state_code: AK}
+      home_3: {members: [well_above], state_code: AK}
+  output:
+    # 12,000 / 12 = 1,000, plus (512 - 500) / 12 = 1 and (1,700 - 500) / 12 = 100.
+    ak_ccap_countable_unearned_income: [1_000, 1_001, 1_100]
