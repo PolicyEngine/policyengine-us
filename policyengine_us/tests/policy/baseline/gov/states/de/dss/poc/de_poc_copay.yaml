@@ -221,3 +221,187 @@
   output:
     # min($3,000 * 7%, the entered $0) = $0.
     de_poc_copay: {2027-01: 0}
+
+- name: Only the family reporting a December application has a cap in January.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 33, employment_income: {2026: 36_000, 2027: 48_000}}
+      c: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      q: {age: 33, employment_income: {2026: 36_000, 2027: 48_000}}
+      d: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      a: {members: [p, c]}
+      b: {members: [q, d]}
+    spm_units:
+      a:
+        members: [p, c]
+        de_poc_enrolled: {2027-01: true}
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      b:
+        members: [q, d]
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      a: {members: [p, c], state_code: {2026: DE, 2027: DE}}
+      b: {members: [q, d], state_code: {2026: DE, 2027: DE}}
+  output:
+    # 4,000 * 7% = 280. Only b caps at 3,000 * 7% = 210. Subtract from 500.
+    de_poc_copay: [280, 210]
+    de_poc: [220, 290]
+
+- name: The latest renewal replaces the older fee even with a loss, zero or missing income.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss: {}
+      zero: {}
+      low: {}
+      unknown: {}
+    spm_units:
+      a:
+        members: [loss]
+        spm_unit_size: {2025: 2, 2026: 2, 2027: 2}
+        de_poc_enrolled: {2025-12: false, 2026-12: true, 2027-01: true}
+        de_poc_at_redetermination: {2026-12: true, 2027-01: false}
+        de_poc_countable_income: {2025-12: 3_100, 2026-12: -100, 2027-01: 4_000}
+      b:
+        members: [zero]
+        spm_unit_size: {2025: 2, 2026: 2, 2027: 2}
+        de_poc_enrolled: {2025-12: false, 2026-12: true, 2027-01: true}
+        de_poc_at_redetermination: {2026-12: true, 2027-01: false}
+        de_poc_countable_income: {2025-12: 3_100, 2026-12: 0, 2027-01: 4_000}
+      c:
+        members: [low]
+        spm_unit_size: {2025: 2, 2026: 2, 2027: 2}
+        de_poc_enrolled: {2025-12: false, 2026-12: true, 2027-01: true}
+        de_poc_at_redetermination: {2026-12: true, 2027-01: false}
+        de_poc_countable_income: {2025-12: 3_100, 2026-12: 1, 2027-01: 4_000}
+      d:
+        members: [unknown]
+        spm_unit_size: {2025: 2, 2026: 2, 2027: 2}
+        de_poc_enrolled: {2025-12: false, 2026-12: true, 2027-01: true}
+        de_poc_at_redetermination: {2026-12: true, 2027-01: false}
+        de_poc_countable_income: {2025-12: 3_100, 2027-01: 4_000}
+    households:
+      a: {members: [loss], state_code: {2025: DE, 2026: DE, 2027: DE}}
+      b: {members: [zero], state_code: {2025: DE, 2026: DE, 2027: DE}}
+      c: {members: [low], state_code: {2025: DE, 2026: DE, 2027: DE}}
+      d: {members: [unknown], state_code: {2025: DE, 2026: DE, 2027: DE}}
+  output:
+    # The old 3,100 * 7% = 217 expires. Reported incomes qualify for a waiver.
+    # With no December amount the January fee is 4,000 * 7% = 280.
+    de_poc_copay: [0, 0, 0, 280]
+
+- name: A family with January enrollment alone has no December cap.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: DE, 2027: DE}
+    spm_unit_size: {2026: 2, 2027: 2}
+    employment_income: {2026: 36_000, 2027: 48_000}
+    de_poc_enrolled: {2027-01: true}
+  output:
+    # No application. 48,000 / 12 * 7% = 280.
+    de_poc_copay: 280
+
+- name: Reporting the applicant first still leaves the second family uncapped.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {employment_income: {2026: 36_000, 2027: 48_000}}
+      ongoing: {employment_income: {2026: 36_000, 2027: 48_000}}
+    spm_units:
+      a:
+        members: [applicant]
+        spm_unit_size: {2026: 2, 2027: 2}
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+      b:
+        members: [ongoing]
+        spm_unit_size: {2026: 2, 2027: 2}
+        de_poc_enrolled: {2027-01: true}
+    households:
+      a: {members: [applicant], state_code: {2026: DE, 2027: DE}}
+      b: {members: [ongoing], state_code: {2026: DE, 2027: DE}}
+  output:
+    # Only a caps the 4,000 * 7% fee at 3,000 * 7%.
+    de_poc_copay: [210, 280]
+
+- name: Zero wages at application are known even when another family omits wages.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      zero: {employment_income: {2026: 0, 2027: 48_000}}
+      missing: {employment_income: {2027: 48_000}}
+    spm_units:
+      a:
+        members: [zero]
+        spm_unit_size: {2026: 2, 2027: 2}
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+      b:
+        members: [missing]
+        spm_unit_size: {2026: 2, 2027: 2}
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+    households:
+      a: {members: [zero], state_code: {2026: DE, 2027: DE}}
+      b: {members: [missing], state_code: {2026: DE, 2027: DE}}
+  output:
+    # A waived December fee caps a at zero. Without a fee b owes 4,000 * 7%.
+    de_poc_copay: [0, 280]
+
+- name: Enrollment entered by calendar year keeps the December application's cap.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: {2026: 36_000, 2027: 48_000}}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        de_poc_enrolled: {2026: false, 2027: true}
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child], state_code: {2026: DE, 2027: DE}}
+  output:
+    # December's 3,000 * 7% = 210 caps January's 4,000 * 7% = 280.
+    # 190 * 52 / 12 - 210 = 613.33 a month, or 7,360 over the year.
+    de_poc_copay: {2027-01: 210}
+    de_poc: {2027-01: 613.33, 2027: 7_360}
+
+- name: December income entered for one family leaves the other family's own cap.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 33, employment_income: {2026: 36_000, 2027: 48_000}}
+      c: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      q: {age: 33, employment_income: {2026: 36_000, 2027: 48_000}}
+      d: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      a: {members: [p, c]}
+      b: {members: [q, d]}
+    spm_units:
+      a:
+        members: [p, c]
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+      b:
+        members: [q, d]
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+        de_poc_countable_income: {2026-12: 3_500}
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      a: {members: [p, c], state_code: {2026: DE, 2027: DE}}
+      b: {members: [q, d], state_code: {2026: DE, 2027: DE}}
+  output:
+    # a caps at its wages, 3,000 * 7% = 210. b caps at 3,500 * 7% = 245.
+    # 190 * 52 / 12 = 823.33 less each fee.
+    de_poc_copay: [210, 245]
+    de_poc: [613.33, 578.33]
