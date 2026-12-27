@@ -27,12 +27,18 @@ class fl_tca_payment_standard(Variable):
         # reports a subsidy or tenant obligation for this specific month.
         # The period checks prevent carryover. Other families keep the -1
         # default, so one family's report cannot override another's rent.
-        tenant_rent = spm_unit.sum(cents(spm_unit.members("pre_subsidy_rent", year)))
+        gross_rent = spm_unit.sum(cents(spm_unit.members("pre_subsidy_rent", year)))
+        tenant_rent = gross_rent
         if has_input_for_period(simulation, "fl_tca_housing_subsidy", period):
             subsidy = spm_unit("fl_tca_housing_subsidy", period)
             tenant_rent = where(
                 subsidy >= 0, tenant_rent - cents(subsidy) * MONTHS_IN_YEAR, tenant_rent
             )
+        # Entered rent is already net of subsidy. Never request calculated
+        # rent here, since it depends on housing assistance.
+        if has_input_for_period(simulation, "rent", year):
+            reported_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+            tenant_rent = where(gross_rent == 0, reported_rent, tenant_rent)
         if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
             rent = spm_unit("fl_tca_tenant_rent", period)
             tenant_rent = where(rent >= 0, cents(rent) * MONTHS_IN_YEAR, tenant_rent)

@@ -58,3 +58,36 @@
     # One month at $241 plus eleven at $158, versus twelve at $241.
     fl_tca_payment_standard: {2026-01: [241, 241], 2026-02: [158, 241]}
     fl_tca: [1_979, 2_892]
+
+- name: Reported rent counts with insurance only for the family paying rent.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, rent: 7_200}
+      ac: {age: 8}
+      b: {age: 35}
+      bc: {age: 8}
+    spm_units:
+      first: {members: [a, ac], homeowners_insurance: 900}
+      second: {members: [b, bc], homeowners_insurance: 900}
+    households:
+      first: {members: [a, ac], state_code: FL}
+      second: {members: [b, bc], state_code: FL}
+  output:
+    # $675 monthly versus no qualifying cost.
+    fl_tca_payment_standard: {2026-04: [241, 158]}
+    fl_tca: {2026-04: [241, 158]}
+
+- name: Ordinary wages and gross rent keep the two-person high shelter grant.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 600, pre_subsidy_rent: 7_200}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # $50 monthly wages are below the $90 disregard.
+    fl_tca: {2026-04: 241}
