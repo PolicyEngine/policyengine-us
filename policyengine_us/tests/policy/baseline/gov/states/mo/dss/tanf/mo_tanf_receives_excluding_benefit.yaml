@@ -1,0 +1,22 @@
+- name: Reported SSI excludes in July 2010, before the state supplement is modeled
+  period: 2010-07
+  input:
+    people:
+      person1: {ssi: 0, receives_ssi: true}
+      person2: {ssi: 0, receives_ssi: false}
+    households:
+      home: {members: [person1, person2], state_code: {2010: MO}}
+  output:
+    mo_tanf_receives_excluding_benefit: [true, false]
+
+- name: SSI and Supplemental Aid to the Blind both exclude
+  period: 2026-01
+  input:
+    people:
+      person1: {ssi: 100}
+      person2: {ssi: 0, mo_ssp: 100}
+      person3: {ssi: 0}
+    households:
+      home: {members: [person1, person2, person3], state_code: MO}
+  output:
+    mo_tanf_receives_excluding_benefit: [true, true, false]

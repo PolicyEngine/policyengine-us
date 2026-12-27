@@ -1,3 +1,15 @@
+- name: 2025 senior homeowner below the income limit is ineligible
+  period: 2025
+  input:
+    state_code: IN
+    age: 70
+    real_estate_taxes: 2_000
+    adjusted_gross_income:
+      2023: 30_000
+  output:
+    # SEA 1 section 243 starts with the 2025 assessment, payable in 2026.
+    in_over_65_property_tax_credit_eligible: false
+
 - name: Case 1, senior homeowner under the single income limit.
   period: 2026
   input:

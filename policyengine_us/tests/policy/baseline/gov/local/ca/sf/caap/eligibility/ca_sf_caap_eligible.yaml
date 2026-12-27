@@ -151,3 +151,21 @@
     ca_sf_caap_vehicle_eligible: false
     ca_sf_caap_eligible: false
     ca_sf_caap: 0
+
+- name: A CalWORKs recipient with a withheld payment still counts as receiving aid.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
+    in_san_francisco: true
+    ca_sf_caap_age_eligible: true
+    ca_sf_caap_personal_property_eligible: true
+    ca_sf_caap_vehicle_eligible: true
+    ca_sf_caap_income_eligible: true
+    ca_sf_caap_budget_unit_size: 1
+  output:
+    ca_sf_caap_eligible: false

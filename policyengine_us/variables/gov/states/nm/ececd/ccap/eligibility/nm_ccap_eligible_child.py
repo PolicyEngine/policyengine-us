@@ -12,7 +12,7 @@ class nm_ccap_eligible_child(Variable):
         "https://www.srca.nm.gov/parts/title08/08.009.0003.html",
         "https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=11",
         "https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=10",
-        "https://www.law.cornell.edu/cfr/text/45/98.20",
+        "https://www.ecfr.gov/current/title-45/section-98.20",
         "https://www.nmlegis.gov/Sessions/26%20Regular/final/SB0241.pdf#page=7",
         "https://www.nmlegis.gov/Sessions/26%20Regular/final/SB0241.pdf#page=14",
     )

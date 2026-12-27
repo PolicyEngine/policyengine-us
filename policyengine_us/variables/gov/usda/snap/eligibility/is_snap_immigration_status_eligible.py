@@ -7,9 +7,9 @@ class is_snap_immigration_status_eligible(Variable):
     label = "Person is eligible for SNAP due to immigration status"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#f",
-        "https://www.law.cornell.edu/uscode/text/8/1612",
-        "https://www.law.cornell.edu/cfr/text/7/273.4#a_6",
+        "https://uscode.house.gov/us/usc/t7/s2015/#f",
+        "https://uscode.house.gov/us/usc/t8/s1612/",
+        "https://www.ecfr.gov/current/title-7/section-273.4#p-273.4(a)(6)",
         "https://www.fns.usda.gov/snap/obbb-alien-eligibility",
     )
 

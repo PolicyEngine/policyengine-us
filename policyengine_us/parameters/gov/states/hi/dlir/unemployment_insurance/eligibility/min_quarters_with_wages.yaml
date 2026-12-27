@@ -1,0 +1,20 @@
+description: Hawaii requires wages in at least this number of base period calendar quarters for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # Dated from the start of the HRS §383-29(a)(5) regime that 1991 Act 68
+  # began, for benefit years beginning after January 4, 1992. The two-quarter
+  # requirement is older: the act's text for benefit years beginning on and
+  # after October 1, 1989 already required wages in at least two quarters.
+  1992-01-05: 2
+
+metadata:
+  unit: int
+  period: year
+  label: Hawaii UI minimum quarters with wages
+  reference:
+    - title: HRS §383-29(a)(5)
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+    - title: 1991 Hawaii Session Laws, Act 68, section 5, HRS §383-29(a)(5)
+      href: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH1991/SLH1991_Act68.pdf#page=7
+    - title: Hawaii DLIR Unemployment Insurance FAQs
+      href: https://labor.hawaii.gov/ui/faq/

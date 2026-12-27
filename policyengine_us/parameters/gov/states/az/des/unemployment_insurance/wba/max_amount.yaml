@@ -1,0 +1,14 @@
+description: Arizona limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2022-07-01: 320
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Arizona UI maximum weekly benefit amount
+  reference:
+    - title: A.R.S. § 23-779(A)(2)
+      href: https://www.azleg.gov/ars/23/00779.htm
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=10

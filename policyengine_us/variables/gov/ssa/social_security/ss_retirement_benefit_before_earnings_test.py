@@ -13,7 +13,7 @@ class ss_retirement_benefit_before_earnings_test(Variable):
     defined_for = "ss_retirement_eligible"
     reference = (
         "https://www.ssa.gov/benefits/retirement/",
-        "https://www.law.cornell.edu/uscode/text/42/402#a",
+        "https://uscode.house.gov/us/usc/t42/s402/#a",
     )
 
     def formula(person, period, parameters):

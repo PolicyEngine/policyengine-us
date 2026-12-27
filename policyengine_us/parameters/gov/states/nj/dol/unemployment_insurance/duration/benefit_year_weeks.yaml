@@ -1,0 +1,20 @@
+description: New Jersey pays benefits within a benefit year of this many weeks under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-19(d): the benefit year "means the 364 consecutive calendar
+  # days beginning with the day on, or as of, which he first files a valid
+  # claim for benefits", exactly 52 weeks. Dated from P.L.2001, c.17
+  # (approved January 29, 2001), the earliest act read that sets out the
+  # 364 days; the enactment date is unverified.
+  # Candidate: us-nj:ui-benefit-year-364-days
+  2001-01-29: 52
+
+metadata:
+  unit: week
+  period: year
+  label: New Jersey UI benefit year length in weeks
+  reference:
+    - title: N.J.S.A. 43:21-19(d)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm
+    - title: P.L.2001, c.17, s.2, amending R.S.43:21-19
+      href: https://pub.njleg.gov/bills/2000/PL01/17_.HTM

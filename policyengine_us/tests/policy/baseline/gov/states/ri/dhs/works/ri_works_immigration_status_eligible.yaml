@@ -1,0 +1,190 @@
+# 218-RICR-20-00-2, sections 2.4.3(B) and 2.5.6(C), PDF pages 32, 45-46.
+# https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=32
+
+- name: Case 1, a permanent resident still waiting cannot qualify the family.
+  period: 2026-01
+  input:
+    people:
+      parent: &waiting_parent
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 4
+        ssi: 0
+      child: &undocumented_child {age: 6, immigration_status: UNDOCUMENTED, ssi: 0}
+    spm_units:
+      unit: &parent_child
+        members: [parent, child]
+        receives_housing_assistance: false
+        spm_unit_cash_assets: 0
+    households:
+      home: &home {members: [parent, child], state_code: RI}
+  output:
+    # 4 < 5 and the child is undocumented. No members means a $0 standard.
+    ri_works_payment_standard: 0
+    ri_works_assistance_unit_member: [false, false]
+    ri_works_eligible: false
+
+- name: Case 2, the immigration test still applies when other tests pass.
+  period: 2026-01
+  input:
+    state_code: RI
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 4
+    ssi: 0
+    is_demographic_tanf_eligible: true
+    ri_works_income_eligible: true
+    ri_works_resource_eligible: true
+  output:
+    # 4 < 5 leaves no member who can qualify the unit.
+    ri_works_eligible: false
+
+- name: Case 3, a permanent resident parent with only an undocumented child is ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *waiting_parent, years_since_us_entry: 5}
+      child: *undocumented_child
+    spm_units:
+      unit: *parent_child
+    households:
+      home: *home
+  output:
+    # 5 >= 5 makes the parent an eligible adult, but the only child is undocumented,
+    # so there is no immigration-eligible qualifying child or pregnant person.
+    ri_works_assistance_unit_member: [true, false]
+    ri_works_payment_standard: 510
+    ri_works_eligible: false
+
+- name: Case 3b, a five-year permanent resident parent with an eligible SSI child qualifies.
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *waiting_parent, years_since_us_entry: 5}
+      child: {age: 6, immigration_status: CITIZEN, ssi: 550}
+    spm_units:
+      unit: *parent_child
+    households:
+      home: *home
+  output:
+    # 5 >= 5 qualifies the caretaker; the citizen SSI child is excluded from the
+    # payment size under section 2.4.3(B)(1) but still grounds eligibility.
+    ri_works_assistance_unit_member: [true, false]
+    ri_works_payment_standard: 510
+    ri_works_eligible: true
+
+- name: Case 3c, an undocumented pregnant person cannot qualify a non-pregnant citizen partner.
+  period: 2026-01
+  input:
+    people:
+      partner: {age: 35, immigration_status: CITIZEN, ssi: 0}
+      pregnant_person: {age: 30, immigration_status: UNDOCUMENTED, is_pregnant: true, ssi: 0}
+    spm_units:
+      unit:
+        members: [partner, pregnant_person]
+        receives_housing_assistance: false
+        spm_unit_cash_assets: 0
+    households:
+      home: {members: [partner, pregnant_person], state_code: RI}
+  output:
+    ri_works_assistance_unit_member: [true, false]
+    ri_works_eligible: false
+
+- name: Case 4, exempt statuses qualify immediately while a conditional entrant waits.
+  period: 2026-01
+  input:
+    people:
+      citizen: {immigration_status: CITIZEN, years_since_us_entry: 0, ssi: 0}
+      refugee: {immigration_status: REFUGEE, years_since_us_entry: 0, ssi: 0}
+      asylee: {immigration_status: ASYLEE, years_since_us_entry: 0, ssi: 0}
+      entrant: {immigration_status: CUBAN_HAITIAN_ENTRANT, years_since_us_entry: 0, ssi: 0}
+      battered: {immigration_status: QUALIFIED_BATTERED_NONCITIZEN, years_since_us_entry: 0, ssi: 0}
+      trafficking: {immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION, years_since_us_entry: 0, ssi: 0}
+      withheld: {immigration_status: DEPORTATION_WITHHELD, years_since_us_entry: 0, ssi: 0}
+      parolee: {immigration_status: PAROLED_ONE_YEAR, years_since_us_entry: 0, ssi: 0}
+      cofa: {immigration_status: COFA_RESIDENT, years_since_us_entry: 0, ssi: 0}
+      waiting: {immigration_status: CONDITIONAL_ENTRANT, years_since_us_entry: 4, ssi: 0}
+      waited: {immigration_status: CONDITIONAL_ENTRANT, years_since_us_entry: 5, ssi: 0}
+    households:
+      home:
+        members: [citizen, refugee, asylee, entrant, battered, trafficking, withheld, parolee, cofa, waiting, waited]
+        state_code: RI
+  output:
+    # (C)(1) and (5) allow immediate membership. Under (6)(c), 4 < 5 but 5 >= 5.
+    # The parolee is exempt by default because the status omits which law applies.
+    ri_works_assistance_unit_member: [true, true, true, true, true, true, true, true, true, false, true]
+
+- name: Case 5, active duty covers a member, spouse and unmarried dependent child.
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *waiting_parent, is_military: true}
+      spouse: {<<: *waiting_parent, age: 30}
+      child: {<<: *waiting_parent, age: 6}
+      sibling: {age: 8, immigration_status: UNDOCUMENTED, ssi: 0}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family: {members: [parent, spouse, child, sibling]}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: RI}
+  output:
+    # (C)(5)(f) waives the wait for three qualified people. It cannot grant status.
+    ri_works_assistance_unit_member: [true, true, true, false]
+
+- name: Case 6, a veteran exemption covers the veteran, spouse, and unmarried dependent child.
+  period: 2026-01
+  input:
+    people:
+      veteran: {<<: *waiting_parent, is_veteran: true}
+      spouse: {<<: *waiting_parent, age: 30}
+      child: {<<: *waiting_parent, age: 6}
+    marital_units:
+      couple: {members: [veteran, spouse]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [veteran, spouse, child]}
+    households:
+      home: {members: [veteran, spouse, child], state_code: RI}
+  output:
+    # 8 U.S.C. 1613(b)(2) / 1612(b)(2)(C)(iii) waives the five-year wait for
+    # the veteran, current spouse, and unmarried dependent child.
+    ri_works_assistance_unit_member: [true, true, true]
+
+- name: Case 7, an exempt refugee receiving SSI cannot qualify a waiting parent.
+  period: 2026-01
+  input:
+    people:
+      parent: *waiting_parent
+      child: {age: 6, immigration_status: REFUGEE, years_since_us_entry: 0, ssi: 550}
+    spm_units:
+      unit:
+        <<: *parent_child
+        is_demographic_tanf_eligible: true
+        ri_works_income_eligible: true
+        ri_works_resource_eligible: true
+    households:
+      home: *home
+  output:
+    # 4 < 5 excludes the parent. Section 2.4.3(B)(1) excludes the child.
+    ri_works_eligible: false
+    ri_works_assistance_unit_member: [false, false]
+    ri_works_payment_standard: 0
+
+- name: Case 8, a verified exception can depend on facts outside current status.
+  period: 2026-01
+  input:
+    people:
+      prior_entry: {<<: *waiting_parent, ri_works_five_year_bar_exempt: true}
+      amerasian: {<<: *waiting_parent, ri_works_five_year_bar_exempt: true}
+      widow: {<<: *waiting_parent, ri_works_five_year_bar_exempt: true}
+      subject_parolee:
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 0
+        ri_works_five_year_bar_exempt: false
+    households:
+      home: {members: [prior_entry, amerasian, widow, subject_parolee], state_code: RI}
+  output:
+    # Pre-8/22/96 entry, (5)(c) and (5)(e) waive the wait. (6)(b) requires 5 years.
+    ri_works_immigration_status_eligible: [true, true, true, false]

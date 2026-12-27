@@ -14,11 +14,125 @@
   output:
     mn_cdcc_eligible: True
 
-- name: Separate filers are eligible in 2024`
+- name: Separate filers who are not treated as unmarried are ineligible in 2024
+  # Minn. Stat. 290.067, subd. 1(a) computed the credit under IRC 21, whose
+  # 21(e)(2) joint-return rule bars a separate filer not living apart from the
+  # spouse (2024 Schedule M1CD instructions, page 3).
   period: 2024
   input:
     filing_status: SEPARATE
     state_code: MN
   output:
-    mn_cdcc_eligible: True
+    mn_cdcc_eligible: False
 
+
+- name: 2025 separate filer living apart from the spouse with a child under 13 is eligible
+  # IRC 21(e)(4) treats the filer as unmarried; Minn. Stat. 290.067, subd.
+  # 1(a) computed the credit under IRC 21 (2025 Schedule M1CD, page 3).
+  period: 2025
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        is_separated: true
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc_eligible: true
+
+- name: 2025 separate filer living with the spouse is ineligible
+  period: 2025
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        is_separated: false
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc_eligible: false
+
+- name: 2026 separate filer living apart from the spouse with a child under 13 is eligible
+  # Minn. Stat. 290.067, subd. 7 applies IRC 21(e); 2026 Schedule M1CD,
+  # page 3, Married Persons Filing Separately.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        is_separated: true
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc_eligible: true
+
+- name: 2026 separate filer living with the spouse is ineligible
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        is_separated: false
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc_eligible: false
+
+- name: 2026 separate filer living apart without a qualifying person in the home is ineligible
+  # IRC 21(e)(4)(A) requires the home to be a qualifying individual's
+  # principal abode; a 15-year-old who is not disabled is not one.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        is_separated: true
+      person2:
+        age: 15
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc_eligible: false

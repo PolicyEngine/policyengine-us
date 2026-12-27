@@ -276,3 +276,88 @@
     va_eap_countable_income: 30_000
     va_eap_income_eligible: false
     va_eap: 0
+
+- name: Case 11, only October SSI as disabled earns the fuel deduction and points.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      january:
+        age: 40
+        employment_income: 12_000
+        is_ssi_disabled: true
+        ssi: 0
+        receives_ssi: {
+          2026-01: true, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      through_november:
+        age: 40
+        employment_income: 12_000
+        is_ssi_disabled: true
+        ssi: 0
+        receives_ssi: {
+          2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: false}
+    spm_units:
+      first: {members: [january], heating_type: NATURAL_GAS, gas_expense: 900}
+      second: {members: [through_november], heating_type: NATURAL_GAS, gas_expense: 900}
+    households:
+      first: {members: [january], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      second: {members: [through_november], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # Manual B.6.c deducts 12 x $50 for the October recipient.
+    va_eap_countable_income: [12_000, 11_400]
+    # Appendix B, 51% and 48% of $23,472 give 13 and 15 income points.
+    # Size 9 + Fairfax 16 + 43 fixed + income + disability (0 or 15).
+    va_eap_points: [81, 98]
+    # Multiply by $3.950584 per point (FY2027 plan 2.5).
+    va_eap: [319.997304, 387.157232]
+
+- name: Case 12, both members must receive SSI together in October to waive the fuel limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      early:
+        age: 45
+        employment_income: 40_000
+        ssi: 0
+        receives_ssi: {
+          2026-01: true, 2026-02: true, 2026-03: true, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      late:
+        age: 50
+        ssi: 0
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      head:
+        age: 45
+        employment_income: 40_000
+        ssi: 0
+        receives_ssi: {
+          2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: false}
+      spouse:
+        age: 50
+        ssi: 0
+        receives_ssi: {
+          2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: false}
+    spm_units:
+      separate: {members: [early, late], heating_type: NATURAL_GAS, gas_expense: 900}
+      together: {members: [head, spouse], heating_type: NATURAL_GAS, gas_expense: 900}
+    households:
+      separate: {members: [early, late], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      together: {members: [head, spouse], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # Manual B.6.a, $40,000 > $31,716. Only the second household qualifies.
+    va_eap_income_eligible: [false, true]
+    # (9 size + 16 Fairfax + 43 fixed + 0 income + 0 vulnerability) x $3.950584.
+    va_eap: [0, 268.639712]

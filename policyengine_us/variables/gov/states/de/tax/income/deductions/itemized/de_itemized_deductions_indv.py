@@ -11,10 +11,16 @@ EXPENSE_SOURCES = {
     "interest_deduction": ["deductible_interest_expense"],
     "casualty_loss_deduction": ["casualty_loss"],
     "wagering_losses_deduction": ["gambling_losses"],
+    "itemized_educator_expense_deduction": [
+        "itemized_educator_expense_deduction_person"
+    ],
 }
 # Deductions that count only the head's and spouse's expenses, so a
 # dependent's expense leaves nothing unallocated.
-FILER_ONLY_DEDUCTIONS = ("wagering_losses_deduction",)
+FILER_ONLY_DEDUCTIONS = (
+    "wagering_losses_deduction",
+    "itemized_educator_expense_deduction",
+)
 
 
 def _share(numerator, denominator):
@@ -37,6 +43,9 @@ class de_itemized_deductions_indv(Variable):
         # 2023 PIT-RES instructions, line 13: prorate only the deductions that
         # cannot be specifically allocated between spouses.
         "https://revenuefiles.delaware.gov/2023/PIT-RES_TY23_2023-01_Instructions.pdf#page=7",
+        # 2023 PIT-RES: combined separate filers share real estate tax
+        # subject to the separate limit in each column.
+        "https://revenuefiles.delaware.gov/2023/PIT-RES_TY23_2023-01_Instructions.pdf#page=12",
         # 2021 PIT-RES instructions, PDF pages 7, 12: specific allocation
         # where possible; PIT-RSA line 8d includes qualified premiums.
         "https://revenuefiles.delaware.gov/2021/PIT-RES_TY21_2021-01_Instructions.pdf#page=7",
@@ -95,7 +104,22 @@ class de_itemized_deductions_indv(Variable):
             if deduction in FILER_ONLY_DEDUCTIONS:
                 expense = head_or_spouse * expense
             total_expense = person.tax_unit.sum(expense)
-            allocated += amount * _share(head_or_spouse * expense, total_expense)
+            traced = amount * _share(head_or_spouse * expense, total_expense)
+            if deduction == "de_capped_real_estate_tax":
+                # Prorate only the unknown portion before enforcing both
+                # limits. Each spouse must take at least the amount that
+                # cannot fit in the other column.
+                limit = person.tax_unit("salt_cap", period) / 2
+                paid = head_or_spouse * expense
+                unknown = max_(amount - person.tax_unit.sum(paid), 0)
+                preferred = paid + unknown * income_share
+                traced = where(
+                    (filers == 2) & head_or_spouse,
+                    min_(limit, max_(amount - limit, preferred)),
+                    traced,
+                )
+            allocated += traced
+        allocated *= person.tax_unit("de_itemized_deductions_allowed_share", period)
         # Prorate what could not be specifically allocated.
         unit_deductions = person.tax_unit("de_itemized_deductions_unit", period)
         # An aggregate override can be below the traced deductions; never

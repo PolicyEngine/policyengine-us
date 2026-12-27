@@ -459,3 +459,121 @@
     # Formula: is_renter = pays_rent & ~pays_taxes = false
     # Neither category qualifies
     nj_anchor_eligible: false
+
+# ANCHOR income is New Jersey gross income on NJ-1040 line 29 (N.J.S.A.
+# 54:4-8.58, "Gross income"; Division of Taxation, "How ANCHOR benefits are
+# calculated"). P.L. 2026, c. 27 (FY2027 Appropriations Act): for tax year
+# 2025, homeowners over 250,000 and renters over 150,000 are not eligible.
+
+- name: Case 10, Treasury interest does not push a renter over the income limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 148_000
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+        rent: 24_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: RENTER
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # N.J.S.A. 54A:6-14 leaves interest on federal obligations out of gross
+    # income. Line 29 = 148,000, not over 150,000: renter benefit 450.
+    # Counting the Treasury interest would give 153,000 and no benefit.
+    nj_anchor_eligible: true
+    nj_anchor: 450
+
+- name: Case 11, Treasury interest does not push a homeowner over the upper limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 245_000
+        taxable_interest_income: 10_000
+        us_govt_interest_person: 10_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # Line 29 = 245,000, not over 250,000: eligible, upper-band benefit 1,000.
+    # Counting the Treasury interest would give 255,000 and no benefit.
+    nj_anchor_eligible: true
+    nj_anchor: 1_000
+
+- name: Case 12, a dependent's wages do not push a renter over the income limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 148_000
+        rent: 24_000
+        is_tax_unit_head: true
+      person2:
+        age: 17
+        employment_income: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_tenure_type: RENTER
+    households:
+      household:
+        members: [person1, person2]
+        state_fips: 34
+  output:
+    # The child's wages go on the child's own return. The parent's line 29 is
+    # 148,000, not over 150,000: renter benefit 450.
+    nj_anchor_eligible: true
+    nj_anchor: 450
+
+- name: Case 13, bank interest that puts a renter's line 29 over the limit ends eligibility.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 148_000
+        taxable_interest_income: 5_000
+        rent: 24_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: RENTER
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # Bank interest goes on NJ-1040 line 16a. Line 29 = 148,000 + 5,000 =
+    # 153,000, over 150,000: not eligible.
+    nj_anchor_eligible: false

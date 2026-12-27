@@ -1,0 +1,8 @@
+Source: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3
+Retrieved: 2026-12-01
+Source PDF SHA-256: 6a2774bb143b9fe006378df61226cb5b781bab66501a70e8fe36a14ae67ee071
+Page 3 excerpts from pdftotext -layout, with spaces normalized.
+
+CDC INCOME ELIGIBILITY SCALE: EFFECTIVE JANUARY 13, 2026
+
+2 $1,803 $3,606 $4,012 $4,418 $4,825 $5,231 $5,637

@@ -6,7 +6,7 @@ class eitc_spouses_lived_apart_last_six_months(Variable):
     entity = TaxUnit
     label = "Spouses had different principal residences for the last six months"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/32#d_2_B_iii_I"
+    reference = "https://uscode.house.gov/us/usc/t26/s32/#d-2-B-iii-I"
     documentation = """
     Whether the filer and spouse had different principal places of abode
     throughout the last six months of the tax year, for the separated-spouse

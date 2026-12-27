@@ -15,7 +15,7 @@ class me_heap_income_limit(Variable):
         "https://liheapch.acf.gov/docs/2026/state-plans/ME_Plan_2026.pdf#page=9",
         "https://web.archive.org/web/20251101091454id_/https://www.mainehousing.org/programs-services/energy/energydetails/liheap",
         "https://web.archive.org/web/20261015145903id_/https://www.mainehousing.org/programs-services/energy/energydetails/liheap",
-        "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
     )
 
     def formula(spm_unit, period, parameters):

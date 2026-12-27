@@ -1,8 +1,8 @@
 description: Alabama uses these sources as unearned income for members of all ages under the Low Income Home Energy Assistance Program.
 values:
   2025-10-01:
-    # Reported unemployment compensation, or modeled Alabama UI (al_ui) when
-    # none is reported.
+    # Reported unemployment compensation, or modeled Alabama UI (al_ui, which
+    # counts from 2026) when none is reported.
     - total_unemployment_compensation
     - strike_benefits
     # Social Security is counted gross; the input does not deduct Medicare

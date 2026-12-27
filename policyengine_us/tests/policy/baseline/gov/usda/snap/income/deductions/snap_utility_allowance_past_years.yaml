@@ -1,0 +1,152 @@
+# Past allowances corrected to the amounts that each state published. Every
+# household's allowance type is given, so these cases test amounts only.
+
+- name: North Dakota raised its heating allowance to $775 in April 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: ND
+  output:
+    # SNAP release effective April 1, 2026, page 1. The next release (26.7,
+    # page 4) changes $775 to $802.
+    snap_utility_allowance:
+      2026-03: 772
+      2026-04: 775
+      2026-09: 775
+      2026-10: 802
+
+- name: North Dakota's heating allowance is $751 in fiscal year 2025, first months
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: ND
+  output:
+    # Amended Manual Letter 3858, page 17, changes $735 to $751.
+    snap_utility_allowance:
+      2024-09: 735
+      2024-10: 751
+
+- name: North Dakota's heating allowance is $751 in fiscal year 2025, last months
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: ND
+  output:
+    # Amended Manual Letter 3858, page 17.
+    snap_utility_allowance:
+      2025-09: 751
+      2025-10: 772
+
+- name: Nebraska's limited allowance is $289 from October 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: NE
+  output:
+    # Nebraska DHHS, SNAP Monthly Deductions, Limited Utility Allowance table:
+    # $267 from October 1, 2021 and $289 from October 1, 2022.
+    snap_utility_allowance:
+      2022-09: 267
+      2022-10: 289
+
+- name: Nebraska's limited allowance is $303 from October 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: NE
+  output:
+    # The same table: $303 from October 1, 2023.
+    snap_utility_allowance:
+      2023-09: 289
+      2023-10: 303
+
+- name: Nassau and Suffolk Counties' limited allowance is $366 from October 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: NY_NAS
+  output:
+    # New York State Register, December 7, 2022, PDF page 47: $311 becomes $366.
+    snap_utility_allowance:
+      2022-09: 311
+      2022-10: 366
+
+- name: Nassau and Suffolk Counties' limited allowance is $363 from October 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: NY_NAS
+  output:
+    # $366 through September 2023.
+    snap_utility_allowance:
+      2023-09: 366
+      2023-10: 363
+
+- name: North Carolina's limited allowance for four people is $436 from October 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [LUA, LUA]
+    snap_utility_region_str: [NC, NC]
+    spm_unit_size: [4, 5]
+  output:
+    # FNS 360, Change 15-2021, page 1: $436 for four people and $475 for five.
+    snap_utility_allowance:
+      2021-09: [347, 378]
+      2021-10: [436, 475]
+
+- name: North Carolina's limited allowance for four people is $446 from October 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [LUA, LUA]
+    snap_utility_region_str: [NC, NC]
+    spm_unit_size: [4, 5]
+  output:
+    # $436 and $475 through September 2022.
+    snap_utility_allowance:
+      2022-09: [436, 475]
+      2022-10: [446, 486]
+
+- name: Indiana's limited allowance is $274 from May 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [IN, IN]
+  output:
+    # Program Policy Manual 3020.00.00, copy archived May 16, 2023.
+    snap_utility_allowance:
+      2023-04: [447, 266]
+      2023-05: [502, 274]
+
+- name: Indiana's heating allowance falls to $473 in May 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [IN, IN]
+  output:
+    # Program Policy Manual 3020.00.00, copy archived June 12, 2024.
+    snap_utility_allowance:
+      2024-04: [502, 274]
+      2024-05: [473, 276]
+
+- name: Indiana's heating allowance is $473 through September 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [IN, IN]
+  output:
+    # The September 2025 edition gives these amounts through September 30, 2025.
+    snap_utility_allowance:
+      2025-09: [473, 276]
+      2025-10: [486, 283]

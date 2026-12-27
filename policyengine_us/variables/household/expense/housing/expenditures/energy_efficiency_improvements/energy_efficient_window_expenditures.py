@@ -9,6 +9,6 @@ class energy_efficient_window_expenditures(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/25C#c_3_B",
+        "https://uscode.house.gov/us/usc/t26/s25C/#c-3-B",
         "https://www.law.cornell.edu/uscode/text/26/25C#c_2_B",
     )

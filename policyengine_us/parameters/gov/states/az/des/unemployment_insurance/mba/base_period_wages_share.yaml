@@ -1,0 +1,13 @@
+description: Arizona limits the benefit-year award to this share of base-period earnings under the Unemployment Insurance program.
+
+values:
+  2022-07-01: 0.3333333333333333
+
+metadata:
+  unit: /1
+  label: Arizona UI base-period earnings share for the maximum benefit award
+  reference:
+    - title: A.R.S. § 23-780(B)
+      href: https://www.azleg.gov/ars/23/00780.htm
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=10

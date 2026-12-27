@@ -37,9 +37,7 @@ class mn_msa_person(Variable):
         # split 50/50 to avoid wasting disregards on asymmetric income.
         arrangement = person("mn_msa_payment_category", period)
         LA = arrangement.possible_values
-        is_couple = (arrangement == LA.COUPLE_LIVING_ALONE) | (
-            arrangement == LA.COUPLE_LIVING_WITH_OTHERS
-        )
+        is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
         standard = person("mn_msa_assistance_standard", period)
         special_needs = person("mn_msa_special_needs_total", period)
@@ -54,6 +52,10 @@ class mn_msa_person(Variable):
         receives_ssi = ssi > 0
         ssi_fbr = person("ssi_amount_if_eligible", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
+        # Net income uses SSI's income exclusions (Minn. Stat. 256D.435 subd.
+        # 4a), so interest and dividends stay out, as in
+        # mn_msa_net_income_eligible.
+        # Candidate: us-mn:msa-interest-and-dividends until registered.
         raw_unearned = add(
             person,
             period,
@@ -65,11 +67,15 @@ class mn_msa_person(Variable):
         )
         disregard = where(is_medicaid_facility, 0, p.general)
 
-        # SSI track: aggregate FBR + unearned for the two spouses,
-        # apply $20 once, then split supplement 50/50.
+        # § 256D.435 subds. 1 and 5. For grandfathered community couples
+        # the FBR replaces actual income, even when housing changes the rate.
+        grandfathered = LA.is_grandfathered(person("mn_msa_living_arrangement", period))
+        couple_unearned = where(
+            grandfathered, 0, _ssi_couple_total(person, period.this_year, raw_unearned)
+        )
         couple_ssi_countable = max_(
             _ssi_couple_total(person, period.this_year, ssi_fbr)
-            + _ssi_couple_total(person, period.this_year, raw_unearned)
+            + couple_unearned
             - disregard,
             0,
         )

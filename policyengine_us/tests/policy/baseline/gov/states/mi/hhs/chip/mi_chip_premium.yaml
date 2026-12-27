@@ -1,4 +1,23 @@
-- name: Michigan MIChild tax unit pays 10 dollars monthly when CHIP-eligible.
+- name: Michigan MIChild tax unit pays 10 dollars monthly before the premium ends.
+  period: 2023
+  input:
+    people:
+      child:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.90
+    households:
+      household:
+        members: [child]
+        state_code: MI
+  output:
+    # MI-15-0015: $10 per family per month for 12 months.
+    mi_chip_premium: 120
+
+- name: Michigan MIChild tax unit owes no premium starting January 2024.
   period: 2024
   input:
     people:
@@ -14,10 +33,29 @@
         members: [child]
         state_code: MI
   output:
-    mi_chip_premium: 120
+    # MI-24-0001: no premiums effective January 1, 2024.
+    mi_chip_premium: 0
 
-- name: Michigan non-CHIP tax unit owes no premium.
-  period: 2024
+- name: Michigan MIChild tax unit still owes no premium in 2026.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.90
+    households:
+      household:
+        members: [child]
+        state_code: MI
+  output:
+    mi_chip_premium: 0
+
+- name: Michigan non-CHIP tax unit owes no premium even before the premium ends.
+  period: 2023
   input:
     people:
       child:

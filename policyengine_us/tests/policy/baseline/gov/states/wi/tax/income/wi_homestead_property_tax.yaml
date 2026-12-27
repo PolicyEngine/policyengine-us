@@ -61,3 +61,147 @@
   output:
     # 300 + 6,000 x 20% = 1,500.
     wi_homestead_property_tax: 1_500
+
+# Schedule H, lines 14a-14d. The 2020 form has the same two shares.
+- name: Case 4, rent without heat in 2020.
+  period: 2020
+  input:
+    state_code: WI
+    rent: 4_000
+    wi_property_tax_credit_rent_with_heat: 0
+    wi_property_tax_credit_rent_without_heat: 4_000
+  output:
+    wi_homestead_property_tax: 1_000  # 4,000 x 25%.
+
+- name: Case 5, rent without heat from 2021 before income phase-out.
+  period: 2021
+  input:
+    state_code: WI
+    rent: 4_000
+    wi_property_tax_credit_rent_with_heat: 0
+    wi_property_tax_credit_rent_without_heat: 4_000
+    wi_homestead_eligible: true
+    wi_homestead_income: 5_000
+  output:
+    wi_homestead_property_tax: 1_000  # 4,000 x 25%.
+    wi_homestead_credit: 800  # 1,000 x 80%.
+
+- name: Case 6, rent including heat.
+  period: 2026
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 4_000
+    wi_property_tax_credit_rent_without_heat: 0
+  output:
+    wi_homestead_property_tax: 800  # 4,000 x 20%.
+
+- name: Case 7, a complete split replaces total rent.
+  period: 2026
+  input:
+    state_code: WI
+    rent: 4_000
+    wi_property_tax_credit_rent_with_heat: 2_000
+    wi_property_tax_credit_rent_without_heat: 2_000
+  output:
+    wi_homestead_property_tax: 900  # 2,000 x 20% + 2,000 x 25%.
+
+- name: Case 8, unknown heat status retains the existing estimate.
+  period: 2026
+  input:
+    state_code: WI
+    rent: 4_000
+  output:
+    wi_homestead_property_tax: 800  # 4,000 x 20%.
+
+- name: Case 9, joint filers classify rent independently and exclude dependents.
+  period: 2026
+  input:
+    people:
+      head1:
+        age: 40
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 2_000
+      spouse1:
+        age: 40
+        rent: 3_000
+        wi_property_tax_credit_rent_without_heat: 1_000
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 4_000
+      head2:
+        age: 45
+        wi_property_tax_credit_rent_with_heat: 1_000
+        wi_property_tax_credit_rent_without_heat: 0
+      spouse2:
+        age: 45
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 4_000
+    tax_units:
+      first:
+        members: [head1, spouse1, child]
+        filing_status: JOINT
+      second:
+        members: [head2, spouse2]
+        filing_status: JOINT
+    households:
+      first:
+        members: [head1, spouse1, child]
+        state_code: WI
+      second:
+        members: [head2, spouse2]
+        state_code: WI
+  output:
+    # 2,000 x 25% + 3,000 x 20% and 1,000 x 20% + 4,000 x 25%.
+    wi_homestead_property_tax: [1_100, 1_200]
+
+- name: Case 10, rent without heat one cent below the line 16 cap threshold.
+  period: 2026
+  absolute_error_margin: 0.00025
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 0
+    wi_property_tax_credit_rent_without_heat: 5_839.99
+    wi_homestead_eligible: true
+    wi_homestead_income: 5_000
+  output:
+    wi_homestead_property_tax: 1_459.9975  # 5_839.99 x 25%.
+    wi_homestead_credit: 1_167.998  # 1,459.9975 x 80%.
+
+- name: Case 11, rent without heat at the line 16 cap threshold.
+  period: 2026
+  absolute_error_margin: 0.00025
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 0
+    wi_property_tax_credit_rent_without_heat: 5_840
+    wi_homestead_eligible: true
+    wi_homestead_income: 5_000
+  output:
+    wi_homestead_property_tax: 1_460  # 5_840 x 25%.
+    wi_homestead_credit: 1_168  # 1,460 x 80%.
+
+- name: Case 12, rent without heat one cent above the line 16 cap threshold.
+  period: 2026
+  absolute_error_margin: 0.00025
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 0
+    wi_property_tax_credit_rent_without_heat: 5_840.01
+    wi_homestead_eligible: true
+    wi_homestead_income: 5_000
+  output:
+    wi_homestead_property_tax: 1_460.0025  # 5_840.01 x 25%.
+    wi_homestead_credit: 1_168  # 1,460 x 80%.
+
+- name: Case 13, the two amounts replace a larger total rent.
+  period: 2026
+  input:
+    state_code: WI
+    rent: 6_000
+    wi_property_tax_credit_rent_with_heat: 4_000
+    wi_property_tax_credit_rent_without_heat: 0
+  output:
+    # 4,000 x 20%. The other 2,000 of total rent does not qualify.
+    wi_homestead_property_tax: 800

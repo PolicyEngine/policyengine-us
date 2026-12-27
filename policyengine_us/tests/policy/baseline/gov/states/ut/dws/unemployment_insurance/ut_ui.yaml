@@ -1,0 +1,58 @@
+# Annual Utah UI = min(weekly payment x (claimed weeks - 1 waiting week), MBA)
+# (§§ 35A-4-401(3)-(4), 35A-4-403(1)(d)). Section 401(4) caps dollars, not
+# the count of paid weeks.
+
+- name: Waiting week and dollar cap
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [5_200, 5_200, 5_200, 5_200]
+    ut_ui_base_period_wages: [12_000, 12_000, 12_000, 12_000]
+    ut_ui_quarters_with_wages: [3, 3, 3, 3]
+    weeks_unemployed: [0, 1, 2, 30]
+  output:
+    # BPW $12,000 <= 3 x HQW $5,200 = $15,600. WBA $195, MBA $3,120: no
+    # weeks; the waiting week alone pays zero; one
+    # payment; 29 x 195 = 5,655, capped at MBA.
+    ut_ui: [0, 0, 195, 3_120]
+
+- name: Partial claimant draws past the maximum weeks under the dollar cap
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [7_930, 7_930, 7_930, 7_930]
+    ut_ui_base_period_wages: [15_000, 15_000, 15_000, 15_000]
+    ut_ui_quarters_with_wages: [4, 4, 4, 4]
+    ut_ui_gross_weekly_earnings: [200, 200, 200, 200]
+    weeks_unemployed: [15, 21, 22, 30]
+  output:
+    # WBA $300; duration floor(.27 x 15,000) = 4,050 / 300 = 13.5 -> 13;
+    # MBA = 300 x 13 = 3,900. Payment = 300 - (200 - 90) = 190.
+    # 14 x 190 = 2,660; 20 x 190 = 3,800 (20 paid weeks, more than 13);
+    # 21 x 190 = 3,990 -> 3,900; 29 x 190 = 5,510 -> 3,900.
+    ut_ui: [2_660, 3_800, 3_900, 3_900]
+
+- name: Earnings at the weekly benefit amount pay nothing all year
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 7_930
+    ut_ui_base_period_wages: 15_000
+    ut_ui_quarters_with_wages: 4
+    ut_ui_gross_weekly_earnings: 300
+    weeks_unemployed: 10
+  output:
+    # Earnings $300 >= WBA $300 -> weekly payment 0; 9 x 0 = 0.
+    ut_ui: 0
+
+- name: Ineligible claimant gets nothing
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 5_200
+    ut_ui_base_period_wages: 7_799.99
+    ut_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+  output:
+    # 7,799.99 < 1.5 x 5,200 = 7,800.
+    ut_ui: 0

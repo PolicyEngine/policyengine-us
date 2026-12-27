@@ -1,0 +1,21 @@
+description: The US reduces the Social Security Primary Insurance Amount of workers with a pension from noncovered employment under the Windfall Elimination Provision if this is true.
+values:
+  0000-01-01: false
+  2021-01-01: true
+  2024-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Social Security Windfall Elimination Provision in effect
+  reference:
+    - title: 42 U.S.C. 415(a)(7) (2023 edition)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm
+    - title: Social Security Fairness Act of 2023, Pub. L. 118-273, sec. 3 and 4
+      href: https://www.govinfo.gov/content/pkg/PLAW-118publ273/html/PLAW-118publ273.htm
+    - title: SSA POMS RS 00605.360, Windfall Elimination Provision
+      href: https://secure.ssa.gov/poms.nsf/lnx/0300605360
+documentation: |
+  PolicyEngine US models these provisions from 2021, so the switch is false
+  before then even though the provision applied to workers first eligible
+  after 1985. The Social Security Fairness Act repealed it for benefits payable
+  for months after December 2023.

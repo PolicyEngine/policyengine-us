@@ -1,0 +1,79 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
+    is_set_directly,
+    monthly_maximum_payment,
+)
+
+HALF_CENTS_PER_DOLLAR = 200
+ONE_CENT = 0.01
+
+
+def drop_cents(annual_amount):
+    """Monthly share of an annual amount, rounded down to a whole dollar.
+
+    Half of the earnings count, so a yearly amount comes in half cents. Single
+    precision keeps half cents apart up to $65,536 a year, and no family with
+    a grant has that much. Whole half cents divide without a rounding error.
+    """
+    half_cents = np.rint(annual_amount.astype(float) * HALF_CENTS_PER_DOLLAR)
+    return half_cents // (HALF_CENTS_PER_DOLLAR * MONTHS_IN_YEAR)
+
+
+class ca_tanf_grant_before_minimum(Variable):
+    value_type = float
+    entity = SPMUnit
+    label = "CalWORKs grant before the minimum payment rule"
+    unit = USD
+    definition_period = MONTH
+    defined_for = "ca_tanf_eligible"
+    reference = (
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
+        "https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/12EAS.docx",
+        "https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=3",
+    )
+
+    def formula(spm_unit, period, parameters):
+        year = period.this_year
+        # MPP 44-315.32 takes the MAP of the payment month, and an increase
+        # reaches every family in the month it takes effect (ACL 26-66). The
+        # yearly variable is twelve times January's MAP, so add what the MAP has
+        # risen since January. An amount that was entered, or that a reform
+        # changed, applies evenly to each month.
+        # The MAP of a unit that counts another adult is too high already. Leave out
+        # the increase there, and round income up from a cent below a whole dollar.
+        has_other_adult = spm_unit("ca_tanf_has_other_adult", year)
+        maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
+        if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
+            january_maximum = monthly_maximum_payment(
+                spm_unit, year.first_month, parameters
+            )
+            month_maximum = monthly_maximum_payment(spm_unit, period, parameters)
+            increase = where(has_other_adult, 0, month_maximum - january_maximum)
+            maximum_payment = maximum_payment + increase
+        pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
+        # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
+        countable_income = drop_cents(
+            spm_unit("ca_tanf_countable_income_recipient", year)
+            + where(has_other_adult, ONE_CENT, 0)
+        )
+        # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)), so
+        # they are left out of both sides of the immigration proration.
+        person = spm_unit.members
+        is_member = person("ca_tanf_is_assistance_unit_member", year)
+        immigration_eligible = person(
+            "ca_tanf_immigration_status_eligible_person", year
+        )
+        eligible_members = spm_unit.sum(immigration_eligible & is_member)
+        au_size = spm_unit("ca_tanf_assistance_unit_size", year)
+        prorated_fraction = np.zeros_like(au_size, dtype=float)
+        mask = au_size != 0
+        prorated_fraction[mask] = eligible_members[mask] / au_size[mask]
+        # The immigration proration applies to the MAP and income only. The
+        # pregnancy special need already counts only eligible pregnant AU
+        # members, and MPP 44-315.33-.38 add it in full to the MAP before
+        # income is deducted (WIC 11450(a)(1); MPP 44-315.46).
+        maximum_aid = prorated_fraction * maximum_payment + pregnancy_special_need
+        benefit = max_(maximum_aid - prorated_fraction * countable_income, 0)
+        # Cap the benefit at the MAP plus special needs for the AU
+        # (MPP 44-315.38) so negative income cannot inflate it.
+        return min_(benefit, maximum_aid)

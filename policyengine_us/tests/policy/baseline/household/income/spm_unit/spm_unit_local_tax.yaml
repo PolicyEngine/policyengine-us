@@ -42,6 +42,8 @@
     county_str: BALTIMORE_CITY_MD
     household_market_income: 100_000
     md_taxable_income: 90_540
+    # The case sets no gross income, so it says that a Maryland return is due.
+    md_must_file: true
     income_tax: 20_000
     md_income_tax_before_refundable_credits: 4_248.15
   output:

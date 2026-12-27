@@ -2,15 +2,20 @@
 # Tests full calculation pipeline from raw inputs to benefit amount
 #
 # Program Rules:
-# - Income limit: 100% Standard of Need (SON)
+# - Gross income limit: 100% of the standard of need
+# - Net income must be below the payment standard
+# - Earnings of dependent children under 18 and of enrolled minor parents are left out
+# - The unit must include a dependent child
 # - 40% earned income disregard
 # - Dependent care deduction (no cap)
 # - Child support disregard ($100/1 child, $200/2+ children)
-# - Benefit = Payment Standard - Countable Income
+# - The payment standard minus countable income gives the preliminary benefit
+# - From January 2025, a positive benefit below $35 is issued at $35
 #
 # Sources:
-# - WV Income Maintenance Manual Chapter 10, Appendix A
-# - WV Income Maintenance Manual Section 4.5.2 (Income), Section 4.5.3 (Benefit)
+# - W. Va. Code 9-9-3(j)(2) and 9-9-6(d)
+# - WV Income Maintenance Manual Sections 1.5.17, 4.5.2, and 4.5.3, and Chapter 4 Appendix A
+# - West Virginia TANF State Plan, October 2024 to September 2026, pages 6 and 13
 
 - name: Case 1, single parent with one child no income.
   period: 2025-01
@@ -199,9 +204,8 @@
     wv_works_eligible: false
     wv_works: 0
 
-- name: Case 6, single pregnant person.
+- name: Case 6, pregnant adult with no dependent child.
   period: 2025-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -222,9 +226,9 @@
   output:
     wv_works_income_eligible: true
     wv_works_countable_income: 0
-    wv_works_eligible: true
-    # Payment standard size 1: $417
-    wv_works: 417
+    # Zero qualifying children makes the unit ineligible for a payment.
+    wv_works_eligible: false
+    wv_works: 0
 
 - name: Case 7, child support disregard reduces countable income.
   period: 2025-01
@@ -299,3 +303,193 @@
     # Payment standard size 2: $480
     # Benefit: 480 - 250 = $230
     wv_works: 230
+
+- name: Exclude a secondary pupil's wages from countable income
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, taxable_pension_income: 2160}
+      child: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # $7,200 / 12 = $600 in excluded earnings. $2,160 / 12 = $180.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 180
+    wv_works_eligible: true
+    # $480 - $180 = $300.
+    wv_works: 300
+
+- name: Exclude an out-of-school dependent child's wages from every step
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 17, is_in_secondary_school: false, employment_income_before_lsr: 9600}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # Leave out $9,600 / 12 = $800 under W. Va. Code 9-9-3(j)(2).
+    wv_works_income_eligible: true
+    wv_works_countable_income: 0
+    wv_works_eligible: true
+    # $480 - $0 = $480.
+    wv_works: 480
+
+- name: Grandmother cares for a working teen whose linked parent lives elsewhere
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 99, employment_income_before_lsr: 12000}
+      child: {age: 10, person_id: 3}
+    spm_units: {unit: {members: [grandmother, teen, child]}}
+    households: {home: {members: [grandmother, teen, child], state_code: WV}}
+  output:
+    # Leave out $12,000 / 12 = $1,000. Counted, it would exceed the $991 limit.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 0
+    wv_works_eligible: true
+    # $542 - $0 = $542 for three people.
+    wv_works: 542
+
+- name: Count the wages of an 18-year-old full-time pupil
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9600}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # The pupil is a dependent child for eligibility but is not under 18.
+    # $9,600 / 12 = $800 exceeds $786. $800 x 60% = $480.
+    wv_works_income_eligible: false
+    wv_works_countable_income: 480
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: Count the wages of an out-of-school minor parent who graduated from high school
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # "Minor children" could cover this parent. Counting the wages rests on the
+    # state plan ("minor dependent children") and Manual 4.5.2.A (enrolled parents).
+    # $4,800 / 12 = $400 and $400 x 60% = $240.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 240
+    wv_works_eligible: true
+    # $480 - $240 = $240.
+    wv_works: 240
+
+- name: Count the wages of a married out-of-school minor parent
+  period: 2026-01
+  input:
+    people:
+      spouse: {age: 20, person_id: 1}
+      parent: {age: 17, person_id: 2, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      couple: {members: [spouse, parent]}
+      child_unit: {members: [child]}
+    spm_units: {unit: {members: [spouse, parent, child]}}
+    households: {home: {members: [spouse, parent, child], state_code: WV}}
+  output:
+    # Marriage emancipates the minor. Counting the wages rests on the state plan
+    # and the manual, as in the case above. $400 x 60% = $240.
+    wv_works_countable_income: 240
+    wv_works_eligible: true
+    # $542 - $240 = $302 for three people.
+    wv_works: 302
+
+- name: Leave out the wages of a minor parent who is her own mother's dependent child
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1}
+      parent: {age: 17, person_id: 2, parent_1_id: 1, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 3, parent_1_id: 2}
+    spm_units: {unit: {members: [grandmother, parent, child]}}
+    households: {home: {members: [grandmother, parent, child], state_code: WV}}
+  output:
+    # The 17-year-old lives with her own parent, so she is a dependent child
+    # and her $4,800 / 12 = $400 is left out. $542 - $0 = $542.
+    wv_works_countable_income: 0
+    wv_works: 542
+
+- name: One family's monthly age entry leaves another family's SSI parent an adult
+  period: 2026-11
+  input:
+    people:
+      other_parent: {age: {2026: 30}}
+      infant: {age: {2026: 0}, monthly_age: {2026-11: 5}}
+      parent: {age: {2026: 30}, ssi: {2026-11: 994}}
+      child: {age: {2026: 5}}
+    spm_units:
+      other_unit: {members: [other_parent, infant]}
+      unit: {members: [parent, child]}
+    households:
+      other_home: {members: [other_parent, infant], state_code: {2026: WV}}
+      home: {members: [parent, child], state_code: {2026: WV}}
+  output:
+    # The parent on SSI of $11,928 / 12 = $994 stays out of the group.
+    wv_works_assistance_group_size: [2, 1]
+    wv_works_eligible: [true, true]
+    # $480 for two people and $417 for the child alone.
+    wv_works: [480, 417]
+
+- name: One family's monthly age entry leaves an 18-year-old's wages counted
+  period: 2026-11
+  input:
+    people:
+      other_parent: {age: {2026: 30}}
+      other_child: {age: {2026: 5}, monthly_age: {2026-11: 5}}
+      parent: {age: {2026: 40}}
+      pupil: {age: {2026: 18}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 9600}}
+    spm_units:
+      other_unit: {members: [other_parent, other_child]}
+      unit: {members: [parent, pupil]}
+    households:
+      other_home: {members: [other_parent, other_child], state_code: {2026: WV}}
+      home: {members: [parent, pupil], state_code: {2026: WV}}
+  output:
+    # $9,600 / 12 = $800 of an 18-year-old's wages exceeds the $786 limit.
+    wv_works_income_eligible: [true, false]
+    wv_works: [480, 0]
+
+- name: Linked partners stay partners when the father reports an unlinked child
+  period: 2026-01
+  input:
+    people:
+      father: {age: 22, person_id: 1, own_children_in_household: 2}
+      mother: {age: 17, person_id: 2, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      child: {age: 4, person_id: 4}
+    spm_units: {unit: {members: [father, mother, baby, child]}}
+    households: {home: {members: [father, mother, baby, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, false, true, true]
+    # The mother's $4,800 / 12 = $400 counts: $400 x 60% = $240.
+    wv_works_countable_income: 240
+    # $612 - $240 = $372 for four people.
+    wv_works: 372
+
+- name: Linked partners stay partners when a 19-year-old father reports an unlinked child
+  period: 2026-01
+  input:
+    people:
+      father: {age: 19, person_id: 1, own_children_in_household: 2}
+      mother: {age: 17, person_id: 2, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      child: {age: 1, person_id: 4}
+    spm_units: {unit: {members: [father, mother, baby, child]}}
+    households: {home: {members: [father, mother, baby, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, false, true, true]
+    # $400 x 60% = $240, and $612 - $240 = $372.
+    wv_works: 372
