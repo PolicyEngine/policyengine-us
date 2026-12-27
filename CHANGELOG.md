@@ -1,3 +1,76 @@
+## [2.286.5] - 2026-12-27
+
+### Fixed
+
+- Exclude child and spousal support paid up to the court-ordered amounts from Ohio child care assistance income. The model takes the entered payments as ordered by a court. Alimony above the order still counts by law, so entering it can give a family aid that it isn't due, in one example $12,000 a year.
+
+
+## [2.286.4] - 2026-12-27
+
+### Fixed
+
+- Maine's unemployment pay now places a claim's paid weeks after its unpaid waiting week when it works out the weeks in which only one spouse is paid. A couple in which one spouse has a claim from the year before and the other a new claim can get one more week of the children's allowance, up to $25 a year for each child. If a claim had a break, which the model has no entry for yet (#13335), that week can be $25 too much for each child.
+- Suspended the SNAP time limit for able-bodied adults without dependents from April 2020 through June 2023, as section 2301 of the Families First Coronavirus Response Act requires.
+- Add up household income to the cent for Marketplace cost-sharing reductions, so 32-bit rounding no longer moves a family with income of several kinds across 150%, 200% or 250% of the poverty line, and calculate reductions for 2014 coverage again. Amounts of $131,072 or more, runs with an entered total and some half-cents of self-employment tax, also where those of two spouses offset each other, keep the earlier comparison.
+
+
+## [2.286.3] - 2026-12-27
+
+### Fixed
+
+- Correct New Jersey child care assistance at the entry, exit and federal income limits and at the start of each copayment bracket for families whose income is entered by source, if their yearly amounts keep their cents in 32 bits, as every amount up to $131,072 does. This includes the $663.32 payment at the February 2026 limit and the $0 payment one cent above the April limit. A larger amount that is stored for cents on both sides of a limit or bracket keeps the earlier result. If `nj_ccap_countable_income` itself is entered, the income limits, and the brackets from March on, are still compared by the month, as before. In January and February, the copayment bracket now follows the poverty guideline of the schedule that applies until March 1.
+- Corrected notes on Alaska's repeat unemployment claims, the help text of `unemployment_insurance_benefit_year_start_day`, and three earlier changelog entries (Alaska's waiting week, SNAP's utility allowance with an entered heating cost, and Georgia's withholding estimate). No amount changes.
+- Fixed Montana unemployment insurance to use the minimum and maximum weekly benefit and the average annual wage in force when the claimant's benefit year began. A claim from the year before keeps its weekly amount, and gets its waiting week and the rest of its maximum benefit right, if you enter a positive amount paid in `mt_ui_benefits_already_paid_reported`, or last year's inputs for the same claim, with its start day, weeks out of work, weekly pay and claim history. With neither, or with a blank start day or zero weeks for last year, these claims keep the earlier result, within what their own amounts can pay. Last year's `unemployment_insurance_benefit_year_start_day` shows which claim last year's inputs describe. Of 6,451 invented claims, the model now pays 5,496 as the law does, up from 4,627.
+
+
+## [2.286.2] - 2026-12-27
+
+### Fixed
+
+- Corrected notes on Alaska's repeat unemployment claims, the help text of `unemployment_insurance_benefit_year_start_day`, and three earlier changelog entries (Alaska's waiting week, SNAP's utility allowance with an entered heating cost, and Georgia's withholding estimate). No amount changes.
+
+
+## [2.286.1] - 2026-12-27
+
+### Fixed
+
+- Let a person enter the months of college that count for the 2021 childless EITC age test, and start the Pennsylvania, Missouri and Utah matches of the federal EITC in 2025, 2023 and 2022.
+
+
+## [2.286.0] - 2026-12-27
+
+### Added
+
+- Ohio's Home Energy Assistance Program can use the last 30 days of countable income, entered in oh_liheap_recent_income, when they are more favorable than the last 12 months. Without the entry nothing changes.
+
+### Changed
+
+- Add tests that CalEITC asks the filer and any spouse for a taxpayer number: 2024 cases, and checks of each kind of number that a filer, spouse or child can hold in 2019, 2020 and 2024.
+
+### Fixed
+
+- Round projected SNAP limited and individual utility allowances, including phone allowances, to the nearest dollar.
+- Require an allowable business cost for the flat SNAP self-employment deduction in Alaska, Delaware, Iowa, Nebraska, Oklahoma, Oregon, South Carolina, South Dakota, and Wyoming. Correct the start of Alaska's 50% deduction to October 2010.
+- Maine and Connecticut now pay the children's unemployment allowance to a spouse for paid weeks after the tax unit head's benefits end. In Connecticut the model takes a couple's children to depend on both spouses. If one alone is a child's main support, enter that person's ID in `ct_ui_in_loco_parentis_claimant_id`, or a couple with five children can get up to $1,950 a year too much, and up to $3,900 with partial payments all year. Connecticut also counts a disabled or pregnant spouse in the weeks in which only the other spouse is paid. Both states now apply the maximum of its own benefit year to a claim with a start day. Maine keeps the result of January 1 for a claim that can have been filed on either side of a new maximum. Maine leaves out a dependent whose parent IDs show other parents, and before October 18, 2021 it pays $10 a child, up to half the weekly amount. A claim that began after that day in 2021 needs its start day, or it gets up to $135 a year too little for each child, and up to $225 for a spouse's weeks after the head's benefits end. Before that day Maine's law paid the allowance only to the child's main support. No entry shows who that was, so for claims under the earlier terms the spouse still gets nothing for the children after the head's benefits end. That can be up to $260 a year too little for each child, and up to $510 with partial payments all year.
+- Apply Wyoming's published fiscal year 2027 fuel cost standards and count strike pay under the Low Income Energy Assistance Program from October 2026, except strike benefits identified as gifts, up to $360 a year or $330 of a larger amount. Preserve cents when adding annual income components. In every modeled year, even households heating with wood and receiving no strike pay can change payment brackets within a cent of a row start. Enter strike gifts in tax_exempt_strike_benefits; without that entry they count as strike pay, which can lower a payment by up to $281.80 a year when the gifts would be exempt.
+- Oklahoma's State Supplemental Payment uses the published 2027 standard of $1,585 a month for a person with an ineligible spouse, instead of a projected $1,587. In 2027, payments are up to $24 a year lower for people whose combined countable income is above $1,545 and below $1,587 a month.
+
+
+## [2.285.2] - 2026-12-27
+
+### Fixed
+
+- Pay qualifying repeat unemployment claims in Alaska, Idaho, Utah, Mississippi, South Carolina and Nevada when wages suffice for every possible prior weekly benefit amount. Utah payments for years before 2026 do not change: the model has no payment maximum for those years and still uses 2026's $806. A repeat claim without the earlier weekly amount, whose start day says that it began the year before, also gets what it got until now: nothing in Alaska, Idaho, Mississippi, South Carolina and Nevada, and in Utah nothing unless pay reaches six times the new weekly amount. In Alaska you can enter the benefits it has already paid (`unemployment_insurance_benefits_already_paid`, new). It then gets what is left, without a second waiting week and, in 2027, at 2026's weekly amounts. If the claim began at least seven days before January 1 and its waiting week was still to come, that is one week too much, up to $442 in 2027, for a claim of two weeks or more; a single week with nothing paid before still gets nothing. If an amount above zero is entered without the start day, the claim gets nothing, as until now. In all six states, if neither is entered, a repeat claim that was used up the year before can now get benefits where the law pays nothing. The most is $20,150 a year, in Utah.
+- Stop giving SNAP's standard utility allowance from April 2026 to working-age households in heat-and-eat states when their rent and bills in a data file show no heating or cooling cost of their own. April 2026 is an approximation, not a date in a law. A heating cost entered in `heating_expense_person`, `heating_expenses` or `co_ptc_rebate_heat_expenses` keeps the allowance that the state gave until now. Some lose an allowance that they should have: those who pay for a fuel, or in Massachusetts and New York for water, when the file does not hold the bill, those who pay a flat charge for heating or cooling beside the rent (enter it with `has_cooling_expense` or `has_heating_expense`, or the allowance is too low: a California renter with $15,000 of wages gets $1,374 for 2026, where the law gives $3,186), and those who were on SNAP before the 2025 limit and keep the allowance until their next recertification, as in California. The largest loss is $2,037 of SNAP for 2026, for a Connecticut renter with $15,090 of wages, $4,680 of rent with utilities included, and firewood that the file does not show. The wood bill or `has_heating_expense` settles it. A Massachusetts renter with $15,000 of wages, $4,806 of rent with heat included and cooking gas that the file does not show gets $1,440, where the law gives $2,799. The gas bill together with `has_heating_expense: false` settles that. A Massachusetts renter with $14,400 of wages, $5,406 of rent with heat included and $300 of water or sewer cost that the file does not show gets $1,773, where the law gives $3,195. `water_expense` settles it from April on ($3,294). In Massachusetts and New York the most that a missing water or cooking gas bill alone takes away is $1,521 of SNAP for 2026.
+
+
+## [2.285.1] - 2026-12-27
+
+### Fixed
+
+- Ohio's HEAP pays its higher amount for a permanent and total disability, and uses general disability only when nobody in the simulation has the specific entry for the year or an earlier one. A child counts as five until the sixth birthday, also with a fractional age.
+
+
 ## [2.285.0] - 2026-12-27
 
 ### Added
@@ -1196,7 +1269,7 @@
 ### Fixed
 
 - Count the adoption costs a family paid itself, not what an employer paid, in Arizona's adoption subtraction, only in the year the adoption is final, and cap it at $3,000 for 2021 and 2022.
-- Georgia's withheld income tax estimate uses the flat rate from 2024, so it no longer pushes some higher earners into itemizing.
+- Georgia's withheld income tax estimate uses the flat rate from 2024, so it no longer pushes some higher earners into itemizing. The estimate falls for higher wages and rises for lower ones, for example from $287.50 to $415.20 for a single filer with $20,000 of wages in 2025. For people who itemize, that changes the deduction for state taxes and with it federal and Georgia tax.
 - Kansas's earned income tax credit requires a Social Security number for each filer and dependent.
 - New Mexico's working families tax credit is barred for filers who claim the foreign earned income exclusion, as the federal credit is.
 - Base Ohio's 2021 and 2022 adoption credit on the costs the family paid itself, not what an employer paid, and set the credit to zero from 2023.
