@@ -379,3 +379,93 @@
     basic_standard_deduction: 0
     additional_standard_deduction: 0
     ne_standard_deduction: 0
+
+# 26 U.S.C. 63(c)(6)(A) sets the federal standard deduction of a married person
+# filing separately to zero when the spouse itemizes. The federal return then
+# allows no additional amount, so Neb. Rev. Stat. 77-2716.01 adds no increase.
+- name: 2026 aged separate filer whose spouse itemizes gets no Nebraska increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    basic_standard_deduction: 0
+    standard_deduction: 0
+    # Base: min(8,850, 0) = 0. Increase: 1,700 x 0 amounts allowed = 0.
+    ne_standard_deduction: 0
+
+- name: 2026 aged and blind separate filer whose spouse itemizes gets no Nebraska increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        is_blind: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # Two boxes, but no amount is allowed on the federal return: 1,700 x 0 = 0.
+    ne_standard_deduction: 0
+
+- name: 2026 Nebraska filers together, spouse itemizes for one separate filer only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_itemizes:
+        age: 70
+      spouse_does_not_itemize:
+        age: 70
+      single_filer:
+        age: 70
+    tax_units:
+      tax_unit_1:
+        members: [spouse_itemizes]
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+      tax_unit_2:
+        members: [spouse_does_not_itemize]
+        filing_status: SEPARATE
+        separate_filer_itemizes: false
+      # Section 63(c)(6)(A) covers separate filers only, so the flag does
+      # nothing on another return.
+      tax_unit_3:
+        members: [single_filer]
+        filing_status: SINGLE
+        separate_filer_itemizes: true
+    households:
+      household_1:
+        members: [spouse_itemizes]
+        state_code: NE
+      household_2:
+        members: [spouse_does_not_itemize]
+        state_code: NE
+      household_3:
+        members: [single_filer]
+        state_code: NE
+  output:
+    # 0; 8,850 + 1,700 = 10,550; 8,850 + 2,050 = 10,900
+    ne_standard_deduction: [0, 10_550, 10_900]

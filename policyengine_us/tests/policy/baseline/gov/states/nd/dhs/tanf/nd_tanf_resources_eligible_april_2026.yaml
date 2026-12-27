@@ -1,0 +1,801 @@
+- name: A parent and child qualify for TANF at the April asset limit.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+        bank_account_assets:
+          "2026": 15_000
+      child:
+        age:
+          "2026": 8
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": ND
+  output:
+    # $15,000 > $6,000 in March and $15,000 <= $15,000 in April.
+    nd_tanf_resources_eligible:
+      2026-03: false
+      2026-04: true
+    nd_tanf_eligible:
+      2026-03: false
+      2026-04: true
+    # March fails the asset test. April pays $739 standard of need - $0 income.
+    nd_tanf:
+      2026-03: 0
+      2026-04: 739
+
+- name: Split liquid assets stay eligible at the April limit to the cent.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 4_379.64}
+        stock_assets: {"2026": 8_648.98}
+      child:
+        age: {"2026": 8}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+    axes:
+      - - name: bond_assets
+          period: "2026"
+          index: 1
+          min: 1_971.38
+          max: 1_971.39
+          count: 2
+  output:
+    # $4,379.64 + $8,648.98 + $1,971.38 = $15,000.00. One more cent fails.
+    nd_tanf_resources_eligible: [true, false]
+    # The eligible unit gets $739 standard of need minus $0 countable income.
+    nd_tanf: [739, 0]
+
+- name: Available equity in a vacant nonexempt lot counts against the asset limit.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # $10,000 + $6,000 = $16,000, over the $6,000 and $15,000 limits.
+    nd_tanf_resources_eligible:
+      2026-03: false
+      2026-04: false
+    nd_tanf_eligible:
+      2026-03: false
+      2026-04: false
+    nd_tanf:
+      2026-03: 0
+      2026-04: 0
+
+- name: The unit can exclude equity in a lot it is making a good-faith effort to sell.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2026": 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # $10,000 + $0 reported equity <= $15,000. Section 75-02-01.2-23(6).
+    nd_tanf_countable_real_estate_equity: 0
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
+
+- name: A family that shares its home does not count unreported household equity.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+      roommate:
+        age: {"2026": 35}
+    spm_units:
+      family:
+        members: [parent, child]
+      roommate_unit:
+        members: [roommate]
+    households:
+      household:
+        members: [parent, child, roommate]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # The household total does not say who owns the lot, so neither unit counts it.
+    nd_tanf_countable_real_estate_equity: [0, 0]
+    # $10,000 <= $15,000.
+    nd_tanf_resources_eligible: [true, true]
+    nd_tanf: [739, 0]
+
+- name: One unit's report leaves the other unit in the home unreported.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+      roommate:
+        age: {"2026": 35}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2026": 5_000.01}
+      roommate_unit:
+        members: [roommate]
+    households:
+      household:
+        members: [parent, child, roommate]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # Family: $10,000 + $5,000.01 = $15,000.01 > $15,000.
+    nd_tanf_reported_real_estate_equity:
+      2026: [5_000.01, -1]
+    nd_tanf_countable_real_estate_equity: [5_000.01, 0]
+    nd_tanf_resources_eligible: [false, true]
+
+- name: A monthly amount shows a lot unavailable in April and available in May.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_countable_real_estate_equity: {"2026-04": 0, "2026-05": 6_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # April: $10,000 <= $15,000. May: $16,000 > $15,000.
+    nd_tanf_resources_eligible:
+      2026-04: true
+      2026-05: false
+    nd_tanf:
+      2026-04: 739
+      2026-05: 0
+
+- name: A monthly amount entered for April does not carry into May.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_countable_real_estate_equity: {"2026-04": 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # Nothing is entered for May, so the unit counts the presumed $6,000.
+    nd_tanf_countable_real_estate_equity:
+      2026-04: 0
+      2026-05: 6_000
+
+- name: Selling costs bring the unit to exactly the April limit.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2026": 5_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # $6,000 of equity - $1,000 of selling costs = $5,000 reported.
+    # $10,000 + $5,000 = $15,000 <= $15,000.
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
+
+- name: An amount reported for the year applies to each month.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2026": 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # Without the report the unit would count $6,000 in both months.
+    nd_tanf_countable_real_estate_equity:
+      2026-04: 0
+      2026-12: 0
+    nd_tanf_resources_eligible:
+      2026-04: true
+      2026-12: true
+
+- name: A monthly amount replaces the yearly report for that month only.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2026": 0}
+        nd_tanf_countable_real_estate_equity: {"2026-05": 6_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    nd_tanf_countable_real_estate_equity:
+      2026-04: 0
+      2026-05: 6_000
+      2026-06: 0
+
+- name: One unit's yearly report leaves a unit in another home as if it were alone.
+  period: 2026-04
+  input:
+    people:
+      parent_a:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_a:
+        age: {"2026": 8}
+      parent_b:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_b:
+        age: {"2026": 8}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        nd_tanf_reported_real_estate_equity: {"2026": 0}
+      family_b:
+        members: [parent_b, child_b]
+    households:
+      home_a:
+        members: [parent_a, child_a]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+      home_b:
+        members: [parent_b, child_b]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # Family B reports nothing, so it counts its presumed $6,000 in every month.
+    nd_tanf_countable_real_estate_equity:
+      2026-04: [0, 6_000]
+      2026-05: [0, 6_000]
+    # $10,000 <= $15,000 < $16,000.
+    nd_tanf_resources_eligible:
+      2026-04: [true, false]
+      2026-05: [true, false]
+    nd_tanf:
+      2026-04: [739, 0]
+      2026-05: [739, 0]
+
+- name: Two units that report different yearly amounts each count their own.
+  period: 2026-04
+  input:
+    people:
+      parent_a:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_a:
+        age: {"2026": 8}
+      parent_b:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_b:
+        age: {"2026": 8}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        nd_tanf_reported_real_estate_equity: {"2026": 0}
+      family_b:
+        members: [parent_b, child_b]
+        nd_tanf_reported_real_estate_equity: {"2026": 5_000.01}
+    households:
+      home_a:
+        members: [parent_a, child_a]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+      home_b:
+        members: [parent_b, child_b]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    nd_tanf_countable_real_estate_equity:
+      2026-04: [0, 5_000.01]
+      2026-05: [0, 5_000.01]
+    # $10,000 + $0 <= $15,000 < $10,000 + $5,000.01.
+    nd_tanf_resources_eligible:
+      2026-04: [true, false]
+      2026-05: [true, false]
+
+- name: Rental property equity does not count.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_rental_property_equity: {"2026": 6_000}
+  output:
+    # Income-producing real property is exempt from April 2026.
+    nd_tanf_countable_real_estate_equity: 0
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
+
+- name: Underwater property does not offset other assets.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 15_001}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": -6_000}
+  output:
+    # $15,001 + $0 > $15,000.
+    nd_tanf_countable_real_estate_equity: 0
+    nd_tanf_resources_eligible: false
+
+- name: An SSI child and the child's assets stay out of the asset test.
+  period: 2026-04
+  input:
+    people:
+      at_limit: {age: {2026: 50}, bank_account_assets: {2026: 9_000}}
+      child1: {age: {2026: 8}, ssi: 100, bank_account_assets: {2026: 16_000}}
+      over_limit: {age: {2026: 50}, bank_account_assets: {2026: 9_001}}
+      child2: {age: {2026: 8}, ssi: 100}
+    spm_units:
+      first: {members: [at_limit, child1]}
+      second: {members: [over_limit, child2]}
+    tax_units:
+      first_return: {members: [at_limit, child1]}
+      second_return: {members: [over_limit, child2]}
+    households:
+      first_home: {members: [at_limit, child1], state_code: {2026: ND}}
+      second_home: {members: [over_limit, child2], state_code: {2026: ND}}
+  output:
+    # One person is left in each unit, so the limit is $9,000, not $15,000.
+    nd_tanf_resources_eligible: [true, false]
+    nd_tanf: [523, 0]
+
+- name: One cent above the limit counts beside a partner with large savings.
+  period: 2026-04
+  input:
+    people:
+      mother1: &a_cent_over {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000.01}}
+      partner1: &large_savings {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 300_000}}
+      child1: &child_with_two_ids {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      mother2: {<<: *a_cent_over, bank_account_assets: {2026: 15_000}}
+      partner2: *large_savings
+      child2: *child_with_two_ids
+      mother3: {<<: *a_cent_over, bank_account_assets: {2026: 14_999.99}}
+      partner3: *large_savings
+      child3: *child_with_two_ids
+      # The same with three kinds of assets.
+      mother4: {<<: *a_cent_over, bank_account_assets: {2026: 4_379.64}, stock_assets: {2026: 8_648.98}, bond_assets: {2026: 1_971.39}}
+      partner4: *large_savings
+      child4: *child_with_two_ids
+    spm_units:
+      a_cent_over: {members: [mother1, partner1, child1]}
+      at_the_limit: {members: [mother2, partner2, child2]}
+      a_cent_below: {members: [mother3, partner3, child3]}
+      three_kinds: {members: [mother4, partner4, child4]}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+      return_7: {members: [mother4, child4]}
+      return_8: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4], state_code: {2026: ND}}
+  output:
+    # The partner isn't in the household. The limit for the mother and her child is
+    # $15,000.
+    nd_tanf_resources_eligible: [false, true, true, false]
+    nd_tanf: [0, 739, 739, 0]
+
+- name: Assets entered only for the unit count beside somebody who is left out.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_without_assets {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 0}}
+      partner1: &partner_without_assets {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 0}}
+      child1: *child_with_two_ids
+      mother2: *mother_without_assets
+      partner2: *partner_without_assets
+      child2: *child_with_two_ids
+      mother3: *mother_without_assets
+      partner3: *large_savings
+      child3: *child_with_two_ids
+      mother4: *mother_without_assets
+      partner4: *large_savings
+      child4: *child_with_two_ids
+    spm_units:
+      only_the_unit: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 15_000}}
+      only_the_unit_and_a_cent: {members: [mother2, partner2, child2], spm_unit_cash_assets: {2026: 15_000.01}}
+      his_and_the_units: {members: [mother3, partner3, child3], spm_unit_cash_assets: {2026: 315_000}}
+      his_and_more: {members: [mother4, partner4, child4], spm_unit_cash_assets: {2026: 315_001}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+      return_7: {members: [mother4, child4]}
+      return_8: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4], state_code: {2026: ND}}
+  output:
+    # The model doesn't know whose the unit's amount is. In 3 and 4 the partner's
+    # $300,000 comes off: $15,000 and $15,001 are left.
+    nd_tanf_resources_eligible: [true, false, true, false]
+    nd_tanf: [739, 0, 739, 0]
+
+- name: A cent or a quarter entered only for the unit counts beside entered savings.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_at_the_limit {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner1: &partner_with_800_000 {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 800_000}}
+      child1: *child_with_two_ids
+      mother2: *mother_at_the_limit
+      partner2: &partner_with_20_000 {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 20_000}}
+      child2: *child_with_two_ids
+      mother3: *mother_at_the_limit
+      partner3: *partner_with_20_000
+      child3: *child_with_two_ids
+    spm_units:
+      a_quarter_more: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 815_000.25}}
+      a_cent_more: {members: [mother2, partner2, child2], spm_unit_cash_assets: {2026: 35_000.01}}
+      nothing_more: {members: [mother3, partner3, child3], spm_unit_cash_assets: {2026: 35_000}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+  output:
+    # The partner's savings come off: $15,000.25, $15,000.01 and $15,000 are left. The
+    # limit is $15,000.
+    nd_tanf_resources_eligible: [false, false, true]
+    nd_tanf: [0, 0, 739]
+
+- name: Each kind of assets counts to the cent beside a total entered for the unit.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_a_cent_over {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000.01}}
+      partner1: &partner_with_two_kinds {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 70_000.02}, stock_assets: {2026: 1_000.02}}
+      child1: *child_with_two_ids
+      mother2: *mother_at_the_limit
+      partner2: {<<: *partner_with_two_kinds, bank_account_assets: {2026: 70_000.01}, stock_assets: {2026: 1_000.01}}
+      child2: *child_with_two_ids
+      mother3: *mother_at_the_limit
+      partner3: *partner_with_two_kinds
+      child3: *child_with_two_ids
+      mother4: *mother_a_cent_over
+      partner4: *partner_with_20_000
+      child4: *child_with_two_ids
+    spm_units:
+      a_cent_over: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 86_000.05}}
+      at_the_limit: {members: [mother2, partner2, child2], spm_unit_cash_assets: {2026: 86_000.02}}
+      a_cent_for_the_unit: {members: [mother3, partner3, child3], spm_unit_cash_assets: {2026: 86_000.05}}
+      a_cent_too_little: {members: [mother4, partner4, child4], spm_unit_cash_assets: {2026: 35_000}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+      return_7: {members: [mother4, child4]}
+      return_8: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4], state_code: {2026: ND}}
+  output:
+    # 1: $86,000.05 - $70,000.02 - $1,000.02 = $15,000.01, a cent over the limit.
+    # 2: $86,000.02 - $70,000.01 - $1,000.01 = $15,000.
+    # 3: the unit has one cent more than its members, so $15,000.01 is left.
+    # 4: the total is a cent below the members' $35,000.01. Their own amounts decide, and
+    # the mother has $15,000.01.
+    nd_tanf_resources_eligible: [false, true, false, false]
+    nd_tanf: [0, 739, 0, 0]
+
+- name: The members' own assets decide beside a lower total, without an SSI child's.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, bank_account_assets: {2026: 14_000.40}}
+      child_on_ssi: {age: {2026: 10}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.30}}
+      child: {age: {2026: 6}}
+    spm_units:
+      spm_unit: {members: [parent, child_on_ssi, child], spm_unit_cash_assets: {2026: 15_900}}
+    tax_units:
+      tax_unit: {members: [parent, child_on_ssi, child]}
+    households:
+      household: {members: [parent, child_on_ssi, child], state_code: {2026: ND}}
+  output:
+    # The total is entered in whole dollars, 70 cents below the members' own assets.
+    # The parent has $14,000.40, under the limit of $15,000 for two.
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
+
+- name: Assets with parts of a cent count without a partner who is left out.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 7_000.006}, stock_assets: {2026: 7_999.986}}
+      partner: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 10_000.006}}
+      child: *child_with_two_ids
+    spm_units:
+      spm_unit: {members: [mother, partner, child]}
+    tax_units:
+      return_1: {members: [mother, child]}
+      return_2: {members: [partner]}
+    households:
+      home: {members: [mother, partner, child], state_code: {2026: ND}}
+  output:
+    # $7,000.01 + $7,999.99 = $15,000. To the cent the three amounts add up to a cent
+    # more than their sum of $24,999.998.
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
+
+- name: The members' own assets decide beside a lower total, without a partner's.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 9_000.40}}
+      partner1: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 6_490.30}}
+      child1: *child_with_two_ids
+      mother2: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 5_000.40}}
+      partner2: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 7_000.50}}
+      child_on_ssi: {<<: *child_with_two_ids, ssi: {2026: 6_000}, bank_account_assets: {2026: 500.30}}
+    spm_units:
+      only_the_partner_out: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 15_490}}
+      partner_and_child_out: {members: [mother2, partner2, child_on_ssi], spm_unit_cash_assets: {2026: 12_501}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child_on_ssi]}
+      return_4: {members: [partner2]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child_on_ssi], state_code: {2026: ND}}
+  output:
+    # Both totals are in whole dollars, below the members' own assets.
+    # 1: the mother has $9,000.40, under $15,000 for two.
+    # 2: the mother has $5,000.40, under $9,000 for one.
+    nd_tanf_resources_eligible: [true, true]
+    nd_tanf: [739, 523]
+
+- name: A total below the members' own assets never lowers what counts.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 0}}
+      partner1: {age: {2026: 32}, person_id: {2026: 2}, employment_income: {2026: 48_000}, bank_account_assets: {2026: 0}}
+      child1: *child_with_two_ids
+      child_on_ssi: {<<: *child_with_two_ids, person_id: {2026: 4}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.30}}
+      mother2: {age: {2026: 30}, bank_account_assets: {2026: 16_000}}
+      child2: {age: {2026: 8}}
+    spm_units:
+      with_real_estate: {members: [mother1, partner1, child1, child_on_ssi], spm_unit_cash_assets: {2026: 1_900}, nd_tanf_reported_real_estate_equity: {2026: 15_000.25}}
+      far_below: {members: [mother2, child2], spm_unit_cash_assets: {2026: 10_000}}
+    tax_units:
+      return_1: {members: [mother1, child1, child_on_ssi]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+    households:
+      home_1: {members: [mother1, partner1, child1, child_on_ssi], state_code: {2026: ND}}
+      home_2: {members: [mother2, child2], state_code: {2026: ND}}
+  output:
+    # 1: $1,900 entered less the child's $1,900.30 isn't -$0.30 in cash. The mother's
+    # $15,000.25 of real estate is over $15,000 for two.
+    # 2: the mother has $16,000.
+    nd_tanf_resources_eligible: [false, false]
+    nd_tanf: [0, 0]
+
+- name: A few cents entered only for the unit count beside a partner's large savings.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner1: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 300_000}}
+      child1: *child_with_two_ids
+      mother2: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner2: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 300_000}}
+      child2: *child_with_two_ids
+      mother3: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner3: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 2_400_000}}
+      child3: *child_with_two_ids
+    spm_units:
+      two_cents: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 315_000.02}}
+      no_difference: {members: [mother2, partner2, child2], spm_unit_cash_assets: {2026: 315_000}}
+      a_quarter: {members: [mother3, partner3, child3], spm_unit_cash_assets: {2026: 2_415_000.25}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3]}
+      return_6: {members: [partner3]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3], state_code: {2026: ND}}
+  output:
+    # The mother has $15,000, the limit for two. $300,000 and $315,000 are stored in
+    # steps of about three cents.
+    # 1: the model stores the entry as $315,000.03. That stands for $315,000.02 to
+    # $315,000.04, and the members have $315,000.01 at most. So at least a cent is the
+    # unit's.
+    # 3: $2,415,000.25 stands for $2,415,000.13 to $2,415,000.37, and the members have
+    # $2,415,000.12 at most.
+    nd_tanf_resources_eligible: [false, true, false]
+    nd_tanf: [0, 739, 0]
+
+- name: A single cent entered only for the unit counts if the stored amounts show it.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner1: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 116_000}}
+      child1: *child_with_two_ids
+      child_on_ssi1: {<<: *child_with_two_ids, person_id: {2026: 4}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.24}}
+      mother2: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner2: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 116_000}}
+      child2: *child_with_two_ids
+      child_on_ssi2: {<<: *child_with_two_ids, person_id: {2026: 4}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.24}}
+      mother3: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner3: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 116_000}}
+      child3: *child_with_two_ids
+      child_on_ssi3: {<<: *child_with_two_ids, person_id: {2026: 4}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.24}}
+      mother4: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 15_000}}
+      partner4: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 116_000}}
+      child4: *child_with_two_ids
+      child_on_ssi4: {<<: *child_with_two_ids, person_id: {2026: 4}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.24}}
+    spm_units:
+      unit_1: {members: [mother1, partner1, child1, child_on_ssi1], spm_unit_cash_assets: {2026: 132_900.24}}
+      unit_2: {members: [mother2, partner2, child2, child_on_ssi2], spm_unit_cash_assets: {2026: 132_900.25}}
+      unit_3: {members: [mother3, partner3, child3, child_on_ssi3], spm_unit_cash_assets: {2026: 132_900.26}}
+      unit_4: {members: [mother4, partner4, child4, child_on_ssi4], spm_unit_cash_assets: {2026: 132_900.27}}
+    tax_units:
+      return_1: {members: [mother1, child1, child_on_ssi1]}
+      return_of_partner_1: {members: [partner1]}
+      return_2: {members: [mother2, child2, child_on_ssi2]}
+      return_of_partner_2: {members: [partner2]}
+      return_3: {members: [mother3, child3, child_on_ssi3]}
+      return_of_partner_3: {members: [partner3]}
+      return_4: {members: [mother4, child4, child_on_ssi4]}
+      return_of_partner_4: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, partner1, child1, child_on_ssi1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2, child_on_ssi2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3, child_on_ssi3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4, child_on_ssi4], state_code: {2026: ND}}
+  output:
+    # The members have $132,900.24: the mother $15,000, the limit for two, the partner
+    # $116,000 and the child on SSI $1,900.24. The second total is a cent more. It is
+    # stored without an error, so the cent is the unit's.
+    nd_tanf_resources_eligible: [true, false, false, false]
+    nd_tanf: [739, 0, 0, 0]
+
+- name: Parts of a cent in three accounts are added before the limit is tested.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, bank_account_assets: {2026: 5_000.005859375}, stock_assets: {2026: 5_000.005859375}, bond_assets: {2026: 4_999.98828125}}
+      child1: {age: {2026: 8}}
+      mother2: {age: {2026: 30}, bank_account_assets: {2026: 5_000.00390625}, stock_assets: {2026: 5_000.00390625}, bond_assets: {2026: 5_000.00390625}}
+      child2: {age: {2026: 8}}
+    spm_units:
+      unit_1: {members: [mother1, child1]}
+      unit_2: {members: [mother2, child2]}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [mother2, child2]}
+    households:
+      home_1: {members: [mother1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, child2], state_code: {2026: ND}}
+  output:
+    # 1: 5,000.005859375 x 2 + 4,999.98828125 = $15,000, the limit for two.
+    # 2: 5,000.00390625 x 3 = $15,000.01.
+    nd_tanf_resources_eligible: [true, false]
+    nd_tanf: [739, 0]

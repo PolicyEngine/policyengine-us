@@ -44,12 +44,6 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=10
     - title: EITC Parameters | TPC
       href: https://www.taxpolicycenter.org/statistics/eitc-parameters
-    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
-      # 1. Tax Parameters.
-      href: https://www.cbo.gov/system/files/2024-02/53724-2024-02-Tax-Parameters.xlsx
-    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Jan 2025
-      # 1. Tax Parameters.
-      href: https://www.cbo.gov/system/files/2025-01/53724-2025-01-Tax-Parameters.xlsx
 
 brackets:
   - amount:
@@ -76,15 +70,6 @@ brackets:
         2025-01-01: 7_110 # 17_730 - 10_620
         2026-01-01: 7_280 # 18_140 - 10_860
         2027-01-01: 7_520 # 18_730 - 11_210
-        # CBO forecast.
-        2028-01-01: 7_570
-        2029-01-01: 7_710
-        2030-01-01: 7_870
-        2031-01-01: 8_020
-        2032-01-01: 8_180
-        2033-01-01: 8_340
-        2034-01-01: 8_510
-        2035-01-01: 8_670
       metadata:
         unit: currency-USD
         uprating:
@@ -120,15 +105,6 @@ brackets:
         2025-01-01: 7_120 # 30_470 - 23_350
         2026-01-01: 7_270 # 31_160 - 23_890
         2027-01-01: 7_510 # 32_170 - 24_660
-        # CBO forecast.
-        2028-01-01: 7_570
-        2029-01-01: 7_720
-        2030-01-01: 7_870
-        2031-01-01: 8_020
-        2032-01-01: 8_180
-        2033-01-01: 8_340
-        2034-01-01: 8_510
-        2035-01-01: 8_680
       metadata:
         unit: currency-USD
         uprating:

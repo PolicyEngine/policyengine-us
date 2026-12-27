@@ -50,4 +50,10 @@ class nh_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             unearned=person("ssi_gross_unearned_income", period),
             recipients=recipients,
             deeming_children=recipients,
+            # He-W 652.03(f)(2) takes the "verified expenses as described in
+            # He-W 606.74", court-ordered support among them, off the parents'
+            # earned income.
+            # NOTE: it combines their earnings first. Here each parent's
+            # support takes no more than that parent's own earnings.
+            support_off_unearned=False,
         )

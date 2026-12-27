@@ -404,13 +404,16 @@ SOCIAL_SECURITY_LEVERS_LESS_GPO = (
     "Pension Offset; it reads the dependents and survivors benefits before "
     "the offset, and their entitlement dates, only to split the offset"
 )
+SUPPORT_PAID = (
+    "sums the child and spousal support that household members pay, to take it "
+    "off the income used for the grant"
+)
 FORMULA_READS = {
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
     "ca_state_supplement_person": OFFSET,
-    "ca_tanf": COUNTS,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
     "co_state_supplement": OFFSET,
@@ -420,7 +423,9 @@ FORMULA_READS = {
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
         "holds employer cost fixed, with employer tax names used to check "
-        "formulas and abolition switches"
+        "formulas and abolition switches. Where a Maryland employer pays the "
+        "worker's paid leave contribution, it measures taxable dependent care "
+        "benefits on a branch that keeps the Social Security inputs"
     ),
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
@@ -432,9 +437,11 @@ FORMULA_READS = {
     "ma_state_supplement": SPLITS,
     "md_paa": OFFSET,
     "me_ssp": COUNTS,
+    "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
+    "nd_tanf": SUPPORT_PAID,
     "ne_adc": OFFSET,
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,
@@ -458,8 +465,11 @@ FORMULA_READS = {
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
     "ut_dws_ssp": SPLITS,
-    "vt_aabd_ep": SPLITS,
+    "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": SPLITS,
+    "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
+    "wa_sfa": f"{INCOME_TEST} and {RECEIPT}",
+    "wa_tanf": f"{INCOME_TEST} and {RECEIPT}",
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
     "wi_ssp_regular": COUNTS,
@@ -497,6 +507,10 @@ RULED_READS = {
         "employer_social_security_tax",
         "employment_income_before_lsr",
         "employment_income_behavioral_response",
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
     },
     "employment_income_behavioral_response": {
         "employment_income_before_lsr",
@@ -509,6 +523,7 @@ RULED_READS = {
     "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received"},
     "la_oss": {"ssi"},
+    "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
     "mo_ssp": {"ssi"},
     "ny_ssp": {"ssi"},
@@ -537,6 +552,13 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
+    # Washington's grants are a payment standard less countable income. ssi only
+    # shows who gets SSI, and child_support_received only separates the adults'
+    # income from the children's. No grant adds either of them.
+    "wa_rca": {"child_support_received", "ssi"},
+    "wa_sfa": {"child_support_received", "ssi"},
+    "wa_tanf": {"child_support_received", "ssi"},
     "wi_cts": {"ssi", "wi_ssp_regular"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
@@ -551,11 +573,17 @@ RULED_READS = {
 # benefit_with_levers. Through government_pension_offsets, dependents and
 # survivors also read both of their benefits before the Government Pension
 # Offset and both types' _entitlement_year and _entitlement_month, to split the
-# offset, and each subtracts its own part. The scan cannot see which variables
-# these reads reach, so a formula that starts to read by a computed name needs
-# a reading first.
+# offset, and each subtracts its own part. For a Maryland pickup,
+# employer_payroll_tax_fixed_employer_cost_change opens a branch, whose helpers
+# check whether the simulation holds the two variables it sets there,
+# md_famli_employer_pickup and employment_income, and which Social Security
+# sources are inputs. wa_rca, wa_sfa and wa_tanf loop over TANF's earned and
+# unearned income sources to add up the income that lowers the grant. The scan
+# cannot see which variables these reads reach, so a formula that starts to
+# read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
+    "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
     "reduced_price_school_meals",
@@ -564,6 +592,9 @@ READS_BY_COMPUTED_NAME = {
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    "wa_rca",
+    "wa_sfa",
+    "wa_tanf",
 }
 # Helpers that combine a value across people without add or .sum: a
 # couple's total, a spouse's value or a filing unit's total. The scan counts a
@@ -1185,6 +1216,17 @@ def test_census_classifies_every_source(year):
         "the Appendix A source that covers it, or document why money income "
         "leaves it out."
     )
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_dc_power_and_gac_count_as_public_assistance(year):
+    # The classification tests accept any source, so a move between lists
+    # passes them.
+    lists = census_lists(year)
+    for name in ("dc_power", "dc_gac"):
+        holders = [source for source in CENSUS_SOURCES if name in lists[source]]
+        assert holders == ["public_assistance"], name
+        assert name in cbo_lists(year)["means_tested_transfers"], name
 
 
 @pytest.mark.parametrize("year", YEARS)

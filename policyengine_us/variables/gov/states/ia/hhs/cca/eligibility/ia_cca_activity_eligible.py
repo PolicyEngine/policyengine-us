@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.hhs.cca._application_family import (
+    adults_application,
+)
+from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
+    is_in_adults_family,
+)
 
 
 class ia_cca_activity_eligible(Variable):
@@ -21,7 +27,13 @@ class ia_cca_activity_eligible(Variable):
             p.weekly_hours,
         )
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        # The head and spouse of a tax unit stand in for the parents. Someone
+        # who isn't in the family doesn't need these hours.
+        applies, _, _ = adults_application(person, period, parameters)
+        is_parent = applies | (
+            person("is_tax_unit_head_or_spouse", period.this_year)
+            & is_in_adults_family(person, period, parameters)
+        )
         # Use the pre-labor-supply-response hours to avoid a circular
         # dependency with the labor supply response.
         hours_worked = person("weekly_hours_worked_before_lsr", period.this_year)
@@ -32,8 +44,8 @@ class ia_cca_activity_eligible(Variable):
         # (170.2(2)"b"). We simplify the "coinciding hours" rule for
         # two-parent families to a per-parent hours gate. Require at least
         # one head/spouse so a unit of only dependents does not pass.
-        n_parents = spm_unit.sum(is_head_or_spouse)
-        n_qualifying = spm_unit.sum(is_head_or_spouse & individually_eligible)
+        n_parents = spm_unit.sum(is_parent)
+        n_qualifying = spm_unit.sum(is_parent & individually_eligible)
         all_parents_qualify = (n_parents >= 1) & (n_qualifying >= n_parents)
         # Fallback for approved activities we cannot derive directly
         # (PROMISE JOBS, time-limited job search or medical incapacity,

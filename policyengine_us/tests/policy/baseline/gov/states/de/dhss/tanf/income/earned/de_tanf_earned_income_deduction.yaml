@@ -78,7 +78,7 @@
     # 1 earner * $90 = $90
     de_tanf_earned_income_deduction: 90
 
-- name: Case 5, minimal earnings still counts.
+- name: Case 5, the deduction is limited to the earner's wages.
   period: 2025-01
   input:
     people:
@@ -93,5 +93,16 @@
         members: [person1]
         state_code: DE
   output:
-    # Any earnings counts as earner → $90
-    de_tanf_earned_income_deduction: 90
+    # min($1, $90) = $1
+    de_tanf_earned_income_deduction: 1
+
+- name: Case 6, a loss gives no deduction.
+  period: 2026-01
+  input:
+    state_code: DE
+    age: 35
+    de_tanf_gross_earned_income: -30
+  output:
+    de_tanf_earned_income_deduction: 0
+    de_tanf_countable_earned_income_person: 0
+    de_tanf_net_earned_income: 0

@@ -300,8 +300,8 @@
         state_code: WY
   output:
     # B = 4 * $41,666.67 = $166,666.68, above $4,900 and 1.4H (~$58,333.34).
-    # float32 stores B as $166,666.6875. It reads as $166,666.69, with the
-    # one-cent excess over 4H covered by the helper's rounding allowance.
+    # float32 stores B as $166,666.6875, exactly 4 * the stored H of
+    # $41,666.671875.
     wy_ui_monetarily_eligible: true
     # floor(4% * $41,666.67) = $1,666, capped at $651.
     wy_ui_weekly_benefit_amount: 651

@@ -43,7 +43,7 @@
   output:
     is_approved_for_free_or_reduced_price_school_meals: [false, false]
 
-# Part-year household categorical eligibility. Georgia, 2025, at the
+# Part-year household categorical eligibility. Florida, 2025, at the
 # January 2025 rates for the contiguous states (SY 2024-25): free breakfast
 # $2.37 and lunch $4.43, reduced price $2.07 and $4.03, paid $0.39 and
 # $0.42, over 180 school days. A child's free meals are worth
@@ -81,7 +81,7 @@
     households:
       household:
         members: [child]
-        state_code: GA
+        state_code: FL
   output:
     school_meal_categorical_eligibility_months: 3
     # 1,078.20 * 3 / 12: before October the tier is reduced-price.

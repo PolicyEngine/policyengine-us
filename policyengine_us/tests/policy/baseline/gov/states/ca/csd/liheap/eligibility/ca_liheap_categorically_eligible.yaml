@@ -89,3 +89,16 @@
         county: MULTNOMAH_COUNTY_OR
   output:
     ca_liheap_categorically_eligible: [true, true, false, false, false, false]
+
+- name: A CalWORKs recipient with a withheld payment still counts as receiving aid.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
+    snap: 0
+  output:
+    ca_liheap_categorically_eligible: true

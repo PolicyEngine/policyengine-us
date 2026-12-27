@@ -142,3 +142,204 @@
     # 20% deduction: $1,000 * 0.20 = $200
     # Net: $1,000 - $200 = $800 < $986
     ia_fip_net_income_eligible: true
+
+- name: Exempt wages do not increase the applicant's earned income deduction
+  # The child's $400 is exempt. The parent's $900 × 0.80 = $720
+  # is above the two-person standard of need of $719.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 10_800
+      child:
+        age: 16
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4_800
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_net_income_eligible: false
+    ia_fip_gross_income: 900
+
+- name: A barred parent can retain living costs for the applicant net test
+  # $400 < $365 x 1.85. The net test uses $400 - ($719 - $365) = $46 < $365.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        social_security: 4800
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: {2026-01: 400}
+    ia_fip_gross_income_eligible: {2026-01: true}
+    ia_fip_net_income_eligible: {2026-01: true}
+
+- name: An applicant parent diverts earnings to a barred child
+  # $900 x 0.80 = $720. The barred child would raise the need standard by
+  # $849 - $719 = $130, so net income is $590, below $719.
+  # For the grant the child would raise the payment standard by $426 - $361 = $65.
+  # ($720 - $65) x 0.42 = $275.10. $361 - $275.10 = $85.90, paid as $85.
+  # In the second family the barred child has $40 of income of their own, so the
+  # unmet need is $25. ($720 - $25) x 0.42 = $291.90, and $69.10 is paid as $69.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income_before_lsr: 10_800}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      sibling: {age: 7, person_id: 3, parent_1_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      parent2: {age: 30, person_id: 4, employment_income_before_lsr: 10_800}
+      child2: {age: 5, person_id: 5, parent_1_id: 4}
+      sibling2: {age: 7, person_id: 6, parent_1_id: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, social_security: 480}
+    tax_units:
+      one: {members: [parent, child, sibling]}
+      two: {members: [parent2, child2, sibling2]}
+    spm_units:
+      one: {members: [parent, child, sibling]}
+      two: {members: [parent2, child2, sibling2]}
+    households:
+      one: {members: [parent, child, sibling], state_code: IA}
+      two: {members: [parent2, child2, sibling2], state_code: IA}
+  output:
+    ia_fip_net_income_eligible: [true, true]
+    ia_fip_countable_income: [275.10, 291.90]
+    ia_fip: [85, 69]
+
+- name: The applicant net test diverts by the need standard, not the payment standard
+  # Barred parent $400 - ($719 - $365) = $46. Child $150. $196 is below $365.
+  # The payment-standard diversion of $178 would leave $372 and fail.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, social_security: 4_800}
+      child: {age: 5, social_security: 1_800}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: 550
+    ia_fip_net_income_eligible: true
+
+- name: The manual's example of an ineligible parent with four children
+  # Manual 4-E, pages 98-99. Mrs. F earns $1,000. The gross limit for four is
+  # $1,824.10. Net: $800 - ($1,092 - $986) = $694, below $986.
+  # Grant: $800 - ($548 - $495) = $747. $747 x 0.42 = $313.74.
+  # $495 - $313.74 = $181.26, paid as $181.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mrs_f:
+        age: 35
+        person_id: 1
+        is_tax_unit_head: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        employment_income_before_lsr: 12_000
+      mr_f: {age: 36, person_id: 2, is_tax_unit_spouse: true}
+      child1: {age: 5, person_id: 3, parent_1_id: 1}
+      child2: {age: 7, person_id: 4, parent_1_id: 1}
+      child3: {age: 9, person_id: 5, parent_1_id: 1}
+      child4: {age: 11, person_id: 6, parent_1_id: 1}
+    spm_units:
+      family: {members: [mrs_f, mr_f, child1, child2, child3, child4]}
+    households:
+      home: {members: [mrs_f, mr_f, child1, child2, child3, child4], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: 4
+    ia_fip_gross_income: 1_000
+    ia_fip_net_income_eligible: true
+    ia_fip_countable_income: 313.74
+    ia_fip: 181
+
+- name: A barred child's income meets only that child's needs
+  # Manual 4-E, page 83. The group is the parent and one child. One barred
+  # sibling has $400 a month, more than the $426 - $361 = $65 that sibling would
+  # add. The other has nothing, so the parent diverts $65.
+  # ($900 x 0.80 - $65) x 0.42 = $275.10. $361 - $275.10 = $85.90, paid as $85.
+  # In the second family neither sibling has income: $495 - $361 = $134.
+  # ($720 - $134) x 0.42 = $246.12. $361 - $246.12 = $114.88, paid as $114.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800}
+      child: {age: 5}
+      sibling1: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, social_security: 4_800}
+      sibling2: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      parent2: {age: 30, employment_income_before_lsr: 10_800}
+      child2: {age: 5}
+      sibling3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      sibling4: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      one: {members: [parent, child, sibling1, sibling2]}
+      two: {members: [parent2, child2, sibling3, sibling4]}
+    spm_units:
+      one: {members: [parent, child, sibling1, sibling2]}
+      two: {members: [parent2, child2, sibling3, sibling4]}
+    households:
+      one: {members: [parent, child, sibling1, sibling2], state_code: IA}
+      two: {members: [parent2, child2, sibling3, sibling4], state_code: IA}
+  output:
+    ia_fip_countable_income: [275.10, 246.12]
+    ia_fip: [85, 114]
+
+- name: A barred parent and a barred child are each measured against the eligible group
+  # Rules 441-41.27(4)"a" and 441-41.27(8)"a"(2) compare the eligible group with
+  # and without the person. The group is one child, so each adds $361 - $183 = $178.
+  # $650 x 0.80 = $520. $520 - $178 - $178 = $164. $164 x 0.42 = $68.88.
+  # $183 - $68.88 = $114.12, paid as $114.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, employment_income_before_lsr: 7_800}
+      child: {age: 5}
+      sibling: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: 1
+    ia_fip_net_income_eligible: true
+    ia_fip_countable_income: 68.88
+    ia_fip: 114
+
+- name: A parent diverts nothing to a barred child who isn't theirs
+  # Rule 441-41.27(4)"a" diverts "income of the parent" to that parent's children.
+  # The father earns $900 and the barred 12-year-old is the mother's only.
+  # The parents and their common child make three. $900 x 0.80 x 0.42 = $302.40.
+  # $426 - $302.40 = $123.60, paid as $123.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 33, person_id: 1, is_tax_unit_head: true}
+      father: {age: 36, person_id: 2, is_tax_unit_spouse: true, employment_income_before_lsr: 10_800}
+      common: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      hers: {age: 12, person_id: 4, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [mother, father, common, hers], is_tanf_enrolled: true}
+    households:
+      home: {members: [mother, father, common, hers], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: 3
+    ia_fip_countable_income: 302.40
+    ia_fip: 123

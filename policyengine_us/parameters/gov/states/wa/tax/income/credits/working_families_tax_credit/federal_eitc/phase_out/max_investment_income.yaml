@@ -7,7 +7,20 @@ metadata:
   unit: currency-USD
   period: year
   label: Washington WFTC maximum investment income
-  uprating: gov.irs.uprating
+  uprating:
+    # 26 U.S.C. 32(i)(1) and (j): the $10,000 for 2021, plus its cost-of-living
+    # increase, rounded down to a multiple of $50 (32(j)(2)(B)). The index's
+    # 2021 value is the base. Growing a published amount instead would carry
+    # its rounding forward and fall $50 short in some years, first in 2036.
+    # For 2022 this gives $10,250; the IRS published $10,300, kept below.
+    parameter: gov.irs.uprating
+    base:
+      period: 2021
+      value: 10_000
+      floor: true
+    rounding:
+      type: downwards
+      interval: 50
   reference:
     - title: RCW 82.08.0206(2)(d) - Internal Revenue Code as of June 9, 2022
       href: https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206

@@ -24,6 +24,14 @@ from policyengine_us.variables.gov.irs.tax.payroll.unemployment.employer_federal
 from policyengine_us.variables.gov.irs.tax.payroll.unemployment.taxable_earnings_for_federal_unemployment_tax import (
     taxable_earnings_for_federal_unemployment_tax as default_taxable_earnings_for_federal_unemployment_tax,
 )
+from policyengine_us.variables.gov.states.md.tax.payroll.famli.md_famli_employer_pickup import (
+    md_famli_employer_pickup as default_md_famli_employer_pickup,
+    md_famli_undeducted_share,
+)
+from policyengine_us.variables.gov.states.md.tax.payroll.famli.md_famli_taxable_wages import (
+    md_famli_taxable_wages as default_md_famli_taxable_wages,
+    md_famli_wages_added_to_pay,
+)
 from policyengine_us.reforms.cbo.payroll.increase_taxable_earnings_for_social_security import (
     cbo_taxable_earnings_for_social_security,
 )
@@ -200,6 +208,74 @@ def wages_at_employer_cost(cost, components):
     return wages
 
 
+class EmployerPickup(NamedTuple):
+    """A state contribution the worker owes and the employer pays for them.
+
+    Maryland's is the only one the model counts as federal wages (Rev. Rul.
+    2025-4, holding 5). It is ``rate * min(cap, max(0, pay - exclusions))``,
+    where the exclusions are pay that the state's own wage base leaves out,
+    less what that base adds to pay. ``rate`` and ``exclusions`` can vary by
+    person. The rate is zero for a worker whose employer pays none of it.
+    """
+
+    rate: np.ndarray
+    exclusions: np.ndarray
+    cap: float
+
+    def on(self, pay):
+        """The pickup on ``pay``."""
+        return self.rate * np.clip(pay - self.exclusions, 0, self.cap)
+
+    def pay_within(self, total):
+        """The pay that comes to ``total`` with the pickup on it."""
+        covered = np.clip((total - self.exclusions) / (1 + self.rate), 0, self.cap)
+        return total - self.rate * covered
+
+
+NO_PICKUP = EmployerPickup(rate=0, exclusions=0, cap=np.inf)
+
+
+def employer_outlay(pay, exclusions, components, pickup=NO_PICKUP):
+    """Pay, the employer's pickup, and federal employer tax on payroll wages.
+
+    Payroll wages are ``max(0, pay - exclusions)`` plus the pickup.
+    """
+    picked_up = pickup.on(pay)
+    wages = np.maximum(pay - exclusions, 0) + picked_up
+    return pay + picked_up + employer_payroll_tax_from_components(wages, components)
+
+
+def pay_at_employer_outlay(outlay, exclusions, components, pickup=NO_PICKUP):
+    """Pay whose ``employer_outlay`` equals ``outlay``.
+
+    The outlay rises with pay, so there is one such pay. It is found on
+    whichever side of the exclusions it lies.
+    """
+    # Above the exclusions, payroll wages are pay less the exclusions plus the
+    # pickup, so the outlay less the exclusions is the cost of those wages.
+    wages = wages_at_employer_cost(np.maximum(outlay - exclusions, 0), components)
+    above = pickup.pay_within(wages + exclusions)
+    # Below them, payroll wages are the pickup k alone. Pay is the pickup's own
+    # exclusions plus k / rate, so the outlay less those exclusions is
+    # k * (1 + rate) / rate + tax(k). Multiplying by rate / (1 + rate) leaves
+    # the cost of k at tax rates scaled by the same factor. The pickup's cap,
+    # if it binds here, binds at the exclusions too.
+    factor = pickup.rate / (1 + pickup.rate)
+    alone = np.minimum(
+        wages_at_employer_cost(
+            np.maximum(outlay - pickup.exclusions, 0) * factor,
+            [(rate * factor, base) for rate, base in components],
+        ),
+        pickup.on(exclusions),
+    )
+    below = outlay - alone - employer_payroll_tax_from_components(alone, components)
+    return np.where(
+        outlay > employer_outlay(exclusions, exclusions, components, pickup),
+        above,
+        below,
+    )
+
+
 def fixed_employer_cost_wage_change(
     pay,
     baseline_exclusions,
@@ -207,14 +283,14 @@ def fixed_employer_cost_wage_change(
     baseline_components,
     reform_components,
     share,
+    baseline_pickup=NO_PICKUP,
+    reform_pickup=NO_PICKUP,
 ):
     """Change in pay that holds the employer's federal cost of it fixed.
 
-    Payroll wages are ``max(0, pay - exclusions)``, with each system's own
-    exclusions. The employer's outlay on a worker is their pay plus federal
-    employer payroll tax on their payroll wages. The change brings the outlay
-    under the reform's schedule and exclusions to its baseline amount, and
-    ``share`` of it applies.
+    The change brings the employer's outlay on a worker (``employer_outlay``)
+    under the reform's schedule, exclusions and pickup to its baseline amount,
+    and ``share`` of it applies.
 
     Args:
         pay: Each person's pay, which may be negative.
@@ -223,33 +299,28 @@ def fixed_employer_cost_wage_change(
         baseline_components: Baseline (rate, base) pairs.
         reform_components: Reform (rate, base) pairs.
         share: The share of the fixed-cost change that applies.
+        baseline_pickup: The baseline's ``EmployerPickup``.
+        reform_pickup: The reform's ``EmployerPickup``.
 
     Returns:
         The change in each person's pay.
     """
     pay = np.asarray(pay, dtype=np.float64)
-    baseline_wages = np.maximum(pay - baseline_exclusions, 0)
-    # Payroll wages under the reform's definition, before the change.
-    # Negative when the reform excludes more than the pay.
-    reform_wages = pay - reform_exclusions
-    # The baseline outlay less the reform's exclusions: pay differs from
-    # reform payroll wages by a fixed amount, so holding this fixed holds the
-    # outlay fixed.
-    cost = reform_wages + employer_payroll_tax_from_components(
-        baseline_wages, baseline_components
+    outlay = employer_outlay(
+        pay, baseline_exclusions, baseline_components, baseline_pickup
     )
-    # Below zero, the reform taxes none of the pay, so the employer pays out
-    # the whole saving and the reform's wages equal the cost.
-    new_wages = np.where(
-        cost > 0,
-        wages_at_employer_cost(np.maximum(cost, 0), reform_components),
-        cost,
+    full_change = (
+        pay_at_employer_outlay(
+            outlay, reform_exclusions, reform_components, reform_pickup
+        )
+        - pay
     )
-    change = (new_wages - reform_wages) * share
-    # With nonnegative tax rates and a share of at most 1 this floor never
-    # binds. A larger share passes on more than the fixed-cost change, and
-    # the floor keeps reform payroll wages from falling below zero.
-    return np.maximum(change, -np.maximum(reform_wages, 0))
+    # A share above 1 passes on more than the fixed-cost change, and this
+    # floor keeps the excess from taking pay below the reform's exclusions,
+    # where payroll wages before the pickup are zero. At a share of at most 1
+    # it never binds.
+    floor = np.minimum(full_change, -np.maximum(pay - reform_exclusions, 0))
+    return np.maximum(full_change * share, floor)
 
 
 DEFAULT_WAGE_RULE = "default"
@@ -259,12 +330,13 @@ TAX_EXEMPT_WAGE_RULE = "tax_exempt"
 def payroll_wage_rule(system, period):
     """Which definition of payroll wages a tax-benefit system uses.
 
-    Payroll wages are ``max(0, employment_income - exclusions)`` under every
-    definition in this package: the exclusions are FICA pre-tax contributions,
-    plus exempt tips and overtime premiums under the tax-exempt reform. A
-    definition this function does not know raises, so that a new structural
-    reform to payroll wages adds its exclusions here rather than having
-    employer cost held on the wrong wages.
+    Payroll wages are ``max(0, employment_income - exclusions)``, plus the
+    Maryland pickup (``maryland_pickups``), under every definition in this
+    package: the exclusions are FICA pre-tax contributions, plus exempt tips
+    and overtime premiums under the tax-exempt reform. A definition this
+    function does not know raises, so that a new structural reform to payroll
+    wages adds its exclusions here rather than having employer cost held on
+    the wrong wages.
     """
     formula = system.get_variable("payroll_tax_gross_wages").get_formula(period)
     # Code objects compare by content, so a formula loaded again from the
@@ -431,10 +503,13 @@ class EmployerCostSchedule(NamedTuple):
 
     ``wage_rule`` is the system's payroll wage definition
     (``payroll_wage_rule``), which says what the wages leave out.
+    ``taxable_maximum`` is its Social Security taxable maximum, which also
+    caps Maryland's wage base.
     """
 
     components: list
     wage_rule: str
+    taxable_maximum: float
 
 
 def employer_cost_schedules(baseline_system, reform_system, period, state_code):
@@ -450,19 +525,89 @@ def employer_cost_schedules(baseline_system, reform_system, period, state_code):
     for system in (baseline_system, reform_system):
         check_employer_tax_formulas(system, period)
     reform_gov = reform_system.parameters(period).gov
+    current_law_cap = (
+        reform_gov.simulation.employer_payroll_tax_incidence.current_law_cap
+    )
     baseline = EmployerCostSchedule(
         federal_employer_payroll_tax_components(
             baseline_system.parameters(period).gov,
             state_code,
-            cap=reform_gov.simulation.employer_payroll_tax_incidence.current_law_cap,
+            cap=current_law_cap,
         ),
         payroll_wage_rule(baseline_system, period),
+        current_law_cap,
     )
     reform = EmployerCostSchedule(
         federal_employer_payroll_tax_components(reform_gov, state_code),
         payroll_wage_rule(reform_system, period),
+        reform_gov.irs.payroll.social_security.cap,
     )
     return baseline, reform
+
+
+# The formulas of the Maryland pickup and its wage base that
+# ``maryland_pickups`` models.
+MARYLAND_PICKUP_FORMULAS = {
+    "md_famli_employer_pickup": default_md_famli_employer_pickup.formula_2027_01_01,
+    "md_famli_taxable_wages": default_md_famli_taxable_wages.formula_2027_01_01,
+}
+
+
+def maryland_pickup_rate(system, period):
+    """The pickup per dollar of Maryland wages when the employer deducts nothing.
+
+    Zero before 2027, when md_famli_employer_pickup has no formula, and when
+    that variable or its wage base is abolished or neutralized. A formula
+    ``maryland_pickups`` does not model raises, as in ``payroll_wage_rule``.
+    """
+    gov = system.parameters(period).gov
+    if abolishes(gov, MARYLAND_PICKUP_FORMULAS):
+        return 0
+    for name, known in MARYLAND_PICKUP_FORMULAS.items():
+        variable = system.get_variable(name)
+        formula = variable.get_formula(period)
+        if formula is None or variable.is_neutralized:
+            return 0
+        # Code objects compare by content, as in payroll_wage_rule.
+        if getattr(formula, "__code__", None) != known.__code__:
+            raise NotImplementedError(
+                "employer_payroll_tax_fixed_employer_cost_change does not know "
+                f"this system's {name} formula ({formula!r}). Add it to "
+                "maryland_pickups."
+            )
+    famli = gov.states.md.tax.payroll.famli
+    return famli.total_rate * famli.employee_share
+
+
+def pay_before_change(person, period):
+    """Pay before this change, as employment_income adds it up."""
+    return person("employment_income_before_lsr", period) + person(
+        "employment_income_behavioral_response", period
+    )
+
+
+def maryland_pickups(person, period, systems, schedules, fica_totals):
+    """The Maryland FAMLI employee contribution employers pay, by system.
+
+    Payroll wages include it, and it follows pay up to the state's wage base,
+    so the wage change moves it. Each system's own rate, taxable maximum and
+    FICA pre-tax total apply. The employer's election, the 401(k) deferrals
+    and the taxable dependent care benefits are this simulation's under both.
+    The dependent care benefits are those at pay before the change.
+    """
+    undeducted = md_famli_undeducted_share(person, period).astype(np.float64)
+    if not np.any(undeducted > 0):
+        return [NO_PICKUP for _ in systems]
+    rates = [undeducted * maryland_pickup_rate(system, period) for system in systems]
+    if not np.any(rates):
+        return [NO_PICKUP for _ in systems]
+    added = md_famli_wages_added_to_pay(
+        person, period, pay_before_change(person, period)
+    ).astype(np.float64)
+    return [
+        EmployerPickup(rate, fica_total - added, schedule.taxable_maximum)
+        for rate, fica_total, schedule in zip(rates, fica_totals, schedules)
+    ]
 
 
 class employer_payroll_tax_fixed_employer_cost_change(Variable):
@@ -475,8 +620,9 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "employer Social Security rate, taxable maximum or CBO secondary "
         "earnings threshold, the employer Medicare rate, the federal "
         "unemployment tax rate or wage base, or which pay counts as payroll "
-        "wages (the tax-exempt reform's tips and overtime, and FICA pre-tax "
-        "contributions), including abolishing these taxes or the "
+        "wages (the tax-exempt reform's tips and overtime, FICA pre-tax "
+        "contributions, and the Maryland FAMLI contributions employers pay "
+        "for workers), including abolishing these taxes or the "
         "variables they are calculated from. Neutralizing a federal employer "
         "tax variable, taxable_earnings_for_social_security, "
         "employer_federal_unemployment_tax_rate, "
@@ -491,6 +637,18 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "NotImplementedError. Neutralizing fica_pre_tax_contributions "
         "changes payroll wages, so it does move pay. The baseline cost "
         "is the worker's pay plus current-law federal employer taxes on it. "
+        "Pay here includes md_famli_employer_pickup, the part of a Maryland "
+        "worker's FAMLI contribution that the employer pays. Federal law "
+        "counts it as the worker's wages, and it follows the new wage up to "
+        "Maryland's wage base. The change holds taxable dependent care "
+        "benefits at their amount before it. Where low earnings limit the "
+        "dependent care exclusion (26 U.S.C. 129(b)), the exclusion moves "
+        "with pay, so the change can miss by up to about 0.45% of the change "
+        "in the pay that sets the limit. For example, in 2027 a Maryland "
+        "worker with one qualifying child, $10,000 of pay, $7,000 of care "
+        "benefits and expenses and an employer that pays the whole "
+        "contribution gets $40.97 when employer Medicare tax is abolished, "
+        "and $41.16 would hold the cost. "
         "The reformed pay is the one whose reformed federal employer taxes "
         "bring it to that cost, and "
         "gov.simulation.employer_payroll_tax_incidence.employee_share of the "
@@ -517,9 +675,10 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "employment_income is not supported: core raises a CycleError. A "
         "simulation that supplies "
         "payroll_tax_gross_wages itself fixes payroll wages, so employer "
-        "taxes do not follow the new wage. The cost leaves out state and local "
-        "employer payroll taxes, which change with the new wage where they "
-        "apply to it. Like the employer tax variables, it applies the taxable "
+        "taxes do not follow the new wage. The cost leaves out the state and "
+        "local payroll taxes employers owe themselves, which change with the "
+        "new wage where they apply to it. Like the employer tax variables, it "
+        "applies the taxable "
         "maximum and the federal unemployment wage base per person rather "
         "than per employer, and to all pay, including at employers exempt "
         "from federal unemployment tax and in public employment outside "
@@ -543,6 +702,9 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
     definition_period = YEAR
     reference = (
         "https://www.jct.gov/getattachment/df6ad7a8-d3f8-4f39-b465-1cbe5b077d20/x-89-16-4962.pdf#page=8",
+        # Holding 5: an employer's payment of the worker's contribution to a
+        # state paid leave program is the worker's wages.
+        "https://www.irs.gov/pub/irs-drop/rr-25-04.pdf#page=28",
     )
 
     def formula(person, period, parameters):
@@ -553,13 +715,11 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         if share == 0 or not simulation.compares_with_current_law:
             return 0
         current_law_system = simulation.current_law_system
-        baseline_schedule, reform_schedule = employer_cost_schedules(
-            current_law_system,
-            simulation.tax_benefit_system,
-            period,
-            person.household("state_code", period),
+        systems = (current_law_system, simulation.tax_benefit_system)
+        baseline_schedule, reform_schedule = schedules = employer_cost_schedules(
+            *systems, period, person.household("state_code", period)
         )
-        baseline_fica, reform_fica = fica_pre_tax_totals(person, period)
+        baseline_fica, reform_fica = fica_totals = fica_pre_tax_totals(person, period)
         baseline_exclusions = payroll_wage_exclusions(
             person,
             period,
@@ -574,23 +734,25 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
             reform_schedule.wage_rule,
             reform_fica,
         )
-        # Payroll wages are max(0, pay - exclusions) under every rule, so
-        # equal components and equal exclusions give each worker the same
-        # employer cost at any pay.
-        if components_match(
-            baseline_schedule.components, reform_schedule.components
-        ) and np.array_equal(baseline_exclusions, reform_exclusions):
-            return 0
-        # Pay before this change, as payroll_tax_gross_wages reads it from
-        # employment_income.
-        pay = person("employment_income_before_lsr", period) + person(
-            "employment_income_behavioral_response", period
+        baseline_pickup, reform_pickup = maryland_pickups(
+            person, period, systems, schedules, fica_totals
         )
+        # Payroll wages are max(0, pay - exclusions) plus the pickup under
+        # every rule, so equal components, exclusions and pickups give each
+        # worker the same employer cost at any pay.
+        if (
+            components_match(baseline_schedule.components, reform_schedule.components)
+            and np.array_equal(baseline_exclusions, reform_exclusions)
+            and all(map(np.array_equal, baseline_pickup, reform_pickup))
+        ):
+            return 0
         return fixed_employer_cost_wage_change(
-            pay,
+            pay_before_change(person, period),
             baseline_exclusions,
             reform_exclusions,
             baseline_schedule.components,
             reform_schedule.components,
             share,
+            baseline_pickup,
+            reform_pickup,
         )

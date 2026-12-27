@@ -50,3 +50,30 @@
         members: [person1, person2]
   output:
     filer_meets_eitc_identification_requirements: true
+
+# 26 U.S.C. 32(c)(1)(E): both spouses on a joint return need a valid number.
+- name: A green card holder married to a citizen meets the test, and one married to an ITIN holder does not.
+  period: 2025
+  input:
+    people:
+      citizen:
+        is_tax_unit_head_or_spouse: true
+        ssn_card_type: CITIZEN
+      permanent_resident:
+        is_tax_unit_head_or_spouse: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      other_permanent_resident:
+        is_tax_unit_head_or_spouse: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      status_not_given:
+        is_tax_unit_head_or_spouse: true
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      with_citizen:
+        members: [citizen, permanent_resident]
+      with_itin_holder:
+        members: [other_permanent_resident, status_not_given]
+  output:
+    filer_meets_eitc_identification_requirements: [true, false]
