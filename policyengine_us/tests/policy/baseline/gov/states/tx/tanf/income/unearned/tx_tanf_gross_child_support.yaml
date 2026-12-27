@@ -305,9 +305,9 @@
       e: {members: *calculated_e, state_code: {2026: TX}}
   output:
     # The model takes the support, less $20, off the parent's SSI: 994 - 130 = 864,
-    # 994 - 120 = 874, 994 - 110 = 884 and 994 - 240 = 754. The same goes for the support
-    # entered on a child.
-    ssi: [864, 0, 874, 0, 884, 0, 994, 0, 884, 754, 0, 994]
+    # 994 - 120 = 874, 994 - 110 = 884 and 994 - 240 = 754. Of a child's own support, a third
+    # doesn't count (42 U.S.C. 1382a(b)(9)): 994 - (130 x 2/3 - 20) = 927.33.
+    ssi: [864, 0, 874, 0, 884, 0, 994, 0, 927.333, 754, 0, 994]
     tx_tanf_gross_child_support: [150, 0, 140, 0, 130, 0, 0, 130, 0, 260, 0, 0]
     # d and e: half is for each child. Entered on the parent, all of it counts.
     tx_regular_tanf: [0, 0, 77, 77, 0]
