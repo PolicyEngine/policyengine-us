@@ -565,3 +565,69 @@
   output:
     # The 2015 instructions: "do not round".
     aca_magi_fraction: 2.49
+
+# The cases below use the 2013 Alaska guideline for a family of nine,
+# $14,350 + 8 x $5,030 = $54,590, and incomes a dollar or less from each
+# rounding and eligibility line.
+- name: For 2014, income just below a half percentage rounds down.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    aca_fpg: [54_590, 54_590, 54_590]
+    # 249.4999084%, 249.4999943% and 249.5017402%. The half-percentage
+    # line, 249.5%, is at $136,202.05.
+    aca_magi: [136_202, 136_202.046875, 136_203]
+  output:
+    aca_magi_fraction: [2.49, 2.49, 2.50]
+
+- name: For 2014, income just below 100% rounds down to 99%.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    aca_fpg: [54_590, 54_590]
+    # 99.9981682% and exactly 100%.
+    aca_magi: [54_589, 54_590]
+  output:
+    aca_magi_fraction: [0.99, 1.00]
+
+- name: For 2014, income just below 400% rounds down to 399%, and just above rounds up to 401%.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    aca_fpg: [54_590, 54_590, 54_590, 54_590, 54_590]
+    # 399.4999084%, 399.5017402%, 399.9981682%, exactly 400% and
+    # 400.0018318%.
+    aca_magi: [218_087, 218_088, 218_359, 218_360, 218_361]
+  output:
+    aca_magi_fraction: [3.99, 3.99, 3.99, 4.00, 4.01]
+
+- name: For 2014, income at or above 999% is entered as 999%.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    aca_fpg: [54_590, 54_590]
+    # 998.9998168% and 999.0016487%.
+    aca_magi: [545_354, 545_355]
+  output:
+    aca_magi_fraction: [9.99, 9.99]
+
+- name: For 2014, the credit's income test holds a dollar inside each edge and fails a dollar outside.
+  period: 2014
+  input:
+    aca_fpg: [54_590, 54_590, 54_590, 54_590, 54_590]
+    # 99.998%, exactly 100%, 399.998%, exactly 400% and 400.002%.
+    aca_magi: [54_589, 54_590, 218_359, 218_360, 218_361]
+  output:
+    aca_magi_fraction: [0.99, 1.00, 3.99, 4.00, 4.01]
+    aca_ptc_income_eligible: [false, true, true, true, false]
+
+- name: From 2015, income just below a whole percentage is truncated to the percentage below.
+  period: 2015
+  absolute_error_margin: 0.000001
+  input:
+    # The 2014 Alaska guideline for a family of nine, $14,580 + 8 x $5,080.
+    aca_fpg: [55_220, 55_220, 55_220, 55_220]
+    # 249.9981891%, exactly 250%, 399.9981891% and exactly 400%.
+    aca_magi: [138_049, 138_050, 220_879, 220_880]
+  output:
+    aca_magi_fraction: [2.49, 2.50, 3.99, 4.00]

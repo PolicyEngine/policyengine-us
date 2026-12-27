@@ -26,45 +26,43 @@ class aca_magi_fraction(Variable):
     definition_period = YEAR
 
     def formula(tax_unit, period, parameters):
-        return _truncated_fraction(tax_unit, period)
-
-    def formula_2014(tax_unit, period, parameters):
-        # The 2014 instructions for line 5 round rather than truncate: "Round
-        # up or down to the nearest whole percentage. For example, for 1.854,
-        # enter the result as 185; for 3.565, enter the result as 357." Below
-        # 1.00 they round down, between 3.99 and 4.00 down to 399, above 4.00
-        # up ("for 4.004, enter the result as 401"), and above 9.99 to 999.
+        # 2014, the credit's first year. The 2014 instructions for line 5
+        # round rather than truncate: "Round up or down to the nearest whole
+        # percentage. For example, for 1.854, enter the result as 185; for
+        # 3.565, enter the result as 357." Below 1.00 they round down,
+        # between 3.99 and 4.00 down to 399, above 4.00 up ("for 4.004, enter
+        # the result as 401"), and above 9.99 to 999.
         percent, has_guideline = _percent(tax_unit, period)
-        # Inputs are stored in single precision; this tolerance keeps a
-        # half or a whole percentage from moving by one rounding step.
-        tolerance = 1e-4
-        nearest = np.floor(percent + 0.5 + tolerance)
         rounded = select(
             [
-                percent < 100 - tolerance,
-                percent < 400 - tolerance,
-                percent <= 400 + tolerance,
-                percent <= 999 + tolerance,
+                percent < 100,
+                percent < 400,
+                percent == 400,
+                percent <= 999,
             ],
             [
-                np.floor(percent + tolerance),
-                min_(nearest, 399),
+                np.floor(percent),
+                min_(np.floor(percent + 0.5), 399),
                 400,
-                np.ceil(percent - tolerance),
+                np.ceil(percent),
             ],
             default=999,
         )
         return where(has_guideline, rounded / 100, np.inf)
 
     def formula_2015(tax_unit, period, parameters):
-        return _truncated_fraction(tax_unit, period)
+        # From 2015 the instructions truncate: "do not round".
+        percent, has_guideline = _percent(tax_unit, period)
+        return where(has_guideline, np.floor(percent) / 100, np.inf)
 
 
 def _percent(tax_unit, period):
     """Household income as a percentage of the guideline, and whether the
     state group has a guideline."""
-    magi = max_(0, tax_unit("aca_magi", period))
-    guideline = tax_unit("aca_fpg", period)
+    # Double precision: in single precision a whole or half percentage can
+    # fall within one rounding step of income a few cents away from it.
+    magi = max_(0, tax_unit("aca_magi", period)).astype(np.float64)
+    guideline = tax_unit("aca_fpg", period).astype(np.float64)
     # HHS defines no guideline for Puerto Rico, Guam or the Virgin
     # Islands, whose placeholder is 0, and no Exchange operates there
     # (26 U.S.C. 36B(c)(2)(A); 42 U.S.C. 18024(d)). Their fraction is
@@ -78,8 +76,3 @@ def _percent(tax_unit, period):
     # quotient that isn't exactly representable.
     percent = 100 * magi / where(has_guideline, guideline, 1)
     return percent, has_guideline
-
-
-def _truncated_fraction(tax_unit, period):
-    percent, has_guideline = _percent(tax_unit, period)
-    return where(has_guideline, np.floor(percent) / 100, np.inf)
