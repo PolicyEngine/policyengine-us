@@ -1,1 +1,1 @@
-Fixed SNAP overpayments when self-employment costs exceed the standard percentage in Oregon or in Nebraska from 2017 through 2020.
+Fixed SNAP overpayments in Oregon when self-employment costs exceed half of gross receipts.
