@@ -73,3 +73,126 @@
     people:
       person:
         ks_ui: 5000
+- name: first claims with benefit years from June 28 and July 5, 2026
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 3_000
+        ks_ui_base_period_wages: 4_800
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person2:
+        ks_ui_high_quarter_wages: 3_000
+        ks_ui_base_period_wages: 4_800
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person3:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person4:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person5:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 30_000
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person6:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 30_000
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person7:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 30_000
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7]
+        state_code: KS
+  output:
+    # Pairs with the same wages. The benefit year began Sunday, June 28 (day 179) or
+    # Sunday, July 5 (day 186). 4.25% of 3,000 is raised to 159, and 4,800 >= 30 x 159 =
+    # 4,770: 9 x 159 = 1,431. From July 1 it is raised to 165, and 4,800 < 30 x 165 =
+    # 4,950. 4.25% of 10,000 is 425 on both days: 9 x 425 = 3,825. 4.25% of 20,000 is
+    # held to 637, then 663: 9 x 637 = 5,733 and 9 x 663 = 5,967. The last leaves the
+    # day blank, which reads January 1.
+    ks_ui: [1_431, 0, 3_825, 3_825, 5_733, 5_967, 5_733]
+- name: first claims with a weekly amount between the limits on only one side of July 1
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 3_800
+        ks_ui_base_period_wages: 6_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person2:
+        ks_ui_high_quarter_wages: 3_800
+        ks_ui_base_period_wages: 6_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person3:
+        ks_ui_high_quarter_wages: 3_800
+        ks_ui_base_period_wages: 4_900
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person4:
+        ks_ui_high_quarter_wages: 3_800
+        ks_ui_base_period_wages: 4_900
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person5:
+        ks_ui_high_quarter_wages: 15_300
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person6:
+        ks_ui_high_quarter_wages: 15_300
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+      person7:
+        ks_ui_high_quarter_wages: 15_300
+        ks_ui_base_period_wages: 19_400
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 179
+      person8:
+        ks_ui_high_quarter_wages: 15_300
+        ks_ui_base_period_wages: 19_400
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: KS
+  output:
+    # Pairs with the same wages and the dates of the case above. 4.25% of 3,800 is
+    # 161.50, cut to 161, which is above the minimum of 159 but below July 1's 165.
+    # 6,000 is enough for either: 9 x 161 = 1,449 and 9 x 165 = 1,485. 4,900 >= 30 x 161
+    # = 4,830, but 4,900 < 30 x 165 = 4,950. 4.25% of 15,300 is 650.25, held to 637, and
+    # cut to 650 under July 1's 663. 20,000 is enough for either: 9 x 637 = 5,733 and 9
+    # x 650 = 5,850. 19,400 >= 30 x 637 = 19,110, but 19,400 < 30 x 650 = 19,500.
+    ks_ui_weekly_benefit_amount: [161, 165, 161, 165, 637, 650, 637, 650]
+    ks_ui: [1_449, 1_485, 1_449, 0, 5_733, 5_850, 5_733, 0]
+

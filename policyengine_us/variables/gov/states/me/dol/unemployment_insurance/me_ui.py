@@ -272,7 +272,7 @@ class me_ui(Variable):
             spouse
             & allowance_passes_to_spouse(person, period, parameters)
             & ~keeps_january,
-            weeks_without_other_filer(person, period, paid_weeks),
+            weeks_without_other_filer(person, period, paid_weeks, p.waiting_weeks),
             0,
         )
         # Round the spouse's reduced benefit together with the allowance.
