@@ -82,10 +82,12 @@ class va_eap_last_fall_known(Variable):
             source for source in (*sources.earned, *sources.unearned) if source != "ssi"
         ]
 
-        def has_other_income(year):
-            return np.any([person(name, year) > 0 for name in other_sources], axis=0)
-
-        had_other_income = has_other_income(last_year)
+        prior_sources = {name: person(name, last_year) > 0 for name in other_sources}
+        source_count = np.count_nonzero(list(prior_sources.values()), axis=0)
+        had_other_income = source_count > 0
+        has_other_income = np.any(
+            [person(name, period) > 0 for name in other_sources], axis=0
+        )
         # 20 CFR 416.1112 and 416.1124. One payment cannot distinguish
         # wages from unearned income, or reveal income excluded from SSI
         # (such as general assistance, interest or dividends).
@@ -105,16 +107,15 @@ class va_eap_last_fall_known(Variable):
             "child_support_received",
             "financial_assistance",
         }
-        single_source = sum(person(name, last_year) > 0 for name in other_sources) == 1
         counted = np.any(
-            [person(name, last_year) > 0 for name in other_sources if name in regular],
+            [present for name, present in prior_sources.items() if name in regular],
             axis=0,
         )
         as_calculated = np.round(ssi.astype(np.float64), 2) == np.round(
             person("ssi_if_takes_up", october).astype(np.float64), 2
         )
         reduced = person("ssi_countable_income_monthly", october) > 0
-        verified = reduced & single_source & (ordinary_wages | counted)
+        verified = reduced & (source_count == 1) & (ordinary_wages | counted)
         # Full SSI cannot distinguish a new job from continuing wages
         # within the general and earned exclusions. An explicit zero can.
         no_income = ~had_other_income & (
@@ -124,7 +125,7 @@ class va_eap_last_fall_known(Variable):
         income_known = where(
             receives,
             as_calculated & (verified | no_income),
-            ~had_other_income & ~has_other_income(period),
+            ~had_other_income & ~has_other_income,
         )
 
         age = person("age", period)
