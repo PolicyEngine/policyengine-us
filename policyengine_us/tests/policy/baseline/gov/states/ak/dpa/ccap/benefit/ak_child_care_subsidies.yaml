@@ -141,6 +141,15 @@
       l: *child
       m: *lower
       n: *child
+    tax_units: &units_2026
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+      five: {members: [i, j]}
+      six: {members: [k, l]}
+      seven: {members: [m, n]}
+    families: *units_2026
     spm_units:
       omitted: &unit
         members: [a, b]
@@ -190,6 +199,10 @@
       b: *child
       c: *earner
       d: *child
+    tax_units: &units_2027
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    families: *units_2027
     spm_units:
       omitted: *unit
       july:
