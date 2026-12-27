@@ -18,24 +18,20 @@ class assigned_ct_covered_connecticut(Variable):
         "https://help.accesshealthct.com/en_US/premium-assistance",
     )
     documentation = (
-        "Covered Connecticut premium assistance for a tax unit that takes up "
-        "Marketplace coverage in a silver plan, and zero otherwise. C.G.S. "
-        "19a-754c(b)(1) covers people who are receiving coverage under a "
-        "qualified health plan offered through the exchange at a silver level "
-        "of coverage, so an eligible tax unit that does not enroll, or that "
-        "chooses a bronze plan, gets nothing. Take-up is "
-        "effective_takes_up_aca, as in assigned_aca_ptc. In 2026 and 2027 a "
-        "bronze plan keeps the amount: Temporary Premium Assistance pays "
-        "nearly the same to a household outside Covered Connecticut, but the "
-        "model gives it only to households that aren't eligible for Covered "
-        "Connecticut."
+        "C.G.S. 19a-754c(b)(1) requires enrollment in a silver Marketplace "
+        "plan. Take-up is effective_takes_up_aca, as in assigned_aca_ptc. "
+        "In 2026 and 2027 the model still pays for a bronze plan. "
+        "This is a known model limitation. The statute has no bronze exception. "
+        "Temporary Premium Assistance would pay nearly as much, but the model "
+        "excludes tax units eligible for Covered Connecticut from that aid."
     )
 
     def formula(tax_unit, period, parameters):
         plan = tax_unit("selected_marketplace_plan_category", period)
         silver = plan == plan.possible_values.SILVER
-        # In 2026 and 2027, Temporary Premium Assistance pays nearly the same to
-        # a bronze plan's household, which the model leaves out of it.
+        # Known model limitation in 2026 and 2027. The bronze payment stays
+        # because the model blocks similar Temporary Premium Assistance.
+        # The statute still requires silver coverage.
         tpa = parameters(period).gov.states.ct.ahct.temporary_premium_assistance
         return (
             tax_unit("ct_covered_connecticut", period)

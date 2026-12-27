@@ -28,15 +28,10 @@ class ct_covered_connecticut_eligible(Variable):
         "at or below 175% "
         "of the federal poverty line for the premium tax credit tax family "
         "(aca_fpg, the prior-year guideline), measured as the exact ratio "
-        "rather than the truncated aca_magi_fraction. Connecticut imposes "
-        "no minimum-income "
-        "floor. The member test has the federal ACA premium tax credit (which "
-        "embeds on-Marketplace enrollment, the married-filing-separately "
-        "exclusion, the federal required-contribution income test and the "
-        "exclusion of Medicaid-eligible people), the statute's age and family "
-        "groups, and its rule that income, not immigration status, keeps the "
-        "member out of Medicaid. The choice of a silver plan is tested in "
-        "assigned_ct_covered_connecticut."
+        "rather than the truncated aca_magi_fraction. A member must qualify "
+        "for the federal credit and belong to a covered age or family group. "
+        "The model checks the member's Medicaid income limit separately. "
+        "assigned_ct_covered_connecticut handles the silver plan requirement."
     )
 
     def formula(tax_unit, period, parameters):

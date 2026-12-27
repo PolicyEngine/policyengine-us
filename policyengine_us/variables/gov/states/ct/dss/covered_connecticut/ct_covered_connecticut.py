@@ -39,14 +39,14 @@ class ct_covered_connecticut(Variable):
         "leaves out an enrollee who is not eligible for the federal subsidies "
         "because they can be claimed on another return. The subsidy is additive on top of the federal APTC and is "
         "capped implicitly at the benchmark premium because the federal APTC "
-        "never exceeds it, so the residual is never negative. If some members "
-        "with the federal credit qualify for the program and others don't, the "
-        "program pays the qualifying members' share of the residual, in "
-        "proportion to the members' benchmark premiums. In 2026 and 2027 it "
-        "pays the whole residual for such a household: Temporary Premium "
-        "Assistance covers nearly all of the other members' share in those "
-        "years, but the model gives it only to households without anyone in "
-        "Covered Connecticut. The program also "
+        "never exceeds it, so the residual is never negative. When only some "
+        "members with the credit qualify, the model estimates their share "
+        "using their benchmark premiums. In 2026 and 2027 it keeps the "
+        "full residual even if only one spouse qualifies. This is a known "
+        "model limitation. The statute gives no such exception. Temporary "
+        "Premium Assistance would cover nearly all of the other members' "
+        "share, but the model excludes the whole tax unit if anyone qualifies "
+        "for Covered Connecticut. The program also "
         "pays cost-sharing subsidies, which are not modeled here. It has "
         "provided dental and non-emergency medical transportation services; "
         "from January 1, 2027, C.G.S. 19a-754c(c), as amended by Public Act "
@@ -72,10 +72,10 @@ class ct_covered_connecticut(Variable):
         # floor is defensive and redundant in the baseline, where aca_ptc never
         # exceeds the benchmark slcsp, but is retained for robustness.
         residual = max_(0, slcsp_annual - aca_ptc)
-        # In 2026 and 2027, Temporary Premium Assistance pays nearly all of
-        # what is left of the other members' premiums. The model gives it only
-        # to a tax unit in which nobody has Covered Connecticut, so the whole
-        # residual stays here in those years.
+        # Known model limitation in 2026 and 2027. The full residual stays
+        # when only one spouse qualifies. The model blocks similar Temporary
+        # Premium Assistance for the other spouse. The statute has no such
+        # exception.
         tpa = parameters(period).gov.states.ct.ahct.temporary_premium_assistance
         if tpa.in_effect:
             return residual

@@ -1,8 +1,8 @@
 # The member test of C.G.S. 19a-754c(b)(1), 2023 revision:
 # https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c
-# the federal credit (supplied here), a covered group (19 to 64; a parent or
-# caretaker; a tax dependent of 26 or younger), and no Medicaid category that
-# only immigration status closes.
+# A member needs the federal credit and a covered age or family group.
+# Income must also exceed the member's Medicaid limit. The age and family
+# cases supply the credit alone and leave Medicaid income unspecified.
 
 - name: Case 1, the adult ages run from 19 to 64.
   # The person of 64.9 hasn't turned 65.
@@ -198,3 +198,28 @@
         state_code: NY
   output:
     ct_covered_connecticut_eligible_person: false
+
+- name: Case 7, entering federal eligibility leaves the Medicaid income test in place.
+  # The parent's $28,400 is below the $31,552 HUSKY A limit for two.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 28_400
+        is_aca_ptc_eligible: true
+      child:
+        age: 6
+        is_aca_ptc_eligible: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible_person: [false, false]

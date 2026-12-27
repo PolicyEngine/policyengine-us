@@ -4,7 +4,7 @@
 #                       (modeled full calendar years from 2023 on)
 #   eligible member   = tax_unit.any(ct_covered_connecticut_eligible_person): the
 #                       federal credit (is_aca_ptc_eligible), an age or family
-#                       group, and no status bar on Medicaid
+#                       group, and income above the member's Medicaid limit
 #   income_eligible   = aca_magi / aca_fpg <= fpl_limit (1.75), on the
 #                       exact ratio, not the truncated aca_magi_fraction
 #                       (C.G.S. 19a-754c(b)(1)(C)(iv): "up to one hundred
@@ -623,3 +623,112 @@
         state_code: CT
   output:
     ct_covered_connecticut_eligible: [false, true]
+
+- name: Case 24, an advance credit leaves the parent within the HUSKY A limit.
+  # $28,400 is below 160% of $19,720. The Exchange estimate allows the
+  # federal credit. At 155% of $18,310 it leaves $28,400 x 0.002 = $56.80.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 28_400
+        receives_medicaid: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      child:
+        age: 6
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        selected_marketplace_plan_category: SILVER
+        takes_up_aca_if_eligible: true
+        slcsp: 8_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    is_aca_ptc_eligible: [true, false]
+    aca_ptc: 7_943.20
+    ct_covered_connecticut_eligible_person: [false, false]
+    ct_covered_connecticut_eligible: false
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Case 25, the same parent without an Exchange estimate gets neither subsidy.
+  # Both family members qualify for Medicaid, so neither gets the credit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 28_400
+        receives_medicaid: false
+      child:
+        age: 6
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        selected_marketplace_plan_category: SILVER
+        takes_up_aca_if_eligible: true
+        slcsp: 8_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    is_aca_ptc_eligible: [false, false]
+    aca_ptc: 0
+    ct_covered_connecticut_eligible_person: [false, false]
+    ct_covered_connecticut_eligible: false
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Case 26, a parent above the HUSKY A limit qualifies with an advance credit.
+  # $32,000 exceeds the parent limit and is below 175% of $18,310.
+  # The federal calculation uses 174%. It leaves $32,000 x 0.0096 = $307.20.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 32_000
+        receives_medicaid: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      child:
+        age: 6
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        selected_marketplace_plan_category: SILVER
+        takes_up_aca_if_eligible: true
+        slcsp: 8_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    is_aca_ptc_eligible: [true, false]
+    aca_ptc: 7_692.80
+    ct_covered_connecticut_eligible_person: [true, false]
+    ct_covered_connecticut_eligible: true
+    ct_covered_connecticut: 307.20
+    assigned_ct_covered_connecticut: 307.20

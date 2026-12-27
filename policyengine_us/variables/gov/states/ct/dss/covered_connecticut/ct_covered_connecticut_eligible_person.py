@@ -15,14 +15,14 @@ class ct_covered_connecticut_eligible_person(Variable):
         "https://portal.ct.gov/dss/health-and-home-care/covered-connecticut-program",
     )
     documentation = (
-        "Whether a member meets the Covered Connecticut Program's rules other "
-        "than household income: the federal premium tax credit, an age or "
-        "family group, and a reason for being outside Medicaid. C.G.S. "
+        "A member must qualify for the federal premium tax credit and meet "
+        "the state's separate Medicaid income test. C.G.S. "
         "19a-754c(b)(1) covers adults from 19 to 64, parents and needy "
         "caretaker relatives, and their tax dependents of 26 or younger, who "
         "'are ineligible for Medicaid because their income exceeds the "
-        "Medicaid income limits'. Someone in a Medicaid category whom only "
-        "immigration status keeps out of Medicaid doesn't qualify. The "
+        "Medicaid income limits'. The member's Medicaid category includes "
+        "the income test even when immigration status bars coverage or the "
+        "Exchange approved advance payments based on an estimate. The "
         "coverage of a disabled child over 26 who depends on a parent adds "
         "nobody here, because the adult ages already include that child up "
         "to 64."
@@ -39,8 +39,19 @@ class ct_covered_connecticut_eligible_person(Variable):
             age <= p.dependent_max_age
         )
         category = person("medicaid_category", period)
-        in_medicaid_category = category != category.possible_values.NONE
-        status_bars_medicaid = in_medicaid_category & ~person(
-            "is_medicaid_immigration_status_eligible", period
+        # The category applies the member's Medicaid income limit before
+        # any immigration bar or Exchange determination for the credit.
+        outside_medicaid = category == category.possible_values.NONE
+        # A credit supplied without Medicaid income looks like zero income.
+        # Keep that result unless an estimate or a status bar explains why
+        # the member can get the credit within the Medicaid limit.
+        income = person("medicaid_household_income", period)
+        income_cents = np.rint(income.astype(np.float64) * 100)
+        income_unclear = (
+            (income_cents == 0)
+            & person("is_medicaid_immigration_status_eligible", period)
+            & ~person("aca_advance_ptc_paid_on_eligible_estimate", period)
         )
-        return has_credit & (adult | caretaker | dependent) & ~status_bars_medicaid
+        return has_credit & (adult | caretaker | dependent) & (
+            outside_medicaid | income_unclear
+        )
