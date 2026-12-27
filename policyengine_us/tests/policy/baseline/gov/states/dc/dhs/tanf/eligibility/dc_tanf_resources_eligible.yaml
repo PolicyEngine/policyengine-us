@@ -136,3 +136,31 @@
     # The child's $9,000 is over GAC's $3,000 limit.
     dc_gac_resources_eligible: false
     dc_gac: 0
+
+- name: A grandparent on SSI does not bring the child the higher limit
+  period: 2026-10
+  input:
+    people:
+      grandparent: {age: {2026: 65}, ssi: {2026: 9_600}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 3_000}}
+      grandparent_2: {age: {2026: 65}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 3_000.01}}
+      grandparent_3: {age: {2026: 65}, ssi: {2026: 0}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 4_750}}
+    spm_units:
+      unit: {members: [grandparent, child]}
+      unit_2: {members: [grandparent_2, child_2]}
+      unit_3: {members: [grandparent_3, child_3]}
+    tax_units:
+      tax_unit: {members: [grandparent, child]}
+      tax_unit_2: {members: [grandparent_2, child_2]}
+      tax_unit_3: {members: [grandparent_3, child_3]}
+    households:
+      home: {members: [grandparent, child], state_code: {2026: DC}}
+      home_2: {members: [grandparent_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [grandparent_3, child_3], state_code: {2026: DC}}
+  output:
+    # $3,000 meets the ordinary limit and one cent more fails. A grandparent
+    # without SSI is in the unit, so $4,750 meets the higher limit.
+    dc_tanf_resources_eligible: [true, false, true]
+    dc_tanf: [504, 0, 629]
