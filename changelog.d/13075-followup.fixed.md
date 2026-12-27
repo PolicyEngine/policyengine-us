@@ -1,0 +1,1 @@
+Count in-kind food and shelter for SSI in the month the rules use: the second month before the payment when last November and December are entered, or the payment month when the support itself ends SSI.
