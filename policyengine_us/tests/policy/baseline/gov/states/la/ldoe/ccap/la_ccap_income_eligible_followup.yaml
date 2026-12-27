@@ -48,17 +48,27 @@
   period: 2026-02
   input:
     # $98,137 x 0.84 x 0.85 / 12 = $5,839.1515.
-    state_code: LA
-    la_ccap_smi: 6_869.59
-    la_ccap_countable_income: 5_839.01
+    <<: &three
+      people:
+        parent: {age: {2026: 34}}
+        child: {age: {2026: 2}}
+        sibling: {age: {2026: 10}}
+      households:
+        home: {members: [parent, child, sibling], state_code: {2026: LA}}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        la_ccap_countable_income: {2026-02: 5_839.01}
   output:
     la_ccap_income_eligible: false
 
 - name: A household at the rounded-down limit still qualifies.
   period: 2026-02
   input:
-    state_code: LA
-    la_ccap_smi: 6_869.59
-    la_ccap_countable_income: 5_839
+    <<: *three
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        la_ccap_countable_income: {2026-02: 5_839}
   output:
     la_ccap_income_eligible: true

@@ -8,6 +8,7 @@
         <<: &worker
           age: {2026: 34}
           weekly_hours_worked_before_lsr: {2026: 40}
+          weekly_hours_worked_behavioural_response: {2026: 0}
         employment_income_before_lsr: {2026: 15_079.99}
         labor_supply_behavioral_response: {2026: 0.01}
         employment_income_behavioral_response: {2026: 0.01}
