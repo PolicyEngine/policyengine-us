@@ -1,3 +1,36 @@
+## [2.286.8] - 2026-12-27
+
+### Fixed
+
+- Say in the description of `alimony_expense` that it holds only payments under a divorce or separation instrument, whatever its date. In Ohio's child care aid, which leaves out the support that a family pays up to the amount ordered (#12979), a parent of one toddler with $36,000 of wages who pays $18,000 of spousal support and enters all of it gets $12,000 of aid in 2026. If only $3,000 is ordered, no aid is due, and entering the $3,000 gives that result.
+
+
+## [2.286.7] - 2026-12-27
+
+### Changed
+
+- Document Kentucky's conflicting SNAP guidance and test the existing 200 percent gross income limit for all households from May 2020. Benefit amounts are unchanged.
+- Cite Nebraska's LIHEAP Guidance Document effective October 1, 2026 for the FY2027 heating payment tables, income limit, earned income disregard, household size limit and poverty guideline year; the values are unchanged.
+
+### Fixed
+
+- Give people entered as permanently and totally disabled the Chicago Transit Authority reduced fare ($480 a year), like people entered as disabled.
+- Count Minnesota CCAP registration payments only in the months entered so annual child care assistance and out-of-pocket expenses reflect each payment once.
+- Apply Minnesota’s Social Security coverage and receipt rules to reported pension amounts when calculating the public pension subtraction from 2023 onward and allocate the subtraction between spouses using qualifying pensions.
+- Pay no Montana State Supplementary Payment to a Category B assisted living resident whose spouse is in a certified placement.
+- Require a household to receive the federal premium tax credit for Colorado Premium Assistance: a positive credit for the year, or advance payments reported for an eligible member.
+- Update New Mexico's federal ACA marketplace subsidy spending for 2025 and add the official 2026 projection.
+- Correct Illinois Benefit Access Program eligibility to exclude households with income equal to the statutory limit.
+- Require Medicaid eligibility and enrollment for historical Healthy Michigan Plan contributions.
+
+
+## [2.286.6] - 2026-12-27
+
+### Fixed
+
+- Fixed SNAP overpayments in Oregon when self-employment costs exceed half of gross receipts.
+
+
 ## [2.286.5] - 2026-12-27
 
 ### Fixed
