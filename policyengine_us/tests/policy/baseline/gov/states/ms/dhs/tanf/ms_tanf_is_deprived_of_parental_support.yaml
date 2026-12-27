@@ -205,10 +205,10 @@
   output:
     # No child under 18 lives here.
     # Home 1: the mother's $1,000 of wages no longer counts.
-    # Home 2: nobody has left. The model pays the three of them, although the manual
-    # has no rule for pregnancy: min(floor(0.60 * $581), $260) = $260.
-    ms_tanf_eligible: [false, true]
-    ms_tanf: [0, 260]
+    # Home 2: the pregnant daughter is 22. No child in the case or on SSI
+    # means no grant (page 192), regardless of the three-person maximum.
+    ms_tanf_eligible: [false, false]
+    ms_tanf: [0, 0]
 
 - name: A stepfather's full-time work doesn't end the child's claim when the child's father lives elsewhere.
   period: 2026-01

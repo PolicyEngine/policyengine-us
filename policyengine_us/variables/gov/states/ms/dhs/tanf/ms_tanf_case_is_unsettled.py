@@ -302,38 +302,12 @@ def lacks_an_adult(person, period, parameters):
     )
 
 
-def is_pregnancy_alone(person, period, parameters):
-    """A parent who joins by the ids, if only a pregnancy qualifies the family.
-
-    No child here has an eligible status. By the manual, an adult belongs to a case as
-    the parent of a child who is in it or on SSI (PDF page 192). So there is no grant,
-    and the model pays a pregnant adult. The parent who joins brings that grant if she
-    is the pregnant one. Otherwise the parent raises it if the parent's income isn't
-    above the need the parent adds.
-    """
-    year = period.this_year
-    belongs = person("ms_tanf_is_family_member", period)
-    joins = belongs & ~person("is_related_to_head_or_spouse", year)
-    pregnant = belongs & person("is_pregnant", year)
-    eligible_child = (
-        belongs
-        & person("ms_tanf_meets_child_age_limit", period)
-        & person("is_citizen_or_legal_immigrant", year)
-    )
-    return (
-        joins
-        & (pregnant | (income_above_need(person, period, parameters) <= 0))
-        & person.spm_unit.any(pregnant)
-        & ~person.spm_unit.any(eligible_child)
-    )
-
-
 class ms_tanf_case_is_unsettled(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Mississippi TANF case that the entries leave open"
     documentation = (
-        "True in seven cases in which the entries, or this model's rules, don't "
+        "True in six cases in which the entries, or this model's rules, don't "
         "settle the grant by law. "
         "Every relative with an eligible status then counts, with all income, also "
         "on SSI, and a high school student of 18 counts as a child. It isn't true "
@@ -369,10 +343,7 @@ class ms_tanf_case_is_unsettled(Variable):
         "nobody else is in the case. It is true unless leaving others out works against "
         "that. (6) A child lives with a child on SSI and without a parent or an adult "
         "relative. By law, there is no grant. It is true if leaving out the child on SSI "
-        "raises the grant, or if a parent under 18 lives there, too. (7) No child has an "
-        "eligible status, somebody is pregnant, and the ids bring in a parent who is "
-        "marked as not related: the pregnant one, or one whose income isn't above the "
-        "need this parent adds. By law, there is no grant."
+        "raises the grant, or if a parent under 18 lives there, too."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
@@ -397,5 +368,4 @@ class ms_tanf_case_is_unsettled(Variable):
             | is_one_of_two_sets(person, period)
             | is_split_couple(person, period, parameters)
             | lacks_an_adult(person, period, parameters)
-            | is_pregnancy_alone(person, period, parameters)
         )

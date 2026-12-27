@@ -1957,7 +1957,39 @@
     ms_tanf_case_is_unsettled: [true, true, false, true]
     ms_tanf: [144, 138, 260, 0]
 
-- name: A pregnancy next to an undocumented child keeps the parent out who is marked as not related.
+- name: A pregnancy and an undocumented child cannot qualify the parents.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 32, person_id: 1, is_related_to_head_or_spouse: true, is_pregnant: true, employment_income_before_lsr: 0}
+      h1_father: {age: 33, person_id: 2, is_related_to_head_or_spouse: false, weekly_hours_worked: 13.846154, employment_income_before_lsr: 2544}
+      h1_child: {age: 2, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 2, immigration_status: UNDOCUMENTED}
+      h2_mother: {age: 32, person_id: 6, is_related_to_head_or_spouse: true, is_pregnant: true, employment_income_before_lsr: 0}
+      h2_father: {age: 33, person_id: 7, is_related_to_head_or_spouse: false, weekly_hours_worked: 13.846154, employment_income_before_lsr: 2532.12}
+      h2_child: {age: 2, person_id: 8, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 6, parent_2_id: 7, immigration_status: UNDOCUMENTED}
+    marital_units:
+      h1_mother: {members: [h1_mother]}
+      h1_father: {members: [h1_father]}
+      h1_child: {members: [h1_child]}
+      h2_mother: {members: [h2_mother]}
+      h2_father: {members: [h2_father]}
+      h2_child: {members: [h2_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_child]}
+      h1_1: {members: [h1_father]}
+      h2_0: {members: [h2_mother, h2_child]}
+      h2_1: {members: [h2_father]}
+    spm_units:
+      h1: {members: [h1_mother, h1_father, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_father, h2_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_father, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_father, h2_child], state_code: MS}
+  output:
+    # Page 192 requires a child in the case or on SSI at either wage.
+    ms_tanf: [0, 0]
+
+- name: Pregnancy does not qualify either parent of an undocumented child.
   period: 2026-01
   input:
     people:
@@ -1999,14 +2031,9 @@
       home_2: {members: [home_2_father, home_2_mother, home_2_child], state_code: MS}
   output:
     # By law, an adult belongs to a case as the parent of a child who is in it or on SSI (page
-    # 192 of the PDF). An undocumented child isn't in it, so there is no grant. The model pays a
-    # pregnant adult in the case.
-    # Home 1: only the mother counts: min(floor(0.60 * $339), $200) = $200. With the father, it
-    # would be $236.
-    # Home 2: only the father counts, and he has no eligible child. With the mother, it would be
-    # $236.
-    ms_tanf_case_is_unsettled: [true, true]
-    ms_tanf: [200, 0]
+    # 192 of the PDF). Neither child is eligible or on SSI, so both grants are $0.
+    ms_tanf_case_is_unsettled: [false, false]
+    ms_tanf: [0, 0]
 
 - name: A daughter of 17 with a baby, both of her parents and no hours.
   period: 2026-01

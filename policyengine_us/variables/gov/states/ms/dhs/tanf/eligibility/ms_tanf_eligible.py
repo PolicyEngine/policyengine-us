@@ -11,13 +11,14 @@ class ms_tanf_eligible(Variable):
         "https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf",
         "https://law.justia.com/codes/mississippi/title-43/chapter-17/section-43-17-1/",
         "https://www.law.cornell.edu/regulations/mississippi/Miss-Code-tit-18-pt-19",
-        # PDF pages 194, 228-229, 239
+        # PDF pages 192, 194, 228-229, 239
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=192",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=194",
     )
 
     def formula(spm_unit, period, parameters):
-        # The child or pregnant person, and a citizen or qualified noncitizen,
-        # must be in the assistance unit. A roommate's child doesn't qualify it.
+        # A parent needs a child in the case or on SSI (PDF page 192).
+        # Pregnancy alone doesn't qualify the family.
         person = spm_unit.members
         year = period.this_year
         in_unit = person("ms_tanf_is_assistance_unit_member", period)
@@ -45,27 +46,23 @@ class ms_tanf_eligible(Variable):
         # ss_calculator_birth_date. So in January the federal test decides, too.
         born_in_january = person("social_security_birth_month", year) == 1
         child &= federal_test | ~(born_in_january & (period.start.month == 1))
-        qualifies = where(
-            person("age", year) < federal_age_limit,
-            child | person("is_pregnant", year),
-            federal_test,
+        # Preserve explicit demographic inputs for adults, but a pregnancy
+        # cannot supply the missing child, even in an unsettled case.
+        federal_child = federal_test & (
+            ~person("is_pregnant", year)
+            | under_18
+            | (
+                (person("age", year) < federal_age_limit)
+                & person("is_in_secondary_school", period)
+            )
         )
-        # Somebody whose income used to count can have left the case, such as a
-        # relative on SSI or a grown child. Then a pregnant adult doesn't qualify
-        # it, because the manual has no rule for her.
-        somebody_left = person.spm_unit.any(
-            related & person("is_citizen_or_legal_immigrant", year) & ~in_unit
-        )
-        # The same holds when the hours of two parents end the claim of their
-        # children. If another child still qualified, those children aren't members.
-        parents_work = person.spm_unit.any(family_member & claim_ended)
-        qualifies = where(somebody_left | parents_work, child, qualifies)
+        qualifies = where(person("age", year) < federal_age_limit, child, federal_child)
         # A child on SSI is out of the unit but still qualifies its caretaker.
         ssi_child = child & family_member & person("ms_tanf_receives_ssi", period)
         # In a case that the entries leave open, the federal test decides.
         demographic_eligible = where(
             spm_unit("ms_tanf_case_is_unsettled", period),
-            spm_unit.any(in_unit & federal_test),
+            spm_unit.any(in_unit & federal_child),
             spm_unit.any((in_unit & qualifies) | ssi_child),
         )
         immigration_eligible = spm_unit.any(
