@@ -7,8 +7,8 @@ class or_tanf_dependent_child(Variable):
     label = "Oregon TANF dependent child"
     documentation = (
         "Whether the person is under 18, or is 18 and attends secondary school "
-        "full time, and is not married or is separated. For an 18-year-old, "
-        "enter both is_in_secondary_school and is_full_time_student. The "
+        "and is not married or is separated. The model treats part-time and "
+        "full-time secondary pupils alike because full-time status can be missing. The "
         "model does not check emancipation, the caretaker relative, the "
         "minor parent provisions or who is in the filing group."
     )
@@ -21,10 +21,7 @@ class or_tanf_dependent_child(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        full_time_secondary_student = person("is_in_secondary_school", year) & person(
-            "is_full_time_student", year
-        )
-        age_limit = where(full_time_secondary_student, p.student, p.non_student)
+        age_limit = where(person("is_in_secondary_school", year), p.student, p.non_student)
         meets_age_test = person("age_in_month", period) < age_limit
         # The marital unit is the marriage as entered. Tax roles don't matter:
         # a married minor can still be somebody's tax dependent.

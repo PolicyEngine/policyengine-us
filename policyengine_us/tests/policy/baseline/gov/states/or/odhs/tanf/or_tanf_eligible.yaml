@@ -573,8 +573,9 @@
     or_tanf_eligible: {2024-05: true, 2024-07: false}
     or_tanf: {2024-05: 432, 2024-07: 0}
 
-- name: At age 18 a part-time secondary student is not a dependent child
-  # The parent is too early for the pregnancy route, so $0.
+- name: At age 18 a part-time secondary pupil counts like a pupil with missing hours
+  # The secondary pupil qualifies the family despite early pregnancy.
+  # The two-person standard less zero income is $432.
   period: 2024-01
   input:
     people:
@@ -593,8 +594,8 @@
     households:
       home: {members: [parent, child], state_code: OR}
   output:
-    or_tanf_eligible: false
-    or_tanf: 0
+    or_tanf_eligible: true
+    or_tanf: 432
 
 - name: A married minor is not a dependent child without entered tax roles
   # The minor lives with a spouse, so only the pregnancy route is left, and
@@ -777,3 +778,15 @@
     or_tanf_adjusted_income_eligible: [true, true, true, false]
     or_tanf_eligible: [false, false, true, false]
     or_tanf: [0, 0, 432, 0]
+
+- name: An 18-year-old secondary pupil qualifies without a full-time entry
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, is_pregnant: true, current_pregnancy_month: 3}
+      child: {age: 18, is_in_secondary_school: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 432}
