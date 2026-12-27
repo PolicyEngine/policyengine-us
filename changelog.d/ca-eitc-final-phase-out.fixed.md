@@ -1,0 +1,1 @@
+Phased out California's earned income tax credit at the percentages of R&TC 17052(o) instead of along a line to the income limit, and set its 2019, 2020 and 2026 amounts and limits from the Franchise Tax Board's instructions.

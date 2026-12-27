@@ -40455,3 +40455,59 @@ candidates:
     prs: []
   state: unreviewed
   note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012. Since August 1, 2025, only the manual states the 40% deduction and its condition.
+- id: us-ca:caleitc-final-schedule-credit-percentage
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Which credit percentage sets the start of the final CalEITC phase-out, the one the statute prints or the
+    one behind the Franchise Tax Board's tables?
+  sources:
+  - kind: statute
+    citation: California Revenue and Taxation Code 17052(o)(1), (o)(3) and (o)(4)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+  - kind: statute
+    citation: 26 USC 32(f), adopted by R&TC 17052(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/32#f
+  - kind: instructions
+    citation: 2025 FTB 3514 booklet, 2025 Earned Income Tax Credit Table
+    url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+  readings:
+    statute: Paragraph (1) prints 5.43, 6.33, 4.20 and 4.15 percent. Paragraph (3) has the FTB recalculate only the phaseout percentage.
+    instructions: The tables for 2022 and later fit 5.45, 6.33, 4.20 and 4.15 percent, and those for 2021 fit 5.44, 6.34, 4.21 and 4.16 percent.
+  example: In 2025, a filer without children and $14,146 of earnings gets $172.70 at 5.45 percent and $171.77 at 5.43 percent. The table prints $173.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/earned_income/phase_out/final/credit_percentage.yaml
+    prs: []
+  state: unreviewed
+  note: Section 32(f) has the credit determined under tables, and only the recalculated percentages give them. The FTB prints the tables and not the percentages.
+- id: us-ca:caleitc-one-dollar-minimum
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does a filer just below the CalEITC income limit get the $1 that the table prints when the statute's percentages
+    give less?
+  sources:
+  - kind: statute
+    citation: California Revenue and Taxation Code 17052(o)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+  - kind: statute
+    citation: 26 USC 32(f), adopted by R&TC 17052(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/32#f
+  - kind: instructions
+    citation: 2025 FTB 3514 booklet, 2025 Earned Income Tax Credit Table, $32,851 to $32,900
+    url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+  readings:
+    statute: The percentages reach zero a few dollars before the limit for filers with children and set no minimum.
+    instructions: The last band of each year's table prints $1 for every number of children.
+  example: In 2025, a parent of one child with an adjusted gross income of $32,897 gets $1 by the table and $0 by the percentages. Without a CalEITC, a child under 6 brings no Young Child Tax Credit of up to $1,189.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/earned_income/phase_out/final/min_amount.yaml
+    prs: []
+  state: unreviewed
+  note: Section 32(f) has the credit determined under tables, so PolicyEngine gives at least $1 in the final phase-out below the income limit.

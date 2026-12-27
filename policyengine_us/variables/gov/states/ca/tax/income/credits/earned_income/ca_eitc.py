@@ -8,57 +8,52 @@ class ca_eitc(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052",  # (b) and (o)
+        "https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html",
         "https://www.ftb.ca.gov/forms/2023/2023-3514-instructions.html",  # California Earned Income Tax Credit Worksheet
         "https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.html",
         "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",
+        "https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html",
     )
     defined_for = "ca_eitc_eligible"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ca.tax.income.credits.earned_income
-
+        final = p.phase_out.final
         child_count = tax_unit("ca_eitc_child_count", period)
+        adjustment_factor = p.adjustment.factor
+        # R&TC 17052(o)(1) scales its dollar amounts of credit with the year's
+        # adjustment factor.
+        scale = adjustment_factor / final.base_adjustment_factor
 
-        phase_in_rate = p.phase_in.rate.calc(child_count) * p.adjustment.factor
-        phase_in_max_income = p.earned_income_amount.calc(child_count)
+        # First schedule, R&TC 17052(b).
+        phase_in_rate = p.phase_in.rate.calc(child_count)
+        phase_in_end = p.earned_income_amount.calc(child_count)
+        phase_out_rate = p.phase_out.rate.calc(child_count)
+        phase_out_start = p.phase_out.start.calc(child_count)
 
-        phase_out_min_income = p.phase_out.start.calc(child_count)
-        phase_out_rate = p.phase_out.rate.calc(child_count) * p.adjustment.factor
-
-        second_phase_out_start_eitc = p.phase_out.final.start.calc(
-            child_count
-        )  # Expressed as the EITC amount at which the second phase-out starts,
-        # not the income level.
-
-        maximum_eitc = phase_in_max_income * phase_in_rate
-        eitc_fall_by_first_phase_out = maximum_eitc - second_phase_out_start_eitc
-        earnings_range_of_first_phase_out = (
-            eitc_fall_by_first_phase_out / phase_out_rate
-        )
-        second_phase_out_start = (
-            phase_out_min_income + earnings_range_of_first_phase_out
-        )
-        second_phase_out_end = p.phase_out.final.end
+        # Final schedule, R&TC 17052(o): it replaces the first once the first
+        # schedule's credit has fallen to the starting credit and income has
+        # reached the final schedule's own earned income amount.
+        final_starting_credit = final.start.calc(child_count) * scale
+        final_start = final.earned_income_amount.calc(child_count)
+        final_max = final.credit_percentage.calc(child_count) * final_start
+        final_rate = final.rate.calc(child_count)
+        final_min = final.min_amount * scale
 
         def credit_for(income):
-            phase_in_income = min_(income, phase_in_max_income)
-            phased_in_amount = phase_in_income * phase_in_rate
-
-            phase_out_income = max_(0, income - phase_out_min_income)
-            phase_out_income = min_(phase_out_income, earnings_range_of_first_phase_out)
-            amount_after_first_phase_out = (
-                phased_in_amount - phase_out_income * phase_out_rate
+            phased_in = phase_in_rate * min_(income, phase_in_end)
+            phased_out = phase_out_rate * max_(0, income - phase_out_start)
+            first_credit = adjustment_factor * max_(0, phased_in - phased_out)
+            final_credit = adjustment_factor * (
+                final_max - final_rate * (income - final_start)
             )
-            percentage_along_second_phase_out = min_(
-                (income - second_phase_out_start)
-                / (second_phase_out_end - second_phase_out_start),
-                1,
+            uses_final = (first_credit <= final_starting_credit) & (
+                income >= final_start
             )
-            return where(
-                income > second_phase_out_start,
-                amount_after_first_phase_out * (1 - percentage_along_second_phase_out),
-                amount_after_first_phase_out,
-            )
+            credit = where(uses_final, max_(final_credit, final_min), first_credit)
+            # FTB 3514: earned income and federal AGI must both be below the limit.
+            return where(income < final.end, credit, 0)
 
         earned_income = tax_unit("ca_eitc_earned_income", period)
         agi = tax_unit("adjusted_gross_income", period)

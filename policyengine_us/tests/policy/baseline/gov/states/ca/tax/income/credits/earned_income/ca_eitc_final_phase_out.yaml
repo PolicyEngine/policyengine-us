@@ -1,0 +1,297 @@
+# R&TC 17052(o): once the first schedule's credit has fallen to the starting credit
+# ($200, or $505 with children, in 2019, indexed), a second schedule phases the rest
+# out at a fixed percentage. The Franchise Tax Board last recalculated the
+# percentages for 2022; only the dollar amounts are indexed after that. Each case has
+# a filer with no, one, two and three qualifying children. The FTB's table takes the
+# credit at the middle of a $50 band and rounds to the dollar; the model takes it at
+# the income itself.
+- name: CalEITC 2022 just before the final phase-out
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [4_925, 10_675, 16_125, 16_325]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x 7.65% x (2 x 4,248 - 4,925) = 232.20; table $232.
+    # 0.85 x 34% x (2 x 6,379 - 10,675) = 601.99; table $602.
+    # 0.85 x 40% x (2 x 8,954 - 16,125) = 606.22; table $606.
+    # 0.85 x 45% x (2 x 8,954 - 16,325) = 605.50; table $605.
+    ca_eitc: [232.204275, 601.987, 606.22, 605.4975]
+
+- name: CalEITC 2022 just into the final phase-out
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [5_025, 10_825, 16_275, 16_425]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 4,969 - 1.08% x (5,025 - 4,969)) = 229.67; table $230.
+    # 0.85 x (6.33% x 10,755 - 3.54% x (10,825 - 10,755)) = 576.57; table $577.
+    # 0.85 x (4.20% x 16,208 - 4.94% x (16,275 - 16,208)) = 575.81; table $576.
+    # 0.85 x (4.15% x 16,397 - 5.01% x (16,425 - 16,397)) = 577.21; table $577.
+    ca_eitc: [229.674845, 576.566475, 575.81227, 577.211795]
+
+- name: CalEITC 2022 in the middle of the final phase-out
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [20_000, 20_000, 20_000, 20_000]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 4,969 - 1.08% x (20,000 - 4,969)) = 92.20; table $92.
+    # 0.85 x (6.33% x 10,755 - 3.54% x (20,000 - 10,755)) = 300.49; table $301.
+    # 0.85 x (4.20% x 16,208 - 4.94% x (20,000 - 16,208)) = 419.40; table $420.
+    # 0.85 x (4.15% x 16,397 - 5.01% x (20,000 - 16,397)) = 424.97; table $426.
+    ca_eitc: [92.204345, 300.490725, 419.39952, 424.97042]
+
+- name: CalEITC 2022 near the end of the final phase-out
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [29_875, 29_875, 29_875, 29_875]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 4,969 - 1.08% x (29,875 - 4,969)) = 1.55; table $2.
+    # 0.85 x (6.33% x 10,755 - 3.54% x (29,875 - 10,755)) = 3.35; table $3.
+    # 0.85 x (4.20% x 16,208 - 4.94% x (29,875 - 16,208)) = 4.75; table $5.
+    # 0.85 x (4.15% x 16,397 - 5.01% x (29,875 - 16,397)) = 4.44; table $4.
+    ca_eitc: [1.551845, 3.351975, 4.74827, 4.443545]
+
+- name: CalEITC 2022 in the last band below the income limit
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [29_990, 29_990, 29_990, 29_990]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 4,969 - 1.08% x (29,990 - 4,969)) = 0.50, so $1; table $1.
+    # 0.85 x (6.33% x 10,755 - 3.54% x (29,990 - 10,755)) = -0.11, so $1; table $1.
+    # 0.85 x (4.20% x 16,208 - 4.94% x (29,990 - 16,208)) = -0.08, so $1; table $1.
+    # 0.85 x (4.15% x 16,397 - 5.01% x (29,990 - 16,397)) = -0.45, so $1; table $1.
+    ca_eitc: [1, 1, 1, 1]
+
+- name: CalEITC 2025 just before the final phase-out
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [5_425, 11_725, 17_675, 17_875]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x 7.65% x (2 x 4,661 - 5,425) = 253.40; table $253.
+    # 0.85 x 34% x (2 x 6,998 - 11,725) = 656.32; table $656.
+    # 0.85 x 40% x (2 x 9,823 - 17,675) = 670.14; table $670.
+    # 0.85 x 45% x (2 x 9,823 - 17,875) = 677.41; table $677.
+    ca_eitc: [253.402425, 656.319, 670.14, 677.4075]
+
+- name: CalEITC 2025 just into the final phase-out
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [5_475, 11_875, 17_825, 18_025]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,451 - 1.08% x (5,475 - 5,451)) = 252.30; table $252.
+    # 0.85 x (6.33% x 11,798 - 3.54% x (11,875 - 11,798)) = 632.47; table $632.
+    # 0.85 x (4.20% x 17,779 - 4.94% x (17,825 - 17,779)) = 632.78; table $633.
+    # 0.85 x (4.15% x 17,987 - 5.01% x (18,025 - 17,987)) = 632.87; table $633.
+    ca_eitc: [252.297255, 632.47446, 632.77876, 632.873195]
+
+- name: CalEITC 2025 in the middle of the final phase-out
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [20_000, 20_000, 20_000, 20_000]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,451 - 1.08% x (20,000 - 5,451)) = 118.96; table $119.
+    # 0.85 x (6.33% x 11,798 - 3.54% x (20,000 - 11,798)) = 387.99; table $389.
+    # 0.85 x (4.20% x 17,779 - 4.94% x (20,000 - 17,779)) = 541.45; table $542.
+    # 0.85 x (4.15% x 17,987 - 5.01% x (20,000 - 17,987)) = 548.77; table $550.
+    ca_eitc: [118.957755, 387.99321, 541.45051, 548.76782]
+
+- name: CalEITC 2025 near the end of the final phase-out
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [32_800, 32_800, 32_800, 32_800]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,451 - 1.08% x (32,800 - 5,451)) = 1.45; table $2.
+    # 0.85 x (6.33% x 11,798 - 3.54% x (32,800 - 11,798)) = 2.84; table $4.
+    # 0.85 x (4.20% x 17,779 - 4.94% x (32,800 - 17,779)) = 3.98; table $5.
+    # 0.85 x (4.15% x 17,987 - 5.01% x (32,800 - 17,987)) = 3.68; table $5.
+    ca_eitc: [1.453755, 2.84121, 3.97851, 3.67982]
+
+- name: CalEITC 2025 in the last band below the income limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [32_895, 32_895, 32_895, 32_895]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,451 - 1.08% x (32,895 - 5,451)) = 0.58, so $1; table $1.
+    # 0.85 x (6.33% x 11,798 - 3.54% x (32,895 - 11,798)) = -0.02, so $1; table $1.
+    # 0.85 x (4.20% x 17,779 - 4.94% x (32,895 - 17,779)) = -0.01, so $1; table $1.
+    # 0.85 x (4.15% x 17,987 - 5.01% x (32,895 - 17,987)) = -0.37, so $1; table $1.
+    ca_eitc: [1, 1, 1, 1]
+
+- name: CalEITC 2026 just before the final phase-out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [5_575, 12_125, 18_325, 18_525]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x 7.65% x (2 x 4,819 - 5,575) = 264.20; table $264.
+    # 0.85 x 34% x (2 x 7,236 - 12,125) = 678.28; table $678.
+    # 0.85 x 40% x (2 x 10,157 - 18,325) = 676.26; table $676.
+    # 0.85 x 45% x (2 x 10,157 - 18,525) = 684.29; table $684.
+    ca_eitc: [264.196575, 678.283, 676.26, 684.2925]
+
+- name: CalEITC 2026 just into the final phase-out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [5_675, 12_225, 18_425, 18_625]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,636 - 1.08% x (5,675 - 5,636)) = 260.73; table $261.
+    # 0.85 x (6.33% x 12,199 - 3.54% x (12,225 - 12,199)) = 655.58; table $656.
+    # 0.85 x (4.20% x 18,383 - 4.94% x (18,425 - 18,383)) = 654.51; table $654.
+    # 0.85 x (4.15% x 18,599 - 5.01% x (18,625 - 18,599)) = 654.97; table $655.
+    ca_eitc: [260.72968, 655.584855, 654.50952, 654.972515]
+
+- name: CalEITC 2026 in the middle of the final phase-out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [20_000, 20_000, 20_000, 20_000]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,636 - 1.08% x (20,000 - 5,636)) = 129.23; table $129.
+    # 0.85 x (6.33% x 12,199 - 3.54% x (20,000 - 12,199)) = 421.64; table $422.
+    # 0.85 x (4.20% x 18,383 - 4.94% x (20,000 - 18,383)) = 588.38; table $589.
+    # 0.85 x (4.15% x 18,599 - 5.01% x (20,000 - 18,599)) = 596.42; table $597.
+    ca_eitc: [129.22618, 421.635105, 588.37527, 596.41814]
+
+- name: CalEITC 2026 near the end of the final phase-out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [33_925, 33_925, 33_925, 33_925]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,636 - 1.08% x (33,925 - 5,636)) = 1.39; table $1.
+    # 0.85 x (6.33% x 12,199 - 3.54% x (33,925 - 12,199)) = 2.63; table $3.
+    # 0.85 x (4.20% x 18,383 - 4.94% x (33,925 - 18,383)) = 3.66; table $4.
+    # 0.85 x (4.15% x 18,599 - 5.01% x (33,925 - 18,599)) = 3.42; table $3.
+    ca_eitc: [1.39468, 2.631855, 3.66452, 3.422015]
+
+- name: CalEITC 2026 in the last band below the income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [34_045, 34_045, 34_045, 34_045]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x (5.45% x 5,636 - 1.08% x (34,045 - 5,636)) = 0.29, so $1; table $1.
+    # 0.85 x (6.33% x 12,199 - 3.54% x (34,045 - 12,199)) = -0.98, so $1; table $1.
+    # 0.85 x (4.20% x 18,383 - 4.94% x (34,045 - 18,383)) = -1.37, so $1; table $1.
+    # 0.85 x (4.15% x 18,599 - 5.01% x (34,045 - 18,599)) = -1.69, so $1; table $1.
+    ca_eitc: [1, 1, 1, 1]
+
+- name: CalEITC 2025 at $14,146 without children
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: CA
+    employment_income: 14_146
+    ca_eitc_child_count: 0
+  output:
+    # 0.85 x (5.45% x 5,451 - 1.08% x (14,146 - 5,451)) = 172.70; table $173.
+    ca_eitc: 172.697475
+
+- name: CalEITC 2025 falls to zero at the income limit
+  period: 2025
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [32_901, 32_901, 32_901, 32_901]
+    adjusted_gross_income: [10_000, 10_000, 10_000, 10_000]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # The booklet: both earned income and federal AGI must be less than $32,901.
+    ca_eitc: [0, 0, 0, 0]
+
+- name: CalEITC 2025 in the last dollars below the limit still carries the YCTC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        taxable_private_pension_income: 22_897
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    adjusted_gross_income: 32_897
+    # 0.85 x (6.33% x 11,798 - 3.54% x (32,897 - 11,798)) = -0.08, so $1; table $1.
+    ca_eitc: 1
+    # The YCTC goes to filers who qualify for the CalEITC (2025 booklet). The table
+    # allows $1, and earnings of $10,000 are below the YCTC's own phase-out.
+    ca_yctc: 1_189
+
+- name: CalEITC final phase-out starts at a credit scaled by the adjustment factor
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.states.ca.tax.income.credits.earned_income.adjustment.factor: 1
+    age: [35, 35]
+    state_code: [CA, CA]
+    employment_income: [5_400, 5_500]
+    ca_eitc_child_count: [0, 0]
+  output:
+    # At a factor of 1 the starting credit is 252 x 1 / 0.85 = 296.47.
+    # 7.65% x (2 x 4,661 - 5,400) = 300.03, above it.
+    # 7.65% x (2 x 4,661 - 5,500) = 292.38, below it, so
+    # 5.45% x 5,451 - 1.08% x (5,500 - 5,451) = 296.55.
+    ca_eitc: [300.033, 296.5503]
