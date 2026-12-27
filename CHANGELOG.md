@@ -1,3 +1,43 @@
+## [2.286.34] - 2026-12-27
+
+### Fixed
+
+- Participating Oregon SNAP households below the maximum monthly allotment now receive $0 in SNAP emergency allotments for March 2020 instead of a supplement up to the maximum allotment, with emergency allotments starting in April 2020.
+
+
+## [2.286.33] - 2026-12-27
+
+### Fixed
+
+- Connecticut Care 4 Kids payments use 4.3 weeks a month and the 25% special-needs supplement.
+- Allow 2020 and 2021 filers to use higher 2019 earnings when that increases their federal earned income credit and related New York credits.
+- Washington child care copays follow the October 2026 schedule, and families authorized earlier can keep their copay until they reapply.
+
+
+## [2.286.32] - 2026-12-27
+
+### Fixed
+
+- Limit Arizona employment and special-circumstances child care assistance to six children. Count reported charges only for assisted children with a positive reimbursement rate. When a family bill leaves it unclear how much covered care cost, keep the earlier payment up to the assisted children's maximums less their copay. Transitional Child Care remains outside the six-child limit and charges at most three copays from October 2025.
+- Correct Colorado CCAP income eligibility at county and state income limits, and deduct verified current child support paid during the month for children outside the household.
+- Corrected Connecticut State Supplement eligibility for community and boarding home residents who do not receive SSI even though their income leaves SSI payable, and for spouses without income whose partner’s income rules out SSI and exceeds the partner’s state need.
+  The largest yearly loss is $14,365.20 for a couple with no income who decline SSI in 2026.
+- Apply Indiana residential care income and resource limits from June 2014, exempt the $52 monthly allowance and allow savings at the Medicaid maximum.
+- Correct the whole-dollar income limits and copayment bands for Ohio Publicly Funded Child Care, and round half-dollar family copayments up.
+  Drop cents from each person's ordinary monthly income by source before adding family income under Ohio Administrative Code 5180:6-1-03(J)(2)–(3). This can restore eligibility or waive a copayment. Keep fractional monthly allocations of annual business and farm profit pending review, and use supplied countable income as given.
+- Fixed Montana’s Treasury interest subtraction when supplied federal AGI includes interest omitted from the taxable interest total. In 2024, a single filer with $80,000 in wages, $30,000 in Treasury interest, $100 in dividends and $110,100 in federal AGI now owes $3,618.50 in Montana tax, a reduction of $1,764.10.
+- Maine unemployment claims filed from June 1 with wages just below the new minimums now receive nothing ($1,938 less for an 18-week July 2026 claim with $2,450 in the second-highest quarter). Continuing claims that met the lower minimums when filed now receive benefits ($444 more for five weeks in 2026 on a February 2025 claim).
+- Restored WIC's postpartum category for a mother reported as under 60 days postpartum who lives with a foster infant under six months. If the entry applies throughout 2026, the model adds $919.23 for the year (about $76 a month).
+- Count children receiving SSI who live with a parent in New York HEAP households, including their countable income. In 2026, a gas-heated family earning $46,800 with a four-year-old reporting January SSI gains $435 a year ($0 to $435). A family earning $20,000 with $11,000 in child SSI loses $26 a year ($461 to $435) as the $35 vulnerability supplement replaces the $61 Tier I supplement.
+
+
+## [2.286.31] - 2026-12-27
+
+### Fixed
+
+- Excluded care for incapacitated adults receiving Supplemental Security Income from the Kentucky Transitional Assistance Program dependent care disregard.
+
+
 ## [2.286.30] - 2026-12-27
 
 ### Fixed

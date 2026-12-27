@@ -179,8 +179,8 @@ class me_ui(Variable):
       me_ui_gross_weekly_earnings, which grows with incomes when carried over,
       so enter it even if it has not changed. The result still will not match a
       continuing claim: in each calendar year the model charges a new waiting
-      week, and it applies the new year's base-period minimums and, without a
-      start day, its maximum weekly benefit amount.
+      week. Without a start day it also applies the new year's base-period
+      minimums and maximum weekly benefit amount.
     - The maximum benefit amount is for the whole benefit year (§ 1191(4)). A
       claim with a negative start day gets what its payments before January 1
       leave of it. Enter their regular part in
@@ -214,8 +214,10 @@ class me_ui(Variable):
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
     new amounts start each June 1 (§§ 1191(2) and 1192-A(2)(F)). The model
-    uses January 1 amounts for base-period tests all year, and for the maximum
-    of a claim without a start day. Such a claim filed on or after June 1
+    tests wages against the minimums of the possible filing days for the
+    entered start day. If the answers differ, January 1's answer stands.
+    A blank, zero or future start past year-end uses January 1's minimums
+    and maximum. Such a claim filed on or after June 1
     therefore uses the previous June's amounts. In 2026 it uses $7,193.04,
     $2,397.68 and $623, where a claim filed from June 1, 2026 has $7,494.72,
     $2,498.24 and $649. With a start day from June 1, 2026 it gets the $649.
