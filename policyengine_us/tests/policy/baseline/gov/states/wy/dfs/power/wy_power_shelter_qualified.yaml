@@ -1,0 +1,62 @@
+- name: January-only assistance and full-year assistance in unrelated families
+  period: 2026-02
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 8}
+      other_parent: {age: 35}
+      other_child: {age: 8}
+    households:
+      first: {members: [parent, child], state_code: WY}
+      second: {members: [other_parent, other_child], state_code: WY}
+    spm_units:
+      first:
+        members: [parent, child]
+        receives_housing_assistance: {2026: true}
+        wy_power_shelter_qualified:
+          2026-01: false
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      second:
+        members: [other_parent, other_child]
+        receives_housing_assistance: {2026: true}
+  output:
+    # Table II, size two. Only the first family qualifies in February.
+    wy_power_payment_standard: [847, 541]
+
+- name: A change next month leaves June on the subsidized schedule
+  period: 2026-06
+  input:
+    state_code: WY
+    spm_unit_size: 2
+    receives_housing_assistance: {2026: true}
+    wy_power_shelter_qualified: {2026-06: false, 2026-07: true}
+  output:
+    wy_power_payment_standard: 541
+
+- name: Ordinary renting family with wages and no subsidy entries
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 12_000
+        rent: 9_600
+      child:
+        age: 8
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: WY}
+  output:
+    # July Table II less earnings above the individual disregard.
+    wy_power: 482  # 882 - (1,000 - 600)

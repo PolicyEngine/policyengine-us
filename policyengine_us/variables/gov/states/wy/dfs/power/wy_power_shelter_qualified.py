@@ -12,8 +12,13 @@ class wy_power_shelter_qualified(Variable):
     )
     defined_for = StateCode.WY
     default_value = True
-    # Under Section 905(B), the payment standard checks code R separately
-    # using receives_housing_assistance. Set this flag to False for Y, M or S:
+    documentation = (
+        "For a part-year rent subsidy, enter all twelve months. Enter false "
+        "for each subsidized month (code R) and true for each qualifying "
+        "month. If all months match, annual housing assistance still "
+        "disqualifies the unit for the year."
+    )
+    # Set this flag to False for Y, M or S:
     # - Code Y: No obligation to pay shelter costs (completely furnished)
     # - Code M: Minor parent with dependent children living with parent(s),
     #           adult relative, or court-appointed guardian/custodian

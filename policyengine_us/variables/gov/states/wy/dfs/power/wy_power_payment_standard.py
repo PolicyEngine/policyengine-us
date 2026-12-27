@@ -25,9 +25,16 @@ class wy_power_payment_standard(Variable):
         in_subsidized_housing = spm_unit(
             "receives_housing_assistance", period.this_year
         )
-        shelter_qualified = (
-            spm_unit("wy_power_shelter_qualified", period) & ~in_subsidized_housing
+        qualified = spm_unit("wy_power_shelter_qualified", period)
+        # A change within this unit identifies a monthly shelter schedule.
+        mixed = np.any(
+            [
+                spm_unit("wy_power_shelter_qualified", month) != qualified
+                for month in period.this_year.get_subperiods(MONTH)
+            ],
+            axis=0,
         )
+        shelter_qualified = qualified & (mixed | ~in_subsidized_housing)
         # Per Table II: Sizes 7-12 have same payment standard
         return where(
             shelter_qualified,
