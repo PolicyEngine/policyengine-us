@@ -25,7 +25,9 @@
     ca_tanf_resources_eligible: true
     is_demographic_tanf_eligible: true
     ca_tanf_eligible: true
-    ca_tanf : 9_924
+    # The MAP for two is $927 a month, and $930 from October 2024 (ACL 24-55).
+    # Income is $100 a month. (927 - 100) * 9 + (930 - 100) * 3 = 9,933
+    ca_tanf : 9_933
     ca_calworks_child_care_eligible: true
     ca_calworks_child_care: 0
     ca_calworks_child_care_meets_work_requirement: true
@@ -59,7 +61,9 @@
     ca_tanf_resources_eligible: true
     is_demographic_tanf_eligible: true
     ca_tanf_eligible: true
-    ca_tanf : 11_652
+    # The MAP for three is $1,171 a month, and $1,175 from October 2024 (ACL
+    # 24-55). Income is $200 a month. (1,171 - 200) * 9 + (1,175 - 200) * 3 = 11,664
+    ca_tanf : 11_664
     ca_calworks_child_care_eligible: true
     ca_calworks_child_care: 0
     ca_calworks_child_care_meets_work_requirement: true

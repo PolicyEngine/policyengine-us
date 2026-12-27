@@ -140,7 +140,7 @@ class ri_ui(Variable):
       weeks_unemployed and ri_ui_gross_weekly_earnings too. The earnings also
       grow when carried over, which can lower the payments.
     - With several people in one simulation, once any of them has a value of an
-      input for the later year, a blank for another counts as zero or false,
+      input for the later year, a blank for another takes the default,
       and the earlier value is lost. That includes the claim history. So enter
       that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
@@ -198,8 +198,9 @@ class ri_ui(Variable):
 
     Parameter values start in 2025, so periods before 2025 are not modeled.
 
-    Microsimulation limitation: the wage, quarter and claim-history inputs
-    default to zero or false and are not imputed, so this program is inert in
+    Microsimulation limitation: second-highest quarter wages default to
+    unreported. Other wage and claim-history inputs default to zero or false
+    and are not imputed, so this program is inert in
     dataset runs unless its direct inputs are supplied through the household
     calculator.
     """

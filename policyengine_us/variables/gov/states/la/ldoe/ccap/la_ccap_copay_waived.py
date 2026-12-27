@@ -25,7 +25,10 @@ class la_ccap_copay_waived(Variable):
         # narrow waiver is not modeled.
         eligible_child = person("la_ccap_eligible_child", period)
         special_needs = person("la_ccap_special_needs_child", period)
-        waived_child = spm_unit.any(eligible_child & special_needs)
+        # A child whom only an adult outside the household claims is not in it.
+        role = person("la_ccap_household_role", period)
+        member = role != role.possible_values.NON_MEMBER
+        waived_child = spm_unit.any(eligible_child & special_needs & member)
         homeless = spm_unit.household("is_homeless", period.this_year)
         categorical = spm_unit("la_ccap_categorically_eligible", period)
         return waived_child | homeless | categorical
