@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     continues_last_years_claim,
+    explain_reported_amount,
     has_weeks_entered,
     read_last_year,
 )
@@ -37,6 +38,14 @@ class ks_ui_weeks_already_paid(Variable):
     last year's ks_ui beside weekly earnings then describes no claim, and ks_ui says
     what the claim gets. An amount in ks_ui_benefits_already_paid_reported still
     counts, with the fewest weeks that can have paid it.
+
+    If last year's start day is blank, last year can still explain an amount in
+    ks_ui_benefits_already_paid_reported. If its ks_ui_gross_weekly_earnings are
+    above zero, the model multiplies the pay for a week with those earnings by the
+    weeks out of work after the waiting week, within the claim's weeks and maximum
+    benefit. If that is the amount, to the whole dollar, those weeks count. If not,
+    this is the fewest weeks that can have paid it, and ks_ui says what the claim
+    gets.
     """
 
     value_type = int
@@ -53,6 +62,9 @@ class ks_ui_weeks_already_paid(Variable):
         weekly_benefit_amount = person("ks_ui_weekly_benefit_amount", period)
         full_weeks = np.ceil(already_paid / weekly_benefit_amount)
         weeks = where(is_entered, full_weeks, 0)
+        # With last year's start day blank, that year can still explain the amount.
+        explained_weeks, _ = explain_reported_amount(person, period, parameters)
+        weeks = where(explained_weeks > 0, explained_weeks, weeks)
         same_claim = continues_last_years_claim(person, period)
         # As in benefits_already_paid, ask for the year before only if a claim runs
         # over from it.

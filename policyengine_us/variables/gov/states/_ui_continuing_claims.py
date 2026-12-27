@@ -64,7 +64,8 @@ def is_last_years_claim(person, period, longest_benefit_year_days, is_entered):
 
     Start days less than 52 weeks apart belong to one claim. If last year's day is
     blank, nothing shows which claim that year describes, whatever else is entered for
-    it. ``is_entered(person, last_year)`` returns whether each person's inputs show last
+    it. For an amount entered as already paid, Kansas makes one exception of its own.
+    ``is_entered(person, last_year)`` returns whether each person's inputs show last
     year. If they don't, it describes no claim either. No claim carries over from before
     the first year the model computes.
     """

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     READ_THE_START_DAY,
+    explain_reported_amount,
     shows_time_before_this_year,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
@@ -272,7 +273,8 @@ class ks_ui(Variable):
       if none is entered, its own Kansas benefit for the year before, when that
       year is entered too and describes the same claim. Enter that year's start
       day as well, and its weeks_unemployed. With a blank day, nothing shows which
-      claim that year describes, whatever else is entered for it. With zero weeks,
+      claim that year describes, unless its weeks and weekly earnings explain the
+      amount in ks_ui_benefits_already_paid_reported. With zero weeks,
       it describes no claim either, because the zero can be a blank. A benefit
       entered in ks_ui for that year counts without weeks if the year has no weekly
       earnings. ks_ui_weeks_already_paid says how the model counts the weeks.
@@ -288,6 +290,10 @@ class ks_ui(Variable):
       but then it gets no less than its own amounts pay after a waiting week. So if
       the claimant had no week out of work last year, enter zero as the amount
       already paid.
+    - An amount above zero can also leave the number of paid weeks open: last year's
+      start day is blank, that year has weekly earnings, and they don't explain the
+      amount. The claim then gets what a blank start day would give it too, but no
+      more than is left after the fewest weeks that can have paid the amount.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
@@ -431,21 +437,32 @@ class ks_ui(Variable):
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
         is_unknown = start_day < 0
         if np.any(is_unknown):
-            is_unknown = is_unknown & ~shows_time_before_this_year(
-                person, period, parameters
-            )
+            _, weeks_are_open = explain_reported_amount(person, period, parameters)
+            is_shown = shows_time_before_this_year(person, period, parameters)
+            is_unknown = is_unknown & (weeks_are_open | ~is_shown)
         if not np.any(is_unknown):
             return benefit
         # Nothing shows whether these claims served the waiting week or were paid
-        # before this year. They get what a blank start day gives, held between the
-        # least and the most that their own amounts can give.
+        # before this year, or how many weeks an entered amount paid. They get what a
+        # blank start day gives, held between the least and the most that their own
+        # amounts can give.
         blank = with_blank_start_day(person, period, parameters, READ_THE_START_DAY)
+        # A blank start day also takes off a waiting week.
+        p = parameters(period).gov.states.ks.dol.unemployment_insurance
+        weeks_after_waiting = max_(weeks_unemployed - p.waiting_weeks, 0)
+        blank_weeks = where(weeks_are_open, weeks_after_waiting, weeks)
         blank_benefit = min_(
-            min_(weeks, max_weeks) * blank["ks_ui_weekly_payable"],
+            min_(blank_weeks, max_weeks) * blank["ks_ui_weekly_payable"],
             blank["ks_ui_maximum_benefit_amount"],
         )
-        most = min_(min_(weeks_unemployed, max_weeks) * payable, mba)
+        # An entered amount comes off with the fewest weeks that can have paid it. So
+        # the benefit after it is the most that such a claim can get.
+        most = where(
+            weeks_are_open,
+            benefit,
+            min_(min_(weeks_unemployed, max_weeks) * payable, mba),
+        )
         # With zero entered as paid, only the waiting week is unknown.
         is_entered = person("ks_ui_benefits_already_paid_reported", period) >= 0
-        least = where(is_entered, benefit, 0)
+        least = where(is_entered & ~weeks_are_open, benefit, 0)
         return where(is_unknown, min_(max_(blank_benefit, least), most), benefit)

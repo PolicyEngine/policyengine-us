@@ -1,10 +1,14 @@
 import numpy as np
 
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
     has_new_history,
     has_weeks_entered,
     is_last_years_claim,
+)
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_payable import (
+    weekly_payable,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     with_start_days,
@@ -77,11 +81,56 @@ def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
     They describe no claim if last year's start day is blank, or if they give neither
-    weeks out of work nor a benefit for last year (see is_year_entered).
+    weeks out of work nor a benefit for last year (see is_year_entered). For a blank
+    day, explain_reported_amount makes one exception.
     """
     return is_last_years_claim(
         person, period, LONGEST_BENEFIT_YEAR_DAYS, is_entered=is_year_entered
     )
+
+
+def explain_reported_amount(person, period, parameters):
+    """Return what last year's inputs say about an amount entered as already paid.
+
+    ks_ui_benefits_already_paid_reported is what this claim was paid. So last year's
+    inputs can show that they describe this claim, though that year's start day is blank.
+    Each week out of work after the waiting week paid the claim's own weekly amount less
+    last year's earnings (K.S.A. 44-704(f)), for no more weeks and dollars than the claim
+    has (44-704(g) and (j)). If that is the amount entered, to the whole dollar, those
+    weeks paid it.
+
+    The first result is the number of those weeks, or zero if last year doesn't explain
+    the amount. The second says whether the number of paid weeks stays open: last year has
+    weekly earnings, and its inputs don't explain the amount. Without weekly earnings,
+    both are zero, and the amount counts as full payments.
+    """
+    start_day = person("unemployment_insurance_benefit_year_start_day", period)
+    paid = person("ks_ui_benefits_already_paid_reported", period)
+    was_paid = (start_day < 0) & (paid > 0)
+    last_year = period.last_year
+    earnings = "ks_ui_gross_weekly_earnings"
+    if (
+        last_year.start.year < FIRST_MODELED_YEAR
+        or not np.any(was_paid)
+        or not has_input_for_period(person.simulation, earnings, last_year)
+    ):
+        return np.zeros_like(was_paid), np.zeros_like(was_paid)
+    last_day = person("unemployment_insurance_benefit_year_start_day", last_year)
+    earned = person(earnings, last_year)
+    is_asked = was_paid & (last_day == 0) & (earned > 0)
+    p = parameters(last_year).gov.states.ks.dol.unemployment_insurance
+    weekly_benefit_amount = person("ks_ui_weekly_benefit_amount", period)
+    payable = weekly_payable(weekly_benefit_amount, earned, p.partial.disregard_rate)
+    weeks_out = np.where(
+        has_weeks_entered(person, last_year), person("weeks_unemployed", last_year), 0
+    )
+    weeks = np.clip(weeks_out - p.waiting_weeks, 0, person("ks_ui_max_weeks", period))
+    maximum = person("ks_ui_maximum_benefit_amount", period)
+    explained = np.minimum(weeks * payable, maximum)
+    is_explained = is_asked & (explained > 0) & (np.round(paid) == np.round(explained))
+    # A last payment that the maximum cuts short still takes a week.
+    paid_weeks = np.ceil(explained / np.maximum(payable, 1))
+    return np.where(is_explained, paid_weeks, 0), is_asked & ~is_explained
 
 
 def read_last_year(person, period, parameters, name, same_claim):

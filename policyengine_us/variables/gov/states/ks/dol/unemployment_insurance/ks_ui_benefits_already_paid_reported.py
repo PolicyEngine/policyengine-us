@@ -15,6 +15,10 @@ class ks_ui_benefits_already_paid_reported(Variable):
     An amount above zero also shows that the claim served its waiting week. Zero
     does not. If last year's inputs don't show it either, ks_ui says what the claim
     gets.
+
+    The amount alone shows only the fewest weeks that can have paid it. After partial
+    payments, more of the claim's weeks are used up. ks_ui_weeks_already_paid says how
+    last year's inputs show the number.
     """
 
     value_type = float
