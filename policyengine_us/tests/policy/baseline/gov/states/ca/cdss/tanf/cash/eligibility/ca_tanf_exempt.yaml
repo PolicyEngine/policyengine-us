@@ -1,6 +1,6 @@
 # Unit tests for ca_tanf_exempt
-# California grants the exempt maximum aid payment to assistance units with a
-# member participating in SSI, IHSS, SDI, or workers' compensation.
+# California grants the exempt maximum aid payment to assistance units in which each
+# parent receives SSI, IHSS, SDI, or workers' compensation (MPP 89-110.21).
 
 - name: Assistance unit with a member receiving SSI is exempt.
   period: 2025
@@ -35,3 +35,94 @@
     workers_compensation: 0
   output:
     ca_tanf_exempt: false
+
+- name: Each parent in the home needs one of the benefits, not just anyone in the family.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35}
+      child1: {age: 8}
+      ssi_child1: {age: 13, receives_ssi: true}
+      parent2: {age: 35}
+      ssi_parent2: {age: 33, receives_ssi: true}
+      child2: {age: 8}
+      sdi_parent3: {age: 35, ca_state_disability_insurance: 1_200}
+      ssi_parent3: {age: 33, receives_ssi: true}
+      child3: {age: 8}
+      parent4: {age: 35}
+      child4: {age: 8}
+      ssi_grandparent4: {age: 69, receives_ssi: true}
+      ssi_parent5: {age: 35, receives_ssi: true}
+      child5: {age: 8}
+      grandparent5: {age: 69}
+      parent6: {age: 45, person_id: 1}
+      child6: {age: 8, person_id: 2, parent_1_id: 1}
+      ssi_grown_child6: {age: 21, receives_ssi: true, person_id: 3, parent_1_id: 1}
+      adult7: {age: 45}
+      child7: {age: 8}
+      ssi_adult7: {age: 21, receives_ssi: true}
+      pregnant8: {age: 30, is_pregnant: true}
+      ssi_spouse8: {age: 32, receives_ssi: true}
+      parent9: {age: 35, ca_in_home_supportive_services: 1_200}
+      ssi_child9: {age: 8, receives_ssi: true}
+    spm_units:
+      child_on_ssi: {members: [parent1, child1, ssi_child1], is_tanf_enrolled: true}
+      one_parent_on_ssi: {members: [parent2, ssi_parent2, child2], is_tanf_enrolled: true}
+      both_parents: {members: [sdi_parent3, ssi_parent3, child3], is_tanf_enrolled: true}
+      grandparent_on_ssi: {members: [parent4, child4, ssi_grandparent4], is_tanf_enrolled: true}
+      parent_on_ssi: {members: [ssi_parent5, child5, grandparent5], is_tanf_enrolled: true}
+      ids_name_the_parent: {members: [parent6, child6, ssi_grown_child6], is_tanf_enrolled: true}
+      parent_unknown: {members: [adult7, child7, ssi_adult7], is_tanf_enrolled: true}
+      pregnant: {members: [pregnant8, ssi_spouse8], is_tanf_enrolled: true}
+      parent_with_services: {members: [parent9, ssi_child9], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1, ssi_child1]}
+      parent2: {members: [parent2, ssi_parent2, child2]}
+      sdi_parent3: {members: [sdi_parent3, ssi_parent3, child3]}
+      parent4: {members: [parent4, child4]}
+      ssi_grandparent4: {members: [ssi_grandparent4]}
+      ssi_parent5: {members: [ssi_parent5, child5]}
+      grandparent5: {members: [grandparent5]}
+      parent6: {members: [parent6, child6, ssi_grown_child6]}
+      adult7: {members: [adult7, child7, ssi_adult7]}
+      pregnant8: {members: [pregnant8, ssi_spouse8]}
+      parent9: {members: [parent9, ssi_child9]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      ssi_child1: {members: [ssi_child1]}
+      parent2: {members: [parent2, ssi_parent2]}
+      child2: {members: [child2]}
+      sdi_parent3: {members: [sdi_parent3, ssi_parent3]}
+      child3: {members: [child3]}
+      parent4: {members: [parent4]}
+      child4: {members: [child4]}
+      ssi_grandparent4: {members: [ssi_grandparent4]}
+      ssi_parent5: {members: [ssi_parent5]}
+      child5: {members: [child5]}
+      grandparent5: {members: [grandparent5]}
+      parent6: {members: [parent6]}
+      child6: {members: [child6]}
+      ssi_grown_child6: {members: [ssi_grown_child6]}
+      adult7: {members: [adult7]}
+      child7: {members: [child7]}
+      ssi_adult7: {members: [ssi_adult7]}
+      pregnant8: {members: [pregnant8, ssi_spouse8]}
+      parent9: {members: [parent9]}
+      ssi_child9: {members: [ssi_child9]}
+    households:
+      child_on_ssi: {members: [parent1, child1, ssi_child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      one_parent_on_ssi: {members: [parent2, ssi_parent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      both_parents: {members: [sdi_parent3, ssi_parent3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandparent_on_ssi: {members: [parent4, child4, ssi_grandparent4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      parent_on_ssi: {members: [ssi_parent5, child5, grandparent5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      ids_name_the_parent: {members: [parent6, child6, ssi_grown_child6], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      parent_unknown: {members: [adult7, child7, ssi_adult7], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      pregnant: {members: [pregnant8, ssi_spouse8], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      parent_with_services: {members: [parent9, ssi_child9], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.211: "Each parent, aided stepparent, and caretaker relative". The third
+    # and first families are its Examples 1 and 5. A pregnant woman without a child counts
+    # alone (MPP 89-110.213). In the seventh family no entry says which adult is the parent,
+    # so the one on SSI may be.
+    ca_tanf_exempt: [false, false, true, false, true, false, true, false, true]

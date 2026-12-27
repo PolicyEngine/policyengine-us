@@ -661,3 +661,94 @@
     # $920.9996 round down to $920, which leaves $10 x 12 = $120.
     # ($29,304 / 12 - $600) x 50% = $921 leaves $9 a month, which is withheld.
     ca_tanf: [120, 120, 0, 0, 0]
+
+- name: A child's, a grandparent's or one parent's SSI doesn't raise the MAP.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35}
+      child1: {age: 8}
+      ssi_child1: {age: 13, receives_ssi: true}
+      parent2: {age: 35}
+      ssi_parent2: {age: 33, receives_ssi: true}
+      child2: {age: 8}
+      parent4: {age: 35}
+      child4: {age: 8}
+      ssi_grandparent4: {age: 69, receives_ssi: true}
+      ssi_parent5: {age: 35, receives_ssi: true}
+      child5: {age: 8}
+      child6: {age: 5}
+    spm_units:
+      child_on_ssi: {members: [parent1, child1, ssi_child1], is_tanf_enrolled: true}
+      one_parent_on_ssi: {members: [parent2, ssi_parent2, child2], is_tanf_enrolled: true}
+      grandparent_on_ssi: {members: [parent4, child4, ssi_grandparent4], is_tanf_enrolled: true}
+      parent_on_ssi: {members: [ssi_parent5, child5, child6], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1, ssi_child1]}
+      parent2: {members: [parent2, ssi_parent2, child2]}
+      parent4: {members: [parent4, child4]}
+      ssi_grandparent4: {members: [ssi_grandparent4]}
+      ssi_parent5: {members: [ssi_parent5, child5, child6]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      ssi_child1: {members: [ssi_child1]}
+      parent2: {members: [parent2, ssi_parent2]}
+      child2: {members: [child2]}
+      parent4: {members: [parent4]}
+      child4: {members: [child4]}
+      ssi_grandparent4: {members: [ssi_grandparent4]}
+      ssi_parent5: {members: [ssi_parent5]}
+      child5: {members: [child5]}
+      child6: {members: [child6]}
+    households:
+      child_on_ssi: {members: [parent1, child1, ssi_child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      one_parent_on_ssi: {members: [parent2, ssi_parent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandparent_on_ssi: {members: [parent4, child4, ssi_grandparent4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      parent_on_ssi: {members: [ssi_parent5, child5, child6], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Each unit has two people, because it leaves out the person on SSI (MPP 82-832.1(d)).
+    # In the first three families a parent gets none of the benefits, so the nonexempt MAP
+    # applies (MPP 89-110.21): $930 x 9 + $947 x 3 = $11,211. In the last one the only
+    # parent gets SSI: $1,039 x 9 + $1,058 x 3 = $12,525.
+    ca_tanf_assistance_unit_size: [2, 2, 2, 2]
+    ca_tanf: [11_211, 11_211, 11_211, 12_525]
+
+- name: Income with another adult rounds up from a cent and a half below a whole dollar.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 76_007.97}
+      child1: {age: 3}
+      child2: {age: 4}
+      child3: {age: 5}
+      child4: {age: 6}
+      child5: {age: 7}
+      child6: {age: 8}
+      child7: {age: 9}
+      child8: {age: 10}
+      grown_child: {age: 23}
+    spm_units:
+      ten_people: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, grown_child], is_tanf_enrolled: true}
+    tax_units:
+      parent: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]}
+      grown_child: {members: [grown_child]}
+    marital_units:
+      parent: {members: [parent]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+      child4: {members: [child4]}
+      child5: {members: [child5]}
+      child6: {members: [child6]}
+      child7: {members: [child7]}
+      child8: {members: [child8]}
+      grown_child: {members: [grown_child]}
+    households:
+      ten_people: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, grown_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($76,007.97 - $7,200) x 50% = $34,403.985 a year, 1.5 cents short of $2,867 a month.
+    # $2,876 - $2,867 = $9 is withheld. By the manual the grown child is not in the unit,
+    # and the income is over the maximum for nine.
+    ca_tanf_has_other_adult: true
+    ca_tanf: 0

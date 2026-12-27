@@ -1,0 +1,1 @@
+Pay California's higher CalWORKs maximum only if each parent in the home gets SSI, in-home supportive services, state disability insurance or temporary workers' compensation, not because a child, a grandparent or one of two parents does. Two adults who share a parent id count as siblings and not as a married couple in CalWORKs.
