@@ -19,4 +19,12 @@ class sd_tanf_countable_earned_income(Variable):
         member = person("sd_tanf_is_assistance_unit_member", period)
         parent = person("sd_tanf_parent_of_dependent_child", period)
         income = person("sd_tanf_countable_earned_income_person", period)
-        return spm_unit.sum(where(member | parent, income, 0))
+        child = person("sd_tanf_dependent_child", period)
+        count_all = spm_unit(
+            "sd_tanf_uses_earlier_rules", period.this_year
+        ) | ~spm_unit.any(child)
+        return where(
+            count_all,
+            spm_unit.sum(income),
+            spm_unit.sum(where(member | parent, income, 0)),
+        )

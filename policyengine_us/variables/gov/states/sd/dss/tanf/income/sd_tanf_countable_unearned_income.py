@@ -22,4 +22,12 @@ class sd_tanf_countable_unearned_income(Variable):
         income = person("tanf_gross_unearned_income", period) - person(
             "child_support_received", period
         )
-        return spm_unit.sum(where(member | parent, income, 0))
+        child = person("sd_tanf_dependent_child", period)
+        count_all = spm_unit(
+            "sd_tanf_uses_earlier_rules", period.this_year
+        ) | ~spm_unit.any(child)
+        return where(
+            count_all,
+            spm_unit.sum(income),
+            spm_unit.sum(where(member | parent, income, 0)),
+        )

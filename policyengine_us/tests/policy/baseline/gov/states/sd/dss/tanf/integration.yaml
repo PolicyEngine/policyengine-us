@@ -1094,3 +1094,31 @@
     # $414 - ($500 - $90) * 0.8 - $50 = $36.
     sd_tanf_payment_standard: 414
     sd_tanf: 36
+
+- name: Excluded spouse's earnings count during pregnancy without children
+  period: 2026-07
+  input: &pregnant_couple
+    people:
+      applicant: {age: {2026: 25}, is_pregnant: {2026: true}}
+      spouse: {age: {2026: 28}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 24000}}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    spm_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: SD}}
+  output:
+    # ($2,000 - $90) * 0.8 exceeds the one-person shared rate.
+    sd_tanf_countable_earned_income: 1528
+    sd_tanf: 0
+
+- name: Excluded spouse's unearned income counts during pregnancy without children
+  period: 2026-07
+  input:
+    <<: *pregnant_couple
+    people:
+      applicant: {age: {2026: 25}, is_pregnant: {2026: true}}
+      spouse: {age: {2026: 28}, immigration_status: {2026: UNDOCUMENTED}, social_security: {2026: 12000}}
+  output:
+    sd_tanf_countable_unearned_income: 1000
+    sd_tanf: 0
