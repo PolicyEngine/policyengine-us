@@ -100,3 +100,355 @@
     # No benefits
     il_pfae: [0, 0, 0]
     il_pfa: [0, 0, 0]
+
+- name: Teen sibling earnings excluded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 12_000
+      child:
+        age: 4
+      sibling:
+        age: 16
+        employment_income: 6_500
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    il_pfae_countable_income: 12_000
+    il_pfae: [0, 8_500, 0]
+    il_pfa: [0, 3_900, 0]
+
+- name: Sibling without earnings remains in family size.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 12_000
+      child:
+        age: 4
+      sibling:
+        age: 16
+        employment_income: 0
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    il_pfae: [0, 8_500, 0]
+    il_pfa: [0, 3_900, 0]
+
+- name: Parent at half the guideline.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 13_660
+      child:
+        age: 4
+      sibling:
+        age: 16
+        employment_income: 6_500
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    il_pfae: [0, 8_500, 0]
+    il_pfa: [0, 3_900, 0]
+
+- name: Parent one dollar above half the guideline.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 13_661
+      child:
+        age: 4
+      sibling:
+        age: 16
+        employment_income: 6_500
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    il_pfae_countable_income: 13_661
+    il_pfae: [0, 0, 0]
+    il_pfa: [0, 0, 0]
+
+- name: Low income and parent without diploma.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 20_000
+      child:
+        age: 4
+      sibling:
+        age: 16
+        employment_income: 10_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+        parent_has_less_than_high_school_education: true
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    il_pfae: [0, 8_500, 0]
+    il_pfa: [0, 3_900, 0]
+
+- name: Dependent adult sibling earnings excluded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 10_000
+      child:
+        age: 4
+      sibling:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 25_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    il_pfae: [0, 8_500, 0]
+    il_pfa: [0, 3_900, 0]
+
+- name: IEP and parent below four times the guideline.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 84_000
+      child:
+        age: 4
+        has_individualized_education_program: true
+      sibling:
+        age: 16
+        employment_income: 30_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    il_pfae: [0, 8_500, 0]
+    il_pfa: [0, 3_900, 0]
+
+- name: Both married parents count.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 9_000
+      child:
+        age: 4
+      other_parent:
+        age: 40
+        employment_income: 9_000
+    households:
+      household:
+        members: [parent, child, other_parent]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, other_parent]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, other_parent]
+  output:
+    il_pfae: [0, 0, 0]
+    il_pfa: [0, 0, 0]
+
+- name: Unmarried parents in separate tax units both count.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 9_000
+      child:
+        age: 4
+      other_parent:
+        age: 40
+        employment_income: 105_000
+    households:
+      household:
+        members: [parent, child, other_parent]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, other_parent]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child]
+      separate_return:
+        members: [other_parent]
+  output:
+    il_pfae_countable_income: 114_000
+    il_pfae: [0, 0, 0]
+    il_pfa: [0, 0, 0]
+
+- name: Child support reported on child counts.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 10_000
+      child:
+        age: 4
+        child_support_received: 2_500
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    il_pfae_countable_income: 12_500
+    il_pfae: [0, 0]
+    il_pfa: [0, 0]
+
+- name: Child survivor benefit excluded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 10_000
+      child:
+        age: 4
+        social_security: 6_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    il_pfae_countable_income: 10_000
+    il_pfae: [0, 8_500]
+    il_pfa: [0, 3_900]
+
+- name: Foster care above income limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 100_000
+      child:
+        age: 4
+        is_in_foster_care: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    il_pfae: [0, 8_500]
+    il_pfa: [0, 3_900]
+
+- name: High income without categorical eligibility.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 100_000
+      child:
+        age: 4
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    il_pfae: [0, 0]
+    il_pfa: [0, 0]
