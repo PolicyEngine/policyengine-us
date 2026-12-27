@@ -1,1 +1,0 @@
-Ohio's HEAP pays its higher amount for a permanent and total disability, and uses general disability only when nobody in the simulation has the specific entry for the year or an earlier one. A child counts as five until the sixth birthday, also with a fractional age.
