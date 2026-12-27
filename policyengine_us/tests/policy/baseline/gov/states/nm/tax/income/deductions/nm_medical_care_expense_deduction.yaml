@@ -806,7 +806,7 @@
     # 2,250 * 25%, 2,250.075 * 15%, 5,250 * 15%, 5,250.075 * 10%.
     nm_medical_care_expense_deduction: [562.50, 337.51, 787.50, 525.01]
 
-- name: The federal floor for filers under 65 was 10% of AGI through 2016
+- name: The federal floor was 10% in 2016 when neither spouse was 65 or older
   # The model reads the federal floor for the year.
   period: 2016
   absolute_error_margin: 0.01
@@ -1101,3 +1101,109 @@
     nm_taxable_income: [12_650, 13_650]
     # 1.7% x 5,500 + 3.2% x 5,500 + 4.7% x 1,650 and 2,650.
     nm_income_tax_before_non_refundable_credits: [347.05, 394.05]
+
+- name: Home visits at zero income without state additions leave both filers owing no tax
+  period: 2021
+  input:
+    people:
+      nm_doctor_patient:
+        age: 40
+        other_medical_expenses: 4_800
+      out_of_state_only_doctor_patient:
+        age: 40
+        other_medical_expenses: 4_800
+    tax_units:
+      first:
+        members: [nm_doctor_patient]
+      second:
+        members: [out_of_state_only_doctor_patient]
+    households:
+      first_home:
+        members: [nm_doctor_patient]
+        state_code: NM
+      second_home:
+        members: [out_of_state_only_doctor_patient]
+        state_code: NM
+  output:
+    # Only the first filer qualifies, but both report the same $4,800.
+    nm_medical_care_expense_deduction: [1_200, 1_200]
+    nm_income_tax_before_non_refundable_credits: [0, 0]
+
+- name: Home visits by a doctor with a New Mexico license at zero AGI
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 40
+    other_medical_expenses: 4_800
+    nm_other_additions: 30_000
+  output:
+    # Section 7-2-37 allows 25% of $4,800 for this physician.
+    nm_medical_care_expense_deduction: 1_200
+    # $30,000 - $12,550 standard deduction - $2,500 exemption - $1,200.
+    nm_taxable_income: 13_750
+    # 1.7% of $5,500 + 3.2% of $5,500 + 4.7% of $2,750.
+    nm_income_tax_before_non_refundable_credits: 398.75
+
+- name: Home visits by a doctor with a license only outside New Mexico at zero AGI
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 40
+    other_medical_expenses: 4_800
+    nm_other_additions: 30_000
+  output:
+    # No license input distinguishes this case. By law the deduction is
+    # $0 and tax is $455.15. The model counts 25% of $4,800 here too.
+    nm_medical_care_expense_deduction: 1_200
+    # $30,000 - $12,550 standard deduction - $2,500 exemption - $1,200.
+    nm_taxable_income: 13_750
+    # 1.7% of $5,500 + 3.2% of $5,500 + 4.7% of $2,750.
+    nm_income_tax_before_non_refundable_credits: 398.75
+
+- name: A medical subtotal alone does not establish personal care at zero AGI
+  period: 2023
+  input:
+    state_code: NM
+    age: 40
+    itemized_medical_expenses: 1_200
+  output:
+    # The subtotal could be premiums or a child's care.
+    nm_medical_care_expense_deduction: 0
+
+- name: Personal care identified within a supplied subtotal counts at zero AGI
+  period: 2023
+  input:
+    state_code: NM
+    age: 40
+    itemized_medical_expenses: 1_200
+    other_medical_expenses: 1_200
+  output:
+    # 25% of $1,200.
+    nm_medical_care_expense_deduction: 300
+
+- name: Unrelated filers at zero AGI each deduct a quarter of their own care
+  period: 2023
+  input:
+    people:
+      a:
+        age: 40
+        other_medical_expenses: 1_200
+      b:
+        age: 40
+        other_medical_expenses: 2_000
+    tax_units:
+      first:
+        members: [a]
+      second:
+        members: [b]
+    households:
+      first_home:
+        members: [a]
+        state_code: NM
+      second_home:
+        members: [b]
+        state_code: NM
+  output:
+    nm_medical_care_expense_deduction: [300, 500]
