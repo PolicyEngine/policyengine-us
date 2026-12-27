@@ -1211,3 +1211,137 @@
   output:
     dependent_traditional_ira_deduction: [0, 200, 0, 0, 200, 0]
     dependent_adjusted_gross_income: [0, 88_799.99, 0, 0, 88_799.99, 0]
+
+- name: Taxable benefits entered for 2024 alone don't settle 2025, and the IRA deduction is asked for first
+  # Nothing entered for 2025 shows whether the benefits paid for the child, who
+  # could be the student's own. So the deduction stays at box 1 wages. The
+  # results are asked for in the order in which they stand here.
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        taxable_dependent_care_benefits: {2024: 2_000}
+      child:
+        age: {2024: 3, 2025: 3}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, student, child]
+    households:
+      household:
+        members: [claimant, student, child]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    taxable_dependent_care_benefits: [0, 2_000, 0]
+    adjusted_gross_income: 36_000
+
+- name: Taxable benefits entered for 2024 alone don't settle 2025, and the benefits are asked for first
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        taxable_dependent_care_benefits: {2024: 2_000}
+      child:
+        age: {2024: 3, 2025: 3}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, student, child]
+    households:
+      household:
+        members: [claimant, student, child]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    taxable_dependent_care_benefits: [0, 2_000, 0]
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    adjusted_gross_income: 36_000
+
+- name: Taxable benefits entered for 2024 alone don't settle 2025, and the claimant's income is asked for first
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        taxable_dependent_care_benefits: {2024: 2_000}
+      child:
+        age: {2024: 3, 2025: 3}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, student, child]
+    households:
+      household:
+        members: [claimant, student, child]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    adjusted_gross_income: 36_000
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    taxable_dependent_care_benefits: [0, 2_000, 0]
+
+- name: A box 1 wage total entered for 2024 alone doesn't count in the phaseout for 2025
+  # 90,000.02 - 1,000.08 + 0.05 = 88,999.99, one cent below the end of the
+  # phaseout. So the 200 of IRC 219(g)(2)(B) is left.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.08
+        irs_employment_income: {2024: 88_999.95}
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 200]
+    dependent_adjusted_gross_income: [0, 88_799.99]

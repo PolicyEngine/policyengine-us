@@ -1,13 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
     care_benefits_are_open,
     dependent_line_1e,
-)
-from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
-    _is_supplied,
 )
 
 # Gross income sources whose losses loss_ald deducts from gross income.
@@ -96,7 +94,7 @@ def amount_in_whole_cents(person, period, parameters, name):
     so a reform that changes the calculation keeps its own amount.
     """
     amount = np.round(np.float64(person(name, period)), 2)
-    if _is_supplied(person.simulation, name, period):
+    if has_input_for_period(person.simulation, name, period):
         return amount
 
     def total(names):

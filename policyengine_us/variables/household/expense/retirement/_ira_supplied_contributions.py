@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 IRA_CONTRIBUTION_VARIABLES = (
     "traditional_ira_contributions",
@@ -25,13 +26,14 @@ def _is_supplied(simulation, name, period):
 
 
 def supplied_amount(person, name, period):
-    """The values the caller set for ``name`` as an input, or ``None``.
+    """The values the caller set for ``name`` as an input for ``period``, or ``None``.
 
     This never runs a formula, so it can be read where the formula of ``name``
-    is still being calculated.
+    is still being calculated. An input for another period doesn't count: the
+    amount stored for this one can then come from a formula.
     """
     simulation = person.simulation
-    if not _is_supplied(simulation, name, period):
+    if not has_input_for_period(simulation, name, period):
         return None
     return simulation.get_array(name, period)
 
