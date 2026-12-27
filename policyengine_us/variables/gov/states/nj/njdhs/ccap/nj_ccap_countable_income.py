@@ -20,7 +20,8 @@ class nj_ccap_countable_income(Variable):
 def cents_range(amount, times=1):
     # Recover the yearly cents per person and source before any addition. From
     # $131,072, several whole cents can share one 32-bit number. So return the
-    # lowest and the highest cent that the stored amount can stand for.
+    # lowest and the highest cent that the stored amount can stand for. A cent
+    # exactly halfway to the next stored number counts on both sides.
     stored = amount.astype(np.float32)
     below = np.nextafter(stored, np.float32(-np.inf)).astype(np.float64)
     above = np.nextafter(stored, np.float32(np.inf)).astype(np.float64)
