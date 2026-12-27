@@ -115,7 +115,7 @@
     mo_mhf_parent_income_limit_monthly:
       2017-07: [0.2268364349, 0.2268364349, 0.2268364349]
 
-- name: Missouri keeps the calculated MHF limit for two people in July 2017
+- name: Missouri's MHF limit for two people is $309 in June 2017
   period: 2017
   absolute_error_margin: 0.0000001
   input:
@@ -127,9 +127,10 @@
     households:
       household: {members: [parent, child], state_code: MO}
   output:
-    # $241 + 5% of ($16,240 / 12) gives $308.67, rounded up to $309.
+    # $241 + 5% of ($16,240 / 12) gives $308.67, rounded up to $309, as in the
+    # table for April through June 2017. $309 x 12 / $16,240.
     mo_mhf_parent_income_limit_monthly:
-      2017-07: [0.2283251232, 0.2283251232]
+      2017-06: [0.2283251232, 0.2283251232]
 
 - name: Missouri uses $386 for three people through March 2018 and $388 in April
   period: 2018
