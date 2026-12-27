@@ -1,0 +1,21 @@
+description: Wisconsin counts these Schedule AD additions, which are part of Wisconsin adjusted gross income, in household income for the homestead credit.
+# Household income starts from Wisconsin adjusted gross income (Wis. Stat.
+# 71.52(6)), Form 1 line 7, which includes the Schedule AD additions. The
+# sources start from federal adjusted gross income, so the additions are
+# added here. Tax-exempt interest is already a source.
+metadata:
+  unit: list
+  period: year
+  label: Wisconsin homestead credit household income Schedule AD additions
+  reference:
+    - title: Wis. Stat. 71.52(6)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/viii/52/6
+    - title: 2021 Wisconsin Schedule H and H-EZ instructions, line 7
+      href: https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleH-inst.pdf#page=12
+    - title: 2026 Wisconsin Schedule H and H-EZ instructions, line 7
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=11
+
+values:
+  2021-01-01:
+    - form_4972_lumpsum_distributions
+    - wi_other_additions

@@ -1,0 +1,14 @@
+Source: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=5
+Selected tables transcribed from page 5 of the Division of Taxation's PDF.
+
+Property Tax Relief Credit – Income Ranges by Tax Year
+2025 income range | 1 person | 2 or more | 2026 income range | 1 person | 2 or more
+Less than $6,991 | 3% | 3% | Less than $7,106 | 3% | 3%
+$6,991 - $10,480 | 4% | 4% | $7,106 - $10,655 | 4% | 4%
+$10,481 - $13,970 | 5% | 5% | $10,656 - $14,205 | 5% | 5%
+$13,971 - $17,460 | 6% | 5% | $14,206 - $17,755 | 6% | 5%
+$17,461 - $40,730 | 6% | 6% | $17,756 - $41,425 | 6% | 6%
+
+Property Tax Relief Credit – Maximum Credit Amount by Tax Year
+2025 | 2026
+$700 | $715

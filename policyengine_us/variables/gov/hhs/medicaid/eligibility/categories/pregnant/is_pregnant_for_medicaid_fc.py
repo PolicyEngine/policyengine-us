@@ -12,7 +12,7 @@ class is_pregnant_for_medicaid_fc(Variable):
     reference = (
         # 42 CFR 435.116(b): pregnant women with household income at or below the
         # state's income standard.
-        "https://www.law.cornell.edu/cfr/text/42/435.116",
+        "https://www.ecfr.gov/current/title-42/section-435.116",
         # WIC § 15832(a)(1)(B): California's Medi-Cal Access Program covers
         # household income "above 208 percent" but "not exceed[ing] 317
         # percent" of the FPL (213% and 322% after the 5 percentage point MAGI
@@ -53,6 +53,8 @@ class is_pregnant_for_medicaid_fc(Variable):
             "ri_medicaid_postpartum_eligible", period.first_month
         ) & (coverage == coverage.possible_values.MEDICAID)
         return (
-            medicaid_income_eligible(person, period, parameters, income_limit)
+            medicaid_income_eligible(
+                person, period, parameters, income_limit, florida_category="pregnant"
+            )
             | ri_postpartum_eligible
         )

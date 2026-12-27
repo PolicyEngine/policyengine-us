@@ -1,5 +1,5 @@
 # ak_ccap_age_group: Person, Enum, MONTH
-# Age group boundaries (from age_group/months.yaml bracket parameter):
+# Age group boundaries before December 2026:
 #   0 months -> INFANT (index 0)
 #   13 months -> TODDLER (index 1)
 #   36 months -> PRESCHOOL (index 2)
@@ -115,3 +115,38 @@
         state_code: AK
   output:
     ak_ccap_age_group: SCHOOL_AGE
+
+- name: November 2026 uses the earlier toddler and school-age bands.
+  period: 2026-11
+  input:
+    people:
+      toddler:
+        age: {2026: 1.5}
+      school_age_child:
+        age: {2026: 5}
+    households:
+      household:
+        members: [toddler, school_age_child]
+        state_code: {2026: AK}
+  output:
+    ak_ccap_age_group: [TODDLER, SCHOOL_AGE]
+
+- name: December 2026 infant and preschool upper boundaries.
+  period: 2026-12
+  input:
+    people:
+      at_18_months:
+        age: {2026: 1.5}
+      at_19_months:
+        age: {2026: 1.5833333333333333}
+      at_71_months:
+        age: {2026: 5.916666666666667}
+      at_72_months:
+        age: {2026: 6}
+    households:
+      household:
+        members: [at_18_months, at_19_months, at_71_months, at_72_months]
+        state_code: {2026: AK}
+  output:
+    # 7 AAC 41.025(b)(1) and the adopted July 2026 schedule, page 5.
+    ak_ccap_age_group: [INFANT, TODDLER, PRESCHOOL, SCHOOL_AGE]

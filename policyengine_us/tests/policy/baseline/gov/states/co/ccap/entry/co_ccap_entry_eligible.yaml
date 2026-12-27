@@ -1,6 +1,7 @@
 - name: Income eligible, child age eligible, then entry eligible.
   period: 2023
   input:
+    state_code: CO
     co_ccap_entry_income_eligible: 
       2023-01: true
     co_ccap_eligible_children: 
@@ -12,6 +13,7 @@
 - name: Income ineligible, child age eligible, then entry ineligible.
   period: 2023
   input:
+    state_code: CO
     co_ccap_entry_income_eligible: 
       2023-01: false
     co_ccap_eligible_children: 
@@ -23,6 +25,7 @@
 - name: Income eligible, child age ineligible, then entry ineligible.
   period: 2023
   input:
+    state_code: CO
     co_ccap_entry_income_eligible: 
       2023-01: true
     co_ccap_eligible_children: 
@@ -34,6 +37,7 @@
 - name: Income ineligible, child age ineligible, then entry ineligible.
   period: 2023
   input:
+    state_code: CO
     co_ccap_entry_income_eligible: 
       2023-01: false
     co_ccap_eligible_children: 

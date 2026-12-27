@@ -4,8 +4,7 @@ description: Program eligibility or participation that entitles a household to t
 values:
   2022-01-01:
     - lifeline # fcc.gov/acp
-    - free_school_meals # 47 USC 1752(a)(6)(B)
-    - reduced_price_school_meals # 47 USC 1752(a)(6)(B)
+    - is_approved_for_free_or_reduced_price_school_meals # 47 USC 1752(a)(6)(B)
     - pell_grant # 47 USC 1752(a)(6)(C)
     # Also a broadband provider's existing low-income program.
     - wic # 47 USC 1752(a)(6)(E)

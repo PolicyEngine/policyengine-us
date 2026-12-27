@@ -1,0 +1,109 @@
+- name: Credits that can't be refunded are no reason to file
+  # Below the filing threshold there is no income tax for the credits to cancel.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income: 8_000
+        immigration_status: TPS
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [adult, child]
+        eitc: 2_700
+        refundable_ctc: 800
+        would_file_taxes_voluntarily: false
+  output:
+    tax_unit_is_required_to_file: false
+    filer_can_be_refunded_restricted_credits: false
+    eligible_for_refundable_credits: false
+    tax_unit_is_filer: false
+    income_tax_refundable_credits: 0
+
+- name: A qualified filer has the same reason to file as before
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income: 8_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [adult, child]
+        eitc: 2_700
+        refundable_ctc: 800
+        would_file_taxes_voluntarily: false
+  output:
+    tax_unit_is_required_to_file: false
+    filer_can_be_refunded_restricted_credits: true
+    eligible_for_refundable_credits: true
+    tax_unit_is_filer: true
+    income_tax_refundable_credits: 3_500
+
+- name: Credits that cancel self-employment tax are still a reason to file
+  # $1,130 of the $3,500 cancels the tax. The rest is denied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 30
+        immigration_status: TPS
+        self_employment_tax: 1_130
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [adult, child]
+        income_tax_before_refundable_credits: 0
+        eitc: 2_700
+        refundable_ctc: 800
+        would_file_taxes_voluntarily: false
+  output:
+    eligible_for_refundable_credits: true
+    refundable_credits_denied_by_immigration_status: 2_370
+
+- name: One qualified spouse on a joint return is enough
+  period: 2026
+  input:
+    people:
+      head:
+        age: 30
+        immigration_status: TPS
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        eitc: 600
+        refundable_ctc: 0
+  output:
+    filer_can_be_refunded_restricted_credits: true
+    eligible_for_refundable_credits: true
+
+- name: Before 2026 the filer's status doesn't matter
+  period: 2025
+  input:
+    people:
+      adult:
+        age: 30
+        immigration_status: TPS
+    tax_units:
+      tax_unit:
+        members: [adult]
+        eitc: 600
+        refundable_ctc: 0
+  output:
+    filer_can_be_refunded_restricted_credits: true
+    eligible_for_refundable_credits: true

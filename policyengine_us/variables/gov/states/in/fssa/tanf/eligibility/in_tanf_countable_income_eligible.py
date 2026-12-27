@@ -16,7 +16,11 @@ class in_tanf_countable_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.tanf.eligibility
-        countable = spm_unit("in_tanf_countable_income_for_eligibility", period)
+        # Amounts are stored in single precision. The one-third disregard can
+        # leave a fraction of a cent, so round to a tenth of a cent.
+        countable = np.round(
+            spm_unit("in_tanf_countable_income_for_eligibility", period), 3
+        )
         fpg = spm_unit("in_tanf_fpg", period)
 
         # Continuing/enrolled recipients: countable net income below 100% FPG
@@ -34,7 +38,7 @@ class in_tanf_countable_income_eligible(Variable):
         net_threshold = where(
             grant_rate > 0, maximum_grant * grant_rate, standard_of_need
         )
-        gross_income = spm_unit("in_tanf_gross_income", period)
+        gross_income = np.round(spm_unit("in_tanf_gross_income", period), 3)
         gross_threshold = spm_unit("in_tanf_initial_gross_income_standard", period)
         initial_eligible = (countable < net_threshold) & (
             gross_income < gross_threshold

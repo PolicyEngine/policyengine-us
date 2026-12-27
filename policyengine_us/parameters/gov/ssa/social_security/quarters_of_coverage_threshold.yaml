@@ -56,8 +56,8 @@ metadata:
   label: Quarter of coverage threshold
   reference:
     - title: 42 U.S.C. § 413(d)(2)
-      href: https://www.law.cornell.edu/uscode/text/42/413#d_2
+      href: https://uscode.house.gov/us/usc/t42/s413/#d-2
     - title: 20 CFR § 404.143
-      href: https://www.law.cornell.edu/cfr/text/20/404.143
+      href: https://www.ecfr.gov/current/title-20/section-404.143
     - title: Social Security Quarters of Coverage
       href: https://www.ssa.gov/OACT/COLA/QC.html

@@ -21,23 +21,9 @@ class nj_ctc(Variable):
 
         # Get amount per qualifying child based on taxable income.
         taxable_income = tax_unit("nj_taxable_income", period)
-        amount_per_qualifying_child = p.amount.calc(taxable_income)
+        amount_per_qualifying_child = p.amount.calc(taxable_income, right=True)
 
-        # Get the number of eligible children dependents. N.J.S.A. 54A:4-17.1
-        # counts each child who qualifies for the dependent exemption under
-        # 54A:3-1, which follows federal dependency, and a return on which the
-        # filer (or, if joint, either spouse) can be claimed as a dependent
-        # has no dependents (IRC 152(b)(1)).
-        # Publication 501 excepts a return whose would-be claimant files only
-        # for a refund.
-        person = tax_unit.members
-        age_eligible = person("age", period) < p.age_limit
-        filer_is_dependent = person.tax_unit(
-            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-        )
-        dependent = person("is_tax_unit_dependent", period) & ~filer_is_dependent
-        age_eligible_dependent = age_eligible & dependent
-        count_eligible = tax_unit.sum(age_eligible_dependent)
+        count_eligible = tax_unit("nj_ctc_qualifying_children", period)
 
         # Calculate total child tax credit
         return count_eligible * amount_per_qualifying_child

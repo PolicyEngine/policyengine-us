@@ -1,0 +1,83 @@
+# Texas FY 2024 full-benefit figures (MACPAC MACStats, December 2026, Exhibit 22),
+# projected to 2026 by (16,486 / 15,474) x (13,082 / 12,442) = 1.12020279:
+#   CHILD $4,894.28 -> $5,482.59;
+#   ADULT_PARENT_OR_PREGNANT $9,429.84 -> $10,563.33;
+#   ADULT_OTHER $8,713.97 x ($10,226.34 / $11,452.09) = $7,781.29 -> $8,716.62;
+#   DISABLED $33,308.39 x 0.89 = $29,644.47 -> $33,207.81.
+- name: Case 1, a premium axis leaves every point of a household calculation at the state price.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        medicaid_slcsp_cost_index: 100
+      child_without_premium:
+        age: 8
+        medicaid_slcsp_cost_index: 0
+    tax_units:
+      tax_unit: {members: [parent, child_without_premium]}
+    spm_units:
+      spm_unit: {members: [parent, child_without_premium]}
+    families:
+      family: {members: [parent, child_without_premium]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child_without_premium]}
+    households:
+      household: {members: [parent, child_without_premium], state_code: TX}
+    axes:
+      - - name: medicaid_slcsp_cost_index
+          count: 2
+          min: 100
+          max: 300
+          period: 2026
+          index: 0
+  output:
+    # Each axis point is its own household. Averaging the parent's premium over both
+    # points would give 100 / 200 = 0.5 and 300 / 200 = 1.5, not 1.
+    medicaid_slcsp_cost_index: [100, 0, 300, 0]
+    medicaid_slcsp_relative_cost_index: [1, 1, 1, 1]
+    medicaid_cost_if_enrolled: [10_563.33, 5_482.59, 10_563.33, 5_482.59]
+
+- name: Case 2, a supplied relative index scales the price in a household calculation, except for disabled enrollees.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      adult:
+        age: 40
+        medicaid_slcsp_relative_cost_index: 0.5
+      child:
+        age: 8
+        medicaid_slcsp_relative_cost_index: 1.5
+      disabled_adult:
+        age: 40
+        meets_ssi_disability_criteria: true
+        medicaid_slcsp_relative_cost_index: 1.5
+    tax_units:
+      tax_unit1: {members: [adult]}
+      tax_unit2: {members: [child]}
+      tax_unit3: {members: [disabled_adult]}
+    spm_units:
+      spm_unit1: {members: [adult]}
+      spm_unit2: {members: [child]}
+      spm_unit3: {members: [disabled_adult]}
+    families:
+      family1: {members: [adult]}
+      family2: {members: [child]}
+      family3: {members: [disabled_adult]}
+    marital_units:
+      marital_unit1: {members: [adult]}
+      marital_unit2: {members: [child]}
+      marital_unit3: {members: [disabled_adult]}
+    households:
+      household1: {members: [adult], state_code: TX}
+      household2: {members: [child], state_code: TX}
+      household3: {members: [disabled_adult], state_code: TX}
+  output:
+    # $8,716.62 x 0.5 = $4,358.31; $5,482.59 x 1.5 = $8,223.88. The disabled price
+    # ignores the index: $33,207.81, not x 1.5 = $49,811.72.
+    medicaid_cost_group: [ADULT_OTHER, CHILD, DISABLED]
+    medicaid_cost_if_enrolled: [4_358.31, 8_223.88, 33_207.81]

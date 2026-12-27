@@ -9,18 +9,18 @@ def create_medicare_and_investment_tax_increase() -> Reform:
         label = "Additional Medicare Tax"
         unit = USD
         documentation = (
-            "Additional Medicare Tax from Form 8959 (included in payrolltax)"
+            "Additional Medicare Tax (included in payrolltax). Like the baseline, "
+            "the reform uses Form 8959 wages and tips (line 4) and self-employment "
+            "income (line 8) for the head and spouse."
         )
 
         def formula(tax_unit, period, parameters):
             amc = parameters(period).gov.irs.payroll.medicare.additional
-            # Wage and self-employment income are taxed the same.
-            ELEMENTS = [
-                "payroll_tax_gross_wages",
-                "taxable_self_employment_income",
-            ]
-            # As in the baseline, only the head's and spouse's earnings.
-            wages_plus_se = tax_unit_non_dep_add(tax_unit, period, ELEMENTS)
+            wages = tax_unit("additional_medicare_tax_wages", period)
+            net_self_employment = tax_unit_non_dep_sum(
+                "taxable_self_employment_income", tax_unit, period
+            )
+            wages_plus_se = wages + net_self_employment
             exclusion = amc.exclusion[tax_unit("filing_status", period)]
             base = max_(0, wages_plus_se - exclusion)
             base_tax = amc.rate * base
@@ -70,15 +70,14 @@ def create_medicare_and_investment_tax_increase() -> Reform:
 def create_medicare_and_investment_tax_increase_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters,
+        period,
+        "gov.contrib.biden.budget_2025",
+        lambda p: (p.medicare.rate > 0) | (p.net_investment_income.rate > 0),
+    ):
         return create_medicare_and_investment_tax_increase()
-
-    p = parameters(period).gov.contrib.biden.budget_2025
-
-    if (p.medicare.rate > 0) | (p.net_investment_income.rate > 0):
-        return create_medicare_and_investment_tax_increase()
-    else:
-        return None
+    return None
 
 
 medicare_and_investment_tax_increase = (

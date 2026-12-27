@@ -56,15 +56,13 @@ def create_adjust_income_limit_and_min_children_by_filing_status() -> Reform:
 def create_adjust_income_limit_by_filing_status_and_eligibility_by_children_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters,
+        period,
+        "gov.contrib.local.nyc.stc.adjust_income_limit_by_filing_status_and_eligibility_by_children",
+    ):
         return create_adjust_income_limit_and_min_children_by_filing_status()
-
-    p = parameters(period).gov.contrib.local.nyc.stc
-
-    if p.adjust_income_limit_by_filing_status_and_eligibility_by_children:
-        return create_adjust_income_limit_and_min_children_by_filing_status()
-    else:
-        return None
+    return None
 
 
 adjust_income_limit_and_min_children_by_filing_status = (

@@ -1,0 +1,106 @@
+- name: Case 1, court-ordered alimony paid reduces taxable income, 2026.
+  # NJ-1040 line 32. Taxable income is $150,000 less the $20,000 deduction
+  # and the $1,000 personal exemption, $129,000 instead of $149,000. Tax:
+  # $6,091.05 instead of $7,365.05, $1,274 less (6.37% x $20,000).
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 150_000
+        alimony_expense: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_alimony_deduction: 20_000
+    nj_total_deductions: 20_000
+    nj_taxable_income: 129_000
+    nj_main_income_tax: 6_091.05
+
+- name: Case 2, no alimony paid, 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 150_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_alimony_deduction: 0
+    nj_taxable_income: 149_000
+    nj_main_income_tax: 7_365.05
+
+- name: Case 3, alimony under a 2020 divorce is deductible in New Jersey only.
+  # The federal deduction ends for instruments executed after 2018; N.J.S.A.
+  # 54A:3-2 has no such limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 80_000
+        alimony_expense: 12_000
+        divorce_year: 2020
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    alimony_expense_ald: 0
+    nj_alimony_deduction: 12_000
+
+- name: Case 4, joint filers add both spouses' payments; a dependent's are left out.
+  period: 2021
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 90_000
+        alimony_expense: 6_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 48
+        alimony_expense: 4_000
+      person3:
+        is_tax_unit_dependent: true
+        age: 20
+        alimony_expense: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NJ
+  output:
+    nj_alimony_deduction: 10_000

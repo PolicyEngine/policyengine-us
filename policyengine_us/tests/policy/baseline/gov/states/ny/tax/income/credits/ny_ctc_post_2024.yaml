@@ -221,3 +221,79 @@
     ny_ctc_post_2024_base: 1_000
     ny_ctc_post_2024_phase_out: 165  # 10 increments * 16.5% = $165
     ny_ctc_post_2024: 835  # $1,000 - $165
+
+- name: Unrelated dependent does not qualify
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 35
+        employment_income: 40_000
+      dependent:
+        age: 10
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NY
+  output:
+    ny_ctc_post_2024: 0
+    ny_ctc_post_2024_base: 0
+    ny_ctc_post_2024_eligible: false
+    ny_ctc: 0
+
+- name: Only the related toddler qualifies in a mixed household
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 35
+        employment_income: 40_000
+      toddler:
+        is_tax_unit_dependent: true
+        age: 2
+        is_related_to_head_or_spouse: true
+      dependent:
+        age: 10
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, toddler, dependent]
+    households:
+      household:
+        members: [filer, toddler, dependent]
+        state_code: NY
+  output:
+    ny_ctc_post_2024: 1_000
+    ny_ctc_post_2024_base: 1_000
+    ny_ctc_post_2024_eligible: true
+    ny_ctc: 1_000
+
+- name: Unrelated dependent does not qualify at the higher rate
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 35
+        employment_income: 40_000
+      dependent:
+        age: 10
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NY
+  output:
+    ny_ctc_post_2024: 0
+    ny_ctc_post_2024_base: 0
+    ny_ctc_post_2024_eligible: false
+    ny_ctc: 0

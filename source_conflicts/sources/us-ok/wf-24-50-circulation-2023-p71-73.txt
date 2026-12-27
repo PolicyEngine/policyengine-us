@@ -1,0 +1,141 @@
+Source: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2024-perms/24-50%20snap%20circulation.pdf#page=71
+Pages 71-73, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+PART 12. CATEGORICALLY ELIGIBLE HOUSEHOLDS
+340:50-11-111. Categorically eligible household
+Revised 5-22-20 10-2-23
+(a) Purpose. This Part includes the requirements for establishing categorically eligible
+households for the Supplemental Nutrition Assistance Program (SNAP), per Section
+273.2(j)(2) of Title 7 of the Code of Federal Regulations (7 C.F.R. § 273.2(j)).
+(b) Definitions. The following words and terms, when used in this Part, shall have the
+following meaning unless the context clearly indicates otherwise:
+(1) "Categorically eligible household" means any household:
+(A) as defined, per Oklahoma Administrative Code (OAC) 340:50-11-20, in which
+all members receive or are authorized to receive:
+(i) Temporary Assistance for Needy Families (TANF) cash assistance; or
+(ii) a combination of Supplemental Security Income (SSI) and TANF cash
+assistance;
+(B) in which all members receive or are authorized to receive SSI; or
+(C) in which members receive or are authorized to receive services through 2-1-1
+Oklahoma, except as excluded in (d)(f) of this Section.  1
+(2) "Authorized to receive" means the person was determined eligible for benefits
+and was notified of this determination even though if the benefits have not yet been
+received, authorized but not accessed, suspended or recouped, or not paid because
+they are less than a minimum amount.  2
+(c) Suspended, recouped, or benefit not issued. A household whose TANF or SSI
+benefits are suspended, recouped, or are less than the minimum amount paid retain
+categorical eligibility. When to classify categorically eligible households. Food
+benefit households are categorically eligible households upon certification unless the
+households meet the criteria defined in (f) of this Section. Households remain
+categorically eligible until the next certification.  3
+(d) Financial eligibility factors. When all household members meet categorical
+eligibility per (b)(1) of this Section, they do not have to meet either the gross or net income
+eligibility standards of SNAP. Income for the household must be verified to determine
+benefit allotment.
+(e) Non-financial eligibility factors.
+(1) All household members must meet the citizenship requirements per OAC
+340:50-5-67. If a person's status as a United States (U.S.) citizen or non-citizen
+national is questionable and was verified for another program, the worker accepts
+participation in that program as proof of citizenship or lawful alien status.
+(2) Aliens who are otherwise ineligible for food benefits are not automatically eligible
+for food benefits because they receive Supplemental Security Income (SSI). The
+citizenship requirements supersede the categorical eligibility requirements.  4
+(3) A categorically eligible household receiving SSI or Temporary Assistance for
+Needy Families is considered as having met the Social Security number (SSN)
+information, sponsored alien information, and residency requirements for food benefit
+purposes.  5
+
+71
+
+(f) Non-categorical households. Non-categorical households are subject to income
+limits per OAC 340:50-9-1(b). A household is not classified as a categorically eligible
+household, per 7 C.F.R. § 273.2(j)(2)(vii):
+(1) the first time the household applies after SNAP benefits close because of
+substantial lottery and gambling winning, per 7 C.F.R. § 273.11(r), OAC 340-50-7-1,
+and 340:50-9-5(j);
+(2) when any household member is disqualified for an intentional program violation,
+per 7 C.F.R. § 273.16 and OAC 340:50-15-25;
+(3) when any household member is disqualified for being a fleeing felon or probation
+or parole violator, per 7 C.F.R. § 273.11(n);
+(4) when any household member is disqualified for being convicted of certain crimes
+as an adult after February 7, 2014, and is not in compliance with the terms of the
+sentence or the restrictions under 7 C.F.R. § 273.11(n), per 7 C.F.R. § 273.11(s); or
+(5) the head of household is disqualified for failing to comply with work requirements
+per OAC 340:50-5-85 through 340:50-5-89. Refer to OAC 340:50-3-1(b)(2) for head
+of household information.
+(g) Excluded individuals from non-categorical households. When a household is
+otherwise categorically eligible, individuals excluded from the household, per 7 C.F.R. §
+273.2(j)(2)(ix), include:
+(1) an ineligible alien, per 7 C.F.R § 273.4 and OAC 340:50-5-67(c);
+(2) an ineligible student, per 7 C.F.R. § 273.5 and OAC 340:50-5-45;
+(3) a resident of an institution that is not exempt, per 7 C.F.R. § 273.1(b)(7)(vi) and
+OAC 340:50-5-7.1; or
+(4) an individual failing to comply with a work requirement, per OAC 340:50-5-85
+through OAC 340:50-5-89.
+INSTRUCTIONS TO STAFF 340:50-11-111
+Revised 9-15-17 10-2-23
+1. Households that include household members that do not receive Supplemental
+Security Income or Temporary Assistance for Needy Families cash assistance
+are required to meet the income guidelines per Oklahoma Department of Human
+Services Appendix C-3, Maximum Food Benefit Allotments and Standards for
+Income and Deductions, Table 1 through Table 3.
+2. When approved for food benefits, the certification notice advises households
+they are authorized to receive services through 2-1-1 Oklahoma, which has a
+130 percent gross income standard.
+3. Prior to denying or closing food benefits, the worker must document in the
+Family Assistance/Client Services (FACS) Case Notes when the client is not
+categorically eligible.
+4. Refer to Oklahoma Administrative Code (OAC) 340:50-5-67.
+35. Households categorically eligible because they receive or are authorized to
+receive services through 2-1-1 Oklahoma are subject to rules in Subchapter 5
+regarding Social Security numbers (SSN), sponsored alien information, and
+residency requirements.
+(1) For SSN information refer to OAC 340:50-5-68.
+(2) For sponsored alien information, refer to OAC 340:50-5-49.
+
+72
+
+(3) For residency requirements, refer to OAC 340:50-5-66.
+340:50-11-112. When to classify categorically eligible households [REVOKED]
+Revised 6-1-1110-2-23
+Food benefit households are immediately classified as categorically eligible
+households unless the households meet the criteria defined at OAC 340:50-11-111(d) for
+ineligible households.  1
+INSTRUCTIONS TO STAFF 340:50-11-112 [REVOKED]
+Revised 6-1-0910-2-23
+1. Prior to denying or closing food benefits, the worker must document in the
+Family Assistance/Client Services (FACS) Case Notes why the client is not
+categorically eligible.
+340:50-11-113. Financial eligibility factors [REVOKED]
+Revised 9-15-1710-2-23
+(a) When all household members meet categorical eligibility per Oklahoma Administrative
+Code (OAC) 340:50-11-111(b)(1)(A) through (B), they are not subject to income limits of
+the Supplemental Nutrition Assistance Program (SNAP). Income for the household must
+be verified.
+(b) Households authorized to receive services through 2-1-1 Oklahoma are subject to the
+income limits per OAC 340:50-9-1(b) and the applicable table of the Oklahoma
+Department of Human Services Appendix C-3, Maximum Food Benefit Allotments and
+Standards for Income and Deductions when they are not pure SSI and/or TANF
+households).
+(c) Households with a person who is determined to have an intentional program violation
+in SNAP are subject to income limits per OAC 340:50-9-1(b) and the applicable table of
+Appendix C-3.
+340:50-11-114. Non-financial eligibility factors [REVOKED]
+Revised 6-1-0910-2-23
+(a) All household members must meet the citizenship requirements per OAC 340:50-5-67.
+If a person's status as a United States (U.S.) citizen or non-citizen national is questionable
+and was verified for another program, the worker accepts participation in that program as
+proof of citizenship or lawful alien status.
+(b) Aliens who are otherwise ineligible for food benefits are not automatically eligible for
+food benefits because they receive Supplemental Security Income (SSI). The citizenship
+requirements supersede the categorical eligibility requirements.  1
+(c) A categorically eligible household receiving SSI or Temporary Assistance for Needy
+Families is considered as having met the Social Security number (SSN) information,
+sponsored alien information, and residency requirements for food benefit purposes.  2
+INSTRUCTIONS TO STAFF 340:50-11-114 [REVOKED]
+Revised 9-15-1710-2-23
+1. Refer to Okahome Administrative Code (OAC) 340:50-5-67.
+
+73
+
+

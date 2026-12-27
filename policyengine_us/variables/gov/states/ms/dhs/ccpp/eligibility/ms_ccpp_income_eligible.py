@@ -7,11 +7,26 @@ class ms_ccpp_income_eligible(Variable):
     label = "Eligible for Mississippi CCPP based on income"
     definition_period = MONTH
     defined_for = StateCode.MS
-    reference = "https://www.mdhs.ms.gov/wp-content/uploads/2026/01/CCPP-Policy-Manual_Final_1142025.pdf#page=25"
+    reference = (
+        "https://www.mdhs.ms.gov/wp-content/uploads/2026/01/CCPP-Policy-Manual_Final_1142025.pdf#page=25",
+        "https://www.mdhs.ms.gov/wp-content/uploads/2026/10/2027-Copayment-Chart.pdf#page=3",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.income
-        countable_income = spm_unit("ms_ccpp_countable_income", period)
-        # hhs_smi is annual; reading it with the monthly period auto-converts.
-        monthly_smi = spm_unit("hhs_smi", period)
+        countable_income = spm_unit("ms_ccpp_countable_income", period).astype(
+            np.float32
+        )
+        monthly_smi = spm_unit("ms_ccpp_smi", period).astype(np.float32)
         return countable_income <= monthly_smi * p.smi_rate
+
+    def formula_2026_10_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ms.dhs.ccpp.income
+        cents_per_monthly_dollar = MONTHS_IN_YEAR * 100
+        income_cents = np.rint(
+            spm_unit("ms_ccpp_countable_income", period) * cents_per_monthly_dollar
+        )
+        smi_cents = np.rint(spm_unit("ms_ccpp_smi", period) * cents_per_monthly_dollar)
+        # The chart rounds half cents up, including the size-eight ceiling.
+        limit_cents = np.floor(smi_cents * p.smi_rate + 0.5)
+        return income_cents <= limit_cents

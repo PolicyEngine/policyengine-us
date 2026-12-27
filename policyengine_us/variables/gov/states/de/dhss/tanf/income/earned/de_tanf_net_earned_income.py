@@ -17,7 +17,7 @@ class de_tanf_net_earned_income(Variable):
         # Per DSSM 4008 / State Plan Exhibit 1 Step 2 (Applicant Eligibility):
         # Gross earned - $90 work expense - childcare
         # NOTE: $30+1/3 disregard is NOT applied here - only in benefit calc
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = add(spm_unit, period, ["de_tanf_gross_earned_income"])
         work_expense = spm_unit("de_tanf_earned_income_deduction", period)
         dependent_care = spm_unit("de_tanf_dependent_care_deduction", period)
         return max_(gross_earned - work_expense - dependent_care, 0)

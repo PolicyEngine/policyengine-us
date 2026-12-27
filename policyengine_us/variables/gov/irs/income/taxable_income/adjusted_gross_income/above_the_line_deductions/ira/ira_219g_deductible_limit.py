@@ -8,7 +8,7 @@ class ira_219g_deductible_limit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/219#g",
+        "https://uscode.house.gov/us/usc/t26/s219/#g",
         "https://www.irs.gov/publications/p590a",
     )
 

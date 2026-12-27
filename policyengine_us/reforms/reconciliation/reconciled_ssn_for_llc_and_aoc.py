@@ -88,16 +88,13 @@ def create_reconciled_ssn_for_llc_and_aoc() -> Reform:
         entity = Person
         definition_period = YEAR
         label = "Person meets LLC and AOC identification requirements"
-        reference = "https://docs.house.gov/meetings/WM/WM00/20250513/118260/BILLS-119CommitteePrintih.pdf#page=4"
+        # Section 112106(a), new section 25A(g)(1)(A) and (C). PDF pages 336-337.
+        reference = "https://docs.house.gov/meetings/WM/WM00/20250513/118260/BILLS-119-CommitteePrint-S001195-Amdt-1.pdf#page=336"
 
         def formula(person, period, parameters):
-            ssn_card_type = person("ssn_card_type", period)
-            ssn_card_types = ssn_card_type.possible_values
-            citizen = ssn_card_type == ssn_card_types.CITIZEN
-            non_citizen_valid_ead = (
-                ssn_card_type == ssn_card_types.NON_CITIZEN_VALID_EAD
-            )
-            return citizen | non_citizen_valid_ead
+            # The bill gives "social security number" the meaning it has in
+            # section 24(h)(7).
+            return person("has_ssn_valid_for_work", period)
 
     class reform(Reform):
         def apply(self):

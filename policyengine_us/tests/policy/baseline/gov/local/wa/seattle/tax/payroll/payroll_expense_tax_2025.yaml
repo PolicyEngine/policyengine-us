@@ -1,0 +1,45 @@
+- name: Case 1, 2024 payroll at the 2025 exemption threshold triggers tax.
+  period: 2025
+  input:
+    state_code: WA
+    employer_total_wa_seattle_payroll_expense_prior_year_total: 8_837_302
+    employer_total_wa_seattle_payroll_expense_current_year_total: 9_074_409
+    employer_total_wa_seattle_payroll_expense_lower_band_taxable_payroll: 1_000_000
+  output:
+    # Prior payroll meets Seattle's $8,837,302 cutoff. Current payroll
+    # falls in the first tier, so $1,000,000 * 0.746% = $7,460.
+    wa_seattle_total_payroll_expense_tax: 7_460
+
+- name: Case 2, both compensation bands enter the middle payroll tier.
+  period: 2025
+  input:
+    state_code: WA
+    employer_total_wa_seattle_payroll_expense_prior_year_total: 9_074_409
+    employer_total_wa_seattle_payroll_expense_current_year_total: 126_247_176
+    employer_total_wa_seattle_payroll_expense_lower_band_taxable_payroll: 1_000_000
+    employer_total_wa_seattle_payroll_expense_upper_band_taxable_payroll: 1_000_000
+  output:
+    # $1,000,000 * 0.746% + $1,000,000 * 2.024% = $27,700.
+    wa_seattle_total_payroll_expense_tax: 27_700
+
+- name: Case 3, lower-band payroll enters the top payroll tier.
+  period: 2025
+  input:
+    state_code: WA
+    employer_total_wa_seattle_payroll_expense_prior_year_total: 9_074_409
+    employer_total_wa_seattle_payroll_expense_current_year_total: 1_262_471_758
+    employer_total_wa_seattle_payroll_expense_lower_band_taxable_payroll: 1_000_000
+  output:
+    # $1,000,000 * 1.492% = $14,920.
+    wa_seattle_total_payroll_expense_tax: 14_920
+
+- name: Case 4, upper-band payroll enters the top payroll tier.
+  period: 2025
+  input:
+    state_code: WA
+    employer_total_wa_seattle_payroll_expense_prior_year_total: 9_074_409
+    employer_total_wa_seattle_payroll_expense_current_year_total: 1_262_471_758
+    employer_total_wa_seattle_payroll_expense_upper_band_taxable_payroll: 1_000_000
+  output:
+    # $1,000,000 * 2.557% = $25,570.
+    wa_seattle_total_payroll_expense_tax: 25_570

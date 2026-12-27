@@ -1,8 +1,9 @@
 description: HUD adjusted income elderly or disabled deduction
 values:
   2001-01-19: 400
-  # HOTMA final rule effective date; universal mandatory PHA compliance
-  # followed on 2025-07-01 (Notice PIH 2024-38).
+  # HOTMA final rule effective date. PHAs outside Moving to Work that do not
+  # use HUD's Family Reporting Software must comply by 2027-01-01, and HUD has
+  # yet to set the date for the others (Notice PIH 2026-15).
   2024-01-01: 525
   # HUD CY2026 inflationary adjustment (CPI-W, rounded down to a $25 multiple).
   2026-01-01: 550
@@ -12,6 +13,8 @@ metadata:
   label: HUD elderly or disabled deduction
   reference:
     - title: 24 CFR § 5.611(a)(2) - Adjusted income.
-      href: https://www.law.cornell.edu/cfr/text/24/5.611#a_2
+      href: https://www.ecfr.gov/current/title-24/section-5.611#p-5.611(a)(2)
+    - title: HUD Notice PIH 2026-15, Appendix A - HOTMA compliance dates
+      href: https://www.hud.gov/sites/dfiles/hudclips/documents/PIH-2026-15.pdf#page=5
     - title: HUD CY2026 Inflation-Adjusted Values (Table 1)
       href: https://www.huduser.gov/portal/sites/default/files/datasets/inflationary-adjustments/CY2026-Revised-Amounts-And-Passbook-Rate.pdf#page=2

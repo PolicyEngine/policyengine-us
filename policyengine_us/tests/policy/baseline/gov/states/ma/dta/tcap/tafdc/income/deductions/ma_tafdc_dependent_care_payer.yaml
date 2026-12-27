@@ -106,3 +106,34 @@
         state_code: MA
   output:
     ma_tafdc_dependent_care_payer: [true, false, false]
+
+- name: Roomer income does not count toward the payer ranking
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 30
+        roomer_income: 24_000
+      parent2:
+        age: 30
+        employment_income_before_lsr: 6_000
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    marital_units:
+      marital_unit:
+        members: [parent1, parent2]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: MA
+  output:
+    # 106 CMR 704.275(B)(3): the deduction is not applied to roomer income.
+    # parent1 has $1,500 a month of net roomer income and no other earnings;
+    # parent2 has $500 a month of wages, so parent2 pays.
+    ma_tafdc_dependent_care_payer: [false, true, false]

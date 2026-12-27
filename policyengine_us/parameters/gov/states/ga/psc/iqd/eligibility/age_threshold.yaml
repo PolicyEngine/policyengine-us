@@ -1,0 +1,13 @@
+description: Georgia Power limits the senior qualification to customers at or above this age under the Income-Qualified Discount program.
+values:
+  2024-05-01: 65
+
+metadata:
+  unit: year
+  period: year
+  label: Georgia Power IQD senior age threshold
+  reference:
+    - title: 'Georgia Power Electric Service Tariff, Income Qualified Discount Service Rider Schedule "IQD-1", Applicability, qualification (a)'
+      href: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf
+    - title: Georgia Power, Income-Qualified Discount, Customer Eligibility
+      href: https://www.georgiapower.com/residential/assistance/income-qualified-discount.html

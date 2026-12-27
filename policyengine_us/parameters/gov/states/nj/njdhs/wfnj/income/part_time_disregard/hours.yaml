@@ -1,0 +1,12 @@
+description: New Jersey applies the part-time earned income disregard under the Work First New Jersey program to people who work fewer than this number of hours a week.
+
+values:
+  2015-01-01: 20
+
+metadata:
+  unit: hour
+  period: week
+  label: New Jersey WFNJ part-time disregard weekly hours threshold
+  reference:
+    - title: N.J.A.C. 10:90-3.8(b) - Earned income disregards
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=95

@@ -1,0 +1,14 @@
+description: Texas divides covered wages in the highest base period quarter by this amount to calculate the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  1993-09-01: 25
+
+metadata:
+  unit: /1
+  period: week
+  label: Texas UI weekly benefit divisor
+  reference:
+    - title: Tex. Labor Code § 207.002(a)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.002
+    - title: TWC Unemployment Benefits Handbook
+      href: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11

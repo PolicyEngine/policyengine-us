@@ -15,6 +15,7 @@ values:
   2024-01-01: 0.011
   2025-01-01: 0.012
   2026-01-01: 0.013
+  2027-01-01: 0.014
 
 metadata:
   period: year
@@ -31,7 +32,7 @@ metadata:
       href: https://web.archive.org/web/20181221225340/https://www.edd.ca.gov/pdf_pub_ctr/de3395.pdf#page=1
     - title: EDD, Tax Rates, Wage Limits, and Value of Meals and Lodging (DE 3395 Rev. 69 (1-26)), SDI Tax % column, 2019-2026
       href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de3395.pdf#page=1
-    - title: EDD, Contribution Rates, Withholding Schedules, and Meals and Lodging Values (SDI withholding rates, 2023-2026)
+    - title: EDD, Contribution Rates, Withholding Schedules, and Meals and Lodging Values (SDI withholding rates, 2024-2027)
       href: https://edd.ca.gov/en/payroll_taxes/rates_and_withholding
     - title: 2026 California Payroll Taxes (DE 201)
       href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de201.pdf#page=1

@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.mt.dphhs.liheap.eligibility._application import (
+    application_months,
+    heating_season,
+)
 
 
 class mt_liheap_multiplier(Variable):
@@ -22,22 +26,9 @@ class mt_liheap_multiplier(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mt.dphhs.liheap
         size = spm_unit("mt_liheap_household_size", period)
         state_group = spm_unit.household("state_group_str", period)
-        guideline = fpg(
-            max_(size, 1),
-            state_group,
-            period,
-            parameters,
-            year_lag=p.eligibility.fpg_year_lag,
-        )
         income = spm_unit("mt_liheap_benefit_income", period)
-        # The manual's examples round the poverty ratio to a whole percent
-        # (59% and 71% in the 2025-2026 edition). The tables print the top band
-        # as >201% after 176-200%; a household at exactly 201% takes the top
-        # band.
-        percent = np.floor(100 * income / guideline + 0.5)
         # Categorically eligible households above the income limit receive
         # the lowest multiplier (manual section 3.11; FY2026 plan item 1.6).
         categorical = spm_unit("mt_liheap_categorical_eligibility", period)
@@ -47,10 +38,23 @@ class mt_liheap_multiplier(Variable):
         # Each county belongs to one sub-grantee district; an unknown or
         # non-Montana county matches none and returns zero.
         county = spm_unit.household("county_str", period)
-        multiplier = 0
-        for district in p.payment.district:
-            scale = p.payment.multiplier[district]
-            band = where(over_limit, scale.thresholds[-1], percent)
-            in_district = np.isin(county, p.payment.district[district])
-            multiplier = multiplier + where(in_district, scale.calc(band), 0)
+        multiplier = spm_unit.empty_array()
+        for applies, application in application_months(spm_unit, period):
+            season = heating_season(application)
+            p = parameters(season).gov.states.mt.dphhs.liheap
+            guideline = fpg(
+                max_(size, 1),
+                state_group,
+                season,
+                parameters,
+                year_lag=p.eligibility.fpg_year_lag,
+            )
+            # The manual rounds the poverty ratio to a whole percent.
+            # A household at exactly 201% takes the top band.
+            percent = np.floor(100 * income / guideline + 0.5)
+            for district in p.payment.district:
+                scale = p.payment.multiplier[district]
+                band = where(over_limit, scale.thresholds[-1], percent)
+                in_district = np.isin(county, p.payment.district[district])
+                multiplier += where(applies & in_district, scale.calc(band), 0)
         return multiplier

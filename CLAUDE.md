@@ -61,6 +61,8 @@ CI time and memory are part of test design. Full model construction, parameter-t
 - **Preserve memory isolation.** Keep heavy groups in separate, sequential processes on the existing runner. Passing individually does not establish that groups fit together in one process or in parallel. Leave headroom for the runner and future growth; never treat a run just below the memory limit as a safe budget.
 - **Do not delete distinct coverage to improve timing.** Preserve essential Core/data compatibility, reform, cache, and isolation tests. Before consolidating tests, compare their setup, operation order, branching, and mutable state as well as their assertions. Identical assertions can protect different behaviors. For changes that only move or delete existing cases, verify the retained contents and collection/routing statically rather than rerunning tests.
 
+`rules/registry.toml` lists the source checks in `policyengine_us/tests/code_health` and the formula rules that country packages share. After you edit a formula, run `uv run policyengine-core check-formulas --base-ref origin/main` (`upstream/main` in a fork), which compares your branch with `main`. If it reports a new finding, use the form that its message names. If no accepted form fits, add an `[[include.exception]]` row with the reason to `rules/registry.toml` in the same pull request. A new test file in `policyengine_us/tests/code_health` needs a `[[rule]]` there too.
+
 ## GitHub Workflow
 - **Default branch is `main`, NOT `master`.** Base new work on `main`:
   `git fetch upstream main && git checkout -b <branch> upstream/main`. A personal
@@ -68,6 +70,16 @@ CI time and memory are part of test design. Full model construction, parameter-t
   silently land you on an ancient commit (e.g. a 1.44.x-era tree missing recent
   contribs), so always branch from `upstream/main` (or `origin/main` when the fork
   is current). Note the upstream remote uses `main` and has no `master` ref.
+- **A draft runs a short set of tests, and a ready pull request runs all of them.**
+  A draft's only tests are `Draft checks`: the dependency lock, formatting, the
+  rules registry, the shared formula rules, the changelog entry and some tests for
+  the changed files. Mark the pull request ready to get the full tests, and merge
+  only when the latest `Pull request` run at the head commit succeeded. Green
+  `Draft checks` don't count. Leave time between a push and marking it ready, in
+  either order, until GitHub lists the first one's checks: seconds apart, one run can
+  cancel the other. If the head commit's run was skipped, cancelled or never started,
+  turn the pull request back into a draft and mark it ready again. See
+  CONTRIBUTING.md#drafts-and-the-full-tests.
 - Checkout a PR: `gh pr checkout [PR-NUMBER]`
 - View PR list: `gh pr list`
 - View PR details: `gh pr view [PR-NUMBER]`
@@ -112,6 +124,7 @@ changelog.d/medicaid-ce-exclusions.md
 - Program takeup is assigned during microdata construction, not simulation time
   - Changes to takeup parameters (SNAP, EITC, etc.) have no effect in the web app
   - These parameters should include `economy: false` in their metadata
+- Assign stochastic inputs such as the unemployment compensation start month during dataset construction. Store the draw as an input and have formulas compare against it. Seeding and hashing entity IDs are engine-time draws. `tests/code_health/test_no_engine_time_randomness.py` checks for recognized draw, sample and entity-hash patterns outside reviewed exemptions and a shrinking list of transitional draws.
 - **Labor Supply Response & Negative Earnings**: Use `max_(earnings, 0)` to prevent sign flips. Negative total earnings should result in zero labor supply responses.
 
 ## Program registry (programs.yaml)

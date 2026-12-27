@@ -1,0 +1,15 @@
+description: These states ignore a small excess over the gross income limit under the Supplemental Nutrition Assistance Program.
+values:
+  2005-01-01:
+    # "A household subject to the gross income eligibility standard is
+    # ineligible if gross income exceeds the limit by one dollar or more." The
+    # page calls the 200 percent limit for broad-based categorical eligibility a
+    # gross income eligibility standard too, so this covers both limits.
+    - LA
+metadata:
+  unit: list
+  period: month
+  label: States ignoring a small excess over the SNAP gross income limit
+  reference:
+    - title: Louisiana Family Support policy manual, B-640-SNAP, Gross Income Eligibility Standard, October 1, 2026
+      href: https://public.powerdms.com/LADCFS/documents/399187#page=1

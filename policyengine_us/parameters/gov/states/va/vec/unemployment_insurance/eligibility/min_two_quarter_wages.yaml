@@ -1,0 +1,22 @@
+description: Virginia requires at least this amount of combined wages in the two highest base-period quarters under the Unemployment Insurance program.
+documentation: >-
+  Candidate us-va:ui-two-quarter-wage-minimum. The July 9, 2026 VEC
+  briefing to the Commission on Unemployment Compensation (PDF page 4)
+  describes a per-quarter minimum. Code of Virginia §§ 60.2-602 and
+  60.2-612(A)(1) specify a combined minimum, which the VEC benefit
+  estimator and claimant FAQ also apply.
+values:
+  2026-01-01: 3_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Virginia UI minimum two-quarter wages
+  reference:
+    - title: Code of Virginia § 60.2-612(A)(1)
+      href: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-612/
+    - title: "2026 Virginia Acts of Assembly, Chapter 774, § 60.2-602(C) and (D) #page 41,60"
+      href: https://lis.blob.core.windows.net/files/1222686.PDF#page=41
+    - title: Virginia Employment Commission, How are my benefits computed?
+      href: https://vec.virginia.gov/FAQs/unemployment/how-are-my-benefits-computed
+    - title: Virginia Employment Commission, July 9, 2026 Commission on Unemployment Compensation briefing
+      href: https://lis.blob.core.windows.net/files/1228473.PDF#page=4
