@@ -207,3 +207,46 @@
     # spouse test pairs the head and spouse alone, so neither spouse has it.
     mn_msa_payment_category:
       [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_ALONE]
+
+- name: A pre-1994 couple uses the January 2026 shared rate and the living-alone category with a waiver.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        mn_msa_living_arrangement:
+          2023-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2025-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2025-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2026-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2026-02: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+        mn_msa_hcbs_waiver_eligible: {2026-02: true}
+      person2:
+        mn_msa_living_arrangement:
+          2023-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2025-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2025-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2026-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2026-02: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2023: MN, 2024: MN, 2025: MN, 2026: MN}
+  output:
+    # The ordinary shared standard applies when the 2025 shared amount is unavailable.
+    # The $1,321 grandfathered standard applies in January. The waiver
+    # selects the $1,582 standard under subdivision 2 in February.
+    mn_msa_payment_category:
+      2023-12: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+      2024-01: [COUPLE_LIVING_WITH_OTHERS_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
+      2024-12: [COUPLE_LIVING_WITH_OTHERS_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
+      2025-01: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+      2025-12: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+      2026-01: [COUPLE_LIVING_WITH_OTHERS_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
+      2026-02: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]

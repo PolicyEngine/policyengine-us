@@ -223,3 +223,309 @@
     adjusted_gross_income: 100_000
   output:
     mn_public_pension_subtraction: 27_690
+
+- name: A pension with no coverage entry retains the full cap
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+  output:
+    # min(30,000, 13,540) = 13,540.
+    mn_public_pension_subtraction: 13_540
+
+- name: A fully coordinated or FERS pension earns no subtraction
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 30_000
+  output:
+    # 30,000 - 30,000 = 0.
+    mn_public_pension_subtraction: 0
+
+- name: Qualified pension one cent above the single cap
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 16_459.99
+  output:
+    # min(30,000 - 16,459.99, 13,540) = 13,540.
+    mn_public_pension_subtraction: 13_540
+
+- name: Qualified pension at the single cap
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 16_460
+  output:
+    # min(30,000 - 16,460, 13,540) = 13,540.
+    mn_public_pension_subtraction: 13_540
+
+- name: Qualified pension one cent below the single cap
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 16_460.01
+  output:
+    # min(30,000 - 16,460.01, 13,540) = 13,539.99.
+    mn_public_pension_subtraction: 13_539.99
+
+- name: Basic membership for 48 of 384 months in the M1QPEN example
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 10_000
+    taxable_public_pension_income_from_ss_covered_service: 8_750
+  output:
+    # 10,000 x 48 / 384 = 1,250.
+    mn_public_pension_subtraction: 1_250
+
+- name: Basic membership for 48 of 384 months one cent below the AGI threshold
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 84_489.99
+    taxable_public_pension_income: 10_000
+    taxable_public_pension_income_from_ss_covered_service: 8_750
+  output:
+    # 10,000 x 48 / 384 = 1,250.
+    mn_public_pension_subtraction: 1_250
+
+- name: Basic membership for 48 of 384 months at the AGI threshold
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 84_490
+    taxable_public_pension_income: 10_000
+    taxable_public_pension_income_from_ss_covered_service: 8_750
+  output:
+    # 10,000 x 48 / 384 = 1,250.
+    mn_public_pension_subtraction: 1_250
+
+- name: Basic membership for 48 of 384 months one cent above the AGI threshold
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 84_490.01
+    taxable_public_pension_income: 10_000
+    taxable_public_pension_income_from_ss_covered_service: 8_750
+  output:
+    # 10,000 x 48 / 384 = 1,250. One started $2,000 step leaves 1,250 x 90% = 1,125.
+    mn_public_pension_subtraction: 1_125
+
+- name: Coverage above the pension stops at zero
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 40_000
+  output:
+    # max(30,000 - 40,000, 0) = 0.
+    mn_public_pension_subtraction: 0
+
+- name: Negative coverage leaves the whole pension eligible
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: -5_000
+  output:
+    # 30,000 - max(-5,000, 0) = 30,000 before the cap.
+    mn_public_pension_subtraction: 13_540
+    mn_qualified_public_pension_income: 30_000
+
+- name: First year with one cent above the cap
+  period: 2023
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 17_499.99
+  output:
+    # min(30,000 - 17,499.99, 12,500).
+    mn_public_pension_subtraction: 12_500
+
+- name: First year with exactly the cap
+  period: 2023
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 17_500
+  output:
+    # min(30,000 - 17,500, 12,500).
+    mn_public_pension_subtraction: 12_500
+
+- name: First year with one cent below the cap
+  period: 2023
+  absolute_error_margin: 0.002
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 17_500.01
+  output:
+    # min(30,000 - 17,500.01, 12,500).
+    mn_public_pension_subtraction: 12_499.99
+
+- name: First year with a fully covered pension
+  period: 2023
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 30_000
+  output:
+    # min(30,000 - 30,000, 12,500) = 0, leaving all 30,000 in AMT income.
+    mn_public_pension_subtraction: 0
+    mn_amt_taxable_income: 30_000
+
+- name: AMT before the subtraction with coverage
+  period: 2022
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 30_000
+  output:
+    # No subtraction yet, so AMT income = AGI = 30,000.
+    mn_amt_taxable_income: 30_000
+
+- name: AMT before the subtraction without a coverage entry
+  period: 2022
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    taxable_public_pension_income: 30_000
+  output:
+    # No subtraction yet, so AMT income = AGI = 30,000.
+    mn_amt_taxable_income: 30_000
+
+- name: A federal retiree awaiting Social Security in 2024 reports no covered amount
+  period: 2024
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+  output:
+    # No concurrent receipt, so min(30,000, 13,170) = 13,170.
+    mn_public_pension_subtraction: 13_170
+
+- name: Former basic county correctional officer awaiting Social Security in 2024
+  period: 2024
+  input:
+    state_code: MN
+    age: 57
+    taxable_public_pension_income: 24_000
+  output:
+    # No Social Security payments for this service, so the full pension qualifies.
+    mn_public_pension_subtraction: 13_170
+
+- name: Former basic county correctional officer awaiting Social Security in 2025
+  period: 2025
+  input:
+    state_code: MN
+    age: 58
+    taxable_public_pension_income: 24_000
+    # Of 240 months, 48 were basic. The covered share is 24,000 * 192 / 240.
+    taxable_public_pension_income_from_ss_covered_service: 19_200
+  output:
+    mn_public_pension_subtraction: 4_800
+
+- name: A never-basic coordinated member reports coverage even in 2024
+  period: 2024
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 60_000
+    taxable_public_pension_income: 30_000
+    taxable_public_pension_income_from_ss_covered_service: 30_000
+  output:
+    # 30,000 - 30,000 = 0 under the former basic member test.
+    mn_public_pension_subtraction: 0
+
+- name: Excess coverage cannot reduce the other spouse's pension
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        taxable_public_pension_income: 10_000
+        taxable_public_pension_income_from_ss_covered_service: 40_000
+      spouse:
+        is_tax_unit_spouse: true
+        taxable_public_pension_income: 10_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 100_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # max(10,000 - 40,000, 0) + 10,000 = 10,000, below 27,080.
+    mn_qualified_public_pension_income: [0, 10_000]
+    mn_public_pension_subtraction: 10_000
+
+- name: Coverage in one household leaves another household's default intact
+  period: 2025
+  input:
+    people:
+      a:
+        is_tax_unit_head: true
+        taxable_public_pension_income: 30_000
+        taxable_public_pension_income_from_ss_covered_service: 30_000
+      b:
+        is_tax_unit_head: true
+        taxable_public_pension_income: 30_000
+    tax_units:
+      unit_a:
+        members: [a]
+        filing_status: SINGLE
+        adjusted_gross_income: 60_000
+      unit_b:
+        members: [b]
+        filing_status: SINGLE
+        adjusted_gross_income: 60_000
+    households:
+      home_a:
+        members: [a]
+        state_code: MN
+      home_b:
+        members: [b]
+        state_code: MN
+  output:
+    # A has 30,000 - 30,000 = 0. B has min(30,000, 13,540) = 13,540.
+    mn_public_pension_subtraction: [0, 13_540]

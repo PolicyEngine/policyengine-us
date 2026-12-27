@@ -23,11 +23,12 @@ class ny_heap_is_excluded_person(Variable):
     )
 
     def formula(person, period, parameters):
-        # January living arrangements approximate the application-month status.
+        # January living arrangements and SSI approximate the application-month
+        # status.
         foster = person("is_in_foster_care", period.first_month)
         arrangement = person("ssi_federal_living_arrangement", period.first_month)
         code_c = arrangement == arrangement.possible_values.CHILD_IN_PARENTAL_HOUSEHOLD
-        receives_ssi = (person("ssi", period) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
+        receives_ssi = (person("ssi", period.first_month) > 0) | person(
+            "receives_ssi", period.first_month
         )
         return foster | (code_c & receives_ssi)

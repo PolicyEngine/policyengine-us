@@ -91,7 +91,7 @@ brackets:
       2029-01-01: 712_500
     rate:
       2018-01-01: 0.11
-  # S.B. 3125 C.D. 1 (Act 24, SLH 2026) adds a 13% bracket above $750,000
+  # S.B. 3125 C.D. 2 (Act 24, SLH 2026) adds a 13% bracket above $750,000
   # for taxable years beginning after December 31, 2026.
   - threshold:
       2018-01-01: .inf
@@ -116,10 +116,10 @@ metadata:
     - title: 2024 Hawaii Tax Form Instruction Booklet Tax Rate Schedules
       href: https://files.hawaii.gov/tax/forms/2024/n11ins.pdf#page=48
     - title: 2025 Hawaii Tax Rate Schedules for Taxable Years Beginning After December 31, 2024
-      href: https://dev1-tax.hawaii.gov/forms/d_25table-on/d_25table-on_p13/
+      href: https://tax.hawaii.gov/forms/d_25table-on/d_25table-on_p13/
     - title: 2025 Hawaii N-11 Instructions Tax Rate Schedules
-      href: https://files.hawaii.gov/tax/forms/current/n11ins.pdf#page=48
-    - title: S.B. 3125 C.D. 1 (Act 24, SLH 2026) Section 2, amending HRS Section 235-51 (b) - restructured rate schedule with a 13% top bracket for taxable years beginning after December 31, 2026 (effective date in Section 9)
-      href: https://data.capitol.hawaii.gov/sessions/session2026/bills/SB3125_CD1_.HTM
+      href: https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=50
+    - title: "S.B. 3125 C.D. 2 (Act 24, SLH 2026) Section 2, amending HRS Section 235-51 (b) - restructured rate schedules with a 13% top bracket for taxable years beginning after December 31, 2026 and after December 31, 2028 (effective date in Section 9) #page 26-29,62-63"
+      href: https://data.capitol.hawaii.gov/sessions/session2026/bills/SB3125_CD2_.pdf#page=26
     - title: S.B. 3125 measure status (Act 24, SLH 2026)
       href: https://www.capitol.hawaii.gov/session/measure_indiv.aspx?billtype=SB&billnumber=3125

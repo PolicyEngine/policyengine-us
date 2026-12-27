@@ -54,15 +54,11 @@ def create_ny_a06774_enhanced_cdcc() -> Reform:
 
 
 def create_ny_a06774_enhanced_cdcc_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.states.ny.a06774.in_effect"
+    ):
         return create_ny_a06774_enhanced_cdcc()
-
-    p = parameters(period).gov.contrib.states.ny.a06774
-
-    if p.in_effect:
-        return create_ny_a06774_enhanced_cdcc()
-    else:
-        return None
+    return None
 
 
 ny_a06774_enhanced_cdcc = create_ny_a06774_enhanced_cdcc_reform(None, None, bypass=True)

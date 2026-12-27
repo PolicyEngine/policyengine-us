@@ -23,5 +23,9 @@ class md_tca_countable_income(Variable):
 
     def formula_2022_12_01(spm_unit, period, parameters):
         income = md_tca_countable_income.formula(spm_unit, period, parameters)
-        support_paid = add(spm_unit, period, ["child_support_expense"])
-        return income - min_(max_(support_paid, 0), max_(income, 0))
+        return deduct_support_paid(spm_unit, period, income)
+
+
+def deduct_support_paid(spm_unit, period, income):
+    support_paid = add(spm_unit, period, ["child_support_expense"])
+    return income - min_(max_(support_paid, 0), max_(income, 0))

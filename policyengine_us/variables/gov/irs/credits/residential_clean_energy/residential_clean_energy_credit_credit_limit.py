@@ -13,7 +13,7 @@ class residential_clean_energy_credit_credit_limit(Variable):
     )
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/25D#c",
+        "https://uscode.house.gov/us/usc/t26/s25D/#c",
         # 2025 Instructions for Form 5695, Residential Clean Energy Credit
         # Limit Worksheet.
         "https://www.irs.gov/pub/irs-pdf/i5695.pdf#page=5",

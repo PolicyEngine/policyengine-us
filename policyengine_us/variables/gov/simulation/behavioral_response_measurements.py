@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.spm import BEHAVIORAL_RESPONSE_CACHE_ATTR, clone_spm_system
-from policyengine_us.tools.period_branch import drop_inherited_values
+from policyengine_us.tools.period_branch import (
+    drop_inherited_values,
+    open_temporarily,
+    setting_up_branch,
+)
 
 BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH = "behavioral_response_measurement"
 BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH = (
@@ -67,16 +71,14 @@ def _baseline_measurement_branch(simulation):
     simulation's own policy to them. ``simulation.baseline`` has the baseline
     policy, but its inputs need not be the simulation's:
 
-    - A branch shares its parent's baseline, and on policyengine-core before
-      #587 so does a clone, so their baseline holds the parent's inputs.
-    - A reform simulation's baseline is a branch taken while it was built,
-      before this package moved ``employment_income`` and the other
-      pre-response inputs to their ``_before_lsr`` variables, so a household
-      baseline keeps them as overrides; later inputs never reach it.
+    - A branch shares its parent's baseline, so that baseline holds the
+      parent's inputs.
+    - A reform simulation branches its baseline at the end of construction,
+      so inputs set on the simulation afterwards never reach it.
 
     ``simulation.get_branch("baseline")``, used before, was worse: for a branch
-    or an early clone it made a new branch under the *reform* policy, so the
-    response was measured against the reform itself and came out zero.
+    it made a new branch under the *reform* policy, so the response was
+    measured against the reform itself and came out zero.
 
     So branch the simulation itself and give the branch a private copy of the
     baseline policy, as core does for a reform simulation's own baseline. Then
@@ -92,18 +94,23 @@ def _baseline_measurement_branch(simulation):
     ``relative_*_change`` variables measure without that check.
     """
     baseline = simulation.baseline if simulation.baseline is not None else simulation
-    branch = simulation.get_branch(BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH)
-    branch.tax_benefit_system = clone_spm_system(baseline.tax_benefit_system)
-    branch.baseline = None
-    # The copied holders were built for reform policy; its entities or
-    # ETERNITY storage may differ from the baseline's, as after subsampling.
-    branch._drop_holders_built_for_another_policy()
-    branch._rebind_holders()
-    drop_inherited_values(branch)
-    branch._isolate_parameter_tracing()
-    # The policy copy's receipts list the counties the baseline read; record
-    # the ones this branch reads, which are the simulation's.
-    branch._record_own_county_input_types()
+    with setting_up_branch(
+        simulation, BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH
+    ) as branch:
+        branch.tax_benefit_system = clone_spm_system(baseline.tax_benefit_system)
+        branch.baseline = None
+        # The copied holders were built for reform policy; its entities or
+        # ETERNITY storage may differ from the baseline's, as after subsampling.
+        # Binding drops the holders and inputs the baseline policy cannot use.
+        branch._rebind_holders()
+        # The branch runs under another system than the simulation whose list of
+        # input variables it copied, so it keeps its own, as core's baseline does.
+        branch.input_variables = list(branch.input_variables)
+        drop_inherited_values(branch)
+        branch._isolate_parameter_tracing()
+        # The policy copy's receipts list the counties the baseline read; record
+        # the ones this branch reads, which are the simulation's.
+        branch._record_own_county_input_types()
     return branch
 
 
@@ -116,11 +123,20 @@ def get_behavioral_response_measurements(person, period):  # pragma: no cover
     if period_key in cache:
         return cache[period_key]
 
-    try:
-        measurement_branch = simulation.get_branch(
-            BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, clone_system=True
-        )
-        baseline_branch = _baseline_measurement_branch(simulation)
+    with (
+        open_temporarily(
+            simulation,
+            BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH,
+            lambda: simulation.get_branch(
+                BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, clone_system=True
+            ),
+        ) as measurement_branch,
+        open_temporarily(
+            simulation,
+            BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH,
+            lambda: _baseline_measurement_branch(simulation),
+        ) as baseline_branch,
+    ):
         baseline_branch.tax_benefit_system.parameters.simulation = (
             measurement_branch.tax_benefit_system.parameters.simulation
         )
@@ -150,9 +166,6 @@ def get_behavioral_response_measurements(person, period):  # pragma: no cover
         simulation.macro_cache_read = False
         simulation.macro_cache_write = False
         return measurements
-    finally:
-        simulation.branches.pop(BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, None)
-        simulation.branches.pop(BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, None)
 
 
 def earnings_before_lsr(person, period):

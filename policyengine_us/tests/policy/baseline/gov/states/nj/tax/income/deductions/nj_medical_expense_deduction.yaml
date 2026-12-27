@@ -20,7 +20,7 @@
   output:
     nj_medical_expense_deduction: 1_000
 
-- name: New Jersey preserves dependent premiums when the filer's deduction exceeds reported filer premiums
+- name: New Jersey leaves out a dependent's own premiums when the filer's deduction exceeds the filer's premiums
   period: 2025
   input:
     people:
@@ -43,8 +43,11 @@
         members: [parent, child]
         state_code: NJ
   output:
-    itemized_medical_expenses: 800
-    nj_medical_expense_deduction: 1_800
+    # The parent's 300 were deducted as self-employed; the child's own 500 is
+    # not an expense the parent paid. Other expenses: 100 + 200.
+    itemized_medical_expenses: 300
+    # Separate SE deduction 1,000 + 300.
+    nj_medical_expense_deduction: 1_300
 
 - name: Partial out of pocket expenses deductable
   period: 2022
@@ -217,9 +220,9 @@
     dependents_self_employed_health_insurance_ald: 3_480
     itemized_medical_expenses_excluded_dependent_premiums: 3_000
     itemized_medical_expenses_long_term_care_premiums: 0
-    # Federal medical expenses: 3,000 - 3,000 + 480 - 480 + 10,000 = 10,000.
+    # Federal subtotal: 0 filer premiums + (480 - 480) LTC + 10,000 other costs.
     itemized_medical_expenses: 10_000
-    itemized_medical_expenses_applied_exclusion: 3_000
+    itemized_medical_expenses_applied_exclusion: 0 # The filers deducted nothing.
     nj_agi: 30_000
     # New Jersey deducts 10,000 - 0.02 x 30,000 = 9,400. The parent takes
     # no separate self-employed deduction or second dependent exclusion.
@@ -271,6 +274,52 @@
     # subtotal: 13,000 - 3,000 - 0.02 x 30,000 = 9,400.
     nj_medical_expense_deduction: 9_400
 
+- name: New Jersey uses a marked Schedule A subtotal without a second dependent exclusion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 30_000
+        medicare_enrolled: false
+        other_medical_expenses: 10_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_self_employed: true
+        self_employment_income: 10_000
+        medicare_enrolled: false
+        health_insurance_premiums: 3_000
+        long_term_health_insurance_premiums: 480
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        # Unlike the legacy $13,000 subtotal, this excludes the child's
+        # separately deducted medical premiums as well as their LTC premiums.
+        itemized_medical_expenses: 10_000
+        itemized_medical_expenses_is_schedule_a: true
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    # The child deducts $3,000 + $480 = $3,480, below the earned income
+    # limit of $10,000 - $10,000 x 0.9235 x 0.153 / 2 = $9,293.52.
+    dependents_self_employed_health_insurance_ald: 3_480
+    itemized_medical_expenses_excluded_dependent_premiums: 3_000
+    nj_agi: 30_000
+    # Worksheet F line 3: $10,000 - 0.02 x $30,000 = $9,400.
+    # Lines 4 and 5 are zero; no second exclusion on the actual subtotal.
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    nj_medical_expense_deduction: 9_400
+
 - name: New Jersey takes nothing more out of a supplied subtotal that already leaves out a dependent's deducted premiums
   period: 2025
   absolute_error_margin: 0.01
@@ -293,9 +342,8 @@
     tax_units:
       tax_unit:
         members: [parent, child]
-        # The subtotal and exclusion the formulas compute for these people:
-        # 10,000 of other expenses, with the child's 3,000 of deducted
-        # medical premiums in the exclusion.
+        # A legacy subtotal of 10,000 other expenses. The supplied exclusion
+        # already includes the child's 3,000 of deducted premiums.
         itemized_medical_expenses: 10_000
         itemized_medical_expenses_applied_exclusion: 3_000
     marital_units:
@@ -404,7 +452,7 @@
     # 1,000 deduction = 15,400.
     nj_medical_expense_deduction: 15_400
 
-- name: New Jersey cannot subtract one dependent's deduction from another dependent's premiums
+- name: New Jersey leaves both dependents' own premiums and deductions off the parent's return
   period: 2025
   input:
     people:
@@ -429,13 +477,10 @@
         state_code: NJ
   output:
     dependents_self_employed_health_insurance_ald: 1_000
-    itemized_medical_expenses: 1_000
-    # C.54A:3-3(c)(3) excludes separately deducted amounts, not another
-    # person's paid premiums: min(1,000, 0) + min(0, 1,000) = 0 excluded.
-    # https://pub.njleg.gov/bills/9899/PL99/222_.HTM
-    # Dependent A's separate SE deduction is on dependent A's own return, so
-    # only the 1,000 of general medical premiums is deducted.
-    nj_medical_expense_deduction: 1_000
+    # Neither the dependent's own premiums nor their separate deduction belongs
+    # on the parent's return.
+    itemized_medical_expenses: 0
+    nj_medical_expense_deduction: 0
 
 - name: New Jersey combines pretax premiums with separately deducted SE premiums
   period: 2025
@@ -454,6 +499,61 @@
     nj_agi: 40_000
     # 1,000 + (5,500 + 3,000 - 0.02 * 40,000) = 8,700.
     nj_medical_expense_deduction: 8_700
+
+- name: New Jersey leaves out a dependent's own premiums, after-tax or through payroll
+  # Line 31: "unreimbursed medical expenses you paid during the year for
+  # yourself, your spouse or domestic partner, and any dependents you claim"
+  # (2025 NJ-1040 instructions, PDF page 25). Two tax units with the same
+  # people label the earner head and then spouse.
+  period: 2025
+  input:
+    people:
+      a_earner:
+        age: 45
+        is_tax_unit_head: true
+        other_medical_expenses: 3_000
+        pre_tax_health_insurance_premiums: 400
+      a_partner:
+        age: 45
+        is_tax_unit_spouse: true
+      a_student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 1_200
+        pre_tax_health_insurance_premiums: 500
+      b_earner:
+        age: 45
+        is_tax_unit_spouse: true
+        other_medical_expenses: 3_000
+        pre_tax_health_insurance_premiums: 400
+      b_partner:
+        age: 45
+        is_tax_unit_head: true
+      b_student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 1_200
+        pre_tax_health_insurance_premiums: 500
+    tax_units:
+      a:
+        members: [a_earner, a_partner, a_student]
+        nj_agi: 50_000
+      b:
+        members: [b_partner, b_earner, b_student]
+        nj_agi: 50_000
+    households:
+      a:
+        members: [a_earner, a_partner, a_student]
+        state_code: NJ
+      b:
+        members: [b_partner, b_earner, b_student]
+        state_code: NJ
+  output:
+    # 3,000 + the filer's 400 of payroll premiums - 2% of 50,000. Counting
+    # the student's 1,200 and 500 would give 4,100.
+    nj_medical_expense_deduction: [2_400, 2_400]
 
 - name: A dependent's long-term care deduction is not counted again in New Jersey
   period: 2025
@@ -498,6 +598,121 @@
     # max(0, 2,220 - 2,000) = 220.
     nj_medical_expense_deduction: 0
 
+- name: New Jersey preserves a supplied filer-only Schedule A subtotal
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 30_000
+        medicare_enrolled: false
+        other_medical_expenses: 10_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_self_employed: true
+        self_employment_income: 10_000
+        medicare_enrolled: false
+        health_insurance_premiums: 3_000
+        self_employed_health_insurance_ald_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        itemized_medical_expenses: 10_000
+        itemized_medical_expenses_applied_exclusion: 0
+        itemized_medical_expenses_filer_only: true
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    # The dependent deducts all $3,000 of their own ordinary premiums.
+    itemized_medical_expenses_excluded_dependent_premiums: 3_000
+    # Only the parent's $30,000 of wages belong on the parent's return.
+    nj_agi: 30_000
+    # Worksheet F: max(0, 10,000 - 0.02 x 30,000) + 0 = 9,400.
+    # The supplied filer-only subtotal contains no dependent premiums.
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    nj_medical_expense_deduction: 9_400
+
+- name: New Jersey preserves a supplied filer-only subtotal with filer and dependent self-employed deductions
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        is_self_employed: true
+        self_employment_income: 30_000
+        medicare_enrolled: false
+        health_insurance_premiums: 3_000
+        self_employed_health_insurance_ald_person: 3_000
+        other_medical_expenses: 5_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 30_000
+        medicare_enrolled: false
+        health_insurance_premiums: 500
+        pre_tax_health_insurance_premiums: 2_000
+        other_medical_expenses: 2_000
+      student:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        is_self_employed: true
+        self_employment_income: 10_000
+        medicare_enrolled: false
+        health_insurance_premiums: 1_000
+        self_employed_health_insurance_ald_person: 1_000
+        other_medical_expenses: 500
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        health_insurance_premiums: 1_200
+        other_medical_expenses: 300
+    tax_units:
+      tax_unit:
+        members: [head, spouse, student, child]
+        # 3,500 ordinary filer premiums - 3,000 filer SE deduction
+        # + 5,000 + 2,000 + 500 + 300 other costs = 8,300.
+        itemized_medical_expenses: 8_300
+        itemized_medical_expenses_applied_exclusion: 3_000
+        itemized_medical_expenses_filer_only: true
+    marital_units:
+      couple:
+        members: [head, spouse]
+      student_unit:
+        members: [student]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, student, child]
+        state_code: NJ
+  output:
+    # The filers' deduction is 3,000 + 0; it consumes 3,000 out of their
+    # 3,500 premiums. The student deducts their own 1,000 separately.
+    self_employed_health_insurance_ald: 3_000
+    itemized_medical_expenses_excluded_premiums: 3_000
+    itemized_medical_expenses_excluded_dependent_premiums: 1_000
+    # Filers' income: 30,000 business profits + 30,000 wages, including
+    # salary-reduction cafeteria-plan premiums; student income excluded.
+    nj_agi: 60_000
+    # Worksheet F: max(0, 8,300 + 2,000 - 0.02 x 60,000) + 3,000 = 12,100.
+    # No second exclusion for the student's deducted premiums.
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    nj_medical_expense_deduction: 12_100
+
 - name: A filer's own deduction is not removed again from the federal base
   period: 2025
   input:
@@ -512,3 +727,99 @@
     # deducts it separately: 5,000 + (10,000 - 0.02 x 50,000).
     itemized_medical_expenses: 10_000
     nj_medical_expense_deduction: 14_000
+
+- name: New Jersey's computed deduction follows the payer even with a self-employed dependent
+  period: 2025
+  input:
+    people:
+      a_parent:
+        age: 45
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        employment_income: 30_000
+        health_insurance_premiums: 1_000
+      a_child:
+        age: 17
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        is_self_employed: true
+        self_employment_income: 10_000
+      b_parent:
+        age: 45
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        employment_income: 30_000
+      b_child:
+        age: 17
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        is_self_employed: true
+        self_employment_income: 10_000
+        health_insurance_premiums: 1_000
+        self_employed_health_insurance_ald_person: 1_000
+    tax_units:
+      a:
+        members: [a_parent, a_child]
+        self_employed_health_insurance_ald: 0
+      b:
+        members: [b_parent, b_child]
+        self_employed_health_insurance_ald: 0
+    households:
+      a:
+        members: [a_parent, a_child]
+        state_code: NJ
+      b:
+        members: [b_parent, b_child]
+        state_code: NJ
+  output:
+    # The dependent's 10,000 income and deduction go on their own return.
+    # The parents each earn 30,000, so Worksheet F's floor is 600.
+    nj_agi: [30_000, 30_000]
+    # Only a_parent paid the ordinary premium: Schedule A = [1,000, 0].
+    itemized_medical_expenses: [1_000, 0]
+    # 2025 NJ-1040 instructions, Worksheet F, PDF page 25:
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    # Line 5 is zero for both filers. max(0, 1,000 - 600) = 400;
+    # max(0, 0 - 600) = 0.
+    nj_medical_expense_deduction: [400, 0]
+
+- name: New Jersey leaves a dependent's unused self-employed premiums off the filer's return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 30_000
+        other_medical_expenses: 1_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_self_employed: true
+        self_employment_income: 10_000
+        health_insurance_premiums: 1_000
+        self_employed_health_insurance_ald_person: 600
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    # The child separately deducted min(1,000, 600) = 600 of their own
+    # premiums. Neither that 600 nor the undeducted 400 is the parent's cost.
+    itemized_medical_expenses_excluded_dependent_premiums: 600
+    # 0 filer premiums + 1,000 other medical expenses.
+    itemized_medical_expenses: 1_000
+    # The parent's $30,000 wages are the only income on this return.
+    nj_agi: 30_000
+    # 2025 NJ-1040 instructions, Worksheet F, PDF page 25:
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    # max(0, 1,000 - 0.02 x 30,000) + 0 filer SE deduction = 400.
+    nj_medical_expense_deduction: 400

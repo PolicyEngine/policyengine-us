@@ -19,11 +19,11 @@ class medicaid_medically_needy_uses_couple_standard(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.601",
-        "https://www.law.cornell.edu/cfr/text/42/435.602",
-        "https://www.law.cornell.edu/cfr/text/20/416.1163",
-        "https://www.law.cornell.edu/cfr/text/20/416.414",
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5",
+        "https://www.ecfr.gov/current/title-42/section-435.601",
+        "https://www.ecfr.gov/current/title-42/section-435.602",
+        "https://www.ecfr.gov/current/title-20/section-416.1163",
+        "https://www.ecfr.gov/current/title-20/section-416.414",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/",
     )
 
     def formula(person, period, parameters):

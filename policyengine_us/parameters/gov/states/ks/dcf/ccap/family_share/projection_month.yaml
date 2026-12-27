@@ -1,0 +1,13 @@
+description: Kansas child care income limits and family shares are projected to update in this month each year, based on the most recent DCF schedule.
+values:
+  2015-01-01: 5  # Recorded schedule years take precedence through April 2027.
+
+metadata:
+  unit: month
+  period: month
+  label: Kansas CCAP projected schedule update month
+  reference:
+    - title: Kansas DCF implementation instructions, Child Care I (May 1, 2026)
+      href: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2026_05_01_ccfpl_increase.html
+    - title: KEESM Appendix F-1, May 2026 schedule, page 1
+      href: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1

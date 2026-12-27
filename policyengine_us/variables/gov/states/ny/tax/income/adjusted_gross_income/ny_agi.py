@@ -12,4 +12,4 @@ class ny_agi(Variable):
 
     # IT-201 line 19a, recomputed federal AGI, plus the New York additions.
     adds = ["ny_recomputed_federal_agi", "ny_additions"]
-    subtracts = ["ny_agi_subtractions"]
+    subtracts = ["ny_subtractions"]

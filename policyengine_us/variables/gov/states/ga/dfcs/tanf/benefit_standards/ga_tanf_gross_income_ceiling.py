@@ -8,7 +8,7 @@ class ga_tanf_gross_income_ceiling(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://pamms.dhs.ga.gov/dfcs/tanf/1525/",
+        "https://rules.sos.ga.gov/gac/290-2-28",
         "https://pamms.dhs.ga.gov/dfcs/tanf/appendix-a/",
     )
     defined_for = StateCode.GA
@@ -16,8 +16,15 @@ class ga_tanf_gross_income_ceiling(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.tanf.financial_standards
 
-        # Gross income ceiling is 185% of the Standard of Need
-        # per Ga. Comp. R. & Regs. 290-2-28-.02(j)
+        size = spm_unit("ga_tanf_assistance_unit_size", period)
+        extra_members = max_(size - p.max_table_size, 0)
+        rate = p.gross_income_ceiling_rate
+        additional_need = p.standard_of_need.additional
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
+        table_need = standard_of_need - extra_members * additional_need
 
-        return standard_of_need * p.gross_income_ceiling_rate
+        # Rounding the base and the per-person increment separately
+        # reproduces the whole-dollar amounts in Appendix A.
+        table_ceiling = np.floor(table_need * rate + 0.5)
+        increment = np.floor(additional_need * rate + 0.5)
+        return table_ceiling + extra_members * increment

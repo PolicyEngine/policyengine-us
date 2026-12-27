@@ -9,5 +9,5 @@ class mi_income_tax(Variable):
     definition_period = YEAR
     defined_for = StateCode.MI
 
-    adds = ["mi_income_tax_before_refundable_credits"]
+    adds = ["mi_income_tax_before_refundable_credits", "mi_surtax"]
     subtracts = ["mi_refundable_credits"]

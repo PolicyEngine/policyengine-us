@@ -1,0 +1,72 @@
+# Pennsylvania UI maximum weeks: credit weeks, up to 26 (§ 404(c)). Highest
+# quarterly wages of $7,500 and base-year wages of $12,000 give the $295 rate.
+
+- name: Eighteen credit weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_max_weeks: 18
+
+- name: Twenty-six credit weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_max_weeks: 26
+
+# § 404(c): credit weeks count "up to a maximum of twenty-six (26)".
+- name: Thirty credit weeks count as 26
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_max_weeks: 26
+
+# Seventeen credit weeks make the claimant ineligible, so the variable is 0.
+- name: Ineligible claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 17
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_max_weeks: 0

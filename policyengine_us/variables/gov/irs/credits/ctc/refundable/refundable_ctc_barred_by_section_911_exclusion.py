@@ -24,12 +24,12 @@ class refundable_ctc_barred_by_section_911_exclusion(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#d_3",
+        "https://uscode.house.gov/us/usc/t26/s24/#d-3",
         # 2025 Instructions for Schedule 8812, Part II-A.
         "https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf#page=3",
         # Section 911(c)(4)(A): the housing deduction is a deduction, not an
         # exclusion.
-        "https://www.law.cornell.edu/uscode/text/26/911#c_4",
+        "https://uscode.house.gov/us/usc/t26/s911/#c-4",
         # 2021 Schedule 8812: Part I-B has no Form 2555 condition.
         "https://www.irs.gov/pub/irs-prior/f1040s8--2021.pdf#page=1",
     )

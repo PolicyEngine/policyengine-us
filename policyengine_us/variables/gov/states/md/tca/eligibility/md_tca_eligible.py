@@ -11,6 +11,7 @@ class md_tca_eligible(Variable):
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.03.aspx",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.11.aspx",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.12.aspx",
+        "https://dsd.maryland.gov/regulations/Pages/07.03.03.10.aspx",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0903%20Unearned%20Income%2011.22.doc",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0904%20Deductions%20and%20Expenses%20rev%2011.22.1.doc",
     )
@@ -28,10 +29,19 @@ class md_tca_eligible(Variable):
             add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
         )
 
+        # Must meet child support cooperation requirements
+        # Per COMAR 07.03.03.10 and Md. Code, Human Services § 5-312(e)(2)
+        child_support_eligible = spm_unit("md_tca_child_support_eligible", period)
+
         # Note: Per COMAR 07.03.03.12, individual assets are EXCLUDED
         # from TCA eligibility, so no resource test is required.
 
-        return has_children & income_eligible & immigration_eligible
+        return (
+            has_children
+            & income_eligible
+            & immigration_eligible
+            & child_support_eligible
+        )
 
     def formula_2022_12_01(spm_unit, period, parameters):
         eligible = md_tca_eligible.formula(spm_unit, period, parameters)

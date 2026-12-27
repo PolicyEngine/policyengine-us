@@ -22,7 +22,7 @@ class claim_of_right_deduction(Variable):
     definition_period = YEAR
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapQ-partV-sec1341.htm",
-        "https://www.law.cornell.edu/uscode/text/26/67#b_9",
+        "https://uscode.house.gov/us/usc/t26/s67/#b-9",
         # 2025 Schedule A instructions, line 16, PDF pages 11-12
         "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=11",
         # 2017 Schedule A instructions, line 28

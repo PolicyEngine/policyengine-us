@@ -8,7 +8,7 @@ class elderly_disabled_credit(Variable):
     label = "Elderly or disabled credit"
     documentation = "Schedule R credit for the elderly and the disabled"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/22"
+    reference = "https://uscode.house.gov/us/usc/t26/s22/"
 
     def formula(tax_unit, period, parameters):
         credit_limit = tax_unit("elderly_disabled_credit_credit_limit", period)

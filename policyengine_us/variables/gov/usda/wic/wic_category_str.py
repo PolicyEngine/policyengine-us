@@ -6,7 +6,7 @@ class wic_category_str(Variable):
     entity = Person
     label = "WIC category (string)"
     documentation = "WIC category variable, stored as a string"
-    definition_period = YEAR
+    definition_period = MONTH
 
     def formula(person, period, parameters):
         return person("wic_category", period).decode_to_str()

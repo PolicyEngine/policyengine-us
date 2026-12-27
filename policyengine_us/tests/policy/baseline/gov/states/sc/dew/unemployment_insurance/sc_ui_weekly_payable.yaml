@@ -1,0 +1,82 @@
+# SC Code §§ 41-35-60 and 41-27-370(1):
+# For weekly earnings below WBA, round WBA less earnings above 25% of WBA
+# down to a whole dollar. Earnings at or above WBA yield no benefit.
+
+# $5,200 / 26 = $200 WBA; disregard = $50.
+# $49 <= $50, so $200 - max($49 - $50, 0) = $200.
+- name: Earnings below disregard
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    sc_ui_gross_weekly_earnings: 49
+  output:
+    sc_ui_weekly_payable: 200
+
+# $200 WBA; earnings = 25% * $200 = $50, so no reduction.
+- name: Earnings at disregard
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    sc_ui_gross_weekly_earnings: 50
+  output:
+    sc_ui_weekly_payable: 200
+
+# $200 WBA; $51 - $50 = $1 reduction, so $199 payable.
+- name: Earnings one dollar above disregard
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    sc_ui_gross_weekly_earnings: 51
+  output:
+    sc_ui_weekly_payable: 199
+
+# floor($8,000 / 26) = $307 WBA; $307 / 4 = $76.75 disregard.
+# floor($307 - ($77 - $76.75)) = floor($306.75) = $306.
+- name: Fractional dollar partial benefit rounded down
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 8_000
+    sc_ui_base_period_wages: 30_000
+    sc_ui_gross_weekly_earnings: 77
+  output:
+    sc_ui_weekly_payable: 306
+
+# $199 < $200 WBA; $200 - ($199 - $50) = $51.
+- name: Earnings one dollar below weekly benefit amount
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    sc_ui_gross_weekly_earnings: 199
+  output:
+    sc_ui_weekly_payable: 51
+
+# $200 = $200 WBA, so not unemployed under § 41-27-370(1).
+- name: Earnings at weekly benefit amount
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    sc_ui_gross_weekly_earnings: 200
+  output:
+    sc_ui_weekly_payable: 0
+
+# $201 > $200 WBA, so not unemployed under § 41-27-370(1).
+- name: Earnings above weekly benefit amount
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    sc_ui_gross_weekly_earnings: 201
+  output:
+    sc_ui_weekly_payable: 0

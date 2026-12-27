@@ -21,7 +21,7 @@ class wa_wccc_family_home_age_group(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wa.dcyf.wccc.rates.age_groups
-        age_years = person("monthly_age", period)
+        age_years = person("age_in_month", period)
         age_months = age_years * MONTHS_IN_YEAR
         return select(
             [

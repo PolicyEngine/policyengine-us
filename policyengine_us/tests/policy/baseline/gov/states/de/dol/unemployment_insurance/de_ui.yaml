@@ -1,0 +1,149 @@
+# Delaware UI annual benefit:
+# min(weekly payable x max(weeks_unemployed - waiting weeks, 0), MBA).
+# 19 Del. C. § 3313(o) caps "a total amount of benefits" in the benefit year
+# (lesser of 26 x WBA or 50% of base-period wages), not the number of weeks
+# paid. The agency FAQ adds: "You may file claims for more than 26 weeks if
+# you work part-time and partial benefits are paid."
+# No waiting week applies to 2026 (§ 3315(5)b. repealed; the 2014-2016 waiting
+# week of 79 Del. Laws c. 173 sunset for benefit years from January 1, 2017).
+# Unless noted: WBA = floor(9,200 / 46) = 200, BPW = 15,000,
+# MBA = min(26 x 200 = 5,200, 0.5 x 15,000 = 7,500) = 5,200.
+
+- name: Case 1, total unemployment for 10 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    weeks_unemployed: 10
+  output:
+    # min(200 x 10 = 2,000, 5,200) = 2,000.
+    de_ui: 2_000
+
+- name: Case 2, total unemployment for 26 weeks uses the full maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    weeks_unemployed: 26
+  output:
+    # min(200 x 26 = 5,200, 5,200) = 5,200.
+    de_ui: 5_200
+
+- name: Case 3, total unemployment beyond 26 weeks is capped by the maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    weeks_unemployed: 30
+  output:
+    # min(200 x 30 = 6,000, 5,200) = 5,200.
+    de_ui: 5_200
+
+- name: Case 4, no waiting week, so a one-week claim is paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    weeks_unemployed: 1
+  output:
+    # Waiting weeks = 0; min(200 x max(1 - 0, 0) = 200, 5,200) = 200.
+    de_ui: 200
+
+- name: Case 5, partial claimant draws benefits for 40 weeks, more than 26.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 250
+    weeks_unemployed: 40
+  output:
+    # Weekly payable = 200 - (250 - max(10, 100)) = 50.
+    # min(50 x 40 = 2,000, 5,200) = 2,000; no cap on the count of weeks.
+    de_ui_weekly_payable: 50
+    de_ui: 2_000
+
+- name: Case 6, partial claimant paid for 30 weeks stays under the maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 30
+  output:
+    # Weekly payable = 200 - (150 - 100) = 150.
+    # min(150 x 30 = 4,500, 5,200) = 4,500.
+    de_ui: 4_500
+
+- name: Case 7, partial claimant over 40 weeks reaches the dollar maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 40
+  output:
+    # min(150 x 40 = 6,000, 5,200) = 5,200.
+    de_ui: 5_200
+
+- name: Case 8, no weeks claimed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    weeks_unemployed: 0
+  output:
+    # min(200 x 0, 5,200) = 0.
+    de_ui: 0
+
+- name: Case 9, monetarily ineligible claimant receives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 219
+    de_ui_base_period_wages: 719
+    weeks_unemployed: 10
+  output:
+    # 719 < 720 floor -> ineligible -> defined_for gives 0.
+    de_ui: 0
+
+- name: Case 10, 2015 benefit year deducts the one-week waiting period.
+  # 79 Del. Laws c. 173, § 1: one-week waiting period for benefit years
+  # beginning January 1, 2014 through December 31, 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    weeks_unemployed: 10
+  output:
+    # 2015: WBA = min(floor(9,200 / 46) = 200, 330) = 200; MBA = 5,200.
+    # Weeks paid = 10 - 1 = 9; min(200 x 9 = 1,800, 5,200) = 1,800.
+    de_ui: 1_800

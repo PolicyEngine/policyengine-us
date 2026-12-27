@@ -1,4 +1,4 @@
-description: Michigan charges this MIChild monthly premium per household. The Michigan separate CHIP income band is above 160 percent FPL.
+description: Michigan charged this MIChild monthly premium per household in the upper income band before eliminating premiums in 2024.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -6,8 +6,12 @@ metadata:
   period: month
   label: Michigan MIChild monthly premium
   reference:
-    - title: Michigan MDHHS MIChild program general information
-      href: https://www.michigan.gov/mdhhs/assistance-programs/healthcare/childrenteens/michild/qanda/michild-program-general-information
+    - title: Michigan Medicaid State Plan Amendment 15-0015, Attachment 4.18-F
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MI/MI-15-0015.pdf#page=5
+    - title: Michigan Medicaid State Plan Amendment 24-0001, Attachment 4.18-F
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MI-24-0001.pdf#page=5
+    - title: Michigan MDHHS Bridges Eligibility Manual 130, Premiums
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/130.pdf#page=1
 brackets:
   - threshold:
       2021-01-01: -.inf
@@ -17,3 +21,5 @@ brackets:
       2021-01-01: 1.60
     amount:
       2021-01-01: 10
+      # MI-24-0001 eliminates MIChild premiums as of January 1, 2024.
+      2024-01-01: 0

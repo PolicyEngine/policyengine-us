@@ -1,0 +1,7 @@
+Source: https://code.dccouncil.gov/us/dc/council/code/sections/32-541.03#(a)
+Retrieved: 2026-11-30
+Source HTML SHA-256: 92fee0115d405f16df7ff73de0abd57f00bc36e2d6d7768c8c555db7b97c02b5
+Text of subsection (a) extracted from the D.C. Law Library page.
+
+D.C. Code § 32-541.03. Contributions to the Universal Paid Leave Fund.
+(a) A covered employer shall contribute an amount equal to 0.75% of the wages of each of its covered employees to the District in a manner prescribed by the Mayor.

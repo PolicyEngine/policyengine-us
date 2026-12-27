@@ -1,0 +1,115 @@
+# Fla. Stat. §§ 443.111(4)(b), 443.036(44)(a).
+# Earnings disregard = 8 × $7.25 federal minimum wage = $58/week.
+# Weekly benefit reduced by excess earnings, rounded down, and zero if
+# weekly earnings are at least the weekly benefit amount.
+
+# WBA = 7,150 / 26 = 275; earnings below $58; payable = 275.
+- name: Earnings below disregard
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 57
+  output:
+    fl_ui_weekly_payable: 275
+
+# WBA = 275; earnings equal $58; reduction = 0; payable = 275.
+- name: Earnings at disregard
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 58
+  output:
+    fl_ui_weekly_payable: 275
+
+# WBA = 275; earnings $59; payable = 275 - (59 - 58) = 274.
+- name: Earnings one dollar above disregard
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 59
+  output:
+    fl_ui_weekly_payable: 274
+
+# WBA = 275; payable = floor(275 - (58.25 - 58)) = 274.
+- name: Partial benefit rounded down
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 58.25
+  output:
+    fl_ui_weekly_payable: 274
+
+# FloridaCommerce Benefit Rights Information Handbook, 8/21/2026, Mark:
+# https://www.floridajobs.org/docs/reemployment-assistance-center/unemployment/bri/bri_english.pdf#page=22
+# WBA = 275; earnings $100; payable = 275 - (100 - 58) = 233.
+- name: Handbook example with 100 dollars in earnings
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 100
+  output:
+    fl_ui_weekly_payable: 233
+
+# WBA = 275; earnings $274; payable = 275 - (274 - 58) = 59.
+- name: Earnings just below weekly benefit amount
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 274
+  output:
+    fl_ui_weekly_payable: 59
+
+# Earnings equal WBA $275: not partially unemployed under § 443.036(44)(a).
+- name: Earnings equal weekly benefit amount
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 275
+  output:
+    fl_ui_weekly_payable: 0
+
+# Earnings $276 > WBA $275: not partially unemployed.
+- name: Earnings above weekly benefit amount
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 276
+  output:
+    fl_ui_weekly_payable: 0
+
+# WBA = floor(850 / 26) = 32; earnings = 32 < disregard $58 but
+# equal WBA, so there is no payment under § 443.036(44)(a).
+- name: Earnings at minimum WBA even when below disregard
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 850
+    fl_ui_base_period_wages: 3_400
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 32
+  output:
+    fl_ui_weekly_payable: 0

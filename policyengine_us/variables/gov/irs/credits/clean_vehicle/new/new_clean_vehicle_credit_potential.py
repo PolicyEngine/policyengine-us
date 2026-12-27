@@ -9,7 +9,7 @@ class new_clean_vehicle_credit_potential(Variable):
     documentation = "Nonrefundable credit for the purchase of a new clean vehicle"
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/30D",
+        "https://uscode.house.gov/us/usc/t26/s30D/",
         "https://www.democrats.senate.gov/imo/media/doc/inflation_reduction_act_of_2022.pdf#page=373",
     )
     defined_for = "new_clean_vehicle_credit_eligible"

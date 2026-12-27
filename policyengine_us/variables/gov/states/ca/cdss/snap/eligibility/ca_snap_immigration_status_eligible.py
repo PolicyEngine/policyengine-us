@@ -9,7 +9,7 @@ class ca_snap_immigration_status_eligible(Variable):
     defined_for = StateCode.CA
     reference = (
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-92.pdf#page=7",
-        "https://www.law.cornell.edu/uscode/text/7/2015#f",
+        "https://uscode.house.gov/us/usc/t7/s2015/#f",
     )
 
     def formula(person, period, parameters):

@@ -801,13 +801,13 @@
     il_tanf_eligible: true
 
     # Grant calculation:
-    # EID = 0.75 * ($400 - $175) = $168.75
-    # Countable earned = $225 - $168.75 = $56.25
-    il_tanf_countable_earned_income_for_grant_calculation: 56.25
-    il_tanf_countable_income_for_grant_calculation: 56.25
+    # PM 10-04-01 and WAG 10-04-02: divert half the Group III
+    # two-person standard for the parent. $400 - $175 - $294 / 2 = $78.
+    il_tanf_countable_earned_income_for_grant_calculation: 78
+    il_tanf_countable_income_for_grant_calculation: 78
 
-    # Benefit = max($108 - $56.25, 0) = $51.75, rounded down to $51.
-    il_tanf: 51
+    # Benefit = $108 - $78 = $30.
+    il_tanf: 30
 
 # ===================================================================
 # 17. HIGH INCOME INELIGIBLE (pre-2018)

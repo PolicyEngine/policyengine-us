@@ -4,11 +4,11 @@
 # (FIPS 02020). From 2025-11-01 through 2026-10-31, the FY2026 waiver (20
 # boroughs and census areas) and the 7 U.S.C. 2015(o)(7) good-faith
 # exemption (every area except Anchorage) together keep the same 29 areas
-# waived. FNS has posted no approval document for Alaska's good-faith
-# exemption, so the geographic scope rests on the Alaska Division of Public
-# Assistance FAQ (all areas except Anchorage).
+# waived. Alaska's Division of Public Assistance FAQ confirms the same
+# geographic coverage through 2027-10-31 under the good-faith exemption.
 # From 2025-11-01 through 2026-10-31, FNS waived the time limit in seven
-# California counties (CDSS ACL 25-79 and ACL 26-15).
+# California counties (CDSS ACL 25-79 and ACL 26-15). ACL 26-63 confirms
+# that six counties continue and Kings replaces Alpine from 2026-11-01.
 # Statewide waivers (CA, DC, IL, NV, NM through 2024-12-31, and NY through
 # 2025-02-28) are modeled in waived_states, including the period litigation
 # kept them in effect (Rhode Island State Council of Churches v. Rollins,
@@ -101,8 +101,8 @@
     is_in_snap_abawd_waived_area: true
     meets_snap_abawd_work_requirements: true
 
-- name: Case 6, after the Alaska waiver approval end date the area waiver no longer applies.
-  period: 2027-01
+- name: Case 6, AK Fairbanks North Star Borough is waived in January 2027 and loses coverage in November.
+  period: 2027
   absolute_error_margin: 0.1
   input:
     age: 30
@@ -111,8 +111,12 @@
     state_code: AK
     county_fips: "02090"
   output:
-    is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_in_snap_abawd_waived_area:
+      2027-01: true
+      2027-11: false
+    meets_snap_abawd_work_requirements:
+      2027-01: true
+      2027-11: false
 
 # California county waivers (CDSS ACL 25-79, ACL 26-15): Colusa, Imperial,
 # Tulare, Alpine, Merced, Monterey, and Plumas counties, 2025-11-01 through
@@ -312,8 +316,8 @@
     meets_snap_abawd_work_requirements:
       2025-03: true
 
-# CA county waiver window edges: the county list applies from 2025-11-01
-# through 2026-10-31 only.
+# CA county waiver window edges: Imperial and Tulare are covered under
+# both county approvals from 2025-11-01 through 2027-10-31.
 
 - name: Case 19, CA resident of waived Imperial County (2026-04, after the statewide waiver expired) is exempt via the county waiver.
   period: 2026-04
@@ -332,19 +336,19 @@
     is_in_snap_abawd_waived_area: true
     meets_snap_abawd_work_requirements: true
 
-- name: Case 20, CA resident of Tulare County (2026-11, after the county waiver approval end date) is no longer exempt.
-  period: 2026-11
+- name: Case 20, CA resident of Tulare County is subject after the FY2027 county waiver expires.
+  period: 2027-11
   input:
     age:
-      2026: 30
+      2027: 30
     weekly_hours_worked_before_lsr:
-      2026: 1
+      2027: 1
     is_disabled:
-      2026: false
+      2027: false
     state_code:
-      2026: CA
+      2027: CA
     county_fips:
-      2026: "06107"
+      2027: "06107"
   output:
     is_in_snap_abawd_waived_area: false
     meets_snap_abawd_work_requirements: false
@@ -505,8 +509,8 @@
     is_in_snap_abawd_waived_area: false
     meets_snap_abawd_work_requirements: false
 
-- name: Case 29, AK resident of non-waived Municipality of Anchorage identified by county_str (2026-01) is subject to the time limit.
-  period: 2026-01
+- name: Case 29, AK Anchorage resident remains subject when the FY2026 area waiver ends.
+  period: 2026
   absolute_error_margin: 0.1
   input:
     age: 30
@@ -515,8 +519,12 @@
     state_code: AK
     county_str: ANCHORAGE_MUNICIPALITY_AK
   output:
-    is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_in_snap_abawd_waived_area:
+      2026-01: false
+      2026-11: false
+    meets_snap_abawd_work_requirements:
+      2026-01: false
+      2026-11: false
 
 - name: Case 30, TX resident of Harris County identified by county_str (2026-01) is unaffected by any waiver.
   period: 2026-01
@@ -531,22 +539,21 @@
     is_in_snap_abawd_waived_area: false
     meets_snap_abawd_work_requirements: false
 
-- name: Case 31, CA resident of Tulare County identified by county_str (2026-11, after the county waiver approval end date) is no longer exempt.
-  period: 2026-11
+- name: Case 31, CA resident of Tulare County remains exempt when the FY2027 waiver starts.
+  period: 2026
   input:
-    age:
-      2026: 30
-    weekly_hours_worked_before_lsr:
-      2026: 1
-    is_disabled:
-      2026: false
-    state_code:
-      2026: CA
-    county_str:
-      2026: TULARE_COUNTY_CA
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: CA
+    county_str: TULARE_COUNTY_CA
   output:
-    is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_in_snap_abawd_waived_area:
+      2026-11: true
+      2026-12: true
+    meets_snap_abawd_work_requirements:
+      2026-11: true
+      2026-12: true
 
 # Alameda County is the first county alphabetically in California, so it
 # is the county the unknown-county fallback resolves to (see Case 21).
@@ -642,7 +649,7 @@
     meets_snap_abawd_work_requirements: true
 
 # Alaska persistence. Alaska's good faith exemption waiver (P.L. 119-21 section
-# 10102) covers the 29 boroughs and census areas through 2026-10-31, so
+# 10102) covers the 29 boroughs and census areas through 2027-10-31, so
 # Fairbanks North Star Borough (FIPS 02090) remains waived in 2026-03, a month
 # in which every FY2025 partial-state waiver has already terminated (Kentucky
 # 2025-11-30, Oregon 2025-12-31, New Jersey and Washington 2026-01-31, Michigan
@@ -1409,17 +1416,23 @@
       2026-11: true
       2026-12: false
 
-- name: Case 93, MI resident of Oscoda County stays waived after the FY2025 waiver ends, under the FY2026 waiver through 2026-10-31.
+- name: Case 93, MI resident of Oscoda County stays waived through the FY2026 and FY2027 waivers.
   period: 2026
   input:
-    state_code: MI
-    county_fips: "26135"
+    state_code:
+      2026: MI
+      2027: MI
+    county_fips:
+      2026: "26135"
+      2027: "26135"
   output:
     is_in_snap_abawd_waived_area:
       2026-02: true
       2026-03: true
       2026-10: true
-      2026-11: false
+      2026-11: true
+      2027-10: true
+      2027-11: false
 
 - name: Case 94, MI resident of Wayne County is waived through the FY2025 waiver's 2026-02-28 end and not after, because the FY2026 waiver covers only the city of Detroit within Wayne.
   period: 2026
@@ -1515,19 +1528,20 @@
 
 # Alaska, 2025-11-01 through 2026-10-31: the FY2026 waiver (20 boroughs and
 # census areas, 1.5 times the national rate) plus the 7 U.S.C. 2015(o)(7)
-# good-faith exemption (every borough and census area except Anchorage).
+# good-faith exemption. The Alaska Division of Public Assistance confirms
+# the good-faith exemption continues alone through 2027-10-31.
 
-- name: Case 102, AK resident of Bethel Census Area is waived through 2026-10-31 and not after.
-  period: 2026
+- name: Case 102, AK resident of Bethel Census Area remains waived through the October 2027 good-faith expiration.
+  period: 2027
   input:
     state_code: AK
     county_fips: "02050"
   output:
     is_in_snap_abawd_waived_area:
-      2026-10: true
-      2026-11: false
+      2027-10: true
+      2027-11: false
 
-- name: Case 103, AK resident of Juneau, which is outside the FY2026 waiver's 20 areas, is waived without a gap through 2026-10-31 under the good-faith exemption.
+- name: Case 103, AK resident of Juneau stays waived when the FY2026 area waiver begins and ends.
   period: 2025
   input:
     state_code:
@@ -1540,5 +1554,76 @@
     is_in_snap_abawd_waived_area:
       2025-10: true
       2025-11: true
+      2026-10: true
+      2026-11: true
+
+- name: Case 104, AK resident of Fairbanks North Star Borough meets the ABAWD requirement under the continuing good-faith exemption.
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: AK
+    county_fips: "02090"
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-11: true
+      2026-12: true
+    meets_snap_abawd_work_requirements:
+      2026-11: true
+      2026-12: true
+
+# CDSS ACL 26-63 adds Kings for November 2026 through October 2027
+# and confirms that Alpine leaves the waiver.
+- name: Case 105, CA resident of Kings County is waived for the FY2027 approval period.
+  period: 2026
+  input:
+    state_code:
+      2026: CA
+      2027: CA
+    county_fips:
+      2026: "06031"
+      2027: "06031"
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-10: false
+      2026-11: true
+      2027-10: true
+      2027-11: false
+
+- name: Case 106, CA resident of Alpine County loses the waiver in November 2026.
+  period: 2026
+  input:
+    state_code: CA
+    county_fips: "06003"
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-10: true
+      2026-11: false
+
+# Michigan BEM 620 renews Alcona's waiver and drops Alger in November 2026.
+- name: Case 107, MI resident of Alcona County meets the ABAWD requirement under the renewed waiver.
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: MI
+    county_fips: "26001"
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-11: true
+      2026-12: true
+    meets_snap_abawd_work_requirements:
+      2026-11: true
+      2026-12: true
+
+- name: Case 108, MI resident of Alger County loses the waiver in November 2026.
+  period: 2026
+  input:
+    state_code: MI
+    county_fips: "26003"
+  output:
+    is_in_snap_abawd_waived_area:
       2026-10: true
       2026-11: false

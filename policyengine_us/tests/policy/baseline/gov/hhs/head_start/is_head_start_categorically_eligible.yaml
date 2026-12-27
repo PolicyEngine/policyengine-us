@@ -239,3 +239,131 @@
     # Income too high for computed TANF/SSI/SNAP, but reported SNAP receipt
     # confers categorical eligibility
     is_head_start_categorically_eligible: [true, true]
+
+- name: FANF eligibility qualifies a child for Head Start without a cash grant
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 25740
+      child: {age: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        snap: 0
+    households:
+      home: {members: [parent, child], state_code: NH}
+  output:
+    # 25,740 / 12 * 0.50 = 1,072.50 < 1,082. The 9.50 grant rounds
+    # down to 9 and falls below the 10 minimum, with FANF eligibility intact.
+    nh_fanf_eligible: {2026-03: true}
+    nh_fanf: {2026-03: 0}
+    tanf: 0
+    people:
+      child:
+        is_head_start_categorically_eligible: true
+        is_head_start_eligible: true
+
+- name: No modeled FANF route before the standard starts
+  period: 2016
+  input:
+    state_code: NH
+    age: 4
+    tanf: 0
+    snap: 0
+    ssi: 0
+    receives_tanf: false
+    receives_snap: false
+    receives_ssi: false
+    is_homeless: false
+    was_in_foster_care: false
+  output:
+    # All 12 months precede the July 2017 standard.
+    is_head_start_categorically_eligible: false
+
+- name: TANF abolition removes the modeled FANF route but preserves reported receipt
+  period: 2026
+  input:
+    gov.hhs.tanf.abolish_tanf: true
+    people:
+      first: {age: 4, ssi: 0, receives_ssi: false}
+      second: {age: 4, ssi: 0, receives_ssi: false}
+    spm_units:
+      modeled:
+        members: [first]
+        nh_fanf_eligible: {2026-03: true}
+        snap: 0
+        receives_tanf: false
+        receives_snap: false
+      reported:
+        members: [second]
+        nh_fanf_eligible: {2026-03: true}
+        snap: 0
+        receives_tanf: true
+        receives_snap: false
+    households:
+      one: {members: [first], state_code: NH}
+      two: {members: [second], state_code: NH}
+  output:
+    # Zero modeled TANF months for both. Only the second family reports receipt.
+    is_head_start_categorically_eligible: [false, true]
+
+- name: Only months with a FANF standard count toward Head Start
+  period: 2017
+  input:
+    people:
+      first: {age: 4, ssi: 0, receives_ssi: false}
+      second: {age: 4, ssi: 0, receives_ssi: false}
+    spm_units:
+      june:
+        members: [first]
+        nh_fanf_eligible:
+          2017-06: true
+          2017-07: false
+          2017-08: false
+          2017-09: false
+          2017-10: false
+          2017-11: false
+          2017-12: false
+        tanf: 0
+        snap: 0
+        receives_tanf: false
+        receives_snap: false
+        head_start_countable_income: 100000
+      july:
+        members: [second]
+        nh_fanf_eligible:
+          2017-06: false
+          2017-07: true
+          2017-08: false
+          2017-09: false
+          2017-10: false
+          2017-11: false
+          2017-12: false
+        tanf: 0
+        snap: 0
+        receives_tanf: false
+        receives_snap: false
+        head_start_countable_income: 100000
+    households:
+      one: {members: [first], state_code: NH}
+      two: {members: [second], state_code: NH}
+  output:
+    # June precedes RSA 167:77-g. July through December covers 12 - 6 = 6 months.
+    # The ineligible child keeps the default duration, with no benefit.
+    is_head_start_categorically_eligible: [false, true]
+    head_start_qualifying_months: [12, 6]

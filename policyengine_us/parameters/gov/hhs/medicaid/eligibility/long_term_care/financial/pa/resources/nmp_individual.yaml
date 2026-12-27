@@ -1,0 +1,12 @@
+description: Pennsylvania Medicaid institutional long-term care individual resource limit for Non-Money Payment (NMP-SSI Related) applicants whose gross monthly income is at or below 300% of the SSI FBR ($2,000 base plus $6,000 NMP resource disregard).
+values:
+  2026-01-01: 8_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pennsylvania Medicaid LTSS NMP individual resource limit (with $6,000 disregard)
+  reference:
+    - title: 55 Pa. Code § 178.11 (Categories of NMP-MA)
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter178/s178.11.html&d=reduce
+    - title: Pennsylvania DHS Long-Term Care Handbook, Chapter 440.7 & Chapter 440 Appendix A (NMP $2,000 plus $6,000 Disregard)
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/440_Appendix_A.htm

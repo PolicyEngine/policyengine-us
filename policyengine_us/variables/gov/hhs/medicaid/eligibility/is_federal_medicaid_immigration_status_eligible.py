@@ -30,11 +30,11 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v",
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v_4_A",
-        "https://www.law.cornell.edu/uscode/text/8/1641",
-        "https://www.law.cornell.edu/uscode/text/8/1612#b_2_C",
-        "https://www.law.cornell.edu/uscode/text/8/1613#b_2",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A",
+        "https://uscode.house.gov/us/usc/t8/s1641/",
+        "https://uscode.house.gov/us/usc/t8/s1612/#b-2-C",
+        "https://uscode.house.gov/us/usc/t8/s1613/#b-2",
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title8-section1613&num=0&edition=prelim",
     )
 

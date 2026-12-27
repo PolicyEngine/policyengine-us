@@ -1,0 +1,13 @@
+description: Arizona multiplies its hourly minimum wage by this amount to determine the minimum highest-quarter wages under the high-quarter eligibility test for Unemployment Insurance.
+
+values:
+  2012-08-02: 390
+
+metadata:
+  unit: /1
+  label: Arizona UI minimum wage multiplier for highest-quarter wages
+  reference:
+    - title: A.R.S. § 23-771(A)(6)(a)
+      href: https://www.azleg.gov/ars/23/00771.htm
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=8
