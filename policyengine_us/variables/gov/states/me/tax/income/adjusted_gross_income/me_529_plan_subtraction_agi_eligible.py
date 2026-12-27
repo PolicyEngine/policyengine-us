@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
+    _is_supplied,
+)
 
 
 class me_529_plan_subtraction_agi_eligible(Variable):
@@ -15,7 +18,10 @@ class me_529_plan_subtraction_agi_eligible(Variable):
     def formula_2015(tax_unit, period, parameters):
         p = parameters(period).gov.states.me.tax.income.agi.subtractions.plan_529
         limit = p.agi_limit[tax_unit("filing_status", period)]
+        supplied = _is_supplied(tax_unit.simulation, "adjusted_gross_income", period)
         agi = tax_unit("adjusted_gross_income", period).astype(np.float64)
+        if supplied:
+            return np.round(agi, 2) <= limit
 
         # A stored amount near $200,000 is up to 0.8 cents off, so a couple one
         # cent over the limit can read as exactly at it. Work out the same AGI
@@ -40,8 +46,10 @@ class me_529_plan_subtraction_agi_eligible(Variable):
         agi_to_the_cent = np.round(
             tax_unit.sum(filer * gross_income) - np.round(deductions, 2), 2
         )
-        # Large stored amounts are more than a cent apart, so their cents are
-        # lost. If the two AGIs differ by more, the household entered its AGI.
+        # When adjacent cents share a stored value, retain the prior result
+        # at the boundary (no subtraction in 2015, federal AGI from 2023).
         cents_known = np.spacing(tax_unit.max(largest).astype(np.float32)) < 0.01
-        same_agi = np.abs(agi_to_the_cent - agi) < 0.05
-        return where(cents_known & same_agi, agi_to_the_cent, agi) <= limit
+        fallback = np.round(agi, 2) <= limit
+        if period.year == 2015:
+            fallback = agi_to_the_cent < limit
+        return where(cents_known, agi_to_the_cent <= limit, fallback)
