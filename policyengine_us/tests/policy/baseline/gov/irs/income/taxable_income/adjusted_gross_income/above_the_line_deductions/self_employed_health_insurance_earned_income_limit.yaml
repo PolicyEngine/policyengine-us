@@ -1,10 +1,10 @@
 # Form 7206 lines 4-13 (Pub. 535 Worksheet 6-A before 2023). Expected values
 # are hand-computed from the form: the deductible part of self-employment tax
 # is net profit x 0.9235 x 15.3% / 2 below the Social Security wage base.
-# One Form 7206 per plan: the limit is the earned income of the business under
-# which the plan is established (self_employed_health_insurance_plan_business),
-# or of the person's business with the largest earned income when that input
-# is not supplied.
+# One Form 7206 for each business with a plan: the limit is the earned income
+# of the business under which the plan is established
+# (self_employed_health_insurance_plan_business), or of the person's business
+# with the largest earned income when that input is not supplied.
 
 - name: Case 1, one business, the limit is net profit less half of self-employment tax.
   period: 2022
@@ -468,3 +468,28 @@
   output:
     # 2023: 10,000 - 10,000 / 20,000 x 1,412.955.
     self_employed_health_insurance_earned_income_limit: 9_293.5225
+
+- name: Case 36, a share leaves the unnamed plan under the business with the largest earned income when two are cents apart.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 249_954.5
+    s_corp_shareholder_medicare_wages: 249_954.5
+    s_corp_income: 20_000
+    sstb_self_employment_income: 288_823
+    self_employed_pension_contributions_desired: 40_000
+    self_employed_health_insurance_plan_business_share: 0.98
+    self_employed_health_insurance_ald_person: 10_000
+  output:
+    # Schedule 1 line 15, with wages above the Social Security base:
+    # 288,823 x 0.9235 x 0.029 / 2 = 3,867.55659.
+    self_employment_tax_ald_person: 3_867.55659
+    self_employed_pension_contribution_ald_person: 40_000
+    # The other Schedule C business earns 2% of 284,955.44341 = 5,699.10887,
+    # and elective deferrals can cover all of it. Line 9 is 34,300.89113, so
+    # line 13 is 98% of 284,955.44341 less that. The S corporation's line 11
+    # is 0.98 x 249,954.5 = 244,955.41, three cents less.
+    self_employed_health_insurance_earned_income_limit: 244_955.44341
+    # So the deduction comes off the SSTB, not the S corporation's 20,000.
+    qualified_business_income: 20_000

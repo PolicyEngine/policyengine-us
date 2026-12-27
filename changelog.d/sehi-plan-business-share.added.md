@@ -1,1 +1,1 @@
-Added an input for the share of income that comes from the one business with a self-employed person's health insurance plan, so the deduction limit no longer counts their other businesses of the same kind.
+Added an optional input for the share of income that comes from the one business with a self-employed person's health insurance plan. When it is entered, the deduction limit no longer counts their other businesses of the same kind.

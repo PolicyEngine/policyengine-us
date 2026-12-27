@@ -6,11 +6,12 @@ is established. Section 401(c)(2)(A)(v) and (vi) determine that earned income
 with regard to the section 404 plan deduction and the section 164(f) deduction
 for half of self-employment tax, and section 162(l)(5) makes an S corporation
 shareholder's wages from the corporation their earned income. Form 7206 (Pub.
-535 Worksheet 6-A before 2023), one form per plan, computes it as the plan
-business's net profit (line 4), less the part of Schedule 1 line 15
-attributable to that business by its share of all net profits subject to
-self-employment tax (lines 5 to 8), less the Schedule 1 line 16 plan deduction
-attributable to it (lines 9 and 10), or as the S corporation wages (line 11).
+535 Worksheet 6-A before 2023), one form for each business with a plan,
+computes it as the plan business's net profit (line 4), less the part of
+Schedule 1 line 15 attributable to that business by its share of all net profits
+subject to self-employment tax (lines 5 to 8), less the Schedule 1 line 16 plan
+deduction attributable to it (lines 9 and 10), or as the S corporation wages
+(line 11).
 The deduction is the smaller of line 3 and that amount (line 14), where line 3
 adds eligible long-term care premiums (line 2) to the medical premiums (line 1).
 The plan business may be a Schedule C business, a Schedule F farm, a partnership
@@ -55,8 +56,8 @@ every filer and year:
    less the deduction, so each premium in line 3 counts once.
 7. One of several businesses: with a share, the limit equals the Form 7206
    line 13 of a business with that part of its kind's income. It never exceeds
-   that business's line 8 (its wages for an S corporation) or the limit
-   without a share. Without a named business, it is the largest of the four.
+   that business's line 8 (its wages for an S corporation), or, with no
+   tolerance, the limit without a share. Without a named business, it is the largest of the four.
    For the other copies the share keeps its default of 1, so property 1 ties a
    person with one business of each kind to the same result as before.
 
@@ -343,7 +344,7 @@ def check_properties(sim, filers, n):
             own = copy(limit, f"{business.lower()}_share")
             close(own, own_line_13[business])
             assert at_least(own_line_8[business], own)
-            assert at_least(copy(limit, prefix), own)
+            assert np.all(own <= copy(limit, prefix))
         named = np.stack([copy(limit, f"{b.lower()}_share") for b in BUSINESSES])
         close(copy(limit, "unspecified_share"), named.max(axis=0))
 

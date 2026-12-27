@@ -54,7 +54,8 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         # Each business is a separate employer under sections 401 to 404.
         "https://www.ecfr.gov/current/title-26/section-1.401-10#p-1.401-10(b)(2)",
         "https://www.irs.gov/pub/irs-prior/f7206--2023.pdf#page=1",
-        # Where a plan may be established, and one Form 7206 per plan.
+        # Where a plan may be established, and one Form 7206 for each business
+        # with a plan.
         # PDF pages 1-2
         "https://www.irs.gov/pub/irs-prior/i7206--2023.pdf#page=1",
         # The worksheet Form 7206 replaced, used before 2023.
@@ -121,24 +122,26 @@ def form_7206_earned_incomes(person, period, parameters, other_line_5_profits=0)
     def line_8(profit):
         return profit - form_7206_line_7(person, period, profit, other_line_5_profits)
 
-    # Line 9: the SEP, SIMPLE and qualified plan deduction (Schedule 1 line
-    # 16) is attributable to the Schedule C business.
-    retirement_plan_deduction = person(
-        "self_employed_pension_contribution_ald_person", period
+    # Lines 9 and 10 for a plan that covers the only Schedule C business: the
+    # SEP, SIMPLE and qualified plan deduction (Schedule 1 line 16) is all
+    # attributable to it.
+    plan_deduction = person("self_employed_pension_contribution_ald_person", period)
+    only_business = line_8(schedule_c_profit) - plan_deduction
+    # Lines 9 and 10 for one of several. The other businesses' plans carry
+    # what they can, up to those businesses' earned income, and line 9 is the
+    # rest. So line 10 is the least of this business's line 8, that plus the
+    # others' earned income less line 16 (the amount above), and that plus the
+    # others' plan limit less line 16. Taking the second from the kind's total
+    # avoids a rounding difference that could change the unnamed plan business.
+    own_line_8 = line_8(share * schedule_c_profit)
+    other_plans = other_plans_limit(
+        person, period, parameters, line_8((1 - share) * schedule_c_profit)
     )
-    line_9 = where(
-        share < 1,
-        least_plan_deduction(
-            person,
-            period,
-            parameters,
-            retirement_plan_deduction,
-            line_8((1 - share) * schedule_c_profit),
-        ),
-        retirement_plan_deduction,
+    one_of_several = min_(
+        min_(own_line_8, only_business), own_line_8 + other_plans - plan_deduction
     )
     # Line 10 for each self-employment business.
-    schedule_c = max_(0, line_8(share * schedule_c_profit) - line_9)
+    schedule_c = max_(0, where(share < 1, one_of_several, only_business))
     farm = max_(0, line_8(share * farm_profit))
     partnership = max_(0, line_8(share * partnership_profit))
     # Line 11: an S corporation shareholder's wages from the corporation.
@@ -146,26 +149,26 @@ def form_7206_earned_incomes(person, period, parameters, other_line_5_profits=0)
     return schedule_c, farm, partnership, s_corporation
 
 
-def least_plan_deduction(
-    person, period, parameters, plan_deduction, other_earned_income
-):
-    """The least retirement plan deduction the health plan's business carries.
+def other_plans_limit(person, period, parameters, other_earned_income):
+    """The most that the other Schedule C businesses' retirement plans can deduct.
 
-    The person chooses what to contribute under each Schedule C business, and
-    putting it under the others leaves the most earned income here. Each
-    business is a separate employer (26 CFR 1.401-10(b)(2)). So the others'
-    plans can deduct employer contributions up to the plan rate on their own
-    earned income (26 U.S.C. 404(a)(3)(A)(i)(I) and (a)(8)(D)), reduced because
-    that income is net of the contribution, plus the person's elective
-    deferrals (404(n)), and no more than that earned income (404(a)(8)(C)).
+    Form 7206 line 9 follows the person's choice of what to contribute under
+    each business, which the inputs do not hold. The model puts as much as it
+    can under the others, which allows the largest health insurance deduction.
+    That is a convention: a larger deduction can raise tax slightly when it
+    takes qualified business income below the section 199A(i) minimum.
+
+    Each business is a separate employer (26 CFR 1.401-10(b)(2)). So the
+    others' plans can deduct employer contributions up to the plan rate on
+    their own earned income (26 U.S.C. 404(a)(3)(A)(i)(I) and (a)(8)(D)),
+    reduced because that income is net of the contribution, plus the person's
+    elective deferrals (404(n)). The caller also holds them to that earned
+    income (404(a)(8)(C)).
     """
     p = parameters(period).gov.irs.gross_income.retirement_contributions.limit
     rate = p.profit_sharing_deduction_rate
-    employer_room = other_earned_income * rate / (1 + rate)
-    other_plans = min_(
-        other_earned_income, employer_room + elective_deferral_room(person, period)
-    )
-    return max_(0, plan_deduction - other_plans)
+    employer_limit = other_earned_income * rate / (1 + rate)
+    return employer_limit + elective_deferral_room(person, period)
 
 
 def form_7206_plan_index(person, period, earned):
