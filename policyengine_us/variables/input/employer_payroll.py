@@ -73,10 +73,8 @@ class employer_quarterly_payroll_expense_override(Variable):
     definition_period = YEAR
     default_value = -1
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # A single cent can change the MCTMT threshold or rate bracket.
-        self.dtype = np.float64
+    # A single cent can change the MCTMT threshold or rate bracket.
+    dtype = np.float64
 
 
 class employer_total_payroll_tax_gross_wages(Variable):
@@ -149,10 +147,8 @@ class employer_ny_mctmt_zone_1_quarterly_payroll_expense(Variable):
     definition_period = YEAR
     default_value = 0
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents before combining the two zones' payroll.
-        self.dtype = np.float64
+    # Preserve cents before combining the two zones' payroll.
+    dtype = np.float64
 
 
 class employer_ny_mctmt_zone_2_quarterly_payroll_expense(Variable):
@@ -167,10 +163,8 @@ class employer_ny_mctmt_zone_2_quarterly_payroll_expense(Variable):
     definition_period = YEAR
     default_value = 0
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents before combining the two zones' payroll.
-        self.dtype = np.float64
+    # Preserve cents before combining the two zones' payroll.
+    dtype = np.float64
 
 
 class employer_total_co_denver_occupational_privilege_tax_employee_months(Variable):

@@ -3,12 +3,13 @@
 # This file lists the checks that this repository runs on its own source: what
 # each one refuses, which test or command runs it, and in which CI job.
 # The job "PR validation (lock, guard tests, lint, changelog)" and its copy for
-# drafts run two commands of the installed policyengine-core on every pull
+# drafts run three commands of the installed policyengine-core on every pull
 # request, with --base-ref HEAD^1. To run them on your branch (in a fork, with
 # upstream/main):
 #
 #   uv run policyengine-core rules guard --base-ref origin/main
 #   uv run policyengine-core check-formulas --base-ref origin/main
+#   uv run policyengine-core check-usage --base-ref origin/main
 #
 # The first checks this file: each rule's test, scope and CI job exist, each
 # exception's file and function exist, and every test file matched by
@@ -18,8 +19,9 @@
 # - a new job in pr.yaml needs a rule or an ignore_jobs entry;
 # - renaming a file or job that this registry names means changing it here.
 #
-# The second checks formulas against the shared rules that the [[include]] table
-# names. It fails a pull request that has more findings of a rule than its base
+# The second checks formulas, and the third checks how this package uses core.
+# Each compares the package with the shared rules that its [[include]] table
+# names, and fails a pull request that has more findings of a rule than its base
 # branch.
 #
 # The fields, and what each shared rule accepts, are described in core:
@@ -1268,3 +1270,810 @@ rules = [
 workflow = ".github/workflows/pr.yaml"
 job = "ReleaseLock"
 invocation = "policyengine-core check-usage"
+
+# Each method of core's that a class in this package replaces, and each function
+# of core's that this package swaps for its own when it is imported. The two
+# lists only get shorter: a row doesn't accept a new replacement. Delete a row
+# together with its replacement: a row that matches nothing fails the check.
+# The private names of core's that this package already uses have no rows. A pull
+# request that uses more of them needs a row for each new use.
+
+# Long-term care.
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "CoreSimBuild.build_from_dataset"
+reason = "It marks that inputs are loading, and then that loading is done, because long-term care treats a value that is set later differently."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "CoreSimClone._calculate"
+reason = "It marks that a calculation is running, so that reading the community spouse's resource allowance doesn't start another one."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "CoreSimClone.clone"
+reason = "It gives the copy the completed values of the community spouse's resource allowance."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "Holder.delete_arrays"
+reason = "It also deletes the records of which long-term care values were supplied, and the results calculated from them."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "Holder.get_array"
+reason = "It gives the community spouse's resource allowance with calculated values for the people for whom none was supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "Holder.set_input"
+reason = "It records which long-term care values were supplied, and drops the results calculated from them."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "SimulationBuilder.build_from_entities"
+reason = "It marks that inputs are loading, and keeps a copy of the household and its default period on the simulation."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "SimulationBuilder.build_from_variables"
+reason = "It moves inputs to the variables from before behavioral responses, marks that inputs are loading, and records the months with long-term care insurance income."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook"
+finding = "SimulationBuilder.expand_axes"
+reason = "It gives each point of an axis its own months of long-term care insurance income, and its own record of which were supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltss_core_delete_hook"
+finding = "CoreSimulation._calculate"
+reason = "For the month in which a couple separates, it calculates the value of the people for whom none was supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltss_core_delete_hook"
+finding = "CoreSimulation.delete_arrays"
+reason = "It also deletes the record of who had a supplied age or month of separation."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltss_core_delete_hook"
+finding = "CoreSimulation.get_branch"
+reason = "It tells the branch whether the simulation has supplied or calculated long-term care values."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltss_core_delete_hook"
+finding = "CoreSimulation.set_input"
+reason = "It records that an age or a month of separation was supplied, and for whom."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltss_core_delete_hook"
+finding = "Holder._set"
+reason = "It records on the simulation that a long-term care value was supplied or calculated."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_ltss_core_delete_hook"
+finding = "Holder.put_in_cache"
+reason = "It records on the simulation that a long-term care value was supplied or calculated."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_sparse_initial_flag_hook"
+finding = "CoreSimulation._calculate"
+reason = "For the community spouse's resource allowance and long-term care insurance income, it calculates the value of the people for whom none was supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_home_share_inputs.py"
+function = "install_ltss_home_share_sync"
+finding = "Holder.set_input"
+reason = "It records that a share of a home's ownership was supplied after the inputs were loaded."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_home_share_inputs.py"
+function = "install_ltss_home_share_sync"
+finding = "SimulationBuilder.build_from_entities"
+reason = "It marks that inputs are loading, so that a share of a home's ownership isn't recorded as set later."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_home_share_inputs.py"
+function = "install_ltss_home_share_sync"
+finding = "simulation_dumper.restore_simulation"
+reason = "It marks that inputs are loading, so that a share of a home's ownership isn't recorded as set later."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreHolder._delete_arrays"
+reason = "It also deletes the exact amounts kept beside the deleted values."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreHolder._drop_computed"
+reason = "It also drops the exact amounts kept beside the calculated values that core drops."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreHolder.clone"
+reason = "It gives the copy the exact amounts, and the record of who had a supplied age."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreHolder.delete_arrays"
+reason = "It also deletes the exact amounts kept beside the deleted values."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreHolder.put_in_cache"
+reason = "It records which stored values a formula set itself, so that no exact amount from before is used for them."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreSimulation._drop_computed"
+reason = "It also drops the exact amounts of a couple's resources when the spouse entered an institution."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreSimulation._run_formula"
+reason = "It keeps the exact amount of a couple's resources when the spouse entered an institution. It also gives $0 of interest and dividends in Arizona, New Mexico and Tennessee for a month without an input, where core would repeat an earlier month's."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreSimulation.clone"
+reason = "It updates the records of the exact amounts for the copy."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreSimulation.drop_computed_arrays"
+reason = "It also drops the exact amounts of a couple's resources when the spouse entered an institution."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "CoreSimulation.set_input"
+reason = "It drops the results that depend on the first eligibility determination, or on a couple's resources when the spouse entered an institution, when one of those is supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "Holder.set_input"
+reason = "It stores the cents that single precision loses in a second variable, and records for whom an age was supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "SimulationBuilder.build_from_entities"
+reason = "It enters monthly ages and inputs dated 1989 in the form that the rules read, and keeps their exact amounts."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "SimulationBuilder.expand_axes"
+reason = "It stores the cents that single precision loses from the values of an axis in a second variable."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "simulation_dumper.dump_simulation"
+reason = "It also saves for whom an age was supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_inputs.py"
+function = "install_ltss_input_sync"
+finding = "simulation_dumper.restore_simulation"
+reason = "It also restores for whom an age was supplied, and marks that inputs are loading."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_mn_inputs.py"
+function = "install_ltss_mn_input_hooks"
+finding = "CoreSimulation._calculate"
+reason = "For income that long-term care counts, it calculates the value of the people for whom none was supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_mn_inputs.py"
+function = "install_ltss_mn_input_hooks"
+finding = "CoreSimulation.clone"
+reason = "It gives the copy the records of which long-term care values were supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_mn_inputs.py"
+function = "install_ltss_mn_input_hooks"
+finding = "CoreSimulation.get_branch"
+reason = "It gives the branch the records of which long-term care values were supplied."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_mn_inputs.py"
+function = "install_ltss_mn_input_hooks"
+finding = "Holder.delete_arrays"
+reason = "It also deletes the stored cents, the records of who had a supplied value, and the months that repeat a deleted one."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_mn_inputs.py"
+function = "install_ltss_mn_input_hooks"
+finding = "Holder.set_input"
+reason = "It stores the cents that single precision loses, records for whom a value was supplied, and updates the months that repeat this one."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_mn_inputs.py"
+function = "install_ltss_mn_input_hooks"
+finding = "SimulationBuilder.build_from_entities"
+reason = "It marks that inputs are loading, and keeps the household and the records of which values were supplied on the simulation."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/ltss_mn_inputs.py"
+function = "install_ltss_mn_input_hooks"
+finding = "SimulationBuilder.expand_axes"
+reason = "It stores the cents that single precision loses from the values of an axis, and repeats those values in later months."
+until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+# Social Security's old input names.
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation._cache_result"
+reason = "It records when a Social Security result was stored, to tell a supplied amount from a calculated one."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation._calculate"
+reason = "It marks that a reported Social Security amount was asked for, so that the amount entered under the old name can answer."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation._get_recorded_input_array"
+reason = "It gives a reported amount's supplied values, including those entered under the old name."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation._get_set_input_periods"
+reason = "It gives the periods in which a reported amount was supplied, including under the old name."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation.build_from_dataset"
+reason = "After a dataset loads, it moves the amounts entered under the old names to the reported amounts."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation.delete_arrays"
+reason = "It keeps the record of when each other result was stored, which core's deletion would lose."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation.extract_person"
+reason = "It also writes which Social Security amounts were entered under the old names, and that they came from a dataset."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "CoreSimulation.subsample"
+reason = "It keeps the record of which amounts were entered under the old names for the people in the sample."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "Holder._record_store"
+reason = "It gives the number of a store to the function that records when a Social Security result was stored."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "Holder._set"
+reason = "It stores an amount entered under the old name as a reported amount, and drops the results that read it."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "Holder.get_array"
+reason = "It gives a reported amount the value entered under the old name, when there is no other."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "Holder.get_input_periods"
+reason = "It gives the periods in which a reported amount was supplied, including under the old name."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "Holder.get_known_periods"
+reason = "It gives the periods in which a reported amount has a value, including under the old name."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "helpers.get_stored_input"
+reason = "It finds an amount entered under the old name after it moved, so that core counts it when it divides a year's amount between months."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "setattr(SimulationBuilder, name, ...)"
+reason = "After a household or a table of values loads, it moves the amounts entered under the old names to the reported amounts. It replaces core's three functions that load them."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "simulation_dumper._dump_entity"
+reason = "It refuses to save a simulation with a reform whose inputs came from a dataset, which isn't supported yet (https://github.com/PolicyEngine/policyengine-us/issues/11284)."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "simulation_dumper._dump_holder"
+reason = "It also saves which amounts were entered under the old names."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "simulation_dumper._policyengine_us_guarded_dump"
+reason = "It keeps a copy of core's own saving function, so that code that imported the function earlier meets the same refusal."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "simulation_dumper._restore_holder"
+reason = "It also restores which amounts were entered under the old names."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "install_social_security_input_compatibility"
+finding = "simulation_dumper.dump_simulation"
+reason = "It refuses to save a simulation with a reform whose inputs came from a dataset, which isn't supported yet (https://github.com/PolicyEngine/policyengine-us/issues/11284)."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_inputs.py"
+function = "_install_stage1_check"
+finding = "CoreSimulation._calculate"
+reason = "It refuses a request that the projection of reported benefits doesn't support."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/social_security_periods.py"
+function = "install_social_security_period_compatibility"
+finding = "CoreSimulation._calculate"
+reason = "It gives a benefit that was supplied for several years at once as it was supplied."
+until = "This package declares which inputs moved to a new name and core moves them, and requests are checked by core or when the inputs load (https://github.com/PolicyEngine/policyengine-us/issues/13390)."
+
+# Payment dates, stored lookups, a start month and the growth check.
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/part_d_lis_payment_inputs.py"
+function = "install_part_d_lis_payment_allocation_tracking"
+finding = "Holder.delete_arrays"
+reason = "It also deletes the record of whether a Supplemental Security Income (SSI) or Medicare Savings Program payment was given for a month."
+until = "Core records the period for which an input was given (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/part_d_lis_payment_inputs.py"
+function = "install_part_d_lis_payment_allocation_tracking"
+finding = "Holder.set_input"
+reason = "It records whether a Supplemental Security Income (SSI) or Medicare Savings Program payment was given for a month, or for a year that core divided between its months. Only a payment for a month has a date."
+until = "Core records the period for which an input was given (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/part_d_lis_payment_inputs.py"
+function = "install_part_d_lis_payment_allocation_tracking"
+finding = "Simulation.build_from_dataset"
+reason = "It keeps a dataset's own records of which payments were given for a month while the dataset loads."
+until = "Core records the period for which an input was given (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/part_d_lis_payment_inputs.py"
+function = "install_part_d_lis_payment_allocation_tracking"
+finding = "SimulationBuilder.build_from_variables"
+reason = "It keeps the supplied records of which payments were given for a month while a table of values loads."
+until = "Core records the period for which an input was given (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_shared_person_lookup_hooks"
+finding = "Holder.delete_arrays"
+reason = "It drops the stored positions of each person's parents and spouse, and the values calculated from them."
+until = "Core drops the values calculated from an input when it changes on any simulation (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_shared_person_lookup_hooks"
+finding = "Holder.set_input"
+reason = "It drops the stored positions of each person's parents and spouse, because core drops calculated values only when an input is set on a branch. It also refuses such a position as an input."
+until = "Core drops the values calculated from an input when it changes on any simulation (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/tools/unemployment_compensation_inputs.py"
+function = "install_start_month_validation"
+finding = "Holder.set_input"
+reason = "It refuses a start month of unemployment compensation that isn't a whole month from 1 to 12, or 0 for none."
+until = "A variable declares which values it accepts (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/unemployment_compensation_start_month.py"
+function = "_ValidateStartMonthSituation.check_set_value"
+finding = "Variable.check_set_value"
+reason = "It refuses a household's start month that isn't a whole month from 1 to 12, or 0 for none, before core converts it."
+until = "A variable declares which values it accepts (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/unemployment_compensation_start_month.py"
+function = "_ValidateStartMonthSituation.default_array"
+finding = "Variable.default_array"
+reason = "It gives an array that makes the same check for the values of an axis."
+until = "A variable declares which values it accepts (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "ScoringOnlyUpratingCheck._calculate"
+finding = "Simulation._calculate"
+reason = "It refuses a variable that grows with a series that is only for budget estimates."
+until = "The check runs when a system is built or a reform applies (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+[[include.exception]]
+rule = "core.usage.swapped-functions"
+path = "policyengine_us/system.py"
+function = "_install_scoring_only_uprating_check"
+finding = "CoreSimulation._calculate"
+reason = "It makes the same check for core's own simulation classes, which the test runner uses."
+until = "The check runs when a system is built or a reform applies (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
+
+# Sharing one system between simulations.
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SharedParameterPolicy.add_abolition_parameters"
+finding = "TaxBenefitSystem.add_abolition_parameters"
+reason = "It copies the shared parameters first, because core adds to them in place."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SharedParameterPolicy.apply_reform_set"
+finding = "TaxBenefitSystem.apply_reform_set"
+reason = "It lets a reform copy the shared parameters at its first write, and refuses parameters that belong to another system."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SharedParameterPolicy.clone"
+finding = "TaxBenefitSystem.clone"
+reason = "It gives core an ordinary system to copy, without the shared parameters' property."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SharedParameterPolicy.load_extension"
+finding = "TaxBenefitSystem.load_extension"
+reason = "It copies the shared parameters first, because core adds to them in place."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SharedParameterPolicy.modify_parameters"
+finding = "TaxBenefitSystem.modify_parameters"
+reason = "It copies the shared parameters first, and refuses parameters that belong to another system."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin._invalidate_all_caches"
+finding = "Simulation._invalidate_all_caches"
+reason = "It also drops the measured behavioral responses, which are stored outside core's values."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin.apply_reform"
+finding = "Simulation.apply_reform"
+reason = "It lets a reform copy the shared parameters at its first write."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin.clone"
+finding = "Simulation.clone"
+reason = "It gives the copy its own settings for the Supplemental Poverty Measure, and marks the parameters as shared when it doesn't copy them."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin.get_branch"
+finding = "Simulation.get_branch"
+reason = "It gives the branch a copy of the measured behavioral responses, and its own tracing of parameters."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin.subsample"
+finding = "Simulation.subsample"
+reason = "It takes the same sample in the simulation that a reform is compared with, and puts both back as they were when the sampling fails."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin.trace"
+finding = "Simulation.trace"
+reason = "It keeps this simulation's tracing off parameters that another simulation shares."
+until = "Core shares one system between simulations and copies it at the first write, and the poverty measure's settings are part of the system (https://github.com/PolicyEngine/policyengine-us/issues/13392)."
+
+# Building a system and a simulation.
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin.__init__"
+finding = "Simulation.__init__"
+reason = "After core builds the simulation, it checks place names among the inputs and connects the stored values to the reformed system."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "CountryTaxBenefitSystem.__init__"
+finding = "TaxBenefitSystem.__init__"
+reason = "It loads the variables and parameters, calculates growth and per-person series, and applies the reform in the order that they need."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "CountryTaxBenefitSystem.apply_reform_set"
+finding = "TaxBenefitSystem.apply_reform_set"
+reason = "It rebuilds the per-person growth series after a reform, and refuses a reform that sets one of them."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "CountryTaxBenefitSystem.clone"
+finding = "TaxBenefitSystem.clone"
+reason = "It gives the copy its own settings for the Supplemental Poverty Measure."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "CountryTaxBenefitSystem.load_variable"
+finding = "TaxBenefitSystem.load_variable"
+reason = "It refuses a variable that grows with a series that is only for budget estimates, and gives a new input its per-person series."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "CountryTaxBenefitSystem.modify_parameters"
+finding = "TaxBenefitSystem.modify_parameters"
+reason = "It rebuilds the per-person growth series after the parameters change, and refuses parameters that belong to another system."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "Microsimulation.__init__"
+finding = "Simulation.__init__"
+reason = "It prepares the system and the dataset, checks the dataset, and applies the reforms that parameters switch on."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "Simulation.__init__"
+finding = "Simulation.__init__"
+reason = "It prepares the system, checks the household's inputs, and applies the reforms that parameters switch on."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
+
+# Setting an input.
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/spm.py"
+function = "SPMSimulationMixin.set_input"
+finding = "Simulation.set_input"
+reason = "It checks place names, refuses a dataset's calculated poverty measure amounts, and lists the input so that a branch keeps it."
+until = "This package declares how inputs move and which values are accepted, and core records which values were supplied (https://github.com/PolicyEngine/policyengine-us/issues/13394)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "Microsimulation.set_input"
+finding = "Simulation.set_input"
+reason = "It records which long-term care values were supplied, and drops the results calculated from them."
+until = "This package declares how inputs move and which values are accepted, and core records which values were supplied (https://github.com/PolicyEngine/policyengine-us/issues/13394)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "Simulation.set_input"
+finding = "Simulation.set_input"
+reason = "It records which long-term care values were supplied, and drops the results calculated from them."
+until = "This package declares how inputs move and which values are accepted, and core records which values were supplied (https://github.com/PolicyEngine/policyengine-us/issues/13394)."
+
+# Per-person growth series.
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/system.py"
+function = "PerCapitaReformMixin.apply_reform"
+finding = "Simulation.apply_reform"
+reason = "It rebuilds the per-person growth series after a reform, and refuses a reform that sets one of them."
+until = "The per-person growth series are calculated parameters (https://github.com/PolicyEngine/policyengine-us/issues/13395)."
+
+# Taxes on benefits, and calculating a dataset in parts.
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/tools/tob.py"
+function = "TobCalculationMixin.calculate"
+finding = "Simulation.calculate"
+reason = "It calculates income tax under each earlier rule first, one at a time, and frees each one's memory before the revenue from taxing benefits is calculated from them."
+until = "Core has an operation for a calculation on a short-lived copy (https://github.com/PolicyEngine/policyengine-us/issues/13396)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_us/tools/calculate_chunked.py"
+function = "_HouseholdLocalCalculations._check_period_consistency"
+finding = "Simulation._check_period_consistency"
+reason = "It refuses a variable that adds up households, because each part of a dataset has only some of them."
+until = "The function checks a part's result after it is calculated (https://github.com/PolicyEngine/policyengine-us/issues/13396)."

@@ -36,11 +36,8 @@ class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
         "https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-140",  # (2)(b)
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents in the exempt value even for large assessments.
-        # Reforms using update_variable must repeat this override to keep float64.
-        self.dtype = np.float64
+    # Preserve cents in the exempt value even for large assessments.
+    dtype = np.float64
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.wa.dor.property_tax_exemption.senior_disabled

@@ -43,10 +43,8 @@ class fl_sr_countable_income(Variable):
         "https://flrules.elaws.us/fac/6m-4.200",
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve the family total for the sliding fee scale and direct inputs.
-        self.dtype = np.dtype(np.float64)
+    # Preserve the family total for the sliding fee scale and direct inputs.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.fl.doe.sr.income
