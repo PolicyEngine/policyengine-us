@@ -60,13 +60,13 @@ class ia_ssa_care_countable_income(Variable):
         # Cases 63, 74 and 109). The 8-E exceptions for excluded resources are
         # not modeled.
         # NOTE: 6-B excludes one-third of child support a child receives from
-        # an absent parent. Federal SSI does not apply 20 CFR 416.1124(c)(11)
-        # yet (issue 10242), so the shared federal share is read here; remove
-        # it once issue 10242 is fixed.
+        # an absent parent. Federal SSI takes it off countable income (20 CFR
+        # 416.1124(c)(11)) and not off ssi_unearned_income, which this reads,
+        # so the shared federal share comes off here.
         unearned = max_(
             person("ssi_unearned_income", period)
             - ~adult
-            * person("child_support_received", period)
+            * person("ssi_child_support_income", period)
             * ssi.income.exclusions.child_support_share,
             0,
         )

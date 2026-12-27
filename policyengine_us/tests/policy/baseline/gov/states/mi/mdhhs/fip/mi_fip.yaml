@@ -265,3 +265,45 @@
     mi_fip_countable_income_for_benefit: 0
     mi_fip_resources_eligible: true
     mi_fip: 187
+
+- name: MI annual cash aid with support entered for the parent receiving SSI.
+  period: 2022
+  input:
+    people:
+      spouse: {age: 30}
+      parent: {age: 67, child_support_received: 30_800}
+      child2: {age: 12}
+    marital_units:
+      adults: {members: [spouse, parent]}
+      child2: {members: [child2]}
+    tax_units:
+      unit: {members: [spouse, parent, child2]}
+    families:
+      family: {members: [spouse, parent, child2]}
+    spm_units:
+      unit: {members: [spouse, parent, child2]}
+    households:
+      home: {members: [spouse, parent, child2], state_code: MI}
+  output:
+    mi_fip: 0
+
+- name: MI annual cash aid with support entered for the child.
+  period: 2022
+  input:
+    people:
+      spouse: {age: 30}
+      parent: {age: 67}
+      child2: {age: 12, child_support_received: 30_800}
+    marital_units:
+      adults: {members: [spouse, parent]}
+      child2: {members: [child2]}
+    tax_units:
+      unit: {members: [spouse, parent, child2]}
+    families:
+      family: {members: [spouse, parent, child2]}
+    spm_units:
+      unit: {members: [spouse, parent, child2]}
+    households:
+      home: {members: [spouse, parent, child2], state_code: MI}
+  output:
+    mi_fip: 0

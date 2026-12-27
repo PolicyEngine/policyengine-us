@@ -1,0 +1,41 @@
+- name: The child support exclusion raises the first child's limit on parental deeming
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 3_273 * 12
+      first:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 1_200 * 12
+      second:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      family:
+        members: [parent, first, second]
+    marital_units:
+      adult:
+        members: [parent]
+      child1:
+        members: [first]
+      child2:
+        members: [second]
+    households:
+      home:
+        members: [parent, first, second]
+  output:
+    # ($3,273 - $20 - $65) / 2 - $994 = $600 to deem, initially $300 each.
+    # First child's support is $1,200 x 2/3 = $800 after the exclusion.
+    # The limit is $994 + $20 - $800 = $214, leaving $600 - $214 = $386.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 214, 386]
+    # First: $994 - ($800 + $214 - $20) = $0.
+    # Second: $994 - ($386 - $20) = $628 per month, or $7,536 per year.
+    ssi: [0, 0, 7_536]

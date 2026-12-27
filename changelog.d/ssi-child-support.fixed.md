@@ -1,0 +1,1 @@
+Count child support entered for a parent as the child's income in SSI, and exclude one-third of it from an eligible child's income. Keep children's support in Michigan, North Dakota and Oklahoma cash aid calculations when a parent receives SSI.
