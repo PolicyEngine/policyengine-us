@@ -1,0 +1,129 @@
+# LAC 28:CLXV.509.A.5.a.i. At 40 hours the annual floor is
+# 40 x 52 x $7.25 = $15,080. Full-time toddler care pays 22 x $42.
+- name: Responses of one and two cents both lift wages to the minimum.
+  period: 2026-02
+  input:
+    people:
+      first:
+        <<: &worker
+          age: {2026: 34}
+          weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income_before_lsr: {2026: 15_079.99}
+        labor_supply_behavioral_response: {2026: 0.01}
+        employment_income_behavioral_response: {2026: 0.01}
+      child: &toddler
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+      second:
+        <<: *worker
+        employment_income_before_lsr: {2026: 15_079.98}
+        labor_supply_behavioral_response: {2026: 0.02}
+        employment_income_behavioral_response: {2026: 0.02}
+      other: *toddler
+    <<: &homes
+      tax_units:
+        a: {members: [first, child]}
+        b: {members: [second, other]}
+      spm_units:
+        a: {members: [first, child]}
+        b: {members: [second, other]}
+      households:
+        a: {members: [first, child], state_code: {2026: LA}}
+        b: {members: [second, other], state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [true, true]
+    la_ccap: [924, 924]
+
+- name: Responses of minus one and minus two cents both leave wages below the minimum.
+  period: 2026-02
+  input:
+    <<: *homes
+    people:
+      first:
+        <<: &at_floor
+          <<: *worker
+          employment_income_before_lsr: {2026: 15_080}
+        labor_supply_behavioral_response: {2026: -0.01}
+        employment_income_behavioral_response: {2026: -0.01}
+      child: *toddler
+      second:
+        <<: *at_floor
+        labor_supply_behavioral_response: {2026: -0.02}
+        employment_income_behavioral_response: {2026: -0.02}
+      other: *toddler
+  output:
+    la_ccap_activity_eligible: [false, false]
+    la_ccap: [0, 0]
+
+- name: Fractional cents across two sources total exactly the minimum or one cent less.
+  period: 2026-02
+  input:
+    <<: *homes
+    people:
+      first:
+        <<: &split
+          <<: *worker
+          employment_income: {2026: 14_000.0302734375}
+        self_employment_income: {2026: 1_079.9697265625}
+      child: *toddler
+      second:
+        <<: *split
+        self_employment_income: {2026: 1_079.9597265625}
+      other: *toddler
+  output:
+    la_ccap: [924, 0]
+
+- name: Exactly stored weekly hours beside a farm loss have no half-cent allowance.
+  period: 2026-02
+  input:
+    # 40.0625 x 52 x $7.25 = $15,103.5625. The first is $0.004 short.
+    <<: *homes
+    people:
+      first:
+        <<: &farmer
+          age: {2026: 34}
+          weekly_hours_worked_before_lsr: {2026: 40.0625}
+          farm_operations_income: {2026: -1_000}
+        employment_income: {2026: 15_103.5585}
+      child: *toddler
+      second:
+        <<: *farmer
+        employment_income: {2026: 15_103.5625}
+      other: *toddler
+  output:
+    la_ccap: [0, 924]
+
+- name: Wages, ages and rent alone report no care to reimburse.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 30_000}
+        rent: {2026: 12_000}
+      child:
+        age: {2026: 2}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: LA}}
+  output:
+    la_ccap: 0
+
+- name: A small increase in weekly hours puts unchanged pay below the floor.
+  period: 2026-02
+  input:
+    # At $15,080 even 0.00003 more hours per week requires another $0.01131.
+    <<: *homes
+    people:
+      first:
+        <<: *at_floor
+        weekly_hours_worked_behavioural_response: {2026: 0.00003}
+      child: *toddler
+      second:
+        <<: *at_floor
+        weekly_hours_worked_behavioural_response: {2026: 0.00006}
+      other: *toddler
+  output:
+    la_ccap: [0, 0]
