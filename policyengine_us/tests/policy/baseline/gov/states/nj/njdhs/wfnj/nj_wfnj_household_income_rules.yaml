@@ -3181,3 +3181,34 @@
     # 839.01 is over it.
     nj_wfnj:
       2026-03: [64.50, 0]
+
+- name: Pay of more than $8,192 entered for a month counts to the cent
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      # Parents without an eligible status, so only the child is in the case. The parent's
+      # income counts for the child, less the alimony paid.
+      a: {age: 39, immigration_status: UNDOCUMENTED, own_children_in_household: 1, employment_income_before_lsr: 108_002.28, weekly_hours_worked_before_lsr: 40, alimony_expense: 104_150.28, tanf_gross_earned_income: {2026-01: 9_000.19}}
+      a1: {age: 8}
+      b: {age: 39, immigration_status: UNDOCUMENTED, own_children_in_household: 1, employment_income_before_lsr: 108_000.24, weekly_hours_worked_before_lsr: 40, alimony_expense: 104_148.23, tanf_gross_earned_income: {2026-01: 9_000.02}}
+      b1: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # a: 12 x 9,000.19 - 104,150.28 = 3,852 is the yearly limit for one person, 12 x 321.
+    # b: 12 x 9,000.02 - 104,148.23 = 3,852.01 is over it.
+    nj_wfnj:
+      2026-01: [214, 0]

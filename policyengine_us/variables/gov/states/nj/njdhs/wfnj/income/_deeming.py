@@ -33,6 +33,20 @@ def yearly(amount, parts_of_a_cent=1):
     return np.round(amount.astype(np.float64) * MONTHS_IN_YEAR * parts) / parts
 
 
+def entered_by_month(amount):
+    """Yearly amounts of a total that is entered for the month.
+
+    A stored amount that stands for a whole cent counts as twelve times that cent.
+    From $8,192 a month, twelve times the stored amount can be a cent off. Others
+    are twelfths of an amount entered for the year.
+    """
+    stored = amount.astype(np.float32)
+    exact = stored.astype(np.float64)
+    cent = np.round(exact, 2)
+    is_whole_cent = np.abs(exact - cent) <= np.spacing(np.abs(stored)) / 2
+    return np.where(is_whole_cent, np.round(cent * MONTHS_IN_YEAR, 2), yearly(amount))
+
+
 def whole_cents(person, period, total, sources):
     """The yearly amount of a monthly ``total``, to the cent.
 
@@ -41,9 +55,10 @@ def whole_cents(person, period, total, sources):
     the ``sources``, each rounded to the cent. From $131,072 a year, 32 bits can't
     tell every cent apart.
     """
-    by_month = yearly(person(total, period))
+    monthly = person(total, period)
     if has_input_for_period(person.simulation, total, period):
-        return by_month
+        return entered_by_month(monthly)
+    by_month = yearly(monthly)
     by_year = np.zeros(person.count)
     for source in sources:
         amount = add(person, period.this_year, [source])
@@ -70,9 +85,10 @@ def gross_unearned(person, period, parameters):
     The total can be entered for the month, and so can each of its two parts.
     """
     total = "nj_wfnj_unearned_income"
-    by_month = yearly(person(total, period))
+    monthly = person(total, period)
     if has_input_for_period(person.simulation, total, period):
-        return by_month
+        return entered_by_month(monthly)
+    by_month = yearly(monthly)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     federal = whole_cents(person, period, "tanf_gross_unearned_income", sources)
     compensation = whole_cents(
