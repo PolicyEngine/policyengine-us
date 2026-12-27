@@ -80,7 +80,8 @@
     weekly_hours_worked_before_lsr:
       2020: 40
   output:
-    snap_excess_shelter_expense_deduction: 156.74
+    # Alabama rounds the $156.74 deduction to the nearest dollar.
+    snap_excess_shelter_expense_deduction: 157
 
 - name: Caps at $701 per month in GU with housing costs and utility allowance added.
   period: 2022-01
@@ -116,3 +117,234 @@
     weekly_hours_worked_before_lsr: 40
   output:
     snap_excess_shelter_expense_deduction: 205.66
+
+# The FY 2027 homeless shelter deduction of $205.66 in states that round. The
+# method is in parameters/gov/usda/snap/income/rounding.
+
+- name: Ohio drops the cents of the homeless shelter deduction.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # State Hearing Decision 4092107: "Effective October 1, 2026, the maximum
+    # homeless shelter deduction is $205."
+    snap_excess_shelter_expense_deduction: 205
+
+- name: Illinois drops the cents of the homeless shelter deduction until October 2025 and rounds it to the nearest dollar after.
+  # The state lists $179 (10/23), $190 (10/24) and $206 (10/26):
+  # https://www.dhs.state.il.us/page.aspx?item=21871. Manual Release 25.33 gives
+  # $199 from October 2025: https://www.dhs.state.il.us/page.aspx?item=171481.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: IL, 2025: IL, 2026: IL}
+    is_homeless: {2024: true, 2025: true, 2026: true}
+    housing_cost: {2024: 1, 2025: 1, 2026: 1}
+    snap_utility_allowance: {2024-09: 0, 2025-09: 0, 2025-10: 0, 2026-10: 0}
+    weekly_hours_worked_before_lsr: {2024: 40, 2025: 40, 2026: 40}
+  output:
+    snap_excess_shelter_expense_deduction:
+      2024-09: 179 # 179.66
+      2025-09: 190 # 190.30
+      2025-10: 199 # 198.99
+      2026-10: 206 # 205.66
+
+- name: Michigan rounds the homeless shelter deduction to the nearest dollar.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # RFT 255 lists $206.
+    snap_excess_shelter_expense_deduction: 206
+
+# These four states keep the cents of income. The deduction is $198.99.
+
+- name: Washington drops the cents of the homeless shelter deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # WSR 26-02-071 raised the deduction from $190 to $198.
+    snap_excess_shelter_expense_deduction: 198
+
+- name: Wisconsin rounds the homeless shelter deduction to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # Operations Memo 25-13: "The homeless shelter deduction is $199."
+    snap_excess_shelter_expense_deduction: 199
+
+- name: Florida rounds the homeless shelter deduction to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # Fla. Admin. Code 65A-1.603(4) prints $199.
+    snap_excess_shelter_expense_deduction: 199
+
+- name: Georgia rounds the homeless shelter deduction to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # SNAP Policy Manual 3618: "homeless shelter deduction amount of $199".
+    snap_excess_shelter_expense_deduction: 199
+
+- name: Maryland's printed budget drops the 50 cents of half of income.
+  # Food Supplement Program Manual 409.3.I (2/09): "$600-316 (633x.50)=$284
+  # (uncapped because of SSI member)".
+  # https://dhs.maryland.gov/blog/wp-content/uploads/2012/11/FSP_Manual_2011.pdf#page=303
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &half_of_633
+    state_code: MD
+    snap_net_income_pre_shelter: 633
+    housing_cost: 7_200
+    snap_utility_allowance: 0
+    has_snap_elderly_disabled_member: true
+    is_homeless: false
+    weekly_hours_worked_before_lsr: 40
+  output:
+    snap_excess_shelter_expense_deduction: 284
+
+- name: Oregon keeps the 50 cents of half of income and rounds the deduction.
+  # OAR 461-160-0430(1)(e)(B)(iii): "The rounded balance is the deduction".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: OR
+  output:
+    # 600 - 316.50 = 283.50
+    snap_excess_shelter_expense_deduction: 284
+
+- name: Ohio keeps the 50 cents of half of income and drops the cents of the deduction.
+  # State Hearing Decision 4110163: "$1,193 - $612.50 = $580.50, drop the cents".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: OH
+  output:
+    # 600 - 316.50 = 283.50
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Ohio drops the cents of total shelter costs first.
+  # 5101:4-4-31(T) drops cents "from the total cost prior to determining the AG's
+  # net monthly income".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: OH
+    housing_cost: 7_207.80 # 600.65 a month
+  output:
+    # 600 - 316.50 = 283.50. With the cents of 600.65 it would be 284.15.
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Pennsylvania rounds half of income up.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: PA
+  output:
+    # 600 - 317
+    snap_excess_shelter_expense_deduction: 283
+
+# Shelter costs of $600.30 less half of $633. A deduction of $283.80 rounds to $284
+# where half of income keeps its 50 cents.
+
+- name: Massachusetts keeps the 50 cents of half of income.
+  # Optimal Proration Calculator, cells B17 and B18.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &shelter_600_30
+    <<: *half_of_633
+    state_code: MA
+    housing_cost: 7_203.60
+  output:
+    # 600.30 - 316.50 = 283.80
+    snap_excess_shelter_expense_deduction: 284
+
+- name: Alabama rounds half of income up.
+  # POE Manual 1004.A excepts only individual shelter and medical costs.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *shelter_600_30
+    state_code: AL
+  output:
+    # 600 - 317
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Tennessee rounds half of income up.
+  # Rule 1240-01-04-.17(3): "at all steps in calculating income and budgeting".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *shelter_600_30
+    state_code: TN
+  output:
+    # 600 - 317
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Colorado rounds half of income up until its rule changed on August 30, 2024.
+  # Each "monthly income figure" rounded under 10 CCR 2506-1, 4.402(A)(2).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    snap_net_income_pre_shelter: {2024-08: 633, 2024-09: 633}
+    housing_cost: 7_203.60
+    snap_utility_allowance: 0
+    has_snap_elderly_disabled_member: true
+    is_homeless: false
+    weekly_hours_worked_before_lsr: 40
+  output:
+    snap_excess_shelter_expense_deduction:
+      # 600.30 - 317 = 283.30
+      2024-08: 283
+      # 600.30 - 316.50
+      2024-09: 283.80
+
+- name: Texas keeps the cents of the shelter deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: TX
+  output:
+    # 600 - 316.50
+    snap_excess_shelter_expense_deduction: 283.50

@@ -174,3 +174,29 @@
         state_code: MT
   output:
     mt_federal_income_tax_deduction_indiv: [0, 0]
+
+# The list of federal income taxes in the 2022 Form 2 instructions (PDF p. 23)
+# does not include the repayment of excess advance premium tax credit (Schedule
+# 2 line 2), so it comes out before the split.
+- name: The repayment of excess advance premium tax credit comes out before the spouses split the tax
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        adjusted_gross_income_person: 60_000
+      person2:
+        adjusted_gross_income_person: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        income_tax_before_refundable_credits: 3_500
+        excess_advance_ptc_repayment: 500
+        state_filing_status_if_married_filing_separately_on_same_return: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # 3,500 - 500 = 3,000: 60% is 1,800 and 40% is 1,200.
+    mt_federal_income_tax_deduction_indiv: [1_800, 1_200]

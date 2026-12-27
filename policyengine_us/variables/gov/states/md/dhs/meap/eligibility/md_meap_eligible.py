@@ -12,7 +12,7 @@ class md_meap_eligible(Variable):
         "https://regs.maryland.gov/us/md/exec/comar/07.03.21.06",
         # PDF pages 11, 12, 16, 38, 39, 108.
         "https://dhs.maryland.gov/documents/OHEP/OHEP-Operations-Manual.pdf#page=11",
-        "https://www.law.cornell.edu/uscode/text/42/8624",
+        "https://uscode.house.gov/us/usc/t42/s8624/",
     )
     documentation = (
         "Regular heating has no resource test. Application documentation, emancipation "

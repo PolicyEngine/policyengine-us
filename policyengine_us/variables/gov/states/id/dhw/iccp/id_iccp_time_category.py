@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.ccdf.ccdf_duration_of_care import (
-    CCDFDurationOfCare,
-)
 
 
 class IDICCPTimeCategory(Enum):
@@ -17,16 +14,20 @@ class id_iccp_time_category(Variable):
     definition_period = MONTH
     label = "Idaho Child Care Program time category"
     defined_for = StateCode.ID
-    reference = "https://publicdocuments.dhw.idaho.gov/WebLink/DocView.aspx?dbid=0&id=19508&repo=PUBLIC-DOCUMENTS"
+    reference = (
+        "https://acf.gov/sites/default/files/documents/occ/4.4.1c-FFY2022.pdf#page=3",
+        "https://adminrules.idaho.gov/rules/current/16/160612.pdf#page=13",
+        "https://publicdocuments.dhw.idaho.gov/WebLink/DocView.aspx?dbid=0&id=19508&repo=PUBLIC-DOCUMENTS",
+    )
 
     def formula(person, period, parameters):
-        # IDAPA 16.06.12.201.01 bases full/part-time payment on the parent's
-        # projected monthly activity hours; we don't track parent activity
-        # hours at the moment, so we proxy via the child's care schedule
-        # (ccdf_duration_of_care, weekly/>=30 hrs per week -> full time).
-        duration = person("ccdf_duration_of_care", period.this_year)
+        p = parameters(period).gov.states.id.dhw.iccp.time_category
+        # NOTE: Idaho sets full-time payment by the parent's weekly qualifying
+        # activity hours (IDAPA 16.06.12.201.01). Parent activity hours are not
+        # modeled, so the child's weekly hours of care stand in for them.
+        hours_per_week = person("childcare_hours_per_week", period.this_year)
         return where(
-            duration == CCDFDurationOfCare.WEEKLY,
+            hours_per_week >= p.full_time_hours,
             IDICCPTimeCategory.FULL_TIME,
             IDICCPTimeCategory.PART_TIME,
         )

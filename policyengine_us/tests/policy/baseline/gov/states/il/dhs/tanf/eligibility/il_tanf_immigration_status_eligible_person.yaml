@@ -21,3 +21,150 @@
     state_code: IL
   output:
     il_tanf_immigration_status_eligible_person: true
+
+- name: Illinois TANF five-year wait applies to ordinary lawful permanent residents
+  period: 2026-10
+  input:
+    people:
+      recent_lpr:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+      lpr_at_threshold:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        il_tanf_lpr_admission_date: {2026: '2021-10-01'}
+      refugee:
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 1}
+    tax_units:
+      tax_unit:
+        members: [recent_lpr, lpr_at_threshold, refugee]
+    spm_units:
+      spm_unit:
+        members: [recent_lpr, lpr_at_threshold, refugee]
+    households:
+      household:
+        members: [recent_lpr, lpr_at_threshold, refugee]
+        state_code: {2026: IL}
+  output:
+    # 1 < 5, 5 >= 5, then the refugee exemption (PM 03-01-02-d/g).
+    il_tanf_immigration_status_eligible_person: [false, true, true]
+
+- name: Illinois TANF exempts lawful permanent residents based on prior status or military service
+  period: 2026-10
+  input:
+    people:
+      former_asylee:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_wait_exempt: {2026: true}
+      military_lpr:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_wait_exempt: {2026: true}
+      ordinary_lpr:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+    tax_units:
+      tax_unit:
+        members: [former_asylee, military_lpr, ordinary_lpr]
+    spm_units:
+      spm_unit:
+        members: [former_asylee, military_lpr, ordinary_lpr]
+    households:
+      household:
+        members: [former_asylee, military_lpr, ordinary_lpr]
+        state_code: {2026: IL}
+  output:
+    # All have 1 < 5 years. Prior asylum and qualifying service exempt the
+    # first two residents (PM 03-01-02-c/d/g).
+    il_tanf_immigration_status_eligible_person: [true, true, false]
+
+- name: Illinois TANF starts the wait at LPR admission, including midmonth anniversaries
+  period: 2026-09
+  input:
+    people:
+      former_student:
+        immigration_status: &lpr_2026 {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 6}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+      fifth_anniversary:
+        immigration_status: *lpr_2026
+        years_since_us_entry: {2026: 5}
+        il_tanf_lpr_admission_date: {2026: '2021-10-01'}
+      midmonth_anniversary:
+        immigration_status: *lpr_2026
+        il_tanf_lpr_admission_date: {2026: '2021-10-22'}
+      long_term_without_date:
+        immigration_status: *lpr_2026
+        years_since_us_entry: {2026: 6}
+      recent_without_date:
+        immigration_status: *lpr_2026
+        years_since_us_entry: {2026: 2}
+      default_years_without_date:
+        immigration_status: *lpr_2026
+    households:
+      household:
+        members: [former_student, fifth_anniversary, midmonth_anniversary, long_term_without_date, recent_without_date, default_years_without_date]
+        state_code: {2026: IL}
+  output:
+    # Add 5 years to LPR admission when provided; fall back to years_since_us_entry
+    # when no admission date is entered (6 >= 5 and default 5 >= 5 qualify; 2 < 5 waits).
+    il_tanf_immigration_status_eligible_person:
+      2026-09: [false, false, false, true, false, true]
+      2026-10: [false, true, true, true, false, true]
+
+- name: Illinois TANF applies the August 22 cutoff in the August 1996 payment month
+  period: 1996-08
+  input:
+    people:
+      new_lpr:
+        immigration_status: &lpr_1996 {1996: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {1996: 0}
+        il_tanf_lpr_admission_date: {1996: '1996-08-22'}
+      exempt_resident:
+        immigration_status: *lpr_1996
+        il_tanf_lpr_admission_date: {1996: '1996-08-21'}
+    households:
+      household:
+        members: [new_lpr, exempt_resident]
+        state_code: {1996: IL}
+  output:
+    # Before the cutoff month both qualify. In August, 0 < 5 for the new LPR.
+    # Residence on August 21 exempts the other resident.
+    il_tanf_immigration_status_eligible_person:
+      1996-07: [true, true]
+      1996-08: [false, true]
+      1996-09: [false, true]
+
+- name: Illinois TANF covers Cuban and Haitian entrants for the first five years
+  period: 2026-10
+  input:
+    people:
+      recent:
+        immigration_status: &entrant {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 2}
+      at_threshold:
+        immigration_status: *entrant
+        years_since_us_entry: {2026: 5}
+      longer_term:
+        immigration_status: *entrant
+        years_since_us_entry: {2026: 8}
+    households:
+      household:
+        members: [recent, at_threshold, longer_term]
+        state_code: {2026: IL}
+  output:
+    # 8 USC 1612(b)(2)(A)(ii) covers 2 < 5 years since the status grant.
+    # At 5 and 8 years the state rule remains under review.
+    il_tanf_immigration_status_eligible_person: [true, false, false]
+
+- name: Illinois applies federal entrant coverage from the first TANF month
+  period: 1997-07
+  input:
+    immigration_status: {1997: CUBAN_HAITIAN_ENTRANT}
+    years_since_us_entry: {1997: 1}
+    state_code: {1997: IL}
+  output:
+    il_tanf_immigration_status_eligible_person:
+      1997-06: false
+      1997-07: true

@@ -1,0 +1,20 @@
+description: Wisconsin requires this many otherwise eligible weeks to pass unpaid in a benefit year under the Unemployment Insurance program.
+
+values:
+  2012-01-01: 1
+  2020-03-15: 0
+  2021-03-14: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Wisconsin UI unpaid waiting weeks
+  reference:
+    - title: "Wis. Stat. §§ 108.02(26m), 108.04(3) #page 10,13-14"
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108.pdf#page=10
+    - title: Wisconsin DWD Unemployment Insurance Claimant Handbook, Payment of Benefits
+      href: https://dwd.wisconsin.gov/ui/claimant/handbook/payments
+    - title: "2011 Wis. Act 32 §§ 2403e, 2403s, 9354(1q) #page 361,529"
+      href: https://docs.legis.wisconsin.gov/2011/related/acts/32.pdf#page=361
+    - title: 2021 Wis. Act 4 § 2
+      href: https://docs.legis.wisconsin.gov/2021/related/acts/4.pdf#page=1

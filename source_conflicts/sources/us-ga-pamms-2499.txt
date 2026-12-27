@@ -1,0 +1,101 @@
+Source: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+Extracted: Full main-content HTML text extraction from Georgia DHS PAMMS Section 2499 (Treatment of Income) on 2026-12-03
+
+
+Source
+2499 Treatment of Income in Medical Assistance
+| Medicaid
+Georgia Division of Family and Children Services
+Medicaid Policy Manual
+Policy Title:
+Treatment of Income in Medical Assistance
+Effective Date:
+December 2019
+Chapter:
+2400
+Policy Number:
+2499
+Previous MT Number(s):
+MT 54
+Updated or Reviewed in MT:
+MT-57
+Requirements
+Use the chart below to determine the following treatment for a specific type of income:
+CHART 2499.1 – TYPES OF INCOME IN MEDICAL ASSISTANCE
+TYPE OF INCOME
+DESCRIPTION / SPECIAL INSTRUCTIONS / VERIFICATION
+ELIGIBILITY - FAMILY OR ABD
+Unearned – A payment made to a Vietnam Veteran who was exposed to Agent Orange defoliant.
+The payment is made to the surviving spouse and children.
+E
+I
+Alaska Permanent Fund Dividend-payment from Alaska’s mineral income fund.
+ALIMONY / SPOUSAL SUPPORT
+CAPITAL GAINS
+Earned or Unearned – profits from the sale of capital goods or equipment.
+Capital assets are resources such as stock, securities, real estate and equipment that are typically held as an investment for a period of time.
+A capital gain is realized when the item(s) sold have appreciated in value from the original purchase price.
+CENSUS INCOME
+DIVIDENDS
+Unearned – A share of profits received by a policy holder or shareholder.
+Any dividends left to accrue are a resource separate from the resource that is earning dividends.
+For ABD, any dividends earned on countable resources are not counted as income.
+For non-FBR COAs, dividends earned on excluded life insurance policies are excluded as income.
+*For Family Medically Needy, dividends earned on life insurance policies are a countable resource.
+Non-participating life insurance policies do not earn/pay dividends.
+Use Form 106 or other acceptable documents to verify dividends.
+*E
+DOMESTIC VOLUNTEER SERVICES PAYMENTS
+UNEARNED - Payments for the educational assistance of an AU member enrolled at a recognized institution of post-secondary education, school for the handicapped, vocational program or a program that provides for completion of a secondary school diploma or GED.
+These programs include Pell grants, State Student Incentive Scholarships, Work-Study programs, etc.
+Unearned – payments from educational assistance to the A/R.
+Exclude, regardless of use.
+INTEREST
+Unearned – Income paid from bank account deposits, life insurance or other financial instruments/investments.
+FAMILY: Annualize for prospectively budgeted AUs to determine a monthly amount.
+*Exclude amounts of $1.00 or less per month.
+ABD: The following types of interest earned on countable resources are excluded as income in the eligibility and PL/CS budgets:
+Interest earned on all countable financial instruments, such as checking/savings accounts, CDs, etc.
+Interest earned on countable Patient Fund Accounts.
+*Exception: Interest portion of payment made on contracts are counted as income.
+If total interest earned on excluded resources is $20/month or less, exclude in the Medical Assistance eligibility and AMN spenddown budgets.
+If total interest earned on excluded resources exceeds $20/month, include all the interest in the eligibility and spenddown budgets.
+See exceptions below.
+*I (MAGI and Non MAGI FM)
+*E (ABD)
+Burial Contracts
+Burial Funds
+Exclude interest earned on the excluded portion of a burial contract for FBR A/Rs.
+Exclude all interest earned on a burial contract for non-FBR A/Rs if left to accrue.
+Exclude interest earned on the excluded portion of funds set aside for burial for FBR A/Rs.
+Exclude interest earned on the first $5000 of funds set aside for burial for non-FBR A/Rs if left to accrue.
+Dividends
+Exclude interest earned on the dividend accumulations from excluded life insurance policies for ABD non-FBR A/Rs.
+For Family, include interest earned on life insurance policies, stocks and mutual funds.
+For ABD, exclude as income dividends/interest earned on countable resources such as stocks and mutual funds.
+IRREGULAR / INFREQUENT INCOME
+PUBLIC LAW 103-286 - PAYMENTS to VICTIMS of NAZI PERSECUTION
+(examples, including but not limited to the following: German Reparation, German Pensions for Work in Ghettos
+Unearned – any payments made to individuals because of their status as victims of Nazi persecution under Section 1(a) of the Victims of Nazi Persecution Act of 1994, Public Law 103-286 Such payments are disregarded in determining eligibility for any amount of benefits/services provided under any Federal or federally assisted program based on need.
+Qualified Income Trust (QIT)
+*Refer to Repayment of Overpayment of Benefits on Page 2499-22.
+I (ABD)
+E* (MAGI and Non MAGI FM)
+The installment note may bear interest.
+The buyer, in turn allows the former homeowner to remain in the home for life (or until the arrangement is terminated) in exchange for rent.
+The difference between payments on the installment note and the rental cost provides the former homeowner with cash.
+Under this arrangement, the buyer is responsible for the payment or real estate taxes, major maintenance, and casualty insurance.
+Interest earned from an installment note
+Annuity payments
+For Family Medical Assistance, refer to Repayment of Overpayment of Benefits through Benefit Reduction in TANF, SSI, RSDI, UCB or others on page 2499-22-23.
+E (MAGI and Non MAGI FM)
+*I
+VETERANS ADMINISTRATION (VA) BENEFITS
+Refer to
+2418 VA Income
+for a description of the different types of VA income.
+Aid and Attendance
+Unusual Medical Expense (UME) reimbursement & Continuing Medical Expense (CME)
+Housebound Allowance
+Clothing Allowance
+*Any portion of a VA lump sum that is not VA Aid and Attendance, is not VA UME reimbursement or is not augmented is counted as unearned income for the month of receipt.

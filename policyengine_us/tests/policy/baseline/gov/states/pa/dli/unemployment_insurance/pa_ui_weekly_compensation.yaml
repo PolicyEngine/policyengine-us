@@ -1,0 +1,167 @@
+# Pennsylvania UI weekly compensation before the dependents' allowance and the
+# solvency reduction (§ 404(d)). Partial benefit credit (PBC) = greater of 30%
+# of the rate and $6, rounded up to a whole dollar (§ 4(m.3)); compensation =
+# rate - (earnings rounded up to a whole dollar - PBC), at least 0; a week with
+# earnings of at least rate + PBC is not a week of unemployment (§ 4(u)).
+
+# L&I Reduced Work Hours FAQs, Example 3 (rate $100, PBC $30): "As $31
+# exceeds the PBC by $1, the claimant is eligible for partial benefits of $99".
+# Line "$2,513—$2,537 | $100 | $4,027"; PBC = 30% x $100 = $30.
+# $100 - ($31 - $30) = $99.
+- name: L&I example with earnings one dollar above the credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 2_513
+        pa_ui_base_period_wages: 6_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 31
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 100
+        pa_ui_weekly_compensation: 99
+
+# Earnings equal to the $30 PBC are not deducted: $100.
+- name: Earnings equal to the partial benefit credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 2_513
+        pa_ui_base_period_wages: 6_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 100
+
+# L&I rounds earnings up to the next dollar: $30.01 -> $31, so $100 - $1 =
+# $99 (§ 404(d)(3) rounds the compensation down, with the same result).
+- name: Earnings one cent above the partial benefit credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 2_513
+        pa_ui_base_period_wages: 6_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 30.01
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 99
+
+# Rate $295: PBC = 30% x $295 = $88.50, rounded up to $89.
+# $295 - ($200 - $89) = $295 - $111 = $184.
+- name: Partial week at the L&I example rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 184
+
+# Rate $68 (line "$1,688—$1,712"): PBC = max(30% x $68 = $20.40 -> $21, $6) =
+# $21. $68 - ($25 - $21) = $64.
+- name: Partial week at the minimum rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_700
+        pa_ui_base_period_wages: 2_718
+        pa_ui_credit_weeks: 18
+        pa_ui_gross_weekly_earnings: 25
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 64
+
+# Earnings $383 < $295 + $89 = $384, so the week counts (§ 4(u)):
+# $295 - ($383 - $89) = $1.
+- name: Earnings one dollar below the rate plus the credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 383
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 1
+
+# $383.99 < $384, so the week counts, but earnings round up to $384:
+# $295 - ($384 - $89) = $0.
+- name: Earnings one cent below the rate plus the credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 383.99
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 0
+
+# § 4(u)(II): earnings of $384 are not "less than his weekly benefit rate
+# plus his partial benefit credit", so the week is not a week of unemployment.
+- name: Earnings equal to the rate plus the credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 384
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 0

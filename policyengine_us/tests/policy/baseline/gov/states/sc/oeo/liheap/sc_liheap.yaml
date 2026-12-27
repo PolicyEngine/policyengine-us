@@ -1658,3 +1658,59 @@
     # income + 200 burden + 150 natural gas = 1_000, the maximum.
     sc_liheap_income_limit: 43_439
     sc_liheap: 1_000
+
+- name: Case 24, FY2027 energy included in the rent counts toward the energy burden, at and just below 20% of income.
+  period: 2027
+  absolute_error_margin: 0.01
+  # FY2027 plan items 2.3 and 3.3 set no differing policy for renters with
+  # utilities included in the rent, and OEO's household definition counts
+  # undesignated payments for energy in the form of rent (draft 2026 guide).
+  # The energy burden is energy cost at or above 20% of income (item 2.5).
+  input:
+    people:
+      person1:
+        age: 40
+        # 10.00 an hour, 40 hours a week: 10 * 2_080 = 20_800.
+        employment_income_before_lsr: 20_800
+      person2:
+        age: 40
+        employment_income_before_lsr: 20_800
+      person3:
+        age: 40
+        employment_income_before_lsr: 20_800
+    spm_units:
+      # All energy in the rent: 4_160 a year, 346.67 a month.
+      spm_unit1:
+        members: [person1]
+        heat_expense_included_in_rent: true
+        sc_liheap_energy_cost_in_rent: 4_160
+      # One dollar a year less.
+      spm_unit2:
+        members: [person2]
+        heat_expense_included_in_rent: true
+        sc_liheap_energy_cost_in_rent: 4_159
+      # Electric heat billed separately (1_800) and other energy in the rent
+      # (2_400).
+      spm_unit3:
+        members: [person3]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_800
+        sc_liheap_energy_cost_in_rent: 2_400
+    households:
+      household1:
+        members: [person1]
+        state_code: SC
+      household2:
+        members: [person2]
+        state_code: SC
+      household3:
+        members: [person3]
+        state_code: SC
+  output:
+    # 20_800 <= 33_218 and > 9_965.40, so no low-income supplement. The
+    # burden threshold is 20_800 * 0.2 = 4_160.
+    # Household 1: 4_160 >= 4_160, so 300 base + 200 burden = 500.
+    # Household 2: 4_159 < 4_160, so 300 base.
+    # Household 3: 1_800 + 2_400 = 4_200 >= 4_160, so 300 + 200 = 500.
+    sc_liheap_eligible: [true, true, true]
+    sc_liheap: [500, 300, 500]

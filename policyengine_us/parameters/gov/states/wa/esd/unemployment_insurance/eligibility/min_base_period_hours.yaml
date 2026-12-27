@@ -1,0 +1,16 @@
+description: Washington requires at least this many hours of covered base-year employment to qualify for the Unemployment Insurance program.
+
+values:
+  1978-10-01: 680
+
+metadata:
+  unit: hour
+  period: year
+  label: Washington UI minimum covered base period hours
+  reference:
+    - title: "RCW 50.04.030"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.04.030
+    - title: "Washington ESD, Basic eligibility requirements"
+      href: https://esd.wa.gov/get-financial-help/unemployment-benefits/basic-eligibility-requirements
+    - title: "Laws of 1977, 1st Ex. Sess., ch. 33, §§ 1 and 11 #page 1,7"
+      href: https://leg.wa.gov/CodeReviser/documents/sessionlaw/1977ex1c33.pdf?cite=1977+ex.s.+c+33+s+1#page=1

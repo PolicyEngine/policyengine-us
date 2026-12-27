@@ -55,3 +55,21 @@
         state_code: CA
   output:
     spm_unit_income_decile: 10
+
+- name: Zero total weight returns 0 without error
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        spm_unit_oecd_equiv_net_income: 50_000
+        spm_unit_weight: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: CA
+  output:
+    spm_unit_income_decile: 0

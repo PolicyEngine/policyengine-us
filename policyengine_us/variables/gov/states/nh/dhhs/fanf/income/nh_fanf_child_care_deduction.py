@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_amount,
+)
 
 
 class nh_fanf_child_care_deduction(Variable):
@@ -9,6 +12,11 @@ class nh_fanf_child_care_deduction(Variable):
     definition_period = MONTH
     reference = "https://www.dhhs.nh.gov/famar_htm/index.htm#html/603_05_child_dependent_care_deduction_sr_12-04_07_12_fam_a.htm"
     defined_for = StateCode.NH
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve fractions through the strict income test and grant floor.
+        self.dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.fanf.income.child_care_deduction
@@ -43,4 +51,7 @@ class nh_fanf_child_care_deduction(Variable):
         childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
 
-        return min_(childcare_expenses + adult_care_expenses, total_max_deduction)
+        return min_(
+            fanf_amount(childcare_expenses) + fanf_amount(adult_care_expenses),
+            total_max_deduction,
+        )

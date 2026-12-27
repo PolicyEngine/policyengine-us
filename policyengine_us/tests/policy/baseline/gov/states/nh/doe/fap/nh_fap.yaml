@@ -2814,8 +2814,8 @@
 
 # Manual pp15,17: Social Security of 28,000 is 2,333.33 a month, or 2,313.33 after
 # the $20 exclusion, above the MSP limit (135% of the 2027 one-person guideline,
-# about 1,838), so the enrollee pays the projected 2027 premium of 209.50 * 12 = 2,514.
-# 28,000 - 2,514 = 25,486, 159.7% of 15,960: above 150% (23,940) and within
+# about 1,838), so the enrollee pays the 2027 premium of 209.40 * 12 = 2,512.80 (91 FR 74570).
+# 28,000 - 2,512.80 = 25,487.20, 159.7% of 15,960: above 150% (23,940) and within
 # 175% (27,930), band E. The 2,000 oil bill is in tier BB; BB/E = 1,100.
 - name: "Case 86, the Part B deduction moves a Social Security recipient into a higher-paying band."
   period: 2027
@@ -2841,8 +2841,8 @@
         members: ["person1"]
         state_code: "NH"
   output:
-    medicare_part_b_premium: 2_514
-    nh_fap_countable_income: 25_486
+    medicare_part_b_premium: 2_512.80
+    nh_fap_countable_income: 25_487.20
     nh_fap: 1_100
 
 # Manual p15 and plan item 1.9: municipal general assistance is not counted.
@@ -3236,3 +3236,293 @@
         state_code: "NH"
   output:
     nh_fap: 635
+
+# Manual page 76 example with the FY2027 plan's room count (item 2.5, page 9). Two
+# adults with 45,120 of wages: 45,120 / 21,640 = 208.5% of the 2026 guideline, above
+# the 175% bound and within the 63,702 limit, band F. Single family, Coos County
+# (7,672 degree days), oil, no bill. Six rooms:
+# 2000 * 6 * 7672 / 1,000,000 * 28.881 / .78 = 3408.85, below 3,500, tier BB, 800.
+# Seven rooms: 2000 * 7 * 7672 / 1,000,000 * 28.881 / .78 = 3976.99, tier AA, 825.
+# Both households report four bedrooms, which alone would give 2272.56 (tier BB).
+- name: "Case 100, the room count moves a household across the 3500 tier AA threshold."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+      person2:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+      person3:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+      person4:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+    spm_units:
+      spm_unit1:
+        members: ["person1", "person2"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "SINGLE_FAMILY_OR_MODULAR"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 0
+      spm_unit2:
+        members: ["person3", "person4"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "SINGLE_FAMILY_OR_MODULAR"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 0
+    households:
+      household1:
+        members: ["person1", "person2"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 4
+        rooms: 6
+      household2:
+        members: ["person3", "person4"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 4
+        rooms: 7
+  output:
+    nh_fap_heating_cost: [3_408.846646, 3_976.987754]
+    nh_fap: [800, 825]
+
+# A heat-in-rent renter in a one-bedroom apartment with a kitchen and a living room
+# (three rooms) and no bill. Coos County, oil, apartment factor 1400:
+# 1400 * 3 * 7672 / 1,000,000 * 28.881 / .78 = 1193.10, tier CC. Income of 10,000 is
+# band A. CC/A 1,460 * 0.625 = 912.5, rounded up to 913. Without the room count,
+# the one-bedroom fallback gives 397.70, tier DD: 750 * 0.625 = 468.75, paid as 469.
+- name: "Case 101, a heat-in-rent renter's room count raises the cost tier from DD to CC."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+      person2:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "APARTMENT_CONDO_OR_DUPLEX"
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: false
+      spm_unit2:
+        members: ["person2"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "APARTMENT_CONDO_OR_DUPLEX"
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: false
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 1
+        rooms: 3
+      household2:
+        members: ["person2"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 1
+  output:
+    nh_fap_heating_cost: [1_193.096326, 397.698775]
+    nh_fap_eligible: [true, true]
+    nh_fap: [913, 469]
+
+# PY25 matrix, page 1 (https://liheapch.acf.gov/docs/2025/benefits-matricies/NH_BenefitMatrix_2025.pdf#page=1).
+# For one person, 10,000 is in band A (up to 11,295). Earnings of 27,930
+# fall between 175% and 200% of the guideline (26,355 and 30,120), in
+# band F and below the 45,733 state median income limit.
+
+# Deliverable heat CC/A. The 950 fuel_oil_expense exceeds the one-room
+# Belknap County estimate of 489.50 (Case 97), so the bill sets the tier.
+- name: "Case 102, PY25 oil cost of 950 falls in cost tier CC."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 950
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "BELKNAP_COUNTY_NH"
+  output:
+    nh_fap_heating_cost: 950
+    nh_fap: 1_016
+
+# Deliverable heat DD/A and CC/A. Both fuel_oil_expense amounts exceed
+# the one-room estimate. The last dollar of DD is 900 and CC starts at 901.
+- name: "Case 103, PY25 oil costs of 900 and 901 straddle the DD and CC tiers."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+      person2:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 900
+      spm_unit2:
+        members: ["person2"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 901
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "BELKNAP_COUNTY_NH"
+      household2:
+        members: ["person2"]
+        state_code: "NH"
+        county_str: "BELKNAP_COUNTY_NH"
+  output:
+    nh_fap_heating_cost: [900, 901]
+    nh_fap: [677, 1_016]
+
+# Deliverable heat DD/F. The 900 fuel_oil_expense sets the cost as in Case 103.
+- name: "Case 104, PY25 delivered fuel in tier DD and band F pays 242."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 27_930
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 900
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "BELKNAP_COUNTY_NH"
+  output:
+    nh_fap: 242
+
+# Utility heat DD/A and DD/D. The 500 gas_expense exceeds the one-room
+# estimate of 241.83 (Case 96). At 10,000, 677 * 0.625 = 423.125 pays 423.
+# At 19,365 (above 18,825 through 22,590), 436 * 0.625 = 272.50 pays 273.
+- name: "Case 105, PY25 gas benefits round to the nearest dollar with ties up."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+      person2:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 19_365
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        nh_fanf: 0
+        heating_type: "NATURAL_GAS"
+        heat_expense_included_in_rent: false
+        gas_expense: 500
+      spm_unit2:
+        members: ["person2"]
+        nh_fanf: 0
+        heating_type: "NATURAL_GAS"
+        heat_expense_included_in_rent: false
+        gas_expense: 500
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "BELKNAP_COUNTY_NH"
+      household2:
+        members: ["person2"]
+        state_code: "NH"
+        county_str: "BELKNAP_COUNTY_NH"
+  output:
+    nh_fap: [423, 273]
+
+# Utility heat in rent DD/F. With no gas bill, the one-room Belknap County
+# estimate sets the cost (Case 96). First 242 * 0.625 = 151.25 pays 151,
+# then 151 * 0.625 = 94.375 pays 94, the FY2025 plan's item 2.6 minimum.
+- name: "Case 106, PY25 gas heat included in rent rounds each step to reach the 94 minimum."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 27_930
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        nh_fanf: 0
+        heating_type: "NATURAL_GAS"
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: false
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "BELKNAP_COUNTY_NH"
+  output:
+    nh_fap_heating_cost: 241.829268
+    nh_fap: 94

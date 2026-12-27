@@ -1,0 +1,10 @@
+description: Arkansas requires wages in at least this many base-period quarters under the Unemployment Insurance program.
+values:
+  2024-01-01: 2
+metadata:
+  unit: int
+  period: year
+  label: Arkansas UI minimum quarters with wages
+  reference:
+    - title: Arkansas Act 587 of 2023, § 2, Ark. Code § 11-10-507(a)(5)(A)
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT587.pdf#page=4

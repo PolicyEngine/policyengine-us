@@ -19,11 +19,11 @@ class section_911_adjusted_net_capital_gain(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 911(f)(2)(A)(iii)",
-            href="https://www.law.cornell.edu/uscode/text/26/911#f_2_A_iii",
+            href="https://uscode.house.gov/us/usc/t26/s911/#f-2-A-iii",
         ),
         dict(
             title="26 U.S. Code § 1(h)(3)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_3",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-3",
         ),
     ]
 

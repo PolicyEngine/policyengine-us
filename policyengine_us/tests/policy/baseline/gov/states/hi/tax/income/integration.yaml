@@ -205,7 +205,7 @@
 # ============================================================================
 # These tests verify the 2025 tax bracket changes enacted under H.B. 2404.
 # Key change: Bracket thresholds significantly widened for all filing statuses.
-# Reference: https://files.hawaii.gov/tax/forms/current/n11ins.pdf#page=48
+# Reference: https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=50
 # ============================================================================
 
 - name: Hawaii 2025 single filer low income in 1.4% bracket.

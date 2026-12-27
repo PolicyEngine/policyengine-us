@@ -41,7 +41,9 @@ class il_scretd_household_income(Variable):
         additions = tax_unit_non_dep_add(
             tax_unit,
             period,
-            p.household_income_additions,
+            without_repealed_deductions(
+                parameters, period, p.household_income_additions
+            ),
             include_dependents=ald.filer_amounts_recorded_on_dependents,
         )
         # 3.07(G) adds "any net operating loss carryover deduction or capital
@@ -53,6 +55,15 @@ class il_scretd_household_income(Variable):
         # the year's gains absorb or the net loss limit allows. That part is
         # the loss-limited net capital gain without the carryover less the
         # same amount with it; a carryover left unused is not added.
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform repealed the loss deduction, so a carryover lowers AGI
+            # only by offsetting the same person's gains in capital_gains.
+            person = tax_unit.members
+            filer = ~person("is_tax_unit_dependent", period)
+            own_gain = person("capital_gains", period)
+            own_carryover = max_(0, person("long_term_capital_loss_carryover", period))
+            own_deduction = max_(0, own_gain + own_carryover) - max_(0, own_gain)
+            return agi + additions + tax_unit.sum(filer * own_deduction)
         carryover = max_(
             0,
             tax_unit_non_dep_add(

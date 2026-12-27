@@ -148,3 +148,39 @@
     ga_liheap_household_size: [1, 0]
     ga_liheap_cooling_eligible: [true, false]
     ga_liheap_cooling: [400, 0]
+
+# FY2027 (period 2027): no FY2027 matrix is posted, and FY2027 plan item 3.6 (page 11)
+# keeps the $400 minimum and $500 maximum cooling benefit, so the FY2026 COOLING BENEFIT
+# column carries forward. A one-person household at 15_080 is above the 13_589 Level I
+# cutoff and within the FY2027 limit of 35_916 (plan item 3.1, page 10: 60% of state
+# median income), so cooling pays the Level II amount, 400. Kerosene heat pays the
+# Level II OIL heating amount, 710, as a separate benefit, so the national LIHEAP total
+# is 400 + 710 = 1_110.
+- name: Case 7, a 2027 kerosene household receives Level II cooling beside the oil heating award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income_before_lsr: 15_080
+    spm_units:
+      spm_unit:
+        members: [person1]
+        ga_tanf: 0
+        heating_type: KEROSENE
+        fuel_oil_expense: 600
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_liheap_income_limit: 35_916
+    ga_liheap_cooling_eligible: true
+    ga_liheap_cooling: 400
+    ga_liheap: 710
+    liheap: 1_110

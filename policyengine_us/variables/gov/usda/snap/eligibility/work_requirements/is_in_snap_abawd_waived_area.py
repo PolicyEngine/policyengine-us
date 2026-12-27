@@ -29,10 +29,10 @@ class is_in_snap_abawd_waived_area(Variable):
     label = "Lives in an area with a waived SNAP ABAWD time limit"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_4",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-4",
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title7/pdf/USCODE-2023-title7-chap51-sec2015.pdf#page=10",
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=12",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#f",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(f)",
         "https://www.fns.usda.gov/sites/default/files/resource-files/ak-abawd-response-fy2025.pdf#page=4",
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-79.pdf#page=6",
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-15.pdf#page=6",

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class ma_tafdc_dependent_care_deduction_person(Variable):
@@ -23,7 +26,7 @@ class ma_tafdc_dependent_care_deduction_person(Variable):
         total_weekly_hours = person.spm_unit.sum(
             person("weekly_hours_worked_before_lsr", period.this_year)
         )
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states.ma.dta.tcap.deductions.dependent_care_expenses
         young_child = age < p.young_child_age_threshold
         amount = where(
@@ -33,7 +36,7 @@ class ma_tafdc_dependent_care_deduction_person(Variable):
         )
         care_recipient = dependent | incapacitated_adult
         total_amount = amount * care_recipient
-        care_expenses = person("pre_subsidy_childcare_expenses", period) + person(
+        care_expenses = get_minors_childcare_charge(person, period) + person(
             "care_expenses", period
         )
         return min_(total_amount, care_expenses)

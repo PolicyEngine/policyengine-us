@@ -33,9 +33,12 @@ class ca_tanf_countable_income_applicant(Variable):
         )
         # Preserve per-person disregards for modeled earnings, but keep direct
         # aggregate overrides usable in tests/debugging when person inputs are absent
-        # or intentionally out of sync.
+        # or intentionally out of sync. The family's total is rounded to single
+        # precision when it is stored, so the two can differ by a fraction of a
+        # cent. Only a larger gap means that the total was entered directly.
+        entered_directly = np.abs(gross_earned - gross_earned_from_people) > 1
         countable_earned = where(
-            gross_earned != gross_earned_from_people,
+            entered_directly,
             legacy_countable_earned,
             countable_earned_from_people,
         )

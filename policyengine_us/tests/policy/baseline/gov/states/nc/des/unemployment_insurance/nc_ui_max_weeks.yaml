@@ -1,0 +1,42 @@
+# January–June uses Jul–Sep 2025: (3.7% + 3.7% + 3.7%) / 3 = 3.7%.
+# 3.7% <= 5.5%, so the duration is 12 weeks.
+- name: June claim uses the prior third-quarter rate
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 6
+  output:
+    nc_ui_max_weeks: 12
+
+# Move the first cutoff to 3.7% for this case so the two actual
+# 2026 look-back rates straddle it. 3.7% equals the cutoff and gives
+# June 12 weeks, while 3.7667% is above it and gives July 13 weeks.
+- name: A claim at the cutoff stays in the lower tier across the July switch
+  period: 2026
+  input:
+    gov.states.nc.des.unemployment_insurance.duration.weeks[1].threshold: 0.037
+    people:
+      june_claimant:
+        nc_ui_claim_month: 6
+      july_claimant:
+        nc_ui_claim_month: 7
+    households:
+      household:
+        members: [june_claimant, july_claimant]
+        state_code: NC
+  output:
+    people:
+      june_claimant:
+        nc_ui_max_weeks: 12
+      july_claimant:
+        nc_ui_max_weeks: 13
+
+# July–December uses Jan–Mar 2026: (3.8% + 3.8% + 3.7%) / 3 = 3.7667%.
+# 3.7667% <= 5.5%, so the duration is 12 weeks.
+- name: July claim uses the same-year first-quarter rate
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 7
+  output:
+    nc_ui_max_weeks: 12

@@ -1,0 +1,13 @@
+description: Illinois waives the ordinary Child Care Assistance Program eligibility tests for parenting youth in care.
+
+values:
+  0000-01-01: false
+  2023-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Illinois CCAP waiver for parenting youth in care
+  reference:
+    - title: Illinois CCAP Policy 01.03.10, parenting youth in care
+      href: https://www.dhs.state.il.us/page.aspx?item=154623

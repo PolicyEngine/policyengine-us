@@ -29,8 +29,11 @@ class eitc_passive_income_also_in_earned_income(Variable):
     )
     definition_period = YEAR
     default_value = 0
+    # The same index as passive_partnership_s_corp_income, so that the part grows
+    # with the whole when amounts are projected to a later year.
+    uprating = "calibration.gov.irs.soi.partnership_s_corp_income"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#i_2_E",
+        "https://uscode.house.gov/us/usc/t26/s32/#i-2-E",
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=7",
-        "https://www.law.cornell.edu/uscode/text/26/1402#a",
+        "https://uscode.house.gov/us/usc/t26/s1402/#a",
     )

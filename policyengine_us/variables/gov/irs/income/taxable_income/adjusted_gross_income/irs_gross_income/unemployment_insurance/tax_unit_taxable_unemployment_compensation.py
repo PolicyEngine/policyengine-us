@@ -12,6 +12,6 @@ class tax_unit_taxable_unemployment_compensation(Variable):
         "compensation is on the dependent's own return."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/85"
+    reference = "https://uscode.house.gov/us/usc/t26/s85/"
 
     formula = sum_among_non_dependents("taxable_unemployment_compensation")
