@@ -1834,7 +1834,8 @@
   # $426 - ($115 - $50) = $361 if it is current. Without that child the grant was the couple's $361. It
   # equals one of the two, so it stays. No entry tells the two kinds of support apart.
   # less: $64. By law $362 or $412. $361 is below both, so $362.
-  # more: $165. By law $261 or $311. $361 is above both, so $311.
+  # more: $165. For the couple and that child $261 or $311. The same page lets the brothers and sisters of
+  # a child on SSI stay out, and the couple alone gets $361. The higher grant applies: $361.
   # none: no support. $426.
   # on_mother: a mother earns $300 and gets $100. One child is on SSI. She shares a barred child with a
   # companion who earns $5,000, so she can't divert to that child. She is the only member of the group.
@@ -1920,7 +1921,7 @@
       on_mother: {members: [mother5, disabled5, barred5, companion5], state_code: IA}
       on_child: {members: [mother6, disabled6, barred6, companion6], state_code: IA}
   output:
-    ia_fip: [361, 362, 311, 426, 56, 82]
+    ia_fip: [361, 362, 361, 426, 56, 82]
 
 - name: Support that an unmarried companion gets may be for a child of his own
   # Manual 4-E, page 83: "Use the income of each ineligible child to meet only that child's needs." A

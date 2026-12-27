@@ -82,6 +82,68 @@ def heads_household_of_child(person, year, child):
     )
 
 
+def of_child_age(person, period, parameters):
+    """Unmarried people of an age at which a child can get the grant."""
+    age = person("ia_fip_age_at_month_start", period)
+    married = (
+        (person.marital_unit.nb_persons() > 1)
+        | person("is_tax_unit_spouse", period.this_year)
+        | person("is_separated", period.this_year)
+    )
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    student = person("ia_fip_is_full_time_secondary_student", period)
+    expects_to_finish = person("ia_fip_expects_to_complete_school_before_19", period)
+    return (
+        ~married
+        # An unborn child is not a member of the family.
+        & (age >= 0)
+        & ((age < p.non_student) | ((age < p.student) & student & expects_to_finish))
+    )
+
+
+def in_another_family(person, period, child):
+    """Children at home who aren't in the family of the first child there.
+
+    Brothers and sisters, whole or half, are one family with their parents (rule
+    441-41.28(1)"a"), and so can be a married couple with the children of each
+    (manual 4-C, page 53). A child on SSI ties nobody together, because that child
+    is not a dependent child (page 42). Children whose parents live elsewhere are
+    another family than the own children of the relative at home (page 56).
+    """
+    year = period.this_year
+    related = person("is_related_to_head_or_spouse", year)
+    on_ssi = person("ia_fip_excluded_for_ssi", period)
+    at_home = names_parent(person, period, np.ones(person.count, dtype=bool))
+    # Nobody shows whose an unrelated child is whose ids name no parent at home.
+    child = child & (related | at_home)
+    unnamed = child & ~has_parent_ids(person, year)
+    head = person("is_tax_unit_head_or_spouse", year)
+    shared_units = family_ids(person)
+
+    def beside(selected):
+        return np.bincount(shared_units, weights=selected)[shared_units] > 0
+
+    # Start with one child in each home, if possible one who isn't on SSI.
+    unit = person.spm_unit.reference_entity.members_entity_id
+    order = np.lexsort((on_ssi, ~child, unit))
+    _, first = np.unique(unit[order], return_index=True)
+    start = np.zeros(person.count, dtype=bool)
+    start[order[first]] = True
+    family = start = start & child
+    while True:
+        ties = family & child & (~on_ssi | start)
+        wider = (
+            is_or_is_married_to(person, family)
+            | (sum_of_own_children(person, period, ties) > 0)
+            | (head & beside(ties & unnamed))
+            | (child & names_parent(person, period, family))
+            | (unnamed & beside(head & family))
+        )
+        if np.array_equal(wider, family):
+            return child & ~family
+        family = wider
+
+
 def younger_at_home(person, period, caretaker):
     """Who else at home could be a child, or a grown child, of these caretakers.
 

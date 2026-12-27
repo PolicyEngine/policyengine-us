@@ -2,10 +2,12 @@ from typing import NamedTuple
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
+    in_another_family,
     is_or_is_married_to,
     lives_with_another,
     lives_with_caretaker,
     names_parent,
+    of_child_age,
     parents_and_stepparents,
     sum_of_own_children,
     younger_at_home,
@@ -68,9 +70,11 @@ def family_of(person, period, as_entered=False):
     stepparent = where(not_reported, stepparent, reported == r.STEPPARENT)
     child = child & lives_with_caretaker(person, period, parent)
     not_on_ssi = ~person("ia_fip_excluded_for_ssi", period)
+    eligible = person("ia_fip_immigration_status_eligible_person", period)
+    # Without a child who can qualify the family, nobody is in the group.
     member = (
         (child | parent | (reported == r.INCLUDED_RELATIVE))
-        & person("ia_fip_immigration_status_eligible_person", period)
+        & (eligible & person.spm_unit.any(child & eligible))
         & not_on_ssi
     )
     return Family(parent, stepparent, child, member, member | (parent & not_on_ssi))
@@ -178,6 +182,110 @@ def has_related_child(spm_unit, period):
     person = spm_unit.members
     eligible = person("ia_fip_immigration_status_eligible_person", period)
     return spm_unit.any(family_of(person, period, as_entered=True).child & eligible)
+
+
+def half_sibling_is_open(spm_unit, period, parameters):
+    """Homes where a half-sibling whom the parent ids let in may not change the grant.
+
+    ``keeps`` are homes that keep the grant as entered, without that half-sibling. The
+    model has one grant for a home, so a half-sibling can bring in the income of a
+    second family. A barred child can tie two families together in the same way. And a
+    further child whose only tie is a parent let in here isn't in the group, although
+    by rule 441-41.28(1)"a" that child belongs to it.
+
+    ``may_choose`` are other homes with a child on SSI. That child "is not considered a
+    'dependent child'", so the family can choose whether that child's brothers, sisters
+    and other parent are in the group (manual 4-C, page 42). The higher grant applies.
+    ``together`` are those where the half-sibling is also one of a related child who
+    isn't on SSI. Then both children are in the group, or neither.
+
+    Where the input calls every eligible child unrelated, the grant as entered is zero.
+    Those homes keep it only for a further child, or if a parent would divert income to
+    a barred child who isn't theirs.
+    """
+    person = spm_unit.members
+
+    def is_parent_of(children):
+        return sum_of_own_children(person, period, children) > 0
+
+    here = person("ia_fip_child_has_caretaker", period)
+    related = here & person("is_related_to_head_or_spouse", period.this_year)
+    let_in = here & ~related
+    child = of_child_age(person, period, parameters)
+    on_ssi = child & person("ia_fip_excluded_for_ssi", period)
+    status = person("ia_fip_immigration_status_eligible_person", period)
+    barred = child & ~status & ~on_ssi
+    further_child = (
+        child
+        & ~on_ssi
+        & ~person("ia_fip_is_child", period)
+        & names_parent(person, period, is_parent_of(let_in))
+    )
+    family = family_of(person, period)
+    own_barred = sum_of_own_children(person, period, here & barred)
+    diverts_to_others = (
+        (family.parent & family.counted)
+        & (own_barred > 0)
+        & (own_barred < person.spm_unit.sum(here & barred))
+    )
+    has_related = has_related_child(spm_unit, period)
+    keeps = spm_unit.any(let_in) & (
+        spm_unit.any(further_child)
+        | where(
+            has_related,
+            spm_unit.any(barred | in_another_family(person, period, child)),
+            spm_unit.any(diverts_to_others),
+        )
+    )
+    may_choose = spm_unit.any(let_in) & has_related & ~keeps & spm_unit.any(on_ssi)
+    # A parent who is there only for a child on SSI can stay out.
+    can_stay_out = family.member & is_parent_of(on_ssi) & ~is_parent_of(here & ~on_ssi)
+    tied = (
+        let_in & ~on_ssi & names_parent(person, period, is_parent_of(related & ~on_ssi))
+    )
+    together = spm_unit.any(tied) & ~spm_unit.any(can_stay_out)
+    return keeps, may_choose, together
+
+
+def grant_without_children(spm_unit, period, parameters):
+    """The highest grant for the parents of a child on SSI without any other child.
+
+    The parent "can be the only member of the eligible group if the only eligible child
+    receives SSI", and that child's brothers and sisters can stay out (manual 4-C, page
+    42). Child support is income of a child, so it doesn't count here.
+    """
+    person = spm_unit.members
+    p = parameters(period).gov.states.ia.dhs.fip
+    on_ssi = person("ia_fip_excluded_for_ssi", period)
+    on_ssi = on_ssi & of_child_age(person, period, parameters)
+    parent = person("ia_fip_group_member", period) & (
+        sum_of_own_children(person, period, on_ssi) > 0
+    )
+    gross_earned, net_earned, unearned = nonexempt_income(person, period, p)
+    unearned = unearned - support_by_recipient(person, period)
+    earned_left, unearned_left = divert(
+        net_earned, unearned, support_paid(person, period, ["child_support_expense"])
+    )
+    enrolled = spm_unit("is_tanf_enrolled", period)
+    amounts = [parent, gross_earned + unearned, earned_left, unearned_left]
+
+    def grant(people, gross, earned, unearned, enrolled):
+        need, payment = [
+            fip_standard(people, p.max_unit_size, schedule)
+            for schedule in (p.need_standard, p.payment_standard)
+        ]
+        disregard = p.income.work_incentive_disregard
+        countable = less_share(earned, disregard) + unearned
+        passes = (
+            within_limit(gross, need * p.income.gross_income_limit_percent)
+            & (enrolled | is_below(earned + unearned, need))
+            & is_below(countable, payment)
+        )
+        return passes * whole_dollar_grant(payment, countable, p.minimum_payment)
+
+    couple = grant(*(spm_unit.sum(parent * amount) for amount in amounts), enrolled)
+    alone = grant(*(parent * amount for amount in amounts), spm_unit.project(enrolled))
+    return max_(couple, spm_unit.max(alone))
 
 
 def second_parent_is_presumed(spm_unit, period):

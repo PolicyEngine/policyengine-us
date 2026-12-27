@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
     grant_in_count,
+    grant_without_children,
+    half_sibling_is_open,
     has_related_child,
 )
 
@@ -23,6 +25,9 @@ class ia_fip_support_count(Variable):
         # PDF pages 43, 88
         "https://hhs.iowa.gov/media/3970/download#page=43",
         "https://hhs.iowa.gov/media/3970/download#page=88",
+        # PDF pages 47, 58
+        "https://hhs.iowa.gov/media/3968/download#page=47",
+        "https://hhs.iowa.gov/media/3968/download#page=58",
     )
     documentation = (
         "The first $50 a month of current child support is exempt, and past-due "
@@ -33,7 +38,14 @@ class ia_fip_support_count(Variable):
         "the grant, so the count with current support leaves that out. "
         "If the grant as entered lies between the two others or equals one "
         "of them, it stays. If not, the nearer one is paid. Where grants are equal, "
-        "countable income decides in the same way which count is shown."
+        "countable income decides in the same way which count is shown. "
+        "The grant as entered leaves out a half-sibling whom only the parent ids let "
+        "in. It always stays if such a half-sibling lives with a barred child, with "
+        "two families, or with a further child whose only tie to the group is the "
+        "half-sibling's parent. In other homes with a child on SSI it stays if it is "
+        "the highest, because the family can choose who is in the group. If the "
+        "half-sibling has to be in the group with a related child, it stays only if it "
+        "is nearer to the best grant that the family can choose."
     )
 
     def formula_2010_07_01(spm_unit, period, parameters):
@@ -55,7 +67,18 @@ class ia_fip_support_count(Variable):
 
         below_current = gives_more(current, entered)
         between = gives_more(entered, past_due) & below_current
-        stays = spm_unit("ia_fip_support_counts_as_entered", period) | between
+        keeps, may_choose, together = half_sibling_is_open(spm_unit, period, parameters)
+        # The family of a child on SSI can choose the higher grant (manual 4-C, page 42).
+        # If the half-sibling has to be in the group with a related child, the grant as
+        # entered is no such choice. It stays only if it is nearer to the best of them.
+        best = max_(current[0], grant_without_children(spm_unit, period, parameters))
+        nearer = grant - best <= best - current[0]
+        stays = (
+            spm_unit("ia_fip_support_counts_as_entered", period)
+            | between
+            | keeps
+            | (may_choose & ~below_current & (~together | nearer))
+        )
         c = IAFIPSupportCount
         return select(
             [stays, ~below_current], [c.AS_ENTERED, c.CURRENT], default=c.PAST_DUE

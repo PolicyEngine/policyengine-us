@@ -491,7 +491,8 @@
   # no_niece: nobody else is at home. The partner and the child of 8 are two people: $361.
   # own_child: the aunt has a child of her own instead. Manual 4-C, page 42, example 2: a child who can't
   # get FIP for another reason than SSI "is still considered a dependent child", so the brothers and
-  # sisters are one group with their parents. Four people: $495.
+  # sisters are one group with their parents. By law four people get $495. But a barred child can also tie
+  # two families together, so beside one the grant stays as it is without the half-sibling: $361.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -574,7 +575,470 @@
       own_child: {members: [aunt5, own5, barred5, child5, partner5], state_code: IA}
   output:
     ia_fip_eligible_group_size: [1, 3, 2, 2, 4]
-    ia_fip: [183, 426, 361, 361, 495]
+    ia_fip: [183, 426, 361, 361, 361]
+
+- name: The family of a child on SSI gets the higher grant if the parent ids let someone in
+  # Manual 4-C, page 42: a child on SSI "is not considered a 'dependent child'", and that child's brothers
+  # and sisters "can be excluded from the eligible group". In example 3 an unmarried couple has a child on
+  # SSI, and she has another child. FIP can go to both parents and her child, or only to her and her child.
+  # In the first six homes, a mother has a child of 9 and shares a child of 5 with the father. A friend
+  # claims the child of 5, whom the input calls unrelated to the friend. The grant without the people whom
+  # the ids let in is the mother's and the older child's, $361.
+  # earns: the father earns $2,000. For the three of them $1,600 isn't below $849, so $0. She and her child
+  # alone get $361.
+  # earns_less: he earns $1,350. $1,080 isn't below $849 either. $361.
+  # no_income: he has no income. Three people get $426, which is more than $361.
+  # support: he earns $2,000, and the child of 9 gets $100. $361 - $100 = $261, right if it is past due. With
+  # current support the law gives $311.
+  # not_on_ssi: the child of 5 isn't on SSI, so all four are one group. $2,000 is above the limit of
+  # $1,824.10. $0.
+  # and_barred: the father has no income, and the mother also has a barred child. The higher grant applies
+  # only where nobody is barred, so $361 stays. By law the family can have $426.
+  # other_child: a mother has a child on SSI. A friend claims her other child of 10, who gets $375 of Social
+  # Security. She can leave that child out. $183 for her alone, and $361 - $375 for the two of them.
+  # other_child_without_income: the same without the $375. $361 for the two of them.
+  # both_children: a mother has a child on SSI and a child of 9. A friend claims her other child of 10, who
+  # gets $100 of Social Security. The children of 9 and 10 are both in the group, or neither. $426 - $100 =
+  # $326 is more than the $183 for her alone. The $361 for her and the child of 9 is no choice.
+  # parent_alone: the child of 10 gets $540. $426 - $540 is below zero, so her best choice is $183 for her
+  # alone. The model pays one of the two other grants, $361 or $0. $361 is nearer to $183, so it stays.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 34, person_id: 1}
+      father1: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      hers1: {age: 9, person_id: 3, parent_1_id: 1}
+      shared1: {age: 5, person_id: 4, parent_1_id: 1, parent_2_id: 2, is_related_to_head_or_spouse: false, receives_ssi: true}
+      friend1: {age: 50, person_id: 5, employment_income_before_lsr: 36_000}
+      mother2: {age: 34, person_id: 6}
+      father2: {age: 35, person_id: 7, employment_income_before_lsr: 16_200}
+      hers2: {age: 9, person_id: 8, parent_1_id: 6}
+      shared2: {age: 5, person_id: 9, parent_1_id: 6, parent_2_id: 7, is_related_to_head_or_spouse: false, receives_ssi: true}
+      friend2: {age: 50, person_id: 10, employment_income_before_lsr: 36_000}
+      mother3: {age: 34, person_id: 11}
+      father3: {age: 35, person_id: 12}
+      hers3: {age: 9, person_id: 13, parent_1_id: 11}
+      shared3: {age: 5, person_id: 14, parent_1_id: 11, parent_2_id: 12, is_related_to_head_or_spouse: false, receives_ssi: true}
+      friend3: {age: 50, person_id: 15, employment_income_before_lsr: 36_000}
+      mother4: {age: 34, person_id: 16}
+      father4: {age: 35, person_id: 17, employment_income_before_lsr: 24_000}
+      hers4: {age: 9, person_id: 18, parent_1_id: 16, child_support_received: 1_200}
+      shared4: {age: 5, person_id: 19, parent_1_id: 16, parent_2_id: 17, is_related_to_head_or_spouse: false, receives_ssi: true}
+      friend4: {age: 50, person_id: 20, employment_income_before_lsr: 36_000}
+      mother5: {age: 34, person_id: 21}
+      father5: {age: 35, person_id: 22, employment_income_before_lsr: 24_000}
+      hers5: {age: 9, person_id: 23, parent_1_id: 21}
+      shared5: {age: 5, person_id: 24, parent_1_id: 21, parent_2_id: 22, is_related_to_head_or_spouse: false}
+      friend5: {age: 50, person_id: 25, employment_income_before_lsr: 36_000}
+      mother6: {age: 34, person_id: 26}
+      father6: {age: 35, person_id: 27}
+      hers6: {age: 9, person_id: 28, parent_1_id: 26}
+      barred6: {age: 3, person_id: 29, parent_1_id: 26, immigration_status: UNDOCUMENTED}
+      shared6: {age: 5, person_id: 30, parent_1_id: 26, parent_2_id: 27, is_related_to_head_or_spouse: false, receives_ssi: true}
+      friend6: {age: 50, person_id: 31, employment_income_before_lsr: 36_000}
+      mother7: {age: 34, person_id: 32}
+      disabled7: {age: 6, person_id: 33, parent_1_id: 32, receives_ssi: true}
+      hers7: {age: 10, person_id: 34, parent_1_id: 32, is_related_to_head_or_spouse: false, social_security: 4_500}
+      friend7: {age: 50, person_id: 35, employment_income_before_lsr: 36_000}
+      mother8: {age: 34, person_id: 36}
+      disabled8: {age: 6, person_id: 37, parent_1_id: 36, receives_ssi: true}
+      hers8: {age: 10, person_id: 38, parent_1_id: 36, is_related_to_head_or_spouse: false}
+      friend8: {age: 50, person_id: 39, employment_income_before_lsr: 36_000}
+      mother9: {age: 34, person_id: 40}
+      disabled9: {age: 6, person_id: 41, parent_1_id: 40, receives_ssi: true}
+      hers9: {age: 9, person_id: 42, parent_1_id: 40}
+      second9: {age: 10, person_id: 43, parent_1_id: 40, is_related_to_head_or_spouse: false, social_security: 1_200}
+      friend9: {age: 50, person_id: 44, employment_income_before_lsr: 36_000}
+      mother10: {age: 34, person_id: 45}
+      disabled10: {age: 6, person_id: 46, parent_1_id: 45, receives_ssi: true}
+      hers10: {age: 9, person_id: 47, parent_1_id: 45}
+      second10: {age: 10, person_id: 48, parent_1_id: 45, is_related_to_head_or_spouse: false, social_security: 6_480}
+      friend10: {age: 50, person_id: 49, employment_income_before_lsr: 36_000}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [father1]}
+      m3: {members: [hers1]}
+      m4: {members: [shared1]}
+      m5: {members: [friend1]}
+      m6: {members: [mother2]}
+      m7: {members: [father2]}
+      m8: {members: [hers2]}
+      m9: {members: [shared2]}
+      m10: {members: [friend2]}
+      m11: {members: [mother3]}
+      m12: {members: [father3]}
+      m13: {members: [hers3]}
+      m14: {members: [shared3]}
+      m15: {members: [friend3]}
+      m16: {members: [mother4]}
+      m17: {members: [father4]}
+      m18: {members: [hers4]}
+      m19: {members: [shared4]}
+      m20: {members: [friend4]}
+      m21: {members: [mother5]}
+      m22: {members: [father5]}
+      m23: {members: [hers5]}
+      m24: {members: [shared5]}
+      m25: {members: [friend5]}
+      m26: {members: [mother6]}
+      m27: {members: [father6]}
+      m28: {members: [hers6]}
+      m29: {members: [barred6]}
+      m30: {members: [shared6]}
+      m31: {members: [friend6]}
+      m32: {members: [mother7]}
+      m33: {members: [disabled7]}
+      m34: {members: [hers7]}
+      m35: {members: [friend7]}
+      m36: {members: [mother8]}
+      m37: {members: [disabled8]}
+      m38: {members: [hers8]}
+      m39: {members: [friend8]}
+      m40: {members: [mother9]}
+      m41: {members: [disabled9]}
+      m42: {members: [hers9]}
+      m43: {members: [second9]}
+      m44: {members: [friend9]}
+      m45: {members: [mother10]}
+      m46: {members: [disabled10]}
+      m47: {members: [hers10]}
+      m48: {members: [second10]}
+      m49: {members: [friend10]}
+    tax_units:
+      earns: {members: [mother1, hers1]}
+      earns_2: {members: [father1]}
+      earns_3: {members: [friend1, shared1]}
+      earns_less: {members: [mother2, hers2]}
+      earns_less_2: {members: [father2]}
+      earns_less_3: {members: [friend2, shared2]}
+      no_income: {members: [mother3, hers3]}
+      no_income_2: {members: [father3]}
+      no_income_3: {members: [friend3, shared3]}
+      support: {members: [mother4, hers4]}
+      support_2: {members: [father4]}
+      support_3: {members: [friend4, shared4]}
+      not_on_ssi: {members: [mother5, hers5]}
+      not_on_ssi_2: {members: [father5]}
+      not_on_ssi_3: {members: [friend5, shared5]}
+      and_barred: {members: [mother6, hers6, barred6]}
+      and_barred_2: {members: [father6]}
+      and_barred_3: {members: [friend6, shared6]}
+      other_child: {members: [mother7, disabled7]}
+      other_child_2: {members: [friend7, hers7]}
+      other_child_without_income: {members: [mother8, disabled8]}
+      other_child_without_income_2: {members: [friend8, hers8]}
+      both_children: {members: [mother9, disabled9, hers9]}
+      both_children_2: {members: [friend9, second9]}
+      parent_alone: {members: [mother10, disabled10, hers10]}
+      parent_alone_2: {members: [friend10, second10]}
+    spm_units:
+      earns: {members: [mother1, father1, hers1, shared1, friend1]}
+      earns_less: {members: [mother2, father2, hers2, shared2, friend2]}
+      no_income: {members: [mother3, father3, hers3, shared3, friend3]}
+      support: {members: [mother4, father4, hers4, shared4, friend4]}
+      not_on_ssi: {members: [mother5, father5, hers5, shared5, friend5]}
+      and_barred: {members: [mother6, father6, hers6, barred6, shared6, friend6]}
+      other_child: {members: [mother7, disabled7, hers7, friend7]}
+      other_child_without_income: {members: [mother8, disabled8, hers8, friend8]}
+      both_children: {members: [mother9, disabled9, hers9, second9, friend9]}
+      parent_alone: {members: [mother10, disabled10, hers10, second10, friend10]}
+    households:
+      earns: {members: [mother1, father1, hers1, shared1, friend1], state_code: IA}
+      earns_less: {members: [mother2, father2, hers2, shared2, friend2], state_code: IA}
+      no_income: {members: [mother3, father3, hers3, shared3, friend3], state_code: IA}
+      support: {members: [mother4, father4, hers4, shared4, friend4], state_code: IA}
+      not_on_ssi: {members: [mother5, father5, hers5, shared5, friend5], state_code: IA}
+      and_barred: {members: [mother6, father6, hers6, barred6, shared6, friend6], state_code: IA}
+      other_child: {members: [mother7, disabled7, hers7, friend7], state_code: IA}
+      other_child_without_income: {members: [mother8, disabled8, hers8, friend8], state_code: IA}
+      both_children: {members: [mother9, disabled9, hers9, second9, friend9], state_code: IA}
+      parent_alone: {members: [mother10, disabled10, hers10, second10, friend10], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [3, 3, 3, 3, 4, 3, 2, 2, 3, 3]
+    ia_fip: [361, 361, 426, 261, 0, 361, 183, 361, 326, 361]
+
+- name: A half-sibling whom the parent ids let in doesn't join a second family to the grant
+  # The model has one grant for a home. Unmarried adults who each have children and none together are two
+  # groups (manual 4-C, page 53). A half-sibling could bring in the other family's income, so the grant stays
+  # as it is without the half-sibling.
+  # barred: a mother has a child of 9. A father lives there with a child of 8 and a barred child, and he
+  # earns $2,000. He claims the barred child, and she claims his other child. $361 is right for her family.
+  # one_of_hers: he has a child of 8, and she has two. He claims one of hers, who gets $400 of Social
+  # Security. By law $426 - $400 = $26 for her family and $361 for his. The grant stays $495 for the four
+  # others.
+  # with_shared_child: the same, but they also share a child of 3. Now they are one family of six: $610 -
+  # $400 = $210.
+  # other_couple: a mother has a child of 9 and claims the shared child of another couple at home. The
+  # couple's other child gets $134, and the father earns $2,000. By law $361 for her family and $0 for theirs.
+  # The grant stays $495 - $134 = $361.
+  # further_child: an unmarried couple has a child each and one together. She claims her child and his, and a
+  # friend claims the shared one. By law all five are one group. She earns $826, and his child gets $397 of
+  # support. $548 - $277.54 - $347 is below zero, so $0. The ids let in the shared child and the father, but
+  # not the father's own child, whose only tie is the shared child. The grant stays $361 - $277.54 = $83.
+  # without_further_child: his child isn't there. Four people: $495 - $277.54 = $217.
+  # his_barred_child: a mother on FIP earns $902. She shares a child of 9 and a barred child with a father on
+  # SSI, and she also claims a barred child who is only his. She may divert $65 to her own barred child, not
+  # to his. $721.60 - $65 = $656.60, less 58% = $275.78. $361 - $275.78 = $85.
+  # without_his_barred_child: that child isn't there. $85.
+  # not_barred: an unmarried couple has a child each and one together, and she claims all three. Nobody is
+  # barred, so all five are one group: $548. With the shared child barred, the grant stays the $361 for her
+  # and her child (own_child in the case on nieces).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 40, person_id: 1}
+      father1: {age: 36, person_id: 2, employment_income_before_lsr: 24_000}
+      hers1: {age: 9, person_id: 3, parent_1_id: 1}
+      his1: {age: 8, person_id: 4, parent_1_id: 2, is_related_to_head_or_spouse: false}
+      barred1: {age: 3, person_id: 5, parent_1_id: 2, immigration_status: UNDOCUMENTED}
+      father2: {age: 38, person_id: 6}
+      mother2: {age: 34, person_id: 7}
+      hers2: {age: 9, person_id: 8, parent_1_id: 7}
+      second2: {age: 6, person_id: 9, parent_1_id: 7, is_related_to_head_or_spouse: false, social_security: 4_800}
+      his2: {age: 8, person_id: 10, parent_1_id: 6}
+      father3: {age: 38, person_id: 11}
+      mother3: {age: 34, person_id: 12}
+      hers3: {age: 9, person_id: 13, parent_1_id: 12}
+      second3: {age: 6, person_id: 14, parent_1_id: 12, is_related_to_head_or_spouse: false, social_security: 4_800}
+      his3: {age: 8, person_id: 15, parent_1_id: 11}
+      shared3: {age: 3, person_id: 16, parent_1_id: 12, parent_2_id: 11}
+      mother4: {age: 40, person_id: 17}
+      hers4: {age: 9, person_id: 18, parent_1_id: 17}
+      third4: {age: 35, person_id: 19}
+      third_child4: {age: 8, person_id: 20, parent_1_id: 19, social_security: 1_608}
+      father4: {age: 36, person_id: 21, employment_income_before_lsr: 24_000}
+      shared4: {age: 3, person_id: 22, parent_1_id: 19, parent_2_id: 21, is_related_to_head_or_spouse: false}
+      mother5: {age: 34, person_id: 23, employment_income_before_lsr: 9_912}
+      father5: {age: 36, person_id: 24}
+      hers5: {age: 9, person_id: 25, parent_1_id: 23}
+      his5: {age: 8, person_id: 26, parent_1_id: 24, is_related_to_head_or_spouse: false, child_support_received: 4_764}
+      shared5: {age: 3, person_id: 27, parent_1_id: 23, parent_2_id: 24, is_related_to_head_or_spouse: false}
+      friend5: {age: 50, person_id: 28, employment_income_before_lsr: 36_000}
+      mother6: {age: 34, person_id: 29, employment_income_before_lsr: 9_912}
+      father6: {age: 36, person_id: 30}
+      hers6: {age: 9, person_id: 31, parent_1_id: 29}
+      shared6: {age: 3, person_id: 32, parent_1_id: 29, parent_2_id: 30, is_related_to_head_or_spouse: false}
+      friend6: {age: 50, person_id: 33, employment_income_before_lsr: 36_000}
+      mother7: {age: 34, person_id: 34, employment_income_before_lsr: 10_824}
+      father7: {age: 36, person_id: 35, receives_ssi: true}
+      shared7: {age: 9, person_id: 36, parent_1_id: 34, parent_2_id: 35}
+      barred7: {age: 6, person_id: 37, parent_1_id: 34, parent_2_id: 35, immigration_status: UNDOCUMENTED}
+      his7: {age: 4, person_id: 38, parent_1_id: 35, immigration_status: UNDOCUMENTED, is_related_to_head_or_spouse: false}
+      mother8: {age: 34, person_id: 39, employment_income_before_lsr: 10_824}
+      father8: {age: 36, person_id: 40, receives_ssi: true}
+      shared8: {age: 9, person_id: 41, parent_1_id: 39, parent_2_id: 40}
+      barred8: {age: 6, person_id: 42, parent_1_id: 39, parent_2_id: 40, immigration_status: UNDOCUMENTED}
+      mother9: {age: 40, person_id: 43}
+      father9: {age: 36, person_id: 44}
+      hers9: {age: 9, person_id: 45, parent_1_id: 43}
+      his9: {age: 8, person_id: 46, parent_1_id: 44, is_related_to_head_or_spouse: false}
+      shared9: {age: 2, person_id: 47, parent_1_id: 43, parent_2_id: 44}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [father1]}
+      m3: {members: [hers1]}
+      m4: {members: [his1]}
+      m5: {members: [barred1]}
+      m6: {members: [father2]}
+      m7: {members: [mother2]}
+      m8: {members: [hers2]}
+      m9: {members: [second2]}
+      m10: {members: [his2]}
+      m11: {members: [father3]}
+      m12: {members: [mother3]}
+      m13: {members: [hers3]}
+      m14: {members: [second3]}
+      m15: {members: [his3]}
+      m16: {members: [shared3]}
+      m17: {members: [mother4]}
+      m18: {members: [hers4]}
+      m19: {members: [third4]}
+      m20: {members: [third_child4]}
+      m21: {members: [father4]}
+      m22: {members: [shared4]}
+      m23: {members: [mother5]}
+      m24: {members: [father5]}
+      m25: {members: [hers5]}
+      m26: {members: [his5]}
+      m27: {members: [shared5]}
+      m28: {members: [friend5]}
+      m29: {members: [mother6]}
+      m30: {members: [father6]}
+      m31: {members: [hers6]}
+      m32: {members: [shared6]}
+      m33: {members: [friend6]}
+      m34: {members: [mother7]}
+      m35: {members: [father7]}
+      m36: {members: [shared7]}
+      m37: {members: [barred7]}
+      m38: {members: [his7]}
+      m39: {members: [mother8]}
+      m40: {members: [father8]}
+      m41: {members: [shared8]}
+      m42: {members: [barred8]}
+      m43: {members: [mother9]}
+      m44: {members: [father9]}
+      m45: {members: [hers9]}
+      m46: {members: [his9]}
+      m47: {members: [shared9]}
+    tax_units:
+      barred: {members: [mother1, hers1, his1]}
+      barred_2: {members: [father1, barred1]}
+      one_of_hers: {members: [father2, his2, second2]}
+      one_of_hers_2: {members: [mother2, hers2]}
+      with_shared_child: {members: [father3, his3, second3, shared3]}
+      with_shared_child_2: {members: [mother3, hers3]}
+      other_couple: {members: [mother4, hers4, shared4]}
+      other_couple_2: {members: [third4, third_child4]}
+      other_couple_3: {members: [father4]}
+      further_child: {members: [mother5, hers5, his5]}
+      further_child_2: {members: [father5]}
+      further_child_3: {members: [friend5, shared5]}
+      without_further_child: {members: [mother6, hers6]}
+      without_further_child_2: {members: [father6]}
+      without_further_child_3: {members: [friend6, shared6]}
+      his_barred_child: {members: [mother7, shared7, barred7, his7]}
+      his_barred_child_2: {members: [father7]}
+      without_his_barred_child: {members: [mother8, shared8, barred8]}
+      without_his_barred_child_2: {members: [father8]}
+      not_barred: {members: [mother9, hers9, his9, shared9]}
+      not_barred_2: {members: [father9]}
+    spm_units:
+      barred: {members: [mother1, father1, hers1, his1, barred1]}
+      one_of_hers: {members: [father2, mother2, hers2, second2, his2]}
+      with_shared_child: {members: [father3, mother3, hers3, second3, his3, shared3]}
+      other_couple: {members: [mother4, hers4, third4, third_child4, father4, shared4]}
+      further_child: {members: [mother5, father5, hers5, his5, shared5, friend5]}
+      without_further_child: {members: [mother6, father6, hers6, shared6, friend6]}
+      his_barred_child: {members: [mother7, father7, shared7, barred7, his7], is_tanf_enrolled: true}
+      without_his_barred_child: {members: [mother8, father8, shared8, barred8], is_tanf_enrolled: true}
+      not_barred: {members: [mother9, father9, hers9, his9, shared9]}
+    households:
+      barred: {members: [mother1, father1, hers1, his1, barred1], state_code: IA}
+      one_of_hers: {members: [father2, mother2, hers2, second2, his2], state_code: IA}
+      with_shared_child: {members: [father3, mother3, hers3, second3, his3, shared3], state_code: IA}
+      other_couple: {members: [mother4, hers4, third4, third_child4, father4, shared4], state_code: IA}
+      further_child: {members: [mother5, father5, hers5, his5, shared5, friend5], state_code: IA}
+      without_further_child: {members: [mother6, father6, hers6, shared6, friend6], state_code: IA}
+      his_barred_child: {members: [mother7, father7, shared7, barred7, his7], state_code: IA}
+      without_his_barred_child: {members: [mother8, father8, shared8, barred8], state_code: IA}
+      not_barred: {members: [mother9, father9, hers9, his9, shared9], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [4, 5, 6, 6, 4, 4, 2, 2, 5]
+    ia_fip: [361, 495, 210, 361, 83, 217, 85, 85, 548]
+
+- name: Children who are all entered as unrelated join with the parents whom their ids name
+  # A friend claims the only children who can get the grant, so the input calls them unrelated. The parent ids
+  # show their parents. Without the ids the grant is $0.
+  # parents: an unmarried couple shares a child of 8. The mother also has a barred child. Three people: $426.
+  # further_child: the father also has a child of 6, who gets $600 of support, and the friend claims that child
+  # too. All of them are one group. $495 - $550 is below zero, so $0. That child's only tie is the father, whom
+  # the ids let in, so the child isn't in the group, and the grant stays $0.
+  # and_an_aunt: the same with an aunt who is reported as a needy relative. No child brings her into the grant
+  # without the ids, so it stays $0 too.
+  # own_barred_child: the mother earns $900, the father is on SSI, and the barred child is theirs. $720 - $130
+  # for that child = $590, below $719. For the grant she diverts $65. $655 less 58% = $275.10, and $361 -
+  # $275.10 = $85.
+  # his_barred_child: she earns $1,100, and he claims a barred child who is only his. $880 - $130 = $750 isn't
+  # below $719, so $0. With another $137 for his child she would pass, but that child isn't hers. The grant
+  # stays $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 34, person_id: 1}
+      father1: {age: 36, person_id: 2}
+      shared1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_related_to_head_or_spouse: false}
+      barred1: {age: 3, person_id: 4, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+      friend1: {age: 50, person_id: 5, employment_income_before_lsr: 36_000}
+      mother2: {age: 34, person_id: 6}
+      father2: {age: 36, person_id: 7}
+      shared2: {age: 8, person_id: 8, parent_1_id: 6, parent_2_id: 7, is_related_to_head_or_spouse: false}
+      barred2: {age: 3, person_id: 9, parent_1_id: 6, immigration_status: UNDOCUMENTED}
+      his2: {age: 6, person_id: 10, parent_1_id: 7, is_related_to_head_or_spouse: false, child_support_received: 7_200}
+      friend2: {age: 50, person_id: 11, employment_income_before_lsr: 36_000}
+      mother3: {age: 34, person_id: 12}
+      father3: {age: 36, person_id: 13}
+      shared3: {age: 8, person_id: 14, parent_1_id: 12, parent_2_id: 13, is_related_to_head_or_spouse: false}
+      barred3: {age: 3, person_id: 15, parent_1_id: 12, immigration_status: UNDOCUMENTED}
+      his3: {age: 6, person_id: 16, parent_1_id: 13, is_related_to_head_or_spouse: false, child_support_received: 7_200}
+      friend3: {age: 50, person_id: 17, employment_income_before_lsr: 36_000}
+      aunt3: {age: 45, person_id: 18, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      mother4: {age: 34, person_id: 19, employment_income_before_lsr: 10_800}
+      father4: {age: 36, person_id: 20, receives_ssi: true}
+      shared4: {age: 8, person_id: 21, parent_1_id: 19, parent_2_id: 20, is_related_to_head_or_spouse: false}
+      barred4: {age: 3, person_id: 22, parent_1_id: 19, parent_2_id: 20, immigration_status: UNDOCUMENTED}
+      friend4: {age: 50, person_id: 23, employment_income_before_lsr: 36_000}
+      mother5: {age: 34, person_id: 24, employment_income_before_lsr: 13_200}
+      father5: {age: 36, person_id: 25, receives_ssi: true}
+      shared5: {age: 8, person_id: 26, parent_1_id: 24, parent_2_id: 25, is_related_to_head_or_spouse: false}
+      barred5: {age: 3, person_id: 27, parent_1_id: 24, parent_2_id: 25, immigration_status: UNDOCUMENTED}
+      his5: {age: 5, person_id: 28, parent_1_id: 25, immigration_status: UNDOCUMENTED}
+      friend5: {age: 50, person_id: 29, employment_income_before_lsr: 36_000}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [father1]}
+      m3: {members: [shared1]}
+      m4: {members: [barred1]}
+      m5: {members: [friend1]}
+      m6: {members: [mother2]}
+      m7: {members: [father2]}
+      m8: {members: [shared2]}
+      m9: {members: [barred2]}
+      m10: {members: [his2]}
+      m11: {members: [friend2]}
+      m12: {members: [mother3]}
+      m13: {members: [father3]}
+      m14: {members: [shared3]}
+      m15: {members: [barred3]}
+      m16: {members: [his3]}
+      m17: {members: [friend3]}
+      m18: {members: [aunt3]}
+      m19: {members: [mother4]}
+      m20: {members: [father4]}
+      m21: {members: [shared4]}
+      m22: {members: [barred4]}
+      m23: {members: [friend4]}
+      m24: {members: [mother5]}
+      m25: {members: [father5]}
+      m26: {members: [shared5]}
+      m27: {members: [barred5]}
+      m28: {members: [his5]}
+      m29: {members: [friend5]}
+    tax_units:
+      parents: {members: [mother1, barred1]}
+      parents_2: {members: [father1]}
+      parents_3: {members: [friend1, shared1]}
+      further_child: {members: [mother2, barred2]}
+      further_child_2: {members: [father2]}
+      further_child_3: {members: [friend2, shared2, his2]}
+      and_an_aunt: {members: [mother3, barred3]}
+      and_an_aunt_2: {members: [father3]}
+      and_an_aunt_3: {members: [friend3, shared3, his3]}
+      and_an_aunt_4: {members: [aunt3]}
+      own_barred_child: {members: [mother4, barred4]}
+      own_barred_child_2: {members: [father4]}
+      own_barred_child_3: {members: [friend4, shared4]}
+      his_barred_child: {members: [mother5, barred5]}
+      his_barred_child_2: {members: [father5, his5]}
+      his_barred_child_3: {members: [friend5, shared5]}
+    spm_units:
+      parents: {members: [mother1, father1, shared1, barred1, friend1]}
+      further_child: {members: [mother2, father2, shared2, barred2, his2, friend2]}
+      and_an_aunt: {members: [mother3, father3, shared3, barred3, his3, friend3, aunt3]}
+      own_barred_child: {members: [mother4, father4, shared4, barred4, friend4]}
+      his_barred_child: {members: [mother5, father5, shared5, barred5, his5, friend5]}
+    households:
+      parents: {members: [mother1, father1, shared1, barred1, friend1], state_code: IA}
+      further_child: {members: [mother2, father2, shared2, barred2, his2, friend2], state_code: IA}
+      and_an_aunt: {members: [mother3, father3, shared3, barred3, his3, friend3, aunt3], state_code: IA}
+      own_barred_child: {members: [mother4, father4, shared4, barred4, friend4], state_code: IA}
+      his_barred_child: {members: [mother5, father5, shared5, barred5, his5, friend5], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [3, 3, 4, 2, 2]
+    ia_fip: [426, 0, 0, 85, 0]
 
 - name: A role stays reported after the caretaker's own child is too old
   # Rule 441-41.28(1)"a": the group needs a child of the caretaker.
