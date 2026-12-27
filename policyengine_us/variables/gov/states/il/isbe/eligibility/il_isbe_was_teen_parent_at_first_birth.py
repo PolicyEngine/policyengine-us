@@ -40,14 +40,20 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         )
         proxy_age = spm_unit.max(where(unlinked_child, age, -np.inf))
 
-        # Prefer evidence of an unlinked parent. With no parent information,
-        # retain the sole-filer estimate. Never assign a child to both filers.
+        # Never assign a child without IDs to both filers. Among several
+        # candidate filers, use the oldest tax unit head's age.
         candidate = where(
             spm_unit.project(spm_unit.any(person("is_parent", period))),
             unlinked_parent(person, period),
             filer,
         )
-        use_proxy = filer & candidate & spm_unit.project(spm_unit.sum(candidate) == 1)
+        is_head = person("is_tax_unit_head", period)
+        possible = candidate & filer
+        several = spm_unit.project(spm_unit.sum(possible) > 1)
+        oldest_head = spm_unit.project(
+            spm_unit.max(where(possible & is_head, age, -np.inf))
+        )
+        use_proxy = possible & (~several | (is_head & (age == oldest_head)))
         oldest_child_age = max_(
             oldest_linked_child_age,
             where(use_proxy, spm_unit.project(proxy_age), -np.inf),

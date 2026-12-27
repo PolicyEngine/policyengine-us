@@ -623,3 +623,56 @@
   output:
     # 18 < 20, but the caller supplied the final decision.
     il_isbe_was_teen_parent_at_first_birth: false
+
+- name: Couples without parent IDs use their own tax head's age at first birth.
+  period: 2026
+  input:
+    people:
+      head0: {age: 22, is_tax_unit_head: true, employment_income: 25000}
+      spouse0: {age: 21, is_tax_unit_spouse: true}
+      child0: {age: 4}
+      head1: {age: 35, is_tax_unit_head: true}
+      spouse1: {age: 34, is_tax_unit_spouse: true}
+      child1: {age: 17}
+      head2: {age: 19, is_tax_unit_head: true}
+      spouse2: {age: 21, is_tax_unit_spouse: true}
+      child2: {age: 1}
+      head3: {age: 40, is_tax_unit_head: true}
+      spouse3: {age: 38, is_tax_unit_spouse: true}
+      child3: {age: 2}
+    households:
+      h0: {members: [head0, spouse0, child0], state_code: IL}
+      h1: {members: [head1, spouse1, child1], state_code: IL}
+      h2: {members: [head2, spouse2, child2], state_code: IL}
+      h3: {members: [head3, spouse3, child3], state_code: IL}
+    tax_units:
+      t0: {members: [head0, spouse0, child0], filing_status: JOINT}
+      t1: {members: [head1, spouse1, child1], filing_status: JOINT}
+      t2: {members: [head2, spouse2, child2], filing_status: JOINT}
+      t3: {members: [head3, spouse3, child3], filing_status: JOINT}
+    spm_units:
+      s0: {members: [head0, spouse0, child0]}
+      s1: {members: [head1, spouse1, child1]}
+      s2: {members: [head2, spouse2, child2]}
+      s3: {members: [head3, spouse3, child3]}
+  output:
+    # Head ages at birth are 22 - 4, 35 - 17, 19 - 1 and 40 - 2.
+    il_isbe_was_teen_parent_at_first_birth: [true, true, true, false]
+    # Each family is below $27,320. Only the four-year-old is preschool age.
+    il_pfae_secondary_priority_factor_count: [2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1]
+    il_pfae: [0, 0, 8500, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: A dependent parent without IDs does not displace the only filing parent.
+  period: 2026
+  input:
+    people:
+      head: {age: 36, is_tax_unit_head: true, is_parent: true}
+      daughter: {age: 17, is_parent: true}
+      baby: {age: 0}
+    households:
+      home: {members: [head, daughter, baby], state_code: IL}
+    tax_units:
+      unit: {members: [head, daughter, baby], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # The only filing parent was 36 - 17 = 19 at the first birth.
+    il_isbe_was_teen_parent_at_first_birth: true
