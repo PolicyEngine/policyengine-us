@@ -157,7 +157,19 @@
       continuing:
         <<: *unit
         members: [c, d]
-        ak_ccap_certification_start_date: "2026-01-01"
+        ak_ccap_certification_start_date: &january_start
+          2026-01: "2026-01-01"
+          2026-02: "2026-01-01"
+          2026-03: "2026-01-01"
+          2026-04: "2026-01-01"
+          2026-05: "2026-01-01"
+          2026-06: "2026-01-01"
+          2026-07: "2026-01-01"
+          2026-08: "2026-01-01"
+          2026-09: "2026-01-01"
+          2026-10: "2026-01-01"
+          2026-11: "2026-01-01"
+          2026-12: "2026-01-01"
       renewed:
         <<: *unit
         members: [e, f]
@@ -167,7 +179,7 @@
       january:
         <<: *unit
         members: [k, l]
-        ak_ccap_certification_start_date: "2026-01-01"
+        ak_ccap_certification_start_date: *january_start
       december:
         <<: *unit
         members: [m, n]
