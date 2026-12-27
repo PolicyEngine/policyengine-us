@@ -2821,7 +2821,7 @@ programs:
     coverage: NJ
     variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
-    verified_years: "2026"
+    verified_years: "2024-2026"
     notes: >-
       Wage and base-week inputs describe the base year that applies to the
       claim, regular or alternative; the user works out which. Not modeled: base
