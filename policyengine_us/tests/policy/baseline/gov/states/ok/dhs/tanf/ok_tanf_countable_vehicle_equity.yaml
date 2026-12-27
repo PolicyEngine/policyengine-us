@@ -1,0 +1,147 @@
+# Schedule IX-A and IX.C, Oklahoma TANF State Plan, pp. 26-27.
+# https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+# 56 O.S. 230.53 excludes up to $5,000 from one automobile.
+# https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os56.pdf#page=115
+
+- name: Grandparent outside the case owns the car
+  period: 2026-07
+  input: &family
+    people: &people
+      parent: &parent {age: {2026: 32}}
+      child: &child {age: {2026: 6}}
+      relative: {age: {2026: 62}, ok_tanf_adult_outside_case: true}
+    spm_units:
+      case: {members: [parent, child, relative]}
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 9_000}
+  output: &two_members
+    # Only the parent and child count. Schedule IX-A pays $225 - $0.
+    ok_tanf_is_assistance_unit_member: [true, true, false]
+    ok_tanf_countable_vehicle_equity: 0
+    ok_tanf: 225
+
+- name: Stepparent outside the case owns the car
+  period: 2026-07
+  input:
+    <<: *family
+    people:
+      <<: *people
+      relative: {age: {2026: 34}, ok_tanf_adult_outside_case: true}
+  output: *two_members
+
+- name: Second parent in the case owns the car
+  period: 2026-07
+  input:
+    <<: *family
+    people:
+      <<: *people
+      relative: {age: {2026: 34}}
+  output:
+    # $9,000 - $5,000 = $4,000 exceeds $2,250.
+    ok_tanf_payment_standard: 292
+    ok_tanf_countable_vehicle_equity: 4_000
+    ok_tanf: 0
+
+- name: Parent owns the car and a child receives SSI
+  period: 2026-07
+  input: &ssi_family
+    <<: *family
+    people: &ssi_people
+      parent:
+        <<: *parent
+        bank_account_assets: {2026: 1_500}
+        ok_tanf_owns_household_vehicle: true
+      child: *child
+      relative: &recipient {age: {2026: 8}, receives_ssi: true}
+  output:
+    # $1,500 + $4,000 exceeds $2,250.
+    ok_tanf_countable_vehicle_equity: 4_000
+    ok_tanf_payment_standard: 225
+    ok_tanf: 0
+
+- name: The child on SSI owns the car
+  period: 2026-07
+  input:
+    <<: *ssi_family
+    people:
+      parent: &saver {age: {2026: 32}, bank_account_assets: {2026: 1_500}}
+      child: *child
+      relative: {<<: *recipient, ok_tanf_owns_household_vehicle: true}
+  output: *two_members
+
+- name: A child receives SSI and ownership is unknown
+  period: 2026-07
+  input:
+    <<: *ssi_family
+    people:
+      <<: *ssi_people
+      parent: *saver
+  output: *two_members
+
+- name: One family's reported exclusion leaves another family's SSI exclusion intact
+  period: 2026-07
+  input:
+    people:
+      parent: *parent
+      child: *child
+      step: {age: {2026: 34}, ok_tanf_adult_outside_case: true}
+      other_parent: {<<: *parent, ok_tanf_owns_household_vehicle: true}
+      other_child: *child
+      sibling: *recipient
+    spm_units:
+      first: {members: [parent, child, step]}
+      second: {members: [other_parent, other_child, sibling]}
+    households:
+      first_home:
+        members: [parent, child, step]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 9_000}
+      second_home:
+        members: [other_parent, other_child, sibling]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 9_000}
+  output:
+    ok_tanf_is_assistance_unit_member: [true, true, false, true, true, false]
+    ok_tanf_countable_vehicle_equity: [0, 4_000]
+    ok_tanf: [225, 0]
+
+- name: Wages, ages and rent alone keep the ordinary grant
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income: {2026: 4_800}, rent: {2026: 6_000}}
+      child: *child
+    households:
+      home: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # $225 - ($400 - $120) x 50% = $85.
+    ok_tanf_countable_vehicle_equity: 0
+    ok_tanf: 85
+
+- name: Grandparent outside the case and the parent reports countable equity
+  period: 2026-07
+  input:
+    <<: *family
+    spm_units:
+      case:
+        members: [parent, child, relative]
+        ok_tanf_countable_vehicle_equity: 4_000
+  output:
+    # The parent's $4,000 after the exclusion exceeds $2,250.
+    ok_tanf_payment_standard: 225
+    ok_tanf_resources_eligible: false
+    ok_tanf: 0
+
+- name: Parent owns the car and an adult receives SSI
+  period: 2026-07
+  input:
+    <<: *ssi_family
+    people:
+      <<: *ssi_people
+      relative: {age: {2026: 34}, receives_ssi: true}
+  output:
+    # An excluded adult still requires a direct case equity amount.
+    ok_tanf_countable_vehicle_equity: 0

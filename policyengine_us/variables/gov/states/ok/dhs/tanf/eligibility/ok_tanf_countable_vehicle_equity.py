@@ -6,11 +6,13 @@ class ok_tanf_countable_vehicle_equity(Variable):
     entity = SPMUnit
     label = "Oklahoma TANF countable vehicle equity"
     documentation = (
-        "Household equity does not identify the owner, so use it only when "
-        "the assistance unit covers the whole household. Only one automobile "
-        "receives the exclusion. With multiple vehicles this estimate is the "
-        "least equity that can count. Enter the exact countable amount directly "
-        "for the case and month when ownership and individual values are known."
+        "Use household equity when everyone belongs to the case. If only "
+        "children are excluded, mark the sole vehicle's owner with "
+        "ok_tanf_owns_household_vehicle to count a member's car. Otherwise "
+        "unallocated equity counts as zero. For several cars, a home shared "
+        "with another family, or an adult outside the case, enter each "
+        "case's own countable equity directly for the month. Subtract up to "
+        "$5,000 from one car only and add the full equity of the others."
     )
     unit = USD
     quantity_type = STOCK
@@ -27,5 +29,18 @@ class ok_tanf_countable_vehicle_equity(Variable):
         equity = spm_unit.household("household_vehicles_equity", period.this_year)
         countable = max_(equity - p.vehicle_equity_exclusion, 0)
         whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
-        member = spm_unit.members("ok_tanf_is_assistance_unit_member", period)
-        return where(whole_household & ~spm_unit.any(~member), countable, 0)
+        person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
+        owner = person("ok_tanf_owns_household_vehicle", period)
+        # Match the extended child age in ok_tanf_has_adult.
+        year = period.this_year
+        student = person("is_in_secondary_school", year) & person(
+            "is_full_time_student", year
+        )
+        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        adult = person("age", year) >= where(student, limit.student, limit.non_student)
+        member_owns_car = (spm_unit.sum(owner) == 1) & spm_unit.any(member & owner)
+        use_equity = ~spm_unit.any(~member) | (
+            ~spm_unit.any(~member & adult) & member_owns_car
+        )
+        return where(whole_household & use_equity, countable, 0)

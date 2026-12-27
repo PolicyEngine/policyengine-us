@@ -1,0 +1,1 @@
+Oklahoma TANF now accepts an adult's exclusion from the case and the owner of a single car when only children are excluded. For a parent and child with no income and a $9,000 car, reporting an excluded adult owner restores $2,700 a year. Reporting the parent's ownership when a sibling receives SSI removes $2,700 a year.
