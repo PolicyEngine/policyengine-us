@@ -90,9 +90,13 @@ def _person_gross_earned_f64(person, period, parameters):
     return total
 
 
-def _wa_cash_income_eligible(spm_unit, period, parameters, student_earnings_exempt):
+def _wa_cash_income_eligible(
+    spm_unit, period, parameters, student_earnings_exempt, countable_income
+):
     person = spm_unit.members
-    member_earnings = _person_gross_earned_f64(person, period, parameters)
+    # A person's self-employment loss doesn't offset another person's earnings
+    # (WAC 388-450-0085(4)).
+    member_earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
     gross_earned = np.round(
         spm_unit.sum(where(student_earnings_exempt, 0.0, member_earnings)),
         9,
@@ -104,7 +108,6 @@ def _wa_cash_income_eligible(spm_unit, period, parameters, student_earnings_exem
         np.float64
     )
 
-    countable_income = spm_unit("wa_tanf_countable_income", period)
     payment_standard = spm_unit("wa_tanf_payment_standard", period)
     countable_eligible = countable_income < payment_standard
 
@@ -127,5 +130,9 @@ class wa_tanf_income_eligible(Variable):
         person = spm_unit.members
         student_earnings_exempt = person("wa_tanf_student_earnings_exempt", period)
         return _wa_cash_income_eligible(
-            spm_unit, period, parameters, student_earnings_exempt
+            spm_unit,
+            period,
+            parameters,
+            student_earnings_exempt,
+            spm_unit("wa_tanf_countable_income", period),
         )

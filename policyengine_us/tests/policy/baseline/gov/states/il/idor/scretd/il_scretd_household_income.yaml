@@ -185,3 +185,31 @@
     # = 0 - (-3,000) = 3,000.
     # Household income = 37,000 + 3,000 = 40,000, not 42,000.
     il_scretd_household_income: 40_000
+
+- name: The carryover in a capital loss entered as a total is added back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 75_500
+        # This year's loss of 1,000 and the 4,000 carryover, as one total.
+        capital_gains: -5_000
+        long_term_capital_loss_carryover: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+  output:
+    # AGI = 75,500 - 3,000 (26 U.S.C. 1211(b)) = 72,500.
+    # 3.07(G) adds back the "capital loss carryover deduction":
+    # max(-5,000 + 4,000, -3,000) - max(-5,000, -3,000)
+    # = -1,000 - (-3,000) = 2,000.
+    # Household income = 72,500 + 2,000 = 74,500.
+    il_scretd_household_income: 74_500
+    # 74,500 is below the 2025 limit of 75,000.
+    il_scretd_income_eligible: true

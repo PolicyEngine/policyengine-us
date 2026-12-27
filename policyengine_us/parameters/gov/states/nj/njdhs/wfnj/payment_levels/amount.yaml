@@ -10,39 +10,43 @@ metadata:
   label: New Jersey WFNJ monthly maximum benefit
   reference:
     - title: N.J.A.C. 10:90-3.3(b) Schedule II - Maximum Benefit Payment Levels
-      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-3
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=86
+    - title: "FY 2020 Appropriations Act, P.L. 2019, c. 150 #page 114,253"
+      href: https://pub.njleg.gov/bills/2018/AL19/150_.pdf#page=114
+    - title: Murphy Administration Boosts Payments for Families & Individuals in Need (September 4, 2019)
+      href: https://nj.gov/humanservices/news/pressreleases/2019/approved/20190904.shtml
     - title: New Jersey State Plan for TANF FFY 2024-2026
       href: https://www.nj.gov/humanservices/notices/documents/public-notices/Draft%20New%20Jersey%20State%20Plan%20for%20Temporary%20Assistance%20for%20Needy%20Families%20(TANF)%20FFY%202024%20-%20FFY%202026.pdf#page=64
 
 1:
   2015-01-01: 162
   2018-07-01: 178
-  2019-08-01: 214
+  2019-07-01: 214
 2:
   2015-01-01: 322
   2018-07-01: 354
-  2019-08-01: 425
+  2019-07-01: 425
 3:
   2015-01-01: 424
   2018-07-01: 466
-  2019-08-01: 559
+  2019-07-01: 559
 4:
   2015-01-01: 488
   2018-07-01: 537
-  2019-08-01: 644
+  2019-07-01: 644
 5:
   2015-01-01: 552
   2018-07-01: 607
-  2019-08-01: 728
+  2019-07-01: 728
 6:
   2015-01-01: 616
   2018-07-01: 678
-  2019-08-01: 814
+  2019-07-01: 814
 7:
   2015-01-01: 677
   2018-07-01: 745
-  2019-08-01: 894
+  2019-07-01: 894
 8:
   2015-01-01: 728
   2018-07-01: 801
-  2019-08-01: 961
+  2019-07-01: 961

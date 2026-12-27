@@ -1,17 +1,44 @@
 from policyengine_us.model_api import *
 
 
+def _unearned_income(spm_unit, period, counted_support):
+    person = spm_unit.members
+    gross = person("nd_tanf_gross_unearned_income", period)
+    support = person("nd_tanf_child_support_received", period)
+    # The income of an SSI recipient, a left-out child or an adult outside the
+    # household stays out. A stepparent's counts only in part.
+    outside = (
+        person("nd_tanf_receives_ssi", period)
+        | person("nd_tanf_is_left_out_child", period)
+        | person("nd_tanf_is_stepparent", period)
+        | person("nd_tanf_is_outside_household", period)
+    )
+    own_income = where(outside, 0, gross - support + counted_support)
+    return spm_unit.sum(own_income + person("nd_tanf_stepparent_income", period))
+
+
 class nd_tanf_countable_unearned_income(Variable):
     value_type = float
     entity = SPMUnit
     label = "North Dakota TANF countable unearned income"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_25.htm"
+    reference = (
+        "https://ndlegis.gov/admcode/arc202604399.pdf#page=242",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_20_15.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_20_15_02.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_25.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_105_40_55.htm",
+    )
     defined_for = StateCode.ND
 
-    # Child support received assigned to Child Support Division is excluded.
-    # Result cannot be negative since child_support_received is a component
-    # of nd_tanf_gross_unearned_income.
-    adds = ["nd_tanf_gross_unearned_income"]
-    subtracts = ["child_support_received"]
+    def formula(spm_unit, period, parameters):
+        # All child support is treated as assigned to the Child Support Division.
+        # Enter what the family got directly as financial_assistance.
+        return _unearned_income(spm_unit, period, 0)
+
+    def formula_2026_04_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        support = max_(person("nd_tanf_child_support_received", period), 0)
+        excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
+        return _unearned_income(spm_unit, period, max_(support - excluded, 0))

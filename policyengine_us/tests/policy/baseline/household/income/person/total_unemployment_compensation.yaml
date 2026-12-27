@@ -32,8 +32,9 @@
     total_unemployment_compensation: 791.6667
     # 7 CFR 273.9(b)(2)(ii): unemployment compensation is unearned income.
     snap_unearned_income_person: 791.6667
-    snap_gross_income: 791.6667
-    # 791.67 - 209 standard deduction = 582.67 -> 583. No shelter deduction:
+    # Pennsylvania rounds the monthly total to the nearest dollar.
+    snap_gross_income: 792
+    # 792 - 209 standard deduction = 583. No shelter deduction:
     # from July 2025 (P.L. 119-21 section 10103) PA's deemed SUA needs an
     # elderly or disabled member, and this adult has no housing costs.
     snap_net_income: 583
@@ -178,9 +179,9 @@
     # 7 CFR 273.11(c)(2)(ii) counts the eligible share of person2's income:
     # 1 SNAP unit member / 2 household members = 0.5.
     snap_income_counted_share: [1, 0.5]
-    # 500 + 0.5 * 802.08 = 901.04.
-    snap_unearned_income: 901.0417
-    # 901.04 - 209 = 692.04 -> 692; no shelter deduction (see Case 1).
+    # 500 + 0.5 * 802.08 = 901.04, which Pennsylvania rounds to 901.
+    snap_unearned_income: 901
+    # 901 - 209 = 692; no shelter deduction (see Case 1).
     snap_net_income: 692
     # 1-person maximum allotment 298 - ceil(0.3 * 692 = 207.60) = 298 - 208 = 90.
     snap: 90
@@ -428,7 +429,7 @@
     # HAR 17-798.3-10(b) counts strike benefits: 12,000 / 12 = 1,000 per month.
     hi_ccap_countable_income: 1_000
 
-- name: Case 18, modeled NJ UI computes but does not count as UC before its 2026 start year.
+- name: Case 18, the 2025 NJ award counts when no compensation is reported.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -442,6 +443,59 @@
     # maximum): $6,200 >= 20 x $303 = $6,060; 186 weekly;
     # min(186 x 26 = 4,836, 20 x 186 = 3,720) = 3,720.
     nj_ui: 3_720
-    # NJ enters the modeled list in 2026.
-    modeled_state_unemployment_compensation: 0
-    total_unemployment_compensation: 0
+    # With no report, the full 20 x $186 award enters total UC.
+    modeled_state_unemployment_compensation: 3_720
+    total_unemployment_compensation: 3_720
+
+- name: Case 19, NJ UI reaches household income in 2025.
+  period: 2025
+  input:
+    age: 36
+    state_code: NJ
+    nj_ui_base_weeks: 30
+    nj_ui_base_period_wages: 21_000
+    weeks_unemployed: 12
+    unemployment_compensation: 0
+    employment_income: 0
+    nj_ui_dependent_count: 0
+    nj_ui_gross_weekly_earnings: 0
+  output:
+    # $21,000 / 30 x 60% x 12 = $5,040, all taxable.
+    nj_ui: 5_040
+    modeled_state_unemployment_compensation: 5_040
+    total_unemployment_compensation: 5_040
+    taxable_unemployment_compensation: 5_040
+    # Monthly UC $420. SNAP is 9 x ($292 - $65) + 3 x ($298 - $64).
+    snap: 2_745
+    # $5,040 UI + $2,745 SNAP.
+    household_net_income: 7_785
+
+- name: Case 20, reported compensation overrides NJ UI only for its own claimant.
+  period: 2025
+  input:
+    people:
+      reported:
+        age: 36
+        nj_ui: 5_040
+        unemployment_compensation: 600
+      unreported:
+        age: 36
+        nj_ui: 5_040
+    families:
+      first:
+        members: [reported]
+      second:
+        members: [unreported]
+    households:
+      first:
+        members: [reported]
+        state_code: NJ
+      second:
+        members: [unreported]
+        state_code: NJ
+  output:
+    people:
+      reported:
+        total_unemployment_compensation: 600
+      unreported:
+        total_unemployment_compensation: 5_040
