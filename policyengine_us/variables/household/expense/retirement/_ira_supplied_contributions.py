@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 IRA_CONTRIBUTION_VARIABLES = (
     "traditional_ira_contributions",
@@ -24,6 +25,19 @@ def _is_supplied(simulation, name, period):
     )
 
 
+def supplied_amount(person, name, period):
+    """The values the caller set for ``name`` as an input for ``period``, or ``None``.
+
+    This never runs a formula, so it can be read where the formula of ``name``
+    is still being calculated. An input for another period doesn't count: the
+    amount stored for this one can then come from a formula.
+    """
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, period):
+        return None
+    return simulation.get_array(name, period)
+
+
 def supplied_ira_contributions(person, period):
     """Actual IRA contributions the caller supplied as inputs, by variable.
 
@@ -36,14 +50,10 @@ def supplied_ira_contributions(person, period):
     ``None``. Core stores an input for every person once any person sets it,
     so a supplied variable replaces its formula for the whole population.
     """
-    simulation = person.simulation
-    supplied = {}
-    for name in IRA_CONTRIBUTION_VARIABLES:
-        array = None
-        if _is_supplied(simulation, name, period):
-            array = simulation.get_array(name, period)
-        supplied[name] = array
-    return supplied
+    return {
+        name: supplied_amount(person, name, period)
+        for name in IRA_CONTRIBUTION_VARIABLES
+    }
 
 
 def traditional_ira_contributions_without_spousal_rule(person, period, own_limit):
