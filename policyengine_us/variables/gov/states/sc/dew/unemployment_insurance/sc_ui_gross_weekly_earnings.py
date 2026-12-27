@@ -2,10 +2,15 @@ from policyengine_us.model_api import *
 
 
 class sc_ui_gross_weekly_earnings(Variable):
-    """Gross wages payable with respect to a week of partial unemployment
-    (§§ 41-27-370(1) and 41-35-60). PolicyEngine cannot derive weekly earnings
-    from annual data, so this is a direct input: an average weekly amount
-    during the unemployment spell, stored at the annual definition period.
+    documentation = """
+    Gross wages payable with respect to a week of partial unemployment (S.C.
+    Code §§ 41-27-370(1) and 41-35-60). PolicyEngine cannot derive weekly
+    earnings from annual data, so this is a direct input: an average weekly
+    amount during the unemployment spell, stored at the annual definition
+    period. It defaults to zero, meaning no earnings while claiming.
+
+    For a claim that continues past January 1, enter the new year's amount even
+    if it has not changed. Left out, it grows with incomes.
     """
 
     value_type = float

@@ -50,3 +50,461 @@
         state_code: TX
   output:
     refundable_american_opportunity_credit: 1_000
+
+# IRC 1(g)(2)(A)(ii): a filer aged 18, or a full-time student aged 19 to 23, is
+# a child to whom IRC 1(g) applies only if earned income is no more than half of
+# their support. When support is not reported, the test uses an estimate. Each
+# student below has 4,000 of tuition, so in 2025 in Texas:
+#   estimated support = 15,650 poverty guideline + 4,000 tuition = 19,650
+#   half of it        = 9,825
+#   whole credit      = 100% of 2,000 + 25% of the next 2,000 = 2,500
+#   refundable part   = 40% of 2,500 = 1,000, or 0 for a child under IRC 1(g)
+# In the first six cases the four students earn 0, 9,825, 9,826 and 40,000. In
+# every case the refundable part and the non-refundable potential add up to the
+# whole credit.
+- name: Full-time student aged 20, support not reported
+  period: 2025
+  input:
+    people:
+      zero:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 0
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+        is_tax_unit_head: true
+      half:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 9_825
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+        is_tax_unit_head: true
+      dollar_over:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 9_826
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+        is_tax_unit_head: true
+      high:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 40_000
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+        is_tax_unit_head: true
+    tax_units:
+      zero_unit:
+        members: [zero]
+        filing_status: SINGLE
+      half_unit:
+        members: [half]
+        filing_status: SINGLE
+      dollar_over_unit:
+        members: [dollar_over]
+        filing_status: SINGLE
+      high_unit:
+        members: [high]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [zero, half, dollar_over, high]
+        state_code: TX
+  output:
+    # 0 and 9,825 <= 9,825; 9,826 and 40,000 > 9,825.
+    american_opportunity_credit: [2_500, 2_500, 2_500, 2_500]
+    refundable_american_opportunity_credit: [0, 0, 1_000, 1_000]
+    non_refundable_american_opportunity_credit_potential: [2_500, 2_500, 1_500, 1_500]
+
+- name: Student aged 18 who is not full-time, support not reported
+  period: 2025
+  input:
+    people:
+      zero:
+        age: 18
+        is_full_time_college_student: false
+        employment_income: 0
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      half:
+        age: 18
+        is_full_time_college_student: false
+        employment_income: 9_825
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      dollar_over:
+        age: 18
+        is_full_time_college_student: false
+        employment_income: 9_826
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      high:
+        age: 18
+        is_full_time_college_student: false
+        employment_income: 40_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+    tax_units:
+      zero_unit:
+        members: [zero]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      half_unit:
+        members: [half]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      dollar_over_unit:
+        members: [dollar_over]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      high_unit:
+        members: [high]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [zero, half, dollar_over, high]
+        state_code: TX
+  output:
+    # Age 18 needs no full-time enrollment. 9,825 <= 9,825 < 9,826.
+    refundable_american_opportunity_credit: [0, 0, 1_000, 1_000]
+    non_refundable_american_opportunity_credit_potential: [2_500, 2_500, 1_500, 1_500]
+
+- name: Full-time student aged 23, support not reported
+  period: 2025
+  input:
+    people:
+      zero:
+        age: 23
+        is_full_time_college_student: true
+        employment_income: 0
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      half:
+        age: 23
+        is_full_time_college_student: true
+        employment_income: 9_825
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      dollar_over:
+        age: 23
+        is_full_time_college_student: true
+        employment_income: 9_826
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      high:
+        age: 23
+        is_full_time_college_student: true
+        employment_income: 40_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+    tax_units:
+      zero_unit:
+        members: [zero]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      half_unit:
+        members: [half]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      dollar_over_unit:
+        members: [dollar_over]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      high_unit:
+        members: [high]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [zero, half, dollar_over, high]
+        state_code: TX
+  output:
+    # Under 24, so the support test decides. 9,825 < 9,826.
+    refundable_american_opportunity_credit: [0, 0, 1_000, 1_000]
+    non_refundable_american_opportunity_credit_potential: [2_500, 2_500, 1_500, 1_500]
+
+- name: Filer aged 17 has no support test, so no earnings bring the refund back
+  period: 2025
+  input:
+    people:
+      zero:
+        age: 17
+        is_full_time_college_student: true
+        employment_income: 0
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      half:
+        age: 17
+        is_full_time_college_student: true
+        employment_income: 9_825
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      dollar_over:
+        age: 17
+        is_full_time_college_student: true
+        employment_income: 9_826
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      high:
+        age: 17
+        is_full_time_college_student: true
+        employment_income: 40_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+    tax_units:
+      zero_unit:
+        members: [zero]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      half_unit:
+        members: [half]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      dollar_over_unit:
+        members: [dollar_over]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      high_unit:
+        members: [high]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [zero, half, dollar_over, high]
+        state_code: TX
+  output:
+    # IRC 1(g)(2)(A)(i): under 18.
+    refundable_american_opportunity_credit: [0, 0, 0, 0]
+    non_refundable_american_opportunity_credit_potential: [2_500, 2_500, 2_500, 2_500]
+
+- name: Full-time student aged 24 is too old for IRC 1(g) at any earnings
+  period: 2025
+  input:
+    people:
+      zero:
+        age: 24
+        is_full_time_college_student: true
+        employment_income: 0
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      half:
+        age: 24
+        is_full_time_college_student: true
+        employment_income: 9_825
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      dollar_over:
+        age: 24
+        is_full_time_college_student: true
+        employment_income: 9_826
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      high:
+        age: 24
+        is_full_time_college_student: true
+        employment_income: 40_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+    tax_units:
+      zero_unit:
+        members: [zero]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      half_unit:
+        members: [half]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      dollar_over_unit:
+        members: [dollar_over]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      high_unit:
+        members: [high]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [zero, half, dollar_over, high]
+        state_code: TX
+  output:
+    # IRC 152(c)(3)(A)(ii): under 24.
+    refundable_american_opportunity_credit: [1_000, 1_000, 1_000, 1_000]
+    non_refundable_american_opportunity_credit_potential: [1_500, 1_500, 1_500, 1_500]
+
+- name: Student aged 20 on a joint return is outside IRC 1(g) at any earnings
+  period: 2025
+  input:
+    people:
+      zero:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 0
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      zero_spouse:
+        age: 20
+        is_tax_unit_spouse: true
+      half:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 9_825
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      half_spouse:
+        age: 20
+        is_tax_unit_spouse: true
+      dollar_over:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 9_826
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      dollar_over_spouse:
+        age: 20
+        is_tax_unit_spouse: true
+      high:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 40_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      high_spouse:
+        age: 20
+        is_tax_unit_spouse: true
+    tax_units:
+      zero_unit:
+        members: [zero, zero_spouse]
+        filing_status: JOINT
+        american_opportunity_credit: 2_500
+      half_unit:
+        members: [half, half_spouse]
+        filing_status: JOINT
+        american_opportunity_credit: 2_500
+      dollar_over_unit:
+        members: [dollar_over, dollar_over_spouse]
+        filing_status: JOINT
+        american_opportunity_credit: 2_500
+      high_unit:
+        members: [high, high_spouse]
+        filing_status: JOINT
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [zero, zero_spouse, half, half_spouse, dollar_over, dollar_over_spouse, high, high_spouse]
+        state_code: TX
+  output:
+    # IRC 1(g)(2)(C): no joint return.
+    refundable_american_opportunity_credit: [1_000, 1_000, 1_000, 1_000]
+    non_refundable_american_opportunity_credit_potential: [1_500, 1_500, 1_500, 1_500]
+
+- name: Reported support replaces the estimate, above it and below it
+  period: 2025
+  input:
+    people:
+      above_covered:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 12_000
+        care_and_support_costs: 30_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      above_over:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 15_001
+        care_and_support_costs: 30_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      below_covered:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 5_000
+        care_and_support_costs: 10_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+      below_over:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 6_000
+        care_and_support_costs: 10_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_head: true
+    tax_units:
+      above_covered_unit:
+        members: [above_covered]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      above_over_unit:
+        members: [above_over]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      below_covered_unit:
+        members: [below_covered]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+      below_over_unit:
+        members: [below_over]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [above_covered, above_over, below_covered, below_over]
+        state_code: TX
+  output:
+    # Reported 30,000: half is 15,000, so 12,000 is covered though it is
+    # over the estimate's 9,825, and 15,001 is not covered.
+    # Reported 10,000: half is 5,000, so 5,000 is covered and 6,000 is not,
+    # though it is under the estimate's 9,825.
+    refundable_american_opportunity_credit: [0, 1_000, 0, 1_000]
+    non_refundable_american_opportunity_credit_potential: [2_500, 1_500, 2_500, 1_500]
+
+- name: A student earning 20,000 gets 1,000 back on top of the credit that cancels their tax
+  period: 2025
+  input:
+    people:
+      student:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 20_000
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+        is_tax_unit_head: true
+    tax_units:
+      student_unit:
+        members: [student]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [student]
+        state_code: TX
+  output:
+    # 20,000 > 9,825, so 40% of 2,500 is refundable.
+    refundable_american_opportunity_credit: 1_000
+    # Tax before credits: 10% * (20,000 - 15,750 standard deduction) = 425.
+    # The other 1,500 of credit can only cancel that 425.
+    non_refundable_american_opportunity_credit_potential: 1_500
+    non_refundable_american_opportunity_credit: 425
+    # 425 - 425 - 1,000.
+    income_tax: -1_000

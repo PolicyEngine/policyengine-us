@@ -21,7 +21,7 @@ class snap_excluded_child_earner(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.snap.income
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_in_k12_school = person("is_in_k12_school", period)
         age_eligible = age <= p.child_income_exclusion_age
         # 7 CFR 273.9(c)(7) excludes the earnings of a student under 18 "who

@@ -19,3 +19,13 @@
   output:
     # min(26*$400=$10,400, 46%*$30,000=$13,800)=$10,400.
     vt_ui_maximum_benefit_amount: 10_400
+- name: Base-period wage cap just below a whole dollar rounds down
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_000
+    vt_ui_second_high_quarter_wages: 9_000
+    vt_ui_base_period_wages: 20_089.13
+    state_code: VT
+  output:
+    # 46%*$20,089.13=$9,240.9998, rounded down to $9,240, below 26*$400=$10,400.
+    vt_ui_maximum_benefit_amount: 9_240

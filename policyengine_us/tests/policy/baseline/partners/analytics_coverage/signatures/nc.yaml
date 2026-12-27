@@ -186,14 +186,14 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 1
         ssi: 0.0
         wic: 728.91
@@ -367,14 +367,14 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 1
         ssi: 0.0
         wic: 728.91
@@ -551,14 +551,14 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 1
         ssi: 0.0
         wic: 728.91
@@ -734,13 +734,13 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 2
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 1
         wic: 728.91
         wic_category: 4
@@ -916,14 +916,14 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 4315.45
+        medicaid: 6032.61
         medicaid_category: 1
         ssi: 0.0
         wic: 728.91

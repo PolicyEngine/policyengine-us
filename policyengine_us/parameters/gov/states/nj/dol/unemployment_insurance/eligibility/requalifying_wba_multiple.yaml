@@ -1,0 +1,22 @@
+description: New Jersey requires a claimant with an earlier benefit year to have earned at least this multiple of that year's weekly benefit rate since that year began to be eligible in a later one under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-4(e)(6): "has earned at least six times his previous weekly
+  # benefit amount". Dated from P.L.2001, c.17, approved and effective January
+  # 29, 2001. The test is older: P.L.1989, c.213 already prints it, as paragraph
+  # (4). The act that first set it was not found.
+  2001-01-29: 6
+
+metadata:
+  unit: /1
+  period: year
+  label: New Jersey UI requalifying earnings multiple of the previous weekly benefit rate
+  reference:
+    - title: N.J.S.A. 43:21-4(e)(6)
+      href: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+    - title: P.L.2001, c.17, amending R.S.43:21-4
+      href: https://pub.njleg.gov/bills/2000/PL01/17_.HTM
+    - title: P.L.1989, c.213, State Law Library legislative history
+      href: https://repo.njstatelib.org/server/api/core/bitstreams/ec8d2620-950d-4bd2-9050-a69f8bbfa90e/content#page=14
+    - title: NJDOL Division of Unemployment Insurance, booklet PR-94 (July 2026)
+      href: https://nj.gov/labor/myunemployment/assets/pdfs/PR-94.pdf#page=29

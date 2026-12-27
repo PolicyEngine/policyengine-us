@@ -146,3 +146,47 @@
     people:
       claimant:
         ma_ui_dependent_allowance: 25
+
+- name: A disabled parent younger than the older spouse is excluded from the unlinked child allowance.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 65
+        ma_ui_monetarily_eligible: true
+        ma_ui_base_period_wages: 20_000
+      spouse:
+        age: 35
+      spouses_parent:
+        age: 55
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      adult_child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit:
+        members: [claimant, spouse, spouses_parent, adult_child]
+    households:
+      household:
+        members: [claimant, spouse, spouses_parent, adult_child]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_dependent_allowance: 25
+
+- name: An unrelated disabled adult does not count as the claimant's child.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 45, is_tax_unit_head: true, ma_ui_monetarily_eligible: true}
+      adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_permanently_and_totally_disabled: true}
+    tax_units:
+      unit: {members: [claimant, adult]}
+    households:
+      home: {members: [claimant, adult], state_code: MA}
+  output:
+    ma_ui_dependent_allowance: [0, 0]

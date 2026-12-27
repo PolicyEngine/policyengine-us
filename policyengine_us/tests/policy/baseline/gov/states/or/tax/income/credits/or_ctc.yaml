@@ -485,3 +485,49 @@
     # 25,000 + 2,500 = 27,500. Reduction 2,500 / 5,000 = 50%: 1,000 x 0.5 = 500.
     or_ctc_qualifying_income: 27_500
     or_ctc: 500
+
+- name: An unrelated dependent under six does not qualify
+  period: 2024
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 20_000}
+      child: {age: 2, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child]}}
+    households: {home: {members: [filer, child], state_code: OR}}
+  output:
+    or_ctc: 0
+
+- name: Married filing separately excludes an otherwise eligible child
+  period: 2024
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 20_000}
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [filer, child], filing_status: SEPARATE}}
+    households: {home: {members: [filer, child], state_code: OR}}
+  output:
+    or_ctc: 0
+
+- name: Only the related child counts even without citizenship or an SSN
+  period: 2025
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 20_000}
+      own: {age: 2, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED, ssn_card_type: NONE}
+      other: {age: 3, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, own, other]}}
+    households: {home: {members: [filer, own, other], state_code: OR}}
+  output:
+    or_ctc: 1_050
+
+- name: A separated parent filing as head of household keeps the credit
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 20_000, is_separated: true}
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [filer, child]}}
+    households: {home: {members: [filer, child], state_code: OR}}
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    or_ctc: 1_050

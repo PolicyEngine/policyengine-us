@@ -67,7 +67,7 @@
     # $649.50 > $598.55 -> benefit = $0 (ineligible)
     ct_ssp_person: 0
 
-- name: Case 3, zero income Medicaid facility resident.
+- name: Case 3, Medicaid facility resident with federal SSI only.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -98,9 +98,8 @@
         members: [person1]
         state_code: CT
   output:
-    # Need = $75, Countable = max(0, 30 - 562) = $0
-    # Benefit = max(0, 75 - 0) = $75
-    ct_ssp_person: 75
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
 
 - name: Case 4, ineligible person gets zero.
   period: 2026-01
@@ -176,7 +175,7 @@
     # Benefit = max(0, 597.35 - 597.35) = $0
     ct_ssp_person: 0
 
-- name: Case 6, boarding home zero income maximum benefit.
+- name: Case 6, boarding home resident with no income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -206,7 +205,201 @@
         members: [person1]
         state_code: CT
   output:
-    # Need = PNA $34.75 + Shelter $0 + Diet $0 = $34.75
-    # Countable = $0
-    # Benefit = max(0, 34.75 - 0) = $34.75
-    ct_ssp_person: 34.75
+    # Need = $34.75 + $0 shelter + $0 diet = $34.75.
+    # Gross income is $0, so there is no supplement.
+    ct_ssp_person: 0
+
+- name: Annual Social Security of $12,167.940 leaves exactly half a cent of monthly SSI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 12_167.940
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # 12 * ($994 + $20) - $12,167.94 = $0.06. Half a cent a month rounds up.
+    ct_ssp_person: 0
+
+- name: Annual Social Security of $12,167.941 leaves less than half a cent of monthly SSI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 12_167.941
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # Above $12,167.94, SSP = 12 * ($597.35 + $562) - $12,167.941.
+    ct_ssp_person: 1_744.26
+
+- name: Annual Social Security of $12,167.942 leaves less than half a cent of monthly SSI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 12_167.942
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # Above $12,167.94, SSP = 12 * ($597.35 + $562) - $12,167.942.
+    ct_ssp_person: 1_744.26
+
+- name: Annual Social Security of $12,167.943 leaves less than half a cent of monthly SSI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 12_167.943
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # Above $12,167.94, SSP = 12 * ($597.35 + $562) - $12,167.943.
+    ct_ssp_person: 1_744.26
+
+- name: Annual Social Security of $12,167.944 leaves less than half a cent of monthly SSI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 12_167.944
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # Above $12,167.94, SSP = 12 * ($597.35 + $562) - $12,167.944.
+    ct_ssp_person: 1_744.26
+
+- name: Annual Social Security of $12,167.950 leaves less than half a cent of monthly SSI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 12_167.950
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # Above $12,167.94, SSP = 12 * ($597.35 + $562) - $12,167.950.
+    ct_ssp_person: 1_744.25
+
+- name: Fractional wages leave less than half a cent of monthly SSI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 12_000
+        employment_income: 1_115.884
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # $12,000 + ($1,115.884 - $780) / 2 = $12,167.942 before the general exclusion.
+    ct_ssp_person: 1_744.26
+
+- name: Wages just below a fractional wage limit leave SSI payable.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 11_999.999
+        employment_income: 1_115.881
+    households:
+      home: {members: [renter], state_code: CT}
+  output:
+    # $11,999.999 + ($1,115.881 - $780) / 2 = $12,167.9395, below $12,167.94.
+    ct_ssp_person: 0
+
+- name: Unrelated renters on both sides of the SSI rounding threshold.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: &renter
+        age: 72
+        immigration_status: CITIZEN
+        rent: 9_600
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 12_167.94
+      b: {<<: *renter, social_security_retirement: 12_167.941}
+      c: {<<: *renter, social_security_retirement: 12_167.942}
+      d: {<<: *renter, social_security_retirement: 12_167.943}
+      e: {<<: *renter, social_security_retirement: 12_167.944}
+      f: {<<: *renter, social_security_retirement: 12_167.950}
+      g:
+        <<: *renter
+        social_security_retirement: 0
+        taxable_pension_income: 12_000
+        employment_income: 1_115.884
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+    spm_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+    households:
+      a: {members: [a], state_code: CT}
+      b: {members: [b], state_code: CT}
+      c: {members: [c], state_code: CT}
+      d: {members: [d], state_code: CT}
+      e: {members: [e], state_code: CT}
+      f: {members: [f], state_code: CT}
+      g: {members: [g], state_code: CT}
+  output:
+    # Each renter keeps the same annual payment as when calculated alone.
+    ct_ssp_person: [0, 1_744.26, 1_744.26, 1_744.26, 1_744.26, 1_744.25, 1_744.26]

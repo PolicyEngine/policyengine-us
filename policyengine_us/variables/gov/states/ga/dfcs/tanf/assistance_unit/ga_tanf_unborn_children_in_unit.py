@@ -35,5 +35,8 @@ class ga_tanf_unborn_children_in_unit(Variable):
                 "ga_tanf_immigration_status_eligible_person", period
             )
             ssi_only = receives_ssi & meets_citizenship
-            unborn = unborn * (member | head_or_spouse | ssi_only)
+            # Someone left out because her own child is not deprived is not
+            # the head of household.
+            left_out = person("ga_tanf_is_deprivation_excluded", period)
+            unborn = unborn * (member | ((head_or_spouse | ssi_only) & ~left_out))
         return spm_unit.sum(unborn) * p.unborn_child_counted

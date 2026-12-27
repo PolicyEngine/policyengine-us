@@ -1548,6 +1548,7 @@ def export_source_inputs(simulation):
                 group = sources[entity.plural][names[key][int(group_index)]]
                 group.setdefault("members", []).append(names["person"][person_index])
     overrides = {}
+    entered_ages = "medicaid_ltss_monthly_age_explicit_marker"
     for name, variable in simulation.tax_benefit_system.variables.items():
         for period in simulation._get_set_input_periods(name):
             values = simulation._get_recorded_input_array(name, period)
@@ -1555,15 +1556,26 @@ def export_source_inputs(simulation):
                 continue
             if hasattr(values, "decode_to_str"):
                 values = values.decode_to_str()
-            if variable.is_input_variable():
+            if variable.is_input_variable() and name != entered_ages:
                 for index, entity_name in enumerate(names[variable.entity.key]):
                     source = sources[variable.entity.plural][entity_name]
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
                 overrides.setdefault(name, {})[str(period)] = values
+    if entered_ages in overrides:
+        # Setting monthly_age marks an age as entered for everyone, so the
+        # record of who entered one is reloaded after it.
+        overrides[entered_ages] = overrides.pop(entered_ages)
     payload = {
         "version": 1,
         "sources": sources,
+        # Overrides are positional. A JSON encoder may reorder the
+        # people and groups in sources independently of those arrays.
+        "entity_order": {
+            key: list(group)
+            for key, group in sources.items()
+            if isinstance(group, dict)
+        },
         "overrides": overrides,
         _PROVENANCE: _automatic_reported_metadata(simulation),
         "default_input_period": str(simulation.default_input_period),
@@ -1591,13 +1603,51 @@ def reload_source_inputs(payload, **simulation_kwargs):
         simulation_kwargs.setdefault(period_name, payload[period_name])
     metadata = payload.get(_PROVENANCE)
     sources = payload["sources"]
+    if "entity_order" in payload:
+        order = payload["entity_order"]
+        # Overrides are positional, so they fit only the people and groups
+        # the snapshot was taken with.
+        source_entities = {
+            key: sorted(group)
+            for key, group in sources.items()
+            if isinstance(group, dict)
+        }
+        if {key: sorted(names) for key, names in order.items()} != source_entities:
+            message = (
+                "The snapshot's people or groups differ from those it was "
+                "exported with, so its overrides no longer line up with them."
+            )
+            raise ValueError(message)
+        sources = {
+            key: (
+                {name: group[name] for name in order[key]}
+                if isinstance(group, dict)
+                else group
+            )
+            for key, group in sources.items()
+        }
     if metadata is not None:
         sources = {**sources, _PROVENANCE: metadata}
     if marked:
         # The key has the builder mark the simulation.
         sources = {**sources, _DATASET_INPUTS: True}
     simulation = Simulation(situation=sources, **simulation_kwargs)
-    for name, periods in payload["overrides"].items():
+    overrides = dict(payload["overrides"])
+    marker = "medicaid_ltss_monthly_age_explicit_marker"
+    if "monthly_age" in overrides and marker in simulation.tax_benefit_system.variables:
+        import numpy as np
+
+        # A monthly_age vector marks every row as entered. Replay the mask
+        # last, including masks stored as per-person inputs in older snapshots.
+        masks = {
+            str(period): np.array(
+                simulation._get_recorded_input_array(marker, period), copy=True
+            )
+            for period in simulation._get_set_input_periods(marker)
+        }
+        masks.update(overrides.pop(marker, {}))
+        overrides[marker] = masks
+    for name, periods in overrides.items():
         for period, values in periods.items():
             simulation.set_input(name, period, values)
     _refresh_input_variables(simulation)

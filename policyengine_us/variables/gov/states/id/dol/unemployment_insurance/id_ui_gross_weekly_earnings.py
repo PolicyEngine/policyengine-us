@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class id_ui_gross_weekly_earnings(Variable):
-    """Gross earnings in a representative week of partial unemployment.
+    documentation = """
+    Gross earnings in a representative week of partial unemployment.
 
     This is a direct input because PolicyEngine cannot derive it from annual
     household data. It defaults to zero and must be supplied by the user.

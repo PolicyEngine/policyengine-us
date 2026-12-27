@@ -2,12 +2,21 @@ from policyengine_us.model_api import *
 
 
 class ut_ui_monetarily_eligible(Variable):
-    """Utah UI monetary eligibility under § 35A-4-403(1)(f)(i) and R994-401-201(5).
+    documentation = """
+    Utah UI monetary eligibility under § 35A-4-403(1)(f)(i) and
+    R994-401-201(5), with the § 35A-4-403(1)(g)(i) test for a later benefit
+    year.
 
     Base-period wages must reach the monetary base period wage requirement
     (§ 35A-4-201(16)) and 1.5 times high-quarter wages, and wages must have
     been paid in at least two base-period quarters, the DWS test that
     § 35A-4-403(1)(f)(i) implies.
+
+    A claimant paid in the preceding benefit year must also have earned enough
+    in covered work since that year began (ut_ui_meets_requalifying_test).
+    Utah's own rules call a claimant "monetarily eligible" on the base-period
+    tests alone (R994-403-102a(1)). The model applies the later-year test here
+    because failing it bars every payment.
 
     The formula also checks that the wage inputs could describe a real
     four-quarter base period. A record with wages in at least two quarters
@@ -27,6 +36,8 @@ class ut_ui_monetarily_eligible(Variable):
     defined_for = StateCode.UT
     reference = (
         "https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html",
+        "https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S201_1800010118000101.html",
+        "https://adminrules.utah.gov/Rule/2243/51/8245/R994-403",
         "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R994-401-201",
         "https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1",
         "https://jobs.utah.gov/ui/FAQ.html",
@@ -55,4 +66,5 @@ class ut_ui_monetarily_eligible(Variable):
             & (quarters >= 0)
             & (quarters <= 4)
             & (bpw_cents <= quarters * hqw_cents)
+            & person("ut_ui_meets_requalifying_test", period)
         )

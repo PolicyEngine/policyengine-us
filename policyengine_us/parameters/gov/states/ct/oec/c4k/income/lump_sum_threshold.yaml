@@ -1,0 +1,10 @@
+description: Connecticut counts lump sums that total at least this amount in a calendar year under the Care 4 Kids program.
+values:
+  2020-01-01: 600
+metadata:
+  unit: currency-USD
+  period: year
+  label: Connecticut C4K lump sum threshold
+  reference:
+    - title: Care 4 Kids Policies and Procedures (Former Regulations) 17b-749-05(b)(2)(I) and (d)
+      href: https://www.ctoec.org/care-4-kids-regulations/#17b-749-05

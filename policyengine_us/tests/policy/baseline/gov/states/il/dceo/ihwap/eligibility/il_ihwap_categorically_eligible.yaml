@@ -162,3 +162,21 @@
     il_ihwap_income_eligible: false
     il_ihwap_categorically_eligible: true
     il_ihwap_eligible: true
+
+- name: Case 14, one month of reported SSI qualifies the household.
+  period: 2026
+  # Reported SSI: June only, then never. July's value holds until December.
+  input:
+    state_code: [IL, IL]
+    il_liheap: [0, 0]
+    ssi: [0, 0]
+    receives_ssi:
+      2026-06: [true, false]
+      2026-07: [false, false]
+    il_tanf: [0, 0]
+    il_aabd: [0, 0]
+    housing_assistance: [0, 0]
+  output:
+    # 42 U.S.C. 6862(7)(B) counts SSI paid at any time in the 12 months before the
+    # decision.
+    il_ihwap_categorically_eligible: [true, false]

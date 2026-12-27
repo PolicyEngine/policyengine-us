@@ -29,7 +29,7 @@ class ga_tanf_is_child(Variable):
         # when claimed by a grandparent. A minor can still be a child in
         # their parent's case under Section 1205.
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        minor = person("monthly_age", period) < p.non_student
+        minor = person("age_in_month", period) < p.non_student
         is_parent = person("is_parent", period.this_year)
         return (parent_in_unit & minor) | (
             (parent_in_unit | tax_dependent) & ~is_parent

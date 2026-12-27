@@ -224,9 +224,9 @@ def test_ordinary_simulation_shares_default_policy_state():
         for name, variable in policy.variables.items()
         if variable is not system.variables[name]
     }
-    # Only the structural reform re-applied at this simulation's start instant
-    # rebinds a name, and it rebinds in the private registry.
-    assert len(rebound) < 10, sorted(rebound)
+    # An ordinary baseline simulation applies no structural reform and rebinds
+    # no variables in its private registry.
+    assert not rebound, sorted(rebound)
 
     # Nothing reached the shared instance.
     assert {name: id(value) for name, value in system.variables.items()} == (
@@ -1067,6 +1067,19 @@ def small_dataset():
         },
         time_period=2024,
     )
+
+
+def test_dataset_pads_numeric_zips_during_its_existing_load():
+    """Dataset loading uses set_input, without a constructor rescan."""
+    source = small_dataset()
+    source.household["county_str"] = "UNKNOWN"
+    source.household["zip_code"] = np.array([2134, 90034], dtype=np.int64)
+    simulation = Microsimulation(dataset=source)
+
+    assert simulation.calculate("zip_code", 2024).tolist() == ["02134", "90034"]
+    assert simulation.calculate("three_digit_zip_code", 2024).tolist() == ["021", "900"]
+    assert simulation.calculate("medicaid_rating_area", 2024).tolist() == [5, 16]
+    assert source.household["zip_code"].tolist() == [2134, 90034]
 
 
 def test_positional_microsimulation_dataset_uses_country_interception():

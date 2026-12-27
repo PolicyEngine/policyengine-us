@@ -1,0 +1,12 @@
+Source: https://labor.alaska.gov/unemployment/
+The notice at the top of the page and the page's "last updated" line, read 2026-12-22 from the page's rendered text. The rest of the page is left out, and blank lines are added between paragraphs.
+
+Unemployment Insurance Weekly Benefits Increasing January 3, 2027
+
+ALERT
+
+The unemployment insurance (UI) maximum weekly benefits amount and dependent allowance will increase for new claims filed on or after January 3, 2027. Beginning January 3, 2027, the maximum weekly benefit amount (WBA) will increase from $370 to $470 per week. The dependent allowance (DA) will increase from $24 to $72 per child per week, for up to three children.
+
+These updated amounts apply only to new UI claims filed on or after Sunday, January 3, 2027. Claims filed before this date will continue with the benefit amounts set when the claim was established. Visit the Benefit Calculator page for an estimate of potential benefit amounts.
+
+last updated: December 3, 2026

@@ -54,10 +54,10 @@ with the projection: the arrays check, made on each array as Stage 1 reads
 it, and the projected records' ages and the marker row, judged once the
 projection knows which records it projects. Nothing else does. It accepts
 the shapes below and refuses any other with one error, ``Stage1InputError``.
-It never decodes, unmasks, casts or aliases a value or a period. It runs as
-the retirement amount, its base or a Stage 1 output is calculated (the
-request, absent and levers rows), and at the start of ``projection_basis``
-(every other row).
+It never decodes, unmasks, casts or aliases a value or a period so as to
+accept one it would refuse. It runs as the retirement amount, its base or a
+Stage 1 output is calculated (the request, absent and levers rows), and at
+the start of ``projection_basis`` (every other row).
 
 - Request: a calendar year, or one month from its first day, which core
   answers from its calendar year, in a scoring year from 2001 through 2100.
@@ -67,11 +67,13 @@ request, absent and levers rows), and at the start of ``projection_basis``
   extended through 2100) end in 2100. The hook checks each year Core
   calculates for ``calculate_divide`` and ``calculate_add``. Core divides a
   calendar year's amount by twelve for a month and can refuse to cache
-  a month starting mid-month. Where Core refuses the request itself, as it
-  does dividing the retirement amount, a flow, into a month from its
-  fifteenth day, its own error stands, not ``Stage1InputError``. Core
-  divides a stock, such as ``social_security_retirement_data_year_pia``,
-  into that month without refusing. Adding the year from July 2029 through June
+  a month starting mid-month. Where ``calculate_divide`` or
+  ``calculate_add`` itself refuses the request, as the first does dividing
+  the retirement amount, a flow, into a month from its fifteenth day,
+  Core's error stands, not ``Stage1InputError``. ``calculate`` refuses that
+  month with ``Stage1InputError``. Core divides a stock, such as
+  ``social_security_retirement_data_year_pia``, into that month without
+  refusing. Adding the year from July 2029 through June
   2030 pays calendar 2029. Adding zero or minus one year gives zero
   without calculating any year.
 - Loaders: a dataset loaded through ``Microsimulation(dataset=...)`` (a
@@ -188,7 +190,7 @@ off. Only where a data-year input is stored does the retirement base run
 arrays and refuses a data-year amount or age without a data year, a record
 with a positive data-year amount and no positive public amount for t (one
 stored and aged to zero counts as none), which nothing would pay, and any
-stored calendar-year input the levers read.
+stored ``birth_year``, or calendar-year or date input the levers read.
 
 Limits, stated here and handled nowhere:
 
@@ -493,8 +495,9 @@ def _record_presence_read(simulation, name):
 
 
 def _calendar_year(key):
-    """Whether ``key`` is a calendar year (twelve months from January
-    included, which core stores under the calendar year's key)."""
+    """Whether ``key`` is a calendar year. Core stores an input for twelve
+    months from January under the calendar year's key, so a stored one is; a
+    request for twelve months is not."""
     key = to_period(key)
     return key.unit == YEAR and key == key.this_year
 
@@ -787,8 +790,8 @@ def check_switch_off_inputs(person, period):
     """With the switch off and a data-year input stored: the keys and arrays
     rows on the data-year inputs, then no data-year amount or age without a
     data year, no record with a positive data-year amount and no positive
-    public amount for the period (nothing would pay it), and none of the
-    calendar-year inputs the levers read."""
+    public amount for the period (nothing would pay it), and no birth_year,
+    or calendar-year or date input the levers read."""
     simulation = person.simulation
     _check_absent(simulation, CALENDAR_INPUTS, switch_on=False)
     _check_keys(simulation, DATA_YEAR_INPUTS, switch_on=False)

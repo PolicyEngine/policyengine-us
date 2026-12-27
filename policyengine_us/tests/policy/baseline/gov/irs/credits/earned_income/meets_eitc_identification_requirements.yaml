@@ -16,3 +16,26 @@
     ssn_card_type: NON_CITIZEN_VALID_EAD
   output:
     meets_eitc_identification_requirements: true
+
+# 26 U.S.C. 32(m): any Social Security number counts unless it was issued only
+# for a federally funded benefit. A green card holder's and a refugee's are
+# issued because they may work (42 U.S.C. 405(c)(2)(B)(i)(I)).
+- name: Noncitizens without a work permit meet the EITC number test when their status allows work.
+  period: 2025
+  input:
+    people:
+      permanent_resident:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      status_not_given:
+        ssn_card_type: OTHER_NON_CITIZEN
+  output:
+    meets_eitc_identification_requirements: [true, true, false, false]

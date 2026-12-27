@@ -36,9 +36,11 @@ def medicaid_income_eligible(
     This convention applies only to the MAGI Medicaid category and CHIP
     financial-criteria variables that call this helper. Non-MAGI pathways
     (the optional senior or disabled group and the medically needy group)
-    and other direct consumers of medicaid_income_level (state programs,
-    CHIP premiums, and the Basic Health Program) are unchanged and compare
-    the raw ratio against their limits; a follow-up issue tracks them.
+    and other direct consumers of medicaid_income_level (state programs and
+    CHIP premiums) are unchanged and compare the raw ratio against their
+    limits; a follow-up issue tracks them. The Basic Health Program compares
+    the raw ratio in Minnesota, and elsewhere only if it can't tell the income
+    of the tax family.
 
     States apply those standards through published monthly dollar tables.
     Missouri's MAGI Appendix A converts each FPL percentage to a monthly
@@ -122,3 +124,24 @@ def medicaid_income_eligible(
     # ratio's precision admits the exact limit without an isclose tolerance
     # that could also admit distinguishable income above the limit.
     return income <= np.asarray(effective_limit, dtype=income.dtype)
+
+
+def medicaid_child_income_limit(person, period, category, income_limit):
+    """Return a child's Medicaid income limit, given any other coverage.
+
+    Some states' only income-based route for children above their ordinary
+    Medicaid standard is the optional targeted low-income children group, which
+    takes uninsured children only (42 CFR 435.4 and 435.229). Groups with their
+    own tests, such as children in public foster care, are separate. For those
+    states, ``category.income_limit_with_other_coverage`` holds the ordinary
+    standard, which applies to a child with other coverage. Elsewhere it is
+    infinite.
+    """
+    state = person.household("state_code_str", period)
+    limit_with_other_coverage = category.income_limit_with_other_coverage[state]
+    has_other_coverage = person("medicaid_child_has_other_coverage", period)
+    return where(
+        has_other_coverage,
+        min_(income_limit, limit_with_other_coverage),
+        income_limit,
+    )

@@ -33,9 +33,13 @@ class agi_plus_section_911_931_933_exclusions(Variable):
         "https://uscode.house.gov/us/usc/t26/s224/#b-2-B",
         "https://uscode.house.gov/us/usc/t26/s225/#b-2-B",
     )
-    adds = [
-        "adjusted_gross_income",
-        "section_911_excluded_income",
-        "specified_possession_income",
-        "puerto_rico_income",
-    ]
+
+    def formula(tax_unit, period, parameters):
+        exclusions = above_the_line(
+            parameters, period, ["specified_possession_income", "puerto_rico_income"]
+        )
+        return add(
+            tax_unit,
+            period,
+            ["adjusted_gross_income", "section_911_excluded_income", *exclusions],
+        )

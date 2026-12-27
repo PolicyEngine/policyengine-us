@@ -1,0 +1,34 @@
+description: New Jersey increases the annual Child Care Assistance Program exit limit by this amount per person above the largest listed family size.
+values:
+  # Null keeps the first schedule from applying before March 2018.
+  2015-01-01: null
+  2018-03-01: 7_140
+  # No schedule was found for March 2019 through February 2020.
+  2019-03-01: null
+  # The amount stays the same in 2021, 85% of the DOJ table's $9,000, and 2022.
+  2020-03-01: 7_650
+  # The amount stays the same in 2024 and 2025.
+  2023-03-01: 8_415
+  2026-03-01: 9_435
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Jersey CCAP annual exit limit increment per additional family member
+  reference:
+    - title: New Jersey DHS 2018-2019 Income Eligibility Schedules, effective March 1, 2018 (county application packet, February 2019, p. 8)
+      href: https://www.bccap.org/wp-content/uploads/2019/02/NJCK-Application.pdf#page=8
+    - title: New Jersey DHS 2020-2021 Income Eligibility Schedules, effective March 1, 2020
+      href: https://programsforparents.org/wp-content/uploads/2020/03/FY2020-Income-Eligibility-Chart.pdf#page=1
+    - title: DOJ Census Bureau Median Family Income, November 2020 table, $9,000 per person above four
+      href: https://www.justice.gov/ust/eo/bapcpa/20201101/bci_data/median_income_table.htm
+    - title: New Jersey DHS 2022-2023 Income Eligibility Schedules, effective March 1, 2022
+      href: https://programsforparents.org/wp-content/uploads/2022/03/Income-Eligibility3-1-22.pdf#page=1
+    - title: New Jersey DHS 2023-2024 Income Eligibility Schedules, effective March 1, 2023 (application packet, PDF p. 3)
+      href: https://www.4cspassaic.org/wp-content/uploads/2023/02/Subsidy-Application-English.pdf#page=3
+    - title: New Jersey DHS CC-229 2024-2025 Income Eligibility Schedules, effective March 1, 2024
+      href: https://www.rusouthernccrr.org/uploads/6/4/5/2/64529161/dfdi_24-02-03--_attachment_1_cc-229_fy2024_eligibility_schedule_-_85__smi.pdf#page=1
+    - title: New Jersey DHS CC-229 2025-2026 Income Eligibility Schedules, effective March 1, 2025
+      href: https://ccrnj.org/wp-content/uploads/2025/03/CC-229-FY2025-Eligibility-Schedule_Effective-March-2025.pdf#page=1
+    - title: New Jersey DHS CC-229 2026-2027 Income Eligibility Schedules, effective March 1, 2026
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1

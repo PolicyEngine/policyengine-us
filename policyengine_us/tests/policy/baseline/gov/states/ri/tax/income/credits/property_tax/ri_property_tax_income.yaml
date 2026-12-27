@@ -1,0 +1,51 @@
+# R.I. Gen. Laws 44-33-3(7): income is the sum of federal adjusted gross income
+# and non-taxable income, and "shall not include any deductions for rental
+# losses, business losses, capital losses". A reform that takes loss_ald off
+# gov.irs.ald.deductions leaves no loss deduction in federal AGI to undo.
+
+- name: Current law adds a business loss back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 20_000
+    self_employment_income: -5_000
+  output:
+    # Federal AGI 20,000 - 5,000 = 15,000; 15,000 + 5,000 = 20,000.
+    ri_property_tax_income: 20_000
+
+- name: After a repeal a business loss is not added back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: RI
+    employment_income: 20_000
+    self_employment_income: -5_000
+  output:
+    # Federal AGI is 20,000. Adding the loss would give 25,000.
+    ri_property_tax_income: 20_000
+
+- name: After a repeal a capital loss is not added back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: RI
+    employment_income: 20_000
+    long_term_capital_gains: -4_000
+  output:
+    # Federal AGI is 20,000. Adding the 3,000 limit would give 23,000.
+    ri_property_tax_income: 20_000
+
+- name: After a repeal non-taxable income still counts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: RI
+    employment_income: 20_000
+    tax_exempt_interest_income: 1_000
+  output:
+    # 20,000 + 1,000 = 21,000.
+    ri_property_tax_income: 21_000

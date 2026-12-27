@@ -618,28 +618,42 @@ jobs:
       contents: read
       id-token: write
     steps:
+      # Every version adds about 28 MB to a project with limited storage. So this
+      # job uploads only when publish-latest.yaml re-runs it, about once a day.
+      - name: Leave the upload to publish-latest.yaml
+        if: github.triggering_actor != 'github-actions[bot]'
+        run: echo "::notice::Not uploaded now. The first PyPI version numbered the same as this one or higher will include its changes. To upload without waiting, run the Publish latest version workflow on main."
       - name: Checkout repo
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: actions/checkout@v6
       - name: Update system certificate authorities
+        if: github.triggering_actor == 'github-actions[bot]'
         id: system-ca
         uses: ./.github/actions/setup-system-ca
       - name: Set up Python
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: actions/setup-python@v6
         with:
           python-version: "3.14.7"
       - name: Install uv
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: astral-sh/setup-uv@v8.1.0
         with:
           version: "0.13.4"
       - name: Check committed registry lock before publication
+        if: github.triggering_actor == 'github-actions[bot]'
         run: python .github/release_lock.py --committed
       - name: Install package
+        if: github.triggering_actor == 'github-actions[bot]'
         run: uv sync --locked --extra dev
       - name: Build package
+        if: github.triggering_actor == 'github-actions[bot]'
         run: uv run --no-sync make
       - name: Record and verify release build
+        if: github.triggering_actor == 'github-actions[bot]'
         run: uv run --no-sync python .github/release_build.py
       - name: Publish a Python distribution to PyPI
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true

@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class il_ui_gross_weekly_earnings(Variable):
-    """Gross wages payable for a week claimed under Illinois UI.
+    documentation = """
+    Gross wages payable for a week claimed under Illinois UI.
 
     This is a direct input that PolicyEngine cannot derive from annual data.
     """

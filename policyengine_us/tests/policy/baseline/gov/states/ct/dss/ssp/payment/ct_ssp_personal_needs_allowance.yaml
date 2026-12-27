@@ -146,3 +146,23 @@
   output:
     # Medicaid facility PNA is $75 regardless of marital status
     ct_ssp_personal_needs_allowance: [75, 75]
+
+- name: Case 8, Medicaid facility allowance rises to $75 in July 2021.
+  period: 2021-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {"2021": 70}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      marital_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: {"2021": CT}
+  output:
+    # DSS June 2021 letter, p. 1: The $60 allowance rises by $15 to $75.
+    ct_ssp_personal_needs_allowance: 75

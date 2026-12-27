@@ -358,3 +358,25 @@
         nj_eitc_income_eligible: true
   output:
     nj_childless_eitc_age_eligible: false
+
+- name: A green card holder meets the federal number test that New Jersey keeps.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 20
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_eitc_income_eligible: true
+  output:
+    # P.L. 2021, c.130, section 1a(4): every federal qualification but age,
+    # including the number test of IRC 32(m).
+    nj_childless_eitc_age_eligible: true

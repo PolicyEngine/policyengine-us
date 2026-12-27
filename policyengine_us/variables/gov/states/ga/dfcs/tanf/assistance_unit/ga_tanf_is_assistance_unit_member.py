@@ -19,17 +19,20 @@ class ga_tanf_is_assistance_unit_member(Variable):
         p = parameters(period).gov.states.ga.dfcs.tanf.assistance_unit
         # Section 1205 keeps out of the unit anyone who receives SSI and
         # anyone who does not meet the citizenship requirement. Section 1305
-        # keeps out a dependent child past the age limit.
+        # keeps out a dependent child past the age limit. Section 1205 also
+        # keeps out a child who is not deprived.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         meets_citizenship = person("ga_tanf_immigration_status_eligible_person", period)
         is_child = person("ga_tanf_is_child", period)
         meets_age = person("ga_tanf_child_age_eligible", period)
+        left_out = person("ga_tanf_is_deprivation_excluded", period)
         is_pregnant = person("current_pregnancies", period.this_year) > 0
         # A pregnant applicant may qualify independently of the child age test.
         pregnant_applicant = is_pregnant & p.unborn_child_counted
         eligible = (
             ~receives_ssi
             & meets_citizenship
+            & ~left_out
             & (~is_child | meets_age | pregnant_applicant)
         )
         if p.pregnant_woman_spouse_excluded:

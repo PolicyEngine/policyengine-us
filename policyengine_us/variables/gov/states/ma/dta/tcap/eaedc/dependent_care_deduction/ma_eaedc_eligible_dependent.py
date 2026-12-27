@@ -12,7 +12,7 @@ class ma_eaedc_eligible_dependent(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
         dependent = person("is_tax_unit_dependent", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         age_eligible = age < p.dependent
         is_related_to_head_or_spouse = person(
             "is_tafdc_related_to_head_or_spouse", period

@@ -1,4 +1,4 @@
-description: Connecticut reduces the amount of subtracted taxable social security benefits from state adjusted gross income for filers with adjusted gross income above this amount, based on filing status.
+description: Connecticut uses the reduced subtraction formula for taxable Social Security benefits when federal adjusted gross income is at or above this filing status threshold.
 metadata:
   propagate_metadata_to_children: true
   period: year

@@ -203,3 +203,22 @@
   output:
     # $4,913-$5,321 band on the ten-person schedule.
     ok_ccs_copay: 358
+
+- name: Case 9, a lower copayment applies immediately and excess income closes the case.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 3}}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2026-10: 0}
+        ok_ccs_countable_income: {2026-10: 2_500, 2026-11: 2_000, 2026-12: 4_650}
+        ok_ccs_activity_eligible: {2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      family: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # C-4 pp. 1-2. Income falls to the $142 band, then exceeds $4,649.
+    ok_ccs_copay: {2026-10: 169, 2026-11: 142}
+    ok_ccs_eligible: {2026-10: true, 2026-11: true, 2026-12: false}
