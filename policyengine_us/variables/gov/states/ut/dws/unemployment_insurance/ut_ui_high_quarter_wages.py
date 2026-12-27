@@ -3,10 +3,13 @@ from policyengine_us.model_api import *
 
 class ut_ui_high_quarter_wages(Variable):
     documentation = """
-    Wages for insured work paid in the highest-wage quarter of the standard
-    base period. For example, enter $6,000 here when one quarter paid $6,000
-    and the other three together paid $4,000; ut_ui_base_period_wages is then
-    $10,000.
+    Wages for insured work paid in the highest-wage quarter of the base period
+    that applies to the claim: the regular one, or the alternate one, the last
+    four completed calendar quarters, for a claimant without enough wages in
+    the regular one (Utah Code § 35A-4-201(1)). Use the same base period as
+    ut_ui_base_period_wages, which says how to tell which applies. For example,
+    enter $6,000 here when one quarter paid $6,000 and the other three together
+    paid $4,000; ut_ui_base_period_wages is then $10,000.
 
     Count wages in the quarter they were paid, whenever earned
     (R994-401-202(2)). Utah Code § 35A-4-401(2)(a)(ii) computes the weekly

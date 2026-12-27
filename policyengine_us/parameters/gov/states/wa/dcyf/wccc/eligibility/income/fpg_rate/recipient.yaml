@@ -1,0 +1,13 @@
+description: Washington limited enrolled recipient household income to less than this share of the federal poverty guideline at reapplication under the Working Connections Child Care program before October 2021.
+values:
+  2018-07-01: 2.2
+
+metadata:
+  unit: /1
+  period: month
+  label: Washington WCCC recipient FPG income limit rate before October 2021
+  reference:
+    - title: WSR 19-08-020, WAC 110-15-0109(3), with the text it replaces
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2019/08/19-08-020.htm
+    - title: WSR 21-21-081, WAC 110-15-0109(3), which replaces the limit
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2021/21/21-21-081.htm

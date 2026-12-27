@@ -7,8 +7,10 @@ metadata:
   reference:
     - title: N.J.A.C. 10:90-3.3(a), Schedule I
       href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=86
-    - title: New Jersey DHS August 2019 TANF increase
+    - title: H.V. v. Somerset County Board of Social Services, New Jersey Division of Family Development
+      href: https://www.nj.gov/humanservices/dfd/news/reports/2021_fads/HVvSOMERSET.pdf#page=2
+    - title: New Jersey DHS August 2019 TANF increase, retroactive to July 1
       href: https://www.nj.gov/humanservices/news/pressreleases/2019/approved/20190904.shtml
 
 values:
-  2019-08-01: 99
+  2019-07-01: 99

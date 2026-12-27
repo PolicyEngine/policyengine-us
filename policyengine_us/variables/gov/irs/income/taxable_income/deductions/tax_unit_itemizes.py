@@ -9,22 +9,39 @@ class tax_unit_itemizes(Variable):
     documentation = "Whether tax unit elects to itemize deductions rather than claim the standard deduction."
     definition_period = YEAR
     reference = (
-        # 26 U.S.C. 63(e) lets the taxpayer elect to itemize.
+        # 26 U.S.C. 63(e) lets the taxpayer elect to itemize. Under 63(b), an
+        # individual who does not elect takes the standard deduction.
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section63&num=0&edition=prelim",
         "https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2022.pdf#page=5",
     )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
+        # The deductions only an itemizer takes.
+        itemizer_only = [
+            deduction
+            for deduction in p.deductions.deductions_if_itemizing
+            if deduction not in p.deductions.deductions_if_not_itemizing
+        ]
+        if not itemizer_only:
+            # A reform has removed itemized deductions, so there is nothing to
+            # elect, and 26 U.S.C. 63(b) gives everyone the standard deduction.
+            return np.zeros(tax_unit.count, dtype=bool)
+        # Without the usual total on the list, a reform has replaced what an
+        # itemizer deducts.
+        choice_is_replaced = "itemized_taxable_income_deductions" not in itemizer_only
+        may_itemize = True
         limitation = p.deductions.itemized.limitation
-        if "charitable_contributions_ald" in p.ald.deductions:
+        if choice_is_replaced or "charitable_contributions_ald" in p.ald.deductions:
             # In 2020 a unit that does not itemize deducts charitable
             # contributions above the line (26 U.S.C. 62(a)(22)), so adjusted
             # gross income depends on the choice, and with it the itemized
             # deductions it limits (the medical floor, the charitable
             # ceiling) and any standard deduction that phases out with it.
             # Each comes from the branch that makes that choice (the ones
-            # that also give the tax liabilities compared below).
+            # that also give the tax liabilities compared below). A reform that
+            # replaces what an itemizer deducts needs the same comparison, as
+            # itemized_taxable_income_deductions is not what it allows.
             itemizing = get_itemization_branch(tax_unit, period, itemizes=True)
             not_itemizing = get_itemization_branch(tax_unit, period, itemizes=False)
             # The deductions compared are everything each choice takes from
@@ -45,6 +62,28 @@ class tax_unit_itemizes(Variable):
                 )
                 + agi_reduction
             )
+            if choice_is_replaced:
+                # Equal totals stored in 32 bits can differ by a few steps, as
+                # for the taxes below, so a difference has to be over a cent
+                # and over four steps to count.
+                larger_deduction = max_(
+                    np.abs(itemized_deductions), np.abs(standard_deduction)
+                )
+                steps = 4 * np.spacing(larger_deduction.astype(np.float32))
+                tolerance = max_(0.01, steps)
+                # A filer with nothing that only an itemizer deducts has
+                # nothing to elect. A list can keep an expired deduction worth
+                # zero, such as car loan interest from 2029. Take what both
+                # lists share off the total, rather than adding up the rest, so
+                # that a total entered directly counts.
+                shared_deductions = sum(
+                    itemizing.calculate(deduction, period, map_to="tax_unit")
+                    for deduction in p.deductions.deductions_if_itemizing
+                    if deduction not in itemizer_only
+                )
+                may_itemize = itemized_deductions - shared_deductions > tolerance
+                # Itemizing also has to deduct more by over the tolerance.
+                standard_deduction = standard_deduction.astype(np.float64) + tolerance
         elif limitation.applies and limitation.obbb.applies:
             standard_deduction = add(
                 tax_unit,
@@ -125,10 +164,10 @@ class tax_unit_itemizes(Variable):
             # deduction comparison. This matches the non-branching path below and
             # the IRS / TaxAct / TAXSIM-comparison default of itemizing whenever
             # itemized deductions exceed the standard deduction.
-            return where(
+            return may_itemize & where(
                 tax_is_tied,
                 itemized_deductions > standard_deduction,
                 itemizing_tax < standard_tax,
             )
         # determine federal itemization behavior by comparing deductions
-        return itemized_deductions > standard_deduction
+        return may_itemize & (itemized_deductions > standard_deduction)

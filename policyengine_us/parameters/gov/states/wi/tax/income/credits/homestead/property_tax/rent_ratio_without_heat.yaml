@@ -1,0 +1,20 @@
+description: Wisconsin counts this share of rent without heat as property taxes for the homestead credit.
+metadata:
+  period: year
+  unit: /1
+  reference:
+    - title: 2021 Wisconsin Schedule H, lines 14a-14d
+      href: https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleH.pdf#page=2
+    - title: 2022 Wisconsin Schedule H, lines 14a-14d
+      href: https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleH.pdf#page=2
+    - title: 2023 Wisconsin Schedule H, lines 14a-14d
+      href: https://www.revenue.wi.gov/TaxForms2023/2023-ScheduleH.pdf#page=2
+    - title: 2024 Wisconsin Schedule H, lines 14a-14d
+      href: https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleH.pdf#page=2
+    - title: 2025 Wisconsin Schedule H, lines 14a-14d
+      href: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH.pdf#page=2
+    - title: 2026 Wisconsin Schedule H, lines 14a-14d
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH.pdf#page=2
+
+values:
+  2021-01-01: 0.25

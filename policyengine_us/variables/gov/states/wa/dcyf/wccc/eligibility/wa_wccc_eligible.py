@@ -25,7 +25,7 @@ class wa_wccc_eligible(Variable):
         # income strictly under 85% SMI (the smi_limit returns 85% SMI
         # when the household is homeless).
         is_hgp_eligible = spm_unit("wa_wccc_hgp_eligible", period)
-        countable_income = spm_unit("wa_wccc_countable_income", period)
-        income_limit = spm_unit("wa_wccc_smi_limit", period)
-        hgp_path = is_hgp_eligible & (countable_income < income_limit)
+        comparison = spm_unit("wa_wccc_income_limit_comparison", period)
+        p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
+        hgp_path = is_hgp_eligible & p.homeless_smi_limit_applies & (comparison < 0)
         return has_eligible_child & activity_eligible & (standard_path | hgp_path)
