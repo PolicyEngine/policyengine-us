@@ -43,3 +43,24 @@
   output:
     # min(7,000, 5,000)
     pell_grant_head_employment_expense_allowance: 5_000
+
+- name: Use 2022 earnings for the 2024 award
+  period: 2024
+  input:
+    pell_grant_formula: B
+    tax_unit_married: true
+    tax_unit_earned_income: {2022: 10_000, 2024: 40_000}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # 35% of 10,000 or 40,000, capped at 4,730.
+    pell_grant_head_employment_expense_allowance: 3500
+
+- name: Use 2024 earnings for the 2024 award
+  period: 2024
+  input:
+    pell_grant_formula: B
+    tax_unit_married: true
+    tax_unit_earned_income: {2022: 10_000, 2024: 40_000}
+  output:
+    # 35% of 10,000 or 40,000, capped at 4,730.
+    pell_grant_head_employment_expense_allowance: 4730
