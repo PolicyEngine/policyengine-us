@@ -1176,6 +1176,13 @@ reason = "_is_reformed_in_tbs and _is_var_reformed ask whether the reform change
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/states/ia/hhs/cca/_minor_parent_application.py"
+function = "yearly_income.total"
+finding = "person.entity.get_variable(name)"
+reason = "It asks whether an income source is yearly, so that a yearly amount is read as entered and keeps its cents at the income limit."
+
+[[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_us/variables/gov/states/_ui_requalifying.py"
 function = "meets_at_start"
