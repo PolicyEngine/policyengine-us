@@ -377,3 +377,55 @@
     households:
       home: {members: [parent, child], state_code: {2019: OR}}
   output: {or_tanf: 228}
+
+- name: A parent and child qualify in 2011-07 without pregnancy
+  # OAR 461-155-0030, two people and no income give $432.
+  period: 2011-07
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 432}
+
+- name: A parent and child qualify in 2013-01 without pregnancy
+  # OAR 461-155-0030, two people and no income give $432.
+  period: 2013-01
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 432}
+
+- name: A parent and child qualify in 2014-07 without pregnancy
+  # OAR 461-155-0030, two people and no income give $432.
+  period: 2014-07
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 432}
+
+- name: A parent and child qualify in 2014-08 without pregnancy
+  # OAR 461-155-0030, two people and no income give $432.
+  period: 2014-08
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 432}

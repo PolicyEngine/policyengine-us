@@ -19,7 +19,7 @@ class or_tanf_late_pregnancy(Variable):
     )
     defined_for = StateCode.OR
 
-    def formula(person, period, parameters):
+    def formula_2014_08_01(person, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf.pregnancy
         due_date = person("or_tanf_pregnancy_due_date", period)
         due_month = due_date.astype("datetime64[M]")

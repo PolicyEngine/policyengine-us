@@ -20,6 +20,16 @@ class or_tanf_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
+        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        has_citizen = spm_unit.any(
+            person("is_citizen_or_legal_immigrant", period.this_year)
+        )
+        income_eligible = spm_unit("or_tanf_income_eligible", period)
+        resources_eligible = spm_unit("or_tanf_resources_eligible", period)
+        return demographic_eligible & has_citizen & income_eligible & resources_eligible
+
+    def formula_2014_08_01(spm_unit, period, parameters):
+        person = spm_unit.members
         pregnant = person("or_tanf_pregnant", period)
         late_pregnancy = person("or_tanf_late_pregnancy", period)
         # A pregnant person's family needs a dependent child or a late pregnancy.
@@ -46,6 +56,6 @@ class or_tanf_eligible(Variable):
         # The minimum was paragraph (1)(c) in July 2022 and is (1)(b) in the
         # February 2023 and later editions.
         p = parameters(period).gov.states["or"].odhs.tanf
-        eligible = or_tanf_eligible.formula(spm_unit, period, parameters)
+        eligible = or_tanf_eligible.formula_2014_08_01(spm_unit, period, parameters)
         grant = spm_unit("or_tanf_calculated_grant", period)
         return eligible & (grant >= p.minimum_benefit)
