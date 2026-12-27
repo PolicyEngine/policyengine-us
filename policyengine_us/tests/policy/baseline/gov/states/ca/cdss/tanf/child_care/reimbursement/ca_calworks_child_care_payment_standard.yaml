@@ -195,6 +195,7 @@
     people:
       nevada_child:
         age: 3
+        ca_calworks_child_care_child_age_eligible: false
       marin_child:
         age: 3
         ca_calworks_child_care_provider_category: LICENSE_EXEMPT
@@ -253,3 +254,133 @@
     county_str: [ALAMEDA_COUNTY_CA, ""]
   output:
     ca_calworks_child_care_payment_standard: [301.25, 277.15]
+
+- name: Case 15, a county string that names no California county gives way to the FIPS code or county.
+  period: 2026-01
+  input:
+    age: [7, 7, 7, 7]
+    ca_calworks_child_care_provider_category: [CHILD_CARE_CENTER, CHILD_CARE_CENTER, CHILD_CARE_CENTER, CHILD_CARE_CENTER]
+    ca_calworks_child_care_time_category: [WEEKLY, WEEKLY, WEEKLY, WEEKLY]
+    ca_calworks_child_care_full_time: [true, true, true, true]
+    ca_calworks_child_care_child_age_eligible: [true, true, true, true]
+    state_code: [CA, CA, CA, CA]
+    county_str: [UNKNOWN, UNKNOWN, FRESNO_CA, FRESNO_CA]
+    county: [UNKNOWN, ALAMEDA_COUNTY_CA, UNKNOWN, UNKNOWN]
+    county_fips: ["06001", "", "06019", ""]
+  output:
+    # January 1, 2022, Child Care Centers, School Age: Alameda twice, Fresno,
+    # and Los Angeles for the misspelled name with nothing else entered.
+    ca_calworks_child_care_payment_standard: [301.25, 301.25, 197.16, 277.15]
+
+- name: Case 16, each billing unit reads its own San Francisco ceiling.
+  period: 2026-01
+  input:
+    people:
+      full_time_day:
+        age: 3
+        ca_calworks_child_care_time_category: DAILY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      full_time_week:
+        age: 3
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      full_time_month:
+        age: 3
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      part_time_hour:
+        age: 3
+        ca_calworks_child_care_time_category: HOURLY
+        ca_calworks_child_care_full_time: false
+        ca_calworks_child_care_child_age_eligible: true
+      part_time_week:
+        age: 3
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: false
+        ca_calworks_child_care_child_age_eligible: true
+      part_time_month:
+        age: 3
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: false
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [full_time_day, full_time_week, full_time_month, part_time_hour, part_time_week, part_time_month]
+        state_code: CA
+        county: SAN_FRANCISCO_COUNTY_CA
+  output:
+    # January 1, 2022, Child Care Centers, 2 through 5 Years.
+    ca_calworks_child_care_payment_standard: [99.78, 397.37, 1_744.44, 18.77, 295.76, 1_096.57]
+
+- name: Case 17, daily care reads the only daily ceiling and hourly care the only hourly one, whatever full-time status is entered.
+  period: 2026-01
+  input:
+    people:
+      day:
+        age: 3
+        ca_calworks_child_care_time_category: DAILY
+        ca_calworks_child_care_full_time: false
+        ca_calworks_child_care_child_age_eligible: true
+      hour:
+        age: 3
+        ca_calworks_child_care_time_category: HOURLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [day, hour]
+        state_code: CA
+        county: SAN_FRANCISCO_COUNTY_CA
+  output:
+    ca_calworks_child_care_payment_standard: [99.78, 18.77]
+
+- name: Case 18, a kindergartner under six in a school-age center classroom has the school-age ceiling.
+  period: 2026-01
+  input:
+    people:
+      school_age_classroom:
+        age: 5
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+        ca_calworks_child_care_in_school_age_classroom: true
+      preschool_classroom:
+        age: 5
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      family_home:
+        age: 5
+        ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+        ca_calworks_child_care_in_school_age_classroom: true
+    households:
+      household:
+        members: [school_age_classroom, preschool_classroom, family_home]
+        state_code: CA
+        county: SAN_FRANCISCO_COUNTY_CA
+  output:
+    # San Francisco, January 1, 2022: Child Care Centers, School Age and 2
+    # through 5 Years. Homes go by age alone (5 CCR 18074.2(b)(2)).
+    ca_calworks_child_care_payment_standard: [1_132.70, 1_744.44, 1_502.40]
+
+- name: Case 19, a child of five keeps the ceiling for ages two through five until the sixth birthday.
+  period: 2026-01
+  input:
+    age: [1.99, 5, 5.99, 6]
+    ca_calworks_child_care_time_category: [MONTHLY, MONTHLY, MONTHLY, MONTHLY]
+    ca_calworks_child_care_full_time: [true, true, true, true]
+    ca_calworks_child_care_child_age_eligible: [true, true, true, true]
+    state_code: [CA, CA, CA, CA]
+    county: [FRESNO_COUNTY_CA, FRESNO_COUNTY_CA, FRESNO_COUNTY_CA, FRESNO_COUNTY_CA]
+  output:
+    # Fresno, January 1, 2022, Child Care Centers: Birth to 24 Months, 2
+    # through 5 Years twice, School Age.
+    ca_calworks_child_care_payment_standard: [1_363.35, 900.62, 900.62, 743.07]

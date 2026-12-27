@@ -1,0 +1,13 @@
+description: California divides a month's hours of child care need by this number of weeks to average them by the week, under the CalWORKs Child Care program.
+values:
+  2018-10-18: 4.33
+
+metadata:
+  unit: week
+  period: month
+  label: California CalWORKs monthly child care weeks for averaging hours
+  reference:
+  - title: 5 CCR 18075(e)(2) and (f)(2)
+    href: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - title: CDSS Child Care Bulletin 24-04, new part-time and full-time definitions for reimbursement
+    href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3

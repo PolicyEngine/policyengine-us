@@ -40631,7 +40631,7 @@ candidates:
   years:
     from: 2024
     type: calendar
-    note: Effective March 1, 2024.
+    note: Effective no later than March 1, 2024. An agency could adopt the definition earlier, and the model starts it on that date.
   question: How many certified hours a week make subsidized child care full-time, 25 or 30?
   sources:
   - kind: statute

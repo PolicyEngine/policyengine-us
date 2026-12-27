@@ -98,3 +98,33 @@
     state_code: {2024: CA}
   output:
     ca_calworks_child_care_full_time: false
+
+# The bulletin averages a month's hours of need over 4.33 weeks.
+- name: Days a month set full-time care when no days a week are entered.
+  period: 2026-01
+  input:
+    people:
+      twenty_days:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 20
+      eighteen_days:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 18
+      twenty_days_paid_weekly:
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 20
+      weekly_hours_entered:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_week: 24
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 20
+    households:
+      household:
+        members: [twenty_days, eighteen_days, twenty_days_paid_weekly, weekly_hours_entered]
+        state_code: CA
+  output:
+    # 20 * 6 / 4.33 = 27.7 hours a week and 18 * 6 / 4.33 = 24.9.
+    ca_calworks_child_care_full_time: [true, false, true, false]

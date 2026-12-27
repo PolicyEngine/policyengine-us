@@ -1,1 +1,1 @@
-California child care payments use the rate ceilings of the household's county, not Los Angeles County's, and count 25 or more hours a week as full-time care from March 2024.
+California child care payments use the rate ceilings of the household's county, not Los Angeles County's. Weekly and monthly care counts as full-time from 25 hours a week from March 2024, also when only days a month are entered.

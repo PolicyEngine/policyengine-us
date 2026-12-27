@@ -7,16 +7,28 @@ class ca_calworks_child_care_payment_factor(Variable):
     label = "California CalWORKs Child Care payment factor"
     definition_period = MONTH
     defined_for = StateCode.CA
-    reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/regional-market-rate-ceilings.html"
+    reference = (
+        "https://rcscc.adm.dss.ca.gov/index.aspx",
+        "https://www.law.cornell.edu/regulations/california/5-CCR-18075.1",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.child_care.rate_ceilings
         factor_category = person("ca_calworks_child_care_factor_category", period)
         factor_categories = factor_category.possible_values
+        provider = person("ca_calworks_child_care_provider_category", period)
+        time_category = person("ca_calworks_child_care_time_category", period)
+        # 5 CCR 18075.1(a) limits the evening and weekend factors to licensed
+        # providers and leaves out care paid by the hour.
+        evening_factor_applies = (
+            provider != provider.possible_values.LICENSE_EXEMPT
+        ) & (time_category != time_category.possible_values.HOURLY)
         return select(
             [
-                factor_category == factor_categories.EVENING_AND_WEEKEND_I,
-                factor_category == factor_categories.EVENING_AND_WEEKEND_II,
+                evening_factor_applies
+                & (factor_category == factor_categories.EVENING_AND_WEEKEND_I),
+                evening_factor_applies
+                & (factor_category == factor_categories.EVENING_AND_WEEKEND_II),
                 factor_category == factor_categories.EXCEPTIONAL_NEEDS,
                 factor_category == factor_categories.SEVERELY_DISABLED,
             ],
