@@ -1,3 +1,10 @@
+## [2.286.1] - 2026-12-27
+
+### Fixed
+
+- Let a person enter the months of college that count for the 2021 childless EITC age test, and start the Pennsylvania, Missouri and Utah matches of the federal EITC in 2025, 2023 and 2022.
+
+
 ## [2.286.0] - 2026-12-27
 
 ### Added
