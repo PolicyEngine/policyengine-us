@@ -9,11 +9,11 @@ class eitc_specified_student_months(Variable):
     documentation = (
         "Calendar months of 2021 in which a person reported as a student was "
         "enrolled at least half time in a college program that leads to a "
-        "degree, certificate or other recognized educational credential. Count "
-        "a month with enrollment on only some of its days. Leave out the "
-        "months in which the person was in elementary or secondary school at "
-        "the same time, and enter 0 if that covers all of them. The default "
-        "takes a reported student to have attended all year."
+        "degree, certificate or other recognized educational credential, and "
+        "not in elementary or secondary school at the same time. Count a month "
+        "if this was so on any of its days, also the month in which secondary "
+        "school ended and college went on. Enter 0 if no month counts. The "
+        "default takes a reported student to have attended all year."
     )
     definition_period = YEAR
     default_value = 12
