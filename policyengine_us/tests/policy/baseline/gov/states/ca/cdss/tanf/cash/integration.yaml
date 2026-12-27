@@ -541,3 +541,442 @@
     ca_tanf_recipient_financial_test: false
     ca_tanf_eligible: false
     ca_tanf: 0
+
+- name: Case 15, 2023 Los Angeles pregnant returners get the enrolled family's result at the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # Recipient income is ($28,680 / 12 - $600) / 2 = $895 a month, equal to the MAP for two.
+  # MPP 44-207.111 considers a qualifying returner a current recipient, so its threshold is
+  # $895 + $100 = $995, as for an enrolled family. Cash is 12 x ($995 - $895) = $1,200.
+  # A reapplication in the fourth month and an ordinary applicant are tested against $895.
+  input:
+    people:
+      same_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      same_month_child: {age: 5, immigration_status: CITIZEN}
+      first_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      first_month_child: {age: 5, immigration_status: CITIZEN}
+      third_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      third_month_child: {age: 5, immigration_status: CITIZEN}
+      enrolled_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      enrolled_child: {age: 5, immigration_status: CITIZEN}
+      fourth_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      fourth_month_child: {age: 5, immigration_status: CITIZEN}
+      applicant_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      applicant_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      same_month_unit:
+        members: [same_month_parent, same_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      first_month_unit:
+        members: [first_month_parent, first_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      third_month_unit:
+        members: [third_month_parent, third_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 3}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      enrolled_unit:
+        members: [enrolled_parent, enrolled_child]
+        is_tanf_enrolled: {2023-01: true}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      fourth_month_unit:
+        members: [fourth_month_parent, fourth_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 4}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      applicant_unit:
+        members: [applicant_parent, applicant_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      same_month_home: {members: [same_month_parent, same_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      first_month_home: {members: [first_month_parent, first_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      third_month_home: {members: [third_month_parent, third_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      enrolled_home: {members: [enrolled_parent, enrolled_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      fourth_month_home: {members: [fourth_month_parent, fourth_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      applicant_home: {members: [applicant_parent, applicant_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Order: same month, first month, third month, enrolled, fourth month, applicant.
+    ca_tanf_recipient_financial_test: [true, true, true, true, false, false]
+    ca_tanf_financial_eligible: [true, true, true, true, false, false]
+    ca_tanf: [1_200, 1_200, 1_200, 1_200, 0, 0]
+
+- name: Case 16, 2023 Los Angeles pregnant returners between and at the MAP plus the special need.
+  period: 2023
+  absolute_error_margin: 0.01
+  # At $29,880, recipient income is ($2,490 - $600) / 2 = $945 a month, below $995.
+  # Cash is 12 x ($995 - $945) = $600. An ordinary applicant fails against $895.
+  # At $31,080, recipient income is ($2,590 - $600) / 2 = $995, equal to the threshold, so it fails.
+  input:
+    people:
+      returner_parent: {age: 30, is_pregnant: true, employment_income: 29_880, immigration_status: CITIZEN}
+      returner_child: {age: 5, immigration_status: CITIZEN}
+      enrolled_parent: {age: 30, is_pregnant: true, employment_income: 29_880, immigration_status: CITIZEN}
+      enrolled_child: {age: 5, immigration_status: CITIZEN}
+      applicant_parent: {age: 30, is_pregnant: true, employment_income: 29_880, immigration_status: CITIZEN}
+      applicant_child: {age: 5, immigration_status: CITIZEN}
+      returner_at_limit_parent: {age: 30, is_pregnant: true, employment_income: 31_080, immigration_status: CITIZEN}
+      returner_at_limit_child: {age: 5, immigration_status: CITIZEN}
+      enrolled_at_limit_parent: {age: 30, is_pregnant: true, employment_income: 31_080, immigration_status: CITIZEN}
+      enrolled_at_limit_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      returner_unit:
+        members: [returner_parent, returner_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      enrolled_unit:
+        members: [enrolled_parent, enrolled_child]
+        is_tanf_enrolled: {2023-01: true}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      applicant_unit:
+        members: [applicant_parent, applicant_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      returner_at_limit_unit:
+        members: [returner_at_limit_parent, returner_at_limit_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      enrolled_at_limit_unit:
+        members: [enrolled_at_limit_parent, enrolled_at_limit_child]
+        is_tanf_enrolled: {2023-01: true}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      returner_home: {members: [returner_parent, returner_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      enrolled_home: {members: [enrolled_parent, enrolled_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      applicant_home: {members: [applicant_parent, applicant_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      returner_at_limit_home: {members: [returner_at_limit_parent, returner_at_limit_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      enrolled_at_limit_home: {members: [enrolled_at_limit_parent, enrolled_at_limit_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Order: returner, enrolled, applicant, returner at the limit, enrolled at the limit.
+    ca_tanf_recipient_financial_test: [true, true, false, false, false]
+    ca_tanf_financial_eligible: [true, true, false, false, false]
+    ca_tanf: [600, 600, 0, 0, 0]
+
+- name: Case 17, 2023 Los Angeles applicants with wages and dividends at and just below the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # The MAP for two is 12 x $895 = $10,740 and the recipient disregard is 12 x $600, then 50%.
+  # ($12,306.32 - $7,200) / 2 + $8,186.84 = $10,740.00, which fails.
+  # ($12,761.28 - $7,200) / 2 + $7,959.36 = $10,740.00, which fails.
+  # ($12,306.33 - $7,200) / 2 + $8,186.83 = $10,739.995, which passes.
+  # ($12,306.32 - $7,200) / 2 + $8,186.83 = $10,739.99, which passes.
+  # The grant counts whole dollars of monthly income (MPP 44-315.34). The last two are
+  # within a cent a year of 12 x $895, so $895 counts.
+  # Cash is 12 x ($895 + $100 pregnancy special need - $895) = $1,200.
+  input:
+    people:
+      at_a_parent: {age: 30, is_pregnant: true, employment_income: 12_306.32, dividend_income: 8_186.84, immigration_status: CITIZEN}
+      at_a_child: {age: 5, immigration_status: CITIZEN}
+      at_b_parent: {age: 30, is_pregnant: true, employment_income: 12_761.28, dividend_income: 7_959.36, immigration_status: CITIZEN}
+      at_b_child: {age: 5, immigration_status: CITIZEN}
+      half_cent_parent: {age: 30, is_pregnant: true, employment_income: 12_306.33, dividend_income: 8_186.83, immigration_status: CITIZEN}
+      half_cent_child: {age: 5, immigration_status: CITIZEN}
+      cent_parent: {age: 30, is_pregnant: true, employment_income: 12_306.32, dividend_income: 8_186.83, immigration_status: CITIZEN}
+      cent_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      at_a_unit:
+        members: [at_a_parent, at_a_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      at_b_unit:
+        members: [at_b_parent, at_b_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      half_cent_unit:
+        members: [half_cent_parent, half_cent_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      cent_unit:
+        members: [cent_parent, cent_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+    households:
+      at_a_home: {members: [at_a_parent, at_a_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      at_b_home: {members: [at_b_parent, at_b_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      half_cent_home: {members: [half_cent_parent, half_cent_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      cent_home: {members: [cent_parent, cent_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: [true, true, true, true]
+    ca_tanf_recipient_financial_test: [false, false, true, true]
+    ca_tanf: [0, 0, 1_200, 1_200]
+
+- name: Case 18, 2026 larger Los Angeles families with several workers at and just below the recipient limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  # New applicants, nine people: ($68,320.74 - $7,200) / 2 + $1,011.63 = $31,572.00 = 12 x $2,631, which fails.
+  # New applicants, ten people: ($75,368.69 - $7,200) / 2 + $427.65 = $34,511.995 < 12 x $2,876 = $34,512.
+  # The grant counts whole dollars of monthly income (MPP 44-315.34). This is within a cent a year
+  # of 12 x $2,876, so $2,876 counts. Cash is 12 x ($2,876 + $100 pregnancy special need - $2,876) = $1,200.
+  # Enrolled, six people: ($54,289.69 - $7,200) / 2 + $479.15 = $24,023.995 < 12 x ($1,902 + $100) = $24,024.
+  # In the same way $2,002 counts, so cash is 12 x ($1,902 + $100 - $2,002) = $0.
+  input:
+    people:
+      nine_worker1: {age: 40, is_pregnant: true, employment_income: 18_075.29, immigration_status: CITIZEN}
+      nine_worker2: {age: 40, employment_income: 17_469.29, immigration_status: CITIZEN}
+      nine_worker3: {age: 40, employment_income: 10_764.01, immigration_status: CITIZEN}
+      nine_worker4: {age: 40, employment_income: 9_323.08, immigration_status: CITIZEN}
+      nine_worker5: {age: 40, employment_income: 12_689.07, immigration_status: CITIZEN}
+      nine_child1: {age: 5, immigration_status: CITIZEN}
+      nine_child2: {age: 5, immigration_status: CITIZEN}
+      nine_child3: {age: 5, immigration_status: CITIZEN}
+      nine_child4: {age: 5, immigration_status: CITIZEN}
+      ten_worker1: {age: 40, is_pregnant: true, employment_income: 16_272.60, immigration_status: CITIZEN}
+      ten_worker2: {age: 40, employment_income: 13_747.39, immigration_status: CITIZEN}
+      ten_worker3: {age: 40, employment_income: 9_402.30, immigration_status: CITIZEN}
+      ten_worker4: {age: 40, employment_income: 13_211.90, immigration_status: CITIZEN}
+      ten_worker5: {age: 40, employment_income: 7_402.53, immigration_status: CITIZEN}
+      ten_worker6: {age: 40, employment_income: 15_331.97, immigration_status: CITIZEN}
+      ten_child1: {age: 5, immigration_status: CITIZEN}
+      ten_child2: {age: 5, immigration_status: CITIZEN}
+      ten_child3: {age: 5, immigration_status: CITIZEN}
+      ten_child4: {age: 5, immigration_status: CITIZEN}
+      six_worker1: {age: 40, is_pregnant: true, employment_income: 13_015.29, immigration_status: CITIZEN}
+      six_worker2: {age: 40, employment_income: 41_274.40, immigration_status: CITIZEN}
+      six_child1: {age: 5, immigration_status: CITIZEN}
+      six_child2: {age: 5, immigration_status: CITIZEN}
+      six_child3: {age: 5, immigration_status: CITIZEN}
+      six_child4: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      nine_unit:
+        members: &nine_members [nine_worker1, nine_worker2, nine_worker3, nine_worker4, nine_worker5, nine_child1, nine_child2, nine_child3, nine_child4]
+        is_tanf_enrolled: {2026-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 1_011.63
+      ten_unit:
+        members: &ten_members [ten_worker1, ten_worker2, ten_worker3, ten_worker4, ten_worker5, ten_worker6, ten_child1, ten_child2, ten_child3, ten_child4]
+        is_tanf_enrolled: {2026-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 427.65
+      six_unit:
+        members: &six_members [six_worker1, six_worker2, six_child1, six_child2, six_child3, six_child4]
+        is_tanf_enrolled: {2026-01: true}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 479.15
+    households:
+      nine_home: {members: *nine_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      ten_home: {members: *ten_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      six_home: {members: *six_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_maximum_payment: [31_572, 34_512, 22_824]
+    ca_tanf_recipient_financial_test: [false, true, true]
+    ca_tanf_financial_eligible: [false, true, true]
+    ca_tanf: [0, 1_200, 0]
+
+- name: Case 19, 2023 Los Angeles applicants with three kinds of other income at and just below the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # Ten people. The MAP is 12 x $2,767 = $33,204, and the flat disregard is $7,200.
+  # Added in single precision, each family's three amounts come out a cent wrong.
+  # at: $32,931.08 + $24.58 + $65.81 = $33,021.47.
+  #   ($7,565.06 - $7,200) / 2 + $33,021.47 = $33,204.00, which fails.
+  # below: $32,965.60 + $16.92 + $97.92 = $33,080.44.
+  #   ($7,447.11 - $7,200) / 2 + $33,080.44 = $33,203.995, which passes.
+  #   The grant counts whole dollars of monthly income (MPP 44-315.34). This is within a cent
+  #   a year of 12 x $2,767, so $2,767 counts.
+  #   Cash is 12 x ($2,767 + $100 pregnancy special need - $2,767) = $1,200.
+  input:
+    people:
+      at_parent: {age: 40, is_pregnant: true, employment_income: 7_565.06, social_security_survivors: 32_931.08, interest_income: 24.58, dividend_income: 65.81, immigration_status: CITIZEN}
+      at_child1: {age: 5, immigration_status: CITIZEN}
+      at_child2: {age: 5, immigration_status: CITIZEN}
+      at_child3: {age: 5, immigration_status: CITIZEN}
+      at_child4: {age: 5, immigration_status: CITIZEN}
+      at_child5: {age: 5, immigration_status: CITIZEN}
+      at_child6: {age: 5, immigration_status: CITIZEN}
+      at_child7: {age: 5, immigration_status: CITIZEN}
+      at_child8: {age: 5, immigration_status: CITIZEN}
+      at_child9: {age: 5, immigration_status: CITIZEN}
+      below_parent: {age: 40, is_pregnant: true, employment_income: 7_447.11, social_security_survivors: 32_965.60, interest_income: 16.92, dividend_income: 97.92, immigration_status: CITIZEN}
+      below_child1: {age: 5, immigration_status: CITIZEN}
+      below_child2: {age: 5, immigration_status: CITIZEN}
+      below_child3: {age: 5, immigration_status: CITIZEN}
+      below_child4: {age: 5, immigration_status: CITIZEN}
+      below_child5: {age: 5, immigration_status: CITIZEN}
+      below_child6: {age: 5, immigration_status: CITIZEN}
+      below_child7: {age: 5, immigration_status: CITIZEN}
+      below_child8: {age: 5, immigration_status: CITIZEN}
+      below_child9: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      at_unit:
+        members: &at_members [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8, at_child9]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      below_unit:
+        members: &below_members [below_parent, below_child1, below_child2, below_child3, below_child4, below_child5, below_child6, below_child7, below_child8, below_child9]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+    households:
+      at_home: {members: *at_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      below_home: {members: *below_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_maximum_payment: [33_204, 33_204]
+    ca_tanf_applicant_financial_test: [true, true]
+    ca_tanf_recipient_financial_test: [false, true]
+    ca_tanf: [0, 1_200]
+
+- name: Case 20, 2023 Los Angeles families on aid with three kinds of disability income at and just below the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # Ten people. A parent with disability income makes the unit exempt, so the MAP is 12 x $3,094 = $37,128.
+  # Added in single precision, each family's three amounts come out a cent wrong.
+  # disability_at: $32,953.97 + $5,663.26 + $5,691.26 = $44,308.49, which takes the flat disregard.
+  #   $39.02 / 2 + $44,308.49 - $7,200 = $37,128.00, which fails.
+  # disability_below: $32,947.26 + $5,535.51 + $5,743.67 = $44,226.44.
+  #   $203.11 / 2 + $44,226.44 - $7,200 = $37,127.995, which passes.
+  #   The grant counts whole dollars of monthly income (MPP 44-315.34). This is within a cent
+  #   a year of 12 x $3,094, so $3,094 counts. Cash is 12 x ($3,094 - $3,094) = $0.
+  input:
+    people:
+      disability_at_parent: {age: 40, employment_income: 39.02, ca_state_disability_insurance: 32_953.97, workers_compensation: 5_663.26, social_security_disability: 5_691.26, immigration_status: CITIZEN}
+      disability_at_child1: {age: 5, immigration_status: CITIZEN}
+      disability_at_child2: {age: 5, immigration_status: CITIZEN}
+      disability_at_child3: {age: 5, immigration_status: CITIZEN}
+      disability_at_child4: {age: 5, immigration_status: CITIZEN}
+      disability_at_child5: {age: 5, immigration_status: CITIZEN}
+      disability_at_child6: {age: 5, immigration_status: CITIZEN}
+      disability_at_child7: {age: 5, immigration_status: CITIZEN}
+      disability_at_child8: {age: 5, immigration_status: CITIZEN}
+      disability_at_child9: {age: 5, immigration_status: CITIZEN}
+      disability_below_parent: {age: 40, employment_income: 203.11, ca_state_disability_insurance: 32_947.26, workers_compensation: 5_535.51, social_security_disability: 5_743.67, immigration_status: CITIZEN}
+      disability_below_child1: {age: 5, immigration_status: CITIZEN}
+      disability_below_child2: {age: 5, immigration_status: CITIZEN}
+      disability_below_child3: {age: 5, immigration_status: CITIZEN}
+      disability_below_child4: {age: 5, immigration_status: CITIZEN}
+      disability_below_child5: {age: 5, immigration_status: CITIZEN}
+      disability_below_child6: {age: 5, immigration_status: CITIZEN}
+      disability_below_child7: {age: 5, immigration_status: CITIZEN}
+      disability_below_child8: {age: 5, immigration_status: CITIZEN}
+      disability_below_child9: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      disability_at_unit:
+        members: &disability_at_members [disability_at_parent, disability_at_child1, disability_at_child2, disability_at_child3, disability_at_child4, disability_at_child5, disability_at_child6, disability_at_child7, disability_at_child8, disability_at_child9]
+        is_tanf_enrolled: {2023-01: true}
+        spm_unit_cash_assets: 0
+      disability_below_unit:
+        members: &disability_below_members [disability_below_parent, disability_below_child1, disability_below_child2, disability_below_child3, disability_below_child4, disability_below_child5, disability_below_child6, disability_below_child7, disability_below_child8, disability_below_child9]
+        is_tanf_enrolled: {2023-01: true}
+        spm_unit_cash_assets: 0
+    households:
+      disability_at_home: {members: *disability_at_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      disability_below_home: {members: *disability_below_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_maximum_payment: [37_128, 37_128]
+    ca_tanf_recipient_financial_test: [false, true]
+    ca_tanf: [0, 0]
+
+- name: Case 21, 2023 Los Angeles applicants with a short-term gain and a long-term loss at and near the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # Two people. The MAP is 12 x $895 = $10,740, and the flat disregard is $7,200.
+  # Subtracted in single precision, each net gain comes out a cent wrong.
+  # $66,000.16 - $56,000.01 = $10,000.15:
+  #   gains_at: ($8,679.70 - $7,200) / 2 + $10,000.15 = $10,740.00, which fails.
+  #   gains_over: ($8,679.71 - $7,200) / 2 + $10,000.15 = $10,740.005, which fails.
+  # $66,000.02 - $56,000.08 = $9,999.94:
+  #   gains_below: ($8,680.11 - $7,200) / 2 + $9,999.94 = $10,739.995, which passes.
+  #   gains_cent_below: ($8,680.10 - $7,200) / 2 + $9,999.94 = $10,739.99, which passes.
+  #   The grant counts whole dollars of monthly income (MPP 44-315.34). The last two are
+  #   within a cent a year of 12 x $895, so $895 counts.
+  #   Cash is 12 x ($895 + $100 pregnancy special need - $895) = $1,200.
+  input:
+    people:
+      gains_at_parent: {age: 40, is_pregnant: true, employment_income: 8_679.70, short_term_capital_gains: 66_000.16, long_term_capital_gains: -56_000.01, immigration_status: CITIZEN}
+      gains_at_child: {age: 5, immigration_status: CITIZEN}
+      gains_over_parent: {age: 40, is_pregnant: true, employment_income: 8_679.71, short_term_capital_gains: 66_000.16, long_term_capital_gains: -56_000.01, immigration_status: CITIZEN}
+      gains_over_child: {age: 5, immigration_status: CITIZEN}
+      gains_below_parent: {age: 40, is_pregnant: true, employment_income: 8_680.11, short_term_capital_gains: 66_000.02, long_term_capital_gains: -56_000.08, immigration_status: CITIZEN}
+      gains_below_child: {age: 5, immigration_status: CITIZEN}
+      gains_cent_below_parent: {age: 40, is_pregnant: true, employment_income: 8_680.10, short_term_capital_gains: 66_000.02, long_term_capital_gains: -56_000.08, immigration_status: CITIZEN}
+      gains_cent_below_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      gains_at_unit:
+        members: &gains_at_members [gains_at_parent, gains_at_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      gains_over_unit:
+        members: &gains_over_members [gains_over_parent, gains_over_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      gains_below_unit:
+        members: &gains_below_members [gains_below_parent, gains_below_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      gains_cent_below_unit:
+        members: &gains_cent_below_members [gains_cent_below_parent, gains_cent_below_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+    households:
+      gains_at_home: {members: *gains_at_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      gains_over_home: {members: *gains_over_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      gains_below_home: {members: *gains_below_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      gains_cent_below_home: {members: *gains_cent_below_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_maximum_payment: [10_740, 10_740, 10_740, 10_740]
+    ca_tanf_applicant_financial_test: [true, true, true, true]
+    ca_tanf_recipient_financial_test: [false, false, true, true]
+    ca_tanf: [0, 0, 1_200, 1_200]
+
+- name: Case 22, 2023 Los Angeles applicants who enter their net capital gain near the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # The same incomes as gains_over and gains_cent_below in case 21. They're a separate
+  # case because once one person enters capital_gains, everyone else's reads as zero.
+  input:
+    people:
+      gains_over_net_parent: {age: 40, is_pregnant: true, employment_income: 8_679.71, capital_gains: 10_000.15, immigration_status: CITIZEN}
+      gains_over_net_child: {age: 5, immigration_status: CITIZEN}
+      gains_cent_below_net_parent: {age: 40, is_pregnant: true, employment_income: 8_680.10, capital_gains: 9_999.94, immigration_status: CITIZEN}
+      gains_cent_below_net_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      gains_over_net_unit:
+        members: &gains_over_net_members [gains_over_net_parent, gains_over_net_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      gains_cent_below_net_unit:
+        members: &gains_cent_below_net_members [gains_cent_below_net_parent, gains_cent_below_net_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+    households:
+      gains_over_net_home: {members: *gains_over_net_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      gains_cent_below_net_home: {members: *gains_cent_below_net_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_maximum_payment: [10_740, 10_740]
+    ca_tanf_applicant_financial_test: [true, true]
+    ca_tanf_recipient_financial_test: [false, true]
+    ca_tanf: [0, 1_200]

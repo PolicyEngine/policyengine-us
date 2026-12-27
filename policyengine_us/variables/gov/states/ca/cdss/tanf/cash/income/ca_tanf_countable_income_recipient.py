@@ -12,11 +12,15 @@ class ca_tanf_countable_income_recipient(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.cash.income.disregards.recipient
-        earned = spm_unit("ca_tanf_earned_income", period) / MONTHS_IN_YEAR
-        db_unearned = (spm_unit("ca_tanf_db_unearned_income", period)) / MONTHS_IN_YEAR
-        other_unearned = (
-            spm_unit("ca_tanf_other_unearned_income", period)
-        ) / MONTHS_IN_YEAR
+        # Amounts are stored in single precision. Restore each one to the cent.
+        earned, db_unearned, other_unearned = [
+            np.round(spm_unit(source, period).astype(np.float64), 2) / MONTHS_IN_YEAR
+            for source in (
+                "ca_tanf_earned_income",
+                "ca_tanf_db_unearned_income",
+                "ca_tanf_other_unearned_income",
+            )
+        ]
 
         # Flat exclusion only applies to disability-based unearned income and earned income.
         countable_db_unearned = max_(db_unearned - p.flat, 0)

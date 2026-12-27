@@ -18,4 +18,11 @@ class ca_tanf_earned_income_person(Variable):
         # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is
         # excluded from the AU (MPP 82-832.1(d)), is not counted.
         is_member = person("ca_tanf_is_assistance_unit_member", period.this_year)
-        return add(person, period, p.earned) * is_member
+        # Combine annual sources at cent precision before dividing by 12.
+        # Adding separately converted monthly amounts can shift the MBSAC test.
+        annual_earned = np.zeros(person.count, dtype=np.float64)
+        for source in p.earned:
+            annual_earned += np.round(
+                person(source, period.this_year).astype(np.float64), 2
+            )
+        return annual_earned * is_member / MONTHS_IN_YEAR
