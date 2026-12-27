@@ -15,15 +15,6 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_income_eligible impo
 )
 
 
-def _entered_or(entity, name, period, calculated):
-    """An entered result, where there is one, instead of the calculated one."""
-    if not has_input_for_period(entity.simulation, name, period):
-        return calculated
-    # Whoever left the entry out reads as zero.
-    entered = entity(name, period)
-    return where(entered > 0, entered, calculated)
-
-
 class va_eap_cooling_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -54,27 +45,15 @@ class va_eap_cooling_eligible(Variable):
         eligible_in_window = spm_unit.filled_array(False)
         for month in va_eap_cooling_months(period):
             receives_ssi = va_eap_ssi(person, month)
-            disabled = _entered_or(
-                person,
-                "va_eap_disabled",
-                period,
-                va_eap_disability_test(person, month),
-            )
-            income = _entered_or(
-                spm_unit,
-                "va_eap_countable_income",
-                period,
-                va_eap_income_after_deductions(spm_unit, period, parameters, disabled),
+            # Winter disability, deductions and points can change by summer.
+            disabled = va_eap_disability_test(person, month)
+            income = va_eap_income_after_deductions(
+                spm_unit, period, parameters, disabled
             )
             # Manual J.3.c: "at least one vulnerable person (a person who is
             # age 60 or older, under age 6 or disabled)". Each of these
             # conditions scores positive vulnerability points.
-            points = _entered_or(
-                spm_unit,
-                "va_eap_vulnerability_points",
-                period,
-                va_eap_vulnerability_score(spm_unit, period, parameters, disabled),
-            )
+            points = va_eap_vulnerability_score(spm_unit, period, parameters, disabled)
             eligible_in_window = eligible_in_window | (
                 va_eap_income_test(spm_unit, income, limit, receives_ssi) & (points > 0)
             )

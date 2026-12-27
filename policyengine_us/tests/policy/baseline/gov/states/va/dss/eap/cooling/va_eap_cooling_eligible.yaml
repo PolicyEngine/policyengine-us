@@ -768,7 +768,7 @@
     # 22VAC40-680-20(B)(1) admits income "at or below" it.
     va_eap_cooling_eligible: [true, true, false]
 
-- name: Case 22, entered results count for cooling as they do for fuel.
+- name: Case 22, winter results do not establish summer eligibility.
   period: 2026
   input:
     people:
@@ -790,9 +790,10 @@
       neither: {members: [neither], state_code: VA}
       calculated: {members: [calculated], state_code: VA}
   output:
-    # J.3 needs a disabled member and income up to 23,940. The last two
-    # households stay as they were.
-    va_eap_cooling: [164, 0, 164, 0, 164]
+    # J.3.c and B.6.c: only the second and fifth adults are disabled in
+    # summer. Their incomes after the $600 deduction are $0 and $11,400,
+    # below $23,940 (J.3.a). J.6 pays each $164 bill in full.
+    va_eap_cooling: [0, 164, 0, 0, 164]
 
 - name: Case 23, an entered zero reads the same as no entry for cooling.
   period: 2026
