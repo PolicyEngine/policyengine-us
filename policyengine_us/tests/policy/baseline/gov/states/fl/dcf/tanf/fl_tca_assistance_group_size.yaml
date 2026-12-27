@@ -1,0 +1,40 @@
+# DCF 2220.0409 and Appendix A-5.
+- name: A homeless child counts with a nonrecipient parent and alone with a parent on SSI.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, receives_ssi: {2026-04: true}}
+      ac: {age: 8}
+      b: {age: 35}
+      bc: {age: 8}
+      c: {age: 35, ssi: {2026-04: 100}}
+      cc: {age: 8, ssi: {2026-04: 100}}
+    spm_units:
+      first: {members: [a, ac]}
+      second: {members: [b, bc]}
+      third: {members: [c, cc]}
+    households:
+      first: {members: [a, ac], state_code: FL, is_homeless: true}
+      second: {members: [b, bc], state_code: FL, is_homeless: true}
+      third: {members: [c, cc], state_code: FL, is_homeless: true}
+  output:
+    fl_tca_assistance_group_size: {2026-04: [1, 2, 0]}
+    fl_tca_payment_standard: {2026-04: [180, 241, 0]}
+    fl_tca_gross_income_eligible: {2026-04: [true, true, false]}
+    fl_tca: {2026-04: [180, 241, 0]}
+
+- name: The one-person income limit applies on both sides of the April update.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: {2026-03: 100, 2026-04: 100}}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        fl_tca_gross_income: {2026-03: 2_450, 2026-04: 2_450}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # 185% of $15,650 / 12 < $2,450 < 185% of $15,960 / 12.
+    fl_tca_gross_income_eligible: {2026-03: false, 2026-04: true}

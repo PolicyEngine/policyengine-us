@@ -75,7 +75,8 @@ class fl_tca_payment_standard(Variable):
 
         # Determine unit size, capped at max in parameter table
         size = spm_unit("fl_tca_assistance_group_size", period)
-        capped_size = min_(size, p.max_family_size)
+        # Appendix A-5 starts at one. An empty group gets no payment.
+        capped_size = np.clip(size, 1, p.max_family_size)
 
         # Determine payment standard based on shelter tier
         threshold = np.floor(p.shelter_cost_threshold * MONTHS_IN_YEAR * 100)
@@ -92,8 +93,9 @@ class fl_tca_payment_standard(Variable):
         low_shelter = housed & (annual_shelter > 0) & (annual_shelter <= threshold)
 
         return select(
-            [zero_shelter, low_shelter],
+            [size == 0, zero_shelter, low_shelter],
             [
+                0,
                 p.payment_standard.zero_shelter[capped_size],
                 p.payment_standard.low_shelter[capped_size],
             ],
