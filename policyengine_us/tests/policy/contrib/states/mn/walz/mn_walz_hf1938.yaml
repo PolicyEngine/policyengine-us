@@ -326,3 +326,85 @@
   # 244,400 threshold, so there is no limitation.
   output:
     mn_itemized_deductions: 7_500
+
+- name: HF1938 repeal excludes federally deductible mortgage insurance in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    deductible_mortgage_interest: 20_000
+    mortgage_insurance_premiums: 2_000
+  output:
+    # Section 290.0122 subd. 5(3) excludes the 2,000 from 22,000.
+    interest_deduction: 22_000
+    mn_itemized_deductions: 20_000
+
+- name: HF1938 repeal protects investment interest when the 80 percent cap binds
+  period: 2024
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    state_code: [MN, MN]
+    filing_status: [SINGLE, SINGLE]
+    adjusted_gross_income: [300_000, 300_000]
+    investment_interest_expense: [20_000, 0]
+    charitable_deduction: [2_000, 2_000]
+  output:
+    # Subd. 2(c)(1) (2022) leaves only gifts subject to the limit.
+    # min(3% * (300,000 - 232,500), 80% * 2,000) = 1,600 for both.
+    mn_itemized_deductions: [20_400, 400]
+
+- name: The first repeal year keeps investment interest outside the limitation
+  period: 2023
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    state_code: MN
+    adjusted_gross_income: 300_000
+    investment_interest_expense: 20_000
+  output:
+    # All interest is exempt, so 80% of the remaining zero is zero.
+    mn_itemized_deductions: 20_000
+
+- name: Investment interest was already exempt before HF1938
+  period: 2022
+  input:
+    state_code: MN
+    adjusted_gross_income: 300_000
+    investment_interest_expense: 20_000
+  output:
+    # Subd. 2(c)(1) leaves no deductions subject to reduction.
+    mn_itemized_deductions: 20_000
+
+- name: HF1938 repeal switches between the gift cap and the income reduction
+  period: 2024
+  absolute_error_margin: 0.004
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    state_code: [MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [300_000, 300_000, 300_000]
+    investment_interest_expense: [20_000, 20_000, 20_000]
+    charitable_deduction: [2531.24, 2531.25, 2531.26]
+  output:
+    # 3% * 67,500 = 2,025 = 80% * 2,531.25. Below that gift,
+    # keep 20,000 + 20% of gifts. At and above, subtract 2,025.
+    mn_itemized_deductions: [20506.248, 20506.25, 20506.26]
+
+- name: Repeal subtracts no premium when the federal deduction is zero in 2025
+  period: 2025
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    state_code: MN
+    adjusted_gross_income: 80_000
+    deductible_mortgage_interest: 20_000
+    mortgage_insurance_premiums: 2_000
+  output:
+    # Only the 20,000 of interest entered federal deductions.
+    deductible_mortgage_insurance_premiums: 0
+    mn_itemized_deductions: 20_000

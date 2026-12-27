@@ -45,4 +45,11 @@ class oh_ccap_countable_income(Variable):
         excluded_earned_income = spm_unit.sum(
             person_earned_income * (receives_ssi | is_excluded_minor_student)
         )
-        return sources - spm_unit.sum(losses) - excluded_earned_income
+        # Under (F)(2) of both rules, each expense represents the amount
+        # paid, up to the amount ordered by the court.
+        support_paid = add(
+            spm_unit, period, ["child_support_expense", "alimony_expense"]
+        )
+        income = sources - spm_unit.sum(losses) - excluded_earned_income
+        # Support payments cannot reduce countable income below zero.
+        return max_(income - support_paid, 0)
