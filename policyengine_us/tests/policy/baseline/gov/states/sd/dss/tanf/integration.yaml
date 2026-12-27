@@ -387,6 +387,7 @@
     people:
       adult:
         age: {2026: 72}
+        is_grandparent_raising_grandchild: {2026: true}
       child:
         age: {2026: 5}
     tax_units:
@@ -405,6 +406,7 @@
     people:
       adult:
         age: {2026: 72}
+        is_grandparent_raising_grandchild: {2026: true}
       child:
         age: {2026: 5}
     tax_units:
@@ -423,6 +425,7 @@
     people:
       adult:
         age: {2025: 72}
+        is_grandparent_raising_grandchild: {2025: true}
       child:
         age: {2025: 5}
     tax_units:
@@ -441,6 +444,7 @@
     people:
       adult:
         age: {2025: 72}
+        is_grandparent_raising_grandchild: {2025: true}
       child:
         age: {2025: 5}
     tax_units:
@@ -459,6 +463,7 @@
     people:
       adult:
         age: {2026: 72}
+        is_grandparent_raising_grandchild: {2026: true}
       child:
         age: {2026: 5}
       sibling:
@@ -479,6 +484,7 @@
     people:
       adult:
         age: {2026: 62}
+        is_grandparent_raising_grandchild: {2026: true}
         employment_income_before_lsr: {2026: 7200}
       child:
         age: {2026: 5}
@@ -498,6 +504,7 @@
     people:
       adult:
         age: {2026: 72}
+        is_grandparent_raising_grandchild: {2026: true}
         social_security_retirement: {2026: 12000}
       child:
         age: {2026: 5}
@@ -517,6 +524,7 @@
     people:
       adult:
         age: {2026: 72}
+        is_grandparent_raising_grandchild: {2026: true}
       child:
         age: {2026: 5}
         social_security_survivors: {2026: 3600}
@@ -617,6 +625,7 @@
         age: {2026: 5}
         person_id: {2026: 1}
         parent_1_id: {2026: 2}
+        parent_2_id: {2026: 100}
       grandmother:
         age: {2026: 55}
         person_id: {2026: 3}
@@ -642,6 +651,7 @@
         age: {2026: 5}
         person_id: {2026: 1}
         parent_1_id: {2026: 99}
+        parent_2_id: {2026: 100}
     tax_units:
       family: {members: [adult, child]}
     spm_units:
@@ -678,6 +688,7 @@
     people:
       adult:
         age: {2026: 72}
+        is_grandparent_raising_grandchild: {2026: true}
       child:
         age: {2026: 18}
         is_in_secondary_school: {2026: true}
@@ -698,6 +709,7 @@
     people:
       adult:
         age: {2026: 72}
+        is_grandparent_raising_grandchild: {2026: true}
       child:
         age: {2026: 18}
         is_in_secondary_school: {2026: false}
@@ -735,3 +747,350 @@
   output:
     sd_tanf_payment_standard: 672
     sd_tanf: 672
+
+- name: Mother aged 18 and infant
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 18}}
+      second: {age: {2026: 0}}
+    tax_units:
+      family: {members: [adult, second]}
+    spm_units:
+      family: {members: [adult, second]}
+    households:
+      home: {members: [adult, second], state_code: {2026: SD}}
+  output:
+    sd_tanf: 601
+    sd_tanf_uses_earlier_rules: {2026: false}
+
+- name: Mother aged 17 and infant without parent links
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 17}}
+      second: {age: {2026: 0}}
+    tax_units:
+      family: {members: [adult, second]}
+    spm_units:
+      family: {members: [adult, second]}
+    households:
+      home: {members: [adult, second], state_code: {2026: SD}}
+  output:
+    sd_tanf: 601
+    sd_tanf_uses_earlier_rules: {2026: true}
+
+- name: Parents aged 20 and 18 and infant
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 20}}
+      second: {age: {2026: 18}}
+      third: {age: {2026: 0}}
+    tax_units:
+      family: {members: [adult, second, third]}
+    spm_units:
+      family: {members: [adult, second, third]}
+    households:
+      home: {members: [adult, second, third], state_code: {2026: SD}}
+  output:
+    sd_tanf: 672
+    sd_tanf_uses_earlier_rules: {2026: true}
+
+- name: Married parents with a wide age gap
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 35}}
+      second: {age: {2026: 58}}
+      third: {age: {2026: 5}}
+    tax_units:
+      family: {members: [adult, second, third]}
+    spm_units:
+      family: {members: [adult, second, third]}
+    households:
+      home: {members: [adult, second, third], state_code: {2026: SD}}
+  output:
+    sd_tanf: 672
+    sd_tanf_uses_earlier_rules: {2026: true}
+
+- name: Secondary attendance intensity is unknown
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 45}}
+      second: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      third: {age: {2026: 15}}
+    tax_units:
+      family: {members: [adult, second, third]}
+    spm_units:
+      family: {members: [adult, second, third]}
+    households:
+      home: {members: [adult, second, third], state_code: {2026: SD}}
+  output:
+    sd_tanf: 672
+    sd_tanf_uses_earlier_rules: {2026: true}
+
+- name: Nonstudent aged 18 is the child of the parent and not a spouse
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 45}, person_id: {2026: 41}}
+      second: {age: {2026: 18}, sd_tanf_secondary_attendance: {2026: NOT_FULL_TIME}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+      third: {age: {2026: 15}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+    tax_units:
+      family: {members: [adult, second, third]}
+    spm_units:
+      family: {members: [adult, second, third]}
+    households:
+      home: {members: [adult, second, third], state_code: {2026: SD}}
+  output:
+    sd_tanf: 414
+    sd_tanf_uses_earlier_rules: {2026: false}
+
+- name: Full-time attendance establishes dependent status
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 45}, person_id: {2026: 41}}
+      second: {age: {2026: 18}, sd_tanf_secondary_attendance: {2026: FULL_TIME}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+      third: {age: {2026: 15}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+    tax_units:
+      family: {members: [adult, second, third]}
+    spm_units:
+      family: {members: [adult, second, third]}
+    households:
+      home: {members: [adult, second, third], state_code: {2026: SD}}
+  output:
+    sd_tanf: 672
+    sd_tanf_uses_earlier_rules: {2026: false}
+
+- name: Both parents absent with retirement income for the caretaker
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 72}, social_security_retirement: {2026: 12000}}
+      second: {age: {2026: 5}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+    tax_units:
+      family: {members: [adult, second]}
+    spm_units:
+      family: {members: [adult, second]}
+    households:
+      home: {members: [adult, second], state_code: {2026: SD}}
+  output:
+    sd_tanf: 414
+
+- name: Parent and possible stepparent with complete child links
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 35}, person_id: {2026: 41}}
+      second: {age: {2026: 58}}
+      third: {age: {2026: 5}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+    tax_units:
+      family: {members: [adult, second, third]}
+    spm_units:
+      family: {members: [adult, second, third]}
+    households:
+      home: {members: [adult, second, third], state_code: {2026: SD}}
+  output:
+    sd_tanf: 672
+    sd_tanf_uses_earlier_rules: {2026: true}
+
+- name: Inferred parent with an adult roommate
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 34}}
+      second: {age: {2026: 5}}
+      roommate: {age: {2026: 28}}
+    tax_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    spm_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    households:
+      home: {members: [adult, second, roommate], state_code: {2026: SD}}
+  output:
+    spm_units:
+      family: {sd_tanf: 414}
+
+- name: Inferred parent on SSI
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 34}, receives_ssi: {2026: true}}
+      second: {age: {2026: 5}}
+    tax_units:
+      family: {members: [adult, second]}
+    spm_units:
+      family: {members: [adult, second]}
+    households:
+      home: {members: [adult, second], state_code: {2026: SD}}
+  output:
+    sd_tanf: 304
+
+- name: Inferred parent without legal status
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      second: {age: {2026: 5}}
+    tax_units:
+      family: {members: [adult, second]}
+    spm_units:
+      family: {members: [adult, second]}
+    households:
+      home: {members: [adult, second], state_code: {2026: SD}}
+  output:
+    sd_tanf: 304
+
+- name: Mother with wages and a roommate without links
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 35}, employment_income: {2026: 6000}}
+      second: {age: {2026: 5}}
+      roommate: {age: {2026: 28}}
+    tax_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    spm_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    households:
+      home: {members: [adult, second, roommate], state_code: {2026: SD}}
+  output:
+    spm_units:
+      family: {sd_tanf: 86}
+
+- name: Mother with wages and a roommate with both links
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 35}, employment_income: {2026: 6000}, person_id: {2026: 41}}
+      second: {age: {2026: 5}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+      roommate: {age: {2026: 28}}
+    tax_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    spm_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    households:
+      home: {members: [adult, second, roommate], state_code: {2026: SD}}
+  output:
+    spm_units:
+      family: {sd_tanf: 86}
+
+- name: Aunt with wages and a roommate without links
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 35}, employment_income: {2026: 6000}}
+      second: {age: {2026: 5}}
+      roommate: {age: {2026: 28}}
+    tax_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    spm_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    households:
+      home: {members: [adult, second, roommate], state_code: {2026: SD}}
+  output:
+    spm_units:
+      family: {sd_tanf: 86}
+
+- name: Aunt with wages and a roommate with both links
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 35}, employment_income: {2026: 6000}, person_id: {2026: 41}}
+      second: {age: {2026: 5}, parent_1_id: {2026: 98}, parent_2_id: {2026: 99}}
+      roommate: {age: {2026: 28}}
+    tax_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    spm_units:
+      family: {members: [adult, second]}
+      separate: {members: [roommate]}
+    households:
+      home: {members: [adult, second, roommate], state_code: {2026: SD}}
+  output:
+    spm_units:
+      family: {sd_tanf: 414}
+
+- name: A grandparent entry affects only that family
+  period: 2026-07
+  input:
+    people:
+      older: {age: {2026: 72}}
+      first: {age: {2026: 5}}
+      grandparent: {age: {2026: 72}, is_grandparent_raising_grandchild: {2026: true}}
+      second: {age: {2026: 5}}
+    tax_units:
+      first_return: {members: [older, first]}
+      second_return: {members: [grandparent, second]}
+    spm_units:
+      first_unit: {members: [older, first]}
+      second_unit: {members: [grandparent, second]}
+    households:
+      first_home: {members: [older, first], state_code: {2026: SD}}
+      second_home: {members: [grandparent, second], state_code: {2026: SD}}
+  output:
+    sd_tanf_uses_earlier_rules: {2026: [true, false]}
+    sd_tanf: [601, 414]
+
+- name: A linked parent elsewhere in the home keeps the child's earlier result
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}, person_id: {2026: 41}}
+      child: {age: {2026: 5}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+    spm_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: SD}}
+  output:
+    spm_units:
+      second: {sd_tanf: 491}
+
+- name: Separate returns with a possible stepparent in the marital unit
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 34}, person_id: {2026: 41}}
+      spouse: {age: {2026: 45}}
+      child: {age: {2026: 5}, parent_1_id: {2026: 41}, parent_2_id: {2026: 99}}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [spouse]}
+    spm_units:
+      family: {members: [parent, child, spouse]}
+    households:
+      home: {members: [parent, child, spouse], state_code: {2026: SD}}
+  output:
+    sd_tanf_uses_earlier_rules: {2026: true}
+    sd_tanf: 672
+
+- name: Explicit shared living still applies when parentage is unresolved
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {2026: 72}, employment_income: {2026: 6000}, social_security_retirement: {2026: 600}}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [adult, child], sd_tanf_is_shared_living: true}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    # Shared rate less earnings after disregard and retirement income.
+    # $414 - ($500 - $90) * 0.8 - $50 = $36.
+    sd_tanf_payment_standard: 414
+    sd_tanf: 36

@@ -18,7 +18,8 @@ class sd_tanf_payment_standard(Variable):
         member = person("sd_tanf_is_assistance_unit_member", period)
         parent = person("sd_tanf_parent_of_dependent_child", period)
         child = person("sd_tanf_dependent_child", period) & member
-        child_only = spm_unit.any(child) & ~spm_unit.any(parent)
+        earlier = spm_unit("sd_tanf_uses_earlier_rules", period.this_year)
+        child_only = ~earlier & spm_unit.any(child) & ~spm_unit.any(parent)
 
         # An explicit size can represent a larger unit in schedule calculations.
         size = spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(~member)

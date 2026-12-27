@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.sd.dss.tanf.sd_tanf_secondary_attendance import (
+    SdTanfSecondaryAttendance,
+)
 
 # ARSD 67:10:01:01(5) defines both age limits.
 NON_STUDENT_AGE_LIMIT = 18
@@ -16,8 +19,11 @@ class sd_tanf_dependent_child(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         age = person("monthly_age", period)
-        full_time_secondary = person("is_full_time_student", year) & person(
-            "is_in_secondary_school", year
+        attendance = person("sd_tanf_secondary_attendance", year)
+        full_time_secondary = (attendance == SdTanfSecondaryAttendance.FULL_TIME) | (
+            (attendance == SdTanfSecondaryAttendance.UNKNOWN)
+            & person("is_full_time_student", year)
+            & person("is_in_secondary_school", year)
         )
         return age < where(
             full_time_secondary, FULL_TIME_SECONDARY_AGE_LIMIT, NON_STUDENT_AGE_LIMIT

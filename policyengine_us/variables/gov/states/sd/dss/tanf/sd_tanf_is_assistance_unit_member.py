@@ -23,7 +23,7 @@ class sd_tanf_is_assistance_unit_member(Variable):
         # including pregnant applicants.
         no_children = ~person.spm_unit.any(child)
         eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
-        return (
+        return person.spm_unit("sd_tanf_uses_earlier_rules", period.this_year) | (
             (child | parent | no_children)
             & ~receives_ssi(person, period)
             & eligible_status

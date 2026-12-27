@@ -1,14 +1,16 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.sd.dss.tanf.sd_tanf_dependent_child import (
-    FULL_TIME_SECONDARY_AGE_LIMIT,
-)
-from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
-    medicaid_established_spouse_indices,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     has_parent_ids,
-    is_parent_of_child_in_spm_unit,
 )
+
+
+def adult_candidates(person, year, child):
+    return (
+        (person("age", year) >= 18)
+        & ~child
+        & ~person("is_grandparent_raising_grandchild", year)
+    )
 
 
 class sd_tanf_parent_of_dependent_child(Variable):
@@ -16,13 +18,10 @@ class sd_tanf_parent_of_dependent_child(Variable):
     entity = Person
     label = "Parent of a South Dakota TANF dependent child in the SPM unit"
     documentation = (
-        "Uses parent IDs and reported parenthood when available. "
-        "For children with unknown parent IDs in units with no identified parent, "
-        "the model presumes parenthood for adults 19 or older within the age-gap bounds "
-        "(12 years from the youngest to 50 from the oldest), excluding marked grandparents. "
-        "This presumption is not a South Dakota rule. "
-        "Supply this flag for each parent when the fallback cannot distinguish "
-        "parents from other relatives or household members."
+        "Enter parent_1_id and parent_2_id for each child, using person IDs "
+        "or distinct IDs for absent parents. A sole adult can also report "
+        "own_children_in_household. Without links, a sole tax head claiming "
+        "the children may be inferred from age. This is a modeling assumption."
     )
     definition_period = MONTH
     reference = (
@@ -34,23 +33,32 @@ class sd_tanf_parent_of_dependent_child(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         child = person("sd_tanf_dependent_child", period)
-        identified_parent = is_parent_of_child_in_spm_unit(person, year, child)
-        spouse = medicaid_established_spouse_indices(person, year)
-        stepparent = (spouse >= 0) & identified_parent[spouse]
-        unknown_child = child & ~has_parent_ids(person, year)
+        unit = person.spm_unit
+        adult = adult_candidates(person, year, child)
+        multiple = unit.sum(adult) > 1
+        units = unit.reference_entity.members_entity_id
+        linked = np.zeros(person.count, dtype=bool)
+        for index in co_resident_parent_indices(person, year):
+            local = child & (index >= 0) & (units[index] == units)
+            linked[index[local]] = True
 
-        # The age gap imputes a relationship when relationship inputs are missing.
-        age = person("monthly_age", period)
-        youngest = person.spm_unit.min(where(unknown_child, age, np.inf))
-        oldest = person.spm_unit.max(where(unknown_child, age, -np.inf))
-        plausible_parent = (
-            (age >= FULL_TIME_SECONDARY_AGE_LIMIT)
+        reported = (person("own_children_in_household", year) > 0) & (
+            unit.sum(child) > child.astype(int)
+        )
+        age = person("age", year)
+        youngest = unit.min(where(child, age, np.inf))
+        oldest = unit.max(where(child, age, -np.inf))
+        tax_units = person.tax_unit.reference_entity.members_entity_id
+        # All children must be dependents on this adult's own return.
+        inferred = (
+            adult
+            & person("is_tax_unit_head", year)
+            & ~unit.any(child & ~person("is_tax_unit_dependent", year))
+            & (unit.min(where(child, tax_units, np.inf)) == tax_units)
+            & (unit.max(where(child, tax_units, -np.inf)) == tax_units)
             & (age - youngest >= 12)
             & (age - oldest <= 50)
-            & ~person("is_grandparent_raising_grandchild", year)
+            & ~unit.any(child & has_parent_ids(person, year))
+            & ~unit.any(reported & (adult | child))
         )
-        return (
-            identified_parent
-            | stepparent
-            | (~person.spm_unit.any(identified_parent) & plausible_parent)
-        )
+        return (adult | child) & (linked | (~multiple & (reported | inferred)))

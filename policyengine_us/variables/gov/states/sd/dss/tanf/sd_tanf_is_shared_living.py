@@ -26,4 +26,7 @@ class sd_tanf_is_shared_living(Variable):
         # Other contributions toward shelter costs can be reported with
         # an explicit shared living input.
         homeless = household("is_homeless", year)
-        return subsidized | (~homeless & (outside_adult | has_ssi_recipient))
+        earlier = spm_unit("sd_tanf_uses_earlier_rules", year)
+        return ~earlier & (
+            subsidized | (~homeless & (outside_adult | has_ssi_recipient))
+        )

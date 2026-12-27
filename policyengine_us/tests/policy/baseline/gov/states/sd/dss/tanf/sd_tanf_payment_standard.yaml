@@ -270,7 +270,7 @@
   input:
     people:
       child: {age: {2026: 8}, social_security_survivors: {2026: 6_000}}
-      grandmother: {age: {2026: 62}}
+      grandmother: {age: {2026: 62}, is_grandparent_raising_grandchild: {2026: true}}
     spm_units:
       family: {members: [child, grandmother]}
     households:
@@ -285,7 +285,7 @@
   period: 2026-07
   input:
     people:
-      child: {age: {2026: 8}, person_id: {2026: 1}, parent_1_id: {2026: 3}}
+      child: {age: {2026: 8}, person_id: {2026: 1}, parent_1_id: {2026: 3}, parent_2_id: {2026: 4}}
       aunt: {age: {2026: 31}, person_id: {2026: 2}}
     spm_units:
       family: {members: [child, aunt]}
@@ -317,12 +317,15 @@
   period: 2026-07
   input:
     people:
-      child: {age: {2026: 8}}
+      child: {age: {2026: 8}, parent_1_id: {2026: 91}, parent_2_id: {2026: 92}}
       sibling:
         age: {2026: 18}
+        sd_tanf_secondary_attendance: {2026: NOT_FULL_TIME}
+        parent_1_id: {2026: 91}
+        parent_2_id: {2026: 92}
         is_in_secondary_school: {2026: true}
         is_full_time_student: {2026: false}
-      grandmother: {age: {2026: 62}}
+      grandmother: {age: {2026: 62}, is_grandparent_raising_grandchild: {2026: true}}
     spm_units:
       children: {members: [child, sibling]}
       caretaker: {members: [grandmother]}
