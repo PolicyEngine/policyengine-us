@@ -7,8 +7,8 @@ class il_scretd_deferral_amount(Variable):
     label = "Illinois Senior Citizens Real Estate Tax Deferral amount"
     documentation = (
         "The deferral cannot exceed the property taxes or the annual maximum. "
-        "The 80% equity limit applies when the head and any spouse each enter "
-        "their share of home equity. Zero counts as an entry. Earlier deferrals, "
+        "The 80% equity limit applies when the head, any spouse and any older "
+        "dependent each enter their share of home equity. Zero counts as an entry. Earlier deferrals, "
         "interest and lien fees also count toward the limit but have no input."
     )
     unit = USD
@@ -31,7 +31,10 @@ class il_scretd_deferral_amount(Variable):
         # We model the maximum new principal assuming no outstanding
         # deferral balance, accrued interest or lien fees.
         person = tax_unit.members
-        filer = ~person("is_tax_unit_dependent", period)
+        # An older dependent can own the home and be the one who asks for the deferral.
+        filer = ~person("is_tax_unit_dependent", period) | person(
+            "il_scretd_age_eligible", period
+        )
         equity = person("home_equity", period)
         # Check for negative zero before adding. A loss or an entered zero counts.
         missing = (equity == 0) & np.signbit(equity)
