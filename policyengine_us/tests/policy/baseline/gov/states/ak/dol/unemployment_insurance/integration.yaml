@@ -455,6 +455,22 @@
     unemployment_insurance_benefits_already_paid: 0
     weeks_unemployed: 8
   output: {ak_ui: 1_088}
+# Sunday, December 26, 2021 is day -6 of 2022. The waiting week ended on January 1, 2022,
+# so it takes one of the eight weeks: 7 x $136 = $952.
+- name: 8 weeks in 2022 on a repeat claim of December 26, 2021
+  period: 2022
+  absolute_error_margin: 0
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 12_500
+    ak_ui_high_quarter_wages: 7_500
+    ak_ui_quarters_with_wages: 2
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    unemployment_insurance_benefit_year_start_day: -6
+    unemployment_insurance_benefits_already_paid: 0
+    weeks_unemployed: 8
+  output: {ak_ui: 952}
 # Three repeat claims in 2026 with no start day entered. The first was paid $2,448 before
 # January 1, its whole maximum of 18 x $136, so the law pays nothing. The second was paid
 # $2,312, so $136 is left. Without the start day the model doesn't know the benefit year and
