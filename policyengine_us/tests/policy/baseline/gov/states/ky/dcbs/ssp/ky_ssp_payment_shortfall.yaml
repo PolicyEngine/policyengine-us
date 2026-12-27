@@ -648,7 +648,8 @@
     # (https://github.com/PolicyEngine/policyengine-core/issues/810), so January
     # counts as its first month. First couple, MS 2400 D.1: $1,610 - $3,100 / 2.
     # Second couple, C.2: $1,610 - ($1,500 + $300) / 2 for each. Its income exceeds
-    # the couple's SSI rate of $1,491.
+    # the couple's SSI rate of $1,491. If it lived there before, it has to enter its
+    # own December, which gives $110 and $596.
     ky_ssp: [60, 0, 710, 710]
 
 - name: Two couples enter a personal care home in January with December entered for both
