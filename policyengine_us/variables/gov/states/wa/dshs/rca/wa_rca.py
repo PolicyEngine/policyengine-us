@@ -2,6 +2,7 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_left_out_for_school,
     get_wa_ssi_income_deduction,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
@@ -55,8 +56,15 @@ def get_wa_rca_deduction_for_others(spm_unit, period, parameters):
     p = parameters(period).gov.states.wa.dshs
     standard = p.tanf.payment_standard.amount
     largest = p.tanf.maximum_family_size
-    size = spm_unit("spm_unit_size", period.this_year)
-    recipients = add(spm_unit, period, ["wa_rca_recipient"]).astype(int)
+    person = spm_unit.members
+    # Somebody who isn't in TANF's unit because of part-time school isn't in this one.
+    left_out = get_wa_left_out_for_school(person, period, parameters)
+    size = spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(left_out).astype(
+        int
+    )
+    recipients = spm_unit.sum(person("wa_rca_recipient", period) & ~left_out).astype(
+        int
+    )
     difference = (
         standard[clip(size, 1, largest)] - standard[clip(recipients, 1, largest)]
     )

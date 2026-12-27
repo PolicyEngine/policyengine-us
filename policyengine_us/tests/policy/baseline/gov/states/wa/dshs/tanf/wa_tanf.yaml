@@ -1829,3 +1829,200 @@
     # both stay out: $706 - ($1,000 - $500) / 2 = $456. Without a loss, the wages of
     # both count until then, and ($2,000 - $500) / 2 is above $706.
     wa_tanf: [256, 456, 0]
+
+- name: A part-time student of 18 next to a younger child isn't in the unit
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_without_income {<<: *citizen_parent, child_support_expense: {2026: 0}, employment_income_before_lsr: {2026: 0}}
+      older_student_1: &student_of_19_with_754 {<<: *older_student, employment_income_before_lsr: {2026: 9_048}}
+      student_1: &part_time_student_of_18 {<<: *pupil_of_18, wa_tanf_attends_school_part_time: {2026: true}}
+      child_1: *child
+      parent_2: *parent_without_income
+      older_student_2: *student_of_19_with_754
+      student_2: *pupil_of_18
+      child_2: *child
+      parent_3: *parent_without_income
+      student_3: {<<: *part_time_student_of_18, employment_income_before_lsr: {2026: 12_000}}
+      child_3: *child
+      parent_4: *parent_with_1000
+      student_4: *part_time_student_of_18
+      child_4: *child
+      parent_5: *parent_on_ssi
+      student_5: *part_time_student_of_18
+      child_5: *child
+    spm_units:
+      part_time: {members: [parent_1, older_student_1, student_1, child_1]}
+      not_entered: {members: [parent_2, older_student_2, student_2, child_2]}
+      works: {members: [parent_3, student_3, child_3]}
+      parent_works: {members: [parent_4, student_4, child_4]}
+      parent_on_ssi: {members: [parent_5, student_5, child_5]}
+    households:
+      part_time: {members: [parent_1, older_student_1, student_1, child_1], state_code: {2026: WA}}
+      not_entered: {members: [parent_2, older_student_2, student_2, child_2], state_code: {2026: WA}}
+      works: {members: [parent_3, student_3, child_3], state_code: {2026: WA}}
+      parent_works: {members: [parent_4, student_4, child_4], state_code: {2026: WA}}
+      parent_on_ssi: {members: [parent_5, student_5, child_5], state_code: {2026: WA}}
+  output:
+    # At 18 it takes full-time school (WAC 388-404-0005(1)(b)). So the first family gets
+    # the standard for three people, and the $754 of the student of 19 don't count.
+    # Without the entry the model assumes full-time school. A part-time student's own
+    # $1,000 don't count: nobody in the unit depends on this student (WAC
+    # 388-450-0162(2) and 388-450-0100(2)). A parent's $1,000 do: $570 - ($1,000 -
+    # $500) / 2 = $320. An aunt who asks for a grant for the child only would get $450,
+    # but her entries are the same. With the parent on SSI, only the child is in the unit.
+    wa_tanf_assistance_unit_size: [3, 4, 2, 2, 1]
+    wa_tanf: [706, 833, 570, 320, 450]
+
+- name: A part-time student of 18 still counts where another error could be left
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent_with_1000
+      son_1: {<<: *grown_son, employment_income_before_lsr: {2026: 10_800}}
+      student_1: *part_time_student_of_18
+      child_1: *child
+      parent_2: {<<: *parent_without_income, person_id: {2026: 1}}
+      student_2: {<<: *part_time_student_of_18, person_id: {2026: 2}}
+      child_2: &child_of_3 {<<: *child, age: {2026: 3}, person_id: {2026: 3}}
+      parent_3: {<<: *parent_without_income, person_id: {2026: 4}}
+      student_3: {<<: *part_time_student_of_18, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      child_3: {<<: *child_of_3, person_id: {2026: 6}, parent_1_id: {2026: 4}}
+      parent_4: *parent_without_income
+      student_4: *part_time_student_of_18
+      child_4: &child_with_support {<<: *child, child_support_received: {2026: 1_200}}
+      parent_5: *parent_without_income
+      student_5: *part_time_student_of_18
+      child_5: *child_with_support
+      parent_6: *parent_with_equal_loss
+      student_6: {<<: *part_time_student_of_18, employment_income_before_lsr: {2026: 12_000}}
+      child_6: *child
+      parent_7: *parent_without_income
+      son_7: {<<: *grown_son, employment_income_before_lsr: {2026: 0}}
+      student_7: {<<: *part_time_student_of_18, employment_income_before_lsr: {2026: 12_312}}
+      child_7: *child
+    spm_units:
+      grown_son: {members: [parent_1, son_1, student_1, child_1]}
+      could_be_parent: {members: [parent_2, student_2, child_2]}
+      sisters: {members: [parent_3, student_3, child_3]}
+      support: {members: [parent_4, student_4, child_4]}
+      new_applicant: {members: [parent_5, student_5, child_5], wa_tanf_is_new_applicant: true}
+      loss: {members: [parent_6, student_6, child_6]}
+      son_without_income: {members: [parent_7, son_7, student_7, child_7]}
+    households:
+      grown_son: {members: [parent_1, son_1, student_1, child_1], state_code: {2026: WA}}
+      could_be_parent: {members: [parent_2, student_2, child_2], state_code: {2026: WA}}
+      sisters: {members: [parent_3, student_3, child_3], state_code: {2026: WA}}
+      support: {members: [parent_4, student_4, child_4], state_code: {2026: WA}}
+      new_applicant: {members: [parent_5, student_5, child_5], state_code: {2026: WA}}
+      loss: {members: [parent_6, student_6, child_6], state_code: {2026: WA}}
+      son_without_income: {members: [parent_7, son_7, student_7, child_7], state_code: {2026: WA}}
+  output:
+    # A son of 22 isn't in the unit by law, but the model counts his $900: $833 -
+    # ($1,900 - $500) / 2 = $133. A child of 3 could be the student's own, until parent
+    # ids show two siblings. Support for a child goes to the state once the family gets
+    # aid, and then $570 is right. While that is open, $706 - $100 = $606 stays. For a
+    # new applicant it counts: $570 - $100 = $470. Next to a business loss and the
+    # student's $1,000 the grant for everybody stays: $706 - ($1,000 - $500) / 2 = $456.
+    # Next to a son of 22 without income, $833 - ($1,026 - $500) / 2 = $570 is right: he
+    # and the student aren't in the unit.
+    wa_tanf: [133, 706, 570, 606, 470, 456, 570]
+
+- name: The wages of a student of 19 stay out where a part-time student of 18 still counts
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_who_pays_10 {<<: *parent_without_income, child_support_expense: {2026: 120}}
+      older_student_1: *student_of_19_with_754
+      student_1: *part_time_student_of_18
+      child_1: *child
+      parent_2: *parent_who_pays_10
+      older_student_2: {<<: *older_student, employment_income_before_lsr: {2026: 18_000}}
+      student_2: *part_time_student_of_18
+      child_2: *child
+      parent_3: *parent_who_pays_10
+      older_student_3: {<<: *older_student, employment_income_before_lsr: {2026: 26_400}}
+      student_3: *part_time_student_of_18
+      child_3: *child
+    spm_units:
+      wages_of_754: {members: [parent_1, older_student_1, student_1, child_1]}
+      wages_of_1500: {members: [parent_2, older_student_2, student_2, child_2]}
+      wages_of_2200: {members: [parent_3, older_student_3, student_3, child_3]}
+    households:
+      wages_of_754: {members: [parent_1, older_student_1, student_1, child_1], state_code: {2026: WA}}
+      wages_of_1500: {members: [parent_2, older_student_2, student_2, child_2], state_code: {2026: WA}}
+      wages_of_2200: {members: [parent_3, older_student_3, student_3, child_3], state_code: {2026: WA}}
+  output:
+    # By law the part-time student isn't in the unit and the wages of the student of 19
+    # don't count (WAC 388-450-0070(2)(a)). So $706 is right for all three. Next to $10
+    # of support paid the model still counts the part-time student, a known limit, and
+    # the grant is $833, $127 too high. If the wages counted as well, the third family
+    # would get nothing: ($2,200 - $500) / 2 = $850.
+    wa_tanf: [833, 833, 833]
+
+- name: Default entries for everybody change nothing next to a part-time student of 18
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_with_defaults {age: {2026: 39}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 0}, self_employment_income_before_lsr: {2026: 0}, social_security: {2026: 0}, child_support_expense: {2026: 0}, child_support_received: {2026: 0}, pre_subsidy_childcare_expenses: {2026: 0}, is_disabled: {2026: false}, is_pregnant: {2026: false}, is_in_secondary_school: {2026: false}, is_full_time_student: {2026: false}, wa_tanf_attends_school_part_time: {2026: false}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, receives_ssi: false}
+      older_student_1: {<<: *parent_with_defaults, age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 9_048}}
+      student_1: &student_with_defaults {<<: *parent_with_defaults, age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}}
+      child_1: &child_with_defaults {<<: *parent_with_defaults, age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_2: *parent_with_defaults
+      student_2: {<<: *student_with_defaults, wa_tanf_attends_school_part_time: {2026: true}}
+      child_2: *child_with_defaults
+    spm_units:
+      not_part_time: {members: [parent_1, older_student_1, student_1, child_1], is_tanf_enrolled: false, wa_tanf_is_new_applicant: false}
+      part_time: {members: [parent_2, student_2, child_2], is_tanf_enrolled: false, wa_tanf_is_new_applicant: false}
+    households:
+      not_part_time: {members: [parent_1, older_student_1, student_1, child_1], state_code: {2026: WA}}
+      part_time: {members: [parent_2, student_2, child_2], state_code: {2026: WA}}
+  output:
+    # A website can fill in the default for each blank entry. An entered false for
+    # part-time school is the same as none, so the first family still counts four people.
+    # The entered part-time student leaves the unit: the standard for two is $570.
+    wa_tanf: [833, 570]
+
+- name: The wages of a part-time student of 18 still count for the gross limit
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_with_900 {<<: *parent_without_income, employment_income_before_lsr: {2026: 10_800}}
+      student_1: {<<: *part_time_student_of_18, employment_income_before_lsr: {2026: 12_143.88}}
+      child_1: *child
+      parent_2: *parent_with_900
+      student_2: {<<: *part_time_student_of_18, employment_income_before_lsr: {2026: 12_144}}
+      child_2: *child
+    spm_units:
+      cent_below: {members: [parent_1, student_1, child_1]}
+      at_the_limit: {members: [parent_2, student_2, child_2]}
+    households:
+      cent_below: {members: [parent_1, student_1, child_1], state_code: {2026: WA}}
+      at_the_limit: {members: [parent_2, student_2, child_2], state_code: {2026: WA}}
+  output:
+    # The family for this limit includes children who don't meet TANF's requirements (WAC
+    # 388-450-0165(1)(a)), so it is $1,912 for three. $900 + $1,011.99 are a cent below,
+    # and the grant is $570 - ($900 - $500) / 2 = $370. $900 + $1,012 are at the limit.
+    wa_tanf: [370, 0]
+
+- name: A part-time student who turns 18 in June counts through June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_without_income
+      student: {<<: *part_time_student_of_18, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      child: *child
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # By the department's manual, eligibility ends on the last day of the month in which
+    # the child turns 18. So the unit has three people in June and two in July.
+    wa_tanf: {2026-05: 706, 2026-06: 706, 2026-07: 570}

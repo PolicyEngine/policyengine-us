@@ -3,6 +3,7 @@ from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_income_left_out,
     get_wa_left_out_for_ssi,
     get_wa_on_ssi,
     get_wa_parent_on_ssi_is_open,
@@ -150,15 +151,10 @@ def get_wa_loss_keeps_grant(spm_unit, period, parameters):
     SSI is outside the unit, and so are most grown children and their wages. The
     model still has other errors, and a loss that counts can make up for one of them.
     If some of this changes and the rest doesn't, the grant can move far away from
-    the rules. So all of it stays in two homes: where anybody gets SSI, and where the
-    income counts of somebody who is neither the head nor the head's spouse, and who
-    may be outside the unit or in school. That is anybody of 18 or older with income,
-    but not a student of 18 who is entered as full-time in secondary school and has no
-    child. It is also somebody under 18 with wages and no entry for school. A pupil's
-    wages don't count (WAC 388-450-0070(2)(a)), but here they do until school is
-    entered. The grant is then the standard for everybody, less everybody's income after
-    the loss. This holds in every month, for TANF, SFA and RCA. SFA still leaves out the
-    wages of a student of 19 or 20.
+    the rules. So all of it stays in two homes: where anybody gets SSI, and where
+    _income_of_somebody_else is true. The grant is then the standard for everybody,
+    less everybody's income after the loss. This holds in every month, for TANF, SFA
+    and RCA. SFA still leaves out the wages of a student of 19 or 20.
     """
     person = spm_unit.members
     # The lists of income sources start in July 2010. An entered total of somebody's
@@ -170,17 +166,29 @@ def get_wa_loss_keeps_grant(spm_unit, period, parameters):
     has_loss = spm_unit.any(max_(after_losses, 0) < without_losses)
     if not np.any(has_loss):
         return has_loss
-    has_income = (without_losses > 0) | (
-        person("tanf_gross_unearned_income", period) > 0
-    )
-    is_minor = person("is_child", period.this_year)
-    pupil = get_wa_pupil_wages_left_out(person, period, parameters)
-    minor_with_wages = is_minor & (without_losses > 0) & ~pupil
-    is_child = is_minor | (pupil & _has_age_of_child(person, period, parameters))
-    somebody_else = (minor_with_wages | (~is_child & has_income)) & ~_is_head_or_spouse(
-        person, period
+    somebody_else = _income_of_somebody_else(
+        person, period, parameters, has_wages=without_losses > 0
     )
     return has_loss & spm_unit.any(get_wa_on_ssi(person, period) | somebody_else)
+
+
+def _income_of_somebody_else(person, period, parameters, has_wages):
+    """Whether somebody has income who may be outside the unit or in school.
+
+    That is nobody who is the head or the head's spouse. It is anybody of 18 or older
+    with income, but not a student of 18 who is entered as full-time in secondary
+    school and has no child. It is also somebody under 18 with wages and no entry for
+    school. A pupil's wages don't count (WAC 388-450-0070(2)(a)), but here they do until
+    school is entered.
+    """
+    has_income = has_wages | (person("tanf_gross_unearned_income", period) > 0)
+    is_minor = person("is_child", period.this_year)
+    pupil = get_wa_pupil_wages_left_out(person, period, parameters)
+    minor_with_wages = is_minor & has_wages & ~pupil
+    is_child = is_minor | (pupil & _has_age_of_child(person, period, parameters))
+    return (minor_with_wages | (~is_child & has_income)) & ~_is_head_or_spouse(
+        person, period
+    )
 
 
 def _is_head_or_spouse(person, period):
@@ -515,7 +523,7 @@ def get_wa_ssi_deduction_from_adults(
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     is_minor = person("age", period.this_year) < p.non_student
 
-    exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
+    exempt = student_earnings_exempt | get_wa_income_left_out(
         person, period, parameters
     )
     earnings = where(
@@ -561,7 +569,8 @@ def _wa_cash_income_eligible(
     )
     p = parameters(period).gov.states.wa.dshs.tanf
     # The family for this limit includes people who would be in the unit but
-    # can't get TANF, like a parent on SSI (WAC 388-450-0165(1)(a)).
+    # can't get TANF, like a parent on SSI or a part-time student of 18 (WAC
+    # 388-450-0165(1)(a)).
     size = spm_unit("spm_unit_size", period.this_year)
     size_capped = min_(size, p.maximum_family_size)
     gross_earned_eligible = gross_earned < p.income.limit[size_capped].astype(

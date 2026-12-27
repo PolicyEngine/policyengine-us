@@ -425,3 +425,21 @@
     # $119, and $450 - $119 = $331. With the loss of $660 and everybody in the unit
     # it is the same: $570 - ($1,138 - $660) / 2 = $331.
     wa_rca: [331, 331]
+
+- name: A part-time student of 18 next to a younger child, with all three programs shown
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &refugee_parent {age: {2026: 40}, immigration_status: {2026: REFUGEE}, years_since_us_entry: {2026: 0}}
+      student: {<<: *refugee_parent, age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 12_000}}
+      child: {<<: *refugee_parent, age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      home: {members: [parent, student, child], wa_show_all_cash_assistance_programs: true}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # The student isn't in the unit (WAC 388-404-0005(1)(b)), and RCA pays TANF's levels
+    # by its size: the standard for two people is $570.
+    wa_tanf: 570
+    wa_rca: 570
