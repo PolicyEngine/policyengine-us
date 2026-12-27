@@ -554,3 +554,90 @@
     oh_ccap_copay: 221
     # Appendix A, p. 9: 292.15/week * 52 / 12 - 221 = 1,044.98.
     oh_ccap: 1_044.98
+
+- name: Case 15, a divorce decree orders all of the 18,000 of spousal support paid.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 35
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        employment_income:
+          2026: 36_000
+        alimony_expense:
+          2026: 18_000
+      person2:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 12_000  # 1,000/month customary charge
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        oh_ccap_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+  output:
+    # OAC 5180:2-16-03(F)(2): 36,000 / 12 - 18,000 / 12 = 1,500.
+    oh_ccap_countable_income: 1_500
+    oh_ccap_income_eligible: true
+    # No copayment at 1,500, so the whole charge of 1,000 is paid.
+    oh_ccap: 1_000
+
+- name: Case 16, the same payments, but the decree orders only 3,000.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 35
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        employment_income:
+          2026: 36_000
+        alimony_expense:
+          2026: 3_000
+      person2:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 12_000  # 1,000/month customary charge
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        oh_ccap_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+  output:
+    # alimony_expense holds only what the decree orders. The rule leaves out
+    # "The amount paid, up to the amount ordered":
+    # 36,000 / 12 - 3,000 / 12 = 2,750, above the intake limit for two.
+    oh_ccap_countable_income: 2_750
+    oh_ccap_income_eligible: false
+    oh_ccap: 0
