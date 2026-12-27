@@ -87,3 +87,24 @@
   output:
     # 40,010 x 7.65%, with its cents.
     pell_grant_head_payroll_tax_allowance: [3_060.765, 3_060.765]
+
+- name: Wages after a 401(k) deferral and health premiums count with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    employment_income:
+      2022: [32_503, 32_503, 31_503, 800, 32_503]
+      2024: [32_503, 32_503, 31_503, 800, 32_503]
+    traditional_401k_contributions:
+      2022: [1_000, 600, 0, 1_000, 1_000]
+      2024: [1_000, 600, 0, 1_000, 1_000]
+    pre_tax_health_insurance_premiums:
+      2022: [0, 400, 0, 0, 0]
+      2024: [0, 400, 0, 0, 0]
+    pell_grant_uses_second_preceding_tax_year: [true, true, true, true, false]
+  output:
+    # Form 1040 line 1z: 32,503 - 1,000 = 31,503, like the third filer's wages.
+    # 31,503 x 1.45% = 456.79, so 457. 31,503 x 6.2% = 1,953.19, so 1,953.
+    # The fourth filer has no wages left on the return.
+    # Without that year, the wages before the deductions stay: 32,503 x 7.65%.
+    pell_grant_head_payroll_tax_allowance: [2_410, 2_410, 2_410, 0, 2_486.4795]

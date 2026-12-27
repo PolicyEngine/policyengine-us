@@ -1621,3 +1621,104 @@
       second: {pell_grant_sai: 6_658, pell_grant: 0}
       third: {pell_grant_sai: 5_283, pell_grant: 2_110}
       parent: {pell_grant: 7_395}
+
+- name: Wages after a 401(k) deferral count in the allowances with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 32_503, 2024: 32_503}
+        traditional_401k_contributions: {2022: 1_000, 2024: 1_000}
+        is_full_time_college_student: {2022: true, 2024: true}
+        cost_of_attending_college: 20_000
+      second:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 31_503, 2024: 31_503}
+        traditional_401k_contributions: {2022: 0, 2024: 0}
+        is_full_time_college_student: {2022: true, 2024: true}
+        cost_of_attending_college: 20_000
+      third:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 32_503, 2024: 32_503}
+        traditional_401k_contributions: {2022: 1_000, 2024: 1_000}
+        is_full_time_college_student: {2022: true, 2024: true}
+        cost_of_attending_college: 20_000
+      student:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 40_000, 2024: 40_000}
+        traditional_401k_contributions: {2022: 3_000, 2024: 3_000}
+        is_full_time_college_student: {2022: true, 2024: true}
+        cost_of_attending_college: 20_000
+      spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+        employment_income: {2022: 12_000, 2024: 12_000}
+        pre_tax_health_insurance_premiums: {2022: 1_000, 2024: 1_000}
+      parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 80_000, 2024: 80_000}
+        traditional_401k_contributions: {2022: 4_000, 2024: 4_000}
+        is_full_time_college_student: {2022: true, 2024: true}
+        cost_of_attending_college: 20_000
+      child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+    tax_units:
+      first_unit:
+        members: [first]
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second]
+        pell_grant_uses_second_preceding_tax_year: true
+      third_unit:
+        members: [third]
+        pell_grant_uses_second_preceding_tax_year: false
+      couple_unit:
+        members: [student, spouse]
+        pell_grant_uses_second_preceding_tax_year: true
+      parent_unit:
+        members: [parent, child]
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_alone: {members: [first]}
+      second_alone: {members: [second]}
+      third_alone: {members: [third]}
+      couple: {members: [student, spouse]}
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+    spm_units:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+      third_family: {members: [third]}
+      couple_family: {members: [student, spouse]}
+      parent_family: {members: [parent, child]}
+    households:
+      first_home: {members: [first], state_code: TX}
+      second_home: {members: [second], state_code: TX}
+      third_home: {members: [third], state_code: TX}
+      couple_home: {members: [student, spouse], state_code: TX}
+      parent_home: {members: [parent, child], state_code: TX}
+  output:
+    # First: 32,503 - 1,000 = 31,503 on Form 1040 line 1z, like the second student.
+    # 31,503 - 12,950 = 18,553: 2,024 in the table. Payroll 457 + 1,953 = 2,410.
+    # (31,503 - 2,024 - 2,410 - 17,310) x 50% = 4,879.50, so 4,880. 7,395 - 4,880 = 2,515.
+    # Third, without the earlier year: payroll 32,503 x 7.65% = 2,486.48.
+    # Couple: 37,000 + 11,000 = 48,000. 48,000 - 25,900 = 22,100: 2,244 in the table.
+    # Payroll 696 + 2,976 = 3,672.
+    # (48,000 - 2,244 - 3,672 - 27,750 - 4,730) x 50% = 4,802. 7,395 - 4,802 = 2,593.
+    # Parent: 76,000. 76,000 - 19,400 = 56,600: 6,575 in the table, less the 2,000 credit.
+    # Payroll 1,102 + 4,712 = 5,814.
+    # (76,000 - 4,575 - 5,814 - 51,960 - 4,730) x 22% = 1,962.62, so 1,963. 7,395 - 1,963 = 5,432.
+    pell_grant_head_payroll_tax_allowance: [2_410, 2_410, 2_486.48, 3_672, 5_814]
+    people:
+      first: {pell_grant_sai: 4_880, pell_grant: 2_515}
+      second: {pell_grant_sai: 4_880, pell_grant: 2_515}
+      student: {pell_grant_sai: 4_802, pell_grant: 2_595}
+      parent: {pell_grant_sai: 1_963, pell_grant: 5_430}

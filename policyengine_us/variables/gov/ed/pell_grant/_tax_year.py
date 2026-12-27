@@ -1,4 +1,4 @@
-from policyengine_us.model_api import np, where
+from policyengine_us.model_api import np, tax_unit_non_dep_sum, where
 
 
 def uses_earlier_year(population, period):
@@ -20,6 +20,24 @@ def from_income_year(population, period, amount):
     if not np.any(flag):
         return current
     return where(flag, amount(period.offset(-2, "year")), current)
+
+
+def filers_earned_income(tax_unit, period, year):
+    """The filers' income earned from work in the tax year that the award uses.
+
+    On the return it is Form 1040 line 1z plus the business income. Line 1z has
+    the wages of Form W-2 box 1, after a 401(k) deferral and other payroll
+    deductions. Without the second preceding tax year, the award year's wages
+    before those deductions stay.
+    """
+    earnings = tax_unit("tax_unit_earned_income", year)
+    if year == period:
+        return earnings
+    # In 64-bit, so that a half dollar rounds as on the worksheet.
+    return earnings.astype(float) - (
+        tax_unit_non_dep_sum("employment_income", tax_unit, year)
+        - tax_unit_non_dep_sum("irs_employment_income", tax_unit, year)
+    )
 
 
 def in_whole_dollars(population, period):

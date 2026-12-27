@@ -76,3 +76,17 @@
   output:
     # 10,010 x 35% = 3,503.50, so 3,504.
     pell_grant_head_employment_expense_allowance: [3_504, 3_503.5]
+
+- name: The employment expense allowance counts wages after a 401(k) deferral with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_formula: [B, B]
+    tax_unit_married: [true, true]
+    employment_income: {2022: [11_010, 11_010], 2024: [11_010, 11_010]}
+    traditional_401k_contributions: {2022: [1_000, 1_000], 2024: [1_000, 1_000]}
+    pell_grant_uses_second_preceding_tax_year: [true, false]
+  output:
+    # 11,010 - 1,000 = 10,010. 10,010 x 35% = 3,503.50, so 3,504.
+    # Without that year: 11,010 x 35%.
+    pell_grant_head_employment_expense_allowance: [3_504, 3_853.5]

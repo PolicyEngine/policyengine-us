@@ -88,3 +88,40 @@
     # 20,010 x 1.45% = 290.145, so 290. 20,010 x 6.2% = 1,240.62, so 1,241.
     # 300 + 1,531. Without that year: 300.40 + 20,010 x 7.65%.
     pell_grant_dependent_other_allowances: [0, 1_831, 0, 1_831.165]
+
+- name: Case 5, a dependent student's wages after a 401(k) deferral count with the second preceding tax year.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_parent:
+        age: {2023: 43, 2025: 45}
+        is_tax_unit_dependent: {2023: false, 2025: false}
+        employment_income: {2023: 60_000, 2025: 60_000}
+      first_student:
+        age: {2023: 17, 2025: 19}
+        is_tax_unit_dependent: {2023: true, 2025: true}
+        employment_income: {2023: 20_510, 2025: 20_510}
+        traditional_401k_contributions: {2023: 500, 2025: 500}
+      second_parent:
+        age: {2023: 43, 2025: 45}
+        is_tax_unit_dependent: {2023: false, 2025: false}
+        employment_income: {2023: 60_000, 2025: 60_000}
+      second_student:
+        age: {2023: 17, 2025: 19}
+        is_tax_unit_dependent: {2023: true, 2025: true}
+        employment_income: {2023: 20_510, 2025: 20_510}
+        traditional_401k_contributions: {2023: 500, 2025: 500}
+    tax_units:
+      first_unit:
+        members: [first_parent, first_student]
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second_parent, second_student]
+        pell_grant_uses_second_preceding_tax_year: false
+  output:
+    # 20,510 - 500 = 20,010. 290.145, so 290, plus 1,240.62, so 1,241.
+    # Without that year: 20,510 x 7.65%.
+    pell_grant_dependent_payroll_tax_allowance: [0, 1_531, 0, 1_569.015]
+    # The parents' own allowance leaves the student's deferral out: 60,000 x 7.65%.
+    pell_grant_head_payroll_tax_allowance: [4_590, 4_590]
