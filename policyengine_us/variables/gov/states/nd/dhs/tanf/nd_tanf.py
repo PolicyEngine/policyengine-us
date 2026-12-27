@@ -14,7 +14,7 @@ MAX_STORAGE_ERROR = 0.005
 def _household_is_known(spm_unit, period, parameters):
     # Only the TANF household deducts support here, not a stepparent, a partner or
     # a grown child (400-19-55-30-05 and 400-19-45-05). Where two caretakers live
-    # with a child, parent ids have to show who they are. Otherwise the model
+    # with a child, ids or entries have to show who they are. Otherwise the model
     # deducts nothing.
     person = spm_unit.members
     is_caretaker = person("nd_tanf_is_caretaker", period)
@@ -25,12 +25,12 @@ def _household_is_known(spm_unit, period, parameters):
     ssi = person("nd_tanf_receives_ssi", period)
     caretaker = is_caretaker & (person.spm_unit.any(is_child) | ~ssi)
     count = spm_unit.sum(caretaker)
-    unknown = (
-        caretaker
-        & ~person("nd_tanf_is_known_parent", period)
-        & ~person("nd_tanf_is_stepparent", period)
-    )
-    with_child = (count == 1) | ((count > 1) & ~spm_unit.any(unknown))
+    # Beside a stepparent, who isn't the parent of an eligible child, the other one is
+    # the only caretaker in the grant. Somebody on SSI stays out whoever the parents
+    # are. A missing id leaves nothing open for them.
+    parent = caretaker & ~person("nd_tanf_is_stepparent", period)
+    unknown = parent & ~ssi & ~person("nd_tanf_is_known_parent", period)
+    with_child = (spm_unit.sum(parent) == 1) | ((count > 1) & ~spm_unit.any(unknown))
     # Without a child: a pregnant woman, alone or with the husband who shares her
     # return, from the month of pregnancy that the state pays for (400-19-45-30).
     p = parameters(period).gov.states.nd.dhs.tanf.pregnancy

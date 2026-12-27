@@ -10,6 +10,46 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 MIN_YEARS_BETWEEN_PARENT_AND_CHILD = 15
 
 
+# The formulas of the next three variables need the results of the functions that ask
+# here. So only an entry counts, and without one it is nobody. Each entry says that some
+# child at home has a parent elsewhere.
+def entered_stepparent(person, period):
+    """Who is entered as a stepparent."""
+    if has_input_for_period(person.simulation, "nd_tanf_is_stepparent", period):
+        return person("nd_tanf_is_stepparent", period)
+    return person.filled_array(False)
+
+
+def entered_left_out_child(person, period):
+    """Who is entered as a child left out of the household."""
+    if has_input_for_period(person.simulation, "nd_tanf_is_left_out_child", period):
+        return person("nd_tanf_is_left_out_child", period)
+    return person.filled_array(False)
+
+
+def entered_outside_household(person, period):
+    """Who is entered as a caretaker outside the household."""
+    if has_input_for_period(person.simulation, "nd_tanf_is_outside_household", period):
+        return person("nd_tanf_is_outside_household", period)
+    return person.filled_array(False)
+
+
+def is_grandchild_by_entry(person, period):
+    """The child whom a caretaker is entered as raising in place of the parents.
+
+    That is certain only if no other child on the return lacks a parent at home.
+    """
+    year = period.this_year
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    raises = is_caretaker & person("is_grandparent_raising_grandchild", year)
+    first, second = co_resident_parent_indices(person, year)
+    no_parent = qualifies & ~is_caretaker & (first < 0) & (second < 0)
+    return (
+        no_parent & (person.tax_unit.sum(no_parent) == 1) & person.tax_unit.any(raises)
+    )
+
+
 def _is_able(person, period, parameters):
     # Incapacity needs a condition that cuts work or child care for 30 days or
     # more. A disability finding by the Social Security Administration or age 65
@@ -43,10 +83,16 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         "parents, unless a dependent on that return is entered as a parent. So "
         "enter parent ids for a child who lives with a stepparent or with a couple "
         "of relatives. If somebody on that return gets or pays child or spousal "
-        "support, one of the two may have the child with somebody else. The same "
+        "support in any month of the year, one of the two may have the child with "
+        "somebody else, in every month of that year. The same "
         "holds if one of them is fewer than 15 years older than the child, or if a "
-        "dependent of 18 or older on that return is at least 15 years older. The "
-        "child then meets it unless ids name two able parents. "
+        "dependent of 18 or older on that return is at least 15 years older. It "
+        "holds too if the family already gets TANF (is_tanf_enrolled), if one of the "
+        "two is entered as a grandparent who raises a grandchild "
+        "(is_grandparent_raising_grandchild), or if somebody on that return is "
+        "entered as a stepparent, a left-out child or outside the household. The "
+        "child then meets it unless ids name two able parents. A child who is entered "
+        "as left out (nd_tanf_is_left_out_child) doesn't meet it. "
         "An id that names a stepparent makes them count as a parent. "
         "Enter is_disabled for an incapacitated parent without SSI or Social "
         "Security disability benefits. A pregnant woman without a child at home "
@@ -89,10 +135,27 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         without_ids = is_child & ~has_parent_ids(person, year)
         paid = add(person, period, ["child_support_expense", "alimony_expense"])
         support = (
-            (person("nd_tanf_child_support_received", period) > 0)
+            (person("child_support_received", year) > 0)
             | (person("alimony_income", year) > 0)
             | (paid > 0)
         )
+        # An entry can show it too: somebody's place in the household, a grandparent
+        # who raises a grandchild, or TANF that the state already pays.
+        shown = support | (
+            is_caretaker & person("is_grandparent_raising_grandchild", year)
+        )
+        # Support or an entry in one month shows it for every month of the year.
+        for month in year.get_subperiods(MONTH):
+            received = person("nd_tanf_child_support_received", month)
+            enrolled = person.spm_unit("is_tanf_enrolled", month)
+            shown = (
+                shown
+                | (received > 0)
+                | enrolled
+                | entered_stepparent(person, month)
+                | entered_left_out_child(person, month)
+                | entered_outside_household(person, month)
+            )
         adults = person.tax_unit.any(person("is_tax_unit_head_or_spouse", year))
         several = person.tax_unit.sum(without_ids) > 1
         age = person("age", year)
@@ -104,7 +167,7 @@ class nd_tanf_meets_deprivation_requirement(Variable):
             person("is_adult", year)
             & (over_youngest >= MIN_YEARS_BETWEEN_PARENT_AND_CHILD),
         )
-        unclear = person.tax_unit.any(support | other_parent) | (~adults & several)
+        unclear = person.tax_unit.any(shown | other_parent) | (~adults & several)
         able_couple = able_couple & ~(person.tax_unit.any(without_ids) & unclear)
         entered_as_parent = any_(person, year, ["is_parent", "is_mother", "is_father"])
         young_parent = person.tax_unit.any(~is_caretaker & entered_as_parent)
@@ -114,6 +177,8 @@ class nd_tanf_meets_deprivation_requirement(Variable):
             linked_able_parents,
             able_couple & ~young_parent,
         )
+        # A child who is entered as left out has two able parents at home.
+        able_parents = able_parents | entered_left_out_child(person, period)
         deprived = is_child & ~able_parents
         # A child who is pregnant, or whose own child is deprived, can have a case
         # of her own in her parents' home (400-19-45-25-05, note 1, and -25-20).

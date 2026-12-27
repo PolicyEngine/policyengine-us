@@ -598,3 +598,153 @@
       2026-04: [66, 0, 289]
       2026-07: [0, 0, 87]
       2026-10: [0, 0, 0]
+
+- name: Entries can stand for a second parent id.
+  period: 2026-04
+  input:
+    people:
+      # 1: both children have only the mother's id, and the child of both is entered.
+      mother1: &mother_id_1 {age: {2026: 30}, person_id: {2026: 1}}
+      partner1: &earns_2000 {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 24_000}}
+      child1: &only_her_id {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      common1: {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, nd_tanf_is_left_out_child: &in_every_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      # 2: the same without the entry.
+      mother2: *mother_id_1
+      partner2: *earns_2000
+      child2: *only_her_id
+      common2: {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      # 3: nobody has an id, and the child of both is entered.
+      mother3: *mother_id_1
+      partner3: *earns_2000
+      child3: {age: {2026: 8}, person_id: {2026: 3}}
+      common3: {age: {2026: 2}, person_id: {2026: 4}, nd_tanf_is_left_out_child: *in_every_month}
+    spm_units:
+      left_out_child_is_entered: {members: [mother1, partner1, child1, common1]}
+      nothing_is_entered: {members: [mother2, partner2, child2, common2]}
+      left_out_child_without_ids: {members: [mother3, partner3, child3, common3]}
+    tax_units:
+      return_1: {members: [mother1, child1, common1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2, common2]}
+      return_4: {members: [partner2]}
+      return_5: {members: [mother3, child3, common3]}
+      return_6: {members: [partner3]}
+    households:
+      home_1: {members: [mother1, partner1, child1, common1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2, common2], state_code: {2026: ND}}
+      home_3: {members: [mother3, partner3, child3, common3], state_code: {2026: ND}}
+  output:
+    # 1 and 3: the mother and her child. 2: the partner can be the father of both, so
+    # he stays: $1,175 - ($2,000 - $540) * 50% = $445.
+    nd_tanf: [739, 445, 739]
+
+- name: A partner who is entered as outside the household needs no second parent id.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 30}, person_id: {2026: 1}}
+      partner: {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 24_000}, nd_tanf_is_outside_household: *in_every_month}
+      child: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      common: {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, nd_tanf_is_left_out_child: *in_every_month}
+    spm_units:
+      partner_is_entered: {members: [mother, partner, child, common]}
+    tax_units:
+      return_1: {members: [mother, child, common]}
+      return_2: {members: [partner]}
+    households:
+      home: {members: [mother, partner, child, common], state_code: {2026: ND}}
+  output:
+    # The mother and her child.
+    nd_tanf: 739
+
+- name: The empty ids of a child on SSI leave nothing open beside an eligible child.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother_with_two {age: {2026: 30}, person_id: {2026: 1}}
+      stepfather1: &earns_1194 {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 14_328}}
+      child1: &with_father_elsewhere {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      on_ssi1: &ssi_and_one_id {age: {2026: 6}, person_id: {2026: 4}, parent_1_id: {2026: 1}, ssi: &ssi_in_every_month {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}}
+      mother2: *mother_with_two
+      partner2: *earns_1194
+      child2: *with_father_elsewhere
+      on_ssi2: *ssi_and_one_id
+      # The same two homes, and the child on SSI has no id.
+      mother3: *mother_with_two
+      stepfather3: *earns_1194
+      child3: *with_father_elsewhere
+      on_ssi3: &ssi_without_ids {age: {2026: 6}, person_id: {2026: 4}, ssi: *ssi_in_every_month}
+      mother4: *mother_with_two
+      partner4: *earns_1194
+      child4: *with_father_elsewhere
+      on_ssi4: *ssi_without_ids
+    spm_units:
+      stepfather: {members: [mother1, stepfather1, child1, on_ssi1]}
+      partner: {members: [mother2, partner2, child2, on_ssi2]}
+      stepfather_no_ids: {members: [mother3, stepfather3, child3, on_ssi3]}
+      partner_no_ids: {members: [mother4, partner4, child4, on_ssi4]}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1, on_ssi1]}
+      return_2: {members: [mother2, child2, on_ssi2]}
+      return_3: {members: [partner2]}
+      return_4: {members: [mother3, stepfather3, child3, on_ssi3]}
+      return_5: {members: [mother4, child4, on_ssi4]}
+      return_6: {members: [partner4]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1, on_ssi1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2, on_ssi2], state_code: {2026: ND}}
+      home_3: {members: [mother3, stepfather3, child3, on_ssi3], state_code: {2026: ND}}
+      home_4: {members: [mother4, partner4, child4, on_ssi4], state_code: {2026: ND}}
+  output:
+    # 1 and 3: the child on SSI counts in the stepfather's standard, as his or as hers:
+    # $739 - ($1,194 - $322.38 - $739) = $606.38. 2 and 4: none of the partner's income
+    # counts.
+    nd_tanf: [606, 739, 606, 739]
+
+- name: A couple who raise a grandchild can be entered without parent ids.
+  period: 2026-04
+  input:
+    people:
+      grandmother1: &raises_a_grandchild {age: {2026: 55}, person_id: {2026: 1}, is_grandparent_raising_grandchild: {2026: true}}
+      grandfather1: &grandfather {age: {2026: 57}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 24_000}}
+      grandchild1: &no_ids {age: {2026: 8}, person_id: {2026: 3}}
+      grandmother2: *raises_a_grandchild
+      grandfather2: *grandfather
+      grandchild2: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 98}}
+      # 3: beside a child of their own.
+      grandmother3: *raises_a_grandchild
+      grandfather3: *grandfather
+      grandchild3: *no_ids
+      own3: {age: {2026: 14}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # 4: two children without ids. One of them can be the couple's own.
+      grandmother4: *raises_a_grandchild
+      grandfather4: *grandfather
+      child4: *no_ids
+      second4: {age: {2026: 14}, person_id: {2026: 4}}
+      # 5: nothing is entered.
+      grandmother5: {age: {2026: 55}, person_id: {2026: 1}}
+      grandfather5: *grandfather
+      grandchild5: *no_ids
+    spm_units:
+      no_ids: {members: [grandmother1, grandfather1, grandchild1]}
+      one_id: {members: [grandmother2, grandfather2, grandchild2]}
+      with_their_own_child: {members: [grandmother3, grandfather3, grandchild3, own3]}
+      two_without_ids: {members: [grandmother4, grandfather4, child4, second4]}
+      nothing_is_entered: {members: [grandmother5, grandfather5, grandchild5]}
+    tax_units:
+      return_1: {members: [grandmother1, grandfather1, grandchild1]}
+      return_2: {members: [grandmother2, grandfather2, grandchild2]}
+      return_3: {members: [grandmother3, grandfather3, grandchild3, own3]}
+      return_4: {members: [grandmother4, grandfather4, child4, second4]}
+      return_5: {members: [grandmother5, grandfather5, grandchild5]}
+    households:
+      home_1: {members: [grandmother1, grandfather1, grandchild1], state_code: {2026: ND}}
+      home_2: {members: [grandmother2, grandfather2, grandchild2], state_code: {2026: ND}}
+      home_3: {members: [grandmother3, grandfather3, grandchild3, own3], state_code: {2026: ND}}
+      home_4: {members: [grandmother4, grandfather4, child4, second4], state_code: {2026: ND}}
+      home_5: {members: [grandmother5, grandfather5, grandchild5], state_code: {2026: ND}}
+  output:
+    # 1 to 3: the grant is for the grandchild alone (N.D.A.C. 75-02-01.2-63(1)): $366.
+    # 4: it stays as it was: $1,175 - ($2,000 - $540) * 50% = $445. By law it is $366,
+    # or $536 for two grandchildren. 5: the couple count as two able parents.
+    nd_tanf: [366, 366, 366, 445, 0]

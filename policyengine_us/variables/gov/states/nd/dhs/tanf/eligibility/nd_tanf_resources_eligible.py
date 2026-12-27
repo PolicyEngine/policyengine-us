@@ -1,29 +1,39 @@
 from policyengine_us.model_api import *
 
 
-CENT = 0.01
+CENTS = 100
+
+
+def is_stored_as(cents, amount):
+    """Whether the model stores this number of cents as this amount."""
+    return (cents / CENTS).astype(amount.dtype) == amount
 
 
 def entered_amount(amount):
     """The amount in double precision, to the cent if it stands for a whole cent."""
     stored = amount.astype(np.float64)
-    nearest = np.round(stored, 2)
-    half_step = np.spacing(np.abs(amount)).astype(np.float64) / 2
-    return where(np.abs(stored - nearest) <= half_step, nearest, stored)
+    nearest = np.round(stored * CENTS)
+    return where(is_stored_as(nearest, amount), nearest / CENTS, stored)
 
 
 def whole_cents_stored_as(amount):
     """The lowest and the highest whole cent that is stored as this amount.
 
     Above $131,072 the model stores fewer than a hundred amounts to the dollar, so
-    one stored amount can stand for several entries.
+    one stored amount can stand for several entries. They reach halfway to the stored
+    number before it and halfway to the one after it. At a power of two, such as
+    $262,144, the step before is half as wide as the step after.
     """
-    nearest = np.round(amount.astype(np.float64) / CENT)
-    half_step = np.spacing(np.abs(amount)).astype(np.float64) / 2 / CENT
-    cents = amount.astype(np.float64) / CENT
-    lowest = np.minimum(np.ceil(cents - half_step), nearest)
-    highest = np.maximum(np.floor(cents + half_step), nearest)
-    return lowest, highest
+    stored = amount.astype(np.float64)
+    nearest = np.round(stored * CENTS)
+    before = np.nextafter(amount, np.full_like(amount, -np.inf)).astype(np.float64)
+    after = np.nextafter(amount, np.full_like(amount, np.inf)).astype(np.float64)
+    lowest = np.ceil((before + stored) / 2 * CENTS)
+    highest = np.floor((stored + after) / 2 * CENTS)
+    # A cent that lies exactly halfway belongs to only one of the two numbers.
+    lowest = where(is_stored_as(lowest, amount), lowest, lowest + 1)
+    highest = where(is_stored_as(highest, amount), highest, highest - 1)
+    return np.minimum(lowest, nearest), np.maximum(highest, nearest)
 
 
 class nd_tanf_resources_eligible(Variable):
