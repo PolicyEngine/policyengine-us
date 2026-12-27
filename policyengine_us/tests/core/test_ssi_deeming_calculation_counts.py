@@ -41,7 +41,6 @@ FACILITY = {
     "KS": ["ssi_lives_in_medical_treatment_facility"],
     "UT": ["ssi_lives_in_medical_treatment_facility"],
     "IN": ["in_resides_in_licensed_residential_facility"],
-    "OH": ["oh_rss_certified"],
 }
 
 
@@ -408,3 +407,17 @@ def test_allocations_are_resolved_only_for_recipients():
         ssi_parental_child_allocation_total(person, month, child, amounts),
         [0, 0, 8, 0],
     )
+
+
+def test_ohio_pays_a_candidate_without_a_medicaid_branch(monkeypatch):
+    """Ohio asks for a determination under its Medicaid rules for aged, blind or
+    disabled people (OAC 5160:1-5-01(C)(1)). The community engagement requirement
+    doesn't apply to them, so nothing is calculated again in a branch."""
+    resident = {"resident": {"age": 70, "oh_rss_certified": True}}
+    runs = count_formulas(monkeypatch, [("OH", family()), ("OH", resident)])
+    assert any(name == "oh_rss_medicaid_eligible" for _, _, name, _ in runs)
+    assert not any(
+        "ssi_state_supplement_medicaid" in name for _, name in branches(runs)
+    )
+    simulation = Simulation(situation=situation(("OH", resident)))
+    assert simulation.calculate("oh_rss", YEAR)[0] > 0
