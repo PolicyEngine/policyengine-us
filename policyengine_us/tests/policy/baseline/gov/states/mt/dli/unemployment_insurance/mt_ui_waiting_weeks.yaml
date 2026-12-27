@@ -760,8 +760,8 @@
     # was paid 9,204 in 2026, and nothing is left.
     # Zero for the second reads the same as a blank, because others have that pay entered. So it
     # gets what a blank start day gives, as in Case 11: 6 x 804 = 4,824. The law gives 5,369 if
-    # the pay was left out, and 6 x 767 = 4,602 if the claimant had earned nothing by then,
-    # because the week in 2026 doesn't count in that case.
+    # the claimant had earned at least 6 x 767 = 4,602 by the week of 2026. If not, that week
+    # doesn't count, and the law gives 4,602, 6 x 767 for the weeks of 2027 after a waiting week.
     mt_ui_benefits_already_paid: [0, 0, 0, 9_204]
     mt_ui_waiting_weeks: [0, 1, 0, 0]
     mt_ui: [5_369, 4_824, 5_369, 0]
@@ -802,3 +802,69 @@
     mt_ui_benefits_already_paid: [0, 8_784]
     mt_ui_waiting_weeks: [1, 0]
     mt_ui: [0, 0]
+
+- name: Case 14, pay since the earlier paid year that carries over from 2025.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 2, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 4_602, 2027: 4_700}
+      person2: {}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The claim of Case 10, from June 14, 2026: 767 a week and at most 12 x 767 = 9,204. The
+    # claimant had earned 6 x 767 = 4,602 by the end of 2025, and enters it for 2025. It carries
+    # over to 2026, so the claimant had earned enough by the two weeks of 2026: a waiting week and
+    # one paid week. The 7 weeks of 2027 pay 7 x 767 = 5,369. The other person in the household
+    # has no claim and no entries.
+    mt_ui_benefits_already_paid: [767, 0]
+    mt_ui_waiting_weeks: [0, 1]
+    mt_ui: [5_369, 0]
+
+- name: Case 15, the claimant of Case 14 beside another who has that pay entered for 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 29_000, 2027: 29_000}
+        mt_ui_second_high_quarter_wages: {2026: 18_000, 2027: 18_000}
+        mt_ui_base_period_wages: {2026: 47_000, 2027: 47_000}
+        weeks_unemployed: {2026: 2, 2027: 7}
+        unemployment_insurance_benefit_year_start_day: {2026: 165, 2027: -201}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 4_602, 2027: 4_700}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_second_high_quarter_wages: {2026: 30_000, 2027: 30_000}
+        mt_ui_base_period_wages: {2026: 90_000, 2027: 90_000}
+        weeks_unemployed: {2026: 25, 2027: 25}
+        unemployment_insurance_benefit_year_start_day: {2027: -180}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 180_000, 2027: 90_000}
+    households:
+      household1:
+        members: [person1]
+        state_code: {2026: MT, 2027: MT}
+      household2:
+        members: [person2]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # The second claimant has 180,000 entered for 2026. So the first one's blank for 2026 reads as
+    # zero, and the 4,602 of 2025 is lost. Zero counts as left out beside the two weeks out of
+    # work. So the first gets what a blank start day gives. January's test asks for 6 x 804 =
+    # 4,824, and 4,700 is less: nothing. The 4,602 entered for 2026 too settles it.
+    # The second leaves the day blank for 2026 and gets 24 x 804 = 19,296, as in Case 13.
+    mt_ui_benefits_already_paid: [0, 0]
+    mt_ui_waiting_weeks: [1, 1]
+    mt_ui: [0, 19_296]

@@ -22,24 +22,14 @@ class ks_ui_benefits_already_paid(Variable):
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because a benefit year lasts "one full year" and the next one
     begins on the Sunday of the week of the next claim (44-703(d)). Enter the
-    day, the state and weeks_unemployed for both years. If last year has zero
-    weeks, and no ks_ui above zero entered, it describes no claim. The zero can be
-    a blank, because a blank reads as zero once anybody in the simulation has weeks
-    entered for that year. Last year's day reads as January 1 if it is blank. Then
-    that year's inputs describe the same claim only if two things hold. These are
-    the same in both years: ks_ui_high_quarter_wages, ks_ui_base_period_wages,
-    ks_ui_quarters_with_wages and the claim history. That includes
-    unemployment_insurance_insured_wages_since_prior_benefit_year: if it is lower
-    this year than last year, last year describes an older claim. And
-    weeks_unemployed gives last year no more weeks than there are from the claim's
-    first day to January 1, rounded up. More weeks belong to an older claim. If
-    both hold, the model works last year's benefit out with the amounts of the
-    claim's own first day. A payment entered in ks_ui without last year's wages
-    also counts, if this year's inputs give no earlier benefit year. But with an
-    amount above zero in ks_ui_benefits_already_paid_reported for last year, that
-    year describes an older claim, because this one was not paid before last
-    January 1. If the year before is not entered either, or describes another
-    claim, it is zero, and ks_ui says what the claim gets.
+    day, the state and weeks_unemployed for both years. If last year's day is blank or
+    zero, nothing shows which claim that year describes, whatever else is entered for
+    it. If last year has zero weeks, it describes no claim either. The zero can be a
+    blank, because a blank reads as zero once anybody in the simulation has weeks
+    entered for that year. Without weeks, a payment entered in ks_ui for last year
+    counts if last year has no ks_ui_gross_weekly_earnings. If the year before is not
+    entered, or describes no claim or another one, the amount is zero, and ks_ui says
+    what the claim gets.
     """
 
     value_type = float

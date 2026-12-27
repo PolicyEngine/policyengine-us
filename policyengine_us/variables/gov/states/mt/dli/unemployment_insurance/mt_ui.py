@@ -193,18 +193,18 @@ class mt_ui(Variable):
       mt_ui_benefits_already_paid_reported or, if none is entered, its own
       Montana benefit for the year before, when that year is entered too and
       describes the same claim. Enter that year's start day as well, and its
-      weeks_unemployed. With zero weeks, that year describes no claim, because the
-      zero can be a blank.
-      mt_ui_benefits_already_paid says how the model reads a blank day.
+      weeks_unemployed. With a blank day, nothing shows which claim that year
+      describes, whatever else is entered for it. With zero weeks, it describes no
+      claim either, because the zero can be a blank.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week
       this year. Count it in weeks_unemployed if mt_ui_waiting_weeks is 1, and
       enter last year's weeks_unemployed if it was served then.
-    - With neither the amount paid nor last year's weeks, the model can't tell
-      whether the week was served or what is left of the maximum. The claim then
-      gets what a blank start day would give it, but no more than its own amounts
-      pay for all its weeks. The same goes for an entered payment of zero, and
+    - With neither the amount paid nor last year's start day and weeks, the model
+      can't tell whether the week was served or what is left of the maximum. The
+      claim then gets what a blank start day would give it, but no more than its own
+      amounts pay for all its weeks. The same goes for an entered payment of zero, and
       if last year's inputs give a week out of work, but no payment, and leave out
       the earlier paid benefit year. But then the claim gets no less than its own
       amounts pay after a waiting week. If last year's inputs mark the earlier paid
@@ -213,16 +213,13 @@ class mt_ui(Variable):
       after a waiting week if last year has only one week out of work. Zero pay counts
       as none entered. So if the claimant had no week out of work last year, or
       hadn't earned enough by the end of it, enter zero as the amount already paid.
-      With nothing entered, or only zero weeks for last year, a claim that fails
-      only the higher January test for a later benefit year gets nothing until the
-      amount paid or last year is entered.
+      With nothing entered, or with a blank start day or zero weeks for last year, a
+      claim that fails only the higher January test for a later benefit year gets
+      nothing until the amount paid or last year is entered.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
       was made, and do not mark the claim's own benefit year as an earlier one.
-      Within one claim, that pay can't be lower this year than last year. If it
-      is lower, with both amounts above zero and last year's start day blank, the
-      model takes last year for another claim.
     - Enter mt_ui_high_quarter_wages, mt_ui_second_high_quarter_wages and
       mt_ui_base_period_wages again for the new year, all three. Unlike the
       claim history, they grow with incomes when carried over, which can raise
