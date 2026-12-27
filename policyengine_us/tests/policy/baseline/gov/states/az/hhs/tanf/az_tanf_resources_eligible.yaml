@@ -152,6 +152,7 @@
 
 - name: A parcel within the good-faith sale exclusion contributes no equity.
   period: 2026-01
+  absolute_error_margin: 0.005
   input:
     <<: *equity_family
     spm_units:
@@ -162,6 +163,7 @@
     # $0 cash + ($5,000 − $5,000) = $0 in January. After the exclusion ends
     # the still-owned parcel counts $5,000 > $2,000.
     az_tanf_resources_eligible: {"2026-01": true, "2026-02": false}
+    az_tanf: {"2026-01": 275.70, "2026-02": 0}
 
 - name: An unrelated renter does not inherit the owner's property.
   period: 2026-01
@@ -244,3 +246,34 @@
   output:
     # No cash in July. August counts $2,000.01, one cent over the limit.
     az_tanf_resources_eligible: {"1997-07": true, "1997-08": false}
+
+- name: Monthly cash in one unit preserves annual assets in another
+  period: 2026-07
+  input: &two_units
+    people:
+      first: {age: {2026: 34}, bank_account_assets: {2026: 2001}}
+      second: {age: {2026: 34}, bank_account_assets: {2026: 2001}}
+    spm_units:
+      one: {members: [first], az_tanf_cash_assets: {"2026-07": 0}}
+      two: {members: [second]}
+    households:
+      one: {members: [first], state_code: {2026: AZ}}
+      two: {members: [second], state_code: {2026: AZ}}
+  output:
+    az_tanf_resources_eligible: [true, false]
+
+- name: Zero equity in one unit preserves household equity in another
+  period: 2026-07
+  input:
+    <<: *two_units
+    people:
+      first: {age: {2026: 34}}
+      second: {age: {2026: 34}}
+    spm_units:
+      one: {members: [first], az_tanf_real_estate_equity: {"2026-07": 0}}
+      two: {members: [second]}
+    households:
+      one: {members: [first], state_code: {2026: AZ}, household_other_real_estate_equity: {2026: 2001}}
+      two: {members: [second], state_code: {2026: AZ}, household_other_real_estate_equity: {2026: 2001}}
+  output:
+    az_tanf_resources_eligible: [true, false]

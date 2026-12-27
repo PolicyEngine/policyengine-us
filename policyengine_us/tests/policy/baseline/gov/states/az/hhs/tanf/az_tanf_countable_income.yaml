@@ -130,7 +130,7 @@
         age: {2026: 5}
         immigration_status: {2026: CITIZEN}
         az_tanf_kinship_foster_child: {"2026-10": true}
-        az_tanf_child_lives_with_caretaker: {"2026-10": true}
+        az_tanf_child_lives_with_caretaker: {"2026-10": 1}
         az_tanf_child_has_parental_deprivation: {"2026-10": true}
     spm_units:
       family: {members: [aunt, child]}

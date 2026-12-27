@@ -450,7 +450,7 @@
       child:
         age: {2026: 17}
         monthly_age: {"2026-10": 18, "2026-11": 18}
-        az_tanf_student_meets_requirements: {"2026-10": true}
+        az_tanf_student_meets_requirements: {"2026-10": 1}
   output:
     # 17 < 18 in September. 18 < 19 with full-time school in October only.
     az_tanf_eligible: {"2026-09": true, "2026-10": true, "2026-11": false}
@@ -461,7 +461,10 @@
     <<: *mixed_family
     people:
       parent: *citizen_parent
-      child: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        az_tanf_student_meets_requirements: {"2026-10": 2}
   output:
     # 18 is not below 18, and part-time enrollment does not raise the limit to 19.
     az_tanf_eligible: false
@@ -475,7 +478,7 @@
       child:
         age: {2026: 18}
         is_in_secondary_school: {2026: true}
-        az_tanf_student_meets_requirements: {"2026-10": false}
+        az_tanf_student_meets_requirements: {"2026-10": 2}
   output:
     # A student turning 19 on November 5 and graduating November 20 misses the deadline.
     az_tanf_eligible: false
@@ -491,7 +494,7 @@
       child:
         age: {2026: 19}
         monthly_age: {"2026-11": -1}
-        az_tanf_student_meets_requirements: {"2026-10": true, "2026-11": true}
+        az_tanf_student_meets_requirements: {"2026-10": 1, "2026-11": 1}
   output:
     # 19 is not below 19, and -1 is below zero.
     az_tanf_eligible: {"2026-10": false, "2026-11": false}
@@ -689,3 +692,14 @@
   output:
     # Without the exception both are still within the wait.
     az_tanf: {"2026-07": 275.70, "2026-08": 0}
+
+- name: Secondary enrollment at 18 without a contrary finding
+  period: 2026-10
+  absolute_error_margin: 0.005
+  input:
+    <<: *mixed_family
+    people:
+      parent: *citizen_parent
+      child: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+  output:
+    az_tanf: 275.70

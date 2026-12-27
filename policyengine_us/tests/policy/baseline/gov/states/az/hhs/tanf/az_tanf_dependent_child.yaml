@@ -7,12 +7,12 @@
         age: {2026: 18}
         is_tax_unit_head: {2026: true}
         pre_subsidy_rent: {2026: 7200}
-        az_tanf_student_meets_requirements: {"2026-10": true}
+        az_tanf_student_meets_requirements: {"2026-10": 1}
     households:
       home: {members: [student], state_code: {2026: AZ}}
   # One adult head minus the student leaves zero caretakers and no grant.
   output:
-    az_tanf_child_lives_with_caretaker: false
+    az_tanf_caretaker_eligible: false
     az_tanf_dependent_child: false
     az_tanf_eligible: false
     az_tanf: 0
@@ -188,7 +188,7 @@
       mother: {age: {2026: 17}, own_children_in_household: {2026: 1}}
       child: {age: {2026: 0}}
   output:
-    az_tanf_child_lives_with_caretaker: [false, true]
+    az_tanf_caretaker_eligible: [false, true]
 
 - name: Monthly ages in one family preserve yearly ages in another
   period: 2026-03
@@ -210,3 +210,44 @@
       other: {members: [parent, second], state_code: {2026: AZ}}
   output:
     az_tanf: [173.69, 173.69]
+
+- name: A teenage parent and baby without links still live together
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    <<: *mother_child
+    people:
+      mother: {age: {2026: 17}, pre_subsidy_rent: {2026: 7200}}
+      child: {age: {2026: 1}}
+  output:
+    az_tanf: 275.70
+
+- name: A caretaker finding leaves the other family's residence intact
+  period: 2026-03
+  input: &two_homes
+    people:
+      mother: *mother
+      child: {age: {2026: 8}, az_tanf_child_lives_with_caretaker: {"2026-03": 2}}
+      parent: *mother
+      second: {age: {2026: 8}}
+    tax_units: &returns
+      one: {members: [mother, child]}
+      two: {members: [parent, second]}
+    spm_units: *returns
+    households:
+      one: {members: [mother, child], state_code: {2026: AZ}}
+      two: {members: [parent, second], state_code: {2026: AZ}}
+  output:
+    az_tanf_eligible: [false, true]
+
+- name: A negative school finding leaves the other senior eligible
+  period: 2026-03
+  input:
+    <<: *two_homes
+    people:
+      mother: *mother
+      child: {age: {2026: 18}, is_in_secondary_school: {2026: true}, az_tanf_student_meets_requirements: {"2026-03": 2}}
+      parent: *mother
+      second: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+  output:
+    az_tanf_eligible: [false, true]
