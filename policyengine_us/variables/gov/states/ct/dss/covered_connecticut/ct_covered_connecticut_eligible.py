@@ -9,6 +9,8 @@ class ct_covered_connecticut_eligible(Variable):
     defined_for = StateCode.CT
     reference = (
         "https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=22",
+        # C.G.S. 19a-754c, 2023 revision, the text for 2023 through 2025.
+        "https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c",
         # C.G.S. 19a-754c(b)(1)(C)(iv), the codified income limit.
         "https://www.cga.ct.gov/current/pub/chap_368dd.htm#sec_19a-754c",
         # PDF pages 706-707: Public Act 26-68, Sec. 462, re-enacting C.G.S.
@@ -21,34 +23,29 @@ class ct_covered_connecticut_eligible(Variable):
     )
     documentation = (
         "A tax unit is eligible for the Covered Connecticut Program when the "
-        "program is in effect, at least one member is eligible for the federal "
-        "ACA premium tax credit (which embeds on-Marketplace enrollment, the "
-        "married-filing-separately exclusion, and the federal required-"
-        "contribution income test), and household ACA MAGI is at or below 175% "
+        "program is in effect, at least one member qualifies "
+        "(ct_covered_connecticut_eligible_person), and household ACA MAGI is "
+        "at or below 175% "
         "of the federal poverty line for the premium tax credit tax family "
         "(aca_fpg, the prior-year guideline), measured as the exact ratio "
         "rather than the truncated aca_magi_fraction. Connecticut imposes "
         "no minimum-income "
-        "floor: the statutory requirement that enrollees be ineligible for "
-        "Medicaid because their income exceeds the Medicaid limits is inherited "
-        "from the federal ACA PTC gate, which already excludes Medicaid-eligible "
-        "people. The benchmark-silver-enrollment requirement is represented by "
-        "using the second-lowest-cost silver plan premium as the modeled "
-        "premium in the amount variable, and is not separately gated here. The "
-        "statutory eligibility cohorts (adults aged 19 to 64 under C.G.S. "
-        "19a-754c(b)(1)(C) as amended by Public Act 26-68, Section 462, "
-        "dependents aged 26 and under, and parents and caretaker relatives) "
-        "are deliberately NOT "
-        "separately gated, matching sibling state premium-assistance programs, "
-        "because the ACA MAGI test and the federal PTC structure already capture "
-        "the eligible population."
+        "floor. The member test has the federal ACA premium tax credit (which "
+        "embeds on-Marketplace enrollment, the married-filing-separately "
+        "exclusion, the federal required-contribution income test and the "
+        "exclusion of Medicaid-eligible people), the statute's age and family "
+        "groups, and its rule that income, not immigration status, keeps the "
+        "member out of Medicaid. The choice of a silver plan is tested in "
+        "assigned_ct_covered_connecticut."
     )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ct.dss.covered_connecticut
         in_effect = p.in_effect
-        # At least one member must be eligible for the federal ACA PTC.
-        aptc_eligible = tax_unit.any(tax_unit.members("is_aca_ptc_eligible", period))
+        # At least one member must qualify, the federal ACA PTC included.
+        has_eligible_member = tax_unit.any(
+            tax_unit.members("ct_covered_connecticut_eligible_person", period)
+        )
         # C.G.S. 19a-754c(b)(1)(C)(iv) covers "household income up to one
         # hundred seventy-five per cent of the federal poverty level", which
         # DSS applies "up to an[d] including 175%". Test the exact ratio, not
@@ -64,4 +61,4 @@ class ct_covered_connecticut_eligible(Variable):
         # a limit down onto it.
         exact_magi_frac = magi.astype(np.float64) / fpg
         income_eligible = exact_magi_frac <= p.fpl_limit
-        return in_effect & aptc_eligible & income_eligible
+        return in_effect & has_eligible_member & income_eligible

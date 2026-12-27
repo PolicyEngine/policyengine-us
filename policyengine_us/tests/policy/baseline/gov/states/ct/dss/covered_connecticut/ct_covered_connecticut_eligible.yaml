@@ -2,7 +2,9 @@
 # REQ-4). A Connecticut tax unit is eligible when all three gates hold:
 #   in_effect         = parameter gov.states.ct.dss.covered_connecticut.in_effect
 #                       (modeled full calendar years from 2023 on)
-#   aptc_eligible     = tax_unit.any(members is_aca_ptc_eligible)
+#   eligible member   = tax_unit.any(ct_covered_connecticut_eligible_person): the
+#                       federal credit (is_aca_ptc_eligible), an age or family
+#                       group, and no status bar on Medicaid
 #   income_eligible   = aca_magi / aca_fpg <= fpl_limit (1.75), on the
 #                       exact ratio, not the truncated aca_magi_fraction
 #                       (C.G.S. 19a-754c(b)(1)(C)(iv): "up to one hundred
@@ -482,3 +484,142 @@
     aca_magi: 26_356
   output:
     ct_covered_connecticut_eligible: false
+
+# ---- C.G.S. 19a-754c(b)(1)(C), 2023 revision: age and Medicaid rules, and 2022 ----
+- name: Case 19, 2022 stays off, though the expanded program began that July.
+  # 175% of the 2021 guideline: 1.75 x $12,880 = $22,540. The adult part of
+  # the program began July 1, 2022, and the model has no part-year coverage.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 22_540
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible: false
+
+- name: Case 20, 2023 parent whom only the five-year bar keeps out of Medicaid is ineligible.
+  # $28,400 is 155% of $18,310, so the federal credit applies. It is under the
+  # HUSKY A parent limit of 160% x $19,720 = $31,552, so status, not income,
+  # keeps the parent out of Medicaid: 19a-754c(b)(1)(C)(iii) isn't met.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 28_400
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+      child:
+        age: 6
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    is_aca_ptc_eligible: [true, false]
+    ct_covered_connecticut_eligible: false
+    ct_covered_connecticut: 0
+
+- name: Case 21, 2023 parent past the five-year bar is on Medicaid instead.
+  # The same parent after eight years has HUSKY A, so there is no federal credit.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 28_400
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 8
+      child:
+        age: 6
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    is_aca_ptc_eligible: [false, false]
+    ct_covered_connecticut_eligible: false
+
+- name: Case 22, 2024 resident of 67 with the federal credit is over the age limit.
+  # $23,328 is 160% of $14,580. No Medicare: a resident of three years without
+  # work quarters. 19a-754c(b)(1)(C)(i) stops at 64.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 67
+        taxable_private_pension_income: 23_328
+        medicare_quarters_of_coverage: 0
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    is_aca_ptc_eligible: true
+    ct_covered_connecticut_eligible: false
+    ct_covered_connecticut: 0
+
+- name: Case 23, 2024 two unrelated households keep their own answers.
+  # The resident of 67 from case 22 and a citizen of 40 at the 175% limit.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 67
+        taxable_private_pension_income: 23_328
+        medicare_quarters_of_coverage: 0
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+      person2:
+        age: 40
+        employment_income: 25_515
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: CT
+      household2:
+        members: [person2]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible: [false, true]

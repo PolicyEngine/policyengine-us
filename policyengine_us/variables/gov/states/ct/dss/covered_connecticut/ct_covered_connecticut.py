@@ -11,6 +11,8 @@ class ct_covered_connecticut(Variable):
     reference = (
         "https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=22",
         "https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=24",
+        # C.G.S. 19a-754c, 2023 revision, the text for 2023 through 2025.
+        "https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c",
         # PDF pages 706-709 (and 155-157): Public Act 26-68, Sec. 462,
         # re-enacting C.G.S. 19a-754c. Subsection (b)(1) on page 706 (fully
         # subsidized premium coverage), (c) on page 708 (dental and
@@ -24,6 +26,8 @@ class ct_covered_connecticut(Variable):
         # result.
         "https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00068-R00SB-00001-PA.PDF#page=706",
         "https://portal.ct.gov/dss/health-and-home-care/covered-connecticut-program",
+        # Who gets Temporary Premium Assistance in 2026 and 2027.
+        "https://help.accesshealthct.com/en_US/premium-assistance",
     )
     documentation = (
         "Covered Connecticut pays the enrollee's residual benchmark silver-plan "
@@ -35,7 +39,14 @@ class ct_covered_connecticut(Variable):
         "leaves out an enrollee who is not eligible for the federal subsidies "
         "because they can be claimed on another return. The subsidy is additive on top of the federal APTC and is "
         "capped implicitly at the benchmark premium because the federal APTC "
-        "never exceeds it, so the residual is never negative. The program also "
+        "never exceeds it, so the residual is never negative. If some members "
+        "with the federal credit qualify for the program and others don't, the "
+        "program pays the qualifying members' share of the residual, in "
+        "proportion to the members' benchmark premiums. In 2026 and 2027 it "
+        "pays the whole residual for such a household: Temporary Premium "
+        "Assistance covers nearly all of the other members' share in those "
+        "years, but the model gives it only to households without anyone in "
+        "Covered Connecticut. The program also "
         "pays cost-sharing subsidies, which are not modeled here. It has "
         "provided dental and non-emergency medical transportation services; "
         "from January 1, 2027, C.G.S. 19a-754c(c), as amended by Public Act "
@@ -60,4 +71,25 @@ class ct_covered_connecticut(Variable):
         # Residual benchmark premium after the federal APTC. The max_(0, ...)
         # floor is defensive and redundant in the baseline, where aca_ptc never
         # exceeds the benchmark slcsp, but is retained for robustness.
-        return max_(0, slcsp_annual - aca_ptc)
+        residual = max_(0, slcsp_annual - aca_ptc)
+        # In 2026 and 2027, Temporary Premium Assistance pays nearly all of
+        # what is left of the other members' premiums. The model gives it only
+        # to a tax unit in which nobody has Covered Connecticut, so the whole
+        # residual stays here in those years.
+        tpa = parameters(period).gov.states.ct.ahct.temporary_premium_assistance
+        if tpa.in_effect:
+            return residual
+        person = tax_unit.members
+        has_credit = person("is_aca_ptc_eligible", period)
+        qualifies = person("ct_covered_connecticut_eligible_person", period)
+        premium = person("slcsp_age_curve_amount_person", period, options=[ADD])
+        credit_premium = tax_unit.sum(premium * has_credit)
+        qualifying_premium = tax_unit.sum(premium * qualifies)
+        some_qualify = tax_unit.any(qualifies) & tax_unit.any(has_credit & ~qualifies)
+        share = np.divide(
+            qualifying_premium,
+            credit_premium,
+            out=np.ones_like(credit_premium),
+            where=some_qualify & (credit_premium > 0),
+        )
+        return residual * share
