@@ -910,6 +910,34 @@
     # $550 exceeds $493 for two. With the wife it would be $725 - $550 = $175.
     mt_tanf: 0
 
+- name: A baby without parent ids counts as the child of the mother who claims her grown son.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 45, is_disabled: true, ssi: 0, alimony_income: 6_600}
+      child: {person_id: 2, parent_1_id: 1, age: 9, is_tax_unit_dependent: true}
+      baby: {person_id: 3, age: 1, is_tax_unit_dependent: true}
+      son: {person_id: 4, parent_1_id: 1, age: 23, is_tax_unit_dependent: true, weekly_hours_worked: 35, alimony_income: 9_600}
+      wife: {person_id: 5, age: 22, weekly_hours_worked: 35}
+    marital_units:
+      mother_alone: {members: [mother]}
+      child_alone: {members: [child]}
+      baby_alone: {members: [baby]}
+      couple: {members: [son, wife]}
+    tax_units:
+      return1: {members: [mother, child, baby, son]}
+      return2: {members: [wife]}
+    spm_units:
+      unit: {members: [mother, child, baby, son, wife]}
+    households:
+      unit: {members: [mother, child, baby, son, wife], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    # $725 - $550 = $175 if the baby is the mother's. If it is the couple's, the
+    # same entries give $175 too, but by law they are a case of their own and
+    # $550 exceeds $493 for two: $0. The baby's parent ids settle it.
+    mt_tanf: 175
+
 - name: A mother with a child who has $400 and a grown daughter on SSI is paid with nobody's parents entered.
   period: 2026-01
   input:
