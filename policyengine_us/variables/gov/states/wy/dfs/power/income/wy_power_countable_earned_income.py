@@ -15,6 +15,8 @@ class wy_power_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         # Per Section 1101: Countable earned = Gross earned - Disregard
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        member = spm_unit.members("wy_power_unit_member", period)
+        earnings = spm_unit.members("tanf_gross_earned_income", period)
+        gross_earned = spm_unit.sum(earnings * member)
         disregard = spm_unit("wy_power_earned_income_disregard", period)
         return max_(gross_earned - disregard, 0)

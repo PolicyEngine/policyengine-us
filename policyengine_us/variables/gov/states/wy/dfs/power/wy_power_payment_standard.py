@@ -19,7 +19,10 @@ class wy_power_payment_standard(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.power.payment_standard
         unit_size = spm_unit("spm_unit_size", period.this_year)
-        capped_size = min_(unit_size, p.max_unit_size)
+        member = spm_unit.members("wy_power_unit_member", period)
+        excluded = spm_unit.sum(~member)
+        unit_size = unit_size - excluded
+        capped_size = clip(unit_size, 1, p.max_unit_size).astype(int)
         # Section 905(B)(1)(b), code R, puts units in government-subsidized
         # housing on the shelter-disqualified schedule even if they pay rent.
         in_subsidized_housing = spm_unit(
@@ -34,10 +37,14 @@ class wy_power_payment_standard(Variable):
             ],
             axis=0,
         )
-        shelter_qualified = qualified & (mixed | ~in_subsidized_housing)
+        # Code S applies when the unit excludes an SSI recipient.
+        shelter_qualified = (
+            qualified & (mixed | ~in_subsidized_housing) & (excluded == 0)
+        )
         # Per Table II: Sizes 7-12 have same payment standard
-        return where(
+        standard = where(
             shelter_qualified,
             p.shelter_qualified[capped_size],
             p.shelter_disqualified[capped_size],
         )
+        return where(unit_size > 0, standard, 0)

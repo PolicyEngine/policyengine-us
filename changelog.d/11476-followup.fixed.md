@@ -1,0 +1,1 @@
+Wyoming POWER now uses monthly shelter status when it varies within the year and excludes SSI recipients and their income. For a parent and child with no income and a January-only subsidy in 2026, entering all twelve months raises annual benefits from $6,624 to $10,068.
