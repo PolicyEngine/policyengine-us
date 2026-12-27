@@ -12,7 +12,7 @@
     oh_liheap_income_limit: [27_387, 37_012, 46_637, 56_262, 65_887, 75_512, 85_137, 94_762]
 
 # 2024-2025 application p1: 175% of the 2024 FPG through size seven: 15,060 x 1.75 = 26,355;
-# (15,060 + 6 x 5,380) x 1.75 = 82,845. With no SMI lag before the 2026-2027 season,
+# (15,060 + 6 x 5,380) x 1.75 = 82,845. With no SMI lag,
 # sizes 8 and 9 use the HHS FFY2025 order: floor(0.6 x 109,319) = 65,591, then
 # 65,591 x 1.38 = 90,515.58 -> 90,515; 65,591 x 1.41 = 92,483.31 -> 92,483.
 - name: Case 2, the 2025 limits switch from the poverty guideline to same year state median income at
@@ -45,20 +45,18 @@
   output:
     oh_liheap_income_limit: [27_930, 37_870, 47_810, 57_750, 67_690, 77_630, 87_570]
 
-# The form switches to 60% SMI above seven people. With the one-year lag, the 2026-2027
-# limits use the FFY2026 Ohio SMI of 114,593 in the HHS order: floor(0.6 x 114,593) =
-# 68,755, then x 1.38/1.41/1.44/1.47/1.50 = 94,881.9/96,944.55/99,007.2/101,069.85/
-# 103,132.5, each floored. The Consumers' Counsel sheet matches sizes 8, 11 and 12 but
-# prints $96,946 and $99,010 for sizes 9 and 10, which no rounding order reproduces (they
-# exceed unrounded 60% of SMI); the model follows the HHS table.
-- name: Case 5, the 2027 limits for eight to twelve members use the prior year state median income.
+# 2026-2027 Guidelines (July 1, 2026), p8: the printed 60% SMI limits for sizes 8 to 12.
+# They are the FFY2027 Ohio SMI of 117,810 in the HHS order: floor(0.6 x 117,810) = 70,686,
+# then x 1.38/1.41/1.44/1.47/1.50 = 97,546.68/99,667.26/101,787.84/103,908.42/106,029, each
+# floored.
+- name: Case 5, the 2027 limits for eight to twelve members match the 2026-2027 Guidelines.
   period: 2027
   absolute_error_margin: 0.01
   input:
     state_code: [OH, OH, OH, OH, OH]
     oh_liheap_household_size: [8, 9, 10, 11, 12]
   output:
-    oh_liheap_income_limit: [94_881, 96_944, 99_007, 101_069, 103_132]
+    oh_liheap_income_limit: [97_546, 99_667, 101_787, 103_908, 106_029]
 
 # 2022-2023 Guidelines E-2.2 (p7): 175% of the 2022 FPG for every size, adding $8,260 per
 # member above eight; no SMI switch. 13,590 x 1.75 = 23,782.5; (13,590 + 7 x 4,720) x 1.75
@@ -85,7 +83,7 @@
     oh_liheap_income_limit: [25_515, 88_480, 97_475]
 
 # 2025-2026 application p1: FPG through size eight: (15,650 + 7 x 5,500) x 1.75 = 94,762.5.
-# With no SMI lag before the 2026-2027 season, size nine uses the HHS FFY2026 order:
+# With no SMI lag, size nine uses the HHS FFY2026 order:
 # floor(0.6 x 114,593) = 68,755, then 68,755 x 1.41 = 96,944.55 -> 96,944.
 - name: Case 8, the 2026 limits switch to same year state median income at size nine.
   period: 2026
