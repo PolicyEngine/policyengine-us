@@ -1,0 +1,78 @@
+# 45 CFR 155.305(a)(1) opens a Marketplace plan to everyone lawfully present.
+# 45 CFR 155.20 leaves DACA recipients out, except from November 1, 2024
+# through August 24, 2025. Public Law 119-21, section 71301, narrows the credit
+# from 2027, not the right to buy a plan (CMS guidance for 2027, answer A1).
+- name: In 2027, everyone lawfully present may buy a plan, with or without the credit
+  period: 2027
+  input:
+    people:
+      citizen:
+        immigration_status: CITIZEN
+      permanent_resident:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      cuban_haitian_entrant:
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+      compact_resident:
+        immigration_status: COFA_RESIDENT
+      conditional_entrant:
+        immigration_status: CONDITIONAL_ENTRANT
+      t_status:
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      battered:
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+      refugee:
+        immigration_status: REFUGEE
+      asylee:
+        immigration_status: ASYLEE
+      deportation_withheld:
+        immigration_status: DEPORTATION_WITHHELD
+      paroled:
+        immigration_status: PAROLED_ONE_YEAR
+      tps:
+        immigration_status: TPS
+      daca:
+        immigration_status: DACA
+      undocumented:
+        immigration_status: UNDOCUMENTED
+  output:
+    is_aca_marketplace_immigration_status_eligible:
+      [true, true, true, true, true, true, true, true, true, true, true, true, false, false]
+    is_aca_ptc_immigration_status_eligible:
+      [true, true, true, true, false, false, false, false, false, false, false, false, false, false]
+
+- name: In 2026, the same statuses may buy a plan and get the credit
+  period: 2026
+  input:
+    people:
+      permanent_resident:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      t_status:
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      refugee:
+        immigration_status: REFUGEE
+      daca:
+        immigration_status: DACA
+      undocumented:
+        immigration_status: UNDOCUMENTED
+  output:
+    is_aca_marketplace_immigration_status_eligible: [true, true, true, false, false]
+    is_aca_ptc_immigration_status_eligible: [true, true, true, false, false]
+
+- name: In January 2025, a DACA recipient may buy a plan in California but not in Texas
+  # Kansas v. United States kept the 2024 rule out of Texas and 18 other states.
+  period: 2025
+  input:
+    people:
+      californian:
+        immigration_status: DACA
+      texan:
+        immigration_status: DACA
+    households:
+      california_household:
+        members: [californian]
+        state_code: CA
+      texas_household:
+        members: [texan]
+        state_code: TX
+  output:
+    is_aca_marketplace_immigration_status_eligible: [true, false]

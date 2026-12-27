@@ -13,4 +13,6 @@ class ga_additions(Variable):
     )
     defined_for = StateCode.GA
 
-    adds = "gov.states.ga.tax.income.additions.additions"
+    def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.states.ga.tax.income.additions
+        return tax_unit_non_dep_add(tax_unit, period, p.additions)

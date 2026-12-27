@@ -20,19 +20,6 @@ REGISTRY = Path(__file__).parent.parent / "programs.yaml"
 
 STATUSES = {"complete", "partial", "in_progress"}
 
-# References that did not resolve when this guard was added, keyed by
-# (entry label, field). Fix the registry entry and delete its key here; do
-# not add new keys.
-KNOWN_UNRESOLVED = {
-    ("csfp", "variable"),
-    ("fdpir", "parameter_prefix"),
-    ("social_security", "parameter_prefix"),
-    ("clean_vehicle_credits", "variable"),
-    ("dc_power", "parameter_prefix"),
-    ("dc_gac", "parameter_prefix"),
-    ("sf_wftc", "variable"),
-}
-
 
 def registry_entries():
     """(label, state or None, entry) for every program and state implementation.
@@ -109,8 +96,6 @@ def test_state_implementations_name_valid_states():
 
 @pytest.mark.parametrize("label, variable", references("variable"))
 def test_variable_is_defined(system, label, variable):
-    if (label, "variable") in KNOWN_UNRESOLVED:
-        pytest.skip("listed in KNOWN_UNRESOLVED")
     assert variable in system.variables, (
         f"{label} names variable {variable!r}, which the model does not define."
     )
@@ -118,30 +103,9 @@ def test_variable_is_defined(system, label, variable):
 
 @pytest.mark.parametrize("label, prefix", references("parameter_prefix"))
 def test_parameter_prefix_resolves(system, label, prefix):
-    if (label, "parameter_prefix") in KNOWN_UNRESOLVED:
-        pytest.skip("listed in KNOWN_UNRESOLVED")
     assert parameter_prefix_resolves(system, prefix), (
         f"{label} names parameter_prefix {prefix!r}, which resolves to no "
         "parameter node."
-    )
-
-
-def test_known_unresolved_references_are_still_unresolved(system):
-    """Keep the exemption list from outliving the bugs it records."""
-    stale = []
-    for label, field in sorted(KNOWN_UNRESOLVED):
-        entry = ENTRIES_BY_LABEL.get(label)
-        if entry is None or field not in entry:
-            stale.append((label, field))
-        elif field == "variable" and entry[field] in system.variables:
-            stale.append((label, field))
-        elif field == "parameter_prefix" and parameter_prefix_resolves(
-            system, entry[field]
-        ):
-            stale.append((label, field))
-    assert not stale, (
-        "These KNOWN_UNRESOLVED keys now resolve or no longer exist; "
-        f"delete them: {stale}"
     )
 
 

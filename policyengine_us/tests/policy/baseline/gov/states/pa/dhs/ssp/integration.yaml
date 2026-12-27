@@ -57,7 +57,9 @@
   output:
     pa_ssp: 265.2
     household_state_benefits: 265.2
-    snap_unearned_income: 12_193.2
+    # Pennsylvania rounds the monthly total for SNAP: 994 + 22.10 = 1,016.10
+    # -> 1,016, and 1,016 * 12 = 12,192.
+    snap_unearned_income: 12_192
     hud_unearned_income: 12_193.2
 
 - name: Case 4, domiciliary care couple keeps the couple rate.

@@ -34,9 +34,10 @@ The checks:
    the federal code: for a childless household with no filer claimable
    elsewhere, the cohort is "a filer or spouse in Maine's range" and "not
    eitc_demographic_eligible".
-4. One path only. Inside the cohort the federal credit is zero, outside it
-   the pro forma is zero, and the Maine credit is the statutory rate times
-   their sum.
+4. One path only. Inside the cohort Maine's regular federal basis is zero,
+   outside it the pro forma is zero, and the Maine credit is the statutory
+   rate times their sum. Subsection 7 accepts non-work SSNs for federal
+   filers from 2021, so the regular basis can exceed the federal payment.
 5. A childless household with no filer or spouse in Maine's range that
    fails the federal age test gets no Maine credit.
 6. Witnesses. Every batch also runs fixed households whose Maine credit
@@ -46,10 +47,10 @@ The checks:
    age rules, gets nothing, while the twin pays them. So no check can pass on
    empty masks or on a credit of zero everywhere.
 
-The pro forma applies no take-up and no separate-return or section 911 rule,
-as on main (separate returns follow #10307; section 911 is #10525), so every
-household here takes up the EITC, files single or joint, and has no foreign
-earned income. Checks 1 and 2 depend on that: without take-up, the federal
+The pro forma applies the federal marital test and section 911 bar, and no
+take-up test. To isolate age eligibility, every household here takes up the
+EITC, files single or joint, and has no foreign earned income.
+Checks 1 and 2 depend on that: without take-up, the federal
 path pays nothing and the pro forma still pays, so a 2021 student aged 22
 would get more than a non-student of the same age. The Hypothesis version is in
 test_me_childless_eitc_age_gate_property.py.
@@ -69,6 +70,7 @@ TAX_UNIT_OUTPUTS = [
     "eitc_eligible",
     "eitc_demographic_eligible",
     "eitc_child_count",
+    "me_federal_eitc_without_ssn_requirement",
     "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
     "me_childless_eitc_age_eligible",
     "me_pro_forma_childless_eitc",
@@ -247,11 +249,15 @@ def assert_invariants(households, year, r, twin, non_student):
     # 4. One path only, at the statutory rate.
     assert not (cohort & r["eitc_eligible"]).any()
     assert (r["eitc"][cohort] == 0).all()
+    # In 2025 a childless 30-year-old with a timely non-work SSN and $5,000
+    # in wages gets $0 federally and $5,000 x 7.65% x 50% = $191.25 in Maine.
+    regular = r["me_federal_eitc_without_ssn_requirement"]
+    assert (regular[cohort] == 0).all()
     assert (r["me_pro_forma_childless_eitc"][~cohort] == 0).all()
     rate = np.array([maine_rate(year, c) for c in childless])
     np.testing.assert_allclose(
         r["me_eitc"],
-        rate * (r["eitc"] + r["me_pro_forma_childless_eitc"]),
+        rate * (regular + r["me_pro_forma_childless_eitc"]),
         atol=tol,
     )
 

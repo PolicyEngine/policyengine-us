@@ -1,0 +1,26 @@
+description: Delaware rounds the monthly federal poverty guideline for its Purchase of Care income limits.
+
+table_size:
+  description: Delaware rounds the monthly guideline for this many family members before adding a rounded amount for each additional member.
+  values:
+    2026-10-01: 8
+  metadata:
+    unit: person
+    label: Delaware Purchase of Care poverty guideline table size
+
+update_month:
+  description: Delaware updates the poverty guidelines in this month of the year for its Purchase of Care income limits.
+  values:
+    2026-10-01: 10
+  metadata:
+    unit: month
+    label: Delaware Purchase of Care poverty guideline update month
+
+metadata:
+  propagate_metadata_to_children: true
+  period: year
+  reference:
+    - title: Delaware DSS Purchase of Care Income Limits, October 2026 to September 2027
+      href: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
+    - title: HHS 2026 Poverty Guidelines, 48 Contiguous States, p. 1
+      href: https://aspe.hhs.gov/sites/default/files/documents/b1bfa16b20ae9b89d525bc35de7c1643/detailed-guidelines-2026.pdf#page=1
