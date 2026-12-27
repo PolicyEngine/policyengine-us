@@ -1,3 +1,12 @@
+## [2.286.16] - 2026-12-27
+
+### Fixed
+
+- Add an input that keeps a supported resident's income out of the Illinois Benefit Access Program's household income.
+- Limit each spouse's real estate tax deduction to half of the couple's cap on Delaware's combined separate returns from 2018 on, and move any excess to the other spouse, up to the same limit. Within these limits a couple may divide the tax as it sees fit. No input records its choice, so the model's tax can differ from the couple's own return by up to about $800 a year from 2025 to 2029, and by up to about $350 a year while the cap is $10,000.
+- Give New Mexico filers under 18 the net capital gains deduction on their own gains again where the entries show who files (a return keeps its earlier result if its oldest member could be the dependent of a younger one and neither entered roles nor a shared marital unit show who files, and so does the return of a couple under 18 with another status entered than joint), stop counting them as dependents and children of their own return, count the health insurance premiums they pay in the medical care expense deduction, pair a spouse under 18 for the child income tax credit of separate returns, which a spouse whom another return can claim doesn't get, and count a negative capital gain distribution as zero.
+
+
 ## [2.286.15] - 2026-12-27
 
 ### Fixed
