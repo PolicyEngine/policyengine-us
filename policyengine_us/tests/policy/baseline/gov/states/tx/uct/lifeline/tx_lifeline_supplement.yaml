@@ -472,3 +472,318 @@
   output:
     tx_lifeline_eligible: false
     tx_lifeline_supplement: 0
+
+# In the next cases a parent and a child of 8 live on $55,000 of wages. 150% of
+# the 2026 guideline of $21,640 is $32,460, so only a listed program counts.
+- name: Texas Lifeline supplement counts a child's CHIP coverage reported at interview
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        has_chip_health_coverage_at_interview:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    chip_enrolled:
+      2026: [false, false]
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts a child's Medicaid coverage reported at interview
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        has_medicaid_health_coverage_at_interview:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    medicaid_enrolled:
+      2026: [false, false]
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts a child's reported Medicaid long-term care
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        is_disabled:
+          2026: true
+        receives_medicaid_long_term_care_services:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    medicaid_enrolled:
+      2026: [false, false]
+    tx_lifeline_supplement: 3.5
+
+# Any month of the year counts, as for the other listed programs.
+- name: Texas Lifeline supplement counts a stay in a Medicaid facility in one month
+  period: 2026-06
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        is_in_medicaid_facility:
+          2026-01: true
+          2026-02: false
+          2026-12: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement for the same family without coverage
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+# A website form can store false for each question that nobody answered. The
+# result is the one without an entry.
+- name: Texas Lifeline supplement for the same family when a form fills every blank with false
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        receives_medicaid:
+          2026: false
+        has_chip_health_coverage_at_interview:
+          2026: false
+        has_medicaid_health_coverage_at_interview:
+          2026: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        receives_tanf:
+          2026: false
+        receives_housing_assistance:
+          2026: false
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+        is_in_public_housing:
+          2026: false
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+# At $43,000 the model puts the child on CHIP: 43,000 / 21,640 is 199% of the
+# guideline, below the model's Texas limit of 206%. A stored false doesn't end
+# that.
+- name: Texas Lifeline supplement keeps the child on CHIP when a form fills every blank with false
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 43_000
+      child:
+        age:
+          2026: 8
+        receives_medicaid:
+          2026: false
+        has_chip_health_coverage_at_interview:
+          2026: false
+        has_medicaid_health_coverage_at_interview:
+          2026: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        receives_tanf:
+          2026: false
+        receives_housing_assistance:
+          2026: false
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+        is_in_public_housing:
+          2026: false
+  output:
+    is_lifeline_eligible:
+      2026: false
+    chip_enrolled:
+      2026: [false, true]
+    tx_lifeline_supplement: 3.5
+
+# Each adult earns $36,000, more than the limit of $23,940 for one person. Two
+# homes of one adult each, then two adults who share a home without being a
+# family. Only the first and the last home are public housing.
+- name: Texas Lifeline supplement counts a home in public housing
+  period: 2026-01
+  input:
+    people:
+      renter:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+      other_renter:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+      roommate1:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+      roommate2:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+    tax_units:
+      tax_unit1:
+        members: [renter]
+      tax_unit2:
+        members: [other_renter]
+      tax_unit3:
+        members: [roommate1]
+      tax_unit4:
+        members: [roommate2]
+    spm_units:
+      spm_unit1:
+        members: [renter]
+      spm_unit2:
+        members: [other_renter]
+      spm_unit3:
+        members: [roommate1]
+      spm_unit4:
+        members: [roommate2]
+    households:
+      household1:
+        members: [renter]
+        is_in_public_housing:
+          2026: true
+        state_code:
+          2026: TX
+      household2:
+        members: [other_renter]
+        state_code:
+          2026: TX
+      household3:
+        members: [roommate1, roommate2]
+        is_in_public_housing:
+          2026: true
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: [false, false, false, false]
+    tx_lifeline_supplement: [3.5, 0, 3.5, 3.5]
