@@ -279,3 +279,16 @@
   output:
     # July still uses three people's needs, $218.673 − $34.50.
     az_tanf: {"2026-07": 184.17, "2026-08": 107.17}
+
+- name: College attendance also makes the care bill ambiguous
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *sisters
+    people:
+      older: {age: {2026: 25}, is_full_time_college_student: {2026: true}}
+      teen: *teen
+      baby: *baby
+  output:
+    # $218.673 − $34.50 for all three members.
+    az_tanf: 184.17

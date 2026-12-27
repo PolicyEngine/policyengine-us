@@ -54,11 +54,6 @@ class az_tanf_unallocated_care(Variable):
     definition_period = YEAR
     reference = "https://www.azleg.gov/ars/46/00292.htm"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep fractional dollars until the final grant is floored.
-        self.dtype = np.float64
-
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         conflict = spm_unit.filled_array(False, dtype=bool)
@@ -68,7 +63,10 @@ class az_tanf_unallocated_care(Variable):
             if not np.any(children):
                 continue
             net = person("az_tanf_earned_income_after_disregard_person", month)
-            other = ~children & (
+            marked = person("az_tanf_child_only_applicant", month) | person(
+                "az_tanf_kinship_foster_child", month
+            )
+            other = ~marked & (
                 (person("tanf_gross_earned_income", month) > 0)
                 | person("is_full_time_college_student", period)
             )
