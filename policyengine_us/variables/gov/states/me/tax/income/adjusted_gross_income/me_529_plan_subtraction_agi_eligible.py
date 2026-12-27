@@ -19,7 +19,7 @@ class me_529_plan_subtraction_agi_eligible(Variable):
         p = parameters(period).gov.states.me.tax.income.agi.subtractions.plan_529
         status = tax_unit("filing_status", period)
         limit = p.agi_limit[status]
-        if period.year == 2015:
+        if period.start.year == 2015:
             # The 2015 text does not identify surviving spouses. Allow only
             # income that qualifies under either possible limit.
             surviving = status == status.possible_values.SURVIVING_SPOUSE
@@ -64,6 +64,6 @@ class me_529_plan_subtraction_agi_eligible(Variable):
         # at the boundary (no subtraction in 2015, federal AGI from 2023).
         cents_known = np.spacing(tax_unit.max(largest).astype(np.float32)) < 0.01
         fallback = np.round(agi, 2) <= limit
-        if period.year == 2015:
+        if period.start.year == 2015:
             fallback = agi_to_the_cent < limit
         return where(cents_known, agi_to_the_cent <= limit, fallback)

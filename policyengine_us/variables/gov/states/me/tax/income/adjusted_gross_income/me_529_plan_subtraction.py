@@ -34,7 +34,7 @@ class me_529_plan_subtraction(Variable):
             period,
             ["count_529_contribution_beneficiaries"],
         )
-        if period.year == 2015:
+        if period.start.year == 2015:
             # Without a split, keep the prior zero if any one beneficiary
             # could exceed the cap. An explicit zero settles the question.
             unknown = (beneficiaries > 1) & (total > p.cap) & (excess < 0)
