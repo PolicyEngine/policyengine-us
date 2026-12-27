@@ -199,3 +199,26 @@
     ne_adc_unit_size: 2
     ne_adc_gross_earned_income: 900
     ne_adc: 447
+
+- name: A parent link in one household leaves an unrelated couple unchanged.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, tanf_gross_earned_income: 1150}
+      adult: {age: 20, person_id: 2, parent_1_id: 1}
+      child: {age: 5, person_id: 3}
+      earner: {age: 40, tanf_gross_earned_income: 1150}
+      spouse: {age: 20}
+      kid: {age: 5}
+    tax_units:
+      first: {members: [parent, adult, child]}
+      second: {members: [earner, spouse, kid]}
+    spm_units:
+      first: {members: [parent, adult, child]}
+      second: {members: [earner, spouse, kid]}
+    households:
+      first: {members: [parent, adult, child], state_code: NE}
+      second: {members: [earner, spouse, kid], state_code: NE}
+  output:
+    ne_adc_unit_size: [2, 3]
+    ne_adc: [0, 492]

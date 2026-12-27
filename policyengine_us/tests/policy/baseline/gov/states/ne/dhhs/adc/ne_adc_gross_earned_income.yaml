@@ -72,13 +72,13 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 35, tanf_gross_earned_income: 962}
-      child: {age: 5}
-      student: {age: 18, is_in_secondary_school: true, tanf_gross_earned_income: 1800}
+      parent: {age: {2015: 35}, tanf_gross_earned_income: {2015-08: 962}}
+      child: {age: {2015: 5}}
+      student: {age: {2015: 18}, is_in_secondary_school: {2015: true}, tanf_gross_earned_income: {2015-08: 1800}}
     spm_units:
       unit: {members: [parent, child, student]}
     households:
-      home: {members: [parent, child, student], state_code: NE}
+      home: {members: [parent, child, student], state_code: {2015: NE}}
   output:
     ne_adc_gross_earned_income: 2762
     ne_adc: 0
