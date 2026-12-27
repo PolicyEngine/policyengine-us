@@ -117,3 +117,42 @@
         state_code: GA
   output:
     ga_chip_premium: 0
+
+- name: Georgia PeachCare exempts an enrolled American Indian or Alaska Native child from premiums.
+  period: 2026
+  input:
+    age: 10
+    state_code: GA
+    is_chip_eligible_child: true
+    is_american_indian_or_alaska_native_for_chip: true
+    tax_unit_medicaid_income_level: 1.4
+    medicaid_magi: 30_000
+  output:
+    ga_chip_premium:
+      2026-07: 0
+    chip_premium: 0
+
+- name: Georgia PeachCare charges the nonexempt sibling in a mixed family.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 10
+        is_chip_eligible_child: true
+        is_american_indian_or_alaska_native_for_chip: true
+      person2:
+        age: 8
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_medicaid_income_level: 1.4
+        medicaid_magi: 30_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_chip_premium:
+      2026-07: 11
+    chip_premium: 132

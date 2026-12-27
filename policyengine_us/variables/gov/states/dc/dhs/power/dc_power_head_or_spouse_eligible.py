@@ -17,7 +17,7 @@ class dc_power_head_or_spouse_eligible(Variable):
         spm_unit = person.spm_unit
         is_parent = person("is_parent", period)
         is_pregnant = person("is_pregnant", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
 
         # Parent of a minor child with incapacitated household member (includes self)
         # Covers both 4-205.72(b)(2) and 4-205.72a(a)(1)(A)

@@ -11,8 +11,12 @@ class ok_federal_ctc(Variable):
     reference = (
         # 68 O.S. Sec. 2357(B)(2) (Oklahoma Child Care/Child Tax Credit).
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=92568",
-        # 2025 Form 511 packet, pages 11 and 25.
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=11",
+        # 2025 Form 511 instructions, line 15
+        # PDF pages 11, 25
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=11",
+        # 2026 Form 511 instructions, line 15 and Schedule 511-F
+        # PDF pages 10, 23
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=10",
         # 2025 Instructions for Schedule 8812, Credit Limit Worksheet A.
         "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf#page=4",
         "https://www.law.cornell.edu/uscode/text/26/25D#c",

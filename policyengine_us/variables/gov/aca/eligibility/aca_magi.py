@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
+    magi_household_income,
+)
 
 
 class aca_magi(Variable):
@@ -14,42 +17,21 @@ class aca_magi(Variable):
     documentation = (
         "Household income for the premium tax credit (IRC 36B(d)(2), 26 CFR "
         "1.36B-1(e)(1)): the taxpayer's modified AGI, both spouses' on a "
-        "joint return, plus that of other members of the tax family. It is "
-        "medicaid_magi's AGI plus MAGI additions, without the tax-exempt "
-        "interest and Social Security of the return's dependents who are "
-        "outside the tax family (is_aca_tax_family_member), floored at zero "
-        "once. Those amounts are left out only on a return whose ACA "
-        "filer can be claimed elsewhere, including a filer inferred to "
-        "complete absent or partial head/spouse roles; otherwise this equals "
-        "medicaid_magi. "
-        "Tax unit AGI already leaves dependents' income out."
+        "joint return, plus the modified AGI of other tax family members "
+        "required to file. Use medicaid_magi unless a dependent falls outside "
+        "the tax family. Exclude that dependent before flooring the total at zero."
     )
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        files_return = person("is_aca_filer", period)
-        outside_family = ~files_return & ~person("is_aca_tax_family_member", period)
-        needs_exclusion = tax_unit.any(outside_family)
+        dependent = ~person("is_aca_filer", period)
+        family = person("is_aca_tax_family_member", period)
+        needs_exclusion = tax_unit.any(dependent & ~family)
         medicaid_magi = tax_unit("medicaid_magi", period)
         if not needs_exclusion.any():
             return medicaid_magi
-        excluded = tax_unit.sum(
-            outside_family
-            * (
-                person("tax_exempt_interest_income", period)
-                + person("social_security", period)
-            )
-        )
-        # medicaid_magi's AGI plus additions, before its zero floor, so a
-        # negative excluded amount is removed before the floor too.
-        additions = parameters(period).gov.hhs.medicaid.income.modification
-        unfloored = tax_unit("adjusted_gross_income", period) + add(
-            tax_unit, period, additions
-        )
-        # Keep supplied Medicaid MAGI when no dependent is excluded. Only
-        # reconstruct the unfloored amount when removing family income.
         return where(
             needs_exclusion,
-            max_(0, unfloored - excluded),
+            magi_household_income(tax_unit, period, parameters, family),
             medicaid_magi,
         )

@@ -1,0 +1,19 @@
+description: Alaska applies these shares of community oil heating points to wood or coal heat by fuel source under the Heating Assistance Program.
+SELF_HARVESTED:
+  2026-10-01: 0.5
+PURCHASED:
+  2026-10-01: 0.8
+PELLETS:
+  2026-10-01: 0.9
+
+metadata:
+  unit: /1
+  period: year
+  label: Alaska HAP wood or coal point multiplier
+  breakdown:
+    - ak_hap_wood_coal_source
+  reference:
+    - title: 7 AAC 44.080(c)-(e)
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.44.010&secEnd=7.44.9001
+    - title: Alaska HAP Manual 3004-5, Grant Computation, Step 1, Community Fuel Points
+      href: http://dpaweb.hss.state.ak.us/manuals/HAP/3004/3004-5_grant_computation.htm

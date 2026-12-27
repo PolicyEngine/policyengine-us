@@ -1,0 +1,310 @@
+# Pennsylvania UI weekly dependents' allowance (§ 404(e)(3)): $5 for a
+# dependent spouse, or for one dependent child when there is no dependent
+# spouse, plus $3 for one other dependent child; at most $8. A spouse who is not
+# monetarily eligible counts as a dependent spouse; dependent children are tax
+# unit dependents under 18. Unless noted the claimant has highest quarterly
+# wages of $10,000 and base-year wages of $28,000 ("$9,988—$10,012 | $393 |
+# $15,893"), and 26 credit weeks.
+
+- name: Single claimant with no dependents
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 0
+
+# No spouse: $5 for one dependent child.
+- name: Single parent with one child
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 5
+
+# No spouse: $5 for one child + $3 for one other child = $8; a third child adds
+# nothing ("in no event shall such additional allowance exceed eight dollars").
+- name: Single parent with three children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+      child3:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3]
+    households:
+      household:
+        members: [claimant, child1, child2, child3]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 8
+
+# § 404(e)(3): a dependent child is "under eighteen years of age". The
+# 17-year-old counts ($5); the 18-year-old does not, so no $3.
+- name: Children aged 17 and 18
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+      child1:
+        age: 17
+        is_tax_unit_dependent: true
+      child2:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2]
+    households:
+      household:
+        members: [claimant, child1, child2]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 5
+
+# The spouse has no Pennsylvania UI wages, so is not monetarily eligible and
+# counts as a dependent spouse: $5.
+- name: Dependent spouse and no children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+      spouse:
+        age: 38
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 5
+      spouse:
+        pa_ui_dependent_allowance: 0
+
+# $5 for the dependent spouse + $3 for one other dependent child = $8. L&I
+# benefit guide: "$5 weekly for a dependent spouse plus $3 weekly for one
+# dependent child".
+- name: Dependent spouse and one child
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+      spouse:
+        age: 38
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child]
+    households:
+      household:
+        members: [claimant, spouse, child]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 8
+
+# Both spouses qualify: the claimant (highest quarterly wages $10,000, rate $393)
+# and the spouse ($7,500 and $12,000, rate $295). § 404(e)(3): "only one of them
+# shall be entitled to the additional allowances". The model credits the
+# tax-unit head (the older spouse) with $5 for one child + $3 for the other =
+# $8, and the spouse with $0 (candidate
+# us-pa:ui-dependent-allowance-both-spouses).
+- name: Both spouses claim with two children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+      spouse:
+        age: 38
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child1, child2]
+    households:
+      household:
+        members: [claimant, spouse, child1, child2]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_monetarily_eligible: true
+        pa_ui_dependent_allowance: 8
+      spouse:
+        pa_ui_monetarily_eligible: true
+        pa_ui_dependent_allowance: 0
+
+# Both spouses qualify and neither is a dependent; with no children neither
+# receives an allowance.
+- name: Both spouses claim with no children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+      spouse:
+        age: 38
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 0
+      spouse:
+        pa_ui_dependent_allowance: 0
+
+# Only the younger spouse qualifies. The older spouse, the tax-unit head, is not
+# monetarily eligible and counts as the claimant's dependent spouse: $5 + $3 for
+# the child = $8.
+- name: Claimant who is the tax-unit spouse, with a dependent spouse and a child
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+      claimant:
+        age: 38
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [head, claimant]
+    tax_units:
+      tax_unit:
+        members: [head, claimant, child]
+    households:
+      household:
+        members: [head, claimant, child]
+        state_code: PA
+  output:
+    people:
+      head:
+        pa_ui_dependent_allowance: 0
+      claimant:
+        pa_ui_dependent_allowance: 8
+
+# 17 credit weeks: not monetarily eligible, so no allowance.
+- name: Ineligible claimant with a child
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 17
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 0

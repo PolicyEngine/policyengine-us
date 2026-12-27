@@ -122,3 +122,28 @@
     # Max reimbursement = 1000 + 800 = 1800.
     # max(2500 - 100, 0) = 2400; min(2400, 1800) = 1800.
     wa_wccc: 1_800
+
+- name: Bills a cent below, at and above the scheduled center cap.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &child
+        age: 0
+        wa_wccc_eligible_child: true
+        wa_wccc_provider_type: CENTER
+        wa_wccc_day_type: HALF_DAY
+        wa_wccc_authorized_half_day_units: 10
+      b: *child
+      c: *child
+    households:
+      first: {members: [a], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      second: {members: [b], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      third: {members: [c], state_code: WA, county_str: ADAMS_COUNTY_WA}
+    spm_units:
+      first: {members: [a], wa_wccc_eligible: true, wa_wccc_copay: 0, spm_unit_pre_subsidy_childcare_expenses: 3723.48}
+      second: {members: [b], wa_wccc_eligible: true, wa_wccc_copay: 0, spm_unit_pre_subsidy_childcare_expenses: 3723.60}
+      third: {members: [c], wa_wccc_eligible: true, wa_wccc_copay: 0, spm_unit_pre_subsidy_childcare_expenses: 3723.72}
+  output:
+    # Annual expenses / 12 = $310.29, $310.30, $310.31. Cap = 10 * $31.03.
+    wa_wccc: [310.29, 310.30, 310.30]

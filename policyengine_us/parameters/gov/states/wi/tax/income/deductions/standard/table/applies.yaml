@@ -1,0 +1,16 @@
+description: Whether Wisconsin uses a verified Form 1 standard deduction table.
+values:
+  0000-01-01: false
+  2024-01-01: true
+  2027-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Wisconsin standard deduction table applies
+  reference:
+    - title: 2024 Form 1 Instructions, Wisconsin Income Tax
+      href: https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=15
+    - title: 2025 Form 1 Instructions, Wisconsin Income Tax
+      href: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=15
+    - title: 2026 Form 1 Instructions, Wisconsin Income Tax
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15

@@ -1,0 +1,30 @@
+Source: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+PDF pages 27, 36 and 41, excerpts extracted with pdftotext (Poppler). In the staff instructions, the text extraction interleaves the redline.
+
+340:10-3-27. Monthly maximum gross income [ITS ONLY]
+The monthly maximum gross income for Temporary Assistance for Needy Families
+(TANF) eligibility is 185% of the State Standard of Need.  1 The "monthly gross
+income" is the total earned and unearned income of all members whose income is
+considered in determining the TANF benefit prior to application of the exemptions.  2
+Any child support payments received in the State Office must be considered as part of the
+family income in determining the monthly maximum gross income. When the family's
+gross income meets or exceeds the monthly maximum gross income, the application is
+denied or the case is closed.
+
+INSTRUCTIONS TO STAFF 340:10-3-27
+Revised 9-15-25
+1 See DHS Oklahoma Human Services Appendix C-1, Schedule of Maximum
+Income, Resource and Payment Standards, Schedule IX A.
+
+PDF page 36, Instructions to Staff 340:10-3-32
+1512. The worker Eligibility staff exercises caution when determining if income is
+received twice a month or every two weeks. In computing monthly income,
+eligibility staff carries cents are carried at all steps until he or she determines
+the monthly amount is determined and then rounded rounds to the nearest
+dollar.
+
+PDF page 41, Instructions to Staff 340:10-3-39
+12. The worker Eligiblity staff exercises caution when determining if income is
+received twice a month or every two weeks. In computing monthly income,
+staff carries cents are carried at all steps until he or she determines the
+monthly amount is determined and then rounded rounds to the nearest dollar.

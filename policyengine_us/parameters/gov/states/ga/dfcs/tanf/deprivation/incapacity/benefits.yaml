@@ -1,0 +1,15 @@
+description: Georgia accepts receipt of any of these benefits as evidence that a parent is incapacitated under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-07-01:
+    - social_security_disability
+    - workers_compensation
+    - disability_benefits
+
+metadata:
+  unit: list
+  period: year
+  label: Georgia TANF incapacity benefits
+  reference:
+    - title: PAMMS TANF Policy Manual - Section 1318 Deprivation Based on Incapacity
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1318/

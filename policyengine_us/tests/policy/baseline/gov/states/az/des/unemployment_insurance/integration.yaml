@@ -1,0 +1,72 @@
+# DES A Guide to Arizona UI Benefits, PDF page 8.
+# https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=8
+# $6,000 + $3,000 = $9,000, equal to 1.5 × $6,000. $6,000 ÷ 25 = $240.
+# After the waiting week, 2 − 1 = 1 paid week at $240.
+- name: DES handbook wage example with the first payable week
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: true
+        az_ui_weekly_benefit_amount: 240
+        az_ui: 240
+
+# $7,987.50 ÷ 25 = $319.50 → $320. Two quarters and $8,000 total qualify.
+# $320 − ($175.61 − $160) = $304.39 → $304. (6 − 1) × $304 = $1,520,
+# below both $8,000 ÷ 3 and 24 × $320.
+- name: Alternate wage route with partial earnings
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 7987.5
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 2
+        az_ui_benefit_determination_day: 288
+        az_ui_gross_weekly_earnings: 175.61
+        weeks_unemployed: 6
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: true
+        az_ui_weekly_payable: 304
+        az_ui: 1520
+
+# $5,000 < 390 × $15.15 = $5,908.50 and $5,000 ÷ 25 = $200 < $320.
+# Neither monetary route qualifies, so six claimed weeks yield $0.
+- name: Insufficient insured wages produce no annual benefit
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 5000
+        az_ui_base_period_wages: 7500
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 6
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: false
+        az_ui: 0

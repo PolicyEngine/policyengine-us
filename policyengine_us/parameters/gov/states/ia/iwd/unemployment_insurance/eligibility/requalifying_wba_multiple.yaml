@@ -1,0 +1,17 @@
+description: Iowa requires a claimant paid in the prior benefit year to earn insured wages of at least this multiple of that year's weekly benefit amount under the Unemployment Insurance program.
+
+metadata:
+  unit: /1
+  period: year
+  label: Iowa UI requalifying wages multiple of the prior weekly benefit amount
+  reference:
+    - title: Iowa Code §96.4(4)(c)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.4.pdf
+    - title: Iowa Administrative Code r. 871-24.23(4)
+      href: https://www.legis.iowa.gov/docs/iac/rule/01-08-2025.871.24.23.pdf
+    - title: 2017 Iowa Acts, Chapter 72 (H.F. 542)
+      href: https://www.legis.iowa.gov/docs/publications/iactc/87.1/CH0072.pdf
+
+values:
+  # Chapter 72 replaced a flat $250 with this multiple, effective July 2, 2017.
+  2017-07-02: 8

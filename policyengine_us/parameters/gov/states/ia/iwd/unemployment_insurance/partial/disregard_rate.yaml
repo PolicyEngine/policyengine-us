@@ -1,0 +1,14 @@
+description: Iowa disregards this share of the weekly benefit amount when reducing Unemployment Insurance for weekly earnings.
+
+metadata:
+  unit: /1
+  period: year
+  label: Iowa UI partial earnings disregard rate
+  reference:
+    - title: Iowa Code §96.3(3)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Workforce Development Claimant Handbook - Continued Eligibility
+      href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/continued-eligibility
+
+values:
+  1983-07-01: 0.25

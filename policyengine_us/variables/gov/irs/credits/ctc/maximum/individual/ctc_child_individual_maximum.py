@@ -10,9 +10,9 @@ class ctc_child_individual_maximum(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#a",
-        "https://www.law.cornell.edu/uscode/text/26/24#h",
-        "https://www.law.cornell.edu/uscode/text/26/24#i",
+        "https://uscode.house.gov/us/usc/t26/s24/#a",
+        "https://uscode.house.gov/us/usc/t26/s24/#h",
+        "https://uscode.house.gov/us/usc/t26/s24/#i",
     )
 
     def formula(person, period, parameters):

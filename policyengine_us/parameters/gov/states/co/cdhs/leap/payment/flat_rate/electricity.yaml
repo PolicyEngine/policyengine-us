@@ -1,0 +1,39 @@
+description: Colorado uses these electricity flat rates as estimated heating costs when no approved vendor provides actual prior-season costs under the Low-income Energy Assistance Program.
+HOUSE_MODULAR:
+  2025-11-01: 1348
+  2026-11-01: 1390
+MOBILE_HOME:
+  2025-11-01: 1256
+  2026-11-01: 1210
+DUPLEX_TRIPLEX_FOURPLEX:
+  2025-11-01: 980
+  2026-11-01: 992
+TOWNHOUSE:
+  2025-11-01: 999
+  2026-11-01: 1165
+APARTMENT_CONDO:
+  2025-11-01: 648
+  2026-11-01: 671
+HOTEL_MOTEL:
+  2025-11-01: 684
+CABIN:
+  2025-11-01: 1085
+  2026-11-01: 940
+TINY_HOME:
+  2025-11-01: 1021
+  2026-11-01: 584
+CAMPER_RV:
+  2025-11-01: 1124
+  2026-11-01: 912
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado LEAP electricity flat rate
+  breakdown:
+    - co_leap_dwelling_type
+  reference:
+    - title: Colorado 2026–27 LEAP Training Operations Manual, LEAP 2026–2027 Rates handout, Flat Rates, Electric column
+      href: https://drive.google.com/file/d/1Mi5cX6cmtm9u0hX1GkMFpg7M-bIzjg3J/view#page=5
+    - title: Colorado FY2026 LEAP benefit methodology and annual rates, LEAP 2025–2026 Rates handout, Flat Rates, Electric column
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heat-Crisis_2026.pdf#page=5

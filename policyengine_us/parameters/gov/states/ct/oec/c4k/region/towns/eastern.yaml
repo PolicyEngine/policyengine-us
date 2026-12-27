@@ -1,0 +1,55 @@
+description: Connecticut assigns these towns to the Eastern region under the Care 4 Kids program.
+values:
+  2020-01-01:
+    - ASHFORD
+    - BOZRAH
+    - BROOKLYN
+    - CANTERBURY
+    - CHAPLIN
+    - COLCHESTER
+    - COLUMBIA
+    - COVENTRY
+    - EAST LYME
+    - EASTFORD
+    - FRANKLIN
+    - GRISWOLD
+    - GROTON
+    - HAMPTON
+    - KILLINGLY
+    - LEBANON
+    - LEDYARD
+    - LISBON
+    - MANSFIELD
+    - MONTVILLE
+    - NEW LONDON
+    - NORTH STONINGTON
+    - NORWICH
+    - PLAINFIELD
+    - POMFRET
+    - PRESTON
+    - PUTNAM
+    - SALEM
+    - SCOTLAND
+    - SPRAGUE
+    - STERLING
+    - STONINGTON
+    # Listed in the 2015 schedule; omitted from the later table.
+    - THOMPSON
+    - UNION
+    - VOLUNTOWN
+    - WATERFORD
+    # Also listed separately in the 2026 schedule (part of Windham).
+    - WILLIMANTIC
+    - WILLINGTON
+    - WINDHAM
+    - WOODSTOCK
+
+metadata:
+  unit: list
+  period: year
+  label: Connecticut C4K Eastern region towns
+  reference:
+    - title: Care 4 Kids Payment Rate Table effective January 1, 2015
+      href: https://www.ctcare4kids.com/wp-content/uploads/2014/12/Payment-Rate-Table-2015.pdf#page=2
+    - title: Care 4 Kids Weekly Payment Rates effective January 1, 2026
+      href: https://www.ctcare4kids.com/wp-content/uploads/2025/12/Care-4-Kids-Weekly-Payment-Rates-1.1.26.pdf#page=3

@@ -1,0 +1,23 @@
+description: Massachusetts counts these earned income sources under the Low Income Home Energy Assistance Program.
+# Plan section 1.9 ticks wages, self-employment income, contract income and
+# commissions. Existing inputs report contract income and commissions as
+# wages. The plan ticks "Gross Income" in section 1.8, so wages count before
+# deductions. The net business inputs stand for self-employment income, and
+# the formula floors each source at zero.
+values:
+  2025-10-01:
+    - employment_income
+    - self_employment_income
+    - sstb_self_employment_income
+    - partnership_s_corp_income
+    - farm_operations_income
+
+metadata:
+  unit: list
+  period: year
+  label: Massachusetts LIHEAP earned income sources
+  reference:
+    - title: Massachusetts FY2026 LIHEAP State Plan, sections 1.8-1.9
+      href: https://liheapch.acf.gov/docs/2026/state-plans/MA_Plan_2026.pdf#page=6
+    - title: Massachusetts FY2027 LIHEAP State Plan, sections 1.8-1.9
+      href: https://liheapch.acf.gov/docs/2027/state-plans/MA_Plan_2027.pdf#page=6

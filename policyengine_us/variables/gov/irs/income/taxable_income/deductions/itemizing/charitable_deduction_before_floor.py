@@ -11,7 +11,7 @@ class charitable_deduction_before_floor(Variable):
     unit = USD
     documentation = "Charitable contributions after federal percentage ceilings and before the federal contribution-base floor."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/170"
+    reference = "https://uscode.house.gov/us/usc/t26/s170/"
 
     def formula(tax_unit, period, parameters):
         positive_agi = tax_unit("positive_agi", period)

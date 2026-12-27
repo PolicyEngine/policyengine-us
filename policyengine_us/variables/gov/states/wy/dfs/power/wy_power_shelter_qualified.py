@@ -6,15 +6,15 @@ class wy_power_shelter_qualified(Variable):
     entity = SPMUnit
     label = "Wyoming POWER shelter qualified"
     definition_period = MONTH
-    reference = "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/"
+    reference = (
+        "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/",
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
+    )
     defined_for = StateCode.WY
     default_value = True
-    # Shelter qualified (Code N) applies when the unit is responsible for
-    # paying all or a portion of shelter costs.
-    #
-    # Set to False (shelter disqualified) when:
+    # Under Section 905(B), the payment standard checks code R separately
+    # using receives_housing_assistance. Set this flag to False for Y, M or S:
     # - Code Y: No obligation to pay shelter costs (completely furnished)
-    # - Code R: Unit lives in government housing subsidy
     # - Code M: Minor parent with dependent children living with parent(s),
     #           adult relative, or court-appointed guardian/custodian
     # - Code S: Unit excludes an individual due to receiving SSI

@@ -1,0 +1,13 @@
+description: Virginia limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+values:
+  2026-01-01: 430
+  2026-07-01: 478
+metadata:
+  unit: currency-USD
+  period: week
+  label: Virginia UI maximum weekly benefit amount
+  reference:
+    - title: "2026 Virginia Acts of Assembly, Chapter 774, § 60.2-602(C) and (D) #page 58,77"
+      href: https://lis.blob.core.windows.net/files/1222686.PDF#page=58
+    - title: Virginia Employment Commission, Benefits Information
+      href: https://vec.virginia.gov/unemployed/benefits-information

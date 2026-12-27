@@ -1,7 +1,7 @@
 description: New Jersey offsets a claim of right repayment of category (g) income against these sources of the same category in the year of repayment.
 values:
   2021-01-01:
-    - gambling_winnings  # Line 24
+    - nj_net_gambling_winnings  # Line 24, net of gambling losses
 metadata:
   unit: list
   period: year
@@ -15,3 +15,5 @@ metadata:
       href: https://www.nj.gov/treasury/taxation/pdf/pubs/tams/tam7.pdf
     - title: 2025 NJ-1040, Line 24
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040.pdf#page=2
+    - title: 2026 NJ-1040 instructions, line 24 (net gambling winnings)
+      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=21

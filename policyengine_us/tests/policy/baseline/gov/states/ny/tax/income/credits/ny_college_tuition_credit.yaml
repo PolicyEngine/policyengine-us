@@ -1,6 +1,7 @@
 - name: $6k tuition, eligible.
   period: 2022
   input:
+    state_code: NY
     ny_allowable_college_tuition_expenses: 6_000
     ny_college_tuition_credit_eligible: true
   output:
@@ -9,6 +10,7 @@
 - name: $6k tuition, ineligible.
   period: 2022
   input:
+    state_code: NY
     ny_allowable_college_tuition_expenses: 6_000
     ny_college_tuition_credit_eligible: false
   output:
@@ -17,6 +19,7 @@
 - name: $100 tuition, eligible
   period: 2022
   input:
+    state_code: NY
     ny_allowable_college_tuition_expenses: 100
     ny_college_tuition_credit_eligible: true
   output:
@@ -25,6 +28,7 @@
 - name: $4,000 tuition, eligible.
   period: 2022
   input:
+    state_code: NY
     ny_allowable_college_tuition_expenses: 4_000
     ny_college_tuition_credit_eligible: true
   output:
@@ -33,6 +37,7 @@
 - name: $6k tuition, eligible, in 2002 when the applicable percentage was 50%.
   period: 2002
   input:
+    state_code: NY
     ny_allowable_college_tuition_expenses: 6_000
     ny_college_tuition_credit_eligible: true
   output:

@@ -8,7 +8,8 @@ metadata:
   reference:
     - title: Property Tax Relief R.I. Gen. Laws § 44-33-9 Computation of credit.
       href: https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
-    # the credit shall be increased, at a minimum, to the maximum amount to the nearest five dollars ($5.00) increment
+    - title: BLS historical CPI-U, September 12-month percentage changes
+      href: https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm
     - title: 2015 Form RI-1040H Rhode Island Property Tax Relief Claim
       href: https://tax.ri.gov/forms/2015/Income/2015%201040H_mmm.pdf#page=3
     - title: 2016 Form RI-1040H Rhode Island Property Tax Relief Claim
@@ -29,69 +30,31 @@ metadata:
       href: https://tax.ri.gov/sites/g/files/xkgbur541/files/2023-12/2023%201040H_w.pdf#page=3
     - title: 2024 Form RI-1040H Rhode Island Property Tax Relief Claim
       href: https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%201040H_w.pdf#page=3
-    - title: 2025 Form RI-1040H Rhode Island Property Tax Relief Claim
-      href: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf#page=3
-
+# The 2022 interior brackets start one dollar above the inclusive upper bounds.
+# Section 44-33-9(2) indexes those bounds from 2023 onward.
 brackets:
   - threshold:
       2021-01-01: 0
     amount:
       2021-01-01: 0.03
   - threshold:
-      values:
-        2021-01-01: 6_000
-        2023-01-01: 6_495
-        2024-01-01: 6_740
-        2025-01-01: 6_991
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: downwards
-            interval: 5
+      2021-01-01: 6_000
+      2022-01-01: 6_001
     amount:
       2021-01-01: 0.04
   - threshold:
-      values:
-        2021-01-01: 9_000
-        2023-01-01: 9_740
-        2024-01-01: 10_105
-        2025-01-01: 10_481
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: downwards
-            interval: 5
+      2021-01-01: 9_000
+      2022-01-01: 9_001
     amount:
       2021-01-01: 0.05
   - threshold:
-      values:
-        2021-01-01: 15_000
-        2023-01-01: 16_230
-        2024-01-01: 16_835
-        2025-01-01: 17_461
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: downwards
-            interval: 5
+      2021-01-01: 15_000
+      2022-01-01: 15_001
     amount:
       2021-01-01: 0.06
   - threshold:
-      values:
-        2021-01-01: 30_000
-        2022-01-01: 35_000
-        2023-01-01: 37_870
-        2024-01-01: 39_275
-        2025-01-01: 40_730
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: downwards
-            interval: 5
+      2021-01-01: 30_000
+      2022-01-01: 35_000
     # The highest admitted income band still uses the six-percent rate.
     amount:
       2021-01-01: 0.06

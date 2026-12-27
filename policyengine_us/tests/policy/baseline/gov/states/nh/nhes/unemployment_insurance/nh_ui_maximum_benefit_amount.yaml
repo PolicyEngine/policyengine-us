@@ -1,0 +1,17 @@
+# RSA 282-A:25 table: MBA = 26 * WBA.
+- name: Minimum MBA is 26 times 32
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 2_800
+  output:
+    # 26 * $32 = $832.
+    nh_ui_maximum_benefit_amount: 832
+- name: Maximum MBA is 26 times 427
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 41_500
+  output:
+    # 26 * $427 = $11,102.
+    nh_ui_maximum_benefit_amount: 11_102

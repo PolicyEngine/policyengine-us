@@ -1,0 +1,13 @@
+description: New Mexico state minimum Community Spouse Resource Allowance (CSRA) floor under NMSA 1978, § 27-2-12.2 ($30,000 statutory minimum effective Sept. 30, 1989; see conflict us-nm:medicaid-ltss-1989-csra-floor-vs-maximum contrasting NMSA § 27-2-12.2 against 8.200.510.11(A) NMAC's "state maximum" label for Sept. 30–Dec. 31, 1989) and $31,290 from 1990 through 2024 (federal CPI-U minimum exceeds $31,290 beginning in 2025).
+values:
+  1989-09-30: 30_000
+  1990-01-01: 31_290
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Mexico state minimum Medicaid LTSS community spouse resource allowance
+  reference:
+    - title: NMSA 1978, § 27-2-12.2 - Community Spouse Resource Allowance ($30,000 statutory minimum eff. Sept. 30, 1989)
+      href: https://openjurist.org/state-code/nm/27/27-2-12.2
+    - title: 8.200.510.11(A) NMAC - Resource Standards (Community Spouse Resource Allowance schedule)
+      href: https://www.srca.nm.gov/wp-content/uploads/2025/06/8.200.510amend.html

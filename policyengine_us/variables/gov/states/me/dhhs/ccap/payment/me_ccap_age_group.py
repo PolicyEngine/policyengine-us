@@ -20,7 +20,7 @@ class me_ccap_age_group(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dhhs.ccap.age_groups
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         age_months = age * MONTHS_IN_YEAR
         return select(
             [

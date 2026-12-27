@@ -70,6 +70,7 @@ def test_cpi_w_monthly_actuals():
         ("2026-08-01", 334.980),
         ("2026-09-01", 336.940),
         ("2026-10-01", 337.511),
+        ("2026-11-01", 336.040),
     ],
 )
 def test_cpi_u_monthly_actuals(month, expected):
@@ -77,6 +78,39 @@ def test_cpi_u_monthly_actuals(month, expected):
     cpi_u = _cpi("cpi_u")
     assert _listed_values(cpi_u)[month] == expected
     assert cpi_u(month) == expected
+
+
+@pytest.mark.parametrize(
+    "name, month, expected",
+    [
+        ("cpi_u_nsa", "2026-09-01", 336.940),
+        ("cpi_u_nsa", "2026-10-01", 337.511),
+        ("cpi_u_nsa", "2026-11-01", 336.040),
+        ("cpi_w", "2026-07-01", 327.104),
+        ("cpi_w", "2026-08-01", 328.481),
+        ("cpi_w", "2026-09-01", 330.654),
+        ("cpi_w", "2026-10-01", 331.147),
+        ("cpi_w", "2026-11-01", 328.896),
+    ],
+)
+def test_unadjusted_monthly_actuals(name, month, expected):
+    """Published CUUR0000SA0 and CWUR0000SA0 observations must be explicit."""
+    parameter = _cpi(name)
+    assert _listed_values(parameter)[month] == expected
+    assert parameter(month) == expected
+
+
+def test_cpi_u_medical_care_2025_average():
+    # BLS shutdown FAQ, question 10. CUUR0000SAM has no October observation.
+    assert _cpi("cpi_u_medical_care")("2025-01-01") == 580.102
+
+
+def test_cpi_w_projection_uses_november_ratio():
+    values = _listed_values(_cpi("cpi_w"))
+    next_instant = min(date for date in values if date > "2026-11-01")
+    assert next_instant == "2027-02-01"
+    # CBO February 2026 quarterly CPI-U forecast times the latest CPI-W/U ratio.
+    assert values[next_instant] == round(337.213 * 328.896 / 336.040, 3)
 
 
 def test_cpi_u_carries_september_forward_for_unpublished_october_2025():
@@ -98,8 +132,8 @@ def test_cpi_u_twelve_month_averages_ending_august(year, expected):
 def test_cpi_u_keeps_the_cbo_projection_after_the_latest_actual():
     cpi_u = _cpi("cpi_u")
     listed_values = _listed_values(cpi_u)
-    assert listed_values["2026-10-01"] == 337.511
-    next_instant = min(instant for instant in listed_values if instant > "2026-10-01")
+    assert listed_values["2026-11-01"] == 336.040
+    next_instant = min(instant for instant in listed_values if instant > "2026-11-01")
     assert next_instant == "2027-02-01"
     assert listed_values[next_instant] == 340.3
     assert cpi_u(next_instant) == 340.3
@@ -170,5 +204,5 @@ def test_cpi_w_third_quarter_averages_reproduce_ssa_uprating():
             )
         prior_level = level
         checked.append(year)
-    # The 2022-2026 actuals, through the 2025Q3 average SSA used for 2026.
-    assert set(range(2022, 2027)) <= set(checked), checked
+    # The 2022-2027 actuals, through the 2026Q3 average SSA used for 2027.
+    assert set(range(2022, 2028)) <= set(checked), checked

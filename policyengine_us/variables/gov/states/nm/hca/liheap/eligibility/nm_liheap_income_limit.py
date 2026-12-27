@@ -15,9 +15,9 @@ class nm_liheap_income_limit(Variable):
         # 8.150.520.14 and 8.150.520.15 NMAC
         "https://www.srca.nm.gov/parts/title08/08.150.0520.html",
         "https://liheapch.acf.gov/docs/2026/state-plans/NM_Plan_2026.pdf#page=9",
-        "https://www.hca.nm.gov/wp-content/uploads/DETAILED-MODEL-PLAN-LIHEAP_10_01_2026-4.pdf#page=8",
-        "https://www.hca.nm.gov/wp-content/uploads/Heating-and-Cooling-Point-and-Income-Guide-2026.pdf",
-        "https://www.hca.nm.gov/wp-content/uploads/NM-LIHEAP-FFY-2027-Point-and-Income-Guidelines.pdf",
+        "https://liheapch.acf.gov/docs/2027/state-plans/NM_Plan_2027.pdf#page=8",
+        "https://www.hca.nm.gov/sites/default/files/wp/Heating-and-Cooling-Point-and-Income-Guide-2026.pdf",
+        "https://www.hca.nm.gov/sites/default/files/2026-11/NM%20LIHEAP%20FFY%202027%20Point%20and%20Income%20Guidelines.pdf",
     )
 
     def formula(spm_unit, period, parameters):

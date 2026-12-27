@@ -15,8 +15,8 @@ class sstb_unadjusted_basis_qualified_property(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/199A#b_2",
-        "https://www.law.cornell.edu/uscode/text/26/199A#d_3",
+        "https://uscode.house.gov/us/usc/t26/s199A/#b-2",
+        "https://uscode.house.gov/us/usc/t26/s199A/#d-3",
         "https://www.irs.gov/pub/irs-pdf/f8995aa.pdf",
     )
     default_value = 0

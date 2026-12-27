@@ -1,6 +1,7 @@
-description: South Carolina allows filers above this age to be eligible for the senior exemption.
+description: South Carolina limits the senior exemption to heads and spouses this age or older.
 metadata:
   unit: year
+  period: year
   label: South Carolina senior exemption age threshold
   reference:
     - title: SC 1040 tax form instructions (2025)

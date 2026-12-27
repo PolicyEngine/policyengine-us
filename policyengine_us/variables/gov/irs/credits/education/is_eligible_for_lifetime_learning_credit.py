@@ -8,9 +8,9 @@ class is_eligible_for_lifetime_learning_credit(Variable):
     documentation = "Whether the person is eligible for the Lifetime Learning Credit in respect of qualified tuition expenses for this tax year."
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/25A#c",
-        "https://www.law.cornell.edu/uscode/text/26/25A#f",
-        "https://www.law.cornell.edu/uscode/text/26/25A#g",
+        "https://uscode.house.gov/us/usc/t26/s25A/#c",
+        "https://uscode.house.gov/us/usc/t26/s25A/#f",
+        "https://uscode.house.gov/us/usc/t26/s25A/#g",
     ]
 
     def formula(person, period, parameters):
