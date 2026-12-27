@@ -1268,3 +1268,177 @@
     ks_ui_benefits_already_paid: [0, 0, 0, 0]
     ks_ui_waiting_weeks: [1, 1, 1, 0]
     ks_ui: [0, 0, 3_185, 3_822]
+
+- name: Case 24, partial payments last year and no wages entered for that year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui: {2025: 1_470}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 8, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 315, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+    households:
+      household1:
+        members: [person1]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # The claim of Case 12, from June 8, 2025: 420 a week, for at most 16 weeks: 6,720. The wages of
+    # 2025 aren't entered, but the earnings are: 315 a week. K.S.A. 44-704(f) leaves out 25% of 420,
+    # 105. So a week pays 420 - (315 - 105) = 210, and 1,470 is 7 weeks: the 8 weeks out of work
+    # less the waiting week. 9 weeks and 5,250 are left: 9 x 420 = 3,780.
+    ks_ui_benefits_already_paid: 1_470
+    ks_ui_weeks_already_paid: 7
+    ks_ui: 3_780
+
+- name: Case 25, the same claim beside families it has nothing to do with.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui: {2025: 1_470}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 8, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 315, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 10_000}
+        ks_ui_base_period_wages: {2026: 30_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 3, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 100, 2026: 0}
+      person3:
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 315, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+        ks_ui_benefits_already_paid_reported: {2026: 1_470}
+    households:
+      household1:
+        members: [person1]
+        state_code: {2025: KS, 2026: KS}
+      household2:
+        members: [person2]
+        state_code: {2025: KS, 2026: KS}
+      household3:
+        members: [person3]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # The first is the claimant of Case 24 and gets the same 3,780. The second has a new claim in
+    # 2026, with other earnings and weeks for 2025: 425 a week, and 9 weeks after the waiting
+    # week: 3,825. The third has the first one's claim, but enters no week and no benefit for
+    # 2025, only the earnings and the start day, and the 1,470 for 2026. Alone, that doesn't show
+    # that 2025 describes the claim, and the model counts the fewest weeks, 4. It does the same
+    # here: 10 x 420 = 4,200. After 7 partial weeks the law gives 3,780. The weeks out of work in
+    # 2025 settle it.
+    ks_ui_benefits_already_paid: [1_470, 0, 1_470]
+    ks_ui_weeks_already_paid: [7, 0, 4]
+    ks_ui: [3_780, 3_825, 4_200]
+
+- name: Case 26, other claims without last year's wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui: {2025: 2_520}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 10, 2026: 8}
+        ks_ui_gross_weekly_earnings: {2025: 245, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+      person2:
+        ks_ui: {2025: 3_360}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 17, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 315, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+      person3:
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 8, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 315, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+        ks_ui_benefits_already_paid_reported: {2026: 1_470}
+      person4:
+        ks_ui: {2025: 1_680}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 5, 2026: 10}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+      person5:
+        ks_ui: {2025: 1_680}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 5, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 420, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+      person6:
+        ks_ui: {2025: 1_470}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 8, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 315, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2026: -207}
+      person7:
+        ks_ui: {2025: 2_940}
+        ks_ui_high_quarter_wages: {2026: 9_900}
+        ks_ui_base_period_wages: {2026: 27_000}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2025: 10, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 315, 2026: 0}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+    households:
+      household1:
+        members: [person1]
+        state_code: {2025: KS, 2026: KS}
+      household2:
+        members: [person2]
+        state_code: {2025: KS, 2026: KS}
+      household3:
+        members: [person3]
+        state_code: {2025: KS, 2026: KS}
+      household4:
+        members: [person4]
+        state_code: {2025: KS, 2026: KS}
+      household5:
+        members: [person5]
+        state_code: {2025: KS, 2026: KS}
+      household6:
+        members: [person6]
+        state_code: {2025: KS, 2026: KS}
+      household7:
+        members: [person7]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # Everyone has the claim of Case 24, and enters no wages for 2025.
+    # 1: 420 - (245 - 105) = 280, and 2,520 is 9 weeks. 7 are left: 7 x 420 = 2,940.
+    # 2: 3,360 is 16 weeks at 210. None is left: 0.
+    # 3: the 1,470 is entered as already paid before 2026. It is 7 weeks too: 3,780.
+    # 4: no earnings are entered for 2025. The model counts full payments: 1,680 is 4 weeks, and
+    #    10 x 420 = 4,200.
+    # 5: earnings of 420 are not below the weekly amount, and no such week is paid. So the 1,680
+    #    can't be from weeks like that. The model counts full payments here too: 4,200.
+    # 6: the start day of 2025 is blank too. With no earlier benefit year, the 1,470 can only be
+    #    from this claim: 3,780.
+    # 7: 5 full weeks and 4 at 210 paid 2,940. That would be 14 weeks at 210. But 10 weeks out of
+    #    work leave 9 after the waiting week. So 7 are left: 2,940.
+    ks_ui_benefits_already_paid: [2_520, 3_360, 1_470, 1_680, 1_680, 1_470, 2_940]
+    ks_ui_weeks_already_paid: [9, 16, 7, 4, 4, 7, 9]
+    ks_ui: [2_940, 0, 3_780, 4_200, 4_200, 3_780, 2_940]
