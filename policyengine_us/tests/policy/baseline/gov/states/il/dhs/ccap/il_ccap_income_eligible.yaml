@@ -786,7 +786,7 @@
 - name: Round an entered month of income before annualizing it.
   period: 2026-07
   input:
-    state_code: IL
+    state_code: {2026: IL}
     spm_unit_size: {2026: 4}
     il_ccap_countable_income: 6_188.004
   output:
@@ -796,7 +796,7 @@
 - name: Round an entered month of state median income before annualizing it.
   period: 2026-07
   input:
-    state_code: IL
+    state_code: {2026: IL}
     spm_unit_size: {2026: 4}
     employment_income: {2026: 71_400.01}
     il_ccap_smi: 7_000.004
