@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
     fails_child_relationship_test,
 )
@@ -26,7 +27,7 @@ class ny_escc_qualifying_child(Variable):
         age = person("age", period)
         # NY ESCC allows both SSN and ITIN holders
         # (decoupled from federal CTC SSN requirement)
-        has_valid_id = person("has_tin", period)  # has_tin includes SSN
+        has_valid_id = has_taxpayer_number(person, period)
         age_eligible = age < p.post_2024.amount.thresholds[-1]
         meets_minimum_age = age >= p.minimum_age
         qualifies = has_valid_id & age_eligible & meets_minimum_age

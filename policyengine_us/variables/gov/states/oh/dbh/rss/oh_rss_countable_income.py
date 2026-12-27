@@ -50,13 +50,22 @@ class oh_rss_countable_income(Variable):
         # income exclusions (5160:1-3-03.2(D)(2)(l), (E)(5), (E)(7)), so the SSI
         # exclusion parameters are used and an SSI reform carries over to RSS.
         # They apply once per couple. SSI is needs-based income and does not
-        # receive the general $20 disregard (D)(2)(l).
+        # receive the general $20 disregard (D)(2)(l), except from August 2016
+        # through May 2018, when 5160:1-5-01(E)(6) had no exception for SSI.
+        covers_ssi = parameters(
+            period
+        ).gov.states.oh.dbh.rss.general_exclusion_covers_ssi
+        ssi_with_exclusion = where(covers_ssi, federal_ssi, 0)
         countable = (
             _apply_ssi_exclusions(
-                earned * MONTHS_IN_YEAR, unearned * MONTHS_IN_YEAR, parameters, period
+                earned * MONTHS_IN_YEAR,
+                (unearned + ssi_with_exclusion) * MONTHS_IN_YEAR,
+                parameters,
+                period,
             )
             / MONTHS_IN_YEAR
             + federal_ssi
+            - ssi_with_exclusion
         )
         # NOTE: 5160:1-5-01(E)(2) determines a couple's eligibility
         # "collectively, utilizing the appropriate couple income standard as

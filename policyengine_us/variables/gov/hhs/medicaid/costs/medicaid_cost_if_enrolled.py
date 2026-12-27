@@ -74,30 +74,7 @@ class medicaid_cost_if_enrolled(Variable):
             p.medicare_dual_non_ltss.medicare_premiums
             + p.medicare_dual_non_ltss.acute_wraparound * state_ratio
         )
-        ltss_cost = p.institutional_ltss * state_ratio
-        hcbs_ltss_cost = p.hcbs_ltss * state_ratio
-
-        primary_per_enrollee = select(
-            [
-                cost_group == groups.LTSS,
-                cost_group == groups.HCBS_LTSS,
-                cost_group == groups.AGED,
-                cost_group == groups.DISABLED,
-                cost_group == groups.CHILD,
-                cost_group == groups.ADULT_PARENT_OR_PREGNANT,
-                cost_group == groups.ADULT_OTHER,
-            ],
-            [
-                ltss_cost,
-                hcbs_ltss_cost,
-                costs.aged,
-                costs.disabled,
-                costs.child,
-                costs.other_adult,
-                costs.new_adult,
-            ],
-            default=costs.new_adult,
-        )
+        primary_per_enrollee = costs.primary_cost(cost_group)
 
         medicare_enrolled = person("medicare_enrolled", period)
         is_any_ltss = (cost_group == groups.LTSS) | (cost_group == groups.HCBS_LTSS)

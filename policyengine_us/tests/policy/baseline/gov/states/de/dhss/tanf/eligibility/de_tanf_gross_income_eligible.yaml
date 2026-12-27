@@ -148,6 +148,16 @@
     # $72,760 * 75% / 12 * 185% = $8,412.88.
     de_tanf_gross_income_eligible: [true, false]
 
+- name: Case 9, income at the limit fails.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: [4, 4, 4]}
+    state_code: {2026: [DE, DE, DE]}
+    de_tanf_gross_income: [3_816.99, 3_817, 3_817.01]
+  output:
+    # DSSM 4008 requires income below the limit, which is $3,817.
+    de_tanf_gross_income_eligible: [true, false, false]
+
 - name: Case 10, the published limit still applies in September 2027.
   period: 2027-09
   input:
@@ -169,3 +179,13 @@
   output:
     # $33,600 * 75% / 12 * 185% = $3,885.
     de_tanf_gross_income_eligible: true
+
+- name: Case 12, a limit that ends in half a cent.
+  period: 2026-09
+  input:
+    spm_unit_size: {2026: [4, 4]}
+    state_code: {2026: [DE, DE]}
+    de_tanf_gross_income: [3_815.62, 3_815.63]
+  output:
+    # $33,000 * 75% / 12 * 185% = $3,815.625.
+    de_tanf_gross_income_eligible: [true, false]

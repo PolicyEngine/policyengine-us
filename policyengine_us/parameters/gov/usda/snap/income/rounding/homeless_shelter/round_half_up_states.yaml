@@ -1,0 +1,46 @@
+description: These states round the homeless shelter deduction to the nearest dollar under the Supplemental Nutrition Assistance Program.
+# The federal deduction was $159.73 from October 2021, $166.81 from October 2022, $179.66
+# from October 2023, $190.30 from October 2024, $198.99 from October 2025 and $205.66 from
+# October 2026. Florida, Georgia and Wisconsin keep the cents of every other step. States
+# that keep cents and aren't listed here or in drop_cents_states.yaml weren't checked.
+values:
+  2005-01-01:
+    # The rule prints $190, then $199 from October 21, 2026. That is the rounded
+    # federal amount of the year before. From October 2026 the model rounds the
+    # federal amount in force, $205.66, to $206, as Michigan and Wisconsin print it.
+    - FL
+    # "homeless shelter deduction amount of $199", from October 2025.
+    - GA
+    # $160, $167, $180, $190, $199 and $206.
+    - MI
+    # $160, $167, $180, $190, $199 and $206.
+    - WI
+  2025-10-01:
+    - FL
+    - GA
+    # $199 from October 2025 and $206 from October 2026. Before that the state
+    # dropped the cents: $159, $166, $179 and $190.
+    - IL
+    - MI
+    - WI
+metadata:
+  unit: list
+  period: month
+  label: States rounding the SNAP homeless shelter deduction to the nearest dollar
+  reference:
+    - title: Florida Administrative Code 65A-1.603(4), effective October 21, 2026
+      href: https://flrules.org/gateway/ruleno.asp?id=65A-1.603
+    - title: Georgia SNAP Policy Manual 3618, Homeless Households
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3618/
+    - title: Illinois IDHS WAG 25-06-05-d, SNAP Deduction Amounts, Shelter Standard for Homeless Food Assistance Households
+      href: https://www.dhs.state.il.us/page.aspx?item=21871
+    - title: Illinois IDHS Manual Release 25.33, SNAP changes effective October 1, 2025
+      href: https://www.dhs.state.il.us/page.aspx?item=171481
+    - title: Michigan Bridges Reference Table 255, SNAP Standards, October 1, 2026
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/255.pdf#page=1
+    - title: Michigan Reference Table Bulletin 2023-007, homeless shelter deduction from $167 to $180
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFB/2023-007.pdf
+    - title: Wisconsin DMS Operations Memo 26-32, FoodShare changes effective October 1, 2026
+      href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-32.pdf
+    - title: Wisconsin DMS Operations Memo 25-13, FoodShare changes effective October 1, 2025
+      href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2025-13.pdf

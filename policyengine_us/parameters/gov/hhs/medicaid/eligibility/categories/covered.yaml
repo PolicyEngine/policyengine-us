@@ -2,6 +2,7 @@ description: Categories of person covered under Medicaid. These are not mutually
 values:
   2015-01-01:
     - is_pregnant_for_medicaid
+    - is_deemed_newborn_for_medicaid
     - is_infant_for_medicaid
     - is_young_child_for_medicaid
     - is_older_child_for_medicaid
@@ -25,3 +26,5 @@ metadata:
       href: https://www.medicaid.gov/medicaid/spa/downloads/OR-24-0006.pdf#page=11
     - title: 42 CFR § 435.150 — Former foster care children
       href: https://www.ecfr.gov/current/title-42/section-435.150
+    - title: 42 CFR 435.117, deemed newborn children
+      href: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-117.pdf

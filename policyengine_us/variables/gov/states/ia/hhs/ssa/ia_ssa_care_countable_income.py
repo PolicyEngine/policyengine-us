@@ -59,17 +59,15 @@ class ia_ssa_care_countable_income(Variable):
         # the family-life home $20 test in ia_ssa skips them (ia_ssa.yaml
         # Cases 63, 74 and 109). The 8-E exceptions for excluded resources are
         # not modeled.
-        # NOTE: 6-B excludes one-third of child support a child receives from
-        # an absent parent. Federal SSI does not apply 20 CFR 416.1124(c)(11)
-        # yet (issue 10242), so the shared federal share is read here; remove
-        # it once issue 10242 is fixed.
-        unearned = max_(
-            person("ssi_unearned_income", period)
-            - ~adult
+        # 6-B excludes one-third of child support a child receives from an
+        # absent parent, as SSI does. SSI's amount adds students aged 18 to 21.
+        excluded_support = max_(
+            ~adult
             * person("child_support_received", period)
             * ssi.income.exclusions.child_support_share,
-            0,
+            person("ssi_child_support_exclusion", period),
         )
+        unearned = max_(person("ssi_unearned_income", period) - excluded_support, 0)
         # 6-B: "do not rely on SSI deeming calculations for children" in
         # in-home health-related care; other care uses SSI parental deeming.
         deemed = where(
