@@ -1324,3 +1324,29 @@
     # Listing $500 leaves $3,000 and removes the SSI recipient.
     # The parent's $160 monthly earnings are fully disregarded.
     dc_tanf: [629, 504, 803, 629]
+
+- name: Case 39, the working grandparent is the parent of the adult on SSI.
+  period: 2026-09
+  input:
+    people:
+      parent_1: {age: {2026: 40}, ssi: {2026: 9600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_1: {age: {2026: 65}, employment_income: {2026: 5508}, weekly_hours_worked: {2026: 35}, own_children_in_household: {2026: 1}}
+      parent_2: {age: {2026: 40}, ssi: {2026: 9600}, person_id: {2026: 21}, parent_1_id: {2026: 23}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 22}, parent_1_id: {2026: 21}, parent_2_id: {2026: 91}}
+      grandparent_2: {age: {2026: 65}, employment_income: {2026: 5508}, weekly_hours_worked: {2026: 35}, person_id: {2026: 23}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, grandparent_1]}
+      unit_2: {members: [parent_2, child_2, grandparent_2]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_grandparent_1: {members: [grandparent_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_grandparent_2: {members: [grandparent_2]}
+    households:
+      home_1: {members: [parent_1, child_1, grandparent_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2, grandparent_2], state_code: {2026: DC}}
+  output:
+    # The grandparent's one child is the adult. The same grant with either
+    # entry is $803 - ($459 - $160) = $504, the child's rate alone.
+    dc_tanf: [504, 504]
