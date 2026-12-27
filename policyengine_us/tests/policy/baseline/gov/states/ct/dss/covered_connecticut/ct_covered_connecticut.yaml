@@ -176,10 +176,10 @@
   output:
     ct_covered_connecticut: 0
 
-# ---- Ineligible: not in effect (pre-2026) ----
-- name: Case 8, 2025 pre-effective year yields no benefit.
-  # in_effect is false before 2026 -> not eligible -> 0.
-  period: 2025
+# ---- Ineligible: before the program was established ----
+- name: Case 8, 2020 pre-launch year yields no benefit.
+  # P.A. 21-2, Sec. 16(b)(1): No Covered Connecticut program existed in 2020.
+  period: 2020
   absolute_error_margin: 0.01
   input:
     people:
@@ -338,7 +338,7 @@
 
 # ---- T6 [G2]: 2027 amount assertion confirms in_effect carry-forward ----
 - name: Case 14, 2027 later year retains the same residual (standing statute, no sunset).
-  # in_effect stays true from 2026 onward, so a 2027 eligible unit with the same
+  # in_effect stays true from 2023 onward, so a 2027 eligible unit with the same
   # forced inputs as Case 1 keeps the same residual: slcsp 8_000 - aca_ptc 7_500 =
   # 500. Confirms the carry-forward of the in_effect toggle past the launch year.
   period: 2027
@@ -739,3 +739,43 @@
   output:
     aca_ptc: 6_452.678
     ct_covered_connecticut: 1_547.322
+
+- name: Case 23, 2023 adult receives the residual premium assistance.
+  # P.A. 21-2, Sec. 16(b)(1)(B) requires full premium subsidies after APTC.
+  # https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=22
+  # At the 2023 ceiling ($23,782.50), the supplied $8,000 benchmark less
+  # $7,762.18 APTC leaves a $237.82 state premium subsidy.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: CT
+    is_aca_ptc_eligible: true
+    aca_magi: 23_782.50
+    aca_ptc_slcsp: 8_000
+    aca_ptc: 7_762.18
+  output:
+    ct_covered_connecticut_eligible: true
+    ct_covered_connecticut: 237.82
+
+- name: Case 24, 2023 adult's required premium contribution is fully subsidized.
+  # Verify the historical year with ordinary household inputs as well.
+  # Access Health CT's 2023 ceiling for one is $23,782.50 (175% FPL).
+  # IRS 2023 Form 8962 instructions, Table 2, sets the applicable figure
+  # at 0.01 for that income: https://www.irs.gov/pub/irs-prior/i8962--2023.pdf#page=9
+  # P.A. 21-2, Sec. 16(b)(1)(B) covers that remaining contribution:
+  # $23,782.50 * 0.01 = $237.825, approximately $237.83.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: CT
+    employment_income: 23_782.50
+    takes_up_aca_if_eligible: true
+  output:
+    aca_magi: 23_782.50
+    aca_fpg: 13_590
+    is_aca_ptc_eligible: true
+    aca_required_contribution_percentage: 0.01
+    ct_covered_connecticut_eligible: true
+    ct_covered_connecticut: 237.83

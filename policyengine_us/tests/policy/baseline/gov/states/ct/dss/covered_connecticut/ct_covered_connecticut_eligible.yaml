@@ -1,7 +1,7 @@
 # Unit tests for Covered Connecticut Program eligibility (REQ-1, REQ-2, REQ-3,
 # REQ-4). A Connecticut tax unit is eligible when all three gates hold:
 #   in_effect         = parameter gov.states.ct.dss.covered_connecticut.in_effect
-#                       (false before 2026, true from 2026 on)
+#                       (modeled full calendar years from 2023 on)
 #   aptc_eligible     = tax_unit.any(members is_aca_ptc_eligible)
 #   income_eligible   = aca_magi / aca_fpg <= fpl_limit (1.75), on the
 #                       exact ratio, not the truncated aca_magi_fraction
@@ -137,10 +137,10 @@
   output:
     ct_covered_connecticut_eligible: false
 
-# ---- Not in effect: pre-2026 year ----
-- name: Case 7, 2025 pre-effective year is ineligible.
-  # in_effect is false before 2026 -> not eligible even though income/APTC gates pass.
-  period: 2025
+# ---- Not in effect: before the program was established ----
+- name: Case 7, 2020 pre-launch year is ineligible.
+  # P.A. 21-2, Sec. 16(b)(1): No Covered Connecticut program existed in 2020.
+  period: 2020
   input:
     people:
       person1:
@@ -159,7 +159,7 @@
 
 # ---- In effect: a later year (2027) remains eligible (open-ended) ----
 - name: Case 8, 2027 later year remains eligible (standing statute, no sunset).
-  # in_effect stays true from 2026 onward -> eligible in 2027.
+  # in_effect stays true from 2023 onward -> eligible in 2027.
   period: 2027
   input:
     people:
@@ -431,4 +431,54 @@
   output:
     aca_tax_family_size: 1
     aca_fpg: 15_650
+    ct_covered_connecticut_eligible: false
+
+# P.A. 21-2, Sec. 16(b)(1)(B): the childless-adult cohort began July 1, 2022.
+# These Access Health CT plan-year charts confirm the inclusive ceiling in
+# every newly modeled full calendar year. Let aca_fpg derive from the tax unit.
+- name: Case 15, 2023 single adult at the Covered Connecticut ceiling.
+  # https://www.accesshealthct.com/wp-content/uploads/2023/04/2023-FPL-eff-3.1.23.pdf#page=1
+  period: 2023
+  input:
+    age: 40
+    state_code: CT
+    is_aca_ptc_eligible: true
+    aca_magi: 23_782.50
+  output:
+    aca_fpg: 13_590
+    ct_covered_connecticut_eligible: true
+
+- name: Case 16, 2024 single adult at the Covered Connecticut ceiling.
+  # https://www.accesshealthct.com/wp-content/uploads/2023/11/2024-FPL-Thresholds.pdf#page=1
+  period: 2024
+  input:
+    age: 40
+    state_code: CT
+    is_aca_ptc_eligible: true
+    aca_magi: 25_515
+  output:
+    aca_fpg: 14_580
+    ct_covered_connecticut_eligible: true
+
+- name: Case 17, 2025 single adult at the Covered Connecticut ceiling.
+  # https://www.accesshealthct.com/wp-content/uploads/2026/04/FPL-Thresholds-2025_ADA-1.pdf#page=1
+  period: 2025
+  input:
+    age: 40
+    state_code: CT
+    is_aca_ptc_eligible: true
+    aca_magi: 26_355
+  output:
+    aca_fpg: 15_060
+    ct_covered_connecticut_eligible: true
+
+- name: Case 18, 2025 single adult one dollar above the ceiling.
+  # $26,356 > the Access Health CT chart's $26,355 ceiling.
+  period: 2025
+  input:
+    age: 40
+    state_code: CT
+    is_aca_ptc_eligible: true
+    aca_magi: 26_356
+  output:
     ct_covered_connecticut_eligible: false

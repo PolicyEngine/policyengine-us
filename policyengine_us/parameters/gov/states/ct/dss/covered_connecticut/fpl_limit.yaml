@@ -1,19 +1,26 @@
 description: Connecticut limits income eligibility to this share of the federal poverty line under the Covered Connecticut Program.
 values:
+  # Public Act 21-2, Sec. 16(b)(1), established the 175% limit. Access
+  # Health CT's 2023-2025 plan-year charts confirm it for the historical
+  # full calendar years modeled here.
   # Public Act 26-68, Sec. 462 (effective from passage), repeals and re-enacts
   # C.G.S. 19a-754c and keeps the limit at "household income up to one hundred
   # seventy-five per cent of the federal poverty level" for 2027 and later.
-  2026-01-01: 1.75
+  2021-07-01: 1.75
 
 metadata:
   unit: /1
   period: year
   label: Covered Connecticut Program income limit as a fraction of the federal poverty line
   reference:
-    - title: June Sp. Sess., Public Act No. 21-2 (2021), Sec. 16(b)(1)(B)(iv)
-      href: https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=23
-    - title: June Sp. Sess., Public Act No. 21-2 (2021), Sec. 16(b)(1)(A)(iii)
+    - title: "June Sp. Sess., Public Act No. 21-2 (2021), Sec. 16(b)(1)(A)(iii) and (B)(iv) #page 22-23"
       href: https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=22
+    - title: Access Health CT 2023 plan year FPL thresholds
+      href: https://www.accesshealthct.com/wp-content/uploads/2023/04/2023-FPL-eff-3.1.23.pdf#page=1
+    - title: Access Health CT 2024 plan year FPL thresholds
+      href: https://www.accesshealthct.com/wp-content/uploads/2023/11/2024-FPL-Thresholds.pdf#page=1
+    - title: Access Health CT 2025 plan year FPL thresholds
+      href: https://www.accesshealthct.com/wp-content/uploads/2026/04/FPL-Thresholds-2025_ADA-1.pdf#page=1
     - title: "C.G.S. 19a-754c(b)(1)(A)(iii) and (b)(1)(C)(iv), as amended by Public Act No. 26-68 (2026), Sec. 462 #page 706-707"
       href: https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00068-R00SB-00001-PA.PDF#page=706
     - title: Covered Connecticut Program (CT DSS)
