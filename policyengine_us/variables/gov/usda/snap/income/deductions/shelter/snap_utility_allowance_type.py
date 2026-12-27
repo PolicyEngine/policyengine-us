@@ -23,6 +23,9 @@ FUELS = [
 ]
 # What a person or a tax unit pays for heat.
 OWN_HEATING_COSTS = ["heating_expense_person", "heating_expenses"]
+# What a tax unit pays for heat, entered for Colorado's rebate. Without an entry it
+# can be a share of the rent.
+REBATE_HEATING_COST = "co_ptc_rebate_heat_expenses"
 
 
 def missing_heating_cooling_data(simulation):
@@ -50,11 +53,14 @@ def shows_no_heating_or_cooling_cost(spm_unit, period):
 
     # Another family in the home may share its bill, so count that one too.
     costs = ELECTRICITY + FUELS + OWN_HEATING_COSTS
-    pays_bill = spm_unit.project(add(spm_unit, period, costs) > 0)
-    no_bill = ~spm_unit.household.any(pays_bill)
-    utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period)
+    pays_bill = add(spm_unit, period, costs) > 0
     # Heat in the rent leaves cooling open, and cooling runs on electricity.
     heat_in_rent = spm_unit("heat_expense_included_in_rent", period)
+    if file_holds([REBATE_HEATING_COST]):
+        pays_rebate_cost = add(spm_unit, period, [REBATE_HEATING_COST]) > 0
+        pays_bill = pays_bill | (pays_rebate_cost & ~heat_in_rent)
+    no_bill = ~spm_unit.household.any(spm_unit.project(pays_bill))
+    utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period)
     return no_bill & (
         utilities_in_rent
         | (heat_in_rent & file_holds(ELECTRICITY))

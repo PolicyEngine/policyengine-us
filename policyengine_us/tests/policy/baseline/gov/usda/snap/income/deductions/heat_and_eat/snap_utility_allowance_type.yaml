@@ -637,6 +637,49 @@
     snap_utility_allowance_type:
       2026-04: [SUA, NONE]
 
+# So does a heating cost outside the rent that is entered for Colorado's rebate.
+- name: Data file, seven bills of zero and a heating cost entered for Colorado's rebate
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &colorado_rebate_cost
+    <<: *utilities_in_rent
+    state_code: CO
+    tenant_pays_utilities: true
+    heat_expense_included_in_rent: false
+    pre_subsidy_electricity_expense: 0
+    gas_expense: 0
+    bottled_gas_expense: 0
+    fuel_oil_expense: 0
+    wood_expense: 0
+    coal_expense: 0
+    other_heating_fuel_expense: 0
+    co_ptc_rebate_heat_expenses: 240
+  output:
+    snap_utility_allowance_type:
+      2026-04: SUA
+      2026-10: SUA
+    # April: 400.50 + 594 - 395.50. October: 400.50 + 616 - 391.50.
+    snap_excess_shelter_expense_deduction:
+      2026-04: 599
+      2026-10: 625
+    snap:
+      # 298 - 58 (30% of 192 = 57.60, rounded up).
+      2026-04: 240
+      # 306 - 48 (30% of 158 = 47.40, rounded up).
+      2026-10: 258
+      # 9 x 240 + 3 x 258.
+      2026: 2_934
+
+- name: Data file, a heating cost entered for Colorado's rebate that is part of the rent
+  period: 2026
+  input:
+    <<: *colorado_rebate_cost
+    heat_expense_included_in_rent: true
+  output:
+    snap_utility_allowance_type:
+      2026-03: SUA
+      2026-04: NONE
+
 # Two renters with the same entries: utilities in the rent and no bill. The landlord
 # charges the first a flat rate for cooling beside the rent, which the file does not
 # show, and the law gives $3,186. The second pays the rent only, and the law gives
