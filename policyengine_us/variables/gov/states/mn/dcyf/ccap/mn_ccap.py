@@ -26,7 +26,10 @@ class mn_ccap(Variable):
         capped_expenses = min_(pre_subsidy_childcare_expenses, total_max_rate)
         copay = spm_unit("mn_ccap_copay", period)
         subsidy = max_(capped_expenses - copay, 0)
-        # The program also pays the provider's registration fee on the family's
-        # behalf, where charged (optional input, default $0).
-        registration_fee = spm_unit("mn_ccap_registration_fee", period)
-        return subsidy + registration_fee
+        # A registration payment applies only in the month it was entered
+        # (Minnesota CCAP Policy Manual section 9.3.6).
+        fee_name = "mn_ccap_registration_fee"
+        registration_fee = spm_unit(fee_name, period)
+        if has_input_for_period(spm_unit.simulation, fee_name, period):
+            return subsidy + registration_fee
+        return subsidy
