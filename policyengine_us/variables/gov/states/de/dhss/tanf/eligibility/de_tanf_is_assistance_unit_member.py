@@ -105,10 +105,8 @@ def unit_places(person, period, parameters):
     unit is one caretaker (DSSM 3028.2(6)).
 
     The third is which open places can turn the result around when there is
-    income. Without a child in the unit, it is every adult's. Beside a grown child
-    who is left out, it is that of a person of 19 or older whose parent could be in
-    the family, and that of an adult who isn't a parent because every child has
-    two parent ids that name others.
+    income. Without a child in the unit or beside a grown child who is left
+    out, any open place can change the result.
     """
     year = period.this_year
     unit = person.spm_unit
@@ -160,7 +158,6 @@ def unit_places(person, period, parameters):
     settled = (is_parent | is_spouse | due_soon) & has_child
     is_open = is_adult & ~left_out & has_another_adult & ~settled
     beside_grown_child = unit.any(grown_child & ~receives_ssi)
-    could_be_grown_child = (age >= limit.student) & has_older_relative
     has_both_ids = (person("parent_1_id", year) != 0) & (
         person("parent_2_id", year) != 0
     )
@@ -172,9 +169,7 @@ def unit_places(person, period, parameters):
     )
     left_out |= unrelated
     is_open &= ~unrelated
-    may_mislead = is_open & (
-        ~has_child | ((could_be_grown_child | is_no_parent) & beside_grown_child)
-    )
+    may_mislead = is_open & (~has_child | beside_grown_child)
     return left_out, is_open, may_mislead
 
 

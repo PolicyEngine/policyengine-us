@@ -1022,3 +1022,26 @@
     # DSSM 3028.1. A parent's $1,050 - $90 exceeds $405.
     # Excluding a sibling gives 9 * $270 + 3 * $324.
     de_tanf: [0, 3_402]
+
+- name: Case 28, a working grown child beside an adult who could be the other parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income_before_lsr: 5_400}
+      partner: {age: 38, person_id: 2, is_unmarried_partner_of_household_head: true}
+      grown: {age: 18, person_id: 3, employment_income_before_lsr: 12_600}
+      child: {age: 9, person_id: 4, parent_1_id: 1}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [partner]}
+      c: {members: [grown]}
+      d: {members: [child]}
+    spm_units:
+      unit: {members: [parent, partner, grown, child]}
+    households:
+      home: {members: [parent, partner, grown, child], state_code: DE}
+  output:
+    # DSSM 3028.1. For a parent and child, $450 - $90 exceeds $324.
+    # With the second parent unknown, keeping all four also pays zero
+    # because $360 + $960 exceeds $488.
+    de_tanf: 0
