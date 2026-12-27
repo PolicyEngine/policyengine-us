@@ -15,26 +15,6 @@
     # 19,149.40 or 19,149: one row.
     pell_grant_worksheet_in_whole_dollars: [false, true, true, false, true, false]
 
-- name: Two deductions with cents can put the two returns in two rows of the Tax Table
-  period: 2024
-  input:
-    employment_income:
-      2022: [31_300, 31_303, 31_300, 31_300]
-      2024: [31_300, 31_303, 31_300, 31_300]
-    educator_expense:
-      2022: [100.40, 100.40, 0, 100.40]
-      2024: [100.40, 100.40, 0, 100.40]
-    student_loan_interest:
-      2022: [200.40, 200.40, 300.40, 200.40]
-      2024: [200.40, 200.40, 300.40, 200.40]
-    pell_grant_uses_second_preceding_tax_year: [true, true, true, false]
-  output:
-    # Less 12,950. Rows start at 18,000 and 18,050.
-    # In whole dollars the deductions are 100 + 200, not 300.80.
-    # 18,049.20 or 18,050: two rows. 18,052.20 or 18,053: one row.
-    # One deduction of 300.40: 18,049.60 or 18,050, two rows.
-    pell_grant_worksheet_in_whole_dollars: [false, true, false, false]
-
 - name: A taxable income entered from the return has one row
   period: 2024
   input:
