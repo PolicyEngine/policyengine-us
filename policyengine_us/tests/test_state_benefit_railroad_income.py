@@ -564,6 +564,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
+    _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_tax_exempt_social_security.py": (
+        "RCW 84.36.383(7)(g) also counts untaxed railroad benefits. "
+        "The model has no separate amount for them yet."
+    ),
     # Reads the disability benefit only to infer retirement due to disability.
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_reported_tier.py": SIGNAL,
@@ -813,6 +818,8 @@ FEDERAL_GAPS = {
     "filer_tax_exempt_social_security": (
         "Filer tax-exempt Social Security: IL SCRETD, WA exemption income"
     ),
+    "tax_unit_social_security_for_taxability": "Filer benefits for WA exemption income",
+    "tax_unit_taxable_social_security": "Taxable benefits for WA exemption income",
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",

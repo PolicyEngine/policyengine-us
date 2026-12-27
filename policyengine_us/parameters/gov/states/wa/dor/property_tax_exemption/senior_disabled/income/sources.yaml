@@ -15,7 +15,7 @@ values:
     # RCW 84.36.383(7)(g) — Social Security and Railroad Retirement not in AGI.
     # WAC 458-16A-120(2)(b)(vi) adds the benefit to the income of the person
     # who receives it, so a dependent's benefit stays out.
-    - filer_tax_exempt_social_security
+    - wa_pte_tax_exempt_social_security
     # RCW 84.36.383(7)(i) — state/municipal bond interest not in AGI
     - tax_exempt_interest_income
     # RCW 84.36.383(7)(a) — capital gains add-back. AGI already includes

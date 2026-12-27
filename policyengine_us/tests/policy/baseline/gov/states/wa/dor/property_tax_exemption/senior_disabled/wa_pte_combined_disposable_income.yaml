@@ -29,7 +29,7 @@
       tax_unit:
         members: [person1]
         adjusted_gross_income: 30_000
-        filer_tax_exempt_social_security: 12_000
+        tax_exempt_social_security: 12_000
     spm_units:
       spm_unit:
         members: [person1]
@@ -55,7 +55,7 @@
       tax_unit:
         members: [person1]
         adjusted_gross_income: 20_000
-        filer_tax_exempt_social_security: 10_000
+        tax_exempt_social_security: 10_000
     spm_units:
       spm_unit:
         members: [person1]
@@ -107,7 +107,7 @@
       tax_unit:
         members: [person1, person2]
         adjusted_gross_income: 30_000
-        filer_tax_exempt_social_security: 14_000
+        tax_exempt_social_security: 14_000
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -430,3 +430,84 @@
   output:
     wa_pte_combined_disposable_income: [60_000, 60_000.01]
     wa_pte_tier: [1, 2]
+
+- name: The claimant reports an untaxed Social Security total.
+  period: 2026
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 70
+    medicare_part_b_premium: 0
+    real_estate_taxes: 6_000
+    assessed_property_value: 700_000
+    adjusted_gross_income: 59_000
+    tax_exempt_social_security: 3_000
+  output:
+    wa_pte_combined_disposable_income: 62_000
+    wa_pte_tier: 2
+    wa_senior_disabled_property_tax_exemption: 2_220
+
+- name: The same claimant has no Social Security.
+  period: 2026
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 70
+    medicare_part_b_premium: 0
+    real_estate_taxes: 6_000
+    assessed_property_value: 700_000
+    adjusted_gross_income: 59_000
+  output:
+    wa_pte_combined_disposable_income: 59_000
+    wa_pte_tier: 1
+    wa_senior_disabled_property_tax_exemption: 4_320
+
+- name: An explicit zero for the filer takes precedence over the total.
+  period: 2026
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 70
+    medicare_part_b_premium: 0
+    real_estate_taxes: 6_000
+    assessed_property_value: 700_000
+    adjusted_gross_income: 59_000
+    tax_exempt_social_security: 3_000
+    filer_tax_exempt_social_security: 0
+  output:
+    wa_pte_combined_disposable_income: 59_000
+    wa_pte_tier: 1
+    wa_senior_disabled_property_tax_exemption: 4_320
+
+- name: The reported total includes a grandchild's survivor benefits.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        medicare_part_b_premium: 0
+        real_estate_taxes: 6_000
+        assessed_property_value: 700_000
+      grandchild:
+        age: 15
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [claimant, grandchild]
+        adjusted_gross_income: 59_000
+        tax_exempt_social_security: 15_000
+    families:
+      family:
+        members: [claimant, grandchild]
+    spm_units:
+      spm_unit:
+        members: [claimant, grandchild]
+    households:
+      household:
+        members: [claimant, grandchild]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    wa_pte_combined_disposable_income: 62_000
+    wa_pte_tier: 2
+    wa_senior_disabled_property_tax_exemption: 2_220
