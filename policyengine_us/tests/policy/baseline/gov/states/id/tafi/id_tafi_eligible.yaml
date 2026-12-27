@@ -604,3 +604,52 @@
     # Both parents of the brother live elsewhere, and a sister must be an adult to
     # be a caretaker relative. The baby has no caretaker by report. Both get $0.
     id_tafi: [0, 0]
+
+- name: A foster child applying alone gets no grant before July 2026
+  period: 2021-07
+  input:
+    people:
+      aunt: {age: {2021: 45, 2026: 50}}
+      niece:
+        age: {2021: 4, 2026: 9}
+        id_tafi_child_only_recipient: {2021-07: true, 2026-06: true}
+        id_tafi_receives_foster_care_payment: {2021-07: true, 2026-06: true}
+      uncle: {age: {2021: 45, 2026: 50}}
+      nephew:
+        age: {2021: 4, 2026: 9}
+        id_tafi_child_only_recipient: {2021-07: true, 2026-06: true}
+    families:
+      first: {members: [aunt, niece]}
+      second: {members: [uncle, nephew]}
+    spm_units:
+      first: {members: [aunt, niece]}
+      second: {members: [uncle, nephew]}
+    households:
+      first: {members: [aunt, niece], state_code: {2021: ID, 2026: ID}}
+      second: {members: [uncle, nephew], state_code: {2021: ID, 2026: ID}}
+  output:
+    # Section 113.02 allows a child TAFI or foster care, not both, so the niece
+    # gets $0. The nephew has no foster payment: $309 - $0.
+    id_tafi: {2021-07: [0, 309], 2026-06: [0, 309]}
+
+- name: A foster child in the home leaves the grant for the parent's own child before July 2026
+  period: 2025-01
+  input:
+    people:
+      parent: {age: {2025: 35}}
+      child: {age: {2025: 8}}
+      foster_child: {age: {2025: 6}, id_tafi_receives_foster_care_payment: {2025: true}}
+    spm_units: {unit: {members: [parent, child, foster_child]}}
+    households: {home: {members: [parent, child, foster_child], state_code: {2025: ID}}}
+  output: {id_tafi: 309}  # The own child of 8 qualifies without the foster child: $309 - $0.
+
+- name: A pregnant foster child gets no grant before July 2026
+  period: 2025-07
+  input:
+    age: {2025: 17}
+    state_code: {2025: ID}
+    is_pregnant: {2025: true}
+    id_tafi_months_until_due: 2
+    id_tafi_medically_unable_to_work: true
+    id_tafi_receives_foster_care_payment: true
+  output: {id_tafi: 0}  # Due in 2 <= 3 months, but a child gets TAFI or foster care, not both.

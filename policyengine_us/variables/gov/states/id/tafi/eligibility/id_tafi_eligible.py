@@ -66,9 +66,10 @@ class id_tafi_eligible(Variable):
             & (months_until_due <= p.pregnancy_months_before_due)
             & ~has_other_children
         )
-        return spm_unit.any(qualifying_child | qualifying_pregnancy) & (
-            _meets_other_requirements(spm_unit, period)
-        )
+        # Section 113.02 allows a child TAFI or foster care, not both.
+        foster_payment = person("id_tafi_receives_foster_care_payment", period)
+        qualifying = ~foster_payment & (qualifying_child | qualifying_pregnancy)
+        return spm_unit.any(qualifying) & _meets_other_requirements(spm_unit, period)
 
     def formula_2026_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.id.tafi.eligibility

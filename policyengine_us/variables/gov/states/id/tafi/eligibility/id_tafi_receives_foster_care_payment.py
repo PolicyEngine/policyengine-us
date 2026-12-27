@@ -7,4 +7,8 @@ class id_tafi_receives_foster_care_payment(Variable):
     label = "Foster care payment in effect for this person for Idaho TAFI"
     documentation = "Report a payment for the child, not foster placement alone."
     definition_period = MONTH
-    reference = "https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=3"
+    reference = (
+        # Archived § 113.02, then current § 100.04
+        "https://adminrules.idaho.gov/rules/2025%20Archive/16/160308.pdf#page=8",
+        "https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=3",
+    )
