@@ -1,0 +1,1 @@
+A North Carolina grandparent marked as raising a grandchild with $7,200 in annual workers' compensation and no other income now gets $2,832 a year in Work First instead of $0. With $1,320 in compensation alone, the same change raises the payment from $2,172 to $2,832 because the budget still includes the grandparent.
