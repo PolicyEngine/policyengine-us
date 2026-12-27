@@ -3371,6 +3371,72 @@
     # 5 - 2 = 3 years, $489 - $0 = $489.
     va_tanf: [0, 0, 489]
 
+- name: A veteran entered as nobody's parent is not taken for the parent of the child she claims
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 41, is_veteran: true, is_parent: false}
+      niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_parent: false}
+    tax_units:
+      home: {members: [aunt, niece]}
+    families:
+      home: {members: [aunt, niece]}
+    spm_units:
+      home: {members: [aunt, niece]}
+    marital_units:
+      person_1: {members: [aunt]}
+      person_2: {members: [niece]}
+    households:
+      home: {members: [aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The aunt's service doesn't count for her niece, and 2 < 5 pays $0.
+    va_tanf: 0
+
+- name: Zero own children entered for everyone in the home reads like no entry
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 41, is_veteran: true, own_children_in_household: 0}
+      niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, own_children_in_household: 0}
+    tax_units:
+      home: {members: [aunt, niece]}
+    families:
+      home: {members: [aunt, niece]}
+    spm_units:
+      home: {members: [aunt, niece]}
+    marital_units:
+      person_1: {members: [aunt]}
+      person_2: {members: [niece]}
+    households:
+      home: {members: [aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # policyengine.org fills blank entries with zero, so this says nothing: $489 for two.
+    va_tanf: 489
+
+- name: A veteran with zero own children beside the child's mother with one is not taken for the parent
+  period: 2026-01
+  input:
+    people:
+      uncle: {age: 41, is_veteran: true, own_children_in_household: 0}
+      mother: {age: 30, own_children_in_household: 1}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      return_1: {members: [uncle, child]}
+      return_2: {members: [mother]}
+    families:
+      home: {members: [uncle, mother, child]}
+    spm_units:
+      home: {members: [uncle, mother, child]}
+    marital_units:
+      person_1: {members: [uncle]}
+      person_2: {members: [mother]}
+      person_3: {members: [child]}
+    households:
+      home: {members: [uncle, mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The mother's count says whose child it is, and she didn't serve. Citizens pass.
+    va_tanf_child_immigration_eligible: [true, true, false]
+
 - name: Without marital units a veteran grandfather and his grown daughter have the entries of a married couple
   period: 2026-01
   input:

@@ -8,6 +8,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
     unlinked_parent,
 )
+from policyengine_us.tools.general import has_input_for_period
 
 
 # Years by which someone has to be older than a child to be taken for a parent
@@ -206,6 +207,14 @@ def _open_link_parent_served(person, period, served):
         & ~person("is_in_foster_care", period)
     )
     filer = served & head_or_spouse & ~person("is_tax_unit_dependent", year)
+    # Someone entered as no parent isn't the parent. An entry for one person
+    # reads as false for everyone else in the run.
+    if has_input_for_period(person.simulation, "is_parent", year):
+        filer &= person("is_parent", year)
+    # Zero own children says so only beside a positive count in the home,
+    # because a blank entry reads as zero too.
+    own_children = person("own_children_in_household", year)
+    filer &= (own_children > 0) | (person.household.sum(own_children) == 0)
     unit = person.spm_unit.reference_entity.members_entity_id
     home = person.household.reference_entity.members_entity_id
     own_index = np.arange(person.count)
