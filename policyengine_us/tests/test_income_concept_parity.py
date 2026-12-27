@@ -408,6 +408,10 @@ SUPPORT_PAID = (
     "sums the child and spousal support that household members pay, to take it "
     "off the income used for the grant"
 )
+HOUSING_TEST = (
+    "compares shelter costs, less any housing subsidy, with half of income, "
+    "child support included, to test for a housing allowance"
+)
 FORMULA_READS = {
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
@@ -437,6 +441,7 @@ FORMULA_READS = {
     "ma_state_supplement": SPLITS,
     "md_paa": OFFSET,
     "me_ssp": COUNTS,
+    "me_tanf": HOUSING_TEST,
     "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
@@ -523,6 +528,7 @@ RULED_READS = {
     "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received"},
     "la_oss": {"ssi"},
+    "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
     "mo_ssp": {"ssi"},
@@ -586,6 +592,9 @@ READS_BY_COMPUTED_NAME = {
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
+    # It asks whether rent and housing_assistance are inputs, by a name that
+    # has_input_for_period takes as an argument.
+    "me_tanf",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",

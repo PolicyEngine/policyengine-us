@@ -16,14 +16,11 @@ class me_tanf(Variable):
     defined_for = "me_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        standard_of_need = spm_unit("me_tanf_standard_of_need", period)
-        countable_income = spm_unit("me_tanf_countable_income", period)
-        maximum_benefit = spm_unit("me_tanf_maximum_benefit", period)
-        return min_(max_(standard_of_need - countable_income, 0), maximum_benefit)
+        return _basic_grant(spm_unit, period)
 
     def formula_2019_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.me.dhhs.tanf
-        basic_grant = me_tanf.formula(spm_unit, period, parameters)
+        basic_grant = _basic_grant(spm_unit, period)
         countable_income = spm_unit("me_tanf_countable_income", period)
         child_support = spm_unit.sum(
             spm_unit.members("child_support_received", period.this_year)
@@ -56,6 +53,13 @@ class me_tanf(Variable):
         if period.start.date >= date(2024, 10, 1):
             return np.floor(grant)
         return grant
+
+
+def _basic_grant(spm_unit, period):
+    standard_of_need = spm_unit("me_tanf_standard_of_need", period)
+    countable_income = spm_unit("me_tanf_countable_income", period)
+    maximum_benefit = spm_unit("me_tanf_maximum_benefit", period)
+    return min_(max_(standard_of_need - countable_income, 0), maximum_benefit)
 
 
 def _annual_shelter_cost_cents(spm_unit, period):

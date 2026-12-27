@@ -11,22 +11,10 @@ class me_tanf_countable_earned_income(Variable):
     defined_for = StateCode.ME
 
     def formula(spm_unit, period, parameters):
-        # Per 22 M.R.S. Section 3762(3)(B)(7-D):
-        # Each employed person gets $108 flat + 50% disregard (applied per person)
-        # Then child care deduction applies at household level
-        earned_after_disregard = add(
-            spm_unit, period, ["me_tanf_earned_income_after_disregard_person"]
-        )
-
-        # Subtract child care deduction (work-related expense)
-        child_care_deduction = spm_unit("me_tanf_child_care_deduction", period)
-
-        return max_(earned_after_disregard - child_care_deduction, 0)
+        return _income_after_ordinary_disregard(spm_unit, period)
 
     def formula_2019_10_01(spm_unit, period, parameters):
-        ordinary_income = me_tanf_countable_earned_income.formula(
-            spm_unit, period, parameters
-        )
+        ordinary_income = _income_after_ordinary_disregard(spm_unit, period)
         disregard = spm_unit.members("me_tanf_step_earnings_disregard", period)
         if not np.any(disregard > 0):
             return ordinary_income
@@ -53,3 +41,17 @@ class me_tanf_countable_earned_income(Variable):
         # Section 3762(3)(B)(6) also excludes the applied Step disregard
         # from the income used for the housing allowance.
         return where(step_grant > ordinary_grant, step_income, ordinary_income)
+
+
+def _income_after_ordinary_disregard(spm_unit, period):
+    # Per 22 M.R.S. Section 3762(3)(B)(7-D):
+    # Each employed person gets $108 flat + 50% disregard (applied per person)
+    # Then child care deduction applies at household level
+    earned_after_disregard = add(
+        spm_unit, period, ["me_tanf_earned_income_after_disregard_person"]
+    )
+
+    # Subtract child care deduction (work-related expense)
+    child_care_deduction = spm_unit("me_tanf_child_care_deduction", period)
+
+    return max_(earned_after_disregard - child_care_deduction, 0)
