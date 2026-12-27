@@ -1,3 +1,13 @@
+## [2.286.28] - 2026-12-27
+
+### Fixed
+
+- Honor categorical eligibility for children experiencing homelessness or in foster care in Illinois Preschool for All Expansion. Count parent or guardian income and all child support for the income limit and enrollment priorities. This changes the modeled value of preschool places for affected children in both Expansion and ordinary Preschool for All.
+- Pay Oregon ERDC for each filing group in a home instead of for everyone together. This corrects filing group size, countable income, income eligibility, monthly copays, monthly benefits and annual child care subsidies for families sharing a home when a child count, a parent id or a group number is entered, or when somebody is entered as a parent. It also corrects them for married parents who both have a disability when at least one of them works, for parents with a disability who work fewer hours than the other parent, for college students who file a return and work, and for married parents who are under 18, or 18 and in secondary school. When a child count can mean different children in the home, everyone stays in one group, as before. Four kinds of home also fit two families, and the more likely one is paid. The amount can then be further from the rule than before: for a minor on a filer's return who can be a brother or a nephew, by up to $54,000 a year in our test households; for the same minor when an id names the mother, who files her own return there, by up to $43,740; for a dependent with a child who is at least 15 years younger than the filer and can be a sister or a partner, by up to $107,760; and for a dependent at least 60 years older than a child, who can be the child's mother, by up to $36,612. Parent ids settle these four. A college student's class hours (up to $11,172) and a request for more hours with cash assistance (up to $11,660) aren't entries, and `or_erdc_caretaker_weekly_need_hours` takes the real hours.
+- Round weekly care hours to the nearest hour and treat 29 hours as full time under New Mexico's Child Care Assistance Program from November 4, 2025. Apply the published part-time preschool rates for licensed family homes from November 4, 2025, and update both full-time and part-time rates on September 9, 2026.
+- Corrected South Carolina Optional State Supplementation to recognize income before SSI disregards when selecting the personal needs allowance and to use the $1,526 net income limit from March through June 2022.
+
+
 ## [2.286.27] - 2026-12-27
 
 ### Fixed
