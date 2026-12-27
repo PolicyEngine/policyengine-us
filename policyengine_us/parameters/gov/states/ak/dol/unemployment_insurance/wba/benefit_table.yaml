@@ -42,6 +42,8 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #   - 10 refused, 11 approved: $370, $216, $586 and $15,236;
 #   - 11 refused, 10 approved: $470, $72, $542 and $14,092;
 #   - both refused: $370, $72, $442 and $11,492.
+# - Section 11: in integration.yaml, the claims of December 27, 2026 and January 3,
+#   2027 with children then all get what the ones with a start day of -5 get.
 # - Section 10 or 11: update the 2027 two-dependent case in integration.yaml. Its
 #   weekly benefit, allowance, maximum and annual benefit become:
 #   - 10 refused, 11 approved: $276, $144, $9,240 and $3,780;
@@ -50,7 +52,8 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #
 # The department applies the table to new claims filed on or after Sunday,
 # January 3, 2027. Through 2026 the amounts follow a constant step, set by
-# min_amount, wage_increment and benefit_increment, which 2027 runs don't read.
+# min_amount, wage_increment and benefit_increment. In 2027 only claims that keep
+# 2026's amounts read them.
 brackets:
   - threshold:
       2027-01-01: 2_500

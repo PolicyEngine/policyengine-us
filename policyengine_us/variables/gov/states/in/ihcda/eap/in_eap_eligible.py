@@ -9,7 +9,7 @@ class in_eap_eligible(Variable):
     label = "Indiana EAP household eligibility"
     defined_for = StateCode.IN
     reference = (
-        # Sections 3.1-3.3 (pages 23-25), Section 4.4 (page 29), Section 8.3 (pages 69-70)
+        # Sections 3.1-3.2 (page 23), Section 4.4 (page 29), Section 8.3 (pages 69-70)
         # and Section 8.8 (pages 73-75).
         "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=23",
         "https://uscode.house.gov/us/usc/t42/s8624/",
@@ -36,17 +36,24 @@ class in_eap_eligible(Variable):
         # Emancipated minors, residency duration, eviction writs, SSNs, and sanctions
         # cannot be determined here. Section 8.8 separates household eligibility from
         # whether each utility can receive a benefit; burden is checked in in_eap.
-        # The eligible member can be anyone in the residence (Section 3.2). Through
-        # PY2025 each SPM unit stands alone, as in in_eap_household_size.
+        # The eligible member can be anyone in the residence (Section 3.2), except where
+        # SPM units stand alone, as in in_eap_household_size.
         person = spm_unit.members
         member = person("in_eap_household_member", period)
         qualified = person("is_citizen_or_legal_immigrant", period)
-        household = spm_unit.household if p.eligibility.boarder_counted else spm_unit
+        separate = spm_unit("in_eap_separate_household", period)
+        eligible_member = where(
+            separate,
+            spm_unit.any(member & qualified),
+            spm_unit.household.any(member & qualified),
+        )
+        # Section 3.3 calls an exchange student "an ineligible applicant".
+        exchange_student = person("in_eap_possible_exchange_student", period) & ~member
+        applicant = (
+            person("age", period) >= p.eligibility.adult_age
+        ) & ~exchange_student
         return (
-            household.any(member & qualified)
-            # Section 3.3 calls an exchange student "an ineligible applicant", so an SPM
-            # unit of exchange students gets no award.
-            & spm_unit.any(member | qualified)
-            & spm_unit.any(person("age", period) >= p.eligibility.adult_age)
+            eligible_member
+            & spm_unit.any(applicant)
             & ((income <= limit) | (income < floor))
         )
