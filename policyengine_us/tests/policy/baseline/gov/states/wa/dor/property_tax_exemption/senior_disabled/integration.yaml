@@ -9,7 +9,7 @@
 #
 # Combined disposable income (RCW 84.36.383):
 #   add-backs: AGI + tax_exempt_pension_income + military_basic_pay
-#              + tax_exempt_social_security + tax_exempt_interest_income
+#              + filer_tax_exempt_social_security + tax_exempt_interest_income
 #              + wa_pte_cotenant_disposable_income (occupying cotenants' AGI)
 #              (veterans_benefits omitted — statute excludes VA disability,
 #              DIC, attendant-care, medical-aid; our aggregate is dominated

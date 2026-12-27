@@ -1,8 +1,8 @@
-# Disposable income of cotenants who occupy the residence but file
-# outside this tax unit. Per RCW 84.36.383(2), combined disposable
-# income includes each cotenant's disposable income. Default is zero;
-# populate when the household has occupying co-owners filing separate
-# federal returns.
+# Disposable income of co-owners who occupy the residence and are not the
+# claimant or the spouse. This includes a tax unit dependent with an
+# ownership interest, whose own income is otherwise left out. Per RCW
+# 84.36.383(2), combined disposable income includes each cotenant's
+# disposable income. Default is zero.
 from policyengine_us.model_api import *
 
 

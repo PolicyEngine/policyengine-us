@@ -1,1 +1,1 @@
-Exclude dependents’ person-level income and medical deductions from Washington senior and disabled property tax exemption calculations.
+Exclude dependents' income, Social Security included, and medical deductions from the Washington senior and disabled property tax exemption.

@@ -534,12 +534,6 @@ NO_RAILROAD_INCOME = {
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
-    # RCW 84.36.383(7)(g) counts Social Security and railroad retirement benefits
-    # that AGI leaves out. PolicyEngine/policyengine-us#10696 splits out the
-    # tax-free railroad amounts and adds them to this list.
-    _STATES + "wa/dor/property_tax_exemption/senior_disabled/income/sources.yaml": (
-        "Main has no tax-free railroad amount for this list to add."
-    ),
     _STATES + "wy/dfs/power/income/sources/unearned.yaml": SSI_RECEIPT,
     "variables/gov/local/ca/cc/ga/eligibility/"
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
@@ -814,7 +808,11 @@ FEDERAL_GAPS = {
     # The school meal income list names social_security and no railroad amount.
     "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
-    "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
+    # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
+    # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.
+    "filer_tax_exempt_social_security": (
+        "Filer tax-exempt Social Security: IL SCRETD, WA exemption income"
+    ),
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
