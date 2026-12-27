@@ -38,3 +38,42 @@
   output:
     # 185% of $15,650 / 12 < $2,450 < 185% of $15,960 / 12.
     fl_tca_gross_income_eligible: {2026-03: false, 2026-04: true}
+
+# DCF 2220.0404.01 and Florida Statutes 414.0252.
+- name: An adult daughter is excluded but a second adult without a child relationship stays in the group.
+  period: 2026
+  input:
+    people:
+      a: {age: 45, person_id: 101}
+      ac: {age: 8, person_id: 102}
+      daughter: {age: 20, person_id: 103, parent_1_id: 101}
+      b: {age: 45, person_id: 104}
+      bc: {age: 8, person_id: 105}
+      other: {age: 20, person_id: 106}
+    spm_units:
+      first: {members: [a, ac, daughter]}
+      second: {members: [b, bc, other]}
+    households:
+      first: {members: [a, ac, daughter], state_code: FL, is_homeless: true}
+      second: {members: [b, bc, other], state_code: FL, is_homeless: true}
+  output:
+    fl_tca_assistance_group_size: {2026-04: [2, 3]}
+    fl_tca: {2026-04: [241, 303]}
+
+- name: An eighteen-year-old son counts only while attending secondary school full time.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      child: {age: 8}
+      son:
+        age: 18
+        is_child_of_tax_head: true
+        fl_tca_is_full_time_high_school_student: {2026-04: true, 2026-05: false}
+    spm_units:
+      family: {members: [parent, child, son]}
+    households:
+      home: {members: [parent, child, son], state_code: FL, is_homeless: true}
+  output:
+    fl_tca_assistance_group_size: {2026-04: 3, 2026-05: 2}
+    fl_tca_payment_standard: {2026-04: 303, 2026-05: 241}
