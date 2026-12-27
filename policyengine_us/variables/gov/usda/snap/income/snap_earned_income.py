@@ -1,10 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counted_farm_profit import (
+    qualifying_farm_loss,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_earned_income_person import (
     FARM_PROFIT,
     counted_earned_sources,
-)
-from policyengine_us.variables.gov.usda.snap.income.snap_farm_operations_income import (
-    counted_farm_loss,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
@@ -21,13 +21,13 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     sources = counted_earned_sources(person, period, parameters)
     calculated_total = sum(sources.values())
     counted = {source: amount * share for source, amount in sources.items()}
-    # Farm losses are offset first against other self-employment income
+    # Qualifying farm losses are offset first against other self-employment income
     # (7 CFR 273.11(a)(2)(ii)(A)). The household's losses reduce each member's farm
     # profit in proportion. Losses beyond the farm profit, and the offset against
     # other income, aren't modeled yet (#9673).
     farm_by_person = counted.get(FARM_PROFIT, np.zeros_like(person_total))
     farm_profit = spm_unit.sum(farm_by_person)
-    farm_loss = spm_unit.sum(counted_farm_loss(person, period) * share)
+    farm_loss = spm_unit.sum(qualifying_farm_loss(person, period) * share)
     profit_left = max_(farm_profit - farm_loss, 0) / where(
         farm_profit > 0, farm_profit, 1
     )

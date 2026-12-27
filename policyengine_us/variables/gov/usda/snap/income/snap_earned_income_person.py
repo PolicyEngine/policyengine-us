@@ -3,7 +3,7 @@ from policyengine_us.model_api import *
 # Earned sources a federal work-study participant keeps counting. The work-study
 # pay is educational assistance, excluded by 7 CFR 273.9(c)(3), but profit from
 # the participant's own farm isn't.
-FARM_PROFIT = "snap_farm_operations_income"
+FARM_PROFIT = "snap_counted_farm_profit"
 COUNTED_FOR_WORK_STUDY = [FARM_PROFIT]
 
 

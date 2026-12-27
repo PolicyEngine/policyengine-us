@@ -175,6 +175,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -3_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       unit:
         members: [farmer, partner]
@@ -203,6 +204,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -15_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       unit:
         members: [farmer, partner]
@@ -230,6 +232,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -12_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       unit:
         members: [farmer, partner]
@@ -258,6 +261,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -15_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       unit:
         members: [farmer, partner]
@@ -286,6 +290,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -3_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       unit:
         members: [farmer, partner]
@@ -314,6 +319,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -3_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       unit:
         members: [farmer, partner]
@@ -341,6 +347,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -3_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       unit:
         members: [farmer, partner]
@@ -530,7 +537,7 @@
         weekly_hours_worked_before_lsr: 40
         employment_income_before_lsr: 18_000
         farm_operations_income: -12_000
-        snap_farm_loss_qualifies: false
+        snap_farm_loss_status: DOES_NOT_QUALIFY
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -543,7 +550,7 @@
     snap_earned_income: 2_500
     snap: 0
 
-- name: The same farm loss with at least $1,000 of gross proceeds offsets the profit.
+- name: A farm loss with at least $1,000 of gross proceeds offsets the profit beside wages.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -557,6 +564,7 @@
         weekly_hours_worked_before_lsr: 40
         employment_income_before_lsr: 18_000
         farm_operations_income: -12_000
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -583,7 +591,7 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -30_000
-        snap_farm_loss_qualifies: false
+        snap_farm_loss_status: DOES_NOT_QUALIFY
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -609,3 +617,111 @@
     # Allowed principal payments leave no farm profit, so no weekly earnings.
     snap_work_requirement_weekly_earnings: 0
     is_snap_work_registration_exempt_employed: false
+
+- name: Farm profit isn't counted until the household's farm loss is entered as qualifying or not.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 12_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 18_000
+        farm_operations_income: -12_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    snap_farm_operations_income: [1_000, 0]
+    snap_counted_farm_profit: [0, 0]
+    # Only the wages count: 18,000 / 12 = 1,500.
+    snap_earned_income: 1_500
+
+- name: Farm profit doesn't count for the work exemption while a farm loss is open.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 12_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -12_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    snap_work_requirement_weekly_earnings: [0, 0]
+
+- name: One open farm loss holds back the farm profit although another loss is entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -3_000
+        snap_farm_loss_status: DOES_NOT_QUALIFY
+      person3:
+        age: 40
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_earned_income: 0
+
+- name: Two farm losses, one of which qualifies.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -3_000
+        snap_farm_loss_status: DOES_NOT_QUALIFY
+      person3:
+        age: 40
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+        snap_farm_loss_status: QUALIFIES
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # 12,000 / 12 - 1,200 / 12 = 900.
+    snap_earned_income: 900

@@ -1,21 +1,6 @@
 from policyengine_us.model_api import *
 
 
-def counted_farm_loss(person, period):
-    """Each person's monthly farm loss that can offset SNAP self-employment income.
-
-    7 CFR 273.11(a)(2)(ii) lets a farmer with annual gross proceeds of at least
-    $1,000 offset a loss. snap_farm_loss_qualifies says whether this one does, and
-    is true unless entered. A pupil's farm income is excluded, so their loss is
-    too. A person with SNAP farm profit has no loss, whatever Schedule F says.
-    """
-    loss = max_(-person("farm_operations_income", period), 0)
-    has_profit = person("snap_farm_operations_income", period) > 0
-    excluded_child = person("snap_excluded_child_earner", period)
-    qualifies = person("snap_farm_loss_qualifies", period)
-    return loss * qualifies * ~has_profit * ~excluded_child
-
-
 class snap_farm_operations_income(Variable):
     value_type = float
     entity = Person
@@ -30,7 +15,7 @@ class snap_farm_operations_income(Variable):
         "The figure counts as farm earnings for the 30-hour work exemption too. "
         "A farm loss is zero here, and snap_earned_income takes the Schedule F "
         "loss off the household's farm profit. Where that loss doesn't count for "
-        "SNAP, set snap_farm_loss_qualifies to false. There is no entry for a "
+        "SNAP, enter that in snap_farm_loss_status. There is no entry for a "
         "SNAP loss of another size."
     )
     reference = (
