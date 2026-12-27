@@ -18,7 +18,7 @@ class ks_ui_benefits_already_paid_reported(Variable):
 
     The amount alone shows only the fewest weeks that can have paid it. After partial
     payments, more of the claim's weeks are used up. ks_ui_weeks_already_paid says how
-    last year's inputs show the number.
+    last year's inputs show the number, if that year's start day is entered.
     """
 
     value_type = float

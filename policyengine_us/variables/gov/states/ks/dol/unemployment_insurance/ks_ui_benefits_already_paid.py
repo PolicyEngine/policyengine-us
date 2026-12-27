@@ -24,9 +24,8 @@ class ks_ui_benefits_already_paid(Variable):
     begins on the Sunday of the week of the next claim (44-703(d)). Enter the
     day, the state and weeks_unemployed for both years. If last year's day is blank or
     zero, nothing shows which claim that year describes, whatever else is entered for
-    it. ks_ui_weeks_already_paid makes one exception, for an entered amount that last
-    year's weeks and earnings explain. If last year has zero weeks, it describes no
-    claim either. The zero can be a blank, because a blank reads as zero once anybody
+    it. If last year has zero weeks, it describes no claim either. The zero can be a
+    blank, because a blank reads as zero once anybody
     in the simulation has weeks entered for that year. Without weeks, a payment entered
     in ks_ui for last year counts if last year has no ks_ui_gross_weekly_earnings. If the
     year before is not entered, or describes no claim or another one, the amount is zero,

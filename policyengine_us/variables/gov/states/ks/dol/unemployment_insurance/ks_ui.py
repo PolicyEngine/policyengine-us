@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     READ_THE_START_DAY,
-    explain_reported_amount,
+    leaves_paid_weeks_open,
     shows_time_before_this_year,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
@@ -273,8 +273,7 @@ class ks_ui(Variable):
       if none is entered, its own Kansas benefit for the year before, when that
       year is entered too and describes the same claim. Enter that year's start
       day as well, and its weeks_unemployed. With a blank day, nothing shows which
-      claim that year describes, unless its weeks and weekly earnings explain the
-      amount in ks_ui_benefits_already_paid_reported. With zero weeks,
+      claim that year describes, whatever else is entered for it. With zero weeks,
       it describes no claim either, because the zero can be a blank. A benefit
       entered in ks_ui for that year counts without weeks if the year has no weekly
       earnings. ks_ui_weeks_already_paid says how the model counts the weeks.
@@ -290,10 +289,10 @@ class ks_ui(Variable):
       but then it gets no less than its own amounts pay after a waiting week. So if
       the claimant had no week out of work last year, enter zero as the amount
       already paid.
-    - An amount above zero can also leave the number of paid weeks open: last year's
-      start day is blank, that year has weekly earnings, and they don't explain the
-      amount. The claim then gets what a blank start day would give it too, but no
-      more than is left after the fewest weeks that can have paid the amount.
+    - An amount above zero can also leave the number of paid weeks open: last year
+      has weekly earnings, but its start day is blank. The claim then gets what a
+      blank start day would give it too, but no more than is left after the fewest
+      weeks that can have paid the amount. Last year's start day settles it.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
@@ -437,7 +436,7 @@ class ks_ui(Variable):
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
         is_unknown = start_day < 0
         if np.any(is_unknown):
-            _, weeks_are_open = explain_reported_amount(person, period, parameters)
+            weeks_are_open = leaves_paid_weeks_open(person, period)
             is_shown = shows_time_before_this_year(person, period, parameters)
             is_unknown = is_unknown & (weeks_are_open | ~is_shown)
         if not np.any(is_unknown):
@@ -455,8 +454,9 @@ class ks_ui(Variable):
             min_(blank_weeks, max_weeks) * blank["ks_ui_weekly_payable"],
             blank["ks_ui_maximum_benefit_amount"],
         )
-        # An entered amount comes off with the fewest weeks that can have paid it. So
-        # the benefit after it is the most that such a claim can get.
+        # An entered amount comes off with the fewest weeks that can have paid it. No
+        # week pays more than the weekly benefit amount, so the claim has used at least
+        # those weeks, and the law never gives more than what is left after them.
         most = where(
             weeks_are_open,
             benefit,
