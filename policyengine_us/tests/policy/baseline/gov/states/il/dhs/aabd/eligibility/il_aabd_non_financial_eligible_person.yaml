@@ -32,6 +32,7 @@
     immigration_status: CITIZEN
     ssi: 0
     il_aabd_institutional_status: D
+    il_aabd_incarcerated_full_month: true
     state_code: IL
     county_str: COOK_COUNTY_IL
   output:
@@ -48,6 +49,7 @@
         age: 70
         immigration_status: CITIZEN
         ssi: 0
+        il_aabd_incarcerated_full_month: true
       second:
         age: 70
         immigration_status: CITIZEN
@@ -75,8 +77,10 @@
         il_aabd_countable_income: 0
         il_aabd_need_standard_person: 655
         is_incarcerated: true
+        il_aabd_incarcerated_full_month: true
       second: &nonresident
         <<: *resident
+        il_aabd_incarcerated_full_month: false
         is_incarcerated: false
     spm_units:
       unit:
@@ -104,7 +108,7 @@
         il_aabd_institutional_status: D
   output:
     # The unit's report cannot identify the resident. Only the person
-    # marked incarcerated is excluded. The other gets 655 - 634.50 = 20.50.
+    # marked in custody for the full month is excluded. The other gets 655 - 634.50 = 20.50.
     il_aabd_non_financial_eligible_person: [false, true]
     il_aabd_person: [0, 20.50]
 
@@ -117,6 +121,7 @@
     il_aabd_countable_income: 0
     il_aabd_need_standard_person: 655
     il_aabd_institutional_status: D
+    il_aabd_incarcerated_full_month: true
     state_code: IL
     county_str: COOK_COUNTY_IL
   output:
@@ -134,6 +139,7 @@
     il_aabd_need_standard_person: 655
     il_aabd_countable_income: 0
     il_aabd_institutional_status: D
+    il_aabd_incarcerated_full_month: true
     ssi: 0
   output:
     il_aabd_non_financial_eligible_person: false
@@ -176,3 +182,24 @@
     # PM 03-23-01. Eligible on day one, so 655 - 0 remains payable.
     il_aabd_non_financial_eligible_person: true
     il_aabd_person: 655
+
+- name: A full month in custody in one household leaves the other grant intact
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first:
+        age: 67
+        immigration_status: CITIZEN
+        ssi: 500
+        il_aabd_incarcerated_full_month: true
+      second: {age: 67, immigration_status: CITIZEN, ssi: 500}
+    spm_units:
+      first: {members: [first]}
+      second: {members: [second], il_aabd_institutional_status: D}
+    households:
+      first: {members: [first], state_code: IL, county_str: COOK_COUNTY_IL}
+      second: {members: [second], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # PM 03-23-01. Only the first loses 788.90 + 62.43 - (500 - 25).
+    il_aabd_person: [0, 376.33]

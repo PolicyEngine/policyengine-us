@@ -211,3 +211,53 @@
   output:
     # 655.10 - 653.10 = 2.
     il_aabd_person: [0, 2]
+
+- name: Status D in January does not establish full-month custody
+  period: 2025
+  absolute_error_margin: 0.002
+  input: &january_custody
+    age: 67
+    immigration_status: CITIZEN
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    ssi: 6_000
+    is_incarcerated: false
+    il_aabd_institutional_status: {2025-01: D, 2025-02: NONE}
+  output: &retained_grant
+    # 788.90 + 62.43 - (500 - 25) = 376.33 for all twelve months.
+    il_aabd_person: {2025-01: 376.33, 2025: 4_515.96}
+
+- name: Current custody in January does not establish full-month custody
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    <<: *january_custody
+    il_aabd_institutional_status: NONE
+    is_incarcerated: {2025-01: true, 2025-02: false}
+  output: *retained_grant
+
+- name: Status D throughout the year does not establish duration
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    <<: *january_custody
+    il_aabd_institutional_status: D
+  output: *retained_grant
+
+- name: Full-month custody in January leaves eleven grants
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    <<: *january_custody
+    il_aabd_incarcerated_full_month: {2025-01: true}
+  output:
+    # 11 x 376.33 = 4,139.63.
+    il_aabd_person: {2025-01: 0, 2025: 4_139.63}
+
+- name: Full-month custody throughout the year leaves no grant
+  period: 2025
+  input:
+    <<: *january_custody
+    il_aabd_incarcerated_full_month: true
+  output:
+    il_aabd_person: {2025-01: 0, 2025: 0}
