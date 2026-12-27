@@ -37,7 +37,9 @@ class me_ui(Variable):
       (me_ui_weekly_benefit_amount), and the inputs don't show that a claim from
       last year runs out of money this year. If they show it and the allowance
       passes, a child who the parent ids show to be somebody else's counts for
-      neither of them.
+      neither of them. The same goes if the allowance could pass but has to wait,
+      because nothing shows what the other claim from last year was paid (the last
+      point in this list).
     - The claim is under the terms before October 18, 2021
       (me_ui_dependent_allowance).
     - Nothing shows what a claim from last year was paid before January 1, its
