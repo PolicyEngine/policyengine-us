@@ -48,6 +48,16 @@ class az_tanf_immigration_bar_exception(Variable):
         return person.filled_array(False)
 
 
+class az_tanf_ordinary_parole(Variable):
+    value_type = bool
+    entity = Person
+    label = "Arizona TANF parole without refugee-equivalent benefits"
+    documentation = "Enter true only for parole that does not confer refugee treatment."
+    definition_period = YEAR
+    default_value = False
+    reference = "https://www.congress.gov/117/plaws/publ43/PLAW-117publ43.pdf#page=35"
+
+
 class az_tanf_immigration_eligible(Variable):
     value_type = bool
     entity = Person
@@ -66,9 +76,17 @@ class az_tanf_immigration_eligible(Variable):
         status = person("immigration_status", year)
         statuses = status.possible_values
         tanf = parameters(period).gov.hhs.tanf
-        exempt = np.isin(
-            status.decode_to_str(), tanf.bar_exempt_immigration_statuses
-        ) & (status != statuses.PAROLED_ONE_YEAR)
+        compact = status == statuses.COFA_RESIDENT
+        ordinary = (status == statuses.PAROLED_ONE_YEAR) & person(
+            "az_tanf_ordinary_parole", year
+        )
+        exempt = (
+            np.isin(status.decode_to_str(), tanf.bar_exempt_immigration_statuses)
+            & ~ordinary
+        )
+        exempt |= compact | (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION)
+        if period.start.year >= 2002:
+            exempt |= person("is_snap_alien_military_connected", year)
         verified = person("az_tanf_immigration_bar_exception", period)
 
         entry = person("az_tanf_qualified_entry_date", year)
@@ -96,7 +114,15 @@ class az_tanf_immigration_eligible(Variable):
             | (entry.astype("datetime64[M]") <= month)
         )
         past_bar |= grandfathered
-        qualified = person("is_citizen_or_legal_immigrant", year)
+        # The annual flag misses the first partial year of Compact eligibility.
+        statuses_this_month = parameters(
+            period
+        ).gov.dhs.immigration.qualified_noncitizen_status
+        qualified = where(
+            compact,
+            "COFA_RESIDENT" in statuses_this_month,
+            person("is_citizen_or_legal_immigrant", year),
+        )
         return (
             (status == statuses.CITIZEN) | verified | (qualified & (exempt | past_bar))
         )

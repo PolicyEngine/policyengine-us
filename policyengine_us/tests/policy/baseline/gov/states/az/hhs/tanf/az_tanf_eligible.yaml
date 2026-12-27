@@ -333,11 +333,13 @@
       parent: &paroled_parent
         <<: *lpr_parent
         immigration_status: {2026: PAROLED_ONE_YEAR}
+        az_tanf_ordinary_parole: {2026: true}
         years_since_us_entry: {2026: 1}
       child: &paroled_child
         <<: *lpr_child
         age: {2026: 5}
         immigration_status: {2026: PAROLED_ONE_YEAR}
+        az_tanf_ordinary_parole: {2026: true}
         years_since_us_entry: {2026: 1}
     spm_units:
       family:
@@ -590,3 +592,100 @@
     # A.R.S. § 46-292. One applicant minus one excluded child leaves zero.
     az_tanf_eligible: false
     az_tanf: 0
+
+- name: Parole without an ordinary parole finding retains refugee treatment
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *lpr_family
+    people:
+      parent: {<<: *recent_lpr, immigration_status: {2026: PAROLED_ONE_YEAR}}
+      child: {age: {2026: 8}, immigration_status: {2026: PAROLED_ONE_YEAR}, years_since_us_entry: {2026: 1}}
+  output:
+    az_tanf: 275.70
+
+- name: The Compact parent joins the citizen child in April 2024
+  period: 2024-03
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: {2024: 34}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}, pre_subsidy_rent: {2024: 7200}}
+      child: {age: {2024: 8}}
+    tax_units: {tax: {members: *lpr_members}}
+    spm_units: {unit: {members: *lpr_members}}
+    households: {home: {members: *lpr_members, state_code: {2024: AZ}}}
+  output:
+    # 3 × $204 + 9 × $275.70 = $3,093.30.
+    az_tanf: {"2024-03": 204, "2024-04": 275.70}
+
+- name: Compact parent and child with $111 monthly wages
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input: &compact_family
+    <<: *lpr_family
+    people:
+      parent: &compact_parent
+        <<: *recent_lpr
+        immigration_status: {2026: COFA_RESIDENT}
+        employment_income_before_lsr: {2026: 1332}
+      child: &compact_child
+        age: {2026: 8}
+        immigration_status: {2026: COFA_RESIDENT}
+        years_since_us_entry: {2026: 1}
+  output: &compact_award
+    # $275.70 − ($111 − $90) × 70% = $261.
+    az_tanf: 261
+
+- name: Compact child with a citizen parent
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *compact_family
+    people:
+      parent: {<<: *compact_parent, immigration_status: {2026: CITIZEN}}
+      child: *compact_child
+  output: *compact_award
+
+- name: Citizen child with a Compact parent
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *compact_family
+    people:
+      parent: *compact_parent
+      child: {<<: *compact_child, immigration_status: {2026: CITIZEN}}
+  output: *compact_award
+
+- name: A family with T status qualifies in the first year
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *lpr_family
+    people:
+      parent: {<<: *recent_lpr, immigration_status: {2026: T_STATUS_OR_PRIMA_FACIE_APPLICATION}}
+      child: {<<: *compact_child, immigration_status: {2026: T_STATUS_OR_PRIMA_FACIE_APPLICATION}}
+  output:
+    az_tanf: 275.70
+
+- name: A veteran and dependent child qualify one year after admission
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *lpr_family
+    people:
+      parent: {<<: *recent_lpr, is_veteran: {2026: true}}
+      child: {<<: *lpr_child, years_since_us_entry: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+  output:
+    az_tanf: 275.70
+
+- name: Recent permanent residents admitted as refugees have verified exceptions
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *lpr_family
+    people:
+      parent: {<<: *recent_lpr, az_tanf_immigration_bar_exception: {"2026-07": true}}
+      child: {<<: *lpr_child, years_since_us_entry: {2026: 1}, az_tanf_immigration_bar_exception: {"2026-07": true}}
+  output:
+    # Without the exception both are still within the wait.
+    az_tanf: {"2026-07": 275.70, "2026-08": 0}
