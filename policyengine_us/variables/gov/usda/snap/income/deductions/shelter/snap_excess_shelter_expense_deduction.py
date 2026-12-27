@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     counted_part,
+    is_calculated,
     round_snap_amount,
     snap_rounding,
 )
@@ -16,19 +17,21 @@ def excess_shelter_expense_deduction(
     subtracted_income = round_snap_amount(
         p.income_share_disregard * net_income_pre_shelter, rounding.half_of_income
     )
-    expense_share = spm_unit("snap_expense_counted_share", period)
     # Standard utility allowances are not expenses paid by or billed
     # to an ineligible member, so only actual housing costs are
     # prorated (7 CFR 273.11(c)(2)(iii)).
     utility_allowance = spm_unit("snap_utility_allowance", period)
-    housing_cost = (
-        counted_part(
-            add(spm_unit, period, ["housing_cost"]),
-            expense_share,
-            rounding.shelter_costs,
-        )
-        + utility_allowance
+    counted_cost = spm_unit("snap_counted_housing_cost", period)
+    # Where every bill counts at the same share, a state that rounds to cents rounds
+    # that part of the whole cost once.
+    total_cost = add(spm_unit, period, ["housing_cost"])
+    expense_share = spm_unit("snap_expense_counted_share", period)
+    counted_cost = where(
+        is_calculated(counted_cost, total_cost * expense_share),
+        counted_part(total_cost, expense_share, rounding.shelter_costs),
+        counted_cost,
     )
+    housing_cost = counted_cost + utility_allowance
     shelter_costs = round_snap_amount(housing_cost, rounding.shelter_costs)
     uncapped_ded = round_snap_amount(
         max_(shelter_costs - subtracted_income, 0), rounding.amount
