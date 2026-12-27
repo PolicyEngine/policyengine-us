@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
     whole_dollars,
     worksheet_step,
 )
+from policyengine_us.variables.gov.irs.tax.federal_income.alternative_minimum_tax.alternative_minimum_tax import (
+    minimum_tax,
+)
 from policyengine_us.variables.gov.irs.tax.federal_income.before_credits.tax_at_main_rates import (
     tax_at_main_rates,
 )
@@ -55,6 +58,18 @@ def tax_table_difference(tax_unit, year, parameters):
     return difference(tax_table_income(tax_unit, year)) - difference(excluded)
 
 
+def minimum_tax_difference(tax_unit, year, parameters, difference):
+    """The minimum tax with the tax in the Tax Table less the one at the rates."""
+    # A minimum tax that was entered comes from the return already.
+    if has_input_for_period(tax_unit.simulation, "alternative_minimum_tax", year):
+        return 0
+    at_rates = tax_unit("regular_tax_before_credits", year)
+    in_table = at_rates + difference
+    return minimum_tax(tax_unit, year, parameters, in_table) - minimum_tax(
+        tax_unit, year, parameters, at_rates
+    )
+
+
 class pell_grant_head_income_tax_paid(Variable):
     value_type = float
     entity = TaxUnit
@@ -66,7 +81,8 @@ class pell_grant_head_income_tax_paid(Variable):
         "(Formula A line 4 and Formulas B and C line 4 of the Student Aid "
         "Index formula). When "
         "pell_grant_worksheet_in_whole_dollars is true, line 16 comes from "
-        "the Tax Table, as on the return, and the credits come off that tax. "
+        "the Tax Table, as on the return. The minimum tax is worked out from "
+        "that tax, and the credits come off the total. "
         "Otherwise the tax at the rates themselves stands in."
     )
     definition_period = YEAR
@@ -74,6 +90,8 @@ class pell_grant_head_income_tax_paid(Variable):
         "https://uscode.house.gov/us/usc/t20/s1087oo/#c-1-A",
         "https://uscode.house.gov/us/usc/t26/s3/",
         "https://www.irs.gov/pub/irs-prior/i1040tt--2022.pdf#page=3",
+        "https://uscode.house.gov/us/usc/t26/s55/",
+        "https://www.irs.gov/pub/irs-prior/f6251--2022.pdf#page=1",
         "https://fsapartners.ed.gov/sites/default/files/2026-2027/2026-2027_Federal_Student_Aid_Handbook/_knowledge-center_fsa-handbook_2026-2027_application-and-verification-guide_ch2-filling-out-fafsa-form.pdf#page=26",
     )
 
@@ -87,9 +105,13 @@ class pell_grant_head_income_tax_paid(Variable):
             difference = tax_table_difference(tax_unit, year, parameters)
             moves = in_whole_dollars(tax_unit, period) & (difference != 0)
             if np.any(moves):
-                # The credits come off the tax in the table, up to that tax.
+                # The minimum tax tops the tax in the table up to the tentative
+                # minimum tax. The credits come off the total, up to that total.
                 before_credits = max_(
-                    0, tax_unit("income_tax_before_credits", year) + difference
+                    0,
+                    tax_unit("income_tax_before_credits", year)
+                    + difference
+                    + minimum_tax_difference(tax_unit, year, parameters, difference),
                 )
                 with temporary_override_branch(
                     tax_unit.simulation,

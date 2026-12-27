@@ -39,5 +39,39 @@
     broadband_cost_after_lifeline: [600, 120, 1_200]
   output:
     # 47 U.S.C. 1752(a)(7)(A): at most $30 a month, or $75 on Tribal land.
-    # 5 x 30 and 5 x 75. A cost of 120 is under the limit.
-    acp: [150, 120, 375]
+    # For May 2024 at most $14, or $35 on Tribal land (DA 24-342).
+    # 4 x 30 + 14 and 4 x 75 + 35. A cost of 120 is 10 a month: 5 x 10.
+    acp: [134, 50, 335]
+
+- name: Broadband costs count by the month in 2024
+  period: 2024
+  input:
+    is_acp_eligible: [true, true, true, true]
+    is_on_tribal_land: [true, false, false, true]
+    broadband_cost_after_lifeline: [240, 150, 600, 600]
+  output:
+    # 5 x 20 and 5 x 12.50. Costs after May do not count.
+    # 600 is 50 a month: 4 x 30 + 14, and on Tribal land 4 x 50 + 35.
+    acp: [100, 62.5, 134, 235]
+
+- name: A household that gave up its broadband service when the program ended
+  period: 2024
+  input:
+    is_acp_eligible: [true, true]
+    broadband_cost_after_lifeline: [150, 360]
+  output:
+    # Bills of 30 from January to May are 150 for the year. By law, 4 x 30 + 14 = 134.
+    # The yearly entry does not say which months it covers, so 5 x 12.50.
+    # Twelve times the monthly bill, 360, gives the 134.
+    acp: [62.5, 134]
+
+- name: Twelve equal months add up to the cost or the limit of the year in 2023
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    is_acp_eligible: [true, true, true, true]
+    is_on_tribal_land: [false, true, false, true]
+    broadband_cost_after_lifeline: [100, 500, 600, 1_200]
+  output:
+    # 12 x 8.33 and 12 x 41.67, then 12 x 30 and 12 x 75.
+    acp: [100, 500, 360, 900]

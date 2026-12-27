@@ -1209,3 +1209,87 @@
     people:
       first_parent: {pell_grant_sai: 6_657, pell_grant: 740}
       second_parent: {pell_grant_sai: 6_658, pell_grant: 0}
+
+- name: Students and a parent with the alternative minimum tax on the 2022 return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 38_300, 2024: 38_300}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      second:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 37_850, 2024: 37_850}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      third:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 33_000, 2024: 33_000}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 38_450, 2024: 38_450}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+      child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+    tax_units:
+      first_unit:
+        members: [first]
+        amt_income: {2022: 94_150}
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second]
+        amt_income: {2022: 92_550}
+        pell_grant_uses_second_preceding_tax_year: true
+      third_unit:
+        members: [third]
+        amt_income: {2022: 85_900}
+        pell_grant_uses_second_preceding_tax_year: true
+      parent_unit:
+        members: [parent, child]
+        amt_income: {2022: 83_592}
+        pell_grant_uses_second_preceding_tax_year: true
+    marital_units:
+      first_alone: {members: [first]}
+      second_alone: {members: [second]}
+      third_alone: {members: [third]}
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+    spm_units:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+      third_family: {members: [third]}
+      parent_family: {members: [parent, child]}
+    households:
+      first_home: {members: [first], state_code: TX}
+      second_home: {members: [second], state_code: TX}
+      third_home: {members: [third], state_code: TX}
+      parent_home: {members: [parent, child], state_code: TX}
+  output:
+    # The tax is the larger of the amount in the 2022 Tax Table and 26% of the income
+    # above 75,900. The credits come off that.
+    # First: 4,745, not 2,840. Payroll 555 + 2,375.
+    # (38,300 - 4,745 - 2,930 - 17,310) x 50% = 6,657.50, so 6,658. 7,395 - 6,658 = 737,
+    # so 735, less than the lowest award of 740.
+    # Second: 4,329, not 2,786. Payroll 549 + 2,347.
+    # (37,850 - 4,329 - 2,896 - 17,310) x 50% = 6,657.50, so 6,658 again.
+    # Third: 2,600, not 2,204. Payroll 479 + 2,046.
+    # (33,000 - 2,600 - 2,525 - 17,310) x 50% = 5,282.50, so 5,283. 7,395 - 5,283 = 2,112.
+    # Parent: 38,450 - 19,400 = 19,050: 1,996 in the table. 7,692 x 26% = 1,999.92.
+    # The 2,000 child tax credit covers it. 38,450 is below 225% of 18,310: 7,395.
+    pell_grant_head_income_tax_paid: [4_745, 4_329, 2_600, 0]
+    people:
+      first: {pell_grant_sai: 6_658, pell_grant: 0}
+      second: {pell_grant_sai: 6_658, pell_grant: 0}
+      third: {pell_grant_sai: 5_283, pell_grant: 2_110}
+      parent: {pell_grant: 7_395}

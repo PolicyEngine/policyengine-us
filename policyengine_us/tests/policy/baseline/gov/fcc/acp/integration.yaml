@@ -76,10 +76,10 @@
     # poverty guideline, so only the grant can qualify these households.
     # The first student's first grant is for 2024-25, which began on July 1,
     # 2024, after the program ended. The second also had one for 2023-24:
-    # 5 months x 30. The third has no grant for either year.
+    # 4 months x 30 and 14 for May. The third has no grant for either year.
     pell_grant: [7_395, 7_395, 0]
     is_acp_eligible: [false, true, false]
-    acp: [0, 150, 0]
+    acp: [0, 134, 0]
 
 - name: Parents with 104,000 and a grant for 2022-23, without and with one for 2023-24
   period: 2024
@@ -124,12 +124,12 @@
     # 104,000 - 10,735 - 7,956 - 51,960 - 4,730 = 28,619. Table C6:
     # 5,832 + 2,819 x 29% = 6,649.51, so 6,650. 7,395 - 6,650 = 745.
     # That award year began on July 1, 2024, after the program ended, so the
-    # grant for 2023-24 decides: 0 or 5 months x 30.
+    # grant for 2023-24 decides: 0, or 4 months x 30 and 14 for May.
     people:
       first_parent: {pell_grant: 745}
       second_parent: {pell_grant: 745}
     is_acp_eligible: [false, true]
-    acp: [0, 150]
+    acp: [0, 134]
 
 - name: The same parent and a student without income in 2022, with no grant entered for 2023-24
   period: 2024
@@ -171,4 +171,4 @@
       parent: {pell_grant: 745, acp_pell_grant: 0}
       student: {pell_grant: 7_395, acp_pell_grant: 7_395}
     is_acp_eligible: [false, true]
-    acp: [0, 150]
+    acp: [0, 134]

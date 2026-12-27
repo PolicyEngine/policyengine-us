@@ -1,6 +1,8 @@
 description: Maximum monthly Affordable Connectivity Program (ACP) amount for non-Tribal lands
 values:
   2022-01-01: 30
+  # The funds left covered only part of May 2024.
+  2024-05-01: 14
   2024-06-01: 0
 metadata:
   unit: currency-USD
@@ -9,5 +11,7 @@ metadata:
   reference:
     - title: "47 USC 1752: Benefit for broadband service (a)(7)(A)"
       href: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title47-section1752&edition=prelim
+    - title: Federal Communications Commission, Public Notice DA 24-342, maximum amounts for May 2024
+      href: https://docs.fcc.gov/public/attachments/DA-24-342A1.pdf#page=1
     - title: Federal Communications Commission, Release 399712A1
       href: https://docs.fcc.gov/public/attachments/DOC-399712A1.pdf
