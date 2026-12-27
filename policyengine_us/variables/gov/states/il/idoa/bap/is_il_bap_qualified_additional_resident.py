@@ -21,6 +21,7 @@ class is_il_bap_qualified_additional_resident(Variable):
         "household (320 ILCS 25/3.05a). The Benefit Access Program leaves this "
         "person's income out of household income (25/3.06), but counts the "
         "person in the household size (25/3.05). Because this person files no "
-        "claim, they are not eligible for the program themselves. Without an "
-        "entry, the person's income counts."
+        "claim, they are not eligible for the program themselves. An entry "
+        "continues in later years until you enter a new value. Enter false "
+        "when the person stops qualifying as an additional resident."
     )

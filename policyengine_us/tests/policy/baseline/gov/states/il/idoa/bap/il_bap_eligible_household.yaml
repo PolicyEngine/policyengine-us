@@ -196,3 +196,28 @@
       home: {members: [claimant, child], state_code: IL}
   output:
     il_bap_eligible: [true, false]
+
+- name: Earlier resident entry continues when no new value is given
+  period: 2026
+  input:
+    age: 70
+    state_code: IL
+    employment_income: 30_000
+    is_il_bap_qualified_additional_resident:
+      2025: true
+  output:
+    il_bap_eligible: false
+    il_cta_benefit: 480
+
+- name: Former resident enters false for the claim year
+  period: 2026
+  input:
+    age: 70
+    state_code: IL
+    employment_income: 30_000
+    is_il_bap_qualified_additional_resident:
+      2025: true
+      2026: false
+  output:
+    il_bap_eligible: true
+    il_cta_benefit: 900
