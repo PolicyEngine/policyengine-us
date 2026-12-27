@@ -354,3 +354,87 @@
     is_lifeline_eligible:
       2021: false
     tx_lifeline_supplement: 0
+
+- name: Texas Lifeline supplement counts entered housing assistance above the income limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income:
+          2026: 60_000
+    tax_units:
+      tax_unit:
+        members: [parent]
+    spm_units:
+      spm_unit:
+        members: [parent]
+        housing_assistance:
+          2026: 6_000
+    households:
+      household:
+        members: [parent]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts entered Medicaid above the income limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income:
+          2026: 60_000
+        medicaid:
+          2026: 6_000
+    tax_units:
+      tax_unit:
+        members: [parent]
+    spm_units:
+      spm_unit:
+        members: [parent]
+    households:
+      household:
+        members: [parent]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts a child's entered CHIP above the income limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income:
+          2026: 80_000
+      child:
+        age:
+          2026: 8
+        chip:
+          2026: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5

@@ -11,7 +11,8 @@ class tx_lifeline_eligible(Variable):
     documentation = (
         "Texas uses the federal Lifeline test with its own income limit. "
         "It also counts programs such as CHIP and reported Medicaid coverage. "
-        "A CEAP benefit or a positive LIHEAP payment counts as energy aid."
+        "A CEAP benefit or a positive LIHEAP payment counts as energy aid. "
+        "An amount entered for housing assistance, Medicaid or CHIP counts as well."
     )
     definition_period = YEAR
     defined_for = StateCode.TX
@@ -23,10 +24,12 @@ class tx_lifeline_eligible(Variable):
         texas_program = any_month(
             spm_unit, period, p.states.tx.uct.lifeline.categorical_eligibility
         )
-        # The calculated LIHEAP total already includes Texas CEAP.
-        if has_input_for_period(spm_unit.simulation, "liheap", period):
-            liheap = spm_unit("liheap", period).astype(np.float64)
-            texas_program = texas_program | (np.rint(liheap * 100) > 0)
+        # An amount entered for one of these programs counts too. The calculated LIHEAP
+        # total already includes Texas CEAP.
+        for program in ("liheap", "housing_assistance", "medicaid", "chip"):
+            if has_input_for_period(spm_unit.simulation, program, period):
+                amount = add(spm_unit, period, [program]).astype(np.float64)
+                texas_program = texas_program | (np.rint(amount * 100) > 0)
         # The Texas list also has the "National School Lunch Program -- Free
         # Lunch Program". free_school_meals holds two other kinds of free meals:
         # those of the pandemic waivers, which approved no child for free lunch,
