@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     caretaker_relative,
+    meets_status_test,
     outside_minor_parent_application,
     parent_or_stepparent,
     receives_ssi,
@@ -33,7 +34,7 @@ class ar_tea_unit_member(Variable):
         p = parameters(period).gov.states.ar.dhs.tea
         age_limit = p.eligibility.child_age_limit
         ssi = p.payment_standard.excludes_ssi_recipients & receives_ssi(person, period)
-        can_join = ~ssi & person("ar_tea_immigration_status_eligible", period)
+        can_join = ~ssi & meets_status_test(person, period)
         child = person("ar_tea_qualifying_child", period)
         adult_member = can_join & (
             parent_or_stepparent(person, period, p.eligibility)

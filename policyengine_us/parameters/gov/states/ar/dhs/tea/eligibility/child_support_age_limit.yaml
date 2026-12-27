@@ -1,0 +1,15 @@
+description: Arkansas lets a parent's duty to pay child support last until a child is this old, so support that a parent on Supplemental Security Income receives can be for a child below this age under the Transitional Employment Assistance program.
+
+# The duty ends at 18, or for a child who is still in high school at graduation or "the end
+# of the school year after the child reaches nineteen (19) years of age". That is before the
+# 20th birthday. The act shows the older text too, and its ages are the same.
+values:
+  1997-07-01: 20
+
+metadata:
+  unit: year
+  period: year
+  label: Arkansas TEA age limit for a possible receiver of child support
+  reference:
+    - title: Act 927 of 2021, section 13, Ark. Code § 9-14-237(a)(1), Expiration of child support obligation
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2021R%2FPublic%2FACT927.pdf#page=14

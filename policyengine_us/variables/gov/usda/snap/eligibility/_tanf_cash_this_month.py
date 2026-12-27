@@ -8,7 +8,9 @@ def grant_is_known_by_month(spm_unit, period, parameters):
     """Whether TANF cash is Arkansas's calculated grant, which goes by month.
 
     Where the entries fit another TEA family too, the grant can be wrong in some months,
-    so its yearly amount and status count.
+    so its yearly amount and status count. They would carry the grant of somebody who
+    qualifies only from March, under a new federal law, back to January. So the months
+    count then, except in a home with two families.
     """
     arkansas = spm_unit.household("state_code_str", period) == "AR"
     if not arkansas.any():
@@ -16,7 +18,32 @@ def grant_is_known_by_month(spm_unit, period, parameters):
     yearly_entries = {"tanf", "tanf_if_takes_up", "is_tanf_recipient_paid_or_withheld"}
     if _payment_decides(spm_unit, period.this_year, yearly_entries, parameters):
         return np.zeros_like(arkansas)
-    return arkansas & ~spm_unit("ar_tea_family_is_unclear", period)
+    unclear = spm_unit("ar_tea_family_is_unclear", period)
+    if unclear.any():
+        year = period.this_year
+        months = year.get_subperiods(MONTH)
+        person = spm_unit.members
+        joins_later = spm_unit.any(
+            person("ar_tea_immigration_status_eligible", months[0])
+            != person("ar_tea_immigration_status_eligible", months[-1])
+        )
+        other_family = spm_unit("ar_tea_has_other_family", year)
+        unclear = unclear & (other_family | ~joins_later)
+    return arkansas & ~unclear
+
+
+def tea_unit_is_known(spm_unit, period):
+    """Whether an Arkansas SPM unit shows who receives its TEA grant.
+
+    It needs a qualifying child and no second family. The TEA rules that the model has
+    start in July 1997.
+    """
+    arkansas = spm_unit.household("state_code_str", period) == "AR"
+    if not arkansas.any() or period.start < (1997, 7, 1):
+        return np.zeros_like(arkansas)
+    has_child = spm_unit.any(spm_unit.members("ar_tea_qualifying_child", period))
+    other_family = spm_unit("ar_tea_has_other_family", period.this_year)
+    return arkansas & has_child & ~other_family
 
 
 def tanf_cash_this_month(spm_unit, period, parameters):

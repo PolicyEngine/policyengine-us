@@ -307,3 +307,41 @@
       home: {members: [parent, child], state_code: AR}
   output:
     ar_tea_resources_eligible: true
+
+# $0 is within $3,000.
+- name: A parent and a child without savings pass the resource test in 2008
+  period: 2008-01
+  input:
+    people:
+      parent: {age: 36}
+      child: {age: 8}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_resources_eligible: true
+
+# $0 is within $3,000.
+- name: A parent and a child without savings pass the resource test in 2009
+  period: 2009-01
+  input:
+    people:
+      parent: {age: 36}
+      child: {age: 8}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_resources_eligible: true

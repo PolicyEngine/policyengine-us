@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     tanf_cash_this_month,
+    tea_unit_is_known,
 )
 
 
@@ -23,13 +24,13 @@ class is_snap_resource_excluded_person(Variable):
         # is the exception: its calculated grant counts only in the months that have
         # one, and somebody outside the TEA unit receives nothing. Entered TANF
         # counts for everybody in a month without a qualifying child, because
-        # nothing shows whom it covers.
+        # nothing shows whom it covers. So does TEA in a home with two families.
         spm_unit = person.spm_unit
         unit_receives_tanf = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
-        unit_is_known = (
-            spm_unit.household("state_code_str", period) == "AR"
-        ) & spm_unit.any(person("ar_tea_qualifying_child", period))
+        unit_is_known = tea_unit_is_known(spm_unit, period)
+        if not unit_is_known.any():
+            return receives_ssi | unit_receives_tanf
         in_tanf_unit = ~unit_is_known | person("ar_tea_unit_member", period)
         return receives_ssi | (unit_receives_tanf & in_tanf_unit)

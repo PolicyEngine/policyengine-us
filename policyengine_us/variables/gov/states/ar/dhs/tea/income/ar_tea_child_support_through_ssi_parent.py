@@ -13,10 +13,10 @@ class ar_tea_child_support_through_ssi_parent(Variable):
     documentation = (
         "A parent on SSI is outside the assistance unit, and the parent's own income "
         "doesn't count. Child support is for the children, so the part for a child in "
-        "the unit counts as that child's income. When a child of that parent under 18 "
-        "is outside the unit, for example because of SSI, the entry doesn't show whose "
-        "support it is, and it doesn't count. Enter each child's support on the child "
-        "then."
+        "the unit counts as that child's income. When it can also be for somebody outside "
+        "the unit, such as a child on SSI or a son or daughter of 18 or 19, the entry "
+        "doesn't show whose support it is, and it doesn't count. Enter each child's "
+        "support on the child then."
     )
     defined_for = "ar_tea_qualifying_child"
     reference = (

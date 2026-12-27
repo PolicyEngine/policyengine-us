@@ -1,9 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     lives_with_parent_or_relative,
+    meets_status_test,
+    of_child_age,
     outside_minor_parent_application,
     receives_ssi,
-    under_age_limit,
 )
 
 
@@ -29,18 +30,10 @@ class ar_tea_qualifying_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ar.dhs.tea.eligibility
-        turns_age_limit = (
-            person.spm_unit("is_tanf_enrolled", period)
-            & (person("age_in_month", period) >= p.child_age_limit)
-            & under_age_limit(person, period.last_month, p.child_age_limit)
-        )
-        age_eligible = (
-            under_age_limit(person, period, p.child_age_limit) | turns_age_limit
-        )
         return (
-            age_eligible
+            of_child_age(person, period, p)
             & lives_with_parent_or_relative(person, period, p)
-            & person("ar_tea_immigration_status_eligible", period)
+            & meets_status_test(person, period)
             & ~receives_ssi(person, period)
             & ~outside_minor_parent_application(person, period)
         )

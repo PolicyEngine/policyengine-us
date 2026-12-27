@@ -10,7 +10,8 @@ class ar_tea_may_be_unshown_parent(Variable):
     label = "May be a parent of an Arkansas TEA child without the entries showing it"
     documentation = (
         "Somebody outside the assistance unit who is old enough to be the parent whom a "
-        "child's parent ids leave out. A parent would belong to the unit. Both ids of "
+        "child's parent ids leave out. Anybody older than the child is, who reports an own "
+        "child that nothing else shows. A parent would belong to the unit. Both ids of "
         "the child settle it."
     )
     definition_period = MONTH

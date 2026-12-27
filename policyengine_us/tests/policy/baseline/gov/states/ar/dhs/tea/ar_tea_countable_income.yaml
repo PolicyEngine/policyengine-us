@@ -732,3 +732,271 @@
       home: {members: [mother, father, child, child_on_ssi], state_code: AR}
   output:
     ar_tea: 0
+
+# In Arkansas support can go on until the end of the school year after the 19th birthday (Ark. Code § 9-14-237(a)(1)). The entry
+# doesn't show whether the $300 is for the child or for the son of 18, who isn't in the unit. So it doesn't count: $81.
+- name: Support entered on a parent on SSI can be for a son of 18
+  period: 2022-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2022: true}, own_children_in_household: 2, child_support_received: {2022: 3_600}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 18, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# The son isn't in the unit, and his income doesn't count: $81.
+- name: The support is entered on the son of 18
+  period: 2022-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2022: true}, own_children_in_household: 2}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 18, person_id: 3, parent_1_id: 1, child_support_received: {2022: 3_600}}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# $3,600 / 12 = $300 is above the limit of $223.
+- name: The support is entered on the child of 8 beside a son of 18
+  period: 2022-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2022: true}, own_children_in_household: 2}
+      child: {age: 8, person_id: 2, parent_1_id: 1, child_support_received: {2022: 3_600}}
+      other: {age: 18, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 300
+    ar_tea: 0
+
+# The same for a son of 19: $81.
+- name: Support entered on a parent on SSI can be for a son of 19
+  period: 2022-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2022: true}, own_children_in_household: 2, child_support_received: {2022: 3_600}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 19, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# At 20 the support has ended. So the $300 is for the child, and it is above $223.
+- name: Support entered on a parent on SSI is not for a son of 20
+  period: 2022-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2022: true}, own_children_in_household: 2, child_support_received: {2022: 3_600}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 20, person_id: 3, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 300
+    ar_tea: 0
+
+# Nothing says how many children the parent has, and the student has no ids. So the $600 can be for the student: $81.
+- name: Support entered on a parent on SSI can be for a student of 18 who files alone
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2024: true}, child_support_received: {2024: 7_200}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 18, person_id: 3}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# The child of 6 is on SSI, and an id is left out that can name the parent. So the $600 can be for that child: $81.
+- name: Support entered on a parent on SSI can be for a child on SSI with one id
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2024: true}, child_support_received: {2024: 7_200}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 6, person_id: 3, receives_ssi: {2024: true}, parent_1_id: 99}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# The same with a child of 5 on SSI who has no ids: $81.
+- name: Support entered on a parent on SSI can be for a child on SSI without ids
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2024: true}, child_support_received: {2024: 7_200}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 5, person_id: 3, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# The support is for the child on SSI, whose income doesn't count: $81.
+- name: The support is entered on the child on SSI with one id
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2024: true}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 6, person_id: 3, receives_ssi: {2024: true}, parent_1_id: 99, child_support_received: {2024: 7_200}}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# $7,200 / 12 = $600 is above $513.
+- name: The support is entered on the child beside a child on SSI with one id
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2024: true}}
+      child: {age: 8, person_id: 2, parent_1_id: 1, child_support_received: {2024: 7_200}}
+      other: {age: 6, person_id: 3, receives_ssi: {2024: true}, parent_1_id: 99}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 600
+    ar_tea: 0
+
+# The parent reports one own child, and an id shows that it is the child of 8. $600 is above $513.
+- name: Support entered on a parent on SSI whose one own child has an id
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, receives_ssi: {2024: true}, own_children_in_household: 1, child_support_received: {2024: 7_200}}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      other: {age: 6, person_id: 3, receives_ssi: {2024: true}, parent_1_id: 99}
+    tax_units:
+      t1: {members: [parent, child, other]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [other]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 600
+    ar_tea: 0
+
+# If the $300 is for the son, the husband and the child get $162. If it is for the child of 8, they get nothing. The entry fits
+# both, so it doesn't count.
+- name: Support entered on a mother on SSI with a husband can be for her son of 18
+  period: 2022-01
+  input:
+    people:
+      mother: {age: 40, person_id: 1, own_children_in_household: 2, receives_ssi: {2022: true}, child_support_received: {2022: 3_600}}
+      husband: {age: 42, person_id: 2, own_children_in_household: 1}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      son: {age: 18, person_id: 4, parent_1_id: 1, parent_2_id: 91}
+    tax_units:
+      t1: {members: [mother, husband, child, son]}
+    marital_units:
+      m1: {members: [mother, husband]}
+      m2: {members: [child]}
+      m3: {members: [son]}
+    spm_units:
+      unit: {members: [mother, husband, child, son]}
+    households:
+      home: {members: [mother, husband, child, son], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
