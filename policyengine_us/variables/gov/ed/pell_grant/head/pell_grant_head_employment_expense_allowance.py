@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    from_income_year,
+    worksheet_step,
+)
 
 
 class pell_grant_head_employment_expense_allowance(Variable):
@@ -26,7 +29,9 @@ class pell_grant_head_employment_expense_allowance(Variable):
         earnings = from_income_year(
             person, period, lambda year: person.tax_unit("tax_unit_earned_income", year)
         )
-        allowance = min_(max_(0, earnings) * p.rate, p.cap)
+        allowance = min_(
+            worksheet_step(person, period, max_(0, earnings) * p.rate), p.cap
+        )
         formula = person("pell_grant_formula", period)
         married = person.tax_unit("tax_unit_married", period)
         unmarried_formula_b = (formula == formula.possible_values.B) & ~married

@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.ececd.ccap.nm_ccap_provider_type import (
     NMCCAPProviderType,
 )
+from policyengine_us.variables.gov.states.nm.ececd.ccap.nm_ccap_age_group import (
+    NMCCAPAgeGroup,
+)
+from policyengine_us.variables.gov.states.nm.ececd.ccap.nm_ccap_service_unit import (
+    NMCCAPServiceUnit,
+)
 
 
 class nm_ccap_monthly_rate(Variable):
@@ -11,7 +17,11 @@ class nm_ccap_monthly_rate(Variable):
     definition_period = MONTH
     label = "New Mexico CCAP monthly provider reimbursement rate"
     defined_for = "nm_ccap_eligible_child"
-    reference = "https://www.nmececd.org/wp-content/uploads/2024/05/Cost-Model-Reimbursement-Rate-Flyer-English-and-Spanish-Revised-May-2024.pdf#page=2"
+    reference = (
+        "https://www.nmececd.org/wp-content/uploads/2024/05/Cost-Model-Reimbursement-Rate-Flyer-English-and-Spanish-Revised-May-2024.pdf#page=2",
+        "https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=18",
+        "https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=20",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nm.ececd.ccap
@@ -46,6 +56,18 @@ class nm_ccap_monthly_rate(Variable):
         )
         # Part-time service units pay a fraction of the full-time rate.
         applicable_rate = full_time_rate * rates.service_unit_fraction[service_unit]
+        # The model backfills the first published amounts into earlier months.
+        # Use the schedule's effective date to preserve the earlier fractions.
+        if rates.published_part_time_rates:
+            part_time = rates.family_home_preschool_part_time
+            use_published_rate = (
+                (provider_type == types.FAMILY_HOME)
+                & (age_group == NMCCAPAgeGroup.PRESCHOOL)
+                & (service_unit != NMCCAPServiceUnit.FULL_TIME)
+            )
+            applicable_rate = where(
+                use_published_rate, part_time[focus_level], applicable_rate
+            )
         # Non-traditional-hours differential adds a share of the applicable rate.
         non_traditional_hours = person("nm_ccap_non_traditional_hours", period)
         supplement_rate = p.supplements.non_traditional_hours.calc(

@@ -629,3 +629,32 @@
     snap_unearned_income:
       2022-04: 1_007.33
       2022-05: 1_007.33
+
+- name: SNAP counts half of the one-person RCA grant of a refugee with a citizen spouse.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        weekly_snap_work_program_hours: {2026: 20}
+      other:
+        age: {2026: 42}
+        immigration_status: {2026: CITIZEN}
+        weekly_snap_work_program_hours: {2026: 20}
+    spm_units:
+      unit:
+        members: [recipient, other]
+    households:
+      home:
+        members: [recipient, other]
+        state_code: {2026: WA}
+  output:
+    # Only the refugee gets RCA, so the grant is the standard for one person.
+    wa_rca: 450
+    # One of two SNAP household members is eligible. Count $450 × 1/2 = $225.
+    snap_unearned_income: 225
+    # $306 - 30% of ($225 - $217), rounded up to $3.
+    snap: 303
