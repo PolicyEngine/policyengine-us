@@ -223,18 +223,23 @@ FROM_2024 = {
 }
 
 
-def _amounts(*people):
-    """Each target for ``people``, who live in one home."""
+def _amounts(*people, **options):
+    """Each target for ``people``, who live in one home. An entry is for the
+    scoring year, or a dictionary with the years it is for."""
     from policyengine_us import Simulation
 
     simulation = Simulation(
         situation={
             "people": {
-                f"p{i}": {name: {SCORING_YEAR: value} for name, value in person.items()}
+                f"p{i}": {
+                    name: value if isinstance(value, dict) else {SCORING_YEAR: value}
+                    for name, value in person.items()
+                }
                 for i, person in enumerate(people)
             },
             "households": {"h": {"members": [f"p{i}" for i in range(len(people))]}},
-        }
+        },
+        **options,
     )
     return {
         name: np.asarray(simulation.calculate(name, SCORING_YEAR)) for name in TARGETS
@@ -308,3 +313,105 @@ def test_a_home_with_every_blank_entry_at_its_default_is_calculated():
     )
     assert blank[0] > 0
     np.testing.assert_array_equal(stored, blank)
+
+
+@pytest.mark.parametrize("calendar", ("at their defaults", "with years"))
+def test_blank_data_years_beside_calendar_inputs_pay_the_entered_benefit(calendar):
+    """The benefit entered for the scoring year is paid as entered: with nothing
+    else stored, and with zeros in the data-year inputs beside a birth year and
+    the calendar years the levers read. No lever is on, so each factor is 1:
+    20,000 x 1 = 20,000. A 70-year-old in 2029 was born in 2029 - 70 = 1959 and
+    reached 62 in 1959 + 62 = 2021."""
+    from policyengine_us.tools.social_security.data_year_projection import (
+        CALENDAR_YEAR_INPUTS,
+    )
+
+    years = {name: 0 for name in CALENDAR_YEAR_INPUTS}
+    if calendar == "with years":
+        years |= {
+            "social_security_retirement_worker_eligibility_year": 2021,
+            "social_security_retirement_entitlement_year": 2025,
+            "social_security_retirement_first_cola_year": 2025,
+        }
+    amounts = _amounts({**RETIREE, "birth_year": 1959, **years, **ZEROS})
+    _assert_same(amounts, _amounts(RETIREE))
+    for name in TARGETS:
+        assert amounts[name].tolist() == [20_000], name
+
+
+@pytest.mark.parametrize("scoring_year", ("blank", "zero"))
+@pytest.mark.parametrize(
+    "name, value",
+    (
+        ("social_security_retirement_data_year", 2024),
+        ("social_security_retirement_data_year_reported", 20_000),
+        ("social_security_retirement_data_year_age", 65),
+    ),
+)
+def test_a_value_stored_for_another_year_only_is_checked(name, value, scoring_year):
+    """One data-year input holds something for the year before the scoring year
+    only. The birth year beside it is still refused, whether the scoring year's
+    entries are blank or zero."""
+    from policyengine_us.tools.social_security.data_year_projection import (
+        Stage1InputError,
+    )
+
+    person = {**RETIREE, "birth_year": 1959}
+    if scoring_year == "zero":
+        person |= {zero: {SCORING_YEAR: 0} for zero in ZEROS}
+    person[name] = {**person.get(name, {}), SCORING_YEAR - 1: value}
+    with pytest.raises(Stage1InputError, match="this simulation stores birth_year"):
+        _amounts(person)
+
+
+def test_stored_defaults_leave_the_projection_unchanged():
+    """With the projection on, a data-year input stored at its default pays the
+    same as one left blank, to the cent.
+
+    20,000 a year from 2024, at age 70 in 2024 and in 2029, so the record
+    reaches 62 in 2016 and in 2021 (42 USC 415):
+
+    COLAs from December 2016 to December 2023: 1.003 x 1.02 x 1.028 x 1.016 x
+        1.013 x 1.059 x 1.087 x 1.032 = 1.285886
+    PIA in 2024: 20,000 / 12 / 1.285886 = 1,296.12
+    AIME in 2024: 856 + (1,296.12 - 0.9 x 856) / 0.32 = 2,498.88
+    AIME in 2029: 2,498.88 x 54,099.99 / 46,481.52 = 2,908.46
+    PIA in 2029: 0.9 x 996 + 0.32 x (2,908.46 - 996) = 1,508.39
+    COLAs from December 2021 to December 2028: 1.059 x 1.087 x 1.032 x 1.025 x
+        1.028 x 1.036 x 1.025 x 1.023 = 1.359820
+    Benefit in 2029: 12 x 1,508.39 x 1.359820 = 24,613.62
+
+    The claiming factor is 1 in both years, since the record claims at its full
+    retirement age. A survivor benefit of 12,000 isn't projected."""
+    from policyengine_core.reforms import Reform
+
+    from policyengine_us.system import CountryTaxBenefitSystem, system
+
+    switch = Reform.from_dict(
+        {
+            "gov.simulation.project_reported_social_security_retirement": {
+                "2024-01-01.2100-12-31": True
+            }
+        },
+        country_id="us",
+    )
+    if system.can_derive_reform_systems():
+        switched = system.derive_reform_system(switch)
+    else:
+        switched = CountryTaxBenefitSystem(reform=switch)
+
+    def paid(*people):
+        amounts = _amounts(*people, tax_benefit_system=switched)
+        return {name: amounts[name].round(2).tolist() for name in TARGETS}
+
+    projected = {name: value for name, value in FROM_2024.items() if value}
+    projected["age"] = 70
+    survivor = {"age": 70, "social_security_survivors": 12_000}
+    blank = paid(projected, survivor)
+    assert paid({**ZEROS, **projected}, {**survivor, **ZEROS}) == blank
+    assert blank["social_security_retirement"] == pytest.approx(
+        [24_613.62, 0], abs=0.01
+    )
+    assert blank["social_security"] == pytest.approx([24_613.62, 12_000], abs=0.01)
+    assert paid({**survivor, **ZEROS}) == paid(survivor)
+    assert paid(survivor)["social_security"] == [12_000]
