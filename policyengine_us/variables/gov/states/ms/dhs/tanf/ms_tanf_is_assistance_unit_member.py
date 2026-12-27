@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_case_is_unsettled import (
+    split_couple,
+)
 
 
 class ms_tanf_is_assistance_unit_member(Variable):
@@ -7,7 +10,9 @@ class ms_tanf_is_assistance_unit_member(Variable):
     label = "Mississippi TANF assistance unit member"
     documentation = (
         "Monthly case membership. By default, a family member who is a citizen "
-        "or qualified noncitizen and doesn't receive SSI. If "
+        "or qualified noncitizen and doesn't receive SSI. A stepparent with "
+        "nothing to deem is excluded when the revised grant falls below the "
+        "lawful payment and the earlier grant exceeds it. If "
         "ms_tanf_case_is_unsettled is true, it is every relative who is a citizen "
         "or qualified noncitizen, also on SSI. Set is_related_to_head_or_spouse by "
         "Mississippi's own list of relatives. An entry for one person sets "
@@ -30,10 +35,12 @@ class ms_tanf_is_assistance_unit_member(Variable):
 
     def formula_2015(person, period, parameters):
         year = period.this_year
+        _, excluded_step = split_couple(person, period, parameters)
         counts = where(
             person.spm_unit("ms_tanf_case_is_unsettled", period),
             person("is_related_to_head_or_spouse", year),
             person("ms_tanf_is_family_member", period)
-            & ~person("ms_tanf_receives_ssi", period),
+            & ~person("ms_tanf_receives_ssi", period)
+            & ~excluded_step,
         )
         return counts & person("is_citizen_or_legal_immigrant", year)

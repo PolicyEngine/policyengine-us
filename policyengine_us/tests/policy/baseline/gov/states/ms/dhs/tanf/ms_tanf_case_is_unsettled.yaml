@@ -1892,7 +1892,127 @@
     ms_tanf_case_is_unsettled: [true, true, false, true]
     ms_tanf: [241, 284, 236, 284]
 
-- name: A stepparent with income keeps everybody in the case.
+- name: Compare payable amounts for a child with a stepparent and a mother on SSI.
+  period: 2017-01
+  input:
+    people:
+      h1_mother: {age: 35, person_id: 1, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2376}
+      h1_stepfather: {age: 37, person_id: 2, is_related_to_head_or_spouse: true, employment_income_before_lsr: 1992}
+      h1_child: {age: 6, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+    marital_units:
+      h1_mother: {members: [h1_mother, h1_stepfather]}
+      h1_child: {members: [h1_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_stepfather, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], state_code: MS}
+  output:
+    # The child's maximum is $110. With both adults, floor(0.60 * ($368 - $108 - $76)) = $110.
+    ms_tanf: 110
+
+- name: Compare payable amounts for a child with a stepparent and a mother on SSI.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 35, person_id: 1, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580}
+      h1_stepfather: {age: 37, person_id: 2, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h1_child: {age: 6, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+      h2_mother: {age: 35, person_id: 6, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h2_stepfather: {age: 37, person_id: 7, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2531.88}
+      h2_child: {age: 6, person_id: 8, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 6, parent_2_id: 99}
+      h3_mother: {age: 35, person_id: 11, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h3_stepfather: {age: 37, person_id: 12, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2532}
+      h3_child: {age: 6, person_id: 13, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 99}
+      h4_mother: {age: 35, person_id: 16, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h4_stepfather: {age: 37, person_id: 17, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2532.12}
+      h4_child: {age: 6, person_id: 18, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 16, parent_2_id: 99}
+      h5_mother: {age: 35, person_id: 21, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h5_stepfather: {age: 37, person_id: 22, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h5_child: {age: 6, person_id: 23, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 99}
+      h6_mother: {age: 35, person_id: 26, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h6_stepfather: {age: 37, person_id: 27, is_related_to_head_or_spouse: true, employment_income_before_lsr: 3360}
+      h6_child: {age: 6, person_id: 28, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 26, parent_2_id: 99}
+      h7_mother: {age: 35, person_id: 31, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580}
+      h7_stepfather: {age: 37, person_id: 32, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h7_child: {age: 6, person_id: 33, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 31, parent_2_id: 99, child_support_received: 3600}
+      h8_mother: {age: 35, person_id: 36, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580, child_support_received: 3600}
+      h8_stepfather: {age: 37, person_id: 37, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h8_child: {age: 6, person_id: 38, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 36, parent_2_id: 99}
+    marital_units:
+      h1_mother: {members: [h1_mother, h1_stepfather]}
+      h1_child: {members: [h1_child]}
+      h2_mother: {members: [h2_mother, h2_stepfather]}
+      h2_child: {members: [h2_child]}
+      h3_mother: {members: [h3_mother, h3_stepfather]}
+      h3_child: {members: [h3_child]}
+      h4_mother: {members: [h4_mother, h4_stepfather]}
+      h4_child: {members: [h4_child]}
+      h5_mother: {members: [h5_mother, h5_stepfather]}
+      h5_child: {members: [h5_child]}
+      h6_mother: {members: [h6_mother, h6_stepfather]}
+      h6_child: {members: [h6_child]}
+      h7_mother: {members: [h7_mother, h7_stepfather]}
+      h7_child: {members: [h7_child]}
+      h8_mother: {members: [h8_mother, h8_stepfather]}
+      h8_child: {members: [h8_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_stepfather, h1_child]}
+      h2_0: {members: [h2_mother, h2_stepfather, h2_child]}
+      h3_0: {members: [h3_mother, h3_stepfather, h3_child]}
+      h4_0: {members: [h4_mother, h4_stepfather, h4_child]}
+      h5_0: {members: [h5_mother, h5_stepfather, h5_child]}
+      h6_0: {members: [h6_mother, h6_stepfather, h6_child]}
+      h7_0: {members: [h7_mother, h7_stepfather, h7_child]}
+      h8_0: {members: [h8_mother, h8_stepfather, h8_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_stepfather, h2_child], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_stepfather, h3_child], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_stepfather, h4_child], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_stepfather, h5_child], spm_unit_cash_assets: 0}
+      h6: {members: [h6_mother, h6_stepfather, h6_child], spm_unit_cash_assets: 0}
+      h7: {members: [h7_mother, h7_stepfather, h7_child], spm_unit_cash_assets: 0}
+      h8: {members: [h8_mother, h8_stepfather, h8_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_stepfather, h2_child], state_code: MS}
+      h3: {members: [h3_mother, h3_stepfather, h3_child], state_code: MS}
+      h4: {members: [h4_mother, h4_stepfather, h4_child], state_code: MS}
+      h5: {members: [h5_mother, h5_stepfather, h5_child], state_code: MS}
+      h6: {members: [h6_mother, h6_stepfather, h6_child], state_code: MS}
+      h7: {members: [h7_mother, h7_stepfather, h7_child], state_code: MS}
+      h8: {members: [h8_mother, h8_stepfather, h8_child], state_code: MS}
+  output:
+    # The one-person maximum is $200. With no wages for the mother, the
+    # two-person grant falls through $200 before the three-person grant.
+    # With $300 support, $22 is nearer to floor(0.60 * ($339 - $300)) = $23 than $20.
+    ms_tanf: [200, 203, 203, 203, 202, 200, 22, 22]
+
+- name: The minimum payment applies before comparing a stepparent's grants.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 35, person_id: 1, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580}
+      h1_stepfather: {age: 37, person_id: 2, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h1_child: {age: 6, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99, child_support_received: 3840}
+    marital_units:
+      h1_mother: {members: [h1_mother, h1_stepfather]}
+      h1_child: {members: [h1_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_stepfather, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], state_code: MS}
+  output:
+    # Earlier: floor(0.60 * ($581 - $125 - $122 - $320)) = $8, paid as $0.
+    # Revised: floor(0.60 * ($460 - $122 - $320)) = $10, nearer the child's
+    # floor(0.60 * ($339 - $320)) = $11.
+    ms_tanf: 10
+
+- name: A stepparent can keep everybody in the case when the earlier grant is nearer.
   period: 2026-01
   input:
     people:

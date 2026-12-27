@@ -260,12 +260,12 @@
     # The husband works 24 * 52 / 12 = 104 hours a month.
     # Home 1: the child's father lives elsewhere, so the child is deprived. By law, the husband
     # isn't in the case, and the grant is $236 for the mother and the child (page 263 of the
-    # PDF). The model counts him. With him, leaving out the daughter raises the grant above
-    # that. So the case is open, and her $1,250 - $90 is above the $702 need for four.
+    # PDF). Without the grown daughter, min($260, floor(0.60 * ($581 - $121)))
+    # = $260, nearer to $236 than $0 with her $1,250 - $90 of earnings.
     # Home 2: the ids name him as a parent, and both parents can work. So the grown
     # daughter stays in the case, and her $1,250 - $90 is above the $702 need for four.
     ms_tanf_is_deprived_of_parental_support: [true, true, true, true, true, true, true, false]
-    ms_tanf: [0, 0]
+    ms_tanf: [260, 0]
 
 - name: The main earner of two unmarried parents must work less than 100 hours a month.
   period: 2026-01

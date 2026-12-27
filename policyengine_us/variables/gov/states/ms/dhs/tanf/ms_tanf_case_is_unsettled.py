@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._need_standard import (
+    need_standard,
+)
+from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
+    drop_cents,
+    is_at_most,
+)
 from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
     is_under_age_limit,
 )
@@ -197,9 +204,8 @@ def is_one_of_two_sets(person, period):
 def income_above_need(person, period, parameters):
     """A person's countable income less the need the person adds.
 
-    Above 0, leaving the person out raises the grant. Otherwise it lowers the grant or
-    leaves it as it is. Child support that is entered on a parent, but is for a child,
-    isn't the parent's income. It counts with or without the parent.
+    This measures unmet need before payment limits. Support entered
+    on a parent for a child counts with or without the parent.
     """
     p = parameters(period).gov.states.ms.dhs.tanf
     earned = person("tanf_gross_earned_income", period)
@@ -215,26 +221,85 @@ def income_above_need(person, period, parameters):
     )
 
 
-def is_split_couple(person, period, parameters):
-    """A parent whose husband or wife isn't in the same case by the manual.
+def payable_grant(size, gross, net, period, parameters):
+    """Apply the same limits as ms_tanf without reading the resulting case."""
+    p = parameters(period).gov.states.ms.dhs.tanf
+    need = need_standard(size, p.need_standard).astype(np.float64)
+    limit = drop_cents(need * p.income.gross_income_limit_rate, need)
+    schedule = p.payment_standard
+    maximum = (
+        schedule.first_person
+        + (size >= 2) * schedule.second_person
+        + max_(size - 2, 0) * schedule.additional_person
+    )
+    grant = drop_cents((need - net) * p.unmet_need_rate, need)
+    # Until the need table changed, only families at the old maximum
+    # received the April 2021 increase (see ms_tanf).
+    if "2021-04-01" <= str(period.start) < "2024-12-01":
+        old = parameters("2021-03-01").gov.states.ms.dhs.tanf.payment_standard
+        increase = schedule.first_person - old.first_person
+        grant = where(grant >= maximum - increase, maximum, grant)
+    payable = min_(grant, maximum)
+    return where(
+        (size > 0) & is_at_most(gross, limit) & (payable >= p.minimum_payment),
+        payable,
+        0,
+    )
 
-    The couple has no common child under 18 here, and the ids of a child name only one
-    of the two. If both have children, the manual makes two cases (PDF page 457), and
-    the model makes one, which pays less. That is right only if one parent and this
-    parent's children are all left out. Otherwise the husband or wife is a stepparent.
-    The manual leaves a stepparent out (PDF page 263), and the model doesn't. So the
-    grant is too low if the stepparent's income is above the need the stepparent adds,
-    and too high if it isn't, or if nobody else is in the case.
 
-    With a stepparent, the case is open unless leaving others out, for example for SSI,
-    moves the grant toward the one by law.
+def stepparent_grants(person, period, parameters, related, belongs, step):
+    """Compare the earlier and revised budgets with the manual's budget."""
+    p = parameters(period).gov.states.ms.dhs.tanf
+    unit = person.spm_unit
+    earned = person("tanf_gross_earned_income", period).astype(np.float64)
+    unearned = person("tanf_gross_unearned_income", period).astype(np.float64)
+    support = person("child_support_received", period)
+    on_child, for_case, _ = whom_child_support_can_be_for(person, period, belongs)
+    # A parent's support for an included child counts even when SSI
+    # excludes the parent. Never deem that support a second time.
+    child_money = where(~on_child & for_case, support, 0)
+    net = max_(earned - p.income.deductions.work_expense, 0) + unearned
+    own_need = p.need_standard.amount["1"]
+    deemed = unit.sum(where(step, max_(net - child_money - own_need, 0), 0))
+
+    def grant(members, extra):
+        other = unit.sum(where(~members, child_money, 0)) + extra
+        gross = unit.sum(where(members, earned + unearned, 0)) + other
+        countable = unit.sum(where(members, net, 0)) + other
+        return payable_grant(
+            unit.sum(members).astype(int), gross, countable, period, parameters
+        )
+
+    earlier = grant(related, 0)
+    revised = grant(belongs, 0)
+    lawful = grant(belongs & ~step, deemed)
+    # If the revised grant falls below the legal payment before the old
+    # one does, switching to the nearer estimate can raise aid as pay rises.
+    # With nothing to deem, excluding the stepparent pays the exact amount.
+    exclude = (revised < lawful) & (lawful < earlier) & (deemed == 0)
+    uncertain = unit.any(
+        related & ~person("is_citizen_or_legal_immigrant", period.this_year)
+    )
+    uncertain |= (unit("childcare_expenses", period) > 0) | unit.any(
+        person("care_expenses", period, options=[DIVIDE]) > 0
+    )
+    nearer = np.abs(earlier - lawful) < np.abs(revised - lawful)
+    return uncertain | (nearer & ~exclude), step & exclude & ~uncertain
+
+
+def split_couple(person, period, parameters):
+    """Return the fallback cases and stepparents left out of a settled case.
+
+    A couple with children of their own and no common child can have two
+    cases (PDF page 457). Combining them can pay more or less. Otherwise
+    compare payments with the stepparent's income above their own need
+    (pages 263 and 474-476).
     """
     year = period.this_year
     related = person("is_related_to_head_or_spouse", year)
     under_18 = related & person("ms_tanf_meets_child_age_limit", period)
     first, second = co_resident_parent_indices(person, year)
     spouse = person("ssi_co_resident_spouse_index", year)
-    above_need = income_above_need(person, period, parameters)
     belongs = person("ms_tanf_is_family_member", period) & ~person(
         "ms_tanf_receives_ssi", period
     )
@@ -249,19 +314,15 @@ def is_split_couple(person, period, parameters):
     )
     # The parent, or a child of the parent, counts.
     set_counts = counts | (linked_child_count(person, year, under_18 & counts) > 0)
-    left_out = related & ~belongs
-    raises_grant = person.spm_unit.sum(where(left_out, above_need, 0)) > 0
-    is_too_low = set_counts & (above_need[spouse] > 0)
-    return (
-        has_child
-        & (spouse >= 0)
-        & ~has_common_child
-        & where(
-            has_child[spouse],
-            set_counts & set_counts[spouse],
-            counts[spouse] & (is_too_low != raises_grant),
-        )
+    parent = has_child & (spouse >= 0) & ~has_common_child
+    two_cases = parent & has_child[spouse] & set_counts & set_counts[spouse]
+    step = (spouse >= 0) & parent[spouse] & ~has_child & counts
+    if not np.any(step):
+        return two_cases, step
+    keep_earlier, exclude = stepparent_grants(
+        person, period, parameters, related, belongs, step
     )
+    return two_cases | (step & keep_earlier), exclude
 
 
 def lacks_an_adult(person, period, parameters):
@@ -337,11 +398,10 @@ class ms_tanf_case_is_unsettled(Variable):
         "have different parents here, because the model makes one case of them and "
         "the manual makes two. That holds for a couple with a child each and no common "
         "child, too, unless one of the two and this parent's children are all left out, "
-        "for example for SSI. (5) The ids show a stepparent who counts. By law, a "
-        "stepparent isn't in the case. So the grant is too low if the stepparent's "
-        "income is above the need the stepparent adds, and too high if it isn't or if "
-        "nobody else is in the case. It is true unless leaving others out works against "
-        "that. (6) A child lives with a child on SSI and without a parent or an adult "
+        "for example for SSI. (5) The ids show a stepparent and the earlier "
+        "grant is nearer to the payment under the manual after the payment "
+        "limits, or care expenses or immigration status complicate the comparison. "
+        "(6) A child lives with a child on SSI and without a parent or an adult "
         "relative. By law, there is no grant. It is true if leaving out the child on SSI "
         "raises the grant, or if a parent under 18 lives there, too."
     )
@@ -354,6 +414,8 @@ class ms_tanf_case_is_unsettled(Variable):
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=259",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=263",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=456",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=474",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=970",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=482",
     )
 
@@ -366,6 +428,6 @@ class ms_tanf_case_is_unsettled(Variable):
             | parents_are_open(person, period, parameters)
             | work_is_open(person, period, parameters)
             | is_one_of_two_sets(person, period)
-            | is_split_couple(person, period, parameters)
+            | split_couple(person, period, parameters)[0]
             | lacks_an_adult(person, period, parameters)
         )
