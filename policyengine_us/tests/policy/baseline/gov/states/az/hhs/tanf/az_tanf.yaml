@@ -214,3 +214,139 @@
     # $287 > $174 - income exceeds payment standard
     # Benefit: max($174 - $287, 0) = $0
     az_tanf: 0
+
+- name: Monthly wages and unearned income each exceed the standard in 2008
+  period: 2008
+  input:
+    people:
+      worker:
+        age: {2008: 34}
+        own_children_in_household: {2008: 1}
+        pre_subsidy_rent: {2008: 7200}
+        tanf_gross_earned_income: {"2008-01": 600, "2008-02": 600, "2008-03": 600, "2008-04": 600, "2008-05": 600, "2008-06": 600, "2008-07": 600, "2008-08": 600, "2008-09": 600, "2008-10": 600, "2008-11": 600, "2008-12": 600}
+        tanf_gross_unearned_income: &zero2008 {"2008-01": 0, "2008-02": 0, "2008-03": 0, "2008-04": 0, "2008-05": 0, "2008-06": 0, "2008-07": 0, "2008-08": 0, "2008-09": 0, "2008-10": 0, "2008-11": 0, "2008-12": 0}
+      child: &child2008
+        age: {2008: 8}
+        tanf_gross_earned_income: *zero2008
+        tanf_gross_unearned_income: *zero2008
+      recipient:
+        age: {2008: 34}
+        own_children_in_household: {2008: 1}
+        pre_subsidy_rent: {2008: 7200}
+        tanf_gross_earned_income: *zero2008
+        tanf_gross_unearned_income: {"2008-01": 300, "2008-02": 300, "2008-03": 300, "2008-04": 300, "2008-05": 300, "2008-06": 300, "2008-07": 300, "2008-08": 300, "2008-09": 300, "2008-10": 300, "2008-11": 300, "2008-12": 300}
+      second: *child2008
+    tax_units:
+      one: {members: [worker, child]}
+      two: {members: [recipient, second]}
+    spm_units:
+      one: {members: [worker, child], childcare_expenses: {2008: 0}}
+      two: {members: [recipient, second], childcare_expenses: {2008: 0}}
+    households:
+      one: {members: [worker, child], state_code: {2008: AZ}}
+      two: {members: [recipient, second], state_code: {2008: AZ}}
+  output:
+    # ($600 − $90) × 70% = $357. Both $357 and $300 exceed $275.70.
+    az_tanf: [0, 0]
+
+- name: Monthly wages and unearned income each exceed the standard in 2009
+  period: 2009
+  input:
+    people:
+      worker:
+        age: {2009: 34}
+        own_children_in_household: {2009: 1}
+        pre_subsidy_rent: {2009: 7200}
+        tanf_gross_earned_income: {"2009-01": 600, "2009-02": 600, "2009-03": 600, "2009-04": 600, "2009-05": 600, "2009-06": 600, "2009-07": 600, "2009-08": 600, "2009-09": 600, "2009-10": 600, "2009-11": 600, "2009-12": 600}
+        tanf_gross_unearned_income: &zero2009 {"2009-01": 0, "2009-02": 0, "2009-03": 0, "2009-04": 0, "2009-05": 0, "2009-06": 0, "2009-07": 0, "2009-08": 0, "2009-09": 0, "2009-10": 0, "2009-11": 0, "2009-12": 0}
+      child: &child2009
+        age: {2009: 8}
+        tanf_gross_earned_income: *zero2009
+        tanf_gross_unearned_income: *zero2009
+      recipient:
+        age: {2009: 34}
+        own_children_in_household: {2009: 1}
+        pre_subsidy_rent: {2009: 7200}
+        tanf_gross_earned_income: *zero2009
+        tanf_gross_unearned_income: {"2009-01": 300, "2009-02": 300, "2009-03": 300, "2009-04": 300, "2009-05": 300, "2009-06": 300, "2009-07": 300, "2009-08": 300, "2009-09": 300, "2009-10": 300, "2009-11": 300, "2009-12": 300}
+      second: *child2009
+    tax_units:
+      one: {members: [worker, child]}
+      two: {members: [recipient, second]}
+    spm_units:
+      one: {members: [worker, child], childcare_expenses: {2009: 0}}
+      two: {members: [recipient, second], childcare_expenses: {2009: 0}}
+    households:
+      one: {members: [worker, child], state_code: {2009: AZ}}
+      two: {members: [recipient, second], state_code: {2009: AZ}}
+  output:
+    # ($600 − $90) × 70% = $357. Both $357 and $300 exceed $275.70.
+    az_tanf: [0, 0]
+
+- name: Monthly wages and unearned income each exceed the standard in 2010
+  period: 2010
+  input:
+    people:
+      worker:
+        age: {2010: 34}
+        own_children_in_household: {2010: 1}
+        pre_subsidy_rent: {2010: 7200}
+        tanf_gross_earned_income: {"2010-01": 600, "2010-02": 600, "2010-03": 600, "2010-04": 600, "2010-05": 600, "2010-06": 600, "2010-07": 600, "2010-08": 600, "2010-09": 600, "2010-10": 600, "2010-11": 600, "2010-12": 600}
+        tanf_gross_unearned_income: &zero2010 {"2010-01": 0, "2010-02": 0, "2010-03": 0, "2010-04": 0, "2010-05": 0, "2010-06": 0, "2010-07": 0, "2010-08": 0, "2010-09": 0, "2010-10": 0, "2010-11": 0, "2010-12": 0}
+      child: &child2010
+        age: {2010: 8}
+        tanf_gross_earned_income: *zero2010
+        tanf_gross_unearned_income: *zero2010
+      recipient:
+        age: {2010: 34}
+        own_children_in_household: {2010: 1}
+        pre_subsidy_rent: {2010: 7200}
+        tanf_gross_earned_income: *zero2010
+        tanf_gross_unearned_income: {"2010-01": 300, "2010-02": 300, "2010-03": 300, "2010-04": 300, "2010-05": 300, "2010-06": 300, "2010-07": 300, "2010-08": 300, "2010-09": 300, "2010-10": 300, "2010-11": 300, "2010-12": 300}
+      second: *child2010
+    tax_units:
+      one: {members: [worker, child]}
+      two: {members: [recipient, second]}
+    spm_units:
+      one: {members: [worker, child], childcare_expenses: {2010: 0}}
+      two: {members: [recipient, second], childcare_expenses: {2010: 0}}
+    households:
+      one: {members: [worker, child], state_code: {2010: AZ}}
+      two: {members: [recipient, second], state_code: {2010: AZ}}
+  output:
+    # ($600 − $90) × 70% = $357. Both $357 and $300 exceed $275.70.
+    az_tanf: [0, 0]
+
+- name: Monthly wages and unearned income each exceed the standard in 2011
+  period: 2011
+  input:
+    people:
+      worker:
+        age: {2011: 34}
+        own_children_in_household: {2011: 1}
+        pre_subsidy_rent: {2011: 7200}
+        tanf_gross_earned_income: {"2011-01": 600, "2011-02": 600, "2011-03": 600, "2011-04": 600, "2011-05": 600, "2011-06": 600, "2011-07": 600, "2011-08": 600, "2011-09": 600, "2011-10": 600, "2011-11": 600, "2011-12": 600}
+        tanf_gross_unearned_income: &zero2011 {"2011-01": 0, "2011-02": 0, "2011-03": 0, "2011-04": 0, "2011-05": 0, "2011-06": 0, "2011-07": 0, "2011-08": 0, "2011-09": 0, "2011-10": 0, "2011-11": 0, "2011-12": 0}
+      child: &child2011
+        age: {2011: 8}
+        tanf_gross_earned_income: *zero2011
+        tanf_gross_unearned_income: *zero2011
+      recipient:
+        age: {2011: 34}
+        own_children_in_household: {2011: 1}
+        pre_subsidy_rent: {2011: 7200}
+        tanf_gross_earned_income: *zero2011
+        tanf_gross_unearned_income: {"2011-01": 300, "2011-02": 300, "2011-03": 300, "2011-04": 300, "2011-05": 300, "2011-06": 300, "2011-07": 300, "2011-08": 300, "2011-09": 300, "2011-10": 300, "2011-11": 300, "2011-12": 300}
+      second: *child2011
+    tax_units:
+      one: {members: [worker, child]}
+      two: {members: [recipient, second]}
+    spm_units:
+      one: {members: [worker, child], childcare_expenses: {2011: 0}}
+      two: {members: [recipient, second], childcare_expenses: {2011: 0}}
+    households:
+      one: {members: [worker, child], state_code: {2011: AZ}}
+      two: {members: [recipient, second], state_code: {2011: AZ}}
+  output:
+    # ($600 − $90) × 70% = $357. Both $357 and $300 exceed $275.70.
+    az_tanf: [0, 0]

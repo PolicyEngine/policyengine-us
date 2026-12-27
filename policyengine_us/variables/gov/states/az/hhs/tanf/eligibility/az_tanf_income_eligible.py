@@ -23,22 +23,18 @@ class az_tanf_income_eligible(Variable):
         children = person("az_tanf_child_only_payment_member", period)
         if np.any(children):
             sources = parameters(period).gov.hhs.tanf.cash.income.sources
-            if getattr(sources, "earned", None) is None:
-                # Use the same historical source lists as the grant calculation.
-                sources = parameters("2010-07-01").gov.hhs.tanf.cash.income.sources
-
             # § 46-292(P)(2) tests gross income before any grant deductions.
             # Sum annual cents to avoid rounding each monthly twelfth.
             year = period.this_year
             gross_cents = np.zeros(len(children), dtype=np.float64)
             for monthly, names in (
-                ("tanf_gross_earned_income", sources.earned),
-                ("tanf_gross_unearned_income", sources.unearned),
+                ("tanf_gross_earned_income", getattr(sources, "earned", ())),
+                ("tanf_gross_unearned_income", getattr(sources, "unearned", ())),
             ):
                 reports = person.get_holder(monthly).get_input_periods(
                     person.simulation.branch_name
                 )
-                if period in reports:
+                if period in reports or not names:
                     reported = person(monthly, period).astype(np.float64)
                     gross_cents += np.rint(reported * 100) * MONTHS_IN_YEAR
                 else:

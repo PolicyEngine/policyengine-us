@@ -43,23 +43,6 @@ class az_tanf_child_only_payment_member(Variable):
         )
 
 
-class az_tanf_unearned_income_person(Variable):
-    value_type = float
-    entity = Person
-    label = "Arizona TANF unearned income per person"
-    unit = USD
-    definition_period = MONTH
-    reference = "https://www.azleg.gov/ars/46/00292.htm"
-
-    def formula(person, period, parameters):
-        sources = parameters(period).gov.hhs.tanf.cash.income.sources
-        if getattr(sources, "unearned", None) is None:
-            # R6-12-501 counts available unearned income.
-            sources = parameters("2010-07-01").gov.hhs.tanf.cash.income.sources
-            return add(person, period, sources.unearned)
-        return person("tanf_gross_unearned_income", period)
-
-
 class az_tanf_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -72,7 +55,7 @@ class az_tanf_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         children = person("az_tanf_child_only_payment_member", period)
-        unearned = person("az_tanf_unearned_income_person", period)
+        unearned = person("tanf_gross_unearned_income", period)
         counted = where(
             spm_unit.any(children),
             spm_unit.sum(unearned * children),

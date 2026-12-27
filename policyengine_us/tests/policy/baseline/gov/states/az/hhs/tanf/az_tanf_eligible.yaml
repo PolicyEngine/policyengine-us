@@ -547,6 +547,8 @@
         own_children_in_household: {1997: 1}
         pre_subsidy_rent: {1997: 7_200}
         employment_income_before_lsr: {1997: 3_600}
+        tanf_gross_earned_income: {"1997-10": 300}
+        tanf_gross_unearned_income: {"1997-10": 20}
         child_support_received: {1997: 240}
         immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {1997: 2}
@@ -554,7 +556,7 @@
         age: {1997: 5}
         immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {1997: 2}
-    spm_units: {family: {members: *lpr_members}}
+    spm_units: {family: {members: *lpr_members, childcare_expenses: {1997: 0}}}
     tax_units: {family: {members: *lpr_members}}
     households: {home: {members: *lpr_members, state_code: {1997: AZ}}}
   output:
