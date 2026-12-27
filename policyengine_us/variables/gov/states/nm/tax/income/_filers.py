@@ -7,7 +7,7 @@ from policyengine_us.model_api import *
 FIRST_YEAR = 2019
 
 
-def filers_marked_as_dependents(tax_unit, period):
+def filers_marked_as_dependents(tax_unit, period, parameters):
     """The return's filers among the members marked as dependents.
 
     The model takes heads and spouses from adults only, so it marks a minor
@@ -61,14 +61,11 @@ def filers_marked_as_dependents(tax_unit, period):
     # return keeps the model's roles too. So does the return of an adult entered
     # as a dependent beside other members. Entered roles make the filer a head,
     # whatever their age.
-    parameters = tax_unit.simulation.tax_benefit_system.parameters(period).gov.irs
+    irs = parameters(period).gov.irs
     can_be_dependent = (
         person("is_permanently_and_totally_disabled", period)
         | ~person("is_related_to_head_or_spouse", period)
-        | (
-            person("dependent_gross_income", period)
-            < parameters.income.exemption.amount
-        )
+        | (person("dependent_gross_income", period) < irs.income.exemption.amount)
     )
     oldest_can_be_dependent = (tax_unit.nb_persons() > 1) & tax_unit.any(
         oldest & can_be_dependent
@@ -118,7 +115,7 @@ def filers_marked_as_dependents(tax_unit, period):
     # 63(c)(5)), so the return is right. With other members it isn't: a
     # dependent has no dependents (IRC 152(b)(1)), and the model counts them.
     standard_deduction = tax_unit("standard_deduction", period)
-    dependent = parameters.deductions.standard.dependent
+    dependent = irs.deductions.standard.dependent
     earnings = tax_unit.sum(
         unseen * person("standard_deduction_worksheet_earned_income_person", period)
     )
@@ -186,7 +183,7 @@ def filers_marked_as_dependents(tax_unit, period):
     return named & tax_unit.project(usable), settled
 
 
-def minor_spouses_with_joint_amounts(tax_unit, period):
+def minor_spouses_with_joint_amounts(tax_unit, period, parameters):
     """Filers under 18 whose separate return is worked out with their spouse's.
 
     A separate return gets half of the child income tax credit of the joint
@@ -194,7 +191,7 @@ def minor_spouses_with_joint_amounts(tax_unit, period):
     A couple with a capital loss is left out, because a joint return nets it
     against the other spouse's gains.
     """
-    named, _ = filers_marked_as_dependents(tax_unit, period)
+    named, _ = filers_marked_as_dependents(tax_unit, period, parameters)
     person = tax_unit.members
     status = tax_unit("filing_status", period)
     separate = tax_unit.project(status == status.possible_values.SEPARATE)
@@ -209,22 +206,22 @@ def minor_spouses_with_joint_amounts(tax_unit, period):
     return named & spouses & ~marital_unit.any(tax_unit.project(loss)) & agi_entered
 
 
-def filers_not_children(tax_unit, period):
+def filers_not_children(tax_unit, period, parameters):
     """Filers marked as dependents whom no child credit may count as a child."""
-    named, settled = filers_marked_as_dependents(tax_unit, period)
+    named, settled = filers_marked_as_dependents(tax_unit, period, parameters)
     only_filers = tax_unit.sum(named) == tax_unit("tax_unit_dependents", period)
     return (named & tax_unit.project(settled | only_filers)) | (
-        minor_spouses_with_joint_amounts(tax_unit, period)
+        minor_spouses_with_joint_amounts(tax_unit, period, parameters)
     )
 
 
-def premiums_of_marked_filers(tax_unit, period):
+def premiums_of_marked_filers(tax_unit, period, parameters):
     """Health insurance premiums that filers marked as dependents pay.
 
     Counts settled returns only, and leaves out what the self-employed health
     insurance deduction took (IRC 162(l)(3)).
     """
-    named, settled = filers_marked_as_dependents(tax_unit, period)
+    named, settled = filers_marked_as_dependents(tax_unit, period, parameters)
     person = tax_unit.members
     premiums = person("medical_expense_health_insurance_premiums", period) - person(
         "self_employed_health_insurance_ald_excluded_premiums", period

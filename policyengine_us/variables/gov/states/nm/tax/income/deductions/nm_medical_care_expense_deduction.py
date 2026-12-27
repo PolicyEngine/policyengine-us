@@ -49,7 +49,9 @@ class nm_medical_care_expense_deduction(Variable):
         if not has_input_for_period(
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
-            expenses = expenses + premiums_of_marked_filers(tax_unit, period)
+            expenses = expenses + premiums_of_marked_filers(
+                tax_unit, period, parameters
+            )
         # Use `right=True` to reflect "over ... but not over ...".
         rate = select(
             [

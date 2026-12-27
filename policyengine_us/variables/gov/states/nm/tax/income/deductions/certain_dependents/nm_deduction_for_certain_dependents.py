@@ -40,7 +40,7 @@ class nm_deduction_for_certain_dependents(Variable):
         # the return is settled. Elsewhere, their capital gains deduction only
         # takes the place of what they add here: the model leaves out their
         # credits, so their state tax is too high and must not rise.
-        marked, settled = filers_marked_as_dependents(tax_unit, period)
+        marked, settled = filers_marked_as_dependents(tax_unit, period, parameters)
         without_filers = amount_per_dependent * max_(
             dependents - tax_unit.sum(marked) - 1, 0
         )

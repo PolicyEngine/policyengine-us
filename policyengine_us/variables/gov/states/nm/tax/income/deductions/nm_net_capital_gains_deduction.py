@@ -55,7 +55,7 @@ class nm_net_capital_gains_deduction(Variable):
         person = tax_unit.members
         # The model marks some filers as dependents, such as a minor who files
         # their own return.
-        marked, _ = filers_marked_as_dependents(tax_unit, period)
+        marked, _ = filers_marked_as_dependents(tax_unit, period, parameters)
         filer = ~person("is_tax_unit_dependent", period) | marked
         # Capital gain distributions reported without Schedule D are
         # long-term capital gains under IRC 852(b)(3)(B). Form 1099-DIV box 2a
@@ -87,7 +87,7 @@ class nm_net_capital_gains_deduction(Variable):
         # adjusted gross incomes are entered. Otherwise, with a child on either
         # return, the adult spouse's credit isn't the lawful one, so their
         # deduction stays on their own gains there.
-        unpaired = ~minor_spouses_with_joint_amounts(tax_unit, period)
+        unpaired = ~minor_spouses_with_joint_amounts(tax_unit, period, parameters)
         minor_spouse = person.marital_unit.any(
             separate_filer & ~separate_head & unpaired
         )

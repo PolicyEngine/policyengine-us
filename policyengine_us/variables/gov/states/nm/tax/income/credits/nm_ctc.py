@@ -37,7 +37,7 @@ def _separate_filer_basis(tax_unit, period, parameters, separate, agi, children)
     # The model marks a spouse under 18 as a dependent.
     separate_head = (
         person("is_tax_unit_head", period) & tax_unit.project(separate)
-    ) | minor_spouses_with_joint_amounts(tax_unit, period)
+    ) | minor_spouses_with_joint_amounts(tax_unit, period, parameters)
     paired_head = (
         separate_head
         & (marital_unit.nb_persons() == 2)
@@ -60,7 +60,9 @@ def _separate_filer_basis(tax_unit, period, parameters, separate, agi, children)
             # IRC 152(c)(3)(A): the child can be younger than either spouse.
             older = marital_unit.max(person("age", period))
             oldest = tax_unit.max(where(paired_head, older, 0))
-            joint_counts = qualifying_children_for_age(tax_unit, period, oldest)
+            joint_counts = qualifying_children_for_age(
+                tax_unit, period, parameters, oldest
+            )
             children = where(paired, joint_counts, children)
     joint_children = pool(children)
     # A household with just one separate return can supply the spouse's AGI.
@@ -111,7 +113,7 @@ class nm_ctc(Variable):
         # The model marks a spouse under 18 as a dependent, so the line above
         # misses one who files separately and can be claimed on another return.
         claimed_spouse = tax_unit.any(
-            minor_spouses_with_joint_amounts(tax_unit, period)
+            minor_spouses_with_joint_amounts(tax_unit, period, parameters)
             & tax_unit.members("claimable_as_dependent_on_another_return", period)
         )
         # NMSA 7-2-18.34(G) awards half of the hypothetical joint credit.
