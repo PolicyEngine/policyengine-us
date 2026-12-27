@@ -54,3 +54,242 @@
         state_code: IN
   output:
     in_chip_premium: 0
+
+# Indiana CHIP State Plan, Section 8.2.1 (premium schedule):
+# https://www.medicaid.gov/CHIP/Downloads/IN-23-0016.pdf#page=121
+# Eligibility is supplied to isolate the premium schedule; annual amounts
+# equal the applicable monthly premiums times 12.
+- name: One CHIP child at 150 percent FPL pays no premium
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.5
+    households:
+      household:
+        members: [child]
+        state_code: IN
+  output:
+    in_chip_premium: 0 # $0 x 12
+
+- name: Two CHIP children just above 150 percent FPL enter tier 1
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2]
+        tax_unit_medicaid_income_level: 1.5001
+    households:
+      household:
+        members: [child1, child2]
+        state_code: IN
+  output:
+    in_chip_premium: 396 # $33 x 12
+
+- name: One CHIP child at 151 percent FPL enters tier 1
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.51
+    households:
+      household:
+        members: [child]
+        state_code: IN
+  output:
+    in_chip_premium: 264 # $22 x 12
+
+- name: One CHIP child at 175 percent FPL remains in tier 1
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.75
+    households:
+      household:
+        members: [child]
+        state_code: IN
+  output:
+    in_chip_premium: 264 # $22 x 12
+
+- name: Two CHIP children just above 175 percent FPL enter tier 2
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2]
+        tax_unit_medicaid_income_level: 1.7501
+    households:
+      household:
+        members: [child1, child2]
+        state_code: IN
+  output:
+    in_chip_premium: 600 # $50 x 12
+
+- name: One CHIP child at 176 percent FPL enters tier 2
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.76
+    households:
+      household:
+        members: [child]
+        state_code: IN
+  output:
+    in_chip_premium: 396 # $33 x 12
+
+- name: Two CHIP children at 200 percent FPL remain in tier 2
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2]
+        tax_unit_medicaid_income_level: 2
+    households:
+      household:
+        members: [child1, child2]
+        state_code: IN
+  output:
+    in_chip_premium: 600 # $50 x 12
+
+- name: One CHIP child just above 200 percent FPL enters tier 3
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 2.0001
+    households:
+      household:
+        members: [child]
+        state_code: IN
+  output:
+    in_chip_premium: 504 # $42 x 12
+
+- name: Two CHIP children at 201 percent FPL enter tier 3
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2]
+        tax_unit_medicaid_income_level: 2.01
+    households:
+      household:
+        members: [child1, child2]
+        state_code: IN
+  output:
+    in_chip_premium: 636 # $53 x 12
+
+- name: Two CHIP children at 225 percent FPL remain in tier 3
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2]
+        tax_unit_medicaid_income_level: 2.25
+    households:
+      household:
+        members: [child1, child2]
+        state_code: IN
+  output:
+    in_chip_premium: 636 # $53 x 12
+
+- name: One CHIP child just above 225 percent FPL enters tier 4
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 2.2501
+    households:
+      household:
+        members: [child]
+        state_code: IN
+  output:
+    in_chip_premium: 636 # $53 x 12
+
+- name: One CHIP child at 226 percent FPL enters tier 4
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 2.26
+    households:
+      household:
+        members: [child]
+        state_code: IN
+  output:
+    in_chip_premium: 636 # $53 x 12
+
+- name: Three CHIP children at 226 percent FPL pay the family rate
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible_child: true
+      child3:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2, child3]
+        tax_unit_medicaid_income_level: 2.26
+    households:
+      household:
+        members: [child1, child2, child3]
+        state_code: IN
+  output:
+    in_chip_premium: 840 # $70 x 12
