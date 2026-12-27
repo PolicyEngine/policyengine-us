@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours i
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
@@ -47,7 +48,8 @@ class la_ccap_household_role(Variable):
         "names a non-legal spouse without defining the term. "
         "A child under 18 on the tax return of an "
         "adult who does not count is left out too, unless ids name the head of "
-        "household or the spouse as its parent. If that return also claims the child "
+        "household or the spouse as its parent, or their own_children_in_household "
+        "count accounts for every possible child. If that return also claims the child "
         "in care, ids have to show that the other child has other parents. Parent "
         "ids, is_parent_of_filer_or_spouse and the entries for a spouse show an "
         "adult's place. "
@@ -215,9 +217,21 @@ class la_ccap_household_role(Variable):
         # the child in care. If the same tax return claims the child in care, the
         # others may be the head's children too, so ids have to show otherwise.
         other_parents = both_named | has_parent_in(non_member)
+        # §103 counts dependent children under 18 regardless of who claims
+        # them. Only infer a link when the parent's count leaves no choice.
+        # Children with two named parents and grown children can only use
+        # up places in the count where an id already links them to this adult.
+        own = person("own_children_in_household", year)
+        fixed = linked_child_count(person, year, grown | both_named)
+        possible = person.household.sum(~grown & ~both_named)
+        accounts_for_all = spm_unit.any(
+            head & grown & (own > 0) & (own == fixed + possible)
+        )
+        inferred_child = ~grown & ~other_parents & accounts_for_all
         others_dependent = (
             tax_unit.any(non_member)
             & ~tax_unit.any(adult & ~non_member)
+            & ~inferred_child
             & ~(adult | child | is_parent_of(child) | has_parent_in(head))
             & (other_parents | ~tax_unit.any(child))
         )
