@@ -511,3 +511,133 @@
     ms_tanf_assistance_unit_size: [2, 1, 3]
     ms_tanf_income_share: [1, 1, 0.5, 1, 1, 1, 1]
     ms_tanf_is_payee: [false, false, true, false, false, false, false]
+
+- name: A partner stays out of the family when only an undocumented child's ids name him.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 33, person_id: 1}
+      home_1_partner:
+        age: 35
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 20.769231
+      home_1_common:
+        age: 3
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_1_older: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 1_004, is_tax_unit_dependent: true}
+      home_2_mother: {age: 33, person_id: 5}
+      home_2_partner: {age: 35, person_id: 6, is_related_to_head_or_spouse: false}
+      home_2_common:
+        age: 3
+        person_id: 7
+        parent_1_id: 5
+        parent_2_id: 6
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_2_older: {age: 8, person_id: 8, parent_1_id: 5, parent_2_id: 1_008, is_tax_unit_dependent: true}
+      home_3_mother: {age: 33, person_id: 9}
+      home_3_partner: {age: 35, person_id: 10, is_related_to_head_or_spouse: false, miscellaneous_income: 8_400}
+      home_3_common:
+        age: 3
+        person_id: 11
+        parent_1_id: 9
+        parent_2_id: 10
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_3_older: {age: 8, person_id: 12, parent_1_id: 9, parent_2_id: 1_012, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_partner]}
+      home_1_marital_3: {members: [home_1_common]}
+      home_1_marital_4: {members: [home_1_older]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_partner]}
+      home_2_marital_3: {members: [home_2_common]}
+      home_2_marital_4: {members: [home_2_older]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_partner]}
+      home_3_marital_3: {members: [home_3_common]}
+      home_3_marital_4: {members: [home_3_older]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_common, home_1_older]}
+      home_1_return_2: {members: [home_1_partner]}
+      home_2_return_1: {members: [home_2_mother, home_2_common, home_2_older]}
+      home_2_return_2: {members: [home_2_partner]}
+      home_3_return_1: {members: [home_3_mother, home_3_common, home_3_older]}
+      home_3_return_2: {members: [home_3_partner]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_partner, home_1_common, home_1_older], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_partner, home_2_common, home_2_older], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_partner, home_3_common, home_3_older], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_partner, home_1_common, home_1_older], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_partner, home_2_common, home_2_older], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_partner, home_3_common, home_3_older], state_code: MS}
+  output:
+    # An adult belongs to a case as the parent of a child who is in it or would be without SSI (page
+    # 192 of the PDF). The common child is neither. So the partner is an unrelated adult, and his
+    # $800 of wages for 90 hours or $700 of other income don't count (page 458). The mother and her
+    # child of 8 get the maximum for two, $236, also when he has no income.
+    ms_tanf_is_family_member: [true, false, true, true, true, false, true, true, true, false, true, true]
+    ms_tanf_case_is_unsettled: [false, false, false]
+    ms_tanf: [236, 236, 236]
+
+- name: A partner belongs to the family when the ids of a citizen child or a child on SSI name him.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 33, person_id: 1}
+      home_1_partner:
+        age: 35
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 20.769231
+      home_1_common: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_older: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 1_004, is_tax_unit_dependent: true}
+      home_2_mother: {age: 33, person_id: 5}
+      home_2_partner:
+        age: 35
+        person_id: 6
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 20.769231
+      home_2_common:
+        age: 3
+        person_id: 7
+        parent_1_id: 5
+        parent_2_id: 6
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_older: {age: 8, person_id: 8, parent_1_id: 5, parent_2_id: 1_008, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_partner]}
+      home_1_marital_3: {members: [home_1_common]}
+      home_1_marital_4: {members: [home_1_older]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_partner]}
+      home_2_marital_3: {members: [home_2_common]}
+      home_2_marital_4: {members: [home_2_older]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_common, home_1_older]}
+      home_1_return_2: {members: [home_1_partner]}
+      home_2_return_1: {members: [home_2_mother, home_2_common, home_2_older]}
+      home_2_return_2: {members: [home_2_partner]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_partner, home_1_common, home_1_older], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_partner, home_2_common, home_2_older], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_partner, home_1_common, home_1_older], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_partner, home_2_common, home_2_older], state_code: MS}
+  output:
+    # Of his $800, $710 counts. That is above the $702 need for four and the $581 need for three.
+    ms_tanf_is_family_member: [true, true, true, true, true, true, true, true]
+    ms_tanf: [0, 0]

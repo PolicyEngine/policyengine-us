@@ -2217,3 +2217,116 @@
     # By law, it's $200 for the father and $260 for the mother and her children, together $460.
     ms_tanf_case_is_unsettled: true
     ms_tanf: 308
+
+- name: A student's wages don't decide between a stepparent's grants.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 35, person_id: 1, is_disabled: true, ssi: 700}
+      home_1_stepfather: {age: 37, person_id: 2, employment_income_before_lsr: 5_172}
+      home_1_student:
+        age: 16
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 1_003
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+      home_2_mother: {age: 35, person_id: 4, is_disabled: true, ssi: 700}
+      home_2_stepfather: {age: 37, person_id: 5, employment_income_before_lsr: 5_172}
+      home_2_student:
+        age: 16
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 1_006
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income_before_lsr: 8_400
+      home_3_mother: {age: 35, person_id: 7, is_disabled: true, ssi: 700}
+      home_3_stepfather: {age: 37, person_id: 8, employment_income_before_lsr: 3_600}
+      home_3_student:
+        age: 16
+        person_id: 9
+        parent_1_id: 7
+        parent_2_id: 1_009
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+      home_4_mother: {age: 35, person_id: 10, is_disabled: true, ssi: 700}
+      home_4_stepfather: {age: 37, person_id: 11, employment_income_before_lsr: 3_600}
+      home_4_student:
+        age: 16
+        person_id: 12
+        parent_1_id: 10
+        parent_2_id: 1_012
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income_before_lsr: 8_400
+      home_5_mother: {age: 35, person_id: 13, employment_income_before_lsr: 1_080}
+      home_5_stepfather: {age: 37, person_id: 14, employment_income_before_lsr: 8_400}
+      home_5_child: {age: 6, person_id: 15, parent_1_id: 13, parent_2_id: 1_015, is_tax_unit_dependent: true}
+      home_5_student:
+        age: 16
+        person_id: 16
+        parent_1_id: 13
+        parent_2_id: 1_016
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income_before_lsr: 8_400
+        is_disabled: true
+        ssi: 700
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_stepfather]}
+      home_1_marital_2: {members: [home_1_student]}
+      home_2_marital_1: {members: [home_2_mother, home_2_stepfather]}
+      home_2_marital_2: {members: [home_2_student]}
+      home_3_marital_1: {members: [home_3_mother, home_3_stepfather]}
+      home_3_marital_2: {members: [home_3_student]}
+      home_4_marital_1: {members: [home_4_mother, home_4_stepfather]}
+      home_4_marital_2: {members: [home_4_student]}
+      home_5_marital_1: {members: [home_5_mother, home_5_stepfather]}
+      home_5_marital_2: {members: [home_5_child]}
+      home_5_marital_3: {members: [home_5_student]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_stepfather, home_1_student]}
+      home_2_return_1: {members: [home_2_mother, home_2_stepfather, home_2_student]}
+      home_3_return_1: {members: [home_3_mother, home_3_stepfather, home_3_student]}
+      home_4_return_1: {members: [home_4_mother, home_4_stepfather, home_4_student]}
+      home_5_return_1: {members: [home_5_mother, home_5_stepfather, home_5_child, home_5_student]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_stepfather, home_1_student], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_stepfather, home_2_student], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_stepfather, home_3_student], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_stepfather, home_4_student], spm_unit_cash_assets: 0}
+      home_5_unit: {members: [home_5_mother, home_5_stepfather, home_5_child, home_5_student], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_stepfather, home_1_student], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_stepfather, home_2_student], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_stepfather, home_3_student], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_stepfather, home_4_student], state_code: MS}
+      home_5: {members: [home_5_mother, home_5_stepfather, home_5_child, home_5_student], state_code: MS}
+  output:
+    # The grant leaves out the wages of a student under 18 (page 469 of the PDF), and so does the
+    # comparison. The student gets $200 by law. With $431, the stepfather's $341 leaves $144 for three
+    # or $71 for two, and $144 is nearer. With $300, it is $222 for three or $150 for two. Nothing is
+    # above his own need of $339, so he is out and the student gets $200. In the last home, the student
+    # is on SSI, the mother earns $90 and the stepfather $700: $55 for four, $0 for three and $113 by law.
+    ms_tanf_case_is_unsettled: [true, true, false, false, true]
+    ms_tanf: [144, 144, 200, 200, 55]
+
+- name: A pregnant woman without a child gets nothing.
+  period: 2026-01
+  input:
+    people:
+      home_1_woman: {age: 25, person_id: 1, is_pregnant: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_woman]}
+    tax_units:
+      home_1_return_1: {members: [home_1_woman]}
+    spm_units:
+      home_1_unit: {members: [home_1_woman], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_woman], state_code: MS}
+  output:
+    # By law, an adult belongs to a case as the parent of a child who is in it or on SSI (page 192 of
+    # the PDF). The state plan denies aid to families without a minor child.
+    ms_tanf_case_is_unsettled: false
+    ms_tanf: 0

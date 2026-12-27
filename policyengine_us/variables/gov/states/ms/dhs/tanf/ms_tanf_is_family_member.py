@@ -23,7 +23,8 @@ class ms_tanf_is_family_member(Variable):
         "immigration status leave anyone out: the children under 18, their "
         "parents and, with no parent in the home, a caretaker relative. A person "
         "whom a child's parent_1_id or parent_2_id names belongs, related to the "
-        "head or not, so name both parents if both live in the home. If every "
+        "head or not, so name both parents if both live in the home. That doesn't "
+        "hold for a child who has neither an eligible status nor SSI. If every "
         "child's ids name a parent in the home, other adults don't belong. "
         "Otherwise every relative of the head or spouse belongs, except an adult "
         "tax dependent who is less than 12 years older than each child without a "
@@ -76,7 +77,12 @@ class ms_tanf_is_family_member(Variable):
         )
         left_out = claim_ended & has_another_child(person, period, claim_ended)
         child = under_18 & ~left_out
-        named_parent = linked_child_count(person, year, child) > 0
+        # A child is in the case, or would be without SSI (PDF page 192). A child
+        # with neither an eligible status nor SSI isn't, and brings in no parent.
+        can_qualify_parent = person("is_citizen_or_legal_immigrant", year) | person(
+            "ms_tanf_receives_ssi", period
+        )
+        named_parent = linked_child_count(person, year, child & can_qualify_parent) > 0
         spouse = person("ssi_co_resident_spouse_index", year)
         parents_spouse = (spouse >= 0) & named_parent[spouse]
         # If the common children's claim ends, the remaining children determine

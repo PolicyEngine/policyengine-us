@@ -22,6 +22,9 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf.eligibility.ms_tanf_is_dep
 from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_is_family_member import (
     MINIMUM_YEARS_OLDER_THAN_CHILD,
 )
+from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_is_payee import (
+    is_payee,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -251,7 +254,16 @@ def stepparent_grants(person, period, parameters, related, belongs, step):
     """Compare the earlier and revised budgets with the manual's budget."""
     p = parameters(period).gov.states.ms.dhs.tanf
     unit = person.spm_unit
-    earned = person("tanf_gross_earned_income", period).astype(np.float64)
+    # As in the grant, a student's wages don't count (PDF page 469). The payee and
+    # ms_tanf_gross_earned_income can't be read here: they depend on this comparison.
+    limits = p.income.deductions
+    is_student = (
+        (person("age_in_month", period) < limits.student_disregard_age_limit)
+        & person("ms_tanf_attends_school_at_least_half_time", period)
+        & ~is_payee(person, period, person("ms_tanf_is_family_member", period))
+    )
+    earned = where(is_student, 0, person("tanf_gross_earned_income", period))
+    earned = earned.astype(np.float64)
     unearned = person("tanf_gross_unearned_income", period).astype(np.float64)
     support = person("child_support_received", period)
     on_child, for_case, _ = whom_child_support_can_be_for(person, period, belongs)
