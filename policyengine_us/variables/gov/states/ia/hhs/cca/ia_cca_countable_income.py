@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     adults_yearly_income,
+    is_young,
 )
 
 
@@ -36,14 +37,11 @@ class ia_cca_countable_income(Variable):
         # The model recognizes this only for a tax unit head or spouse.
         # Without parent ids we cannot observe who applies, so we treat
         # anyone with their own child in the household as applying.
-        age = person("age", period.this_year)
-        is_full_time_student = person("is_full_time_student", period.this_year)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         is_parent = person("is_parent", period.this_year)
         parent_exception = p.count_minor_parent_earnings & is_parent
-        excluded_minor = ~(is_head_or_spouse | parent_exception) & (
-            (age <= p.minor_earnings_age)
-            | ((age <= p.minor_student_age) & is_full_time_student)
+        excluded_minor = ~(is_head_or_spouse | parent_exception) & is_young(
+            person, period, parameters
         )
         wage_income = add(person, period, p.countable_income.earned_sources)
         # A net loss in self-employment income cannot offset other earned or

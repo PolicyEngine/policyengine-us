@@ -601,3 +601,147 @@
     # 18-year-old each count 12_000 / 12 = 1_000.
     ia_cca_countable_income:
       2027-01: [0, 1_000, 1_000]
+
+- name: In 2026-12 a child's earnings count from the 15th birthday and a full-time student's from the 19th.
+  period: 2026
+  input:
+    people:
+      adult_1:
+        age: 40
+      child_1:
+        age: 14.5
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: false
+        employment_income: 12_000
+      adult_2:
+        age: 40
+      child_2:
+        age: 14.99
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: false
+        employment_income: 12_000
+      adult_3:
+        age: 40
+      child_3:
+        age: 15
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: false
+        employment_income: 12_000
+      adult_4:
+        age: 40
+      child_4:
+        age: 18.5
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+      adult_5:
+        age: 40
+      child_5:
+        age: 18.99
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+      adult_6:
+        age: 40
+      child_6:
+        age: 19
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+    spm_units:
+      unit_1:
+        members: [adult_1, child_1]
+      unit_2:
+        members: [adult_2, child_2]
+      unit_3:
+        members: [adult_3, child_3]
+      unit_4:
+        members: [adult_4, child_4]
+      unit_5:
+        members: [adult_5, child_5]
+      unit_6:
+        members: [adult_6, child_6]
+    households:
+      household_1:
+        members: [adult_1, child_1]
+        state_code: IA
+      household_2:
+        members: [adult_2, child_2]
+        state_code: IA
+      household_3:
+        members: [adult_3, child_3]
+        state_code: IA
+      household_4:
+        members: [adult_4, child_4]
+        state_code: IA
+      household_5:
+        members: [adult_5, child_5]
+        state_code: IA
+      household_6:
+        members: [adult_6, child_6]
+        state_code: IA
+  output:
+    # A child of 14 and a half is 14 years old, and a student of 18 and a half is 18.
+    # From the birthday on, 12_000 / 12 = 1_000 counts.
+    ia_cca_countable_income:
+      2026-12: [0, 0, 1_000, 0, 0, 1_000]
+
+- name: In 2027-01 a child's earnings count from the 18th birthday.
+  period: 2027
+  input:
+    people:
+      adult_1:
+        age: 40
+      child_1:
+        age: 17.5
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: false
+        employment_income: 12_000
+      adult_2:
+        age: 40
+      child_2:
+        age: 17.99
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+      adult_3:
+        age: 40
+      child_3:
+        age: 18
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: false
+        employment_income: 12_000
+      adult_4:
+        age: 40
+      child_4:
+        age: 18
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+    spm_units:
+      unit_1:
+        members: [adult_1, child_1]
+      unit_2:
+        members: [adult_2, child_2]
+      unit_3:
+        members: [adult_3, child_3]
+      unit_4:
+        members: [adult_4, child_4]
+    households:
+      household_1:
+        members: [adult_1, child_1]
+        state_code: IA
+      household_2:
+        members: [adult_2, child_2]
+        state_code: IA
+      household_3:
+        members: [adult_3, child_3]
+        state_code: IA
+      household_4:
+        members: [adult_4, child_4]
+        state_code: IA
+  output:
+    # A minor is under 18 (Iowa Code 599.1). From the birthday on, 12_000 / 12 = 1_000
+    # counts, also for a student.
+    ia_cca_countable_income:
+      2027-01: [0, 0, 1_000, 1_000]

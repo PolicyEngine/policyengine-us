@@ -10,7 +10,8 @@ class ia_cca_in_minor_parent_family(Variable):
     label = "In the family of a minor parent who applies for Iowa CCA"
     documentation = """
     The family is the parents of the minor's child in care and those parents'
-    children. The minor's own parents and siblings aren't in it.
+    children. The minor's own parents and siblings aren't in it, and neither is a
+    partner's other child in care who has another parent here.
     """
     definition_period = MONTH
     defined_for = StateCode.IA

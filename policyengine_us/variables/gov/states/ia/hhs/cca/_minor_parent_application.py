@@ -57,7 +57,8 @@ def is_young(person, period, parameters):
     """
     year = period.this_year
     p = parameters(period).gov.states.ia.hhs.cca.income
-    age = person("age", year)
+    # A child is 14 until the 15th birthday.
+    age = np.floor(person("age", year))
     is_student = person("is_full_time_student", year)
     return (age <= p.minor_earnings_age) | (is_student & (age <= p.minor_student_age))
 
@@ -252,16 +253,18 @@ def minor_parent_family(person, period, parameters):
     """Return the parents and all members of a minor parent's own family.
 
     The family is the parents of the minor's child in care and those parents'
-    children.
+    children. If the minor's partner has another child in care whose other parent
+    lives here too, that child isn't in it: that child's own parents apply for that
+    child.
     """
     year = period.this_year
-    minors_child_in_care = (
-        person.spm_unit("ia_cca_minor_parent_is_known", period)
-        & is_in_paid_care(person, period)
-        & is_child_of(person, year, is_minor(person, period, parameters))
-    )
-    is_parent = child_count(person, year, minors_child_in_care) > 0
-    return is_parent, is_parent | is_child_of(person, year, is_parent)
+    in_care = is_in_paid_care(person, period)
+    minors_child = is_child_of(person, year, is_minor(person, period, parameters))
+    is_known = person.spm_unit("ia_cca_minor_parent_is_known", period)
+    is_parent = child_count(person, year, is_known & in_care & minors_child) > 0
+    others_apply = in_care & ~minors_child & is_child_of(person, year, ~is_parent)
+    is_child = is_child_of(person, year, is_parent) & ~others_apply
+    return is_parent, is_parent | is_child
 
 
 def is_in_adults_family(person, period, parameters):
@@ -270,7 +273,8 @@ def is_in_adults_family(person, period, parameters):
     A child whose care is on a minor parent's application isn't (Employees'
     Manual 13-G, pages 55 and 56). Neither is a minor parent's partner of full age
     who isn't the child, the spouse or the co-parent of one of the other adults,
-    nor someone whom the entries show to be outside the family. Everyone else is.
+    nor someone whom the entries show to be outside the family, nor a minor parent
+    who applies and whose own parent is outside. Everyone else is.
     """
     year = period.this_year
     on_minors_application = needs_aid(person, period) & is_child_on_minors_application(
@@ -292,7 +296,14 @@ def is_in_adults_family(person, period, parameters):
     is_partner = child_count(person, year, is_child_of(person, year, belongs)) > 0
     in_split_family = ~on_minors_application & (belongs | ~is_partner)
     is_split = person.spm_unit("ia_cca_minor_parent_is_known", period)
-    return ~person("ia_cca_outside_family", period) & (in_split_family | ~is_split)
+    outside = person("ia_cca_outside_family", period)
+    is_apart = (
+        person("ia_cca_in_minor_parent_family", period)
+        & ~of_age
+        & (child_count(person, year, minors_child) > 0)
+        & is_child_of(person, year, outside)
+    )
+    return ~outside & ~is_apart & (in_split_family | ~is_split)
 
 
 def yearly_income(person, period, parameters, counts_earnings):

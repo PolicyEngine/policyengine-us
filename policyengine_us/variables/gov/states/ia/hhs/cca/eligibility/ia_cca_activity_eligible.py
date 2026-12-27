@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.ia.hhs.cca._application_family import 
 )
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     is_in_adults_family,
+    is_of_age,
 )
 
 
@@ -30,10 +31,11 @@ class ia_cca_activity_eligible(Variable):
         # The head and spouse of a tax unit stand in for the parents. Someone
         # who isn't in the family doesn't need these hours.
         applies, _, _ = adults_application(person, period, parameters)
-        is_parent = applies | (
-            person("is_tax_unit_head_or_spouse", period.this_year)
-            & is_in_adults_family(person, period, parameters)
-        )
+        # A minor who isn't one applies only for the minor's own child.
+        is_parent = (
+            (applies & is_of_age(person, period, parameters))
+            | person("is_tax_unit_head_or_spouse", period.this_year)
+        ) & is_in_adults_family(person, period, parameters)
         # Use the pre-labor-supply-response hours to avoid a circular
         # dependency with the labor supply response.
         hours_worked = person("weekly_hours_worked_before_lsr", period.this_year)

@@ -1,0 +1,1 @@
+Iowa Child Care Assistance leaves out a child's wages until the birthday that the rule names, also when the age is entered as a fraction, such as 14.5. If a teen parent's partner has another child in care whose other parent lives in the home too, that child is no longer on the teen's application.

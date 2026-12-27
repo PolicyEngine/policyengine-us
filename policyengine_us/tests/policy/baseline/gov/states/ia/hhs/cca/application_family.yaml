@@ -2273,3 +2273,184 @@
     ia_cca_family_size: 3
     ia_cca_covers_basic_care: false
     ia_cca: 353
+
+- name: In 2026 the wages of a child of 14 and a half don't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 42
+        employment_income: 41_800
+        weekly_hours_worked_before_lsr: 40
+      older_child:
+        person_id: 2
+        age: 14.5
+        parent_1_id: 1
+        is_full_time_student: false
+        employment_income: 15_500
+        weekly_hours_worked_before_lsr: 16
+      special_child:
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+        is_disabled: true
+      child:
+        person_id: 4
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [older_child]
+      marital_unit_3:
+        members: [special_child]
+      marital_unit_4:
+        members: [child]
+    families:
+      family:
+        members: [adult, older_child, special_child, child]
+    tax_units:
+      tax_unit:
+        members: [adult, older_child, special_child, child]
+    spm_units:
+      spm_unit:
+        members: [adult, older_child, special_child, child]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, older_child, special_child, child]
+        state_code: IA
+  output:
+    # The child isn't a full-time student, so only the age leaves the wages out.
+    # The rule leaves out the earnings of a child "14 years of age or younger", so
+    # until the 15th birthday. 41_800 / 12 = 3_483.33 for four people is level K on
+    # the chart of July 2025, 2.45 a unit, and level J on the chart of July 2026,
+    # 2.20: (9_600 - 520 x 2.45) / 12 = 693.83 and (9_600 - 520 x 2.20) / 12 =
+    # 704.67. For the year, 8_391.
+    ia_cca:
+      2026-01: 693.83
+      2026-07: 704.67
+
+
+- name: In 2026 the wages of a full-time student of 18 and a half don't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 42
+        employment_income: 41_800
+        weekly_hours_worked_before_lsr: 40
+      older_child:
+        person_id: 2
+        age: 18.5
+        parent_1_id: 1
+        employment_income: 15_500
+        weekly_hours_worked_before_lsr: 16
+        is_full_time_student: true
+      special_child:
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+        is_disabled: true
+      child:
+        person_id: 4
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [older_child]
+      marital_unit_3:
+        members: [special_child]
+      marital_unit_4:
+        members: [child]
+    families:
+      family:
+        members: [adult, older_child, special_child, child]
+    tax_units:
+      tax_unit:
+        members: [adult, older_child, special_child, child]
+    spm_units:
+      spm_unit:
+        members: [adult, older_child, special_child, child]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, older_child, special_child, child]
+        state_code: IA
+  output:
+    # The rule leaves out the earnings of a full-time student "aged 18 or under", so
+    # until the 19th birthday. The amounts are those of the child of 14 and a half.
+    ia_cca:
+      2026-01: 693.83
+      2026-07: 704.67
+
+
+- name: From 2027 the wages of a minor of 17 and a half don't count.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 42
+        employment_income: 41_800
+        weekly_hours_worked_before_lsr: 40
+      older_child:
+        person_id: 2
+        age: 17.5
+        parent_1_id: 1
+        employment_income: 15_500
+        weekly_hours_worked_before_lsr: 16
+      special_child:
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+        is_disabled: true
+      child:
+        person_id: 4
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [older_child]
+      marital_unit_3:
+        members: [special_child]
+      marital_unit_4:
+        members: [child]
+    families:
+      family:
+        members: [adult, older_child, special_child, child]
+    tax_units:
+      tax_unit:
+        members: [adult, older_child, special_child, child]
+    spm_units:
+      spm_unit:
+        members: [adult, older_child, special_child, child]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, older_child, special_child, child]
+        state_code: IA
+  output:
+    # A minor is under 18 (Iowa Code 599.1). 3_483.33 for four people is level J,
+    # 2.20 a unit: (9_600 - 520 x 2.20) / 12 = 704.67. Six months are 4_228.
+    ia_cca_countable_income: 3483.33
+    ia_cca: 704.67
