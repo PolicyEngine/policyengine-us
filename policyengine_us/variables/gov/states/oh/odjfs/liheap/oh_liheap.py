@@ -109,7 +109,11 @@ class oh_liheap(Variable):
             disabled = spm_unit.members("is_disabled", period)
         targeted_member = (age >= targeting.elderly_age) | disabled
         if targeting.young_child_in_effect:
-            targeted_member = targeted_member | (age <= targeting.young_child_age)
+            # A child is five until the sixth birthday, also with a fractional age.
+            completed_years = np.floor(age)
+            targeted_member = targeted_member | (
+                completed_years <= targeting.young_child_age
+            )
         targeted = spm_unit.any(targeted_member)
         multiplier = where(targeted, targeting.multiplier, 1)
         central_award = base * fuel_ratio

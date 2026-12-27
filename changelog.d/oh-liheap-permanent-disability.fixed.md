@@ -1,1 +1,1 @@
-Use permanent and total disability for Ohio's higher HEAP payment. Fall back to general disability only when the specific input is absent throughout the simulation.
+Ohio's HEAP pays its higher amount for a permanent and total disability, and uses general disability only when nobody in the simulation has the specific entry for the year or an earlier one. A child counts as five until the sixth birthday, also with a fractional age.

@@ -1184,3 +1184,73 @@
         county: FRANKLIN_COUNTY_OH
   output:
     oh_liheap: [285, 499]
+
+# A child is "5 years or under" until the sixth birthday. $21,150 is 100% of the
+# two-person guideline: $285, and $285 x 1.75 = $499 with a young child.
+- name: Case 51, a child counts as five until the sixth birthday.
+  period: 2026
+  input:
+    people:
+      parent_1:
+        age: 35
+        employment_income: 21_150
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+      child_1:
+        age: 5
+      parent_2:
+        age: 35
+        employment_income: 21_150
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+      child_2:
+        age: 5.01
+      parent_3:
+        age: 35
+        employment_income: 21_150
+        is_permanently_and_totally_disabled: false
+      child_3:
+        age: 5.99
+      parent_4:
+        age: 35
+        employment_income: 21_150
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+      child_4:
+        age: 6
+    spm_units:
+      unit_1:
+        members: [parent_1, child_1]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_2:
+        members: [parent_2, child_2]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_3:
+        members: [parent_3, child_3]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_4:
+        members: [parent_4, child_4]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home_1:
+        members: [parent_1, child_1]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_2:
+        members: [parent_2, child_2]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_3:
+        members: [parent_3, child_3]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_4:
+        members: [parent_4, child_4]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [499, 499, 499, 285]
