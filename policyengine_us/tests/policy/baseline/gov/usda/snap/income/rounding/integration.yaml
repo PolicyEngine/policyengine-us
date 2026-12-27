@@ -690,6 +690,153 @@
     # 30% is 342.90, which rounds up to 343. 808 - 343.
     snap: 465
 
+# When dividing "because of averaging or prorating", Florida rounds "the resulting amount to
+# the nearest cent". The third decimal decides (2410.0600). In the next three cases one of
+# five members can't get SNAP, so 4/5 of that parent's income counts (7 CFR
+# 273.11(c)(2)(ii)). The second family of each case has the amount, and the first and the
+# third have a cent a year less and more.
+- name: Four fifths of a Florida parent's wages and alimony round once
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1: {age: 35, employment_income: 18_000.51, alimony_income: 3_944.77, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      parent_2: {age: 35, employment_income: 18_000.52, alimony_income: 3_944.77, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      parent_3: {age: 35, employment_income: 18_000.53, alimony_income: 3_944.77, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      a_1: &child_of_9 {age: 9, is_tax_unit_dependent: true}
+      a_2: *child_of_9
+      a_3: *child_of_9
+      b_1: &child_of_7 {age: 7, is_tax_unit_dependent: true}
+      b_2: *child_of_7
+      b_3: *child_of_7
+      c_1: &child_of_5 {age: 5, is_tax_unit_dependent: true}
+      c_2: *child_of_5
+      c_3: *child_of_5
+      d_1: &child_of_3 {age: 3, is_tax_unit_dependent: true}
+      d_2: *child_of_3
+      d_3: *child_of_3
+    spm_units:
+      first: {members: &first [parent_1, a_1, b_1, c_1, d_1], housing_cost: 0, snap_utility_allowance: &nothing {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, tanf: *nothing}
+      second: {members: &second [parent_2, a_2, b_2, c_2, d_2], housing_cost: 0, snap_utility_allowance: *nothing, tanf: *nothing}
+      third: {members: &third [parent_3, a_3, b_3, c_3, d_3], housing_cost: 0, snap_utility_allowance: *nothing, tanf: *nothing}
+    tax_units: &three_florida_tax_units
+      first: {members: *first}
+      second: {members: *second}
+      third: {members: *third}
+    households: &three_florida_households
+      first: {members: *first, state_code: FL}
+      second: {members: *second, state_code: FL}
+      third: {members: *third, state_code: FL}
+  output:
+    # 4/5 of a twelfth is 1,200.034, 1,200.034667 and 1,200.035333.
+    snap_earned_income: {2026-01: [1_200.03, 1_200.03, 1_200.04]}
+    # 4/5 of 3,944.77 / 12 is 262.984667.
+    snap_unearned_income: {2026-01: [262.98, 262.98, 262.98]}
+    # 1,200.03 + 262.98 - 240.01 - 223 = 1,000, and 30% is 300. 994 - 300 = 694 until
+    # September. From October the deduction is 229, so 1,023 - 299 = 724.
+    # 9 x 694 + 3 x 724. The third family's 1,000.01 gives 300.00 too.
+    snap: [8_418, 8_418, 8_418]
+
+- name: Four fifths of a Florida parent's wages round once in a family that pays rent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1: {age: 35, employment_income: 18_002.31, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      parent_2: {age: 35, employment_income: 18_002.32, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      parent_3: {age: 35, employment_income: 18_002.33, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      a_1: *child_of_9
+      a_2: *child_of_9
+      a_3: *child_of_9
+      b_1: *child_of_7
+      b_2: *child_of_7
+      b_3: *child_of_7
+      c_1: *child_of_5
+      c_2: *child_of_5
+      c_3: *child_of_5
+      d_1: *child_of_3
+      d_2: *child_of_3
+      d_3: *child_of_3
+    spm_units:
+      first: {members: *first, housing_cost: 5_196, snap_utility_allowance: *nothing, tanf: *nothing}
+      second: {members: *second, housing_cost: 5_196, snap_utility_allowance: *nothing, tanf: *nothing}
+      third: {members: *third, housing_cost: 5_196, snap_utility_allowance: *nothing, tanf: *nothing}
+    tax_units: *three_florida_tax_units
+    households: *three_florida_households
+  output:
+    # 4/5 of a twelfth is 1,200.154, 1,200.154667 and 1,200.155333.
+    snap_earned_income: {2026-01: [1_200.15, 1_200.15, 1_200.16]}
+    # 1,200.15 - 240.03 - 223 = 737.12. 24 of 25 parts of the rent of 433 count, 415.68.
+    # 415.68 - 368.56 = 47.12. Net 690, and 30% is 207. 994 - 207 = 787 until September.
+    # The third family's 737.13 leaves 690.02. 30% is 207.01, which rounds up to 208.
+    # From October all three get 818. 9 x 787 + 3 x 818, and 9 x 786 + 3 x 818.
+    snap: [9_537, 9_537, 9_528]
+
+- name: Four fifths of a Florida parent's wages round once in a family without rent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1: {age: 35, employment_income: 18_243.96, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      parent_2: {age: 35, employment_income: 18_243.97, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      parent_3: {age: 35, employment_income: 18_243.98, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      a_1: *child_of_9
+      a_2: *child_of_9
+      a_3: *child_of_9
+      b_1: *child_of_7
+      b_2: *child_of_7
+      b_3: *child_of_7
+      c_1: *child_of_5
+      c_2: *child_of_5
+      c_3: *child_of_5
+      d_1: *child_of_3
+      d_2: *child_of_3
+      d_3: *child_of_3
+    spm_units:
+      first: {members: *first, housing_cost: 0, snap_utility_allowance: *nothing, tanf: *nothing}
+      second: {members: *second, housing_cost: 0, snap_utility_allowance: *nothing, tanf: *nothing}
+      third: {members: *third, housing_cost: 0, snap_utility_allowance: *nothing, tanf: *nothing}
+    tax_units: *three_florida_tax_units
+    households: *three_florida_households
+  output:
+    # 4/5 of a twelfth is 1,216.264, 1,216.264667 and 1,216.265333.
+    snap_earned_income: {2026-01: [1_216.26, 1_216.26, 1_216.27]}
+    # 1,216.26 - 243.25 - 223 = 750.01. 30% is 225.00, and 994 - 225 = 769 until
+    # September. The third family's 750.02 gives 225.01, which rounds up to 226.
+    # From October all three get 799. 9 x 769 + 3 x 799, and 9 x 768 + 3 x 799.
+    snap: [9_318, 9_318, 9_309]
+
+- name: Exactly half a cent of a Florida parent's counted wages rounds up
+  # Half of 1,514.21 a month is 757.105. The other two parents have a cent a month less
+  # and more. In 32 bits 18,170.52 a year is stored as 18,170.5195.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1: {age: {2026: 35}, employment_income: {2026: 18_170.40}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      parent_2: {age: {2026: 35}, employment_income: {2026: 18_170.52}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      parent_3: {age: {2026: 35}, employment_income: {2026: 18_170.64}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      child_1: &only_child {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_2: *only_child
+      child_3: *only_child
+    spm_units:
+      first: {members: &first_two [parent_1, child_1], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      second: {members: &second_two [parent_2, child_2], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      third: {members: &third_two [parent_3, child_3], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+    tax_units:
+      first: {members: *first_two}
+      second: {members: *second_two}
+      third: {members: *third_two}
+    households:
+      first: {members: *first_two, state_code: {2026: FL}}
+      second: {members: *second_two, state_code: {2026: FL}}
+      third: {members: *third_two, state_code: {2026: FL}}
+  output:
+    snap_earned_income: [757.10, 757.11, 757.11]
+    # 757.10 - 151.42 - 209 = 396.68, and 30% is 119.00. 298 - 119 = 179.
+    # 757.11 leaves 396.69, and 30% is 119.01, which rounds up to 120. 298 - 120.
+    snap: [179, 178, 178]
+
 - name: Texas still rounds the same family's net income
   # Form H1801, item 14.
   period: 2026-11

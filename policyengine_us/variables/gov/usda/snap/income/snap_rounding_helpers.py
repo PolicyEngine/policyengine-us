@@ -1,3 +1,4 @@
+from fractions import Fraction
 from typing import NamedTuple
 
 from policyengine_us.model_api import *
@@ -17,6 +18,10 @@ DROP_STORED_CENTS = 4
 # How far a calculation's result can be from the true amount, in steps between
 # neighboring 32-bit numbers. A step is $0.00003 at $410 and $0.0005 at $4,100.
 MAX_STORAGE_STEPS = 4
+
+# A counted share is a whole number of parts. Income divides among the members, and
+# costs among the members and then again, so 20 people make at most this many parts.
+MOST_PARTS = 400
 
 # A yearly amount can be this many cents under 12 times a whole number of dollars and
 # still be less than half a cent a month under it.
@@ -130,10 +135,66 @@ def round_to_cents(amount):
     """Round to the nearest cent, half a cent up: 1,709.0833 is 1,709.08.
 
     A twelfth of a yearly amount ends in twelfths of a cent. Rounding to a tenth of a
-    cent first finds the half that storage in 32 bits moved a little.
+    cent first finds the half that storage in 32 bits moved a little. A share of an
+    amount can end closer to half a cent than that, so counted_part has rounded it.
     """
     cents = np.asarray(amount, dtype=np.float64) * 100
     return np.sign(cents) * np.floor(np.round(np.abs(cents), 1) + 0.5) / 100
+
+
+def entered_amount(amount):
+    """A stored monthly amount in 64 bits, as the whole cents that were entered.
+
+    An entry in whole cents is for a month or a year, and a twelfth of a year is stored
+    in 32 bits again. So the entry is the whole cents that are stored as exactly this
+    amount. Where none are, as after a percentage, the amount stays as stored. That can
+    happen to an entry above $65,536 a year too, and it can then be a cent off.
+    """
+    stored = np.asarray(amount, dtype=np.float32)
+    exact = stored.astype(np.float64)
+    month = np.round(exact, 2)
+    year = np.round(exact * MONTHS_IN_YEAR, 2)
+    return select(
+        [
+            month.astype(np.float32) == stored,
+            year.astype(np.float32) / MONTHS_IN_YEAR == stored,
+        ],
+        [month, year / MONTHS_IN_YEAR],
+        default=exact,
+    )
+
+
+def exact_share(share):
+    """A stored share in 64 bits, as the fraction it stands for: 4/5, not 0.800000012.
+
+    A share that was entered as another number stays as entered.
+    """
+    stored, places = np.unique(np.asarray(share, dtype=np.float32), return_inverse=True)
+    fractions = np.array(
+        [float(Fraction(float(x)).limit_denominator(MOST_PARTS)) for x in stored]
+    )
+    is_fraction = np.abs(stored - fractions) <= MAX_STORAGE_STEPS * np.spacing(stored)
+    return where(is_fraction, fractions, stored)[places]
+
+
+def counted_part(amount, share, method):
+    """The part of a monthly amount that counts, at each member's counted `share`.
+
+    Where amounts round to cents, a part of an amount rounds here, once: 4/5 of
+    18,000.52 / 12 is 1,200.034667, so 1,200.03. It can end closer to half a cent than
+    32 bits can tell, so it is worked out in 64 bits from the amount that was entered.
+    An amount that counts whole, and every amount in the other states, only multiplies.
+    """
+    part = amount * share
+    is_rounded = (method == ROUND_TO_CENTS) & (share != 1) & (part != 0)
+    if not np.any(is_rounded):
+        return part
+    exact = entered_amount(amount[is_rounded]) * exact_share(share[is_rounded])
+    # Six decimals of a cent leave out the error of 64 bits.
+    cents = np.floor(np.round(np.abs(exact) * 100, 6) + 0.5)
+    rounded = np.zeros_like(part)
+    rounded[is_rounded] = np.sign(exact) * cents / 100
+    return where(is_rounded, rounded, part)
 
 
 def drop_cents(amount, is_yearly=None):

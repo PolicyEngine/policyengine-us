@@ -39386,7 +39386,7 @@ candidates:
   years:
     from: 2014
     type: calendar
-  question: Oregon's broad-based categorical eligibility for SNAP needs countable income below 200 percent of the poverty guideline. Is a household below it if its actual income is up to 50 cents a month under the limit and rounds to it?
+  question: Oregon's broad-based categorical eligibility for SNAP needs countable income below 200 percent of the poverty guideline. Is a household below it if its actual income is up to 50 cents a month under the limit and rounds to it, or if its actual income is at the limit and its several incomes, each rounded, add up to less?
   sources:
   - kind: regulation
     citation: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025 (PDF page 3)
@@ -39401,9 +39401,9 @@ candidates:
     citation: Oregon Programs Eligibility Notebook, July 2026, SNAP benefit calculation (PDF pages 271 and 274)
     url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=271
   readings:
-    actual: The categorical eligibility rule needs countable income that "is less than 200 percent of the federal poverty level" and doesn't mention rounding. The rounding rule is titled "Use of Rounding in Calculating Benefit Amount", and the notebook says "The 200 percent categorical eligibility income test is not part of this calculation."
-    rounded: The rounding rule applies "when income and deductions are calculated". The notebook's budget calls its first line, the income that the system rounds, "The amount used to compare to BBCE." Income that rounds to the limit is then not below it.
-  example: A family of four with $65,995.20 of wages in 2026 has $5,499.60 a month from March. That is below the $5,500 limit, and rounds to $5,500.
+    actual: The categorical eligibility rule needs countable income that "is less than 200 percent of the federal poverty level" and doesn't mention rounding. The rounding rule is titled "Use of Rounding in Calculating Benefit Amount", and the notebook says "The 200 percent categorical eligibility income test is not part of this calculation." Several incomes that add up to the limit are then not below it.
+    rounded: The rounding rule applies "when income and deductions are calculated". The notebook's budget calls its first line, the income that the system rounds, "The amount used to compare to BBCE." Income that rounds to the limit is then not below it. The notebook says "add all pay from the same income source before rounding", so each source rounds by itself, and several incomes that add up to the limit can round to less.
+  example: A family of four with $65,995.20 of wages in 2026 has $5,499.60 a month from March. That is below the $5,500 limit, and rounds to $5,500. A person of 63 with $1,300.49 of wages, $1,000.49 of Social Security and $359.02 of pension a month has $2,660, the limit for one person from March 2026. Rounded one by one, the three are $1,300, $1,000 and $359, or $2,659.
   pe_us:
     follows: gap-fill
     code:
@@ -39414,7 +39414,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: open
-  note: The model compares the lower of rounded and actual income with the limit, so this family passes. Income at the limit, or rounded down to it, fails under both readings. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit is above the exact percentage, and the model lets income up to the exact percentage pass. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. The model still denies income of $12,127, which is below the rule's limit under both readings. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
+  note: The model compares the lower of rounded and actual income with the limit, so this family passes, and so does the person of 63, who gets $24 a month with rent of $1,200 and $0 if actual income counts. One income at the limit, or one that only rounds down to it, fails under both readings, and so do two. With three incomes, a household can be up to about 47 cents a month over the limit and pass, and with each further income about 49 cents more. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit is above the exact percentage, and the model lets income up to the exact percentage pass. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. The model still denies income of $12,127, which is below the rule's limit under both readings. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
 - id: us-oh:snap-deduction-rounding
   program: snap
   years:

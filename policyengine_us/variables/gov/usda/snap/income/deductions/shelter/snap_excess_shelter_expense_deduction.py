@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    counted_part,
     round_snap_amount,
     snap_rounding,
 )
@@ -21,7 +22,12 @@ def excess_shelter_expense_deduction(
     # prorated (7 CFR 273.11(c)(2)(iii)).
     utility_allowance = spm_unit("snap_utility_allowance", period)
     housing_cost = (
-        expense_share * add(spm_unit, period, ["housing_cost"]) + utility_allowance
+        counted_part(
+            add(spm_unit, period, ["housing_cost"]),
+            expense_share,
+            rounding.shelter_costs,
+        )
+        + utility_allowance
     )
     shelter_costs = round_snap_amount(housing_cost, rounding.shelter_costs)
     uncapped_ded = round_snap_amount(

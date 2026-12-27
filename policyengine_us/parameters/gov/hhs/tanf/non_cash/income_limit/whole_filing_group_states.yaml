@@ -7,9 +7,9 @@ values:
     # "If there are filing group members who are ineligible or disqualified for SNAP (see
     # OAR 461-160-0410), to determine categorical eligibility, countable income without
     # proration is compared to the federal poverty level for the number in the filing
-    # group." Every version since January 1, 2022 says so. The versions before it don't
-    # mention ineligible members. An ineligible student isn't in the filing group (OAR
-    # 461-110-0370(8)(b)).
+    # group." Every version in force since January 1, 2022 says so. The versions before it
+    # don't mention ineligible members. An ineligible student isn't in the filing group
+    # (OAR 461-110-0370(8)(b)).
     - OR
 metadata:
   unit: list

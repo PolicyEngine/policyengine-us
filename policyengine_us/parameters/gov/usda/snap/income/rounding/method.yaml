@@ -1,4 +1,4 @@
-description: "States use this method to round a household's monthly income and deductions under the Supplemental Nutrition Assistance Program: 0 keeps cents and rounds only net income, 1 rounds each amount to the nearest dollar, 2 drops the cents of each amount, and 3 rounds each amount to the nearest cent."
+description: "States use this method to round a household's monthly income and deductions under the Supplemental Nutrition Assistance Program: 0 keeps cents and rounds only net income, 1 rounds each amount to the nearest dollar, 2 drops the cents of each amount, and 3 rounds each amount, or the share of it that counts, to the nearest cent."
 # 7 CFR 273.10(e)(1)(ii) lets a state (A) "Round down each income and allotment
 # calculation that ends in 1 through 49 cents and round up each calculation that
 # ends in 50 through 99 cents" or (B) use the rounding procedure of its cash
@@ -10,6 +10,8 @@ description: "States use this method to round a household's monthly income and d
 # 1: round half up. Each step rounds to the nearest dollar, 50 cents up.
 # 2: drop cents. Each step drops its cents.
 # 3: count cents. Each step rounds to the nearest cent, and net income keeps its cents.
+#    Where only a share of a member's amount counts, the month's share rounds once: 4/5 of
+#    18,000.52 / 12 is 1,200.0347, so 1,200.03.
 # The other files in this folder list the states whose rules differ at one step.
 # In every state, 30 percent of net income then rounds up to a whole dollar.
 #
@@ -54,8 +56,8 @@ FL:
   # Until October 20, 2026: "With the exception of the benefit reduction, cents
   # resulting from budget calculations are retained at each level". The rule no
   # longer mentions cents. The state's manual (2410.0601) still rounds only 30
-  # percent of net income, so net income keeps its cents. An average rounds "to the
-  # nearest cent" (2410.0600).
+  # percent of net income, so net income keeps its cents. An average or a prorated
+  # amount rounds "to the nearest cent" (2410.0600).
   2005-01-01: 3
 GA:
   # "In Steps 1-10 leave amounts in dollars and cents." Step 12 rounds net
