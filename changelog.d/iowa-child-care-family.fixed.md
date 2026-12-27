@@ -1,0 +1,1 @@
+Follow each Iowa Child Care Assistance family: leave out an adult whom parent ids show isn't family, pay one in-home rate for all of a family's children, and use the higher income limit only for a child with special needs. For those families, leave out the earnings of an unmarried child within the ages of Iowa's rule, even if that child has a tax return of their own.

@@ -1060,6 +1060,14 @@ reason = "It checks that the current-law copy holds the same SPM units before it
 until = "The function no longer compares the two populations, because core's current_law call does, or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/hhs/basic_health_program/_income.py"
+function = "yearly"
+finding = "person.entity.get_variable(name, check_existence=True)"
+reason = "The function has to know which entries a listed total adds up, so that the same entries can be added again in cents. Only the variable's own list of parts says that."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/gov/simulation/behavioral_response_measurements.py"
 function = "_baseline_measurement_branch"
@@ -1166,6 +1174,13 @@ path = "policyengine_us/tools/ltss_mn_inputs.py"
 finding = "policyengine_us.system.system"
 reason = "_is_reformed_in_tbs and _is_var_reformed ask whether the reform changed a variable's definition, for the long-term care formulas that call them."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/states/ia/hhs/cca/_minor_parent_application.py"
+function = "yearly_income.total"
+finding = "person.entity.get_variable(name)"
+reason = "It asks whether an income source is yearly, so that a yearly amount is read as entered and keeps its cents at the income limit."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
