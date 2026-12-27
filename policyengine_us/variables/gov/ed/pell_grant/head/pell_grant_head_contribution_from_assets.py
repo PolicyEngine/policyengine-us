@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import worksheet_step
 
 
 class pell_grant_contribution_from_assets(Variable):
@@ -13,4 +14,6 @@ class pell_grant_contribution_from_assets(Variable):
         simplified = person("pell_grant_simplified_formula_applies", period)
         formula = person("pell_grant_formula", period)
         p = parameters(period).gov.ed.pell_grant.head
-        return assets * p.asset_assessment_rate[formula] * ~simplified
+        return worksheet_step(
+            person, period, assets * p.asset_assessment_rate[formula] * ~simplified
+        )
