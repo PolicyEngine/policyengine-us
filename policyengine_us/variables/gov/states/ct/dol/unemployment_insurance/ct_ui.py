@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    filers,
+    weeks_without_other_filer,
+)
+from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_dependent_allowance import (
+    capped_allowance,
+)
 
 
 class ct_ui(Variable):
@@ -9,6 +16,14 @@ class ct_ui(Variable):
     minimum and maximum (§ 31-231a), the dependency allowance (§ 31-234), total
     and partial weekly benefits (§§ 31-228, 31-229), the benefit year
     (§ 31-230(a)) and the maximum benefit amount (§ 31-231b).
+
+    The head claims shared children first, and the spouse claims them in paid
+    weeks in which the head isn't paid. A child named to one filer never passes
+    to the other. A disabled or pregnant spouse who also collects counts as a
+    nonworking spouse in the weeks in which only the other spouse is paid. The
+    model works those weeks out from both filers'
+    unemployment_insurance_benefit_year_start_day. If either is blank, it takes
+    both claims to start together, which gives the fewest such weeks.
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, with constant weekly earnings, starting from the
@@ -45,16 +60,17 @@ class ct_ui(Variable):
     $18,278 to $20,228, twenty-six times the maximum rate without and with
     the $75 allowance.
 
-    Payment rates and limits are the parameters in force on January 1 of the period.
+    The minimum and maximum rates are those in force when the benefit year
+    began, if unemployment_insurance_benefit_year_start_day is entered, and
+    otherwise those of January 1 of the period.
     Under § 31-231a(b)(4)(A), any increase in the maximum rate takes effect
     on the first Sunday in October, and the maximum does not increase for
     benefit years beginning from the first Sunday in October 2024 until the
     first Sunday in October 2028. wba/max_amount.yaml keeps the true October
-    dates, so the model applies an increase from the next calendar year's
-    run. For example, CT DOL gives a claimant whose uncapped rate is $730 and
+    dates. For example, CT DOL gives a claimant whose uncapped rate is $730 and
     whose claim is effective on October 1, 2023 a $721 rate ("new claims
-    effective on or after October 1, 2023"); the model's maximum is $703 in
-    a 2023 run and $721 in a separate 2024 run.
+    effective on or after October 1, 2023"). Without the start day the model's
+    maximum is $703 in a 2023 run and $721 in a separate 2024 run.
 
     Later benefit years. A claimant is ineligible if, "having received benefits
     in a prior benefit year, the individual has not again become employed and
@@ -189,20 +205,16 @@ class ct_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    Only the requalification test uses that date. Zero or a blank keeps
-    January 1. Payment still uses this year's weekly rate, which can be
-    too high. Enter only the remaining weeks in weeks_unemployed. Enter
+    The rate, the wage tests, the maximum benefit amount and the weeks in
+    which only one spouse is paid use that date. Zero or a blank keeps
+    January 1. Enter only the remaining weeks in weeks_unemployed. Enter
     zero if the claim is exhausted.
-    For a continuing partial claim the model keeps a January 1 refusal
-    if opening the claim at the annual rate would more than double the
-    regular weekly benefit due after the earnings deduction. This limits
-    payment error until the model can pay at the claim rate.
 
     Claims that run past January 1. The model works out each calendar year on
     its own. It gives a new maximum benefit amount, whatever the claim has
-    already used, and applies the minimum and maximum rates of the new
-    January 1. A claim keeps the rate of its own benefit year (§ 31-228), so
-    the model gets some claims wrong.
+    already used. A claim keeps the rate of its own benefit year (§ 31-228).
+    Without a start day the model applies the minimum and maximum rates of the
+    new January 1, so it gets some claims wrong.
     - Minimum: take claims that meet every other rule. One that began in 2026
       with base-period wages of $1,760.00 to $1,799.99 is wrongly refused in
       2027, and one at the $44 rate that still qualifies is paid at $45. The
@@ -211,15 +223,13 @@ class ct_ui(Variable):
       claim with $600.00 to $1,599.99 in 2024. This cannot change the test for
       a later benefit year, because five times any of these minimums is below
       $300.
-    - Maximum: with a start date entered, the test uses at most
-      5 x $703 = $3,515 for September 2023 and 5 x $721 = $3,605 from
-      October 1, 2023. A December 2023 start therefore uses $721 even
-      in a 2023 run. The claims with weekly earnings described above keep the
-      January 1 result instead. Payment in 2024 still uses up to $721 for both.
+    - Maximum: a claim that began in September 2023 with wages for the maximum
+      is paid $721 a week in 2024 instead of $703, and needs $3,605 instead of
+      $3,515 for a later benefit year. With the start day entered the model
+      uses $703 and $3,515. A December 2023 start uses $721 even in a 2023 run.
 
     Not modeled: a claim whose benefit year spans two calendar years (no
-    balance or prior payments carry across January 1, and each period pays at the
-    rates in force on its January 1); the 53rd week that § 31-230(a) adds when
+    balance or prior payments carry across January 1); the 53rd week that § 31-230(a) adds when
     a benefit year would otherwise end before the end of the third complete
     calendar quarter after the one it began in; the alternative base period
     (§ 31-230(b)) and the base period for claimants receiving workers'
@@ -292,20 +302,34 @@ class ct_ui(Variable):
         weekly_payable = person("ct_ui_weekly_payable", period)
         dependent_allowance = person("ct_ui_dependent_allowance", period)
         maximum_benefit_amount = person("ct_ui_maximum_benefit_amount", period)
-        # No waiting week. § 31-230(a): only weeks within the 52-week benefit
-        # year are paid; guard against negative weeks.
-        weeks_claimed = clip(
-            person("weeks_unemployed", period), 0, p.benefit_year_weeks
+        paid_weeks = person("ct_ui_paid_weeks", period)
+        benefits = min_(weekly_payable * paid_weeks, maximum_benefit_amount)
+        # The weekly allowance counts for neither filer what the other's
+        # payments rule out. Add that for weeks in which only one is paid.
+        # Designated children already count against both limits.
+        filer = filers(person, period)
+        tax_unit = person.tax_unit
+        paid = filer & (paid_weeks > 0)
+        other_paid = tax_unit.sum(paid) - paid > 0
+        spouse = person("is_tax_unit_spouse", period)
+        shared = where(spouse, person("ct_ui_shared_children", period), 0)
+        # Regs., Conn. State Agencies § 31-222-15 counts a disabled or
+        # pregnant spouse who has worked.
+        disabled_or_pregnant = filer & (
+            person("is_disabled", period) | person("is_pregnant", period)
         )
-        # § 31-231b separately caps the dollar total of benefits in the
-        # benefit year.
-        benefits = min_(weekly_payable * weeks_claimed, maximum_benefit_amount)
-        # § 31-234: the allowance is paid for each week in which a benefit is
-        # payable, which ends once the maximum benefit amount is used up.
-        weeks_until_exhausted = np.ceil(
-            maximum_benefit_amount / max_(weekly_payable, 1)
+        other_disabled_or_pregnant = (
+            tax_unit.sum(disabled_or_pregnant) - disabled_or_pregnant > 0
         )
-        weeks_with_benefit = where(
-            weekly_payable > 0, min_(weeks_claimed, weeks_until_exhausted), 0
+        nonworking_spouse = (
+            filer & tax_unit("tax_unit_married", period) & other_disabled_or_pregnant
         )
-        return benefits + dependent_allowance * weeks_with_benefit
+        single_allowance = capped_allowance(
+            person,
+            period,
+            p.dependents,
+            dependent_allowance + (shared + nonworking_spouse) * p.dependents.amount,
+        )
+        extra = where(other_paid, single_allowance - dependent_allowance, 0)
+        single_weeks = weeks_without_other_filer(person, period, paid_weeks)
+        return benefits + dependent_allowance * paid_weeks + extra * single_weeks
