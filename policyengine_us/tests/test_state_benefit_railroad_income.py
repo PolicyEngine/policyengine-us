@@ -869,6 +869,10 @@ FEDERAL_GAPS = {
     # The list holds medicare_enrolled.
     "gov.hhs.chip.disqualifying_health_coverage": "CHIP coverage list: RI",
     "has_chip_disqualifying_health_coverage": "CHIP coverage test: CA CCHIP",
+    # A pregnant person whose only CHIP category is the unborn child option is
+    # not enrolled while she is on a Marketplace plan, so CHIP enrollment reads
+    # is_aca_marketplace_enrollee above.
+    "chip_enrolled": "CHIP enrollment: AL ALL Kids enrollment fee",
 }
 # Names R5 finds that carry no railroad gap, and why.
 NOT_A_GAP = {
