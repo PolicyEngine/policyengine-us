@@ -14,8 +14,9 @@ class ny_heap_household_size(Variable):
     )
     documentation = (
         "SPM members who are citizens or federally qualified noncitizens. Nonqualified "
-        "members' income still counts in full. Foster members and federal Code C SSI "
-        "recipients are excluded using existing inputs. Roomers, employees and fleeing "
+        "members' income still counts in full. Under 18 NYCRR 393.4(b), children "
+        "on SSI living with a parent count unless in foster care. Foster adults "
+        "are also excluded. Roomers, employees and fleeing "
         "felons remain unsupported. The existing immigration enum does not separately "
         "identify every additional federally protected status."
     )
