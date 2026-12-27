@@ -855,8 +855,9 @@
     # One exempt child pays $489 - $0 = $489. No exempt child pays $0.
     va_tanf: [489, 0, 0, 0]
 
-# Claiming a child doesn't show that the filer is the parent. The husband
-# counts because an entered marital unit pairs him with the named mother.
+# A veteran who claims a child without links counts as the parent when nobody
+# else at home can be one. The husband counts because an entered marital unit
+# pairs him with the named mother.
 
 - name: Veteran filer qualifies through an unlinked dependent or an entered marriage, unrelated placement does not
   period: 2026-01
@@ -3225,3 +3226,182 @@
   output:
     # 29 - 17 = 12 qualifies. A smaller gap, age 18, grandparent care, a dependent or another unit leaves 2 < 5.
     va_tanf: [489, 0, 0, 0, 0, 0, 0, 0]
+
+# A claim counts only in a home where nobody else can be the parent and no entry
+# shows another relationship.
+
+- name: Veteran who claims a child without links is not taken for the parent when another link at home names a child of hers
+  period: 2026-01
+  input:
+    people:
+      veteran_sister: {person_id: 11, age: 26, is_veteran: true}
+      her_child: {person_id: 12, parent_1_id: 11, age: 3, immigration_status: UNDOCUMENTED}
+      young_sister: {person_id: 13, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      aunt: {person_id: 21, age: 45, is_veteran: true}
+      cousin: {person_id: 22, parent_1_id: 21, age: 6, immigration_status: UNDOCUMENTED}
+      niece: {person_id: 23, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      home_1: {members: [veteran_sister, her_child, young_sister]}
+      home_2: {members: [aunt, cousin, niece]}
+    families:
+      home_1: {members: [veteran_sister, her_child, young_sister]}
+      home_2: {members: [aunt, cousin, niece]}
+    spm_units:
+      home_1: {members: [veteran_sister, her_child, young_sister]}
+      home_2: {members: [aunt, cousin, niece]}
+    marital_units:
+      person_1: {members: [veteran_sister]}
+      person_2: {members: [her_child]}
+      person_3: {members: [young_sister]}
+      person_4: {members: [aunt]}
+      person_5: {members: [cousin]}
+      person_6: {members: [niece]}
+    households:
+      home_1: {members: [veteran_sister, her_child, young_sister], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [aunt, cousin, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Her own child has a link and the child she claims has none: 2 < 5 pays $0.
+    va_tanf: [0, 0]
+
+- name: Veteran grandfather with a grown daughter has the entries of a veteran father with a grown son
+  period: 2026-01
+  input:
+    people:
+      grandfather: {age: 60, is_veteran: true}
+      daughter: {age: 30}
+      grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {age: 60, is_veteran: true}
+      grown_son: {age: 30}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [father, grown_son, child]}
+    families:
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [father, grown_son, child]}
+    spm_units:
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [father, grown_son, child]}
+    marital_units:
+      person_1: {members: [grandfather]}
+      person_2: {members: [daughter]}
+      person_3: {members: [grandchild]}
+      person_4: {members: [father]}
+      person_5: {members: [grown_son]}
+      person_6: {members: [child]}
+    households:
+      home_1: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [father, grown_son, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Another adult at home is 30 - 8 = 22 years older, so neither claim counts:
+    # 2 < 5 pays $0. By law the father and his child get $489. The child's link to
+    # him settles it.
+    va_tanf: [0, 0]
+
+- name: Someone else entered as the mother keeps a veteran's claim from counting
+  period: 2026-01
+  input:
+    people:
+      grandfather: {age: 60, is_veteran: true}
+      daughter: {age: 30, is_mother: true, own_children_in_household: 1}
+      grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      uncle: {age: 36, is_veteran: true}
+      nephew: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {age: 34, is_mother: true, own_children_in_household: 1}
+    tax_units:
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [uncle, nephew]}
+      home_2_mother: {members: [mother]}
+    families:
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [uncle, nephew, mother]}
+    spm_units:
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [uncle, nephew, mother]}
+    marital_units:
+      person_1: {members: [grandfather]}
+      person_2: {members: [daughter]}
+      person_3: {members: [grandchild]}
+      person_4: {members: [uncle]}
+      person_5: {members: [nephew]}
+      person_6: {members: [mother]}
+    households:
+      home_1: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [uncle, nephew, mother], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The mother did not serve: 2 < 5 pays $0, on his return or on her own.
+    va_tanf: [0, 0]
+
+- name: Grandparent care or foster care keeps a veteran's claim from counting, a veteran mother alone with her child qualifies
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 58, is_grandparent_raising_grandchild: true}
+      veteran_husband: {age: 60, is_veteran: true}
+      grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      foster_parent: {age: 45, is_veteran: true}
+      foster_child: {age: 8, is_in_foster_care: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_mother: {age: 45, is_veteran: true}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      home_1: {members: [grandmother, veteran_husband, grandchild]}
+      home_2: {members: [foster_parent, foster_child]}
+      home_3: {members: [veteran_mother, child]}
+    families:
+      home_1: {members: [grandmother, veteran_husband, grandchild]}
+      home_2: {members: [foster_parent, foster_child]}
+      home_3: {members: [veteran_mother, child]}
+    spm_units:
+      home_1: {members: [grandmother, veteran_husband, grandchild]}
+      home_2: {members: [foster_parent, foster_child]}
+      home_3: {members: [veteran_mother, child]}
+    marital_units:
+      couple_1: {members: [grandmother, veteran_husband]}
+      person_1: {members: [grandchild]}
+      person_2: {members: [foster_parent]}
+      person_3: {members: [foster_child]}
+      person_4: {members: [veteran_mother]}
+      person_5: {members: [child]}
+    households:
+      home_1: {members: [grandmother, veteran_husband, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [foster_parent, foster_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [veteran_mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Homes 1 and 2: 2 < 5 pays $0. Home 3: service waives the remaining
+    # 5 - 2 = 3 years, $489 - $0 = $489.
+    va_tanf: [0, 0, 489]
+
+- name: Without marital units a veteran grandfather and his grown daughter have the entries of a married couple
+  period: 2026-01
+  input:
+    people:
+      veteran_husband: {age: 40, is_veteran: true}
+      wife: {age: 38}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      grandfather: {age: 60, is_veteran: true}
+      daughter: {age: 30}
+      grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_grandfather: {age: 60, is_veteran: true}
+      second_daughter: {age: 30, is_mother: true, own_children_in_household: 1}
+      second_grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      home_1: {members: [veteran_husband, wife, child]}
+      home_2: {members: [grandfather, daughter, grandchild]}
+      home_3: {members: [second_grandfather, second_daughter, second_grandchild]}
+    families:
+      home_1: {members: [veteran_husband, wife, child]}
+      home_2: {members: [grandfather, daughter, grandchild]}
+      home_3: {members: [second_grandfather, second_daughter, second_grandchild]}
+    spm_units:
+      home_1: {members: [veteran_husband, wife, child]}
+      home_2: {members: [grandfather, daughter, grandchild]}
+      home_3: {members: [second_grandfather, second_daughter, second_grandchild]}
+    households:
+      home_1: {members: [veteran_husband, wife, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [second_grandfather, second_daughter, second_grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The two oldest adults on a return count as a couple. Group III pays three
+    # people $587. By law home 2 gets $0: marital units or the child's link to her
+    # mother settle it. Home 3 enters the mother, and 2 < 5 pays $0.
+    va_tanf: [587, 587, 0]

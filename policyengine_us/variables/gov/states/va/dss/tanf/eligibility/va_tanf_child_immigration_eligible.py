@@ -3,6 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
+    household_has_parent_ids,
     household_member_indices,
     linked_child_count,
     unlinked_parent,
@@ -26,10 +27,15 @@ class va_tanf_child_immigration_eligible(Variable):
         "in another home with a unique ID. Across states the homes must share "
         "no IDs. An entered marital unit can fill a blank link beside a "
         "co-resident parent unless the links show another close relative. "
-        "Without links, retain the SPM unit parent rule and also count a "
-        "co-resident head or spouse in the same SPM unit for a related tax "
-        "dependent under 18 at least 12 years younger, unless grandparent "
-        "care is indicated. Enter both parent links to distinguish relatives. "
+        "For a child without links, retain the SPM unit parent rule. When "
+        "nobody at home has a link, also count a co-resident head or spouse "
+        "in the same SPM unit for a related tax dependent under 18 at least "
+        "12 years younger. That claim doesn't count when someone else at "
+        "home, except the filer's spouse, is at least 12 years older than "
+        "the child, when someone else on the return or at home is a mother "
+        "or father, when the return indicates grandparent care, or when the "
+        "child is in foster care. Enter both parent links to distinguish "
+        "relatives. "
         "Supply monthly overrides for everyone for known determinations."
     )
     # PDF pages 28-30
@@ -84,8 +90,8 @@ class va_tanf_child_immigration_eligible(Variable):
         # 8 USC 1613(b)(2)(C) covers qualified aliens regardless of the
         # service member's citizenship (us-va:tanf-service-member-citizenship).
         military_exception = (
-            lawfully_residing & _service_connection(person, year, qualified & service)
-        ) | (qualified & _service_connection(person, year, service))
+            lawfully_residing & _service_connection(person, period, qualified & service)
+        ) | (qualified & _service_connection(person, period, service))
         return (
             (citizen & person("is_citizen_or_legal_immigrant", year))
             | exempt_status
@@ -105,9 +111,10 @@ def _exempt_status(status):
     )
 
 
-def _service_connection(person, year, served):
+def _service_connection(person, period, served):
+    year = period.this_year
     parent_served = _parent_served(person, year, served) | (
-        _open_link_parent_served(person, year, served)
+        _open_link_parent_served(person, period, served)
     )
     # The SSI person-level marriage test also recognizes spouses living
     # apart and distinguishes a default marital unit from a real couple.
@@ -161,8 +168,9 @@ def _homes_share_an_id(person, ids, other):
     return shared
 
 
-def _open_link_parent_served(person, year, served):
+def _open_link_parent_served(person, period, served):
     # Keep the existing SPM unit rule for children with no links.
+    year = period.this_year
     first, second = person("parent_1_id", year), person("parent_2_id", year)
     open_link = (first == 0) | (second == 0) | (first == second)
     linked = linked_child_count(person, year)
@@ -186,23 +194,41 @@ def _open_link_parent_served(person, year, served):
     # to false for children on unrelated returns in the same calculation.
     head_or_spouse = person("is_tax_unit_head_or_spouse", year)
     age = person("age", year)
+    # A link at home shows who the parents are, so a blank one then points to
+    # another relative.
     dependent = (
         has_return
-        & ~has_parent_ids(person, year)
+        & ~household_has_parent_ids(person, year)
         & ~head_or_spouse
         & (age < 18)
         & person("is_related_to_head_or_spouse", year)
-        & ~person("is_grandparent_raising_grandchild", year)
+        & ~person.tax_unit.any(person("is_grandparent_raising_grandchild", year))
+        & ~person("is_in_foster_care", period)
     )
-    filer = (
-        served
-        & head_or_spouse
-        & ~person("is_tax_unit_dependent", year)
-        & ~person("is_grandparent_raising_grandchild", year)
-    )
+    filer = served & head_or_spouse & ~person("is_tax_unit_dependent", year)
     unit = person.spm_unit.reference_entity.members_entity_id
     home = person.household.reference_entity.members_entity_id
+    own_index = np.arange(person.count)
+    # Survey counts for people who served: without another adult at home who
+    # can be the parent, the child is the filer's own nine times in ten or more.
+    # With one, it's as often someone else's. The filer's spouse isn't another
+    # adult here.
+    old_enough = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        old_enough += (member >= 0) & (age[member] - age >= _MIN_PARENT_AGE_GAP)
+    spouse = np.full(person.count, -1)
+    pair = person("is_ssi_married", year) & (person.marital_unit.nb_persons() == 2)
+    for member in group_member_indices(person.marital_unit):
+        spouse = where(pair & (member != own_index), member, spouse)
+    parents_on_return = person.tax_unit.sum(reported) - reported
+    parents_at_home = person.household.sum(reported) - reported
     for member in group_member_indices(person.tax_unit):
+        partner = where(member >= 0, spouse[member], -1)
+        partner_old_enough = (
+            (partner >= 0)
+            & (home[partner] == home)
+            & (age[partner] - age >= _MIN_PARENT_AGE_GAP)
+        )
         inferred |= (
             dependent
             & (member >= 0)
@@ -210,11 +236,13 @@ def _open_link_parent_served(person, year, served):
             & (unit[member] == unit)
             & (home[member] == home)
             & (age[member] - age >= _MIN_PARENT_AGE_GAP)
+            & (old_enough - partner_old_enough == 1)
+            & (parents_on_return == reported[member])
+            & (parents_at_home == reported[member])
         )
 
     # Only an entered couple can identify the spouse of a named parent.
     couple = _entered_couple(person, year)
-    own_index = np.arange(person.count)
     named = np.maximum(*co_resident_parent_indices(person, year))
     for member in group_member_indices(person.marital_unit):
         partner = where(couple & (member != own_index), member, -1)
