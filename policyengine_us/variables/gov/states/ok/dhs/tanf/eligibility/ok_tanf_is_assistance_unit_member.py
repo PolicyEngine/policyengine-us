@@ -27,8 +27,12 @@ class ok_tanf_is_assistance_unit_member(Variable):
 
     def formula_2015_10_01(person, period, parameters):
         # Former OAC 340:10-3-26(6), carried forward as paragraph (7).
-        return ~_receives_ssi(person, period)
+        outside = person("ok_tanf_adult_outside_case", period)
+        return ~outside & ~_receives_ssi(person, period)
 
     def formula_2026_01_01(person, period, parameters):
         # OAC 340:10-3-57(a)-(b) excludes SSI and SSP recipients.
-        return ~_receives_ssi(person, period) & (person("ok_ssp", period) <= 0)
+        outside = person("ok_tanf_adult_outside_case", period)
+        return (
+            ~outside & ~_receives_ssi(person, period) & (person("ok_ssp", period) <= 0)
+        )
