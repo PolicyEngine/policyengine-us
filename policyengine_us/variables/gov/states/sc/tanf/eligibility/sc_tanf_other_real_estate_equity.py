@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.shared_household_amounts import (
+    share_positive_household_amount,
+)
 from policyengine_us.variables.gov.states.sc.tanf.eligibility.sc_tanf_other_real_estate_equity_override import (
     _validate_override_input_periods,
 )
@@ -17,19 +20,10 @@ def _sc_tanf_other_real_estate_equity_f64(spm_unit, period):
     """Compute exact float64 SC TANF non-homestead real estate equity per unit."""
     _validate_override_input_periods(spm_unit.simulation)
     year = period.this_year
-    equity = max_(
-        _recover_stock_cents_f64(
-            spm_unit.household("household_other_real_estate_equity", year)
-        ),
-        0.0,
+    equity = _recover_stock_cents_f64(
+        spm_unit.household("household_other_real_estate_equity", year)
     )
-    nb_persons = spm_unit.nb_persons()
-    person_unit_weight = spm_unit.project(
-        where(nb_persons > 0, 1.0 / max_(nb_persons, 1), 0.0)
-    )
-    units_per_household = np.round(spm_unit.members.household.sum(person_unit_weight))
-    units_for_spm_unit = max_(spm_unit.max(units_per_household), 1.0).astype(np.float64)
-    prorated_equity = equity / units_for_spm_unit
+    prorated_equity = share_positive_household_amount(spm_unit, equity)
     override = _recover_stock_cents_f64(
         spm_unit("sc_tanf_other_real_estate_equity_override", period)
     )
