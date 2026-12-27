@@ -1483,3 +1483,42 @@
         county: FRANKLIN_COUNTY_OH
   output:
     oh_liheap: [499, 499, 499, 285]
+
+# An entry for 2026 for anybody replaces everybody's entries for 2025, so the first
+# person's true for 2025 no longer counts in 2026. Their general disability does:
+# 304 - 0.19 x 100 = 285, and 285 x 1.75 = 498.75 -> 499. The second person has none.
+- name: Case 58, general disability counts when another home's newer entry replaces an earlier one.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 38
+        employment_income: 15_650
+        is_disabled: true
+        is_permanently_and_totally_disabled:
+          2025: true
+      second:
+        age: 40
+        employment_income: 15_650
+        is_permanently_and_totally_disabled:
+          2026: false
+    spm_units:
+      unit_1:
+        members: [first]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_2:
+        members: [second]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home_1:
+        members: [first]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_2:
+        members: [second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [499, 285]
