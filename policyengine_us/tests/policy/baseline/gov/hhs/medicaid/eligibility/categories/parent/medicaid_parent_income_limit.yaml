@@ -228,8 +228,9 @@
   absolute_error_margin: 0.0001
 
 # Both sides of the 2021 transition at year granularity:
-# 2021 reads the January 1 value, so the disregard still applies.
-# $301 + 5% x $1,830 = $392.50 -> $393; $393 x 12 / $21,960 = 0.214754.
+# 2021 reads the January 1 value, so the disregard still applies using the
+# November 2020 Appendix A schedule, in effect through March 31, 2021.
+# $301 + 5% x $1,810 = $391.50 -> $392; $392 x 12 / $21,960 = 0.214208.
 - name: Case 15, Missouri MHF limit keeps the disregard in 2021, the expansion's first year.
   period: 2021
   input:
@@ -243,7 +244,7 @@
         state_code: MO
         state_group_str: CONTIGUOUS_US
   output:
-    medicaid_parent_income_limit: 0.214754
+    medicaid_parent_income_limit: 0.2142076503
   absolute_error_margin: 0.0001
 
 # $301 x 12 / $23,030 (2022 FPG for 3) with no disregard = 0.156839.
