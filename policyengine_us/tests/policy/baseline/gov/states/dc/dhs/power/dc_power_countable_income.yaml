@@ -1,0 +1,70 @@
+- name: POWER excludes a spouse receiving unemployment and deems only excess income
+  # With unemployment, 3 - 1 = 2 people remain at $629.
+  # $1,200 / 12 = $100, below $504, so $629 - $0 = $629.
+  # $10,800 / 12 = $900, so $900 - $504 = $396 and $629 - $396 = $233.
+  # Without unemployment, 3 - 0 = 3 people keep the TANF amount of $803 - $0 = $803.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      low_parent: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      low_spouse: {age: {2026: 30}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1200}}
+      low_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      high_parent: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      high_spouse: {age: {2026: 30}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10800}}
+      high_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      none_parent: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      none_spouse: {age: {2026: 30}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 0}}
+      none_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      low: {members: [low_parent, low_spouse, low_child], is_tanf_enrolled: false}
+      high: {members: [high_parent, high_spouse, high_child], is_tanf_enrolled: false}
+      none: {members: [none_parent, none_spouse, none_child], is_tanf_enrolled: false}
+    tax_units:
+      low: {members: [low_parent, low_spouse, low_child]}
+      high: {members: [high_parent, high_spouse, high_child]}
+      none: {members: [none_parent, none_spouse, none_child]}
+    households:
+      low: {members: [low_parent, low_spouse, low_child], state_code: {2026: DC}}
+      high: {members: [high_parent, high_spouse, high_child], state_code: {2026: DC}}
+      none: {members: [none_parent, none_spouse, none_child], state_code: {2026: DC}}
+  output:
+    dc_power_assistance_unit_size: [2, 2, 3]
+    dc_power_standard_payment: [629, 629, 803]
+    dc_power_countable_income: [0, 396, 0]
+    dc_power: [629, 233, 803]
+
+- name: POWER requires deemed income strictly below the two-person payment
+  # Each spouse is excluded, leaving 3 - 1 = 2 people at $629.
+  # $13,595.88 / 12 = $1,132.99. Less $504 leaves $628.99, so $629 - $628.99 = $0.01.
+  # $13,596 / 12 = $1,133. Less $504 leaves $629, so equality fails and pays $0.
+  # $13,596.12 / 12 = $1,133.01. Less $504 leaves $629.01, above $629, so POWER is $0.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below_parent: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      below_spouse: {age: {2026: 30}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 13595.88}}
+      below_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      equal_parent: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      equal_spouse: {age: {2026: 30}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 13596}}
+      equal_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      above_parent: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      above_spouse: {age: {2026: 30}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 13596.12}}
+      above_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      below: {members: [below_parent, below_spouse, below_child], is_tanf_enrolled: false}
+      equal: {members: [equal_parent, equal_spouse, equal_child], is_tanf_enrolled: false}
+      above: {members: [above_parent, above_spouse, above_child], is_tanf_enrolled: false}
+    tax_units:
+      below: {members: [below_parent, below_spouse, below_child]}
+      equal: {members: [equal_parent, equal_spouse, equal_child]}
+      above: {members: [above_parent, above_spouse, above_child]}
+    households:
+      below: {members: [below_parent, below_spouse, below_child], state_code: {2026: DC}}
+      equal: {members: [equal_parent, equal_spouse, equal_child], state_code: {2026: DC}}
+      above: {members: [above_parent, above_spouse, above_child], state_code: {2026: DC}}
+  output:
+    dc_power_countable_income: [628.99, 629, 629.01]
+    dc_power_eligible: [true, false, false]
+    dc_power: [0.01, 0, 0]

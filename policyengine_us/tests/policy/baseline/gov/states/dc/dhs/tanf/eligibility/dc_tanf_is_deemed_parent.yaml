@@ -1,0 +1,32 @@
+- name: The grandmother on SSI is a deemed parent only if her daughter is a paid child
+  # Adult daughters with and without IDs get $629. For age 17, $629 - ($800 - $504) = $333.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 30}, ssi: {2026-04: 0}, is_parent: {2026: true}, weekly_hours_worked: {2026: 30}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child0: {age: {2026: 8}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      grandmother0: {age: {2026: 68}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, person_id: {2026: 1}, social_security: {2026: 9600}}
+      parent1: {age: {2026: 30}, ssi: {2026-04: 0}, is_parent: {2026: true}, weekly_hours_worked: {2026: 30}}
+      child1: {age: {2026: 8}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}}
+      grandmother1: {age: {2026: 68}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, social_security: {2026: 9600}}
+      parent2: {age: {2026: 17}, ssi: {2026-04: 0}, is_parent: {2026: true}, weekly_hours_worked: {2026: 30}, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+      child2: {age: {2026: 1}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      grandmother2: {age: {2026: 50}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, person_id: {2026: 1}, social_security: {2026: 9600}}
+    spm_units:
+      family0: {members: [grandmother0, parent0, child0], is_tanf_enrolled: {2026-04: false}}
+      family1: {members: [grandmother1, parent1, child1], is_tanf_enrolled: {2026-04: false}}
+      family2: {members: [grandmother2, parent2, child2], is_tanf_enrolled: {2026-04: false}}
+    tax_units:
+      grandparent0: {members: [grandmother0]}
+      family0: {members: [parent0, child0]}
+      grandparent1: {members: [grandmother1]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [grandmother2, parent2, child2]}
+    households:
+      family0: {members: [grandmother0, parent0, child0], state_code: {2026: DC}}
+      family1: {members: [grandmother1, parent1, child1], state_code: {2026: DC}}
+      family2: {members: [grandmother2, parent2, child2], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_income: [0, 0, 296]
+    dc_tanf: [629, 629, 333]

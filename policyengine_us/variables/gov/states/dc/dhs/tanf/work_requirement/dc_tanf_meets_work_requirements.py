@@ -7,6 +7,7 @@ class dc_tanf_meets_work_requirements(Variable):
     label = "Work requirement satisfied for DC Temporary Assistance for Needy Families (TANF)"
     definition_period = MONTH
     reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(e)(1)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19b",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19g",
     )
@@ -17,4 +18,5 @@ class dc_tanf_meets_work_requirements(Variable):
         is_working = person("dc_tanf_is_working", period)
         work_requirement_exempt = person("dc_tanf_work_requirement_exempt", period)
         meets_work_requirements = is_working | work_requirement_exempt
-        return spm_unit.sum(~meets_work_requirements) == 0
+        included = ~person("dc_tanf_receives_ssi", period)
+        return ~spm_unit.any(included & ~meets_work_requirements)

@@ -1,0 +1,105 @@
+- name: September 2023 pension below the assistance standard
+  # $5,340 / 12 = $445 < $450. The child gets $437.
+  period: 2023-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2023: 30}, ssi: {2023-09: 0}, is_parent: {2023: true}, receives_ssi: {2023-09: true}, pension_income: {2023: 5340}}
+      child0: {age: {2023: 8}, ssi: {2023-09: 0}, is_tax_unit_dependent: {2023: true}}
+    spm_units:
+      family0: {members: [parent0, child0], is_tanf_enrolled: {2023-09: false}}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: {2023: DC}}
+  output:
+    dc_tanf_countable_income: 0
+    dc_tanf: 437
+
+- name: October 2023 payment reaches the assistance standard
+  # $445 < $450. The child gets the new $450 payment.
+  period: 2023-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2023: 30}, ssi: {2023-10: 0}, is_parent: {2023: true}, receives_ssi: {2023-10: true}, pension_income: {2023: 5340}}
+      child0: {age: {2023: 8}, ssi: {2023-10: 0}, is_tax_unit_dependent: {2023: true}}
+    spm_units:
+      family0: {members: [parent0, child0], is_tanf_enrolled: {2023-10: false}}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: {2023: DC}}
+  output:
+    dc_tanf_countable_income: 0
+    dc_tanf: 450
+
+- name: One cent either side of the 2017 assistance standard
+  # $449.99, $450 and $450.01 less $450, floored at zero, reduce $320 by at most $0.01.
+  period: 2017-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2017: 30}, ssi: {2017-01: 0}, is_parent: {2017: true}, receives_ssi: {2017-01: true}, pension_income: {2017: 5399.88}}
+      child0: {age: {2017: 8}, ssi: {2017-01: 0}, is_tax_unit_dependent: {2017: true}}
+      parent1: {age: {2017: 30}, ssi: {2017-01: 0}, is_parent: {2017: true}, receives_ssi: {2017-01: true}, pension_income: {2017: 5400}}
+      child1: {age: {2017: 8}, ssi: {2017-01: 0}, is_tax_unit_dependent: {2017: true}}
+      parent2: {age: {2017: 30}, ssi: {2017-01: 0}, is_parent: {2017: true}, receives_ssi: {2017-01: true}, pension_income: {2017: 5400.12}}
+      child2: {age: {2017: 8}, ssi: {2017-01: 0}, is_tax_unit_dependent: {2017: true}}
+    spm_units:
+      family0: {members: [parent0, child0], is_tanf_enrolled: {2017-01: false}}
+      family1: {members: [parent1, child1], is_tanf_enrolled: {2017-01: false}}
+      family2: {members: [parent2, child2], is_tanf_enrolled: {2017-01: false}}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+    households:
+      family0: {members: [parent0, child0], state_code: {2017: DC}}
+      family1: {members: [parent1, child1], state_code: {2017: DC}}
+      family2: {members: [parent2, child2], state_code: {2017: DC}}
+  output:
+    dc_tanf_countable_income: [0, 0, 0.01]
+    dc_tanf: [320, 320, 319.99]
+
+- name: An excluded dependent increases the 2019 allowance
+  # $7,200 / 12 - $560 = $40. The paid child gets $405 - $40 = $365.
+  period: 2019-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2019: 30}, ssi: {2019-01: 0}, is_parent: {2019: true}, receives_ssi: {2019-01: true}, pension_income: {2019: 7200}}
+      sibling0: {age: {2019: 6}, ssi: {2019-01: 0}, is_tax_unit_dependent: {2019: true}, receives_ssi: {2019-01: true}}
+      child0: {age: {2019: 8}, ssi: {2019-01: 0}, is_tax_unit_dependent: {2019: true}}
+    spm_units:
+      family0: {members: [parent0, sibling0, child0], is_tanf_enrolled: {2019-01: false}}
+    tax_units:
+      family0: {members: [parent0, sibling0, child0]}
+    households:
+      family0: {members: [parent0, sibling0, child0], state_code: {2019: DC}}
+  output:
+    dc_tanf_countable_income: 40
+    dc_tanf: 365
+
+- name: Child support and alimony paid by excluded parents reduce deemed income
+  # For each parent, $700 - $504 - $1,200 / 12 = $96. The child gets $504 - $96 = $408.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 30}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, social_security: {2026: 8400}, child_support_expense: {2026: 1200}}
+      child0: {age: {2026: 8}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}}
+      parent1: {age: {2026: 30}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, social_security: {2026: 8400}, alimony_expense: {2026: 1200}}
+      child1: {age: {2026: 8}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family0: {members: [parent0, child0], is_tanf_enrolled: {2026-04: false}}
+      family1: {members: [parent1, child1], is_tanf_enrolled: {2026-04: false}}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+    households:
+      family0: {members: [parent0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, child1], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_income: [96, 96]
+    dc_tanf: [408, 408]

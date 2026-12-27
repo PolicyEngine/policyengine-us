@@ -37,3 +37,23 @@
     dc_tanf_resources_eligible: true
   output:
     dc_tanf_basic_eligibility_requirements: false
+
+- name: An only child on SSI establishes the family while the parent is the paid member
+  # One paid parent. Each potential grant is $504 - $0 = $504.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 30}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, receives_ssi: true}
+    spm_units:
+      unit: {members: [parent, child], takes_up_tanf_if_eligible: {2026: false}}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf_assistance_unit_size: 1
+    dc_tanf_eligible: true
+    dc_tanf: 504
+    dc_power_eligible: true
+    dc_power: 504
