@@ -166,11 +166,13 @@
       person1:
         age: 23
         is_federal_work_study_participant: true
+        weekly_hours_worked_before_lsr: 19
         employment_income: 9_600
         wages_outside_work_study: 6_000
       person2:
         age: 24
         is_federal_work_study_participant: true
+        weekly_hours_worked_before_lsr: 19
         employment_income: 7_200
     spm_units:
       spm_unit:
@@ -182,6 +184,8 @@
   output:
     snap_earned_income_person: [500, 0]
     snap_earned_income: 500
+    # Net 500 - 100 - 209 = 191, 30% rounds up to 58, and 546 - 58 = 488.
+    snap: 488
 
 - name: Case 13, the entry has no effect on a person who isn't a participant.
   period: 2026-01
