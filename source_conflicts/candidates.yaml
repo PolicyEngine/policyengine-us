@@ -9717,7 +9717,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12913
   state: unreviewed
-  note: The model follows the regulation. Through 2026 the regulation excluded a full-time student's earnings through age 18, so the two readings differed only for family size and for 18-year-olds out of school.
+  note: The model follows the regulation. Through 2026 the regulation excluded a full-time student's earnings through age 18, so for an 18-year-old the two readings differed only in the family size and in the wages of one who was out of school. For a child of 19 or older both already differed.
 - id: us-ks:medicaid-medically-needy-child-age
   program: medicaid
   years:
