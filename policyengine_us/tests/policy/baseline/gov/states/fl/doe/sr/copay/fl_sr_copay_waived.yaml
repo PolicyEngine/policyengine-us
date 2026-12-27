@@ -168,6 +168,100 @@
     # ratio = 40_980 / 27_320 = 1.50 exactly; 1.5 <= 1.5 -> waived
     fl_sr_copay_waived: true
 
+- name: Five people on each side of 150% FPG.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+      sibling3: {age: 10}
+    tax_units:
+      family: {members: &five [parent, child, sibling1, sibling2, sibling3]}
+    spm_units:
+      family: {members: *five, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: *five, state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 58_019.99
+          max: 58_020.01
+          count: 3
+  output:
+    # (15_960 + 5_680 * 4) * 1.5 = 58_020.
+    fl_sr_copay_waived: [true, true, false]
+    # 58_020.01 / 12 * 0.04 = 193.40.
+    fl_sr_copay: [0, 0, 193.40]
+    # min(12_000 / 12, 28 * 20) = 560, less the copay.
+    fl_sr: [560, 560, 366.60]
+
+- name: Two earners in a family of five on each side of 150% FPG.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 31_859.02}
+      partner: {age: 34, self_employment_income: 26_160.98}
+      child: {age: 4}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+      parent2: {age: 35, employment_income: 31_859.02}
+      partner2: {age: 34, self_employment_income: 26_160.99}
+      child2: {age: 4}
+      sibling3: {age: 8}
+      sibling4: {age: 9}
+    spm_units:
+      at_limit: {members: &couple [parent, partner, child, sibling1, sibling2]}
+      above_limit: {members: &other_couple [parent2, partner2, child2, sibling3, sibling4]}
+    households:
+      home1: {members: *couple, state_code: FL}
+      home2: {members: *other_couple, state_code: FL}
+  output:
+    # 31_859.02 + 26_160.98 = 58_020 = 150% FPG for five people.
+    fl_sr_copay_waived: [true, false]
+
+- name: Three people on each side of 150% FPG in October 2025.
+  period: 2025-10
+  input:
+    people:
+      parent: {age: {"2025": 35}}
+      child: {age: {"2025": 4}}
+      sibling: {age: {"2025": 8}}
+    spm_units:
+      family: {members: &three [parent, child, sibling]}
+    households:
+      home: {members: *three, state_code: {"2025": FL}}
+    axes:
+      - - name: employment_income
+          period: "2025"
+          min: 39_974.99
+          max: 39_975.01
+          count: 3
+  output:
+    # (15_650 + 5_500 * 2) * 1.5 = 39_975.
+    fl_sr_copay_waived: [true, true, false]
+
+- name: A monthly income on each side of 150% FPG for five people.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 4}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+      sibling3: {age: 10}
+    spm_units:
+      family: {members: *five, fl_sr_countable_income: {"2026-01": 4_835, "2026-02": 4_835.01}}
+    households:
+      home: {members: *five, state_code: FL}
+  output:
+    # 58_020 / 12 = 4_835.
+    fl_sr_copay_waived:
+      "2026-01": true
+      "2026-02": false
+
 - name: Case 8, income just above 150% FPG is not waived.
   period: 2026-01
   absolute_error_margin: 0.1

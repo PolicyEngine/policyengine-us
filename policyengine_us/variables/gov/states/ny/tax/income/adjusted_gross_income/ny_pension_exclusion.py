@@ -33,12 +33,15 @@ class ny_pension_exclusion(Variable):
         if "taxable_private_pension_income" in p.sources:
             # N.Y. Tax Law § 612(c)(3-a) excludes only pensions includible in
             # federal AGI. Reading the federal aggregate taxable_pension_income
-            # less separately exempt taxable_public_pension_income handles both
+            # less only the line 26 pension keeps other states’ pensions on
+            # line 29. This calculation handles both
             # component inputs (where taxable_pension_income sums public +
             # private) and aggregate inputs without ever subtracting pension
             # income that Core zero-filled out of federal AGI.
             total_pension = person("taxable_pension_income", period)
-            public_pension = max_(person("taxable_public_pension_income", period), 0)
+            public_pension = max_(
+                person("taxable_in_state_and_federal_public_pension_income", period), 0
+            )
             pension_income = pension_income + max_(total_pension - public_pension, 0)
         age = person("age", period)
         meets_age_test = age >= p.min_age

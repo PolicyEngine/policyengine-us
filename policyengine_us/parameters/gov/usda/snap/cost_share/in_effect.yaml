@@ -1,0 +1,16 @@
+description: The federal government requires states to pay a share of SNAP benefit costs if this is true.
+# Section 4102 of H.R. 11270 (signed December 23, 2026) moved the start from
+# fiscal year 2028 to fiscal year 2030 and repealed the delay for states with
+# high error rates.
+values:
+  0000-01-01: false
+  2029-10-01: true
+metadata:
+  unit: bool
+  period: month
+  label: SNAP state share of benefit costs in effect
+  reference:
+    - title: Farm, Food, and National Security Act of 2026 (H.R. 11270, enrolled), section 4102, State cost share delay
+      href: https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/pdf/BILLS-119hr11270enr.pdf#page=123
+    - title: 7 U.S.C. 2013(a)(2)(B)(i), State cost share
+      href: https://uscode.house.gov/us/usc/t7/s2013/

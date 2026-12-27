@@ -29,3 +29,448 @@
     ak_ui_max_weeks: [22, 0, 0]
     ak_ui_maximum_benefit_amount: [9_570, 0, 0]
     ak_ui: [3_915, 0, 0]
+# Two repeat claims with the same entries. The first began on January 3, 2027: after a
+# waiting week the law pays 7 x $136 = $952. The second began on March 1, 2026. It was
+# used up by July 11, 2026, after 18 weeks x $136 = $2,448, so the law pays nothing in
+# 2027. Neither enters a start day, so the model gives both $952.
+# $12,500 -> $136, and 12,500 / 7,500 = 1.67 -> 18 weeks. 8 x $370 = $2,960 <= $5,000.
+- name: 8 weeks in 2027, a new repeat claim and a repeat claim used up in 2026
+  period: 2027
+  input:
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000]
+    weeks_unemployed: [8, 8]
+  output:
+    ak_ui_meets_requalifying_test: [true, true]
+    ak_ui_weekly_benefit_amount: [136, 136]
+    ak_ui_max_weeks: [18, 18]
+    ak_ui: [952, 952]
+# Repeat claims with no child, one, three and four children, and no earlier weekly
+# amount entered. $2,500 -> $56, and 2,500 / 800 = 3.125 -> 24 weeks. A week counts in the
+# year in which it ends. Claims of Sunday, December 20, 2026 (day -12) keep 2026's
+# allowance, $24 a child up to $72. Their waiting week ended on December 26 and nothing
+# was paid in 2026, so the law pays all 24 weeks: 24 x 56 = $1,344, 24 x 80 = $1,920 and
+# 24 x 128 = $3,072.
+- name: 24 weeks in 2027 on repeat claims of December 20, 2026
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant0:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -12
+        unemployment_insurance_benefits_already_paid: 0
+      claimant1:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -12
+        unemployment_insurance_benefits_already_paid: 0
+      child1_1: {age: 5, is_tax_unit_dependent: true}
+      claimant3:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -12
+        unemployment_insurance_benefits_already_paid: 0
+      child3_1: {age: 5, is_tax_unit_dependent: true}
+      child3_2: {age: 8, is_tax_unit_dependent: true}
+      child3_3: {age: 11, is_tax_unit_dependent: true}
+      claimant4:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -12
+        unemployment_insurance_benefits_already_paid: 0
+      child4_1: {age: 5, is_tax_unit_dependent: true}
+      child4_2: {age: 8, is_tax_unit_dependent: true}
+      child4_3: {age: 11, is_tax_unit_dependent: true}
+      child4_4: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit0: {members: [claimant0]}
+      tax_unit1: {members: [claimant1, child1_1]}
+      tax_unit3: {members: [claimant3, child3_1, child3_2, child3_3]}
+      tax_unit4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4]}
+    households:
+      household0: {members: [claimant0], state_code: AK}
+      household1: {members: [claimant1, child1_1], state_code: AK}
+      household3: {members: [claimant3, child3_1, child3_2, child3_3], state_code: AK}
+      household4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 0, 0, 0, 56, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 24, 0, 72, 0, 0, 0, 72, 0, 0, 0, 0]
+    ak_ui: [1_344, 1_920, 0, 3_072, 0, 0, 0, 3_072, 0, 0, 0, 0]
+# Claims of Sunday, December 27, 2026 (day -5) keep 2026's allowance too. Their waiting
+# week ended on January 2, 2027, so it is one of the 24: 23 x 56 = 1,288, 23 x 80 =
+# 1,840 and 23 x 128 = 2,944.
+- name: 24 weeks in 2027 on repeat claims of December 27, 2026
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant0:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -5
+        unemployment_insurance_benefits_already_paid: 0
+      claimant1:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -5
+        unemployment_insurance_benefits_already_paid: 0
+      child1_1: {age: 5, is_tax_unit_dependent: true}
+      claimant3:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -5
+        unemployment_insurance_benefits_already_paid: 0
+      child3_1: {age: 5, is_tax_unit_dependent: true}
+      child3_2: {age: 8, is_tax_unit_dependent: true}
+      child3_3: {age: 11, is_tax_unit_dependent: true}
+      claimant4:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -5
+        unemployment_insurance_benefits_already_paid: 0
+      child4_1: {age: 5, is_tax_unit_dependent: true}
+      child4_2: {age: 8, is_tax_unit_dependent: true}
+      child4_3: {age: 11, is_tax_unit_dependent: true}
+      child4_4: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit0: {members: [claimant0]}
+      tax_unit1: {members: [claimant1, child1_1]}
+      tax_unit3: {members: [claimant3, child3_1, child3_2, child3_3]}
+      tax_unit4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4]}
+    households:
+      household0: {members: [claimant0], state_code: AK}
+      household1: {members: [claimant1, child1_1], state_code: AK}
+      household3: {members: [claimant3, child3_1, child3_2, child3_3], state_code: AK}
+      household4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 0, 0, 0, 56, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 24, 0, 72, 0, 0, 0, 72, 0, 0, 0, 0]
+    ak_ui: [1_288, 1_840, 0, 2_944, 0, 0, 0, 2_944, 0, 0, 0, 0]
+# The same claims from January 3, 2027 (day 3) get the new allowance, $72 a child up to
+# $216. The waiting week falls in 2027: 23 x 56, 23 x 128 and 23 x 272.
+- name: 24 weeks in 2027 on repeat claims of January 3, 2027
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant0:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      claimant1:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      child1_1: {age: 5, is_tax_unit_dependent: true}
+      claimant3:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      child3_1: {age: 5, is_tax_unit_dependent: true}
+      child3_2: {age: 8, is_tax_unit_dependent: true}
+      child3_3: {age: 11, is_tax_unit_dependent: true}
+      claimant4:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      child4_1: {age: 5, is_tax_unit_dependent: true}
+      child4_2: {age: 8, is_tax_unit_dependent: true}
+      child4_3: {age: 11, is_tax_unit_dependent: true}
+      child4_4: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit0: {members: [claimant0]}
+      tax_unit1: {members: [claimant1, child1_1]}
+      tax_unit3: {members: [claimant3, child3_1, child3_2, child3_3]}
+      tax_unit4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4]}
+    households:
+      household0: {members: [claimant0], state_code: AK}
+      household1: {members: [claimant1, child1_1], state_code: AK}
+      household3: {members: [claimant3, child3_1, child3_2, child3_3], state_code: AK}
+      household4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 0, 0, 0, 56, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 72, 0, 216, 0, 0, 0, 216, 0, 0, 0, 0]
+    ak_ui: [1_288, 2_944, 0, 6_256, 0, 0, 0, 6_256, 0, 0, 0, 0]
+# With no start day the model reads January 1, 2027.
+- name: 24 weeks in 2027 on repeat claims with no start day entered
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant0:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      claimant1:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child1_1: {age: 5, is_tax_unit_dependent: true}
+      claimant3:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child3_1: {age: 5, is_tax_unit_dependent: true}
+      child3_2: {age: 8, is_tax_unit_dependent: true}
+      child3_3: {age: 11, is_tax_unit_dependent: true}
+      claimant4:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child4_1: {age: 5, is_tax_unit_dependent: true}
+      child4_2: {age: 8, is_tax_unit_dependent: true}
+      child4_3: {age: 11, is_tax_unit_dependent: true}
+      child4_4: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit0: {members: [claimant0]}
+      tax_unit1: {members: [claimant1, child1_1]}
+      tax_unit3: {members: [claimant3, child3_1, child3_2, child3_3]}
+      tax_unit4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4]}
+    households:
+      household0: {members: [claimant0], state_code: AK}
+      household1: {members: [claimant1, child1_1], state_code: AK}
+      household3: {members: [claimant3, child3_1, child3_2, child3_3], state_code: AK}
+      household4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 0, 0, 0, 56, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 72, 0, 216, 0, 0, 0, 216, 0, 0, 0, 0]
+    ak_ui: [1_288, 2_944, 0, 6_256, 0, 0, 0, 6_256, 0, 0, 0, 0]
+# 6 weeks in 2027 on claims of Sunday, November 8, 2026 (day -54). The first is a first
+# claim. The second is a repeat claim with the earlier amount of $370 entered. The third
+# leaves it out. The waiting week was in November, and six weeks were paid in 2026. By law
+# each gets 6 x $370 = $2,220 more in 2027. For the first two the model doesn't read the
+# amount already paid. It uses 2027's $406 and takes off a second waiting week: 5 x 406 =
+# 2,030. That older error is issue #12887.
+- name: 6 weeks in 2027 on claims of November 8, 2026
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK]
+    ak_ui_base_period_wages: [42_000, 42_000, 42_000]
+    ak_ui_high_quarter_wages: [12_000, 12_000, 12_000]
+    ak_ui_quarters_with_wages: [4, 4, 4]
+    weeks_unemployed: [6, 6, 6]
+    unemployment_insurance_received_in_prior_benefit_year: [false, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [0, 370, 0]
+    unemployment_insurance_wages_since_prior_benefit_year: [0, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-54, -54, -54]
+    unemployment_insurance_benefits_already_paid: [2_220, 2_220, 2_220]
+  output:
+    ak_ui_weekly_benefit_amount: [406, 406, 370]
+    ak_ui_max_weeks: [26, 26, 26]
+    ak_ui: [2_030, 2_030, 2_220]
+# Two repeat claims of November 8, 2026 with the same entries. The first claimant was out
+# of work for one week, the waiting week, and then again from January 3, 2027, so the law
+# pays 8 x $136 = $1,088 in 2027. The second worked full time until January 2, 2027. The
+# first week of unemployment, the waiting week, came in 2027, so the law pays 7 x $136 =
+# $952. No entry says when the waiting week was (issue #12887), so the model gives both
+# $1,088.
+- name: 8 weeks in 2027, a waiting week served in 2026 and one served in 2027
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-54, -54]
+    unemployment_insurance_benefits_already_paid: [0, 0]
+    weeks_unemployed: [8, 8]
+  output:
+    ak_ui_weekly_benefit_amount: [136, 136]
+    ak_ui: [1_088, 1_088]
+# The same two claimants with one week in 2027. The law pays $136 to the one whose waiting
+# week was in 2026 and nothing to the other. No entry tells them apart, so both get nothing,
+# as before this kind of claim was paid. $136 already paid shows that the waiting week was
+# over. With two weeks the law pays $272 or $136, and the model gives $272.
+- name: 1 or 2 weeks in 2027, a waiting week served in 2026 or still to come
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500, 12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500, 7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2, 2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-54, -54, -54, -54]
+    unemployment_insurance_benefits_already_paid: [0, 0, 136, 0]
+    weeks_unemployed: [1, 1, 1, 2]
+  output:
+    ak_ui_weekly_benefit_amount: [136, 136, 136, 136]
+    ak_ui: [0, 0, 136, 272]
+# Three repeat claims from March 1, 2026 (day -306 of 2027) at $136 a week for up to 18
+# weeks, $2,448 in all. The waiting week ended on March 7. The first was paid 5 weeks in
+# 2026, $680, so $1,768 is left and the law pays 8 x $136 = $1,088 in 2027. The second was
+# used up by July 11, so the law pays nothing. The third was paid 15 weeks, $2,040, so
+# $408 is left. Without the amount already paid, nothing tells them apart.
+- name: 8 weeks in 2027 on repeat claims of March 1, 2026, amount already paid left out
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-306, -306, -306]
+    weeks_unemployed: [8, 8, 8]
+  output:
+    ak_ui_meets_requalifying_test: [false, false, false]
+    ak_ui: [0, 0, 0]
+- name: 8 weeks in 2027 on repeat claims of March 1, 2026, amount already paid entered
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-306, -306, -306]
+    unemployment_insurance_benefits_already_paid: [680, 2_448, 2_040]
+    weeks_unemployed: [8, 8, 8]
+  output:
+    ak_ui_meets_requalifying_test: [true, true, true]
+    ak_ui_weekly_benefit_amount: [136, 136, 136]
+    ak_ui_max_weeks: [18, 18, 18]
+    ak_ui: [1_088, 0, 408]
+# The same record in 2026. Repeat claims from March 2, 2025 (day -305): $680 paid in 2025,
+# used up in 2025, and no amount entered. Then two claims with nothing paid in 2025. The
+# waiting week from December 21, 2025 (day -11) ended in 2025: 8 x 136 = 1,088. The one
+# from December 28, 2025 (day -4) ended on January 3, 2026: 7 x 136 = 952.
+- name: 8 weeks in 2026 on repeat claims from 2025
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK, AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500, 12_500, 12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500, 7_500, 7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2, 2, 2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-305, -305, -305, -11, -4]
+    unemployment_insurance_benefits_already_paid: [680, 2_448, -1, 0, 0]
+    weeks_unemployed: [8, 8, 8, 8, 8]
+  output:
+    ak_ui: [1_088, 0, 0, 1_088, 952]
+# Sunday, December 25, 2022 is day -7 of 2023. The waiting week ended on December 31.
+- name: 8 weeks in 2023 on a repeat claim of December 25, 2022
+  period: 2023
+  absolute_error_margin: 0
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 12_500
+    ak_ui_high_quarter_wages: 7_500
+    ak_ui_quarters_with_wages: 2
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    unemployment_insurance_benefit_year_start_day: -7
+    unemployment_insurance_benefits_already_paid: 0
+    weeks_unemployed: 8
+  output: {ak_ui: 1_088}
+# Three repeat claims in 2026 with no start day entered. The first was paid $2,448 before
+# January 1, its whole maximum of 18 x $136, so the law pays nothing. The second was paid
+# $2,312, so $136 is left. Without the start day the model doesn't know the benefit year and
+# pays nothing, as before. The third was paid nothing, so it can be a new claim: 7 x $136.
+- name: 8 weeks in 2026 on repeat claims with the amount already paid but no start day
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
+    unemployment_insurance_benefits_already_paid: [2_448, 2_312, 0]
+    weeks_unemployed: [8, 8, 8]
+  output:
+    ak_ui_meets_requalifying_test: [false, false, true]
+    ak_ui: [0, 0, 952]

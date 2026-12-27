@@ -15,9 +15,13 @@ class me_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dol.unemployment_insurance.wba
-        two_quarter_average = (
-            person("me_ui_high_quarter_wages", period)
-            + person("me_ui_second_high_quarter_wages", period)
-        ) / 2
-        amount = np.floor(two_quarter_average / p.divisor)
-        return min_(max_(amount, p.min_amount), p.max_amount)
+        return weekly_amount(person, period, p)
+
+
+def weekly_amount(person, period, p):
+    two_quarter_average = (
+        person("me_ui_high_quarter_wages", period)
+        + person("me_ui_second_high_quarter_wages", period)
+    ) / 2
+    amount = np.floor(two_quarter_average / p.divisor)
+    return min_(max_(amount, p.min_amount), p.max_amount)
