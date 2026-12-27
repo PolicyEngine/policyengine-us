@@ -106,7 +106,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -137,7 +137,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -168,7 +168,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -199,7 +199,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -230,7 +230,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -261,7 +261,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -292,7 +292,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -323,7 +323,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -354,7 +354,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -385,7 +385,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -416,7 +416,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -447,7 +447,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -478,7 +478,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -509,7 +509,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -540,7 +540,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -571,7 +571,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -602,7 +602,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 17
         is_full_time_college_student: true
@@ -633,7 +633,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -665,7 +665,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 19
         is_full_time_college_student: true
@@ -696,7 +696,7 @@
     people:
       parent: {age: 50}
       spouse: {age: 53}
-      child: {age: 6}
+      child: {age: 9}
       student:
         age: 18
         is_full_time_college_student: true
@@ -761,3 +761,318 @@
       2027-01: true
     # $604 less $217/$223 leaves $387/$381. Subtract $117/$115 from $306/$313.
     snap: 189 * 9 + 198 * 3
+
+# WI Works pays $653. Net income for two or three is $436 ($430
+# from October), so subtract $131 ($129) from the maximum.
+# Two get $562 - $131, then $576 - $129. Three get $808 - $131,
+# then $828 - $129. A six-month-old is past the infant placement.
+
+- name: WI student parent with a 17-year-old on the same return
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      child: {age: 17}
+    tax_units:
+      unit0: {members: [parent, child]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [child]}
+    households:
+      h: {members: [parent, child], state_code: WI}
+    spm_units:
+      s: {members: [parent, child]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+    snap: 431 * 9 + 447 * 3
+
+- name: WI student parent with a 17-year-old on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      child: {age: 17}
+    tax_units:
+      unit0: {members: [parent]}
+      unit1: {members: [child]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [child]}
+    households:
+      h: {members: [parent, child], state_code: WI}
+    spm_units:
+      s: {members: [parent, child]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+    snap: 431 * 9 + 447 * 3
+
+- name: WI student parent of an 18-year-old secondary school pupil
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      pupil: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      unit0: {members: [parent, pupil]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [pupil]}
+    households:
+      h: {members: [parent, pupil], state_code: WI}
+    spm_units:
+      s: {members: [parent, pupil]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+
+- name: WI student parent with a pupil and an older college student
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      pupil: {age: 18, is_in_secondary_school: true}
+      student: {age: 20, is_full_time_college_student: true}
+    tax_units:
+      unit0: {members: [parent, pupil]}
+      unit1: {members: [student]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [pupil]}
+      unit2: {members: [student]}
+    households:
+      h: {members: [parent, pupil, student], state_code: WI}
+    spm_units:
+      s: {members: [parent, pupil, student]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false, false]
+
+- name: WI unmarried student father on his own return
+  period: 2027
+  input:
+    people:
+      mother: {age: 34}
+      child: {age: 7}
+      father: {age: 35, is_full_time_college_student: true}
+    tax_units:
+      unit0: {members: [mother, child]}
+      unit1: {members: [father]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [child]}
+      unit2: {members: [father]}
+    households:
+      h: {members: [mother, child, father], state_code: WI}
+    spm_units:
+      s: {members: [mother, child, father]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, true]
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student could be the baby's mother or grown sister
+  period: 2027
+  input:
+    people:
+      mother: {age: 45, person_id: 1}
+      student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit0: {members: [mother, student, baby]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [student]}
+      unit2: {members: [baby]}
+    households:
+      h: {members: [mother, student, baby], state_code: WI}
+    spm_units:
+      s: {members: [mother, student, baby]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, true, false]
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student reports her own baby
+  period: 2027
+  input:
+    people:
+      mother: {age: 45, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        is_full_time_college_student: true
+        own_children_in_household: 1
+      baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit0: {members: [mother, student, baby]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [student]}
+      unit2: {members: [baby]}
+    households:
+      h: {members: [mother, student, baby], state_code: WI}
+    spm_units:
+      s: {members: [mother, student, baby]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, true, false]
+    snap: 677 * 9 + 699 * 3
+
+- name: WI both parents of the baby are known and the student is a sister
+  period: 2027
+  input:
+    people:
+      mother: {age: 45, person_id: 1}
+      student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      baby: {age: 0.5, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    tax_units:
+      unit0: {members: [mother, student, baby]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [student]}
+      unit2: {members: [baby]}
+    households:
+      h: {members: [mother, student, baby], state_code: WI}
+    spm_units:
+      s: {members: [mother, student, baby]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false]
+    snap: 431 * 9 + 447 * 3
+
+- name: WI parent ids in only one household
+  period: 2027
+  input:
+    people:
+      0_mother: {age: 45, person_id: 1}
+      0_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      0_baby: {age: 0.5, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      1_mother: {age: 45, person_id: 1}
+      1_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      1_baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit_0_0: {members: [0_mother, 0_student, 0_baby]}
+      unit_1_0: {members: [1_mother, 1_student, 1_baby]}
+    marital_units:
+      unit_0_0: {members: [0_mother]}
+      unit_0_1: {members: [0_student]}
+      unit_0_2: {members: [0_baby]}
+      unit_1_0: {members: [1_mother]}
+      unit_1_1: {members: [1_student]}
+      unit_1_2: {members: [1_baby]}
+    households:
+      0_h: {members: [0_mother, 0_student, 0_baby], state_code: WI}
+      1_h: {members: [1_mother, 1_student, 1_baby], state_code: WI}
+    spm_units:
+      0_s: {members: [0_mother, 0_student, 0_baby]}
+      1_s: {members: [1_mother, 1_student, 1_baby]}
+  output:
+    snap: [5220, 8190]
+
+- name: WI explicit parent status in an unrelated household
+  period: 2027
+  input:
+    people:
+      0_mother: {age: 45, person_id: 1}
+      0_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      0_baby: {age: 0.5, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      1_mother: {age: 45, person_id: 1}
+      1_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      1_baby: {age: 0.5, person_id: 3}
+      3_mother: {age: 45, person_id: 1}
+      3_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      3_baby: {age: 0.5, person_id: 3, parent_1_id: 2, parent_2_id: 9}
+      2_mother: {age: 45, person_id: 1, is_parent: true}
+      2_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      2_baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit_0_0: {members: [0_mother, 0_student, 0_baby]}
+      unit_1_0: {members: [1_mother, 1_student, 1_baby]}
+      unit_3_0: {members: [3_mother, 3_student, 3_baby]}
+      unit_2_0: {members: [2_mother, 2_student, 2_baby]}
+    marital_units:
+      unit_0_0: {members: [0_mother]}
+      unit_0_1: {members: [0_student]}
+      unit_0_2: {members: [0_baby]}
+      unit_1_0: {members: [1_mother]}
+      unit_1_1: {members: [1_student]}
+      unit_1_2: {members: [1_baby]}
+      unit_3_0: {members: [3_mother]}
+      unit_3_1: {members: [3_student]}
+      unit_3_2: {members: [3_baby]}
+      unit_2_0: {members: [2_mother]}
+      unit_2_1: {members: [2_student]}
+      unit_2_2: {members: [2_baby]}
+    households:
+      0_h: {members: [0_mother, 0_student, 0_baby], state_code: WI}
+      1_h: {members: [1_mother, 1_student, 1_baby], state_code: WI}
+      3_h: {members: [3_mother, 3_student, 3_baby], state_code: WI}
+      2_h: {members: [2_mother, 2_student, 2_baby], state_code: WI}
+    spm_units:
+      0_s: {members: [0_mother, 0_student, 0_baby]}
+      1_s: {members: [1_mother, 1_student, 1_baby]}
+      3_s: {members: [3_mother, 3_student, 3_baby]}
+      2_s: {members: [2_mother, 2_student, 2_baby]}
+  output:
+    snap: [5220, 8190, 8190, 8190]
+
+- name: AR student aged 19 could be the parent of a six-year-old
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family: {members: [parent, spouse, child, student]}
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # The $204 grant is below the deduction for four.
+    snap: 1023 * 9 + 1049 * 3
+
+- name: AR both parents of the six-year-old are known
+  period: 2027
+  input:
+    people:
+      parent: {age: 50, person_id: 1}
+      spouse: {age: 53, person_id: 2}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+        person_id: 4
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family: {members: [parent, spouse, child, student]}
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # The $204 grant is below the deduction for three.
+    snap: 808 * 9 + 828 * 3

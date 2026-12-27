@@ -1,1 +1,1 @@
-Exclude adult college students from the SNAP student exception when only other family members receive TANF and the student has no qualifying family role.
+Keep the SNAP student exception for calculated TANF unless the entries rule out the student as a parent and identify another parent outside the couple. Use `own_children_in_household` or parent ids to show parenthood, or `tanf_person` to specify the student's own receipt. Without those entries, a grown sister of a baby can still receive $2,970 too much SNAP a year in Wisconsin in 2027.

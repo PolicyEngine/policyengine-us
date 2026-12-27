@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class meets_snap_non_parent_student_exception(Variable):
@@ -7,7 +10,9 @@ class meets_snap_non_parent_student_exception(Variable):
     entity = Person
     label = "Meets a SNAP student exception other than the parent exceptions"
     documentation = (
-        "The household grant does not identify each TANF recipient. The "
+        "Keep the calculated TANF share unless the entries rule out the "
+        "student as a parent and identify another parent outside the couple. "
+        "Use own_children_in_household or parent ids to identify parents. The "
         "estimate can miss a grown child a state keeps in the assistance "
         "unit or an adult relative receiving aid for a child. Enter the "
         "student's annual tanf_person amount to specify receipt."
@@ -55,14 +60,43 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 6: Receiving TANF benefits (part A of title IV)
         receives_tanf = person("tanf_person", year) > 0
         if not has_input_for_period(person.simulation, "tanf_person", year):
-            # A calculated share includes everyone. TANF's demographic
-            # test covers pregnancy and its secondary-school age rule.
-            heads_family = person("is_tax_unit_head_or_spouse", year) & (
-                person.tax_unit("tax_unit_children", year) > 0
+            limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
+            annual_age = person("age", year)
+            child = annual_age < where(
+                person("is_in_secondary_school", year),
+                limits.student,
+                limits.non_student,
             )
-            parent = person("is_parent", year) | heads_family
-            child_or_pregnant = person("is_person_demographic_tanf_eligible", period)
-            receives_tanf = receives_tanf & (parent | child_or_pregnant)
+            dependent = child & person("is_tax_unit_dependent", year)
+            heads_family = person(
+                "is_tax_unit_head_or_spouse", year
+            ) & person.tax_unit.any(dependent)
+            # An is_parent input elsewhere can suppress its formula here.
+            parent = (
+                person("is_parent", year)
+                | (person("own_children_in_household", year) > 0)
+                | (linked_child_count(person, year) > 0)
+                | heads_family
+            )
+            other_parent = person.spm_unit.sum(parent) > person.marital_unit.sum(parent)
+
+            # Model assumption: a parent is at least 12 years older than
+            # their child. A missing parent id leaves that possibility open.
+            missing_id = (person("parent_1_id", year) == 0) | (
+                person("parent_2_id", year) == 0
+            )
+            youngest = person.spm_unit.min(
+                where(child & missing_id, annual_age, np.inf)
+            )
+            could_be_parent = annual_age >= youngest + 12
+            excluded = (
+                ~parent
+                & other_parent
+                & ~child
+                & ~person("is_pregnant", year)
+                & ~could_be_parent
+            )
+            receives_tanf = receives_tanf & ~excluded
         reported_tanf = add(person.spm_unit, year, ["receives_tanf"]) > 0
 
         return (
