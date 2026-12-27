@@ -1210,3 +1210,145 @@
         state_code: WY
   output:
     is_parent_for_medicaid_nfc: [false, false, false, false]
+
+# HAR 17-1717-10(a)(1) required enrollment. $20,000 / $18,330
+# = 109.11%, below 110%, but the only child declines Medicaid.
+# Without parent or adult coverage the parent retains the ACA credit.
+# $20,000 wages + $324 SNAP + $3,166.98 other refundable credits
+# + $2,611.83 premium credit - $2,473 taxes = $23,629.81.
+- name: Case 27, Hawaii requires enrollment of the only child in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 471
+        is_tax_unit_head: true
+        employment_income: 20_000
+      child:
+        age: 18
+        person_id: 472
+        parent_1_id: 471
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+    families:
+      family:
+        members: [parent, child]
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    is_parent_for_medicaid_nfc: [false, false]
+    medicaid_category: [NONE, OLDER_CHILD]
+    is_medicaid_eligible: [false, true]
+    medicaid_enrolled: [false, false]
+    medicaid_cost: [0, 0]
+    premium_tax_credit: 2_611.83
+    household_net_income: 23_629.81
+
+# January 1 precedes the November 10, 2016 amendment. Only the
+# family whose child takes up coverage meets the requirement.
+- name: Case 28, Hawaii applies the enrollment test separately in each tax unit in 2016.
+  period: 2016
+  input:
+    people:
+      parent_a:
+        age: 40
+        is_tax_unit_head: true
+      child_a:
+        age: 18
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+      parent_b:
+        age: 40
+        is_tax_unit_head: true
+      child_b:
+        age: 18
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: true
+    tax_units:
+      a:
+        members: [parent_a, child_a]
+      b:
+        members: [parent_b, child_b]
+    households:
+      a:
+        members: [parent_a, child_a]
+        state_code: HI
+      b:
+        members: [parent_b, child_b]
+        state_code: HI
+  output:
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+
+- name: Case 29, Hawaii no longer requires child enrollment in 2017.
+  period: 2017
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 20_000
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD]
+    medicaid_enrolled: [true, false]
+
+# ARM 37.82.701(1)(k) requires an eligible child. Both parents
+# earn $4,800 / $21,640 = 22.18% of poverty, below 29%. Emergency
+# coverage alone (CMA 301-3) does not qualify the first child.
+- name: Case 30, Montana requires child eligibility regardless of take-up.
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_800
+      child_a:
+        age: 18
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_b:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_800
+      child_b:
+        age: 18
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      a:
+        members: [parent_a, child_a]
+      b:
+        members: [parent_b, child_b]
+    households:
+      a:
+        members: [parent_a, child_a]
+        state_code: MT
+      b:
+        members: [parent_b, child_b]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+    medicaid_category: [NONE, OLDER_CHILD, PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [false, false, true, true]
+    medicaid_enrolled: [false, false, true, false]
