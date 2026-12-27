@@ -1,7 +1,9 @@
 # A family can be above the family wage level until September and on MFIP from October,
 # when the standards rise. The year's tanf amount then holds only the housing assistance
 # grant of October to December. SNAP in a month without MFIP doesn't count that grant,
-# and the grant doesn't make the family eligible for SNAP in such a month.
+# and the grant doesn't make the family eligible for SNAP in such a month. A family that
+# keeps ordinary SNAP beside its MFIP cash has the grant counted in the months in which it
+# gets the grant.
 
 # Four people. Earnings of $41,385 less a loss of $3,000 count as ($38,385 - $780) / 24
 # = $1,566.88 a month for MFIP, above the family wage level of $1,405.80. From October
@@ -87,7 +89,9 @@
 # benefits of $785 a month. Until September that uses up the $778 of cash, and the
 # family keeps ordinary SNAP. SNAP counts two thirds of the benefits, $523.33, and a
 # twelfth of the year's MFIP cash of 3 x $14, but not the grant of $120 from October:
-# $523.33 + $3.50 - $209 = $318, 30% is $96, $546 - $96 = $450.
+# $523.33 + $3.50 - $209 = $318, 30% is $96, $546 - $96 = $450. In October the family gets
+# $14 of cash and the grant, and SNAP counts a twelfth of both, $402 / 12 = $33.50:
+# $523.33 + $33.50 - $217 = $340, 30% is $102, $562 - $102 = $460.
 - name: Case 3, a family with temporary protected status and cash from October only.
   period: 2026
   absolute_error_margin: 0.01
@@ -105,5 +109,70 @@
   output:
     mn_mfip: {2026-01: 0, 2026-09: 0, 2026-10: 14}
     mn_mfip_housing_assistance_grant: {2026-01: 0, 2026-09: 0, 2026-10: 120}
-    snap: {2026-01: 450, 2026-09: 450}
+    snap: {2026-01: 450, 2026-09: 450, 2026-10: 460, 2026-12: 460}
     tanf: 402
+
+# The same family without income. It has MFIP cash and the grant in every month, and SNAP
+# counts a twelfth of both: 9 x ($778 + $117) + 3 x ($799 + $120) = $10,812, or $901 a
+# month. $901 - $209 = $692, 30% is $208, $546 - $208 = $338. From October $901 - $217 =
+# $684, 30% is $206, $562 - $206 = $356.
+- name: Case 4, a family with temporary protected status has the grant counted in the months with the grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: TPS}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip: {2026-01: 778, 2026-09: 778, 2026-10: 799}
+    mn_mfip_housing_assistance_grant: {2026-01: 117, 2026-09: 117, 2026-10: 120}
+    snap: {2026-01: 338, 2026-09: 338, 2026-10: 356, 2026-12: 356}
+    tanf: 10_812
+
+# A parent and a child with wages of $48,000 and child support paid in December only. MFIP
+# counts ($48,000 - $780) / 24 = $1,967.50 a month, above the family wage level all year.
+# In December $709 of support comes off: $1,258.50, and the level is 110% of $1,145 =
+# $1,259.50. That leaves $1 of food and the grant of $120. The gross income of $4,000 is
+# above SNAP's limit of 200% of the poverty guideline, so there is no SNAP from January to
+# November. The year: $121 of food and housing assistance grant.
+- name: Case 5, a parent and a child on MFIP in December only.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income: 48_000
+        mn_mfip_child_support_expense: {2026-12: 709}
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2026-01: 0, 2026-11: 0, 2026-12: 1}
+    mn_mfip_housing_assistance_grant: {2026-01: 0, 2026-11: 0, 2026-12: 120}
+    is_snap_eligible: {2026-01: false, 2026-11: false, 2026-12: true}
+    snap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 1
+    tanf: 120

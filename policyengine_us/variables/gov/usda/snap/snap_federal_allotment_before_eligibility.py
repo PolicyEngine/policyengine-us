@@ -44,10 +44,13 @@ class snap_federal_allotment_before_eligibility(Variable):
         )
         gets_mfip_cash = (mfip_food > 0) & (mfip_cash > 0)
         # The year's tanf amount can hold the housing assistance grant of other
-        # months. SNAP doesn't count it in a month without MFIP cash. If the
-        # family gets neither MFIP food nor the grant this month, SNAP is exactly
-        # the amount without the grant, also where that is 0.
-        without_grant = spm_unit("mn_mfip_snap_without_housing_grant", period)
+        # months. SNAP counts the grant only in a month in which the family gets
+        # it. If the family gets neither MFIP food nor the grant this month, SNAP
+        # is exactly the amount without the grant, also where that is 0.
+        no_grant = spm_unit("mn_mfip_housing_assistance_grant", period) == 0
+        without_grant = no_grant * spm_unit(
+            "mn_mfip_snap_without_housing_grant", period
+        )
         allotment = where(
             housing_grant_only_in_other_months(spm_unit, period, parameters),
             without_grant,
