@@ -1,3 +1,12 @@
+## [2.286.33] - 2026-12-27
+
+### Fixed
+
+- Connecticut Care 4 Kids payments use 4.3 weeks a month and the 25% special-needs supplement.
+- Allow 2020 and 2021 filers to use higher 2019 earnings when that increases their federal earned income credit and related New York credits.
+- Washington child care copays follow the October 2026 schedule, and families authorized earlier can keep their copay until they reapply.
+
+
 ## [2.286.32] - 2026-12-27
 
 ### Fixed
