@@ -1,0 +1,44 @@
+- name: Veterans' benefits stay out of federal gross income.
+  period: 2026
+  input:
+    age: 40
+    veterans_benefits: 30_000
+  output:
+    # 38 U.S.C. 5301(a)(1): VA benefits are exempt from taxation.
+    irs_gross_income: 0
+    adjusted_gross_income: 0
+
+- name: Veterans' benefits add nothing to a worker's federal gross income.
+  period: 2026
+  input:
+    age: 40
+    employment_income: 45_000
+    veterans_benefits: 20_000
+  output:
+    irs_gross_income: 45_000
+    adjusted_gross_income: 45_000
+
+- name: Federal income tax for a Texas nonitemizer without VA benefits.
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 120_000
+  output:
+    tax_unit_itemizes: false
+    # Rev. Proc. 2025-32, pp. 11 and 18: taxable income is
+    # $120,000 - $16,100 = $103,900. Tax is $5,800 + 22% * ($103,900 - $50,400).
+    income_tax: 17_570
+
+- name: Federal income tax for the same Texas nonitemizer with VA benefits.
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 120_000
+    veterans_benefits: 20_000
+  output:
+    tax_unit_itemizes: false
+    # The $20,000 VA benefit is tax-exempt. Taxable income is
+    # $120,000 - $16,100 = $103,900, so tax is $5,800 + 22% * $53,500.
+    income_tax: 17_570

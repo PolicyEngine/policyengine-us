@@ -100,6 +100,7 @@ TABLE_INCOME_SOURCES = [
     "adjusted_gross_income",
     "tax_exempt_interest_income",
     "veterans_benefits",
+    "capped_va_educational_assistance_cash",
     "workers_compensation",
     "tax_exempt_social_security",
     "tax_exempt_pension_income",
@@ -107,6 +108,10 @@ TABLE_INCOME_SOURCES = [
     "tanf",
     "ssi",
 ]
+# Benefits entered before section 86, for the tax unit or for the person. In
+# the test below they stay under the section 86 base amount, so none of them
+# are taxable.
+GROSS_SOCIAL_SECURITY = ["tax_unit_social_security", "social_security"]
 
 
 @pytest.fixture(scope="module")
@@ -228,10 +233,10 @@ def _grid_simulation(year, states, sizes, **inputs):
     return simulation
 
 
-def _income_inputs(**amounts):
+def _income_inputs(sources=TABLE_INCOME_SOURCES, **amounts):
     """Every table income source, zero unless given."""
     size = len(next(iter(amounts.values())))
-    return {name: amounts.get(name, np.zeros(size)) for name in TABLE_INCOME_SOURCES}
+    return {name: amounts.get(name, np.zeros(size)) for name in sources}
 
 
 @pytest.mark.parametrize("year", IRS_TABLE_YEARS)
@@ -282,17 +287,24 @@ def test_state_sales_tax_never_falls_as_income_or_family_size_rises(year):
     assert (np.diff(amounts, axis=2) >= 0).all(), "falls as income rises"
 
 
+@pytest.mark.parametrize(
+    "social_security_input", ["tax_exempt_social_security", *GROSS_SOCIAL_SECURITY]
+)
 @pytest.mark.parametrize("year", CHECKED_YEARS)
-def test_every_income_source_counts_toward_the_income_row(year):
-    """$25,000 from one source at a time, and from none; the rest are zero."""
-    sources = TABLE_INCOME_SOURCES
+def test_every_income_source_counts_toward_the_income_row(year, social_security_input):
+    """$25,000 from one source at a time, and from none; the rest are zero.
+    Social Security is entered in each of the three ways the model takes it."""
+    sources = [
+        social_security_input if name == "tax_exempt_social_security" else name
+        for name in TABLE_INCOME_SOURCES
+    ]
     count = len(sources) + 1
     amounts = {
         name: np.array([25_000 if row == column else 0 for row in range(count)])
         for column, name in enumerate(sources)
     }
     simulation = _grid_simulation(
-        year, ["TX"] * count, [1] * count, **_income_inputs(**amounts)
+        year, ["TX"] * count, [1] * count, **_income_inputs(sources, **amounts)
     )
     brackets = simulation.calculate("state_sales_tax_income_bracket", year)
     # $25,000 is in the $20,000-$30,000 row; no income is in the first row.
