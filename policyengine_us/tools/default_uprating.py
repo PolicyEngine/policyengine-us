@@ -134,12 +134,27 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # e.g. Ala. Code § 25-4-77(a)(6), "the weekly benefit amount established for
     # the individual in the preceding benefit year". No index may move them.
     "ca_ui_high_quarter_wages_in_prior_benefit_year",
+    "mt_ui_benefits_already_paid_reported",
+    "unemployment_insurance_benefits_already_paid",
     "unemployment_insurance_insured_wages_since_prior_benefit_year",
     "unemployment_insurance_prior_weekly_benefit_amount",
     "unemployment_insurance_wages_since_prior_benefit_year",
     # Former RCW 84.36.381(6): the assessor's frozen valuation of a residence.
     # Only an improvement or a new valuation changes it.
     "wa_pte_assessor_approved_value",
+}
+
+# An uprater scales an earlier dated input into later periods. Without an
+# uprater or calculate_output, Core carries the latest input forward.
+NO_DEFAULT_UPRATING_DATED_FLOWS = {
+    # Missouri deducts each recovery in the month the board withholds it.
+    "railroad_benefits_overpayment_withheld",
+    # Railroad lump sums belong to the period entered.
+    "railroad_benefits_retroactive_lump_sum",
+    "railroad_benefits_nonretroactive_lump_sum",
+    "railroad_benefits_lump_sum_received",
+    # DC CCSP deducts nonrecurrent payments in the year entered.
+    "dc_ccsp_nonrecurrent_railroad_benefits",
 }
 
 
@@ -165,6 +180,7 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in NO_DEFAULT_UPRATING_DATED_FLOWS
             and variable.name not in DATA_YEAR_AMOUNTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
