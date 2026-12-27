@@ -292,7 +292,8 @@ class ks_ui(Variable):
     - An amount above zero can also leave the number of paid weeks open: last year
       has weekly earnings, but its start day is blank. The claim then gets what a
       blank start day would give it too, but no more than is left after the fewest
-      weeks that can have paid the amount. Last year's start day settles it.
+      weeks that can have paid the amount. Last year's start day and weeks out of
+      work, entered together, settle it.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
