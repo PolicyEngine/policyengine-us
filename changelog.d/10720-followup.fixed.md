@@ -1,1 +1,3 @@
 From 2026, Vermont families can enter `vt_ccfap_shares_upk_program` for siblings at one program with a child in universal prekindergarten. With weekly charges of $490 and $400 after UPK and a $200 family share, entering it lowers annual child care expenses by $2,028. Without it, child care results stay the same and even siblings at one program keep separate balances.
+
+In household poverty calculations, a Vermont payment for one child's free care no longer lowers the expense for another child's care. With a $21,320 bill and two weekly payments of $204, this raises the annual expense by $10,608.
