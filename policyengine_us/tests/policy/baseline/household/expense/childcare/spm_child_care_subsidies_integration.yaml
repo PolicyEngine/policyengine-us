@@ -158,15 +158,15 @@
       # 2021 schedule: 886 - 125.
       # https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1
       2026-11: 761
-      # December FICS: 3% * 2,500 = 75. July provider schedule: 1,087 - 75.
-      # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
+      # No certification date. December uses HHS SMI, so 2,500 / 7,290.17
+      # falls in the 4% band. The subsidy is 1,087 - 100 = 987.
       # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
-      2026-12: 1_012
-    # 11 * 761 + 1,012 = 9,383.
-    child_care_subsidies: 9_383
-    # min(0 + (14,000 - 9,383), 30,000) = 4,617.
+      2026-12: 987
+    # 11 * 761 + 987 = 9,358.
+    child_care_subsidies: 9_358
+    # min(0 + (14,000 - 9,358), 30,000) = 4,642.
     # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
-    spm_unit_capped_work_childcare_expenses: 4_617
+    spm_unit_capped_work_childcare_expenses: 4_642
 
 - name: Washington, a subsidy the SPM counted as a resource before
   period: 2026

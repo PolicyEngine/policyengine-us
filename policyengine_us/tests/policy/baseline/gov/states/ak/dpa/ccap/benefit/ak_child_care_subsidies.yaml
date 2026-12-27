@@ -86,6 +86,7 @@
     spm_units:
       family:
         members: [parent, child]
+        ak_ccap_certification_start_date: {2026-12: "2026-12-01"}
         spm_unit_pre_subsidy_childcare_expenses: 14_400
     households:
       home:
@@ -116,3 +117,106 @@
       2026-12: 0.07
     ak_ccap_copay:
       2026-12: 385
+
+- name: Anchorage families with omitted, continuing and renewed certifications in December.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &parent {age: 32, immigration_status: CITIZEN, employment_income: 18_000}
+      b: &child
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+      c: *parent
+      d: *child
+      e: *parent
+      f: *child
+      g: {<<: *parent, employment_income: 66_000}
+      h: *child
+      i: &lower {<<: *parent, employment_income: 17_400}
+      j: *child
+      k: *lower
+      l: *child
+      m: *lower
+      n: *child
+    spm_units:
+      omitted: &unit
+        members: [a, b]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+      continuing:
+        <<: *unit
+        members: [c, d]
+        ak_ccap_certification_start_date: "2026-01-01"
+      renewed:
+        <<: *unit
+        members: [e, f]
+        ak_ccap_certification_start_date: {2026-12: "2026-12-01"}
+      case_e: {<<: *unit, members: [g, h]}
+      unknown: {<<: *unit, members: [i, j]}
+      january:
+        <<: *unit
+        members: [k, l]
+        ak_ccap_certification_start_date: "2026-01-01"
+      december:
+        <<: *unit
+        members: [m, n]
+        ak_ccap_certification_start_date: {2026-12: "2026-12-01"}
+    households:
+      one: &home {members: [a, b], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      two: {<<: *home, members: [c, d]}
+      three: {<<: *home, members: [e, f]}
+      four: {<<: *home, members: [g, h]}
+      five: {<<: *home, members: [i, j]}
+      six: {<<: *home, members: [k, l]}
+      seven: {<<: *home, members: [m, n]}
+  output:
+    # At 1,500, 11 * (1,019 - 45) plus 1,150 less 45 or 30 (3% or 2%).
+    # Case E exceeds 5,012 through November. HHS allows 5,500 in December
+    # and charges 9%, leaving 1,150 - 495 = 655 for the entire year.
+    # At 1,450, 11 * (1,019 - 44) plus 1,150 less 43.50, 44 or 29.
+    ak_ccap:
+      2026-11: [974, 974, 974, 0, 975, 975, 975]
+      2026-12: [1105, 1105, 1120, 655, 1106.50, 1106, 1121]
+    ak_child_care_subsidies: [11819, 11819, 11834, 655, 11831.50, 11831, 11846]
+
+- name: July renewal settles the offsetting monthly errors at 1,800 in 2027.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &earner {<<: *parent, employment_income: 21_600}
+      b: *child
+      c: *earner
+      d: *child
+    spm_units:
+      omitted: *unit
+      july:
+        <<: *unit
+        members: [c, d]
+        ak_ccap_certification_start_date:
+          2027-01: "2026-07-01"
+          2027-02: "2026-07-01"
+          2027-03: "2026-07-01"
+          2027-04: "2026-07-01"
+          2027-05: "2026-07-01"
+          2027-06: "2026-07-01"
+          2027-07: "2027-07-01"
+          2027-08: "2027-07-01"
+          2027-09: "2027-07-01"
+          2027-10: "2027-07-01"
+          2027-11: "2027-07-01"
+          2027-12: "2027-07-01"
+    households:
+      one: *home
+      two: {<<: *home, members: [c, d]}
+  output:
+    # No date: 10 * (1,150 - 54) + 2 * (1,150 - 36).
+    # July renewal: 6 * (1,150 - 72) + 6 * (1,150 - 36).
+    ak_ccap:
+      2027-06: [1096, 1078]
+      2027-07: [1096, 1114]
+      2027-10: [1096, 1114]
+      2027-11: [1114, 1114]
+    ak_child_care_subsidies: [13188, 13152]

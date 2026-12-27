@@ -244,3 +244,43 @@
     ak_ccap_income_eligible: true
     ak_ccap_copay_rate: 0.08
     ak_ccap_copay: 960.02
+
+- name: A missing date keeps cents through the eleventh month after each change.
+  period: 2026-12
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2019: AK, 2020: AK, 2023: AK, 2026: AK, 2027: AK}
+    spm_unit_size: {2019: 2, 2020: 2, 2023: 2, 2026: 2, 2027: 2}
+    ak_ccap_countable_income:
+      2019-11: 150
+      2020-09: 150
+      2020-10: 150
+      2023-01: 150
+      2023-11: 150
+      2023-12: 150
+      2026-12: 150
+      2027-10: 150
+      2027-11: 150
+  output:
+    # All schedules charge 1% of 150. Only a known schedule rounds 1.50 up.
+    ak_ccap_copay:
+      2019-11: 1.50
+      2020-09: 1.50
+      2020-10: 2
+      2023-01: 1.50
+      2023-11: 1.50
+      2023-12: 2
+      2026-12: 1.50
+      2027-10: 1.50
+      2027-11: 2
+
+- name: Only dates through the last day of December select a schedule.
+  period: 2026-12
+  input:
+    state_code: {2026: [AK, AK, AK]}
+    spm_unit_size: {2026: [2, 2, 2]}
+    ak_ccap_countable_income: [1450, 1450, 1450]
+    ak_ccap_certification_start_date: ["2026-01-01", "2026-12-31", "2027-01-01"]
+  output:
+    # January rounds 3% up, December charges 2%, a future date keeps cents.
+    ak_ccap_copay: [44, 29, 43.50]

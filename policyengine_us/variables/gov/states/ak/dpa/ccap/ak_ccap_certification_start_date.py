@@ -10,7 +10,10 @@ class ak_ccap_certification_start_date(Variable):
         "Supply the start date of the active certification for each month to "
         "apply its income and contribution schedule. Update it at renewal. "
         "This is the certification start, not a separate filing date for an "
-        "early renewal. Without a date, the schedule defaults to month start."
+        "early renewal. A date after the month counts as missing. Without a "
+        "date, use the published schedule if it covers all possible starts "
+        "of a twelve-month certification. Otherwise use HHS median income "
+        "and the earlier percentages, retaining cents in the copay."
     )
     definition_period = MONTH
     set_input = set_input_dispatch_by_period

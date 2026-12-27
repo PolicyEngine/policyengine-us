@@ -234,6 +234,7 @@
     spm_units:
       family:
         members: [parent, child]
+        ak_ccap_certification_start_date: {2023-01: "2023-01-01"}
     households:
       home:
         members: [parent, child]
@@ -252,7 +253,9 @@
       parent: {age: {2022: 30, 2023: 30}, employment_income: {2022: 58800, 2023: 58800}}
       child: {age: {2022: 4, 2023: 4}}
     spm_units:
-      family: {members: [parent, child]}
+      family:
+        members: [parent, child]
+        ak_ccap_certification_start_date: {2023-01: "2023-01-01"}
     households:
       home: {members: [parent, child], state_code: {2022: AK, 2023: AK}}
   output:
@@ -329,6 +332,8 @@
   input:
     state_code: {2022: [AK, AK, AK], 2023: [AK, AK, AK]}
     spm_unit_size: {2022: [2, 2, 2], 2023: [2, 2, 2]}
+    ak_ccap_certification_start_date:
+      2023-01: ["2023-01-01", "2023-01-01", "2023-01-01"]
     ak_ccap_countable_income:
       2022-12: [4824.99, 4825, 4825.01]
       2023-01: [5011.99, 5012, 5012.01]
@@ -345,6 +350,7 @@
   input:
     state_code: {2026: [AK, AK, AK, AK]}
     spm_unit_size: {2026: [2, 2, 3, 17]}
+    ak_ccap_certification_start_date: ["2026-12-01", "2026-12-01", "2026-12-01", "2026-12-01"]
     ak_ccap_countable_income: [7655, 7655.01, 9456, 18573]
   output:
     ak_ccap_income_eligible: [true, false, true, true]
@@ -356,6 +362,7 @@
   input:
     state_code: {2026: [AK, AK, AK]}
     spm_unit_size: {2026: [2, 2, 2]}
+    ak_ccap_certification_start_date: ["2026-12-01", "2026-12-01", "2026-12-01"]
     ak_ccap_countable_income: [1200, 2769, 2770]
   output:
     ak_ccap_income_eligible: [true, true, true]
@@ -367,6 +374,7 @@
   input:
     state_code: {2027: AK}
     spm_unit_size: {2027: 2}
+    ak_ccap_certification_start_date: "2026-12-01"
     ak_ccap_countable_income: 5500
   output:
     ak_ccap_income_eligible: true
