@@ -22,3 +22,15 @@
     mt_liheap_household_size: [1, 8, 9, 10, 0]
   output:
     mt_liheap_income_limit: [36_120, 95_858, 97_942, 100_620, 0]
+
+# Two-person limit = 68% of the whole-dollar 60% limit for four.
+# April uses $108,077 x 60% -> $64,846. November uses $115,773 x 60%
+# -> $69,463. At size 10 the new season uses the 2026 poverty guideline.
+- name: Case 3, applications in one calendar year use their own heating season's income limits.
+  period: 2026
+  input:
+    state_code: [MT, MT, MT]
+    mt_liheap_application_month: [4, 11, 11]
+    mt_liheap_household_size: [2, 2, 10]
+  output:
+    mt_liheap_income_limit: [44_095, 47_234, 100_620]

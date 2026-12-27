@@ -103,8 +103,8 @@
 
     # Age groups
     vt_ccfap_age_group: [SCHOOL_AGE, SCHOOL_AGE, PRESCHOOL, SCHOOL_AGE]
-    # person3: age 3 = preschool (36-59 months)
-    # person4: age 7 = school age (60+ months)
+    # person3: age 3 = preschool (36-71 months)
+    # person4: age 7 = school age (72+ months)
 
     # Care schedules
     vt_ccfap_care_schedule: [PART_TIME, PART_TIME, FULL_TIME, PART_TIME]
@@ -172,15 +172,15 @@
     vt_ccfap_eligible_child: [false, false, true]
 
     # Age group
-    vt_ccfap_age_group: [SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE]
-    # person3: age 5 = school age (60+ months)
+    vt_ccfap_age_group: [SCHOOL_AGE, SCHOOL_AGE, PRESCHOOL]
+    # person3: age 5 = preschool (under 72 months from June 30, 2024)
 
     # Care schedule
     vt_ccfap_care_schedule: [PART_TIME, PART_TIME, FULL_TIME]
 
     # State rate
-    vt_ccfap_state_rate: [0, 0, 371]
-    # person3: licensed center, full time, school age = $371/wk
+    vt_ccfap_state_rate: [0, 0, 439]
+    # person3: licensed center, full time, preschool = $439/wk
 
     # Income
     # Countable income = 145,000 + 8,000 = 153,000
@@ -199,10 +199,9 @@
     vt_ccfap_eligible: true
 
     # Benefit
-    # Weekly rate = $371/wk
-    # Monthly rate = $371 * 52 / 12 = $1,607.67
-    # Benefit = max(1,607.67 - 1,841.67, 0) = $0
-    vt_ccfap: 0
+    # Weekly rate = $439/wk, weekly family share = $425/wk
+    # Benefit = ($439 - $425) * 52 / 12 = $60.67
+    vt_ccfap: 60.67
 
 - name: Case 4, foster child in registered home with high income parent.
   absolute_error_margin: 0.01
@@ -233,7 +232,7 @@
 
     # Age group
     vt_ccfap_age_group: [SCHOOL_AGE, PRESCHOOL]
-    # person2: age 4 = preschool (36-59 months)
+    # person2: age 4 = preschool (36-71 months)
 
     # Care schedule
     vt_ccfap_care_schedule: [PART_TIME, FULL_TIME]

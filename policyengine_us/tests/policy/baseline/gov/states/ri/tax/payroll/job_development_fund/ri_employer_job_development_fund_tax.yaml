@@ -1,3 +1,14 @@
+- name: Rhode Island 2015 caps Job Development Fund wages at $21,200.
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    state_code: [RI, RI, RI, RI, RI]
+    employment_income: [0, 21_199, 21_200, 21_201, 100_000]
+  output:
+    # $0 × 0.21% = $0 and $21,199 × 0.21% = $44.5179.
+    # At and above the cap, $21,200 × 0.21% = $44.52.
+    ri_employer_job_development_fund_tax: [0, 44.5179, 44.52, 44.52, 44.52]
+
 - name: Rhode Island 2018 Job Development Fund assessment of 0.21% on the $23,000 wage base.
   period: 2018
   absolute_error_margin: 0.01
@@ -34,6 +45,18 @@
     employment_income: 100_000
   output:
     ri_employer_job_development_fund_tax: 64.68
+
+- name: Rhode Island 2027 Job Development Fund assessment on the $32,000 and $33,500 wage bases.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [RI, RI]
+    employment_income: [100_000, 100_000]
+    # The second employer is at the highest experience rate, so pays on $33,500.
+    employer_state_unemployment_tax_rate_override: [0.01, 0.0919]
+  output:
+    # 0.21% x 32,000 = 67.20 and 0.21% x 33,500 = 70.35.
+    ri_employer_job_development_fund_tax: [67.20, 70.35]
 
 - name: The employer-total path includes the 2019 adjustment.
   period: 2019

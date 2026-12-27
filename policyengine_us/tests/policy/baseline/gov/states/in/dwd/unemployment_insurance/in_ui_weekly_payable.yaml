@@ -1,0 +1,70 @@
+# IC 22-4-2-2, IC 22-4-3-2, IC 22-4-5-1(b), and IC 22-4-15-4(b).
+
+# DWD Unemployment Insurance Claimant Handbook, p. 20.
+# $50 < $200 and $50 <= $100, so payable = $200 - $0 = $200.
+- name: DWD handbook example with $50 of weekly earnings
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_benefit_amount: 200
+    in_ui_gross_weekly_earnings: 50
+  output:
+    in_ui_weekly_payable: 200
+
+# $100 < $200 and $100 = $100, so payable = $200 - $0 = $200.
+- name: Earnings at the disregard
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_benefit_amount: 200
+    in_ui_gross_weekly_earnings: 100
+  output:
+    in_ui_weekly_payable: 200
+
+# $101 < $200, so payable = $200 - ($101 - $100) = $199.
+- name: Earnings one dollar above the disregard
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_benefit_amount: 200
+    in_ui_gross_weekly_earnings: 101
+  output:
+    in_ui_weekly_payable: 199
+
+# DWD Unemployment Insurance Claimant Handbook, p. 20.
+# $130 < $200, so payable = $200 - ($130 - $100) = $170.
+- name: DWD handbook example with $130 of weekly earnings
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_benefit_amount: 200
+    in_ui_gross_weekly_earnings: 130
+  output:
+    in_ui_weekly_payable: 170
+
+# $199 < $200, so payable = $200 - ($199 - $100) = $101.
+- name: Earnings one dollar below the partial-unemployment wage ceiling
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_benefit_amount: 200
+    in_ui_gross_weekly_earnings: 199
+  output:
+    in_ui_weekly_payable: 101
+
+# Earnings of $200 equal the $200 WBA, so the claimant is not partially
+# unemployed and the weekly payable amount is $0.
+- name: Earnings at the partial-unemployment wage ceiling
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_benefit_amount: 200
+    in_ui_gross_weekly_earnings: 200
+  output:
+    in_ui_weekly_payable: 0

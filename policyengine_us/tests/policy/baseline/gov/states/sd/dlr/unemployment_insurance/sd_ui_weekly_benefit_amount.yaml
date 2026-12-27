@@ -1,0 +1,39 @@
+# SDCL 61-6-2: floor(high-quarter wages / 26), bounded by the published range.
+- name: Minimum WBA at the eligibility threshold
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 728}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # floor(728 / 26) = 28.
+        sd_ui_weekly_benefit_amount: 28
+
+- name: WBA rounds down
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_225}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # floor(5,225 / 26) = floor(200.9615) = 200.
+        sd_ui_weekly_benefit_amount: 200
+
+- name: Maximum WBA in force on January 1 2026
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 20_000}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # floor(20,000 / 26) = 769, capped at $553 (effective July 6, 2025).
+        sd_ui_weekly_benefit_amount: 553

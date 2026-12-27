@@ -1,0 +1,43 @@
+description: Oklahoma provides this maximum number of weeks of Unemployment Insurance benefits based on the weekly average of continued claims.
+
+# 40 O.S. 1-231(B)(1): sixteen weeks at or below 5,000 average claims, two
+# more weeks "for each fifteen thousand (15,000) increments" above 5,000, and
+# "Up to the maximum of twenty (20) weeks". Two weeks are added for each full
+# 15,000 claims above 5,000: 18 weeks from 20,000 and 20 weeks from 35,000.
+# The Commission's maximum benefit amounts for 2025, 2026 and 2027 equal 16
+# times the maximum weekly benefit amount, with averages of 10,379.85,
+# 11,454.23 and 10,596.77, so a part of an increment adds no weeks.
+# 40 O.S. 2-106(1)(c) sets the maximum benefit amount at the same 16 to 20
+# times the weekly benefit amount. The 26 weeks that 1-231(B)(2) provides
+# while weekly continued claims exceed 40,000 are not modeled.
+brackets:
+  - threshold:
+      2025-01-01: 0
+    amount:
+      2025-01-01: 16
+  - threshold:
+      2025-01-01: 20_000
+    amount:
+      2025-01-01: 18
+  - threshold:
+      2025-01-01: 35_000
+    amount:
+      2025-01-01: 20
+
+metadata:
+  type: single_amount
+  threshold_unit: claim
+  amount_unit: week
+  period: year
+  label: Oklahoma UI maximum weeks by average continued claims
+  reference:
+    - title: "40 O.S. §§ 1-231 and 2-106(1)(c) #page 53-54,57"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=53
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2025
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Important-Numbers-2025.pdf#page=1
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2026
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2027
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1
+    - title: Oklahoma Employment Security Commission, Claimant Handbook, OES-339 (Rev. 06-3-2026)
+      href: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4

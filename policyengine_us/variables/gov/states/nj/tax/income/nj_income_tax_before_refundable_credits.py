@@ -19,7 +19,9 @@ class nj_income_tax_before_refundable_credits(Variable):
         non_refundable_credits = tax_unit("nj_non_refundable_credits", period)
         tax = max_(main_income_tax - non_refundable_credits, 0)
         # N.J.S.A. 54A:2-4 imposes no tax on filers with gross income at or
-        # below the filing threshold.
+        # below the filing threshold. Compared to the cent: a stored total can
+        # be a fraction of a cent off.
         agi = tax_unit("nj_agi", period)
         filing_status = tax_unit("filing_status", period)
-        return where(agi <= p.filing_threshold[filing_status], 0, tax)
+        excess = np.round(agi - p.filing_threshold[filing_status], 2)
+        return where(excess <= 0, 0, tax)

@@ -1,0 +1,25 @@
+description: Minnesota accepts an individual taxpayer identification number, or a social security number not valid for work, from working family credit filers if this is true.
+values:
+  # Through 2022, Minn. Stat. 290.0671, subd. 1(a) requires eligibility for the
+  # federal earned income credit, so IRC 32(c)(1)(E) and 32(m) apply.
+  2013-01-01: false
+  # From 2023, section 32(m) "does not apply".
+  2023-01-01: true
+
+metadata:
+  period: year
+  unit: bool
+  label: Minnesota working family credit ITIN eligibility for filers
+  reference:
+  - title: 2021 Minnesota Statutes 290.0671 MINNESOTA WORKING FAMILY CREDIT, Subd. 1(a)
+    href: https://www.revisor.mn.gov/statutes/2021/cite/290.0671#stat.290.0671.1
+  - title: 2022 Minnesota Statutes 290.0671 MINNESOTA WORKING FAMILY CREDIT, Subd. 1(a)
+    href: https://www.revisor.mn.gov/statutes/2022/cite/290.0671#stat.290.0671.1
+  - title: Minnesota Statutes 290.0671 MINNESOTA WORKING FAMILY CREDIT, Subd. 1
+    href: https://www.revisor.mn.gov/statutes/cite/290.0671#stat.290.0671.1
+  - title: 26 U.S. Code § 32(c)(1)(E)
+    href: https://uscode.house.gov/us/usc/t26/s32/#c-1-E
+  - title: 26 U.S. Code § 32(m)
+    href: https://uscode.house.gov/us/usc/t26/s32/#m
+  - title: 2023 Schedule M1CWFC Instructions
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-23.pdf

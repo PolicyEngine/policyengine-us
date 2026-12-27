@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    household_county_str,
+)
 
 
 class co_ccap_fpg_eligible(Variable):
@@ -40,11 +43,11 @@ def _county_entry_rate(spm_unit, period, rates):
     household = spm_unit.household
     year = period.this_year
     in_colorado = household("state_code_str", year) == "CO"
-    county = household("county_str", year)
+    county = household_county_str(household, year)
     rate = np.zeros_like(county, dtype=float)
     if in_colorado.any():
         co_county = county[in_colorado]
-        valid_counties = np.array(list(rates._children))
+        valid_counties = np.array(list(rates))
         lookup_county = where(
             np.isin(co_county, valid_counties), co_county, "DENVER_COUNTY_CO"
         )

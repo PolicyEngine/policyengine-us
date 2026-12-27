@@ -1,0 +1,12 @@
+description: Colorado sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+values:
+  1984-01-01: 25
+metadata:
+  unit: currency-USD
+  period: week
+  label: Colorado UI minimum weekly benefit amount
+  reference:
+    - title: C.R.S. § 8-73-102(1)(a)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1319
+    - title: CDLE Unemployment Insurance Benefits Estimator
+      href: https://uibestimator.coworkforce.com/

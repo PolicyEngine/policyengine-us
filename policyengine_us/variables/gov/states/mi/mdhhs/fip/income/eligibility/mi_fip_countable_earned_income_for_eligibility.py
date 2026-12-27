@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.fip.income._budget import (
+    worksheet_earned_income,
+)
 
 
 class mi_fip_countable_earned_income_for_eligibility(Variable):
@@ -13,8 +16,16 @@ class mi_fip_countable_earned_income_for_eligibility(Variable):
     )
     defined_for = StateCode.MI
 
-    # BEM 518: "Apply this disregard separately to each program group member's
-    # earned income"
-    # BEM 520 Section C: Qualifying Income Test (uses 20% rate for new applicants)
-    # Sum the per-person initial deductions across all household members
-    adds = ["mi_fip_earned_income_after_deductions_for_eligibility_person"]
+    def formula(spm_unit, period, parameters):
+        # BEM 518: "Apply this disregard separately to each program group
+        # member's earned income"
+        return add(
+            spm_unit,
+            period,
+            ["mi_fip_earned_income_after_deductions_for_eligibility_person"],
+        )
+
+    # January 2023 is the date of the cited whole-dollar worksheet.
+    def formula_2023(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mi.mdhhs.fip.income.disregard
+        return worksheet_earned_income(spm_unit, period, p, p.initial_rate)

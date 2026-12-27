@@ -142,3 +142,58 @@
   output:
     # Only the head's 1,000 counts; the child's 4,000 goes on the child's own return.
     az_public_pension_exclusion: 1_000
+
+- name: Arizona caps the remaining 2499.99 after removing another state's share
+  period: 2025
+  input:
+    state_code: AZ
+    age: 65
+    taxable_public_pension_income: 3499.99
+    taxable_other_state_public_pension_income: 1000
+  output:
+    # A.R.S. 43-1022(2) allows min(public pension - 1,000, 2,500).
+    az_public_pension_exclusion: 2499.99
+
+- name: Arizona caps the remaining 2500 after removing another state's share
+  period: 2025
+  input:
+    state_code: AZ
+    age: 65
+    taxable_public_pension_income: 3500
+    taxable_other_state_public_pension_income: 1000
+  output:
+    # A.R.S. 43-1022(2) allows min(public pension - 1,000, 2,500).
+    az_public_pension_exclusion: 2500
+
+- name: Arizona caps the remaining 2500.01 after removing another state's share
+  period: 2025
+  input:
+    state_code: AZ
+    age: 65
+    taxable_public_pension_income: 3500.01
+    taxable_other_state_public_pension_income: 1000
+  output:
+    # A.R.S. 43-1022(2) allows min(public pension - 1,000, 2,500).
+    az_public_pension_exclusion: 2500
+
+- name: Arizona excludes none of another state's pension
+  period: 2025
+  input:
+    state_code: AZ
+    age: 65
+    taxable_public_pension_income: 50000
+    taxable_other_state_public_pension_income: 50000
+  output:
+    # A.R.S. 43-1022(2) allows min(50,000 - 50,000, 2,500) = 0.
+    az_public_pension_exclusion: 0
+
+- name: Arizona subtracts only the home half
+  period: 2025
+  input:
+    state_code: AZ
+    age: 65
+    taxable_public_pension_income: 4000
+    taxable_other_state_public_pension_income: 2000
+  output:
+    # A.R.S. 43-1022(2) allows min(4,000 - 2,000, 2,500) = 2,000.
+    az_public_pension_exclusion: 2000

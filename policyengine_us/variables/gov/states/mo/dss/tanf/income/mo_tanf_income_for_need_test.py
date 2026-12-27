@@ -34,7 +34,13 @@ class mo_tanf_income_for_need_test(Variable):
         # one-third in the need test (DSS Manual 0210.015.30.20:
         # "eligibility and grant amount are determined using the
         # two-thirds disregard").
-        two_thirds = gross_earned * p.two_thirds_disregard.percentage
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-        counted_earned = where(is_enrolled, gross_earned - two_thirds, gross_earned)
-        return counted_earned + gross_unearned
+        # It applies to each qualifying earner's own earnings. The masks match
+        # mo_tanf_gross_earned_income.
+        person = spm_unit.members
+        member = person("mo_tanf_is_income_budget_member", period)
+        exempt = person("is_mo_tanf_earned_income_exempt", period)
+        qualifies = person("mo_tanf_qualifies_for_two_thirds_disregard", period)
+        earned = person("mo_tanf_gross_earned_income_person", period)
+        disregarded_earned = spm_unit.sum(earned * member * ~exempt * qualifies)
+        two_thirds = disregarded_earned * p.two_thirds_disregard.percentage
+        return max_(gross_earned - two_thirds, 0) + gross_unearned

@@ -887,3 +887,66 @@
   output:
     # Publication 501: such a filer can still claim their own dependents.
     nj_ctc: 1000
+
+- name: One child qualifies for $1,000 at zero taxable income
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 1_000
+
+- name: One child qualifies for $1,000 at $30,000 of taxable income
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 30_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 1_000
+
+- name: One child qualifies for $200 at $80,000 of taxable income
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 80_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 200

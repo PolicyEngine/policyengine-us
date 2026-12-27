@@ -1,0 +1,619 @@
+- name: Verified care in April 2017 qualifies under the rule filed in May 2010.
+  period: 2017-04
+  input: &historical
+    state_code:
+      2017: OH
+      2022: OH
+    tanf_gross_earned_income: 500
+    oh_owf_verified_private_child_care: 100
+  output: &deducted
+    # ($500 - $250) x 50% - $100 verified private care = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+
+- name: Verified care in May 2017 qualifies under the May 1 rule revision.
+  period: 2017-05
+  input: *historical
+  output: *deducted
+
+- name: Verified care in June 2022 qualifies under the 2017 rule.
+  period: 2022-06
+  input: *historical
+  output: *deducted
+
+- name: Verified care in July 2022 qualifies before and after the July 7 revision.
+  period: 2022-07
+  input: *historical
+  output: *deducted
+
+- name: Verified care in August 2022 still qualifies.
+  period: 2022-08
+  input: *historical
+  output: *deducted
+
+- name: PFCC payments from February through December leave January private care intact.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 11_400
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        oh_owf_verified_private_child_care:
+          2026-01: 100
+          2026-02: 0
+        oh_ccap:
+          2026-01: 0
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # January: ($950 - $250) x 50% - $100 = $250. Grant: $521 - $250 = $271.
+    # February: ($950 - $250) x 50% - $0 = $350. Grant: $521 - $350 = $171.
+    oh_owf_dependent_care_deduction:
+      2026-01: 100
+      2026-02: 0
+    oh_owf_countable_income:
+      2026-01: 250
+      2026-02: 350
+    oh_owf:
+      2026-01: 271
+      2026-02: 171
+
+- name: A modeled PFCC subsidy leaves the amount the family actually paid intact.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 11_400
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+        county_str: FRANKLIN_COUNTY_OH
+  output:
+    # The family paid $100. The modeled subsidy is capped at the $100 charge.
+    # Countable: ($950 - $250) x 50% - $100 = $250. Grant: $521 - $250 = $271.
+    oh_ccap: 100
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 250
+    oh_owf: 271
+
+- name: Publicly paid adult care generates no private deduction.
+  period: 2026-01
+  input: &adult_family
+    people:
+      parent: &adult_parent
+        age: 35
+        employment_income_before_lsr: 6_000
+      child: &adult_child
+        age: 5
+        is_tax_unit_dependent: true
+      adult: &adult
+        age: 68
+        is_disabled: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: OH
+  output: &no_adult_deduction
+    # The $200 charge yields $0 eligible private care.
+    # Countable: ($500 - $250) x 50% - $0 = $125.
+    oh_owf_dependent_care_deduction: 0
+    oh_owf_countable_income: 125
+
+- name: Privately paid care for an adult capable of self-care generates no deduction.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    people:
+      parent: *adult_parent
+      child: *adult_child
+      adult:
+        <<: *adult
+        is_incapable_of_self_care: false
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        oh_owf_verified_private_adult_care: 200
+  output: *no_adult_deduction
+
+- name: Negative verified child care cannot offset an eligible adult care payment.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        oh_owf_verified_private_adult_care: 100
+        oh_owf_verified_private_child_care: -100
+  output:
+    # max(-$100, $0) + $100 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+
+- name: Adult care follows the paying assistance group when the adult is outside it.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        oh_owf_verified_private_adult_care: 100
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # The parent and child paid for the adult's care, so they get the deduction.
+    # Countable: ($500 - $250) x 50% - $100 = $25. Grant: $521 - $25 = $496.
+    # The adult's unit paid nothing and has no child, so it gets no grant.
+    oh_owf_dependent_care_deduction: [100, 0]
+    oh_owf_countable_income: [25, 0]
+    oh_owf: [496, 0]
+
+- name: Adult care needs an incapacitated adult living in the payer's home.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+      neighbor:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        oh_owf_verified_private_adult_care: 100
+      other:
+        members: [neighbor]
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+      next_door:
+        members: [neighbor]
+        state_code: OH
+  output:
+    # The only incapacitated adult lives next door. The child is not an adult.
+    # Countable: ($500 - $250) x 50% - $0 = $125. Grant: $521 - $125 = $396.
+    oh_owf_dependent_care_deduction: [0, 0]
+    oh_owf_countable_income: [125, 0]
+    oh_owf: [396, 0]
+
+- name: A yearly child care amount is split into twelve equal months.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care:
+          2026: 1_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $1,200 / 12 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    # Grant: $521 - $25 = $496.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+    oh_owf: 496
+
+- name: A yearly adult care amount is split into twelve equal months.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_adult_care:
+          2026: 1_200
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # $1,200 / 12 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    # Grant: $521 - $25 = $496.
+    oh_owf_dependent_care_deduction: [100, 0]
+    oh_owf_countable_income: [25, 0]
+    oh_owf: [496, 0]
+
+- name: Negative verified adult care cannot offset a child care payment.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        oh_owf_verified_private_adult_care: -100
+        oh_owf_verified_private_child_care: 100
+  output:
+    # $100 + max(-$100, $0) = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+
+- name: Child care and adult care are deducted together.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        oh_owf_verified_private_adult_care: 40
+        oh_owf_verified_private_child_care: 60
+  output:
+    # $60 + $40 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+
+- name: Child care costs raise a family's grant in April 2017.
+  period: 2017-04
+  input:
+    people:
+      parent:
+        age:
+          2017: 35
+        tanf_gross_earned_income: 500
+      child:
+        age:
+          2017: 5
+        is_tax_unit_dependent:
+          2017: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2017: OH
+  output:
+    # ($500 - $250) x 50% - $100 = $25. The 2017 standard for two is $387.
+    # $387 - $25 = $362.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+    oh_owf: 362
+
+- name: Child care paid in January alone is not deducted in later months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 6_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_child_care:
+          2026-01: 45
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # No care: ($500 - $250) x 50% = $125. Grant: $521 - $125 = $396.
+    # January: $396 + $45 = $441. Year: $441 + 11 x $396 = $4,797.
+    oh_owf_dependent_care_deduction:
+      2026-01: 45
+      2026-02: 0
+      2026-12: 0
+    oh_owf:
+      2026-01: 441
+      2026-02: 396
+      2026-12: 396
+      2026: 4_797
+
+- name: Child care paid in January and March leaves February without a deduction.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 6_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_child_care:
+          2026-01: 100
+          2026-03: 20
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # Year: 12 x $396 + $100 + $20 = $4,872.
+    oh_owf_dependent_care_deduction:
+      2026-01: 100
+      2026-02: 0
+      2026-03: 20
+      2026-04: 0
+    oh_owf:
+      2026: 4_872
+
+- name: One month of child care gives one month of TANF for the year.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 15_504
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_child_care:
+          2026-01: 100
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $15,504 / 12 = $1,292. ($1,292 - $250) x 50% = $521, the standard for two.
+    # January: $521 - ($521 - $100) = $100. Other months: $0.
+    tanf:
+      2026: 100
+
+- name: Adult care paid in January alone is not deducted in later months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 6_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_adult_care:
+          2026-01: 45
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # No care: ($500 - $250) x 50% = $125. Grant: $521 - $125 = $396.
+    # January: $396 + $45 = $441. Year: $441 + 11 x $396 = $4,797.
+    oh_owf_dependent_care_deduction:
+      2026-01: [45, 0]
+      2026-02: [0, 0]
+      2026-12: [0, 0]
+    oh_owf:
+      2026-01: [441, 0]
+      2026-02: [396, 0]
+      2026-12: [396, 0]
+      2026: [4_797, 0]
+
+- name: Adult care paid in January and March leaves February without a deduction.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 6_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_adult_care:
+          2026-01: 100
+          2026-03: 20
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # Year: 12 x $396 + $100 + $20 = $4,872.
+    oh_owf_dependent_care_deduction:
+      2026-01: [100, 0]
+      2026-02: [0, 0]
+      2026-03: [20, 0]
+      2026-04: [0, 0]
+    oh_owf:
+      2026: [4_872, 0]
+
+- name: One month of adult care gives one month of TANF for the year.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 15_504
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_adult_care:
+          2026-01: 100
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # $15,504 / 12 = $1,292. ($1,292 - $250) x 50% = $521, the standard for two.
+    # January: $521 - ($521 - $100) = $100. Other months: $0.
+    tanf:
+      2026: [100, 0]
+
+- name: Care above $250 a month is deducted in full.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 1_100
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_child_care:
+          2026-01: 300
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # Countable: ($1,100 - $250) x 50% - $300 = $125. Grant: $521 - $125 = $396.
+    oh_owf_dependent_care_deduction: 300
+    oh_owf_countable_income: 125
+    oh_owf: 396
+
+- name: Child and adult care together above $250 a month are deducted in full.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 1_400
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026: true
+        oh_owf_verified_private_child_care:
+          2026-01: 200
+        oh_owf_verified_private_adult_care:
+          2026-01: 150
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # Countable: ($1,400 - $250) x 50% - ($200 + $150) = $225.
+    # Grant: $521 - $225 = $296.
+    oh_owf_dependent_care_deduction: [350, 0]
+    oh_owf_countable_income: [225, 0]
+    oh_owf: [296, 0]

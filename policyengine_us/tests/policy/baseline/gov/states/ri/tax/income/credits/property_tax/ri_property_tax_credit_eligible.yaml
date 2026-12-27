@@ -164,9 +164,9 @@
     # The unclaimed spouse, aged 65, may be the claimant (household
     # members choose who claims). Household income $0, so the
     # threshold is $0; property tax $1,000 is capped at the 2025
-    # maximum of $700.
+    # maximum of $695.
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
 - name: "2025 joint return with one claimable spouse: property tax relief needs a claimant aged 65 or older or disabled who is not claimed as a dependent (the claimable spouse is the spouse)"
   period: 2025
@@ -200,7 +200,7 @@
         state_code: RI
   output:
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
 - name: "2025 joint return with both spouses claimable: property tax relief needs a claimant aged 65 or older or disabled who is not claimed as a dependent"
   period: 2025
@@ -260,9 +260,9 @@
         members: [person_a, person_b]
         state_code: RI
   output:
-    # Same as above: min($1,000 - 0 x 3%, $700) = $700.
+    # Same as above: min($1,000 - 0 x 3%, $695) = $695.
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
 - name: "2025 joint return where only the claimable spouse is 65 or older: property tax relief has no eligible claimant (the claimable spouse is the head)"
   period: 2025
@@ -354,7 +354,7 @@
   output:
     # The disabled, unclaimed spouse is the claimant.
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
 - name: "2025 joint return where the unclaimed spouse is disabled: property tax relief stays available (the claimable spouse is the spouse)"
   period: 2025
@@ -389,7 +389,7 @@
         state_code: RI
   output:
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
 - name: 2025 single filer aged 65 who can be claimed but is not claimed is a Rhode Island property tax relief claimant
   period: 2025
@@ -414,8 +414,8 @@
     # SSI benefit rate, 967 x 12 = 11,604, and the Rhode Island state
     # supplement for an individual living independently, 39.92 x 12 = 479.04.
     # Both count as household income (R.I. Gen. Laws 44-33-3(7)): 12,083.04,
-    # in the 5% band for one person (10,481 to 13,970). Threshold
-    # 12,083.04 x 5% = 604.15, so the credit is min(1,000 - 604.15, 700) =
+    # in the 5% band for one person (10,351 to 13,795). Threshold
+    # 12,083.04 x 5% = 604.15, so the credit is min(1,000 - 604.15, 695) =
     # 395.85.
     ri_property_tax_credit_eligible: true
     ri_property_tax_credit: 395.85
@@ -449,10 +449,10 @@
     ri_property_tax_credit_eligible: false
     ri_property_tax_credit: 0
 
-# 2025 RI-1040H, Part 1E and physical page 3: household income is
-# $40,730.00 or less. These fractional cases preserve the existing raw
-# engine precision; they do not assert a rule for rounding a filed return.
-# https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf
+# Section 44-33-9(2): $39,275 adjusted by 2.4% and rounded up to $5
+# yields the inclusive 2025 ceiling of $40,220. Fractional cases check
+# eligibility using the exact household income.
+# https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
 - name: Case 18, one-person raw income one cent below the inclusive ceiling qualifies.
   period: 2025
   input:
@@ -468,7 +468,7 @@
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        ri_property_tax_household_income: 40_729.99
+        ri_property_tax_household_income: 40_219.99
     households:
       household:
         members: [person1]
@@ -491,7 +491,7 @@
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        ri_property_tax_household_income: 40_730
+        ri_property_tax_household_income: 40_220
     households:
       household:
         members: [person1]
@@ -514,7 +514,7 @@
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        ri_property_tax_household_income: 40_730.01
+        ri_property_tax_household_income: 40_220.01
     households:
       household:
         members: [person1]
@@ -537,7 +537,7 @@
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        ri_property_tax_household_income: 40_730.50
+        ri_property_tax_household_income: 40_220.50
     households:
       household:
         members: [person1]
@@ -560,7 +560,7 @@
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        ri_property_tax_household_income: 40_731
+        ri_property_tax_household_income: 40_221
     households:
       household:
         members: [person1]
@@ -588,7 +588,7 @@
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
-        ri_property_tax_household_income: 40_730
+        ri_property_tax_household_income: 40_220
     households:
       household:
         members: [person1, person2]
@@ -616,7 +616,7 @@
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
-        ri_property_tax_household_income: 40_730.01
+        ri_property_tax_household_income: 40_220.01
     households:
       household:
         members: [person1, person2]

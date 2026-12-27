@@ -144,3 +144,28 @@
   output:
     # https://www.dhs.state.il.us/page.aspx?item=82780
     il_tanf_initial_employment_deduction_person: [463, 0, 0, 0]
+
+- name: A spouse with only a farm loss gets no employment deduction
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 12_000}
+      farmer:
+        age: {2026: 30}
+        is_tax_unit_spouse: {2026: true}
+        farm_operations_income: {2026: -3_600}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax_unit: {members: [worker, farmer, child]}
+    spm_units:
+      spm_unit: {members: [worker, farmer, child]}
+    households:
+      household: {members: [worker, farmer, child], state_code: {2026: IL}}
+  output:
+    # The three-person guideline is $27,320 / 12 = $2,276.67 a month. Half of it
+    # less the 35% payment level is 15% = $341.50, for the worker only.
+    il_tanf_initial_employment_deduction_person: [341.50, 0, 0]

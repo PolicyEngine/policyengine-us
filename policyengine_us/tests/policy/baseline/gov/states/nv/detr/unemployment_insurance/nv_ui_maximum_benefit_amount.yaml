@@ -1,0 +1,142 @@
+# Tests for the Nevada UI maximum benefit amount, NRS 612.355(1): the lesser
+# of 26 times the weekly benefit amount or one-third of base period wages,
+# computed to the next lower multiple of $1.
+
+- name: Case 1, 26 times the weekly benefit amount is the lesser amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # WBA = $10,000 / 25 = $400.
+        # 26 x $400 = $10,400; $40,000 / 3 = $13,333.33 -> lesser = $10,400.
+        nv_ui_maximum_benefit_amount: 10_400
+
+- name: Case 2, one-third of base period wages is the lesser amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 15_000
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # Eligible: $15,000 >= 1.5 x $10,000. WBA = $400.
+        # 26 x $400 = $10,400; $15,000 / 3 = $5,000 -> lesser = $5,000.
+        nv_ui_maximum_benefit_amount: 5_000
+
+- name: Case 3, one-third of base period wages rounds down to a whole dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 5_000
+        nv_ui_base_period_wages: 8_999.99
+        nv_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # Eligible on 3 quarters ($8,999.99 >= $7,500 too). WBA = $5,000 / 25 = $200.
+        # 26 x $200 = $5,200; $8,999.99 / 3 = $2,999.9967 -> lesser, rounded
+        # down = $2,999.
+        nv_ui_maximum_benefit_amount: 2_999
+
+- name: Case 4, both limits equal.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 31_200
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # WBA = $400. 26 x $400 = $10,400; $31,200 / 3 = $10,400 -> $10,400.
+        nv_ui_maximum_benefit_amount: 10_400
+
+- name: Case 5, maximum weekly benefit amount drives the cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 20_000
+        nv_ui_base_period_wages: 60_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # WBA = min($800, $631) = $631.
+        # 26 x $631 = $16,406; $60,000 / 3 = $20,000 -> lesser = $16,406.
+        nv_ui_maximum_benefit_amount: 16_406
+
+- name: Case 6, minimum weekly benefit amount with small base period wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 300
+        nv_ui_base_period_wages: 700
+        nv_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # WBA = max($12, $16) = $16. 26 x $16 = $416; $700 / 3 = $233.33
+        # -> lesser, rounded down = $233.
+        nv_ui_maximum_benefit_amount: 233
+
+- name: Case 7, monetarily ineligible claimant has no maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 12_000
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # Ineligible -> defined_for gives $0.
+        nv_ui_maximum_benefit_amount: 0

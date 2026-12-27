@@ -1,0 +1,50 @@
+Source: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=6
+PDF pages 6 and 47–50; selected passages transcribed from the PDF text, with line wrapping normalized.
+
+PDF page 6
+
+The 2024-25 Standards will be in effect beginning July 1, 2024
+
+PDF page 47
+
+PAO-38 Eligibility for B-3 and PreK ECEAP Services
+For PreK ECEAP only:
+(1) A child is eligible for PreK ECEAP if the child is at least three years old by August 31 of the school year, is not age-eligible for kindergarten, and is one of the following:
+    (a) From a family with income at or below 36% of the state median income (SMI) according to DCYF.
+
+    (f) From a family with income that exceeds 36% of the SMI (ESE) and impacted by specific prioritization factors identified by DCYF that are linked by research to school performance, within the limits set by DCYF and the State Legislature.
+
+For Birth to 3 ECEAP only:
+(6) A child is eligible for B-3 ECEAP if the child is less than 36 months old by August 31 of the school year and is one of the following:
+    (a) From a family with income at or below 50% of the state median income (SMI) according to DCYF.
+
+    (f) From a family who is currently eligible for or is receiving U.S. Department of Agriculture Supplemental Nutrition Assistance Program, or SNAP, called Basic Food in Washington.
+
+PDF page 48
+
+PAO-39 Additional Children Allowed for Enrollment (PreK ECEAP Only)
+(1) A child is allowed to be enrolled in PreK ECEAP as space is available if the child is at least three years old by August 31, is not age-eligible for kindergarten, and is from a family;
+    (a) with income above 36% SMI but less than or equal to 50% SMI if the child is impacted by at least one other specific prioritization factor identified by DCYF and the State Legislature or
+    (b) who is currently eligible for or is receiving U.S. Department of Agriculture Supplemental Nutrition Assistance Program, or SNAP, called Basic Food in Washington.
+
+PDF page 49
+
+PAO-43 Calculating Family Size
+(1) To establish family size for the purpose of determining state median income, contractors must count all people who meet all of the following criteria:
+    (a) Living in the same household with the B-5 ECEAP child.
+        (i) Exception: Do not include hosts of families temporarily sharing housing with relatives or others.
+    (b) Related to the parent(s) or legal guardian(s) by blood, marriage, or adoption.
+        (i) Include the B-5 ECEAP child and the child’s parent(s) in this count.
+    (c) Supported by the income of the parent(s) or legal guardian(s) of the B-5 ECEAP child.
+        (i) Do not include household members age 19 or older who have earned or unearned income that covers half or more of their support.
+(2) Exception: For children in foster care, in kinship care, or adopted from foster or kinship care, count only the B-5 ECEAP child.
+
+PDF page 50
+
+PAO-44 Whose Income to Count
+(1) When determining a child’s income eligibility, contractors must count the income received by the B-5 ECEAP child’s parent(s) or guardian(s).
+(2) Exceptions:
+    (a) For a child in foster care, count only the amount of the foster care grant applicable to the B-5 ECEAP child. If there is no grant, count the income as zero.
+
+PAO-45 Which Income to Count
+(1) For each family, contractors may calculate income from either the previous calendar year or the previous 12 months, whichever more accurately reflects the needs of the family.

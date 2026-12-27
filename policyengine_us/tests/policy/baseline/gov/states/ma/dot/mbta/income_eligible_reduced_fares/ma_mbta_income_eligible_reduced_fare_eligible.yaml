@@ -1,6 +1,7 @@
 - name: Eligible person
   period: 2025
   input:
+    state_code: MA
     ma_mbta_enrolled_in_applicable_programs: true
     age: 18
   output:
@@ -9,6 +10,7 @@
 - name: Age ineligible person
   period: 2025
   input:
+    state_code: MA
     ma_mbta_enrolled_in_applicable_programs: true
     age: 17
   output:
@@ -17,6 +19,7 @@
 - name: Program ineligible person
   period: 2025
   input:
+    state_code: MA
     ma_mbta_enrolled_in_applicable_programs: false
     age: 64
   output:

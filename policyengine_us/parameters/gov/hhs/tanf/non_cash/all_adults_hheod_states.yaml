@@ -1,0 +1,25 @@
+description: These states classify a household as elderly or disabled for the non-cash Temporary Assistance for Needy Families benefit when all of its adult members are elderly or disabled.
+# A state listed here is read before requires_all_for_hheod. To add a state
+# from the same date, add it to the list. For a state that starts later, add a
+# dated list that names every state using the test from that date.
+# Listed states get Georgia SNAP Policy Manual 3105's definition of an adult
+# (aged 18 or over, or the head of the unit if under 18). Check a state's own
+# definition before adding it.
+values:
+  2015-10-01:
+    # SNAP Policy Manual 3210: 200% of the FPL "if all adult AU members are
+    # elderly or disabled". Section 3105 defines an adult as "age 18 and
+    # over" or "head of the AU if under 18".
+    - GA
+
+metadata:
+  unit: list
+  period: year
+  label: States classifying TANF non-cash elderly or disabled households by adult members
+  reference:
+    - title: Georgia SNAP Policy Manual, section 3210, TCOS Categorical Eligibility
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3210/
+    - title: Georgia SNAP Policy Manual, section 3105, Head of the AU, definition of an adult
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3105/
+    - title: Georgia DFCS Food Stamp Phase I Participant Guide, TANF Community Outreach Services
+      href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=49

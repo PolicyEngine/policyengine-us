@@ -11,4 +11,4 @@ class me_agi(Variable):
     reference = "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/22_1040me_dwnld_ff.pdf"
 
     adds = ["adjusted_gross_income", "me_additions"]
-    subtracts = ["me_agi_subtractions"]
+    subtracts = ["me_subtractions"]

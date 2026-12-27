@@ -1,0 +1,21 @@
+description: Pennsylvania sets the partial benefit credit, the weekly earnings that do not reduce benefits, at this share of the weekly benefit rate under the Unemployment Insurance program.
+
+values:
+  # Section 4(m.3): the partial benefit credit is the part of a week's
+  # remuneration "which is not in excess of thirty per centum (30%) of the
+  # individual's weekly benefit rate or six dollars whichever is the greater.
+  # Such partial benefit credit if not a multiple of one dollar ($1) shall be
+  # computed to the next higher multiple of one dollar ($1)." Section 404(d)(1)
+  # deducts remuneration "in excess of his partial benefit credit". Section 4(m.3)
+  # was last amended by Act 60 of 2012, for benefit years beginning after
+  # December 31, 2012. January 1, 2026 starts the model's coverage.
+  2026-01-01: 0.3
+
+metadata:
+  unit: /1
+  label: Pennsylvania UI partial benefit credit rate
+  reference:
+    - title: "Pennsylvania Unemployment Compensation Law §§ 4(m.3) and 404(d), 43 P.S. §§ 753(m.3) and 804(d) (L&I 2022 reprint, not an official copy) #page 34-35,133"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=34
+    - title: PA L&I, Reduced Work Hours FAQs
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/reduced-work-hours-faqs.html

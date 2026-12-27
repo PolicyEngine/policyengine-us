@@ -36,3 +36,31 @@
     # FY2024 (2023-09-01): 22,139,720 / 1,791 = 12,361.65 per child,
     # uprated to the 2024 period by gov.hhs.uprating.
     early_head_start: 12_722.72
+
+- name: Case 5, only one of two eligible household members takes up Early Head Start.
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    people:
+      first:
+        is_early_head_start_eligible: true
+        takes_up_early_head_start_if_eligible: false
+      second:
+        is_early_head_start_eligible: true
+        takes_up_early_head_start_if_eligible: true
+    households:
+      household:
+        members: [first, second]
+        state_code: CA
+  output:
+    early_head_start: [0, 18_807.49]
+
+- name: Case 6, assuming full take-up leaves the household default unchanged.
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    gov.simulation.assume_full_early_head_start_take_up_if_missing: true
+    state_code: CA
+    is_early_head_start_eligible: true
+  output:
+    early_head_start: 18_807.49

@@ -1,6 +1,7 @@
 - name: Income below limit of 85% of SMI.
   period: 2023-01
   input:
+    state_code: CO
     co_ccap_countable_income: 0.8
     co_ccap_smi: 1
   output:
@@ -9,6 +10,7 @@
 - name: Income exceeds limit of 85% of SMI.
   period: 2023-01
   input:
+    state_code: CO
     co_ccap_countable_income: 0.9
     co_ccap_smi: 1
   output:

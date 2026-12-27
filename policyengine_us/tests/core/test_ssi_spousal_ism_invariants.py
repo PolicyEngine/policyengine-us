@@ -324,7 +324,8 @@ def test_legacy_annual_override_replaces_cached_ineligible_parent_test():
 
 def test_annual_input_adapter_honors_dated_legacy_abolition():
     # Exercise the input adapter without constructing another policy system.
-    # Core checks abolition at the requested month before period conversion.
+    # The annual name was active January 1. Without an annual input, both
+    # months should calculate their own budgets.
     from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
         annual_input,
     )
@@ -350,4 +351,4 @@ def test_annual_input_adapter_honors_dated_legacy_abolition():
     )
     person = SimpleNamespace(simulation=simulation)
     assert annual_input(person, make_period("2026-01"), name) is None
-    assert annual_input(person, make_period("2026-07"), name) == 0
+    assert annual_input(person, make_period("2026-07"), name) is None

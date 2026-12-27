@@ -9,7 +9,10 @@ class medicaid_ltss_reported_gross_earned_income(Variable):
     definition_period = MONTH
     default_value = -1
     documentation = (
-        "Each person's actual monthly work income before Medicaid LTSS "
+        "Each person's actual monthly work income (SSI-defined wages under "
+        "42 U.S.C. § 409(a)(4)(I), i.e., net of qualifying IRC § 125 "
+        "cafeteria-plan salary reductions such as pre-tax health insurance "
+        "premiums, plus net earnings from self-employment) before Medicaid LTSS "
         "income exclusions or qualified income trust deposits. A "
         "nonnegative amount, including zero, replaces the equal monthly "
         "allocation of existing annual gross SSI earned-income sources. "

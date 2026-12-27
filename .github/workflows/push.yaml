@@ -359,9 +359,13 @@ jobs:
           version: "0.13.4"
       - name: Install dependencies
         run: uv sync --locked --extra dev
-      # A successful release run on main has every shard's JUnit and GNU time
-      # reports; a failed one can lack a lost runner's, which would skew the
-      # estimates. Without any, the plan counts each file the same.
+      # A release run on main has every shard's JUnit and GNU time reports
+      # when each of its Rest shard jobs succeeded and the download returns
+      # each of those shards' report artifact plus the variables YAML's. A later job
+      # such as Publish can fail without touching them, so the run's own
+      # conclusion does not decide. A run short of any report is skipped,
+      # since a missing report would skew the estimates. Without any, the
+      # plan counts each file the same.
       - name: Download recent Rest Python timings
         id: timings
         shell: bash
@@ -370,16 +374,36 @@ jobs:
         run: |
           set -uo pipefail
           runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow push.yaml \
-            --branch main --status success --limit 40 \
+            --branch main --status completed --limit 100 \
             --json databaseId,displayTitle \
             --jq '.[] | select(.displayTitle == "Update PolicyEngine US") | .databaseId') || runs=""
-          for run in $(echo "$runs" | head -n 3); do
+          tried=0
+          for run in $runs; do
+            [ "$tried" -lt 3 ] || break
+            # The run's Rest shard numbers, or nothing unless every shard
+            # in its latest attempt succeeded.
+            shards=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.name | test("Full Suite - Rest \\(Python shard"))]
+                | if length > 0 and all(.conclusion == "success")
+                  then [.[].name | capture("shard (?<n>[0-9]+)\\)").n] | join(" ")
+                  else "" end') || shards=""
+            [ -n "$shards" ] || continue
+            tried=$((tried + 1))
             if gh run download "$run" --repo "$GITHUB_REPOSITORY" \
               --dir "rest-timings/$run" \
               --pattern 'rest-python-test-timings-*' \
               --pattern rest-variables-test-timings; then
-              echo "source=release run $run" >> "$GITHUB_OUTPUT"
-              exit 0
+              # Each of those shards' own report, and the variables YAML's.
+              # Reports an earlier attempt left behind may sit beside them.
+              complete=yes
+              for shard in $shards; do
+                [ -d "rest-timings/$run/rest-python-test-timings-shard-$shard" ] || complete=no
+              done
+              [ -d "rest-timings/$run/rest-variables-test-timings" ] || complete=no
+              if [ "$complete" = yes ]; then
+                echo "source=release run $run" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
             fi
             rm -rf "rest-timings/$run"
           done
@@ -594,28 +618,42 @@ jobs:
       contents: read
       id-token: write
     steps:
+      # Every version adds about 28 MB to a project with limited storage. So this
+      # job uploads only when publish-latest.yaml re-runs it, about once a day.
+      - name: Leave the upload to publish-latest.yaml
+        if: github.triggering_actor != 'github-actions[bot]'
+        run: echo "::notice::Not uploaded now. The first PyPI version numbered the same as this one or higher will include its changes. To upload without waiting, run the Publish latest version workflow on main."
       - name: Checkout repo
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: actions/checkout@v6
       - name: Update system certificate authorities
+        if: github.triggering_actor == 'github-actions[bot]'
         id: system-ca
         uses: ./.github/actions/setup-system-ca
       - name: Set up Python
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: actions/setup-python@v6
         with:
           python-version: "3.14.7"
       - name: Install uv
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: astral-sh/setup-uv@v8.1.0
         with:
           version: "0.13.4"
       - name: Check committed registry lock before publication
+        if: github.triggering_actor == 'github-actions[bot]'
         run: python .github/release_lock.py --committed
       - name: Install package
+        if: github.triggering_actor == 'github-actions[bot]'
         run: uv sync --locked --extra dev
       - name: Build package
+        if: github.triggering_actor == 'github-actions[bot]'
         run: uv run --no-sync make
       - name: Record and verify release build
+        if: github.triggering_actor == 'github-actions[bot]'
         run: uv run --no-sync python .github/release_build.py
       - name: Publish a Python distribution to PyPI
+        if: github.triggering_actor == 'github-actions[bot]'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true

@@ -1,0 +1,10 @@
+description: The US limits the Social Security Windfall Elimination Provision reduction to this share of the monthly pension from noncovered employment.
+values:
+  2021-01-01: 0.5
+metadata:
+  unit: /1
+  period: year
+  label: Social Security Windfall Elimination Provision pension limit rate
+  reference:
+    - title: 42 U.S.C. 415(a)(7)(B)(i) (2023 edition)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm

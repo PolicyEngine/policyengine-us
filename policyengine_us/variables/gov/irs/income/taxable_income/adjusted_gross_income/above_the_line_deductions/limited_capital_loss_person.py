@@ -13,7 +13,7 @@ class limited_capital_loss_person(Variable):
         "capital losses are on their own return, so their part is zero."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/1211#b"
+    reference = "https://uscode.house.gov/us/usc/t26/s1211/#b"
 
     def formula(person, period, parameters):
         capital_share = filer_share(person, period, person("capital_losses", period))

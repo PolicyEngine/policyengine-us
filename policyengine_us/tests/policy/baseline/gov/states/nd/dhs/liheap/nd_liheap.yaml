@@ -1618,3 +1618,93 @@
     nd_liheap_share: [0.45, 0]
     nd_liheap_eligible: [true, false]
     nd_liheap: [1_350, 0]
+
+# FY2027: the one-person 60% limit is HHS's FY2027 60% of SMI,
+# floor(floor(0.6 * 132,554) * 0.52) = 41,356, below 60% of the size-adjusted
+# SMI (41,356.85). ND HHS publishes it as 41,356 / 12 = 3,446.33 -> $3,446 a
+# month (https://www.hhs.nd.gov/applyforhelp/liheap). A pension of 41,356 is
+# countable in full and falls in the 51-60% SMI band, so ND pays the 45% LIHEAP
+# share of the gas bill: 1,000 * 0.45 = 450. Under the FY2026 limit of 40,530
+# this household got 0. A pension of 41,357 is above the limit.
+- name: Case 50, a one-person household at the FY2027 income limit gets the 45 percent share.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        pension_income: 41_356
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        nd_tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: ND
+  output:
+    nd_liheap_household_size: 1
+    nd_liheap_countable_income: 41_356
+    nd_liheap_share: 0.45
+    nd_liheap_eligible: true
+    nd_liheap: 450
+
+- name: Case 51, a one-person household one dollar above the FY2027 income limit gets nothing.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        pension_income: 41_357
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        nd_tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: ND
+  output:
+    nd_liheap_countable_income: 41_357
+    nd_liheap_share: 0
+    nd_liheap_eligible: false
+    nd_liheap: 0
+
+# FY2027 size 3: the 60% limit is floor(79,532 * 0.84) = 66,806 (published as
+# $5,567 a month). The 41-50% band ends at 132,554 * 0.84 * 0.5 = 55,672.68.
+# A pension of 60,000 is in the 51-60% band: 2,000 * 0.45 = 900.
+- name: Case 52, a three-person household in the top FY2027 band gets 45 percent of its gas bill.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        pension_income: 60_000
+        ssi: 0
+      person2:
+        age: 40
+        ssi: 0
+      person3:
+        age: 10
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        heating_type: NATURAL_GAS
+        gas_expense: 2_000
+        nd_tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ND
+  output:
+    nd_liheap_household_size: 3
+    nd_liheap_countable_income: 60_000
+    nd_liheap_share: 0.45
+    nd_liheap_eligible: true
+    nd_liheap: 900
