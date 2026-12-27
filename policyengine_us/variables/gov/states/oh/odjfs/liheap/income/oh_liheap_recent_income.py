@@ -18,7 +18,9 @@ class oh_liheap_recent_income(Variable):
         "self-employment that is not on that return, enter the amount of the "
         "last 30 days. For seasonal income and other countable income, such "
         "as retirement account withdrawals, settlements, interest, dividends "
-        "and capital gains, enter 30 days' worth of the 12-month amount. The "
+        "and capital gains, enter 30 days' worth of the 12-month amount as an "
+        "approximation. Enter the year's income as well: the lower of the two "
+        "counts, and a year without income entries counts as no income. The "
         "entry counts only for the year it is entered for."
     )
     default_value = -1
