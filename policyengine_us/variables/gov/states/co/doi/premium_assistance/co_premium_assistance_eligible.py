@@ -9,12 +9,11 @@ class co_premium_assistance_eligible(Variable):
     defined_for = StateCode.CO
     # A tax unit is eligible for Colorado Premium Assistance when the program is
     # in effect, at least one member is eligible for the federal ACA premium tax
-    # credit (which embeds on-Marketplace enrollment and the required-
-    # contribution income test), and household income is at or below the 400%
-    # federal poverty line ceiling, on the exact ratio of ACA MAGI to aca_fpg
-    # (the prior-year guideline for the section 36B tax family). Regulation
-    # 4-2-78 Section 4.C sets a 400%-inclusive ceiling with no explicit lower
-    # bound.
+    # credit, the annual federal credit is positive, and household income is
+    # at or below the 400% federal poverty line ceiling, on the exact ratio
+    # of ACA MAGI to aca_fpg (the prior-year guideline for the section 36B tax
+    # family). Regulation 4-2-78 Section 4.C sets a 400%-inclusive ceiling
+    # with no explicit lower bound.
     reference = (
         # Amended Regulation 4-2-78 (3 CCR 702-4), Section 5.B and the 400%-
         # inclusive income ceiling in Section 4.C. Adopted via the DOI notice
@@ -27,9 +26,10 @@ class co_premium_assistance_eligible(Variable):
         # Section 6.A), Section 3 (2027 benefit year and annually thereafter)
         # and the 400%-inclusive income ceiling in Section 4.C.
         "https://doi.colorado.gov/sites/doi/files/documents/Amended%204-2-78%20Concerning%20HIAE%20On-Exchange%20Subsidies_0.pdf#page=1",
-        # Enrolled HB25B-1006, Section 10-16-1207(5) (rule authority) and
-        # Section 10-16-1205(1)(b)(II) (payment authority).
-        "https://content.leg.colorado.gov/sites/default/files/documents/2025B/bills/2025b_1006_enr.pdf",
+        # SB20-215, C.R.S. 10-16-1205(1)(b)(II) (payment authority).
+        "https://content.leg.colorado.gov/sites/default/files/2020a_215_signed.pdf#page=8",
+        # HB25B-1006, C.R.S. 10-16-1205(2)(e)(I)(B) (2026 funding).
+        "https://content.leg.colorado.gov/sites/default/files/documents/2025B/bills/2025b_1006_enr.pdf#page=2",
         "https://connectforhealthco.com/new-customers/tips-for-choosing-a-plan/colorado-premium-assistance/",
     )
 
@@ -55,4 +55,8 @@ class co_premium_assistance_eligible(Variable):
         # a limit down onto it.
         exact_magi_frac = magi.astype(np.float64) / fpg
         income_eligible = exact_magi_frac <= p.fpl_limit.upper
-        return aptc_eligible & income_eligible
+        # C.R.S. 10-16-1205(1)(b)(II) requires PTC receipt, not just
+        # eligibility. Use the positive annual credit as a proxy for advance
+        # credit receipt under the program's steady-state income assumption.
+        receives_ptc = tax_unit("aca_ptc", period) > 0
+        return aptc_eligible & income_eligible & receives_ptc
