@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
     least_grant,
+    outside_case,
 )
 
 
@@ -14,11 +15,15 @@ class mt_tanf_eligible(Variable):
         "a work plan. We assume compliance for applicants and recipients "
         "because paid hours alone cannot establish noncompliance. "
         "The paid-hours test stays where the entries don't show who is in the "
-        "case and the grant could be more than twice the lawful one. This "
-        "concerns a home with another adult besides the child's parents, a "
-        "couple who could be the child's relatives, and a pregnant woman "
-        "without an eligible child. Enter parent_1_id and parent_2_id, "
-        "own_children_in_household or current_pregnancy_month to settle it."
+        "case and the grant could be more than twice the lowest lawful one. "
+        "This concerns a home with another adult besides the child's parents, a "
+        "couple who could be the child's relatives, a claimed grown child who "
+        "isn't paid and could be the child's parent, care costs of a child "
+        "outside the case, and a pregnant woman without an eligible child. "
+        "Enter parent_1_id and parent_2_id, own_children_in_household or "
+        "current_pregnancy_month to settle it. With enough paid hours, everybody "
+        "in a home that stays open counts, and so does everybody in a home with "
+        "two families."
     )
     reference = (
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF706.1.pdf#page=4",
@@ -47,8 +52,14 @@ class mt_tanf_eligible(Variable):
         grant = spm_unit("mt_tanf_payment_standard", period) - spm_unit(
             "mt_tanf_countable_income", period
         )
-        case_is_clear = grant <= 2 * least_grant(spm_unit, period, parameters)
-        meets_paid_hours = spm_unit("mt_tanf_meets_work_requirements", period)
+        outside, deemed = outside_case(spm_unit.members, period, parameters)
+        least = least_grant(spm_unit, period, parameters, outside, deemed)
+        case_is_clear = grant <= 2 * least
+        # Enough paid hours give an open case the grant for everybody in the home,
+        # and not one from which the parent ids leave somebody out.
+        meets_paid_hours = spm_unit(
+            "mt_tanf_meets_work_requirements", period
+        ) & ~spm_unit.any(outside)
 
         return (
             demographic_eligible

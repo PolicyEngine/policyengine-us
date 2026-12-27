@@ -12,7 +12,7 @@ class mt_tanf_meets_work_requirements(Variable):
         "as a dependent, makes it false even outside the assistance unit. "
         "This paid-hours indicator feeds the Medicaid community engagement "
         "test. It omits other qualifying activities. The Montana TANF grant "
-        "reads it only where the entries don't show who is in the case."
+        "reads it only where the entries leave the case open or show two families."
     )
     definition_period = MONTH
     reference = (

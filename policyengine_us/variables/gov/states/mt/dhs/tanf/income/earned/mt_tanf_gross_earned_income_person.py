@@ -22,7 +22,8 @@ class mt_tanf_gross_earned_income_person(Variable):
         sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
         # The filing unit's income counts, not that of an adult outside it.
         earned = add(person, period, sources.earned)
-        return where(outside_case(person, period, parameters), 0, earned)
+        outside, _ = outside_case(person, period, parameters)
+        return where(outside, 0, earned)
 
     # Model coverage starts in calendar 2023, the year of the TANF 502-1
     # manual used here. The manual does not establish the adoption date.

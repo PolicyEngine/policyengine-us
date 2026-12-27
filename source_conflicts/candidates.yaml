@@ -38754,6 +38754,85 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
+- id: us-mt:tanf-relative-with-option-to-join
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Does a relative who may join a child's Montana TANF case count when a parent is at home, or when the relative chooses to stay out?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.103(22)(b), definition of the filing unit
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.103
+  - kind: regulation
+    citation: ARM 37.78.402(2), income that counts
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.402
+  - kind: manual
+    citation: Montana TANF 201-1, effective July 1, 2021, pages 1 and 3
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=3
+  readings:
+    regulation: The filing unit holds everybody with the option of being included, "such as grandparents of the child, whether or not they choose to be included". All available income of its members counts unless another provision excludes it.
+    manual: The required members are the parents, a parent's spouse and minor siblings. For a caretaker relative who isn't the parent and stays out, the financial and non-financial requirements "do not apply".
+  example: A grandmother with $700 a month raises two grandchildren whose parents live elsewhere. If she stays out, the children get $575 by the manual. By the rule her $700 counts and exceeds the limit, so they get $0. A grandmother without income lives with her daughter on SSI and the daughter's child, who has $400. By the rule she can join, and the grant is $575 less $400, or $175. By the manual the case is the child alone, and $400 exceeds the limit of $365.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/assistance_unit/_mt_tanf_case.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: open
+  note: The model follows the manual where parent ids place a relative beside a paid parent, and for a married couple of relatives. In the two families of the example, a home with enough paid hours keeps the grant that counts everybody in it. mt_tanf.yaml has both families of the example, the first with a grown son.
+- id: us-mt:tanf-pregnant-woman-with-ineligible-child
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Can a pregnant woman get Montana TANF on her own if a child who isn't eligible lives with her?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.206(2)(e)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.206
+  - kind: manual
+    citation: Montana TANF 201-1, effective July 1, 2021, page 4
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=4
+  readings:
+    regulation: The grant is for pregnant women "who have no other eligible children living with them".
+    manual: It is for a pregnant woman "with no other natural/adoptive/step-children living with her".
+  example: A woman without income is in month six. Her only child has no qualified immigration status. By the rule she gets $425 a month. By the manual she has no case of her own.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_demographic_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: unreviewed
+  note: The model follows the rule, which ranks above the manual. mt_tanf.yaml has this example.
+- id: us-mt:tanf-care-costs-of-a-child-outside-the-case
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Do care costs come off the earnings for a child who lives in the home but is left out of the Montana TANF case for a reason other than SSI?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.406(2)(c)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.406
+  - kind: manual
+    citation: Montana TANF 602-1, effective January 1, 2018, page 2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/tanf602-1jan012018.pdf#page=2
+  readings:
+    regulation: The costs count for a member of the case, or for somebody who would be a member except for receiving SSI.
+    manual: They count for somebody who receives TANF cash benefits "or would be except they are excluded pursuant to federal regulations".
+  example: A mother earns $1,125 and pays $400 for the care of her child and a foster child. With both costs her countable income is $293.75 and the grant $281.25. With $200 it is $493.75, which exceeds the limit of $493.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income/deductions/mt_tanf_dependent_care_deduction.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/assistance_unit/_mt_tanf_case.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: unreviewed
+  note: The deduction covers every child in the home. A family with too few paid hours gets no grant if the grant is more than twice the one with the smaller deduction. mt_tanf.yaml has this example.
 - id: us-mt:ui-requalifying-new-job
   program: unemployment-insurance
   years:

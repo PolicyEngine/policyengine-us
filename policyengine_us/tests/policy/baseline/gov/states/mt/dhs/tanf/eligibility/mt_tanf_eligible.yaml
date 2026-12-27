@@ -94,7 +94,7 @@
   output:
     mt_tanf_eligible: false
 
-- name: Case 5, does not meet work requirement.
+- name: Case 5, too few paid hours, and the entries show neither a child nor a pregnancy month.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
@@ -116,6 +116,7 @@
         members: [person1]
         state_code: MT
   output:
+    # The case stays open, so the paid-hours test stays.
     mt_tanf_eligible: false
 
 - name: Paid hours below the threshold do not disqualify a woman in pregnancy month six.
