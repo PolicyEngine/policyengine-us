@@ -580,6 +580,42 @@
     ssi: [0, 9_168]
     ssi_child_support_exclusion: [0, 600]
 
+- name: The exclusion ends at 18 when nobody enters whether the child is a student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        # The other parent, who isn't in the household.
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # The model takes a 17-year-old without a school entry for a student. That
+    # guess doesn't carry the exclusion past 18, so the result is that of the
+    # case above: $814 x 6 + $714 x 6 = $9,168. A student is due $814 x 12 =
+    # $9,768.
+    ssi: [0, 9_168]
+    ssi_child_support_exclusion: [0, 600]
+
 - name: The exclusion applies in 2020 too
   period: 2020
   absolute_error_margin: 0.01

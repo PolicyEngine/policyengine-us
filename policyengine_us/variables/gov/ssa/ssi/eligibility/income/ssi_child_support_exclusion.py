@@ -17,7 +17,8 @@ class ssi_child_support_exclusion(Variable):
         "One-third of the support that a child living with a parent or "
         "another caretaker receives from an absent parent. For a student "
         "aged 18 to 21 it applies only when both parents' ids are entered "
-        "and one of them names nobody in the household. "
+        "and one of them names nobody in the household, and not in the "
+        "year for which age 17 is entered. "
         "ssi_unearned_income still holds the full amount, because an "
         "ineligible child's income in a deeming computation keeps it (POMS "
         "SI 00830.420 B.1)."
@@ -40,9 +41,15 @@ class ssi_child_support_exclusion(Variable):
         # deemed income. Someone aged 18 by that age gets none, not even in a
         # month at 17, so that month keeps the full amount too.
         age = person("age_in_month", period)
-        minor = person("is_child", period) & (age < 18)
+        is_child = person("is_child", period)
+        minor = is_child & (age < 18)
+        # NOTE: the model takes a 17-year-old for a student unless somebody
+        # enters that the person isn't one, and it can't tell that guess from an
+        # entry. So a month at 18 in the year entered with age 17 keeps the full
+        # amount.
         student = (
             person("is_full_time_student", period)
+            & ~is_child
             & (age >= 18)
             & (age < p.blind_or_disabled_working_student.age_limit)
         )
