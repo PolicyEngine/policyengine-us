@@ -82,7 +82,11 @@ def capital_loss_deduction(tax_unit, period, parameters, gains, side):
 
 
 def tax_family_income(tax_unit, period, parameters, side):
-    """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents."""
+    """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents.
+
+    It can be negative, because a loss on one return lowers the income of the
+    family that claims this person.
+    """
     person = tax_unit.members
     irs = parameters(period).gov.irs
     filer = ~person("is_tax_unit_dependent", period)
@@ -93,14 +97,26 @@ def tax_family_income(tax_unit, period, parameters, side):
         - cents(person("excluded_medicaid_waiver_payments", period), -side)
     )
     gains = 0
+    losses = 0
     for source in irs.gross_income.sources:
         if source not in ["taxable_social_security", "other_net_gain_gross_income"]:
             amount = yearly(person, period, source, side)
-            # Business losses count here, and capital losses as a deduction.
+            # Business losses count here, and capital losses further below.
             if source in ["capital_gains", "non_sch_d_capital_gains"]:
+                if source == "capital_gains":
+                    losses = max_(-amount, 0)
                 amount = max_(amount, 0)
                 gains = gains + amount
             own = own + amount
+    # 26 USC 1211(b): on a dependent's own return, a net capital loss counts up to
+    # the yearly limit.
+    limits = irs.ald.loss.capital.max
+    limit = where(
+        person("dependent_lives_with_spouse", period),
+        limits["SEPARATE"],
+        limits["SINGLE"],
+    )
+    own = own + where(filer, 0, max_(gains - losses, -limit) - gains)
     total = (
         tax_unit.sum(filer * own)
         + cents(tax_unit("other_net_gain", period), side)
@@ -124,8 +140,12 @@ def tax_family_income(tax_unit, period, parameters, side):
         & person("medicaid_person_is_required_to_file", period)
     )
     own_deductions = cents(person("above_the_line_deductions_person", period), -side)
-    total = max_(total + tax_unit.sum(files * (own - own_deductions)), 0)
-    matches = np.abs(total - tax_unit("aca_magi", period)) < STORED_ERROR
+    total = total + tax_unit.sum(files * (own - own_deductions))
+    # aca_magi stops at zero. Each person's own amount keeps its sign.
+    signed = tax_unit.sum((filer | files) * person("medicaid_magi_person", period))
+    stored = tax_unit("aca_magi", period)
+    stored = where(stored > 0, stored, min_(signed, 0))
+    matches = np.abs(total - stored) < STORED_ERROR
     return where(matches, total, side * UNSETTLED)
 
 
@@ -211,13 +231,17 @@ def income_exceeds(person, period, parameters, *shares):
     tax_unit = person.tax_unit.reference_entity
     files = person("medicaid_person_is_required_to_file", period)
     size = tax_family_size(person, period)
-    lowest, highest = [
-        with_claims(person, period, income, files * income)
-        for income in [
-            tax_unit.project(tax_family_income(tax_unit, period, parameters, side))
-            for side in [-1, 1]
-        ]
-    ]
+    # A claimed person brings only their own income, even if somebody else in their
+    # tax unit has income too.
+    own = person("medicaid_magi_person", period)
+    others = tax_unit.project(tax_unit.sum(own != 0)) > (own != 0)
+    bounds = []
+    for side in [-1, 1]:
+        income = tax_unit.project(tax_family_income(tax_unit, period, parameters, side))
+        brought = files * where(others, cents(own, side), income)
+        # 26 CFR 1.36B-1(e)(1) adds the returns up. Only the sum stops at zero.
+        bounds.append(max_(with_claims(person, period, income, brought), 0))
+    lowest, highest = bounds
     # 26 CFR 1.36B-1(d) counts only relatives who are on a return. Without a return,
     # the ratio's answer stays if Medicaid counts other people than the tax unit.
     nobody, everybody = np.zeros(person.count), np.ones(person.count)
