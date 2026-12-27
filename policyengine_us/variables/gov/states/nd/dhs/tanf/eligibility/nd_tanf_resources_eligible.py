@@ -4,14 +4,26 @@ from policyengine_us.model_api import *
 CENT = 0.01
 
 
-def to_the_cent(amount):
-    return np.round(amount.astype(np.float64), 2)
+def entered_amount(amount):
+    """The amount in double precision, to the cent if it stands for a whole cent."""
+    stored = amount.astype(np.float64)
+    nearest = np.round(stored, 2)
+    half_step = np.spacing(np.abs(amount)).astype(np.float64) / 2
+    return where(np.abs(stored - nearest) <= half_step, nearest, stored)
 
 
-def lost_in_storage(amount):
-    """How far an entered amount can be from its stored one, beyond the cent."""
-    step = np.spacing(np.abs(amount)).astype(np.float64)
-    return where(step < CENT, 0, step / 2)
+def whole_cents_stored_as(amount):
+    """The lowest and the highest whole cent that is stored as this amount.
+
+    Above $131,072 the model stores fewer than a hundred amounts to the dollar, so
+    one stored amount can stand for several entries.
+    """
+    nearest = np.round(amount.astype(np.float64) / CENT)
+    half_step = np.spacing(np.abs(amount)).astype(np.float64) / 2 / CENT
+    cents = amount.astype(np.float64) / CENT
+    lowest = np.minimum(np.ceil(cents - half_step), nearest)
+    highest = np.maximum(np.floor(cents + half_step), nearest)
+    return lowest, highest
 
 
 class nd_tanf_resources_eligible(Variable):
@@ -36,7 +48,7 @@ class nd_tanf_resources_eligible(Variable):
             | person("nd_tanf_is_left_out_child", period)
             | person("nd_tanf_is_outside_household", period)
         )
-        # Take each kind of a member's assets to the cent, then add them up in double
+        # Take each kind of a member's assets as entered, and add them up in double
         # precision. Beside $300,000 of somebody who is left out, the unit's total can
         # lose the cent that decides.
         year = period.this_year
@@ -44,19 +56,24 @@ class nd_tanf_resources_eligible(Variable):
         stocks = person("stock_assets", year)
         bonds = person("bond_assets", year)
         own_assets = (
-            to_the_cent(bank_accounts) + to_the_cent(stocks) + to_the_cent(bonds)
+            entered_amount(bank_accounts)
+            + entered_amount(stocks)
+            + entered_amount(bonds)
         )
         total = spm_unit("spm_unit_cash_assets", year)
         cash_assets = spm_unit.sum(where(outside, 0, own_assets))
         # Without an entry for any unit the total only adds up the members' assets.
         if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
-            unit_only = to_the_cent(total) - spm_unit.sum(own_assets)
-            lost = lost_in_storage(bank_accounts) + lost_in_storage(stocks)
-            lost = spm_unit.sum(lost + lost_in_storage(bonds))
-            storage_error = lost + lost_in_storage(total) + CENT / 2
+            lowest_total, _ = whole_cents_stored_as(total)
+            highest_own = spm_unit.sum(
+                whole_cents_stored_as(bank_accounts)[1]
+                + whole_cents_stored_as(stocks)[1]
+                + whole_cents_stored_as(bonds)[1]
+            )
             # By its definition the total is the sum of the members' assets. If less is
-            # entered, their own amounts decide.
-            cash_assets += where(unit_only <= storage_error, 0, unit_only)
+            # entered, or as much as the stored amounts allow, their own amounts decide.
+            unit_only = entered_amount(total) - spm_unit.sum(own_assets)
+            cash_assets += where(lowest_total > highest_own, unit_only, 0)
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
         # Compare in cents to remove floating-point error at the inclusive limit.
         resources = np.round(cash_assets + real_estate_equity, 2)
