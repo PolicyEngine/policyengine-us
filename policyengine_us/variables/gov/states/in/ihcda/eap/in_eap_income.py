@@ -12,6 +12,9 @@ class in_eap_income(Variable):
     definition_period = YEAR
     unit = USD
     label = "Indiana EAP annual countable income"
+    documentation = (
+        "Income adds up in whole cents in every program year, before 2021 too."
+    )
     defined_for = StateCode.IN
     reference = (
         # Section 3.2 (page 23), Sections 6 and 6.1 (pages 47-57) and Section 6.2

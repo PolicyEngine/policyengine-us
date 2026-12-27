@@ -1953,21 +1953,19 @@
 - name: Case 37, PY2027 college students who can be on exchange do not count and other students do.
   # Section 3.3 (page 23) leaves out exchange students, and Section 3.2 (page 21) counts
   # the income of a roommate. A full-time college student who is neither a citizen nor a
-  # qualified noncitizen, is alone in the SPM unit, is no one's dependent and has no bill
-  # for heat or electricity can be either.
+  # qualified noncitizen and is no one's dependent can be either.
   # Household 1: the student is left out, so the host has $32,000, within $34,635. $8,000
   # for three months is above $6,494: 2 + 3 + 1 = 6 points x $25 + $50 = $200. For a
-  # roommate it would be $0, as in households 2 and 3.
-  # Household 2: the student pays for the electricity. One eligible person with $38,000 is
-  # above $34,635.
+  # roommate it would be $0, as in household 3.
+  # Household 2: the student pays for the electricity and is left out all the same. The
+  # host has the gas bill alone: 6 points x $25 = $150.
   # Household 3: the student is a dependent. The wages count after age 23: $38,000.
   # Household 4: a citizen counts. Two people with $42,000 are within $45,292. $10,500 for
   # three months is above $8,492: $200.
   # Household 5 has a roommate too. $36,000 for two people would give $200, and with the
   # student's wages $52,000 is above $45,292. Until an input tells the two apart, each SPM
   # unit stands alone: one person with $36,000 is above $34,635.
-  # Household 6: two students share an SPM unit, so neither is alone in it and both count:
-  # one eligible person with $38,000.
+  # Household 6: two such students share an SPM unit, and both are left out: $200.
   period: 2027
   input:
     people:
@@ -2126,7 +2124,212 @@
         members: [host6, student6, other_student6]
         state_code: IN
   output:
-    in_eap_household_member: [true, false, true, true, true, true, true, true, true, true, true, true, true, true]
+    in_eap_household_member: [true, false, true, false, true, true, true, true, true, true, true, true, false, false]
     in_eap_separate_household: [false, false, false, false, false, false, false, false, true, true, true, false, false]
-    in_eap_eligible: [true, false, false, false, false, false, true, true, false, true, false, false, false]
-    in_eap: [200, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0]
+    in_eap_eligible: [true, false, true, false, false, false, true, true, false, true, false, true, false]
+    in_eap: [200, 0, 150, 0, 0, 0, 200, 0, 0, 0, 0, 200, 0]
+
+- name: Case 38, PY2027 a student who can be on exchange keeps the home's award also with a bill or a second student.
+  # Section 3.3 (page 23) leaves out exchange students, whether or not they pay a bill. No
+  # input tells such a student from a roommate, so the home keeps the award that its other
+  # SPM units get alone.
+  # Household 1: the college student pays for some electricity. The host has $32,000,
+  # within $34,635. $8,000 for three months is above $6,494: 2 + 3 + 1 = 6 points x $25 +
+  # $50 = $200.
+  # Household 2: the same with a student in secondary school.
+  # Household 3 has a roommate too, and a college student and a student in secondary
+  # school share an SPM unit. Each SPM unit stands alone. The host has $30,000: $7,500 for
+  # three months is above $6,494, so $200. Two people with $30,000 would get $325, and with
+  # the students' wages $46,000 is above $45,292.
+  # Household 4: the host's spouse lives in a nursing home. The SPM units stand alone, so
+  # the spouse and the pension count: two people with $36,000. $9,000 for three months is
+  # above $8,492: $200. The host alone would get $325 with $22,000, and with the wages of
+  # a roommate, $28,000, $200.
+  # Household 5: a Medicaid waiver pays the caregiver of a retiree. The SPM units stand
+  # alone, so the pay counts: two people with $25,000. $6,250 for three months is between
+  # $5,661 and $8,492: 5 + 3 + 1 + 2 = 11 points x $25 + $100 = $375. Without the pay it
+  # would be $500, and with the wages of a roommate, $26,000, $375.
+  # Household 6: the student shares the SPM unit with a partner who is no student, so both
+  # count as roommates: one eligible person with $38,000 is above $34,635.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 39
+        employment_income: 32_000
+      student1:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host2:
+        age: 39
+        employment_income: 32_000
+      student2:
+        age: 18
+        employment_income: 6_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      host3:
+        age: 45
+        employment_income: 30_000
+      roommate3:
+        age: 30
+      college_student3:
+        age: 20
+        employment_income: 10_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      school_student3:
+        age: 18
+        employment_income: 6_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      host4:
+        age: 45
+        employment_income: 22_000
+      spouse4:
+        age: 58
+        taxable_private_pension_income: 14_000
+        is_in_medicaid_facility: true
+      student4:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      retiree5:
+        age: 80
+        social_security_retirement: 10_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      caregiver5:
+        age: 45
+        employment_income: 15_000
+        qualified_medicaid_waiver_payments: 15_000
+      student5:
+        age: 20
+        employment_income: 16_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host6:
+        age: 39
+        employment_income: 32_000
+      student6:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      partner6:
+        age: 30
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit1:
+        members: [host1]
+      tax_unit2:
+        members: [student1]
+      tax_unit3:
+        members: [host2]
+      tax_unit4:
+        members: [student2]
+      tax_unit5:
+        members: [host3]
+      tax_unit6:
+        members: [roommate3]
+      tax_unit7:
+        members: [college_student3]
+      tax_unit8:
+        members: [school_student3]
+      tax_unit9:
+        members: [host4, spouse4]
+      tax_unit10:
+        members: [student4]
+      tax_unit11:
+        members: [retiree5]
+      tax_unit12:
+        members: [caregiver5]
+      tax_unit13:
+        members: [student5]
+      tax_unit14:
+        members: [host6]
+      tax_unit15:
+        members: [student6]
+      tax_unit16:
+        members: [partner6]
+    spm_units:
+      host_unit1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 300
+      host_unit2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit2:
+        members: [student2]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 300
+      host_unit3:
+        members: [host3]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      roommate_unit3:
+        members: [roommate3]
+        heating_type: NATURAL_GAS
+      student_unit3:
+        members: [college_student3, school_student3]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 300
+      host_unit4:
+        members: [host4, spouse4]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit4:
+        members: [student4]
+        heating_type: NATURAL_GAS
+      retiree_unit5:
+        members: [retiree5, caregiver5]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit5:
+        members: [student5]
+        heating_type: NATURAL_GAS
+      host_unit6:
+        members: [host6]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit6:
+        members: [student6, partner6]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [host1, student1]
+        state_code: IN
+      household2:
+        members: [host2, student2]
+        state_code: IN
+      household3:
+        members: [host3, roommate3, college_student3, school_student3]
+        state_code: IN
+      household4:
+        members: [host4, spouse4, student4]
+        state_code: IN
+      household5:
+        members: [retiree5, caregiver5, student5]
+        state_code: IN
+      household6:
+        members: [host6, student6, partner6]
+        state_code: IN
+  output:
+    in_eap_possible_exchange_student: [false, true, false, true, false, false, true, true, false, false, true, false, false, true, false, false, false]
+    in_eap_separate_household: [false, false, false, false, true, true, true, true, true, true, true, false, false]
+    in_eap: [200, 0, 200, 0, 200, 0, 0, 200, 0, 375, 0, 0, 0]

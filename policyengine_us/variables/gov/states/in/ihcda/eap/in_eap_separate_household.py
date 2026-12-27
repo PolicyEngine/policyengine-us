@@ -57,15 +57,17 @@ class in_eap_separate_household(Variable):
         )
         caregiver_home = spm_unit.household.any(possible_caregiver & in_other_units)
         # 3. Section 3.3 leaves out exchange students. An adult who can be one can also be
-        # a roommate whose income counts. The student is left out in a home with one other
-        # SPM unit, which then keeps the award it gets alone. With two or more other
-        # units with someone who counts, leaving the student out would change their award.
-        student = adult & person("in_eap_possible_exchange_student", period) & ~counted
+        # a roommate whose income counts. Such a home keeps the award that its other SPM
+        # units get alone. Leaving the student out gives that award if there is one other
+        # unit, everyone in it counts and nobody has a caregiver's stipend.
+        possible_student = person("in_eap_possible_exchange_student", period)
+        student = adult & possible_student & ~counted
         has_roommate = counted & (
             person.household.sum(counted) > person.spm_unit.sum(counted)
         )
+        other_left_out = ~counted & ~possible_student
         student_home = spm_unit.household.any(student) & spm_unit.household.any(
-            has_roommate
+            has_roommate | other_left_out | stipend_known
         )
         # 4. A foster child or an adult in a facility for part of the year counts or not
         # depending on the month of the application.

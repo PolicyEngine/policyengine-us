@@ -20,17 +20,10 @@ class in_eap_possible_exchange_student(Variable):
         # be a relative or a roommate.
         noncitizen = ~person("is_citizen_or_legal_immigrant", period)
         secondary = person("is_in_secondary_school", period)
-        # A full-time college student can be one only when alone in the SPM unit, not a
-        # dependent and without a bill for heat or electricity.
-        spm_unit = person.spm_unit
-        bills = spm_unit("heating_expense", period) + spm_unit(
-            "pre_subsidy_electricity_expense", period
+        # A full-time college student who is a dependent looks like a relative. A bill for
+        # heat or electricity settles nothing: Section 3.3 has no exception for it.
+        college = person("is_full_time_college_student", period) & ~person(
+            "is_tax_unit_dependent", period
         )
-        college = (
-            person("is_full_time_college_student", period)
-            & (spm_unit.nb_persons() == 1)
-            & ~person("is_tax_unit_dependent", period)
-            & (bills == 0)
-        )
-        # If other people share the SPM unit, the student looks like a relative.
-        return spm_unit.all(noncitizen & (secondary | college))
+        # If anyone else shares the SPM unit, the student looks like a relative too.
+        return person.spm_unit.all(noncitizen & (secondary | college))
