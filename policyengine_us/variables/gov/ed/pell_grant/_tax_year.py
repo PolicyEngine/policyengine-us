@@ -1,4 +1,4 @@
-from policyengine_us.model_api import np, tax_unit_non_dep_sum, where
+from policyengine_us.model_api import np, where
 
 
 def uses_earlier_year(population, period):
@@ -22,22 +22,31 @@ def from_income_year(population, period, amount):
     return where(flag, amount(period.offset(-2, "year")), current)
 
 
+def wages_off_the_return(person, year):
+    """The part of each person's wages that isn't on Form 1040 line 1z.
+
+    Line 1a has the wages of Form W-2 box 1, after a 401(k) deferral and other
+    payroll deductions. Line 1e adds dependent care benefits above the
+    exclusion. In 64-bit, so that a half dollar rounds as on the worksheet.
+    """
+    on_the_return = person("irs_employment_income", year).astype(float) + person(
+        "taxable_dependent_care_benefits", year
+    )
+    return person("employment_income", year) - on_the_return
+
+
 def filers_earned_income(tax_unit, period, year):
     """The filers' income earned from work in the tax year that the award uses.
 
-    On the return it is Form 1040 line 1z plus the business income. Line 1z has
-    the wages of Form W-2 box 1, after a 401(k) deferral and other payroll
-    deductions. Without the second preceding tax year, the award year's wages
-    before those deductions stay.
+    On the return it is Form 1040 line 1z plus the business income. Without the
+    second preceding tax year, the award year's wages stay as they are entered.
     """
     earnings = tax_unit("tax_unit_earned_income", year)
     if year == period:
         return earnings
-    # In 64-bit, so that a half dollar rounds as on the worksheet.
-    return earnings.astype(float) - (
-        tax_unit_non_dep_sum("employment_income", tax_unit, year)
-        - tax_unit_non_dep_sum("irs_employment_income", tax_unit, year)
-    )
+    person = tax_unit.members
+    filer = ~person("is_tax_unit_dependent", year)
+    return earnings - tax_unit.sum(filer * wages_off_the_return(person, year))
 
 
 def in_whole_dollars(population, period):

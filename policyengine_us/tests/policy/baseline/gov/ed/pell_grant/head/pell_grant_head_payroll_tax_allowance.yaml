@@ -108,3 +108,24 @@
     # The fourth filer has no wages left on the return.
     # Without that year, the wages before the deductions stay: 32,503 x 7.65%.
     pell_grant_head_payroll_tax_allowance: [2_410, 2_410, 2_410, 0, 2_486.4795]
+
+- name: Dependent care benefits above the exclusion stay in the wages with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    employment_income:
+      2022: [32_503, 32_503, 32_503]
+      2024: [32_503, 32_503, 32_503]
+    dependent_care_employer_benefits:
+      2022: [1_000, 1_000, 1_000]
+      2024: [1_000, 1_000, 1_000]
+    taxable_dependent_care_benefits_reported:
+      2022: [-1, 0, 400]
+      2024: [-1, 0, 400]
+    pell_grant_uses_second_preceding_tax_year: [true, true, true]
+  output:
+    # The first filer has nobody to care for, so nothing is excluded (IRC 129).
+    # Form 1040 line 1e: 1,000, 0 and 400. Line 1z: 32,503, 31,503 and 31,903.
+    # 471.29 + 2,015.19, so 471 + 2,015. 456.79 + 1,953.19, so 457 + 1,953.
+    # 462.59 + 1,977.99, so 463 + 1,978.
+    pell_grant_head_payroll_tax_allowance: [2_486, 2_410, 2_441]

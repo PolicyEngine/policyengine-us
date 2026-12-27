@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
     from_income_year,
+    wages_off_the_return,
     worksheet_step,
 )
 
@@ -34,12 +35,7 @@ class pell_grant_dependent_payroll_tax_allowance(Variable):
             payroll = parameters(year).gov.irs.payroll
             earnings = person("earned_income", year)
             if year != period:
-                # Form 1040 line 1z has the wages after payroll deductions. In
-                # 64-bit, so that a half dollar rounds as on the worksheet.
-                earnings = earnings.astype(float) - (
-                    person("employment_income", year)
-                    - person("irs_employment_income", year)
-                )
+                earnings = earnings - wages_off_the_return(person, year)
             earnings = max_(0, earnings)
             additional_medicare_threshold = payroll.medicare.additional.exclusion.SINGLE
             hospital_insurance = (
