@@ -31,3 +31,92 @@
     state_code: IL
   output:
     il_ccap_protective_care_copay_exempt: false
+
+- name: Case 5, an approved Intact Family Services referral above the income limit waives the copay.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 60_000}, is_tax_unit_head_or_spouse: {2026: true}}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+    spm_units:
+      family: {members: [parent, infant], il_ccap_protective_care_category: INTACT}
+    tax_units:
+      family: {members: [parent, infant]}
+    households:
+      family: {members: [parent, infant], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    # $5,000 a month is above the $4,058 limit for two, which the referral waives.
+    il_ccap_income_eligible: false
+    il_ccap_eligible: true
+    il_ccap_copay: 0
+    # min($24,000 / 12, $67 x 20 days) - $0.
+    il_ccap: 1_340
+
+- name: Case 6, an approved Intact Family Services referral waives a low-income family's copay.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 24_000}, is_tax_unit_head_or_spouse: {2026: true}}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+    spm_units:
+      family: {members: [parent, infant], il_ccap_protective_care_category: INTACT}
+    tax_units:
+      family: {members: [parent, infant]}
+    households:
+      family: {members: [parent, infant], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_eligible: true
+    il_ccap_copay: 0
+    # min($24,000 / 12, $67 x 20 days) - $0.
+    il_ccap: 1_340
+
+- name: Case 7, a family in an emergency shelter without income owes no copay.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 0}, is_tax_unit_head_or_spouse: {2026: true}}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+    spm_units:
+      family: {members: [parent, infant], il_ccap_homeless: true}
+    tax_units:
+      family: {members: [parent, infant]}
+    households:
+      family: {members: [parent, infant], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_eligible: true
+    il_ccap_copay: 0
+    # min($24,000 / 12, $67 x 20 days) - $0.
+    il_ccap: 1_340
+
+- name: Case 8, the copay exemption starts in the same months as the referral's other waivers.
+  period: 2023
+  input:
+    state_code: [IL, IL, IL, IL]
+    il_ccap_protective_care_category: [EXTENDED, YOUTH, DEPLOYED, NONE]
+  output:
+    # September adds extended families, October adds parenting youth.
+    il_ccap_protective_care_copay_exempt:
+      2023-08: [false, false, true, false]
+      2023-09: [true, false, true, false]
+      2023-10: [true, true, true, false]

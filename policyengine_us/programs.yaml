@@ -345,26 +345,18 @@ programs:
         notes: Breakfast-only copay coverage from FY2007 (2006 supplemental budget) through FY2021 (K-3 lunch coverage from FY2008 is not modeled); both meals from SY2021-22 (lunch by statute, breakfast by budget proviso through June 30, 2027); lunch only from July 1, 2027.
         reference: ESSB 6386 (2006 c 372), § 512; RCW 28A.235.160(7); ESSB 5092 (2021 c 334), §§ 508, 1505; ESSB 5167 (2025 c 424), §§ 508, 1506
 
-  - id: summer_ebt
-    name: Summer EBT
-    full_name: Summer Electronic Benefit Transfer
-    category: Benefits
-    agency: USDA
-    status: in_progress
-    coverage: US
-
   - id: csfp
     name: Commodity Supplemental Food Program
     full_name: Commodity Supplemental Food Program
     category: Benefits
     agency: USDA
-    status: complete
+    status: partial
     coverage: US
-    variable: csfp
+    variable: commodity_supplemental_food_program
     parameter_prefix: gov.usda.csfp
     verified_start_year: 2024
     verified_end_year: 2026
-    notes: Nutritious foods for low-income pregnant/postpartum women, infants, children, and seniors
+    notes: Benefits for people aged 60 or older. County restrictions are modeled only in Illinois, Kansas, and Massachusetts.
 
   - id: fdpir
     name: FDPIR
@@ -374,7 +366,6 @@ programs:
     status: partial
     coverage: US
     variable: fdpir
-    parameter_prefix: gov.usda.fdpir
     notes: Benefits are input variables (not computed from eligibility rules)
 
   # --- HHS programs ---
@@ -1268,7 +1259,7 @@ programs:
         full_name: South Dakota Child Care Assistance
         variable: sd_cca
         parameter_prefix: gov.states.sd.dss.cca
-        notes: Models the hourly county-based rate schedule effective 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The model pays no benefit before July 2024 because earlier rates remain unsourced. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
+        notes: Models the hourly county-based rate schedule effective 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The hourly rate lookup starts with the June 1, 2016 schedule and uses the schedule in force at the start of each month. It first uses the June 16, 2018 schedule in July 2018. The model starts calculating benefits in July 2024. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
       - state: UT
         status: complete
         name: Utah CCAP
@@ -1424,7 +1415,8 @@ programs:
         full_name: Ohio Home Energy Assistance Program
         variable: oh_liheap
         parameter_prefix: gov.states.oh.odjfs.liheap
-        notes: Regular heating only, including the PIPP Plus reduction for households marked as enrolled; payment coefficients after 2023 are estimates from workbook covers and published benefit ranges, so no full benefit year is verified. Ohio has no regular cooling payment, and cooling help comes only through the Summer Crisis Program and weatherization; crisis and weatherization assistance are out of scope.
+        verified_years: "2026"
+        notes: Regular heating only. For every fuel, PIPP Plus enrollment reduces the award by 75% of the central non-targeted payment. For central targeted oil, kerosene, coal and wood households, Table 2A prints 25% of the targeted award, while Appendix XXI ties the reduction to enrollment for the main heating source. This remains unresolved. FY2026 coefficients come from Ohio's October 2025 draft matrix. FY2027 uses the published 2026-2027 income limits. Estimated FY2027 payments carry the FY2026 matrix forward assuming unchanged funding, subject to final state guidance. Limits from 2028 onward are projections using the same year's state median income. In 2028 the projected eight-person limit is $99,924, so a Franklin County gas household at $98,000 without targeting or PIPP Plus receives $196 instead of $0. Payment rows use state median income for nine or more people in 2026 and eight or more from 2027. Size eight in 2026 stays on the poverty guideline under the application. The model carries the 2021 matrix into 2022, although the FY2026 workbook budget sheet (row 16) reports a higher 2021-22 range of $46.03 to $930.47. 2024 and 2025 payments are estimates from workbook covers. Ohio has no regular cooling payment, and cooling help comes only through the Summer Crisis Program and weatherization; crisis and weatherization assistance are out of scope.
       - state: OK
         status: partial
         name: Oklahoma LIHEAP
@@ -1455,15 +1447,15 @@ programs:
         full_name: Rhode Island Low Income Home Energy Assistance Program
         variable: ri_liheap
         parameter_prefix: gov.states.ri.dhs.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating, including heat-in-rent grants and the utility enhancement ($350; $400 in FY2027), which Block Island and Clear River electric accounts do not receive. Earlier years and FY2027 grants reuse FY2026 amounts as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027, and crisis and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating, including heat-in-rent grants and the utility enhancement ($350 in FY2026, $400 in FY2027), which Block Island and Clear River electric accounts do not receive. Earlier years reuse the FY2026 amounts, and FY2028 and later years reuse the FY2027 amounts, as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027. The yearly $20.01 payment to SNAP households in subsidized housing with heat in the rent, crisis and weatherization are out of scope.
       - state: DC
-        status: complete
+        status: partial
         name: DC LIHEAP
         full_name: DC Low Income Home Energy Assistance Program
         variable: dc_liheap_payment
         parameter_prefix: gov.states.dc.doee.liheap
-        notes: One-time Regular benefit from the DOEE matrix; it also covers cooling-only households, paying the Electric row capped at the electricity bill.
+        notes: One-time Regular benefit from the DOEE matrix; it also covers cooling-only households, paying the Electric row capped at the electricity bill. Not modeled - the requirement that a renter with utilities in the rent be directly responsible for an energy account, the citizen or qualified-alien test, and a cooling-only household's eligibility on its electricity bill alone (has_cooling_expense must be set). Crisis, weatherization and equipment assistance are out of scope.
       - state: DE
         status: partial
         name: Delaware LIHEAP
@@ -1481,12 +1473,12 @@ programs:
         verified_years: "2026-2027"
         notes: FY2026-FY2027 eligibility for the flat summer electric benefit, for LIHEAP households that buy their heating or pass the income test with a cooling cost, with a member 60 or older, under 6, disabled or with a chronic breathing condition; no award is computed because the State divides available funds equally, and de_liheap_cooling_max returns only the plan's published maximum for the whole cooling component. The State may extend the benefit to every applicant when funds allow, and no FY2026 or FY2027 decision was found; air conditioners, crisis and weatherization are out of scope.
       - state: MA
-        status: complete
+        status: partial
         name: Massachusetts LIHEAP
         full_name: Massachusetts Low Income Home Energy Assistance Program
         variable: ma_liheap
         parameter_prefix: gov.states.ma.doer.liheap
-        notes: Massachusetts offers no cooling assistance.
+        notes: Massachusetts offers no cooling assistance. Not modeled - the lower benefit for renters in Low Income Housing Tax Credit buildings, and the citizen or qualified-alien test with its proration. Crisis, weatherization and equipment assistance are out of scope.
       - state: FL
         status: partial
         name: Florida LIHEAP
@@ -1495,12 +1487,12 @@ programs:
         parameter_prefix: gov.states.fl.commerce.liheap
         notes: Regular Home Energy benefit for FY2025-FY2026, covering heating and also households that pay their own electricity bill for cooling; FY2026 limits use 60% of state median income for every size, departing from contract wording for large households and from the printed size-13 row. Crisis, weatherization and equipment assistance are out of scope.
       - state: IL
-        status: complete
+        status: partial
         name: Illinois LIHEAP
         full_name: Illinois Low Income Home Energy Assistance Program
         variable: il_liheap
         parameter_prefix: gov.states.il.dceo.liheap
-        notes: Regular heating plus the winter crisis amount; the national liheap total counts only the regular heating payment. Illinois has no regular cooling payment, and cooling help comes only through crisis equipment repair and weatherization, which are out of scope.
+        notes: Regular heating plus the winter crisis amount; the national liheap total counts only the regular heating payment. Illinois has no regular cooling payment, and cooling help comes only through crisis equipment repair and weatherization, which are out of scope. The FY2026 income limit is too high for households of eight or more, because it takes the higher of 60% of state median income and 200% of poverty. Not modeled - the rule that only renters who are not an energy provider's customer get the cash payment, and the route for subsidized tenants whose rent is 30% of income or less.
       - state: IA
         status: partial
         name: Iowa LIHEAP
@@ -1595,7 +1587,7 @@ programs:
         variable: mo_liheap
         parameter_prefix: gov.states.mo.dss.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 regular Energy Assistance, including the heat-in-rent payment. Missouri has no regular cooling payment, since the FY2026 and FY2027 plans give cooling no income threshold and no funds, but plan section 2.5 lets a payment made to an electric account be used for cooling costs from October to May; summer help comes only through Summer ECIP crisis assistance, which, like winter ECIP and weatherization, is out of scope.
+        notes: FY2026-FY2027 regular Energy Assistance, including the heat-in-rent payment at 8% of annual rent, the ceiling in 13 CSR 40-19.020(13); the state's plans since FY2023 and its manual pay 16%. Missouri has no regular cooling payment, since the FY2026 and FY2027 plans give cooling no income threshold and no funds, but plan section 2.5 lets a payment made to an electric account be used for cooling costs from October to May; summer help comes only through Summer ECIP crisis assistance, which, like winter ECIP and weatherization, is out of scope.
       - state: MS
         status: partial
         name: Mississippi LIHEAP
@@ -1800,8 +1792,8 @@ programs:
         full_name: Wyoming Low Income Energy Assistance Program
         variable: wy_lieap
         parameter_prefix: gov.states.wy.dfs.lieap
-        verified_years: "2026"
-        notes: FY2026 regular heating from the published fuel cost standards. Wyoming has no regular cooling payment, and cooling help comes only through crisis cooling-system repair and weatherization; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating from the published fuel cost standards; kerosene, solar and other fuels, which have no published standard, use the heating oil, electricity and wood standards. Strike pay counts as income from FY2027, including gifts unless tax_exempt_strike_benefits identifies them. Identified gifts of up to $360 a year are exempt, and $330 of a larger amount. Wyoming has no regular cooling payment, and cooling help comes only through crisis cooling-system repair and weatherization; crisis, weatherization and equipment assistance are out of scope.
       - state: ID
         status: partial
         name: Idaho LIHEAP
@@ -1976,7 +1968,7 @@ programs:
         full_name: New Mexico SSI state supplement
         variable: nm_ssi_state_supplement
       - state: NV
-        status: partial
+        status: complete
         name: Nevada OSS
         full_name: Nevada Optional State Supplementation
         variable: nv_oss
@@ -2103,8 +2095,8 @@ programs:
         full_name: Oklahoma State Supplemental Payment
         variable: ok_ssp
         parameter_prefix: gov.states.ok.dhs.ssp
-        verified_years: '2026'
-        notes: Models the 2026 community supplement for individuals, couples and individuals with
+        verified_years: '2026-2027'
+        notes: Models the 2026-2027 community supplement for individuals, couples and individuals with
           an ineligible spouse. Essential spouses, persons in a TANF case and grandfathered
           institutional payments are not modeled.
       - state: OH
@@ -2120,7 +2112,7 @@ programs:
           microsimulation pays no RSS; PASS and specialized work-expense
           exclusions are not modeled.
       - state: NY
-        status: partial
+        status: complete
         name: New York SSP
         full_name: New York State Supplement Program
         variable: ny_ssp
@@ -2129,6 +2121,8 @@ programs:
         notes: Models 2026 living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
+          The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,
+          so a short stay on the program can be overpaid.
       - state: RI
         status: partial
         name: Rhode Island SSP
@@ -2152,7 +2146,7 @@ programs:
           care supplements. Out-of-state placements, historical mandatory supplements and claim
           administration are not modeled.
       - state: UT
-        status: partial
+        status: complete
         name: Utah SSP
         full_name: Utah State Supplemental Payment
         variable: ut_ssp
@@ -2195,8 +2189,8 @@ programs:
     status: partial
     coverage: US
     variable: social_security
-    parameter_prefix: gov.ssa.ss
-    notes: Benefits are input variables (not computed from earnings history); payroll taxes are fully modeled
+    parameter_prefix: gov.ssa.social_security
+    notes: The model calculates retirement benefits and some survivor benefits. Disability and dependent benefits require reported amounts.
 
   - id: medicare
     name: Medicare
@@ -2222,7 +2216,8 @@ programs:
     full_name: Housing Choice Voucher Program
     category: Housing
     agency: HUD
-    status: in_progress
+    status: partial
+    coverage: US
     variable: hud_hap
     parameter_prefix: gov.hud
     notes: "National rules with county-level income limits and fair market rents; utility allowance schedules encoded for Los Angeles County, the Texas TDHCA service area (28 counties), and four Kansas PHAs (Sedgwick, Shawnee, Wyandotte, and Johnson counties)"
@@ -2356,12 +2351,11 @@ programs:
     full_name: Clean Vehicle Tax Credits (New and Used)
     category: Energy
     agency: IRS
-    status: complete
+    status: partial
     coverage: US
-    variable: clean_vehicle_credit
     parameter_prefix: gov.irs.credits.clean_vehicle
     verified_start_year: 2023
-    notes: Includes new clean vehicle credit and previously owned clean vehicle credit
+    notes: Both new_clean_vehicle_credit and used_clean_vehicle_credit require a qualifying purchase input and apply the September 2025 cutoff at year-end.
 
   - id: residential_clean_energy_credit
     name: Residential clean energy credit
@@ -2412,6 +2406,24 @@ programs:
     verified_start_year: 2023
 
   # --- State programs ---
+
+  - id: ar_homestead_property_tax_credit
+    name: Arkansas homestead property tax credit
+    full_name: Arkansas Homestead Property Tax Credit
+    category: Taxes
+    agency: State
+    status: partial
+    coverage: AR
+    variable: ar_homestead_property_tax_credit
+    parameter_prefix: gov.states.ar.tax.property.homestead_property_tax_credit
+    verified_start_year: 2025
+    notes: >-
+      Assessment-year bill credit with 2025 and 2026 caps. Requires source-qualified
+      parcel liability, registration, history and exemption facts. Callers must
+      assign each parcel to one tax unit per assessment year. The model cannot
+      detect duplicate parcels. Population data do not supply these inputs.
+      Earlier years are not modeled.
+
   - id: al_ui
     name: Alabama Unemployment Insurance
     full_name: Alabama Unemployment Insurance
@@ -2512,10 +2524,11 @@ programs:
     full_name: DC Program on Work, Employment, and Responsibility
     category: Benefits
     agency: State
-    status: complete
+    status: partial
     coverage: DC
     variable: dc_power
-    parameter_prefix: gov.states.dc.dhc.power
+    parameter_prefix: gov.states.dc.dhs.power
+    notes: Eligibility based on domestic violence is not modeled.
 
   - id: dc_gac
     name: DC GAC
@@ -2525,7 +2538,7 @@ programs:
     status: complete
     coverage: DC
     variable: dc_gac
-    parameter_prefix: gov.states.dc.dhc.gac
+    parameter_prefix: gov.states.dc.dhs.gac
 
   - id: md_famli
     name: Maryland FAMLI
@@ -2804,11 +2817,19 @@ programs:
     full_name: New Jersey Unemployment Insurance
     category: Benefits
     agency: NJ Department of Labor and Workforce Development
-    status: partial
+    status: complete
     coverage: NJ
     variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage and base-week inputs describe the base year that applies to the
+      claim, regular or alternative; the user works out which. Not modeled: base
+      years set by a disability; qualifying on 770 hours of harvest work;
+      non-monetary eligibility and disqualifications; pension, severance and
+      workers' compensation offsets; earnings that vary by week; extended
+      benefits, training extensions and work sharing; interstate and
+      combined-wage claims.
 
   - id: ny_drive_clean_rebate
     name: NY Drive Clean Rebate
@@ -2847,11 +2868,20 @@ programs:
     full_name: Utah Unemployment Insurance
     category: Benefits
     agency: Utah Department of Workforce Services
-    status: partial
+    status: complete
     coverage: UT
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage inputs describe the base period that applies to the claim, regular or
+      alternate; the user works out which. Years after 2026 use the 2026 maximum
+      weekly benefit and wage requirement, because the state has not published
+      later ones. Not modeled: the workers' compensation extended base period;
+      non-monetary eligibility and disqualifications; pension, severance and
+      workers' compensation offsets; waiting-week waivers; earnings that vary by
+      week; extended benefits, training extensions and work sharing; interstate
+      and combined-wage claims.
 
   - id: ak_ui
     name: Alaska Unemployment Insurance
@@ -3751,9 +3781,9 @@ programs:
     agency: Local
     status: complete
     coverage: San Francisco
-    variable: sf_wftc
+    variable: ca_sf_wftc
     parameter_prefix: gov.local.ca.sf.wftc
-    notes: Local supplement to state and federal EITC
+    notes: Local supplement to the federal or California EITC through 2025.
 
   - id: montgomery_county_eitc
     name: Montgomery County EITC
@@ -3765,10 +3795,3 @@ programs:
     variable: md_montgomery_eitc
     parameter_prefix: gov.local.md.montgomery_county.tax.income.credits.eitc.refundable
     notes: Refundable local EITC supplement
-
-  - id: chapter_7_bankruptcy
-    name: Chapter 7 bankruptcy
-    full_name: Chapter 7 Bankruptcy
-    category: Legal
-    status: in_progress
-    coverage: US

@@ -10,7 +10,7 @@ class il_ipass_assist_eligible(Variable):
         "https://agency.illinoistollway.com/assist",
         "https://www.dhs.state.il.us/page.aspx?item=150431",
     )
-    defined_for = StateCode.IL
+    defined_for = "il_ipass_assist_residency_eligible"
 
     def formula(spm_unit, period, parameters):
         income_eligible = spm_unit("il_ipass_assist_income_eligible", period)
