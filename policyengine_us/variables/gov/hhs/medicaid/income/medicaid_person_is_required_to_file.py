@@ -2,9 +2,53 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
     magi_dependents,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_tax_exempt_social_security import (
+    dependent_magi_adjustment,
+    dependent_magi_taxable_social_security,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
+    taxable_social_security_amount,
+)
 from policyengine_us.variables.household.demographic.tax_unit.filing_status import (
     FilingStatus,
 )
+
+
+def own_and_joint_taxable_benefits(person, period, parameters, dependent):
+    """A person's taxable Social Security as medicaid_irs_gross_income counts
+    it, and their part of what a joint return with their spouse would tax."""
+    irs = parameters(period).gov.irs
+    if "taxable_social_security" not in irs.gross_income.sources:
+        return person.filled_array(0.0), person.filled_array(0.0)
+    own = where(
+        dependent,
+        dependent_magi_taxable_social_security(person, period, parameters),
+        max_(0, person("taxable_social_security", period)),
+    )
+    # IRC 86(b)(2) modified AGI: a dependent's own, or that of the return a
+    # spouse heads in a tax unit of their own.
+    modified_agi = (
+        person("dependent_taxable_ss_magi", period)
+        + dependent * dependent_magi_adjustment(person, period, parameters)
+        + person("is_tax_unit_head", period)
+        * person.tax_unit("taxable_ss_magi", period)
+    )
+    # Add the spouses' amounts in whole cents, in 64 bits.
+    couple = person.marital_unit
+    benefits = np.round(person("social_security", period).astype(np.float64), 2)
+    couple_benefits = max_(0, couple.sum(benefits))
+    p = irs.social_security.taxability
+    joint = taxable_social_security_amount(
+        p,
+        couple_benefits,
+        couple.sum(np.round(modified_agi.astype(np.float64), 2)),
+        p.threshold.base.main.JOINT,
+        p.threshold.adjusted_base.main.JOINT,
+    )
+    # Split by benefits, as taxable_social_security does. Net repayments have
+    # no share.
+    share = min_(max_(0, benefits) / max_(couple_benefits, 0.01), 1)
+    return own.astype(np.float64), np.round(joint, 2) * share
 
 
 class medicaid_person_is_required_to_file(Variable):
@@ -22,6 +66,9 @@ class medicaid_person_is_required_to_file(Variable):
         "the same applies if their combined gross income exceeds their "
         "joint standard deduction or either spouse's unearned income "
         "exceeds the dependent floor (section 6012(f)(2)(A), (C), (D)). "
+        "Both tests count the Social Security that a joint return would tax "
+        "(Publication 501, Table 1, note **). If neither is met and the "
+        "spouse files no separate return, a claimed couple need not file. "
         "Before 2018 and from 2026, a married dependent must file, even with "
         "no gross income, if their spouse files a separate return or another "
         "taxpayer can claim their spouse (section 6012(a)(1)(A)). "
@@ -39,6 +86,7 @@ class medicaid_person_is_required_to_file(Variable):
         # Section 6012(a)(1)(A)-(D) and (f)(2)(A), (C), (D).
         "https://uscode.house.gov/us/usc/t26/s6012/",
         "https://www.irs.gov/publications/p501",
+        "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=2",
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4",
         # Form 1040 instructions: line 1a is Form(s) W-2, box 1 (PDF page 23),
         # which leaves out elective deferrals (page 25); the Standard
@@ -138,9 +186,13 @@ class medicaid_person_is_required_to_file(Variable):
         if filing_requirement.standard_deduction_rule.applies:
             # Section 6012(f)(2)(A): apply the dependent worksheet once to
             # the couple. Round each person's amounts before adding them.
-            joint_gross = person.marital_unit.sum(
-                np.round(gross_income.astype(np.float64), 2)
+            # Social Security counts as on a joint return, whose base amount
+            # is $32,000, not as on a separate return by each spouse.
+            own_benefits, joint_benefits = own_and_joint_taxable_benefits(
+                person, period, parameters, dependent
             )
+            other_gross = np.round(gross_income.astype(np.float64) - own_benefits, 2)
+            joint_gross = person.marital_unit.sum(other_gross + joint_benefits)
             joint_earned = person.marital_unit.sum(
                 np.round(earned_income.astype(np.float64), 2)
             )
@@ -157,14 +209,20 @@ class medicaid_person_is_required_to_file(Variable):
             )
             joint_over_limit = np.round(joint_gross - joint_deduction, 2) > 0
             # (D) gives neither spouse an age or blindness addition.
+            joint_unearned = max_(0, other_gross + joint_benefits - earned_gross_income)
             either_over_limit = person.marital_unit.any(
-                np.round(unearned_income.astype(np.float64), 2)
-                > standard.dependent.amount
+                np.round(joint_unearned, 2) > standard.dependent.amount
             )
             joint_exception_fails = spouse_files_separately | (
                 spouse_is_claimed & (joint_over_limit | either_over_limit)
             )
-            return where(dependent & joint_exception_fails, gross_income > 0, required)
+            # If a claimed couple meets the exception, neither has to file,
+            # whatever their limits on separate returns would be.
+            return where(
+                dependent & (spouse_files_separately | spouse_is_claimed),
+                joint_exception_fails & (gross_income > 0),
+                required,
+            )
 
         # Under (a)(1)(A), (B) and (D)(ii) the exemption is zero and only
         # age raises the basic threshold. Without the joint-return exception,

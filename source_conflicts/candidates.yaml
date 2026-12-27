@@ -29018,6 +29018,60 @@ candidates:
     the section 63(c)(5)(A) amount alone, with no addition for age or blindness (tax_unit_is_required_to_file.py,
     statutory_joint_test). Other filing statuses, and every return from 2026, keep Table 2's addition. Register the
     entry and add the marker once #10297 is on main."
+- id: us:filing-married-dependents-joint-social-security
+  program: income-tax
+  years:
+    from: 2018
+    to: 2025
+    type: tax
+  question: When two married dependents share a home and file nothing, does the section 6012(f)(2) test count Social Security with the $32,000 base of a joint return or with the zero base of a married person who doesn't file a joint return?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 86(c)(1)(B) and (C)
+    url: https://www.law.cornell.edu/uscode/text/26/86#c_1
+  - kind: statute
+    citation: 26 U.S.C. 6012(f)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/6012#f
+  - kind: guidance
+    citation: IRS Publication 501 (2025), Table 1, note **
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=2
+  readings:
+    statute: Section 86(c)(1)(C) gives a zero base to a married person who "does not file a joint return" and lives with the spouse. Read by the letter, that includes a couple that files nothing. Section 6012(f)(2)(A) compares the couple's combined gross income with the deduction of a joint return, whose base is $32,000. Neither section says which base applies in that test.
+    other: Publication 501 leaves Social Security out of gross income unless the person files a separate return and lived with the spouse, or half of the benefits plus other gross income and tax-exempt interest is above $32,000 on a joint return.
+  example: In 2025 two married dependents aged 70 and 68 have $6,000 of Social Security each and no other income. On a joint return $0 is taxable, and neither must file. With the zero base $2,550 is taxable for each, and the total of $5,100 is above their joint deduction of $4,550, so both must file.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_person_is_required_to_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13382
+  state: open
+  note: PE-US follows Publication 501. Section 6012(f)(2) is one exception for all married people, and the IRS applies it with the joint base. The filing test for a joint return (tax_unit_is_required_to_file_under_section_6012.py) uses the same base. A dependent who must file still has the zero base on their own separate return.
+- id: us:filing-married-dependents-combined-income
+  program: income-tax
+  years:
+    from: 2018
+    to: 2025
+    type: tax
+  question: Is a married dependent whose spouse can also be claimed tested on the couple's combined gross income, or alone?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 6012(f)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/26/6012#f
+  - kind: guidance
+    citation: IRS Publication 501 (2025), Table 2 (Chart B of the Form 1040 instructions)
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4
+  readings:
+    statute: Section 6012(f)(2)(A) compares the gross income of both spouses with the standard deduction of their joint return. It has no separate limit for one spouse's earned income.
+    other: Table 2 tests each married dependent alone. For 2025 a dependent under 65 who isn't blind must file with earned income above $15,750, or with gross income above the larger of $1,350 and earned income (up to $15,300) plus $450.
+  example: In 2025 one spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. If one has $16,000 of wages and the other no income, neither must file under the statute ($16,000 is below $16,450), and the first must under Table 2.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_person_is_required_to_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13382
+  state: open
 - id: us:filing-requirement-2026-statute-over-chart-b
   program: income-tax
   years:

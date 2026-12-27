@@ -373,9 +373,9 @@
 # Before 2018 and from 2026, the sentence after 6012(a)(1)(A)(iv): Pat must
 # file, even with no income, if Sam makes a separate return or if another
 # taxpayer can claim Sam. The same test applies to Sam when Pat is claimed.
-# If these spouse tests permit the exception, Pat files only above the
-# dependent limit, or on reaching it before
-# 2018 and from 2026. For $1,000 of wages in 2025 and 2026 the limit is the
+# If these spouse tests permit the exception, neither files in 2018 to 2025
+# when both are claimed. Otherwise Pat files only above the dependent limit,
+# or on reaching it before 2018 and from 2026. For $1,000 of wages in 2025 and 2026 the limit is the
 # larger of $1,350 and $1,000 + $450 = $1,450.
 - name: Sam's parent's separate return does not require Pat to file in 2025.
   period: 2025
@@ -805,3 +805,223 @@
     medicaid_person_is_required_to_file: [true, true, true, true, true, false, true, false]
     medicaid_magi: [30_800, 32_751, 27_600, 31_400]
     aca_magi: [30_800, 32_751, 27_600, 31_400]
+
+# One child, with $30,000 of wages, claims both married parents. Publication
+# 501 (2025), Table 1, note **: Social Security isn't gross income unless a
+# separate return is filed or half of it plus other gross income is above
+# $32,000 on a joint return. So 26 U.S.C. 6012(f)(2)(A) and (D) count what a
+# joint return would tax: half of the excess over $32,000, up to $44,000, and
+# at most half of the benefits (26 U.S.C. 86(a)(1)). For two spouses aged 65
+# or older without wages, the 2025 joint deduction is
+# $1,350 + 2 x $1,600 = $4,550.
+- name: Parents with $6,000 of Social Security each need not file.
+  # $6,000 / 2 + $6,000 / 2 = $6,000 < $32,000, so $0 is taxable and $0 < $4,550.
+  period: 2025
+  input: &older
+    people: &older_people
+      child: &claiming_child {age: 45, employment_income: 30_000, tax_unit_role_input: HEAD}
+      parent_1: {age: 70, social_security_retirement: 6_000, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 68, social_security_retirement: 6_000, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [child, parent_1, parent_2], filing_status: SINGLE}
+    marital_units: &older_marriages
+      child_alone: {members: [child]}
+      couple: {members: [parent_1, parent_2]}
+    families:
+      family: &older_group {members: [child, parent_1, parent_2]}
+    spm_units:
+      spm_unit: *older_group
+    households:
+      household: {<<: *older_group, state_name: OH, household_vehicles_value: 0}
+  output: &only_child_counts
+    medicaid_person_is_required_to_file: [true, false, false]
+    medicaid_magi: 30_000
+    aca_magi: 30_000
+
+- name: Parents with $14,400 and $6,000 of Social Security need not file.
+  # $7,200 + $3,000 = $10,200 < $32,000, so $0 is taxable and $0 < $4,550.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: &larger_benefit {age: 70, social_security_retirement: 14_400, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: A parent with $14,400 of Social Security and one with $4,000 of wages need not file.
+  # $7,200 + $4,000 = $11,200 < $32,000, so $0 is taxable. Gross income is
+  # $4,000 < $4,000 + $450 + $1,600 = $6,050 (only one spouse is 65).
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: *larger_benefit
+      parent_2: {age: 62, employment_income: 4_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: A parent with $14,400 of Social Security and one with $500 of interest need not file.
+  # $7,200 + $500 = $7,700 < $32,000, so $0 is taxable. Gross income is
+  # $500 < $4,550, and $500 < $1,350.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: *larger_benefit
+      parent_2: {age: 68, taxable_interest_income: 500, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: A parent with $3,600 of disability benefits and one with $1,000 of wages need not file.
+  # $1,800 + $1,000 = $2,800 < $32,000, so $0 is taxable. Gross income is
+  # $1,000 < $1,000 + $450 = $1,450 (neither spouse is 65).
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 60, social_security_disability: 3_600, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 58, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Parents whose half benefits and wages are $50 above $32,000 need not file.
+  # $15,000 + $15,000 + $4,100 / 2 = $32,050. Taxable benefits are
+  # $50 / 2 = $25. Gross income is $30,025 < $30,000 + $450 + $3,200 = $33,650,
+  # and $25 < $1,350.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 70, employment_income: 15_000, social_security_retirement: 4_100, tax_unit_role_input: DEPENDENT}
+      parent_2: &working_parent {age: 68, employment_income: 15_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Taxable benefits of exactly $1,350 on a joint return require no return.
+  # $30,000 + $9,400 / 2 = $34,700. Taxable benefits are $2,700 / 2 = $1,350,
+  # not above $1,350. Gross income is $31,350 < $33,650.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 70, employment_income: 15_000, social_security_retirement: 9_400, tax_unit_role_input: DEPENDENT}
+      parent_2: *working_parent
+  output: *only_child_counts
+
+- name: Taxable benefits a cent above $1,350 on a joint return require both to file.
+  # $30,000 + $9,400.04 / 2 = $34,700.02. Taxable benefits are
+  # $2,700.02 / 2 = $1,350.01 > $1,350. Count $30,000 + $15,000 + $9,400.04 +
+  # $15,000 = $69,400.04.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 70, employment_income: 15_000, social_security_retirement: 9_400.04, tax_unit_role_input: DEPENDENT}
+      parent_2: *working_parent
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 69_400.04
+    aca_magi: 69_400.04
+
+- name: Wages and taxable benefits exactly at the joint deduction require no return.
+  # Neither is 65: the joint deduction is $30,000 + $450 = $30,450.
+  # $30,000 + $5,800 / 2 = $32,900. Taxable benefits are $900 / 2 = $450, and
+  # gross income is $30,450.
+  period: 2025
+  input: &under_65
+    <<: *older
+    people: &under_65_people
+      child: *claiming_child
+      parent_1: {age: 63, employment_income: 15_000, social_security_retirement: 5_800, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 62, employment_income: 15_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Wages and taxable benefits a cent above the joint deduction require both to file.
+  # $30,000 + $5,800.04 / 2 = $32,900.02. Taxable benefits are
+  # $900.02 / 2 = $450.01, and gross income is $30,450.01 > $30,450. Count
+  # $30,000 + $15,000 + $5,800.04 + $15,000 = $65,800.04.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *older
+    people:
+      <<: *under_65_people
+      parent_1: {age: 63, employment_income: 15_000, social_security_retirement: 5_800.04, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 65_800.04
+    aca_magi: 65_800.04
+
+- name: A spouse in a tax unit of their own counts with their wages and benefits.
+  # As above, with the benefits in the other spouse's tax unit: $30,450.01 >
+  # $30,450. Only parent_1 is on the child's return, so count
+  # $30,000 + $15,000 = $45,000 there.
+  period: 2025
+  input: &two_units
+    <<: *older
+    people: &two_units_people
+      child: *claiming_child
+      parent_1: {age: 63, employment_income: 15_000, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 62, employment_income: 15_000, social_security_retirement: 5_800.04, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [child, parent_1], filing_status: SINGLE}
+      parent_2_unit: {members: [parent_2], filing_status: SINGLE}
+  output:
+    people:
+      parent_1: {medicaid_person_is_required_to_file: true}
+    tax_units:
+      unit: {medicaid_magi: 45_000}
+
+- name: The same spouse with four cents less of benefits leaves the couple at the joint deduction.
+  # $30,000 + $450 = $30,450, not above $30,450.
+  period: 2025
+  input:
+    <<: *two_units
+    people:
+      <<: *two_units_people
+      parent_2: {age: 62, employment_income: 15_000, social_security_retirement: 5_800, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
+  output:
+    people:
+      parent_1: {medicaid_person_is_required_to_file: false}
+    tax_units:
+      unit: {medicaid_magi: 30_000}
+
+- name: Interest above $1,350 still requires both parents to file.
+  # $1,351 > $1,350 under (f)(2)(D). Each then files a separate return, on
+  # which the other parent's $6,000 of benefits is partly taxable. Count
+  # $30,000 + $6,000 + $1,351 = $37,351.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_2: {age: 68, taxable_interest_income: 1_351, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 37_351
+    aca_magi: 37_351
+
+- name: A claimed couple below its joint deduction need not file on one spouse's wages of $16,000.
+  # $16,000 < $16,000 + $450 = $16,450, so (f)(2) excuses both, although
+  # $16,000 is above the $15,750 deduction of a separate return.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      child: *claiming_child
+      parent_1: {age: 21, employment_income: 16_000, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 21, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Parents with $6,000 of Social Security each must both file in 2026.
+  # Each can be claimed, so section 6012(a)(1)(A) leaves neither an exception.
+  # Count $30,000 + $6,000 + $6,000 = $42,000.
+  period: 2026
+  input: *older
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 42_000
+    aca_magi: 42_000
