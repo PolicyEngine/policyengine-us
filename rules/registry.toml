@@ -1118,3 +1118,19 @@ path = "policyengine_us/tools/ltss_mn_inputs.py"
 finding = "policyengine_us.system.system"
 reason = "_is_reformed_in_tbs and _is_var_reformed ask whether the reform changed a variable's definition, for the long-term care formulas that call them."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/states/_ui_requalifying.py"
+function = "meets_at_start"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "The maximum of the filing day decides, and the inputs don't show that day. The function checks every day between the first and the last possible one on which the maximum changes. A formula's own parameters argument gives the values of one day, not the dates of a change."
+until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_us/variables/gov/states/_ui_requalifying.py"
+function = "meets_at_start"
+finding = "tree.get_child(maximum).values_list"
+reason = "It reads only the dates on which the state's maximum changes. The amounts themselves come from the formula's own parameters argument."
+until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
