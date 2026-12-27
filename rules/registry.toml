@@ -1169,6 +1169,22 @@ reason = "It asks whether the reform changed a variable's definition."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/ed/pell_grant/head/pell_grant_head_income_tax_paid.py"
+function = "pell_grant_head_income_tax_paid.formula.line_24"
+finding = "branch.calculate('income_tax_before_refundable_credits', year)"
+reason = "The credits have to come off the tax in the Tax Table instead of the tax at the rates. That needs a second calculation in which only this tax differs, and a formula's own calls can't read it."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ed/pell_grant/_tax_year.py"
+function = "uses_earlier_year"
+finding = "system.get_parameters_at_instant(period.start)"
+reason = "The shared function reads one switch, whether the award uses the Student Aid Index. The formulas that call it through from_income_year don't hand on their parameters argument."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/tools/ltss_mn_inputs.py"
 finding = "policyengine_us.system.system"
