@@ -64,7 +64,6 @@ class oh_liheap(Variable):
         # decreasing at 150%. The 2024-2025 coefficients are estimates from the
         # draft covers. The 2026 coefficients are from the full FY2026 matrix
         # and carry into 2027 as an estimate assuming unchanged funding.
-        # Annual income approximates the favorable 30-day/12-month comparison.
         # Guidelines still follow the requested year and state lag.
         base = max_(
             payment.formula.intercept - payment.formula.slope * income_percentage,
