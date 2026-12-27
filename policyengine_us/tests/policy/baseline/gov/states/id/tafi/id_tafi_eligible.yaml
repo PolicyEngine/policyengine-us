@@ -527,3 +527,80 @@
     # as 8 < 18. No income leaves the maximum grant: $309 - $0.
     id_tafi_age: [999, 999]
     id_tafi: 309
+
+- name: A parent under 18 is the caretaker of the baby when nobody in the family is an adult
+  period: 2025-01
+  input:
+    people:
+      mother: {age: {2025: 17}}
+      baby: {age: {2025: 0}}
+      wife: {age: {2025: 17}}
+      husband: {age: {2025: 17}}
+      child: {age: {2025: 1}}
+    marital_units:
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      couple: {members: [wife, husband]}
+      child: {members: [child]}
+    families:
+      first: {members: [mother, baby]}
+      second: {members: [wife, husband, child]}
+    spm_units:
+      first: {members: [mother, baby]}
+      second: {members: [wife, husband, child]}
+    households:
+      first: {members: [mother, baby], state_code: {2025: ID}}
+      second: {members: [wife, husband, child], state_code: {2025: ID}}
+  output:
+    # 17 - 0 = 17 and 17 - 1 = 16 years are at least 12. No income leaves $309 - $0
+    # a month, or 12 x $309 = $3,708 a year.
+    id_tafi: [309, 309]
+
+- name: A sibling counts as the parent only from an age gap of 12 years
+  period: 2026-07
+  input:
+    people:
+      sibling_10: {age: {2026: 10}}
+      baby: {age: {2026: 0}}
+      sibling_13: {age: {2026: 13}}
+      child_2: {age: {2026: 2}}
+      parent_14: {age: {2026: 14}}
+      toddler: {age: {2026: 2}}
+    families:
+      first: {members: [sibling_10, baby]}
+      second: {members: [sibling_13, child_2]}
+      third: {members: [parent_14, toddler]}
+    spm_units:
+      first: {members: [sibling_10, baby]}
+      second: {members: [sibling_13, child_2]}
+      third: {members: [parent_14, toddler]}
+    households:
+      first: {members: [sibling_10, baby], state_code: {2026: ID}}
+      second: {members: [sibling_13, child_2], state_code: {2026: ID}}
+      third: {members: [parent_14, toddler], state_code: {2026: ID}}
+  output:
+    # 10 - 0 = 10 and 13 - 2 = 11 fall short of 12, so no caretaker and $0.
+    # 14 - 2 = 12 reaches it: $309 - $0.
+    id_tafi: [0, 0, 309]
+
+- name: Parent IDs or a reported absence outrank the age gap
+  period: 2025-01
+  input:
+    people:
+      sister: {age: {2025: 17}}
+      brother: {age: {2025: 3}, parent_1_id: {2025: 98}, parent_2_id: {2025: 99}}
+      minor: {age: {2025: 17}}
+      baby: {age: {2025: 0}, id_tafi_caretaker_status: {2025-01: ABSENT}}
+    families:
+      first: {members: [sister, brother]}
+      second: {members: [minor, baby]}
+    spm_units:
+      first: {members: [sister, brother]}
+      second: {members: [minor, baby]}
+    households:
+      first: {members: [sister, brother], state_code: {2025: ID}}
+      second: {members: [minor, baby], state_code: {2025: ID}}
+  output:
+    # Both parents of the brother live elsewhere, and a sister must be an adult to
+    # be a caretaker relative. The baby has no caretaker by report. Both get $0.
+    id_tafi: [0, 0]
