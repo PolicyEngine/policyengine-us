@@ -84,3 +84,31 @@
     military_retirement_pay: 10_000
   output:
     nd_military_retirement_subtraction: 10_000
+
+- name: A military retirement total alone counts toward federal income but identifies no eligible North Dakota payment.
+  period: 2025
+  input:
+    state_code: ND
+    military_retirement_income: 30_000
+  output:
+    # Federal AGI = $30,000 total + $0 other income.
+    adjusted_gross_income: 30_000
+    # NDCC 57-38-30.3(2)(r): $0 identified retired pay + $0 identified spouse benefits.
+    nd_military_retirement_subtraction: 0
+
+- name: North Dakota subtracts military retirement pay only for the household receiving it.
+  period: 2025
+  input:
+    people:
+      retiree:
+        military_retirement_pay: 30_000
+      other: {}
+    tax_units:
+      unit_a: {members: [retiree]}
+      unit_b: {members: [other]}
+    households:
+      household_a: {members: [retiree], state_code: ND}
+      household_b: {members: [other], state_code: ND}
+  output:
+    # NDCC 57-38-30.3(2)(r): retired pay + spouse benefits = $30,000 + $0 and $0 + $0.
+    nd_military_retirement_subtraction: [30_000, 0]
