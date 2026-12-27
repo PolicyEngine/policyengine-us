@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     continues_last_years_claim,
+    has_weeks_entered,
     read_last_year,
+)
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_payable import (
+    weekly_payable,
 )
 
 
@@ -19,6 +23,16 @@ class ks_ui_weeks_already_paid(Variable):
     it, at the full weekly benefit amount. Partial payments take more weeks. If
     the amount is entered without last year's inputs, count in weeks_unemployed
     only the weeks for which the claim can still be paid.
+
+    Last year's inputs can describe the same claim without its wages. Then the
+    model takes last year's ks_ui_gross_weekly_earnings off the claim's own weekly
+    benefit amount, as the law does for a week with earnings (44-704(f)), and
+    divides the amount paid by the rest. That amount is last year's ks_ui, or the
+    one in ks_ui_benefits_already_paid_reported if last year's weeks_unemployed or
+    ks_ui is entered too. It counts no more weeks than last year's
+    weeks_unemployed after the waiting week, if that is entered. If last year's
+    earnings are blank, or not below the weekly benefit amount, the model counts
+    full payments. So a number of weeks worked out from dollars alone is a minimum.
     """
 
     value_type = int
@@ -58,4 +72,28 @@ class ks_ui_weeks_already_paid(Variable):
             weeks = where(
                 same_claim, max_(weeks, weeks_last_year + earlier_weeks), weeks
             )
+            # Without last year's wages, take last year's earnings off the claim's own
+            # weekly amount. Do so only if the claimant's own inputs give last year a
+            # week out of work or a benefit, whatever others in the simulation have.
+            p = parameters(last_year).gov.states.ks.dol.unemployment_insurance
+            reduced = weekly_payable(
+                weekly_benefit_amount,
+                person("ks_ui_gross_weekly_earnings", last_year),
+                p.partial.disregard_rate,
+            )
+            has_weeks = has_weeks_entered(person, last_year)
+            weeks_out = where(has_weeks, person("weeks_unemployed", last_year), 0)
+            shows_last_year = (weeks_out > 0) | (paid_by_model > 0)
+            uses_reduced = same_claim & (payable <= 0) & (reduced > 0) & shows_last_year
+            reduced_weeks = np.ceil(
+                already_paid / where(uses_reduced, reduced, weekly_benefit_amount)
+            )
+            # Some of the weeks can have paid the full amount. So the claim had no more
+            # paid weeks than weeks out of work after the waiting week.
+            most_weeks = where(
+                weeks_out > 0,
+                max_(weeks_out - p.waiting_weeks, full_weeks),
+                reduced_weeks,
+            )
+            weeks = where(uses_reduced, min_(reduced_weeks, most_weeks), weeks)
         return where(already_paid > 0, weeks, 0)
