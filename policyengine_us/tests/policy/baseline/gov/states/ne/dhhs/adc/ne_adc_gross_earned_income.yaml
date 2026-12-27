@@ -1,0 +1,84 @@
+# $962 x 80% = $769.60 at entry. Payment is $1,067 - $481 = $586.
+- name: An 18-year-old in secondary school earns wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 962}
+      child: {age: 5}
+      student: {age: 18, is_in_secondary_school: true, tanf_gross_earned_income: 1800}
+    spm_units:
+      unit: {members: [parent, child, student]}
+    households:
+      home: {members: [parent, child, student], state_code: NE}
+  output:
+    ne_adc_gross_earned_income: 962
+    ne_adc_countable_earned_income: 769.6
+    ne_adc: 586
+
+- name: Entering net applicant wages still excludes student pay from the grant.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 962}
+      child: {age: 5}
+      student: {age: 18, is_in_secondary_school: true, tanf_gross_earned_income: 1800}
+    spm_units:
+      unit: {members: [parent, child, student], ne_adc_countable_earned_income: 769.6}
+    households:
+      home: {members: [parent, child, student], state_code: NE}
+  output:
+    ne_adc_gross_earned_income: 962
+    ne_adc_countable_earned_income: 769.6
+    ne_adc: 586
+
+- name: An enrolled family also excludes student pay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 962}
+      child: {age: 5}
+      student: {age: 18, is_in_secondary_school: true, tanf_gross_earned_income: 1800}
+    spm_units:
+      unit: {members: [parent, child, student], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child, student], state_code: NE}
+  output:
+    ne_adc_gross_earned_income: 962
+    ne_adc_countable_earned_income: 481
+    ne_adc: 586
+
+- name: A working 17-year-old out of school has countable wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 962}
+      child: {age: 5}
+      student: {age: 17, is_in_k12_school: false, tanf_gross_earned_income: 1800}
+    spm_units:
+      unit: {members: [parent, child, student]}
+    households:
+      home: {members: [parent, child, student], state_code: NE}
+  output:
+    ne_adc_gross_earned_income: 2762
+    ne_adc_countable_earned_income: 2209.6
+    ne_adc: 0
+
+- name: Before September 2015 the old earnings calculation remains.
+  period: 2015-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 962}
+      child: {age: 5}
+      student: {age: 18, is_in_secondary_school: true, tanf_gross_earned_income: 1800}
+    spm_units:
+      unit: {members: [parent, child, student]}
+    households:
+      home: {members: [parent, child, student], state_code: NE}
+  output:
+    ne_adc_gross_earned_income: 2762
+    ne_adc: 0

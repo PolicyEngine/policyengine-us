@@ -12,7 +12,7 @@ class ne_adc_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.adc.income.earned_income_disregard
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = spm_unit("ne_adc_gross_earned_income", period)
         is_enrolled = spm_unit("is_tanf_enrolled", period)
         # Per Neb. Rev. Stat. 68-1726(3)(a):
         # Applicants disregard 20% for the entry test. Approved applicants
