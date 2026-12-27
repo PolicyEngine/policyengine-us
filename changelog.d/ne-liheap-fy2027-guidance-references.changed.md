@@ -1,0 +1,1 @@
+Cite Nebraska's LIHEAP Guidance Document effective October 1, 2026 for the FY2027 heating payment tables, income limit, earned income disregard, household size limit and poverty guideline year; the values are unchanged.

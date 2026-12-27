@@ -282,10 +282,10 @@
     co_premium_assistance_eligible: false
     co_premium_assistance: 0
 
-- name: Case 10, zero SLCSP with an eligible unit -> residual 0 -> amount 0.
-  # Distinct from Case 6 (both positive and equal): here the benchmark premium
-  # itself is 0. residual = max(0, 0 - 0) = 0. n=1 -> 12*80 = 960.
-  # amount = min(960, 0) = 0 despite eligibility.
+- name: Case 10, zero SLCSP and no federal PTC -> ineligible, amount 0.
+  # Distinct from Case 6 (both positive and equal): the benchmark premium
+  # and federal PTC are both zero, so the recipient requirement in
+  # C.R.S. 10-16-1205(1)(b)(II) fails.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -305,7 +305,7 @@
         members: [person1]
         state_code: CO
   output:
-    co_premium_assistance_eligible: true
+    co_premium_assistance_eligible: false
     co_premium_assistance: 0
 
 - name: Case 11, residual exactly equals 12*flat (tie at the min) -> amount = flat.
