@@ -277,7 +277,9 @@ def _support_off_gross_earnings(spm_unit, period, parameters):
     """
     person = spm_unit.members
     paid = max_(_monthly_exact_f64(person, "child_support_expense", period), 0)
-    comes_off = np.any(paid) and _support_comes_off(spm_unit, period, parameters)
+    if not np.any(paid):
+        return spm_unit.sum(np.zeros_like(paid))
+    comes_off = _support_comes_off(spm_unit, period, parameters)
     if not np.any(comes_off):
         return spm_unit.sum(np.zeros_like(paid))
     is_adult = ~_is_child_in_unit(person, period, parameters)
