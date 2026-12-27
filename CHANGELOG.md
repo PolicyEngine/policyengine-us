@@ -1,3 +1,10 @@
+## [2.286.19] - 2026-12-27
+
+### Fixed
+
+- Rhode Island unemployment claimants whose second-highest quarter of wages isn't entered are paid again instead of getting $0, at the lowest weekly rate that fits the wages entered. A negative entry now counts as not entered, and an entered zero still counts as zero. Without the entry the amount is an estimate, usually below the law. In the largest cases found, a family with children gets $702 a year too much, and a couple with children who both claim, with the first claimant's entry missing, ends $1,580 a year further from the law than before. Entering `ri_ui_second_high_quarter_wages` settles both.
+
+
 ## [2.286.18] - 2026-12-27
 
 ### Fixed
