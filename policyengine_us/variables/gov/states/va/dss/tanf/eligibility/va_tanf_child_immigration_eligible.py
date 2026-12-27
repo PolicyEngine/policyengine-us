@@ -21,45 +21,16 @@ class va_tanf_child_immigration_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.VA
     documentation = (
-        "Uses annual immigration status and years since US entry. For a child "
-        "without parent links, a parent in the same SPM unit who reports a "
-        "child in own_children_in_household, is_mother or is_father stands in. "
-        "Otherwise someone who served counts as the parent behind a blank link "
-        "only if another entry points to them. That can be a marital unit with "
-        "a parent whom the child names and lives with, or "
-        "own_children_in_household. That number counts when it covers everyone "
-        "at home who can be the reported child and doesn't name the parent "
-        "already. Those are people with a blank link who are at least 12 years "
-        "younger than the parent, and the spouse's children: people who name "
-        "the spouse, or who have a blank link and are at least 12 years younger "
-        "than the spouse. The spouse is the other member of an entered marital "
-        "unit or, without one, the adult whom the model pairs with the parent on "
-        "a return. The spouse's children don't count for a child who "
-        "names the spouse too. For a child in another SPM unit, everyone "
-        "younger in the parent's own unit counts, except someone who names the "
-        "same parent as the parent does. The spouse in an entered marital unit "
-        "never counts. Someone whom the links show as the child's grandparent, "
-        "aunt or uncle is no parent. Living with the child or claiming the "
-        "child, at home or from another home, isn't enough, because "
-        "grandparents, uncles and siblings do that too. To settle it, enter the "
-        "child's link to a mother or father who served. When a veteran or "
-        "service member is another relative, enter both parent links, with a "
-        "number nobody else in the simulation has for an absent parent. Do so "
-        "above all when the veteran reports a stepchild who is older or less "
-        "than 12 years younger, or whose links name two other people: the model "
-        "can take another child for the reported one. "
-        "A link counts at any age. For the spouse of "
-        "a named parent, enter the couple's marital unit, under a name that "
-        "neither of them has. Without it the model can't tell a couple from a "
-        "parent and an adult child, or from siblings. Zero "
-        "own_children_in_household counts as no information, whether entered "
-        "or not. A link to a parent in another home counts when exactly one "
-        "person in the simulation has that person id. A parent outside Virginia "
-        "also needs a home that shares no person id with the child's home, so "
-        "give everyone in the simulation a different one. Supply monthly "
-        "eligibility for midyear status changes or other known determinations. "
-        "Supply overrides for every person in the simulation for the month, "
-        "including other assistance units."
+        "Uses annual status and years since entry, including earlier exempt "
+        "statuses for permanent residents. A parent link can reach a parent "
+        "in another home with a unique ID. Across states the homes must share "
+        "no IDs. An entered marital unit can fill a blank link beside a "
+        "co-resident parent unless the links show another close relative. "
+        "Without links, retain the SPM unit parent rule and also count a "
+        "co-resident head or spouse in the same SPM unit for a related tax "
+        "dependent under 18 at least 12 years younger, unless grandparent "
+        "care is indicated. Enter both parent links to distinguish relatives. "
+        "Supply monthly overrides for everyone for known determinations."
     )
     # PDF pages 28-30
     reference = (
@@ -191,9 +162,7 @@ def _homes_share_an_id(person, ids, other):
 
 
 def _open_link_parent_served(person, year, served):
-    # A blank link means an unknown parent. Someone who served stands in only
-    # when an entry points to them. Living with the child or claiming the child
-    # doesn't, because other relatives do that too.
+    # Keep the existing SPM unit rule for children with no links.
     first, second = person("parent_1_id", year), person("parent_2_id", year)
     open_link = (first == 0) | (second == 0) | (first == second)
     linked = linked_child_count(person, year)
@@ -204,72 +173,49 @@ def _open_link_parent_served(person, year, served):
     # For a child without links, such a parent in the SPM unit stands in.
     in_unit = parent & _in_virginia(person, year)
     inferred = ~has_parent_ids(person, year) & (person.spm_unit.sum(in_unit) > in_unit)
-    # Otherwise the number of children the parent reports has to cover everyone
-    # at home who can be one of them. If it doesn't, the reported child can be
-    # the named parent, a cousin or a stepchild.
-    # Counted apart: those who can be the parent's own children, those who can be
-    # the spouse's, and anyone else younger in the parent's SPM unit.
+    # Core groups everyone into a single "tax_unit" when no return is
+    # supplied. The YAML builder does not retain the original situation.
+    situation = getattr(person.simulation, "situation_input", None)
+    returns = person.tax_unit.reference_entity.ids
+    if situation is not None:
+        has_return = bool(situation.get("tax_units"))
+    else:
+        has_return = not (len(returns) == 1 and returns[0] == "tax_unit")
+    age = person("age", year)
+    dependent = (
+        has_return
+        & ~has_parent_ids(person, year)
+        & person("is_tax_unit_dependent", year)
+        & (age < 18)
+        & person("is_related_to_head_or_spouse", year)
+        & ~person("is_grandparent_raising_grandchild", year)
+    )
+    filer = (
+        served
+        & person("is_tax_unit_head_or_spouse", year)
+        & ~person("is_tax_unit_dependent", year)
+        & ~person("is_grandparent_raising_grandchild", year)
+    )
+    unit = person.spm_unit.reference_entity.members_entity_id
+    home = person.household.reference_entity.members_entity_id
+    for member in group_member_indices(person.tax_unit):
+        inferred |= (
+            dependent
+            & (member >= 0)
+            & filer[member]
+            & (unit[member] == unit)
+            & (home[member] == home)
+            & (age[member] - age >= _MIN_PARENT_AGE_GAP)
+        )
+
+    # Only an entered couple can identify the spouse of a named parent.
     couple = _entered_couple(person, year)
     own_index = np.arange(person.count)
-    spouse = person("ssi_co_resident_spouse_index", year)
+    named = np.maximum(*co_resident_parent_indices(person, year))
     for member in group_member_indices(person.marital_unit):
-        # The spouse in an entered marital unit can live elsewhere.
-        spouse = where(couple & (member != own_index) & (member >= 0), member, spouse)
-    ids = person("person_id", year)
-    home = person.household.reference_entity.members_entity_id
-    named_first, named_second = co_resident_parent_indices(person, year)
-
-    def names(child, parent):
-        # A link that nobody at home has can name a parent who lives elsewhere.
-        away = home[child] != home[parent]
-        named = np.zeros(len(child), dtype=bool)
-        for link, slot in ((first, named_first), (second, named_second)):
-            number = (link[child] != 0) & (link[child] == ids[parent])
-            named |= (slot[child] == parent) | (away & (slot[child] < 0) & number)
-        return (child >= 0) & (parent >= 0) & named
-
-    age = person("age", year)
-    unit = person.spm_unit.reference_entity.members_entity_id
-    parents = np.flatnonzero(parent)
-    partner = spouse[parents]
-    own_children, step_children, others = np.zeros((3, person.count), dtype=int)
-    for members in household_member_indices(person):
-        member = members[parents]
-        listed = (member == parents) | names(member, parents)
-        possible = (member >= 0) & ~listed & ~(couple[parents] & (member == partner))
-        own = open_link[member] & _can_be_parent(person, year, parents, member)
-        step = names(member, partner) | (
-            open_link[member] & _can_be_parent(person, year, partner, member)
-        )
-        younger = (unit[member] == unit[parents]) & (age[member] < age[parents])
-        sibling = _share_a_parent(person, year, member, parents)
-        own_children[parents] += possible & own
-        step_children[parents] += possible & ~own & step
-        others[parents] += possible & ~own & ~step & younger & ~sibling
-    unlinked_children = person("own_children_in_household", year) - linked
-    for member in household_member_indices(person):
-        # The spouse's children don't matter for a child who names the spouse
-        # too, and others in the parent's SPM unit only for a child outside it.
-        needed = (
-            own_children[member]
-            + where(names(own_index, spouse[member]), 0, step_children[member])
-            + where(unit[member] == unit, 0, others[member])
-        )
-        settled = parent[member] & (unlinked_children[member] >= needed)
-        child = np.flatnonzero(settled & open_link)
-        inferred[child] |= _can_be_parent(person, year, member[child], child)
-    # Beside a parent the child names at home, that parent's spouse stands in,
-    # unless the links account for every child the spouse reports. An entered
-    # marital unit has to show the couple: anyone else can be the named parent's
-    # own parent or sibling.
-    filer = served & person("is_tax_unit_head_or_spouse", year)
-    stand_in = filer & ~(person("is_parent", year) & ~unlinked)
-    named = np.maximum(named_first, named_second)
-    for member in group_member_indices(person.marital_unit):
-        # The named parent's spouse, on the child's row.
         partner = where(couple & (member != own_index), member, -1)
         partner = where(named >= 0, partner[named], -1)
-        inferred |= (stand_in & couple)[partner] & _can_be_parent(person, year, partner)
+        inferred |= served[partner] & _can_be_parent(person, year, partner)
     return open_link & inferred
 
 
@@ -283,17 +229,9 @@ def _share_a_parent(person, year, one, other):
     return shared
 
 
-def _can_be_parent(person, year, candidate, child=None):
-    """Whether nothing rules out the person at each candidate row as a parent.
-
-    The child is each row's own person unless other rows are given. Two people
-    who name the same parent are siblings. A parent or sibling of someone whom
-    the child names at home is the child's grandparent, aunt or uncle. The model
-    also doesn't take someone less than 12 years older than the child for a
-    parent. That gap is an assumption, and a parent link counts at any age.
-    """
-    if child is None:
-        child = np.arange(person.count)
+def _can_be_parent(person, year, candidate):
+    # Rule out a sibling, grandparent, aunt or uncle.
+    child = np.arange(person.count)
     relative = _share_a_parent(person, year, child, candidate)
     slots = co_resident_parent_indices(person, year)
     for slot in slots:
@@ -301,9 +239,7 @@ def _can_be_parent(person, year, candidate, child=None):
         above = np.any([other[named] == candidate for other in slots], axis=0)
         beside = _share_a_parent(person, year, named, candidate)
         relative |= (named >= 0) & (named != candidate) & (above | beside)
-    age = person("age", year)
-    older = age[candidate] - age[child] >= _MIN_PARENT_AGE_GAP
-    return (candidate >= 0) & (child >= 0) & older & ~relative
+    return (candidate >= 0) & ~relative
 
 
 def _entered_couple(person, year):
