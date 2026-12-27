@@ -165,3 +165,117 @@
     az_tanf_countable_income: 100
     az_tanf_income_eligible: {"2026-10": true, "2026-11": false, "2026-12": true}
     az_tanf: {"2026-10": 104, "2026-11": 0, "2026-12": 104}
+
+- name: Support on the aunt reduces the niece's grant in either application
+  period: 2026-07
+  input: &support_case
+    people:
+      aunt: &payee
+        age: {2026: 34}
+        pre_subsidy_rent: {2026: 7200}
+        child_support_received: {2026: 3600}
+      niece: &applicant
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {"2026-07": true}
+        az_tanf_kinship_foster_child: {"2026-08": true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output: &support_result
+    # $300 exceeds the one-child standard of $204.30.
+    az_tanf_countable_income: {"2026-07": 300, "2026-08": 300}
+    az_tanf: {"2026-07": 0, "2026-08": 0}
+
+- name: Support on the niece counts once in either application
+  period: 2026-07
+  input:
+    <<: *support_case
+    people:
+      aunt: &nonpayee {<<: *payee, child_support_received: {2026: 0}}
+      niece: {<<: *applicant, child_support_received: {2026: 3600}}
+  output: *support_result
+
+- name: A hundred dollars of monthly support leaves a whole-dollar grant
+  period: 2026-07
+  input:
+    <<: *support_case
+    people:
+      aunt: {<<: *payee, child_support_received: {2026: 1200}}
+      niece: *applicant
+  output:
+    az_tanf: 104
+
+- name: Support on an aunt with another child retains the family calculation
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input: &three
+    people:
+      aunt: {<<: *payee, own_children_in_household: {2026: 1}}
+      niece: *applicant
+      own: {age: {2026: 6}}
+    tax_units: {tax: {members: [aunt, niece, own]}}
+    spm_units: {unit: {members: [aunt, niece, own]}}
+    households: {home: {members: [aunt, niece, own], state_code: {2026: AZ}}}
+  output:
+    # $347.10 − $300 for the three-person family.
+    az_tanf: {"2026-07": 47.10, "2026-08": 47.10}
+
+- name: Support assigned to the aunt's child leaves the niece's grant intact
+  period: 2026-07
+  input:
+    <<: *three
+    people:
+      aunt: {<<: *nonpayee, own_children_in_household: {2026: 1}}
+      niece: *applicant
+      own: {age: {2026: 6}, child_support_received: {2026: 3600}}
+  output:
+    az_tanf: 204
+
+- name: Only the teenage mother needs care to work
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input: &sisters
+    people:
+      older: {age: {2026: 25}}
+      teen: &teen
+        age: {2026: 17}
+        employment_income_before_lsr: {2026: 5100}
+        az_tanf_child_only_applicant: {"2026-07": true, "2026-08": true}
+      baby: &baby
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        az_tanf_child_only_applicant: {"2026-07": true, "2026-08": true}
+    tax_units: {tax: {members: [older, teen, baby]}}
+    spm_units: {unit: {members: [older, teen, baby], childcare_expenses: {2026: 2400}}}
+    households: {home: {members: [older, teen, baby], state_code: {2026: AZ}}}
+  output:
+    # $173.691 − ($234.50 − $200) = $139.191 before flooring.
+    az_tanf_payment_standard: 173.69
+    az_tanf_countable_income: 34.50
+    az_tanf: 139
+
+- name: Both sisters work and the bill cannot be allocated
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *sisters
+    people:
+      older: {age: {2026: 25}, employment_income_before_lsr: {2026: 2400}}
+      teen: *teen
+      baby: *baby
+  output:
+    # $218.673 − ($234.50 + $77 − $200) = $107.173.
+    az_tanf: 107.17
+
+- name: One month of overlapping work affects the whole year
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *sisters
+    people:
+      older: {age: {2026: 25}, tanf_gross_earned_income: {"2026-08": 200}}
+      teen: {<<: *teen, tanf_gross_earned_income: {"2026-08": 425}}
+      baby: *baby
+  output:
+    # July still uses three people's needs, $218.673 − $34.50.
+    az_tanf: {"2026-07": 184.17, "2026-08": 107.17}

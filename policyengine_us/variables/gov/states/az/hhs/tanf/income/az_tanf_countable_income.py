@@ -25,10 +25,10 @@ class az_tanf_kinship_foster_child(Variable):
         return person.filled_array(False)
 
 
-class az_tanf_child_only_payment_member(Variable):
+class az_tanf_qualifying_applicant(Variable):
     value_type = bool
     entity = Person
-    label = "Child included in an Arizona TANF child-only grant"
+    label = "Qualifying Arizona TANF child-only applicant"
     definition_period = MONTH
     reference = "https://www.azleg.gov/ars/46/00292.htm"
 
@@ -40,6 +40,78 @@ class az_tanf_child_only_payment_member(Variable):
             )
             & person("az_tanf_dependent_child", period)
             & person("az_tanf_immigration_eligible", period)
+        )
+
+
+class az_tanf_unallocated_care(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Arizona TANF care expenses could support more than one worker or student"
+    definition_period = YEAR
+    reference = "https://www.azleg.gov/ars/46/00292.htm"
+
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        conflict = spm_unit.filled_array(False, dtype=bool)
+        # Annual care bills do not identify whose work or study required care.
+        for month in period.get_subperiods(MONTH):
+            children = person("az_tanf_qualifying_applicant", month)
+            if not np.any(children):
+                continue
+            net = person("az_tanf_earned_income_after_disregard_person", month)
+            other = ~children & (
+                (person("tanf_gross_earned_income", month) > 0)
+                | person("is_full_time_college_student", period)
+            )
+            conflict |= (
+                spm_unit.any(children & (net > 0))
+                & spm_unit.any(other)
+                & (spm_unit("az_tanf_dependent_care_deduction", month) > 0)
+            )
+        return conflict
+
+
+class az_tanf_child_only_application(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Apply Arizona TANF child-only rules"
+    definition_period = MONTH
+    reference = "https://www.azleg.gov/ars/46/00292.htm"
+
+    def formula_1997_08_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        marked = person("az_tanf_child_only_applicant", period) | person(
+            "az_tanf_kinship_foster_child", period
+        )
+        applies = spm_unit.any(marked)
+        if not np.any(applies):
+            return applies
+        children = person("az_tanf_qualifying_applicant", period)
+        minor = person("is_child", period.this_year) | person(
+            "az_tanf_dependent_child", period
+        )
+        support = person("child_support_received", period.this_year)
+        # An adult payee does not identify which child the support belongs to.
+        ambiguous = spm_unit.any(~minor & (support > 0)) & spm_unit.any(
+            minor & ~children
+        )
+        return (
+            applies
+            & ~ambiguous
+            & ~spm_unit("az_tanf_unallocated_care", period.this_year)
+        )
+
+
+class az_tanf_child_only_payment_member(Variable):
+    value_type = bool
+    entity = Person
+    label = "Child included in an Arizona TANF child-only grant"
+    definition_period = MONTH
+    reference = "https://www.azleg.gov/ars/46/00292.htm"
+
+    def formula_1997_08_01(person, period, parameters):
+        return person("az_tanf_qualifying_applicant", period) & person.spm_unit(
+            "az_tanf_child_only_application", period
         )
 
 
@@ -58,7 +130,10 @@ class az_tanf_countable_income(Variable):
         unearned = person("tanf_gross_unearned_income", period)
         counted = where(
             spm_unit.any(children),
-            spm_unit.sum(unearned * children),
+            # Support paid to the relative belongs to the applicant children.
+            spm_unit.sum(
+                where(children, unearned, person("child_support_received", period))
+            ),
             spm_unit.sum(unearned),
         )
         return spm_unit("az_tanf_countable_earned_income", period) + counted

@@ -205,3 +205,28 @@
   output:
     az_tanf_income_eligible: false
     az_tanf: 0
+
+- name: A pension exactly at the two-person relative limit qualifies
+  period: 2026-07
+  input: &pension_case
+    people:
+      aunt: {age: {2026: 40}, pension_income: {2026: 28132}}
+      niece: &pension_child {age: {2026: 8}, az_tanf_child_only_applicant: {"2026-07": true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # $21,640 × 130% = $28,132. Floor($204.30 × 63%) = $128.
+    az_tanf_income_eligible: true
+    az_tanf: 128
+
+- name: A pension one dollar above the relative limit fails
+  period: 2026-07
+  input:
+    <<: *pension_case
+    people:
+      aunt: {age: {2026: 40}, pension_income: {2026: 28133}}
+      niece: *pension_child
+  output:
+    az_tanf_income_eligible: false
+    az_tanf: 0
