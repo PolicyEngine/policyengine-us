@@ -278,3 +278,19 @@
   output:
     # $1,200.60 entered, not the $1,001.20 the sources add to, drops to $1,200.
     snap_earned_income: 1_200
+
+- name: Ohio adds rounded sources when an entered total is within half a cent of them.
+  period: 2026-01
+  input:
+    age: 30
+    employment_income: 6_000
+    farm_operations_income: 6_000.04
+    weekly_hours_worked_before_lsr: 40
+    snap_earned_income_person: 1_000
+    state_code: OH
+  output:
+    # $500 of wages and $500.0033 of farm profit drop to $500 each, so $1,000.
+    snap_earned_income: 1_000
+    # $1,000 - $200 earned income deduction - $209 standard deduction = $591.
+    # 30% of $591 is $177.30, rounded up to $178; $298 - $178 = $120.
+    snap: 120
