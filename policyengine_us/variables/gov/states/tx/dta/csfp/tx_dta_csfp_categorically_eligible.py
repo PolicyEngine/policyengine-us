@@ -10,8 +10,8 @@ class tx_dta_csfp_categorically_eligible(Variable):
     reference = (
         # PDF page 5: Revision Notice No. 25-01, initially released March 7, 2025
         "https://squaremeals.org/Portals/8/FND%20Forms/Program%20Handbooks/CSFP%20Handbook%20-%20Revision%2026-01_260410.pdf?ver=3FT7pEksLo-VsT-2nikPsA%3d%3d#page=5",
-        # PDF pages 14-15
-        "https://squaremeals.org/Portals/8/FND%20Forms/Program%20Handbooks/CSFP_Section_3_Managing_Program_V700_260410.pdf?ver=hmAK7EiGlUy3lzXNdvcXMQ%3D%3D#page=14",
+        # PDF pages 13-14
+        "https://squaremeals.org/Portals/8/FND%20Forms/Program%20Handbooks/CSFP_Section_3_Managing_Program_V700_260410.pdf?ver=hmAK7EiGlUy3lzXNdvcXMQ%3D%3D#page=13",
         "https://www.ecfr.gov/current/title-7/section-247.9#p-247.9(b)",
     )
 
