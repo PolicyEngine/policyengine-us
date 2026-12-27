@@ -25,5 +25,6 @@ class in_eap_possible_exchange_student(Variable):
         college = person("is_full_time_college_student", period) & ~person(
             "is_tax_unit_dependent", period
         )
-        # If anyone else shares the SPM unit, the student looks like a relative too.
+        # With anyone but other such students in the SPM unit, the student looks like a
+        # relative too.
         return person.spm_unit.all(noncitizen & (secondary | college))

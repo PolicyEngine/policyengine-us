@@ -5,7 +5,7 @@ class in_eap_excluded_in_month(Variable):
     value_type = bool
     entity = Person
     definition_period = MONTH
-    label = "Foster child or adult in a facility this month for Indiana EAP"
+    label = "In a group home, foster child or adult in a facility this month for Indiana EAP"
     defined_for = StateCode.IN
     reference = (
         # Section 3.3 (pages 20-21).
@@ -19,13 +19,14 @@ class in_eap_excluded_in_month(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states["in"].ihcda.eap.eligibility
         adult = person("age", period.this_year) >= p.adult_age
-        # Section 3.3 leaves out foster children, and adults who live in a correctional
-        # facility, a hospital, a nursing home or a group home.
+        # Section 3.3 leaves out persons of any age who live in a group home, foster
+        # children, and adults in a correctional facility, a hospital or a nursing home.
+        group_home = person("is_in_residential_care_facility", period)
         facilities = [
             "is_incarcerated",
             "is_in_medicaid_facility",
-            "is_in_residential_care_facility",
             "ssi_lives_in_medical_treatment_facility",
         ]
         in_facility = add(person, period, facilities) > 0
-        return where(adult, in_facility, person("is_in_foster_care", period))
+        foster_child = person("is_in_foster_care", period)
+        return group_home | where(adult, in_facility, foster_child)

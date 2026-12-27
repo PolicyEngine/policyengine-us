@@ -18,15 +18,14 @@ class in_eap_excluded_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states["in"].ihcda.eap.eligibility
-        adult = person("age", period) >= p.adult_age
-        # Section 3.3 leaves out foster children, and adults who live in a facility and
-        # are "out of the household for three (3) months or longer". The month of the
+        # Section 3.3 leaves out persons in group homes, foster children, and adults in a
+        # facility "out of the household for three (3) months or longer". The month of the
         # application is not an input, so only a full year settles it. Homes with a stay
         # or a placement for part of the year are in in_eap_separate_household.
         months = period.get_subperiods(MONTH)
         all_year = np.all(
             [person("in_eap_excluded_in_month", month) for month in months], axis=0
-        ) | (adult & person("in_out_of_home_care_facility", period))
+        ) | person("in_out_of_home_care_facility", period)
         # It also leaves out foreign exchange students.
         exchange_student = person("in_eap_possible_exchange_student", period)
         return (all_year | exchange_student) & p.exclusions_apply

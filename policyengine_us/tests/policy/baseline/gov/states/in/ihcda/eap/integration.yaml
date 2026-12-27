@@ -2333,3 +2333,91 @@
     in_eap_possible_exchange_student: [false, true, false, true, false, false, true, true, false, false, true, false, false, true, false, false, false]
     in_eap_separate_household: [false, false, false, false, true, true, true, true, true, true, true, false, false]
     in_eap: [200, 0, 200, 0, 200, 0, 0, 200, 0, 375, 0, 0, 0]
+
+- name: Case 39, PY2027 child who lives in a group home all year is not a household member.
+  # Section 3.3 (page 22) leaves out "persons residing in" group homes, whatever their age.
+  # Households 1 and 3: the parent and the roommate, $50,000, above $45,292 for two.
+  # Household 2 has the child at home: three people, within $55,950. $12,500 for three
+  # months is in the highest band: 2 + 3 + 1 = 6 points x $25 + $50 = $200.
+  # Household 4: the parent alone, $36,000, above $34,635 for one.
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 45
+        employment_income: 46_000
+      child1:
+        age: 16
+        is_in_residential_care_facility: true
+      roommate1:
+        age: 28
+        employment_income: 4_000
+      parent2:
+        age: 45
+        employment_income: 46_000
+      child2:
+        age: 16
+      roommate2:
+        age: 28
+        employment_income: 4_000
+      parent3:
+        age: 45
+        employment_income: 46_000
+      child3:
+        age: 16
+        in_out_of_home_care_facility: true
+      roommate3:
+        age: 28
+        employment_income: 4_000
+      parent4:
+        age: 45
+        employment_income: 36_000
+      child4:
+        age: 16
+        is_in_residential_care_facility: true
+    spm_units:
+      unit1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit1:
+        members: [roommate1]
+        heating_type: NATURAL_GAS
+      unit2:
+        members: [parent2, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+      unit3:
+        members: [parent3, child3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit3:
+        members: [roommate3]
+        heating_type: NATURAL_GAS
+      unit4:
+        members: [parent4, child4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [parent1, child1, roommate1]
+        state_code: IN
+      household2:
+        members: [parent2, child2, roommate2]
+        state_code: IN
+      household3:
+        members: [parent3, child3, roommate3]
+        state_code: IN
+      household4:
+        members: [parent4, child4]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, false, true, true, true, true, true, false, true, true, false]
+    in_eap: [0, 0, 200, 0, 0, 0, 0]

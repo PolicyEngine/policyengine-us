@@ -69,8 +69,8 @@ class in_eap_separate_household(Variable):
         student_home = spm_unit.household.any(student) & spm_unit.household.any(
             has_roommate | other_left_out | stipend_known
         )
-        # 4. A foster child or an adult in a facility for part of the year counts or not
-        # depending on the month of the application.
+        # 4. A foster child, or someone in a group home or another facility, for part of the
+        # year counts or not depending on the month of the application.
         part_year = any_month(person, period, ["in_eap_excluded_in_month"]) & counted
         part_year_home = spm_unit.household.any(part_year)
         return (
