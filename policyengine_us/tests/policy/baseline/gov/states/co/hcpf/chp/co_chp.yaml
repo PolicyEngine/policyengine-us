@@ -239,3 +239,438 @@
   output:
     co_chp_eligible: false
     co_chp: 0
+
+# HCPF's FY 2026-27 JBC hearing response, p. 109: Denver Health
+# and Kaiser Permanente do not collect CHP+ medical copays.
+- name: Denver Health and Kaiser waive all modeled copays in 2025
+  period: 2025
+  input:
+    state_code: [CO, CO]
+    age: [10, 10]
+    co_chp_copay_schedule: [DENVER_HEALTH, KAISER_PERMANENTE]
+    medicaid_income_level: [1.75, 1.75]
+    ambulance_expense: [300, 300]
+    er_visit_expense: [300, 300]
+    imaging_expense: [300, 300]
+    inpatient_expense: [300, 300]
+    lab_expense: [300, 300]
+    outpatient_expense: [300, 300]
+    physician_services_expense: [300, 300]
+    prescription_expense: [300, 300]
+    urgent_care_expense: [300, 300]
+  output:
+    co_chp: [2700, 2700]
+
+# Rocky Mountain's January 2025 handbook, pp. 21-22, lists copays
+# by the level on the member ID card.
+- name: Different CHP+ medical plans and copay levels in one calculation
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO]
+    age: [10, 10, 10, 10, 10, 10, 10]
+    co_chp_copay_schedule:
+      - UNKNOWN
+      - COLORADO_ACCESS
+      - DENVER_HEALTH
+      - KAISER_PERMANENTE
+      - ROCKY_MOUNTAIN_NO_COPAY
+      - ROCKY_MOUNTAIN_LOW_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    medicaid_income_level: [2.5, 2.5, 1.75, 1.75, 1.75, 1.75, 2.5]
+    ambulance_expense: [300, 300, 300, 300, 300, 300, 300]
+    er_visit_expense: [300, 300, 300, 300, 300, 300, 300]
+    imaging_expense: [300, 300, 300, 300, 300, 300, 300]
+    inpatient_expense: [300, 300, 300, 300, 300, 300, 300]
+    lab_expense: [300, 300, 300, 300, 300, 300, 300]
+    outpatient_expense: [300, 300, 300, 300, 300, 300, 300]
+    physician_services_expense: [300, 300, 300, 300, 300, 300, 300]
+    prescription_expense: [300, 300, 300, 300, 300, 300, 300]
+    urgent_care_expense: [300, 300, 300, 300, 300, 300, 300]
+  output:
+    # Standard/Colorado Access: $205; Rocky Mountain low: $4;
+    # Rocky Mountain high: $111.50 (mean generic/brand prescription copay).
+    co_chp: [2495, 2495, 2700, 2700, 2700, 2696, 2588.5]
+
+- name: Rocky Mountain high copay by individual covered service
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO]
+    age: [10, 10, 10, 10, 10, 10, 10, 10, 10]
+    co_chp_copay_schedule:
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    medicaid_income_level: [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5]
+    ambulance_expense: [300, 0, 0, 0, 0, 0, 0, 0, 0]
+    er_visit_expense: [0, 300, 0, 0, 0, 0, 0, 0, 0]
+    imaging_expense: [0, 0, 300, 0, 0, 0, 0, 0, 0]
+    inpatient_expense: [0, 0, 0, 300, 0, 0, 0, 0, 0]
+    lab_expense: [0, 0, 0, 0, 300, 0, 0, 0, 0]
+    outpatient_expense: [0, 0, 0, 0, 0, 300, 0, 0, 0]
+    physician_services_expense: [0, 0, 0, 0, 0, 0, 300, 0, 0]
+    prescription_expense: [0, 0, 0, 0, 0, 0, 0, 300, 0]
+    urgent_care_expense: [0, 0, 0, 0, 0, 0, 0, 0, 300]
+  output:
+    co_chp: [285, 270, 295, 280, 295, 295, 295, 293.5, 280]
+
+- name: Preserve pregnancy waiver and out-of-income-range behavior
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO]
+    co_chp_copay_schedule: [ROCKY_MOUNTAIN_HIGH_COPAY, DENVER_HEALTH, KAISER_PERMANENTE, ROCKY_MOUNTAIN_LOW_COPAY]
+    medicaid_income_level: [2.5, 3, 1.75, 1.75]
+    is_pregnant: [true, false, false, false]
+    er_visit_expense: [300, 300, 0, 2]
+  output:
+    co_chp: [300, 0, 0, 0]
+
+- name: Zero-copay plan respects the effective CHP+ income limit
+  period: 2026
+  input:
+    state_code: [CO, CO]
+    age: [10, 10]
+    is_medicaid_eligible: [false, false]
+    medicaid_income_level: [2.65, 2.66]
+    co_chp_copay_schedule: [DENVER_HEALTH, DENVER_HEALTH]
+    er_visit_expense: [300, 300]
+  output:
+    co_chp_eligible: [true, false]
+    co_chp: [300, 0]
+
+# RMHP January 2025 handbook, p. 21. Savings on two separate $300 visits are
+# $600 less the inpatient ($0/$0/$20) and emergency ($0/$3/$30) copays.
+- name: Rocky Mountain inpatient and ER copays in 2025
+  period: 2025
+  input:
+    state_code: [CO, CO, CO]
+    age: [10, 10, 10]
+    co_chp_copay_schedule: [ROCKY_MOUNTAIN_NO_COPAY, ROCKY_MOUNTAIN_LOW_COPAY, ROCKY_MOUNTAIN_HIGH_COPAY]
+    medicaid_income_level: [1.75, 1.75, 2.5]
+    inpatient_expense: [300, 300, 300]
+    er_visit_expense: [300, 300, 300]
+  output:
+    co_chp: [600, 597, 550]
+
+- name: Case 21, Denver Health waives all copays in 2023.
+  period: 2023
+  input:
+    state_code: CO
+    age: 10
+    co_chp_copay_schedule: DENVER_HEALTH
+    medicaid_income_level: 1.75
+    ambulance_expense: 300
+    er_visit_expense: 300
+    imaging_expense: 300
+    inpatient_expense: 300
+    lab_expense: 300
+    outpatient_expense: 300
+    physician_services_expense: 300
+    prescription_expense: 300
+    urgent_care_expense: 300
+  output:
+    # Denver Health's 2021 and 2024 handbooks give 9 x ($300 - $0).
+    co_chp: 2700
+
+- name: Case 22, Denver Health and Kaiser on January 1 of 2024.
+  period: 2024
+  input:
+    state_code: [CO, CO]
+    age: [10, 10]
+    co_chp_copay_schedule: [DENVER_HEALTH, KAISER_PERMANENTE]
+    medicaid_income_level: [1.75, 1.75]
+    ambulance_expense: [300, 300]
+    er_visit_expense: [300, 300]
+    imaging_expense: [300, 300]
+    inpatient_expense: [300, 300]
+    lab_expense: [300, 300]
+    outpatient_expense: [300, 300]
+    physician_services_expense: [300, 300]
+    prescription_expense: [300, 300]
+    urgent_care_expense: [300, 300]
+  output:
+    # Denver Health covers all $2,700. Kaiser's July waiver
+    # comes later, so deduct $15 + $30 + 4 x $5 + $20 + $6.50 + $20
+    # under 10 CCR 2505-3 section 320.1(C), averaging $3 and $10 for drugs.
+    co_chp: [2700, 2588.5]
+
+- name: Case 23, Rocky Mountain covers all nine services by level in 2024.
+  period: 2024
+  input:
+    state_code: [CO, CO, CO]
+    age: [10, 10, 10]
+    co_chp_copay_schedule: [ROCKY_MOUNTAIN_NO_COPAY, ROCKY_MOUNTAIN_LOW_COPAY, ROCKY_MOUNTAIN_HIGH_COPAY]
+    medicaid_income_level: [1.75, 1.75, 2.5]
+    ambulance_expense: [300, 300, 300]
+    er_visit_expense: [300, 300, 300]
+    imaging_expense: [300, 300, 300]
+    inpatient_expense: [300, 300, 300]
+    lab_expense: [300, 300, 300]
+    outpatient_expense: [300, 300, 300]
+    physician_services_expense: [300, 300, 300]
+    prescription_expense: [300, 300, 300]
+    urgent_care_expense: [300, 300, 300]
+  output:
+    # RMHP August 2023 handbook, pp. 18-20. From $2,700 subtract $0,
+    # $3 + $1, or $15 + $30 + 4 x $5 + $20 + ($3 + $10) / 2 + $20.
+    co_chp: [2700, 2696, 2588.5]
+
+- name: Case 24, Rocky Mountain ambulance and urgent care copays in 2025.
+  period: 2025
+  input:
+    state_code: [CO, CO, CO]
+    age: [10, 10, 10]
+    co_chp_copay_schedule: [ROCKY_MOUNTAIN_NO_COPAY, ROCKY_MOUNTAIN_LOW_COPAY, ROCKY_MOUNTAIN_HIGH_COPAY]
+    medicaid_income_level: [1.75, 1.75, 2.5]
+    ambulance_expense: [300, 300, 300]
+    urgent_care_expense: [300, 300, 300]
+  output:
+    # RMHP January 2025 handbook, p. 21. From $600 subtract $0,
+    # $0 + $1, or $15 + $20.
+    co_chp: [600, 599, 565]
+
+- name: Case 25, The statewide ceiling limits Rocky Mountain high copays at 100% FPL.
+  period: 2026
+  input:
+    state_code: CO
+    age: 10
+    co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+    medicaid_income_level: 1.0
+    ambulance_expense: 300
+    er_visit_expense: 300
+    imaging_expense: 300
+    inpatient_expense: 300
+    lab_expense: 300
+    outpatient_expense: 300
+    physician_services_expense: 300
+    prescription_expense: 300
+    urgent_care_expense: 300
+  output:
+    # 10 CCR 2505-3 section 320.1(A). $2,700 - $3 ER - $1 urgent care.
+    co_chp: 2696
+
+# Copayments are due "per office visit", "per generic prescription" and "per
+# brand name prescription" (10 CCR 2505-3 section 320.1). Rocky Mountain's
+# January 2025 handbook, pp. 21-22 and 82, charges $5 a visit, $3 a generic
+# and $10 a brand-name drug at the high level, each time.
+- name: Case 26, an entered total of copayments counts every visit and the type of drug.
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO]
+    age: [8, 8, 8, 8, 8, 8]
+    medicaid_income_level: [2.4, 2.4, 2.4, 2.4, 2.4, 2.4]
+    co_chp_copay_schedule:
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - COLORADO_ACCESS
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    prescription_expense: [100, 100, 0, 0, 100, 0]
+    physician_services_expense: [0, 0, 100, 100, 0, 100]
+    co_chp_copays_charged: [10, 3, 10, 20, -1, -1]
+  output:
+    # One brand-name drug: $100 - $10. One generic drug: $100 - $3.
+    # Two visits of $50: $100 - 2 x $5, or 2 x $10 with Colorado Access.
+    # Neighbors without a total keep one copayment: $6.50 (mean) and $5.
+    co_chp: [90, 97, 90, 80, 93.5, 95]
+
+- name: Case 27, an entered total covers waived copayments and stops at the income limit.
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    age: [8, 8, 8, 8, 8]
+    medicaid_income_level: [2.4, 2.4, 2.63, 2.7, 2.4]
+    co_chp_copay_schedule:
+      - COLORADO_ACCESS
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - COLORADO_ACCESS
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    physician_services_expense: [300, 0, 300, 300, 0]
+    inpatient_expense: [0, 300, 0, 0, 0]
+    er_visit_expense: [0, 300, 0, 0, 20]
+    co_chp_copays_charged: [0, 20, 10, 10, 30]
+  output:
+    # A preventive visit has no copayment (section 330.3): $300.
+    # An emergency visit that ends in a hospital stay has no emergency
+    # copayment (section 320.1(D)(1)(g)): $600 - $20.
+    # At 263% of the poverty line a visit with a $10 receipt: $300 - $10.
+    # Above 265% there is no CHP+. Savings don't go below zero.
+    co_chp: [300, 580, 290, 0, 0]
+
+# $21,640 x 1.56 = $33,758.40 for two people in 2026: the start of the $5
+# office-visit band (state plan section 8.2.3).
+- name: Case 28, an entered total at the exact start of a copayment band.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 33_758.40
+      child:
+        age: 8
+        physician_services_expense: 100
+        co_chp_copays_charged: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    families:
+      family:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      child_marital_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    people:
+      child:
+        co_chp_eligible: true
+        co_chp: 95
+
+- name: Case 29, a zero for a Medicaid child or an adult leaves scheduled savings unchanged.
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 30_000}
+      child: {age: 9, physician_services_expense: 168, co_chp_copays_charged: 0}
+      other_parent: {age: 36, employment_income: 51_936}
+      adult: {age: 19, physician_services_expense: 168, co_chp_copays_charged: 0}
+    families:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, adult]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, adult]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, adult]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other_parent]}
+      d: {members: [adult]}
+    households:
+      first: {members: [parent, child], state_code: CO}
+      second: {members: [other_parent, adult], state_code: CO}
+  output:
+    people:
+      # The statewide schedule takes $2 and $10 respectively from $168.
+      child: {is_medicaid_eligible: true, co_chp_eligible: false, co_chp: 166}
+      adult: {co_chp_eligible: false, co_chp: 158}
+
+- name: Case 30, leave out the total when $10 of $110 predates enrollment.
+  period: 2026
+  input:
+    state_code: CO
+    age: 9
+    medicaid_income_level: 2.4
+    physician_services_expense: 110
+  output:
+    # The scheduled $10 copayment leaves $100.
+    co_chp: 100
+
+- name: Case 31, enter zero when all $110 was covered preventive care.
+  period: 2026
+  input:
+    state_code: CO
+    age: 9
+    medicaid_income_level: 2.4
+    physician_services_expense: 110
+    co_chp_copays_charged: 0
+  output:
+    # Section 330.3 exempts preventive services.
+    co_chp: 110
+
+- name: Case 32, only one family enters both emergency copayments.
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 51_936}
+      child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 642
+        co_chp_copays_charged: 60
+      other_parent: {age: 36, employment_income: 51_936}
+      other_child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 642
+    families:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other_parent]}
+      d: {members: [other_child]}
+    households:
+      first: {members: [parent, child], state_code: CO}
+      second: {members: [other_parent, other_child], state_code: CO}
+  output:
+    people:
+      # Two $321 visits without admission cost $30 each: $642 - $60.
+      child: {co_chp: 582}
+      # Without a total the schedule takes $30 only once.
+      other_child: {co_chp: 612}
+
+- name: Case 33, only one family enters the inpatient copayment after emergency admission.
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 51_936}
+      child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 321
+        inpatient_expense: 710
+        co_chp_copays_charged: 20
+      other_parent: {age: 36, employment_income: 51_936}
+      other_child:
+        age: 9
+        co_chp_copay_schedule: ROCKY_MOUNTAIN_HIGH_COPAY
+        er_visit_expense: 321
+        inpatient_expense: 710
+    families:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other_parent]}
+      d: {members: [other_child]}
+    households:
+      first: {members: [parent, child], state_code: CO}
+      second: {members: [other_parent, other_child], state_code: CO}
+  output:
+    people:
+      # Section 320.1 waives the ER charge on admission: $321 + $710 - $20.
+      child: {co_chp: 1_011}
+      # Without a total the schedule also takes $30 for the ER.
+      other_child: {co_chp: 981}

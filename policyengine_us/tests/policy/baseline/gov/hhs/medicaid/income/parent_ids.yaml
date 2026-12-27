@@ -630,3 +630,58 @@
     medicaid_uses_non_filer_rules: [false, true, true, true]
     medicaid_household_size: [4, 2, 2, 1]
     medicaid_household_income: [98_000, 18_000, 18_000, 0]
+
+- name: Both parents live with the child but do not expect a joint return.
+  period: 2025
+  input: &joint_parents
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        own_children_in_household: 2
+        taxable_pension_income: 20_000
+      spouse: {person_id: 2, age: 44, own_children_in_household: 2}
+      student:
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 22
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+      child:
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      joint: &parents_return
+        members: [parent, spouse, student, child]
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    marital_units:
+      parents: {members: [parent, spouse]}
+      student: {members: [student]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, spouse, student, child], state_code: CA}
+  output:
+    # 20,000 < 31,500. Under 435.603(f)(2)(ii) and (f)(3), the child
+    # counts two parents plus self. The 22-year-old sibling is too old.
+    tax_unit_is_filer: false
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, false, true]
+    medicaid_household_size: [3, 3, 4, 3]
+
+- name: An expected joint return removes the both-parents exception.
+  period: 2025
+  input:
+    <<: *joint_parents
+    tax_units:
+      joint:
+        <<: *parents_return
+        medicaid_applicant_expects_to_file: true
+  output:
+    # Two parents plus both dependents under 435.603(f)(1)-(2).
+    tax_unit_is_filer: false
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, false, false]
+    medicaid_household_size: [4, 4, 4, 4]
