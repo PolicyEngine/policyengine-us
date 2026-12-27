@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_earned_income_person import (
+    counted_earned_sources,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
     is_calculated,
@@ -42,17 +45,23 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
         spm_unit.sum(round_snap_amount(counted_by_person, person_each_income)),
     )
     if np.any(each_income != KEEP_CENTS):
-        # Add what rounding each source changes, unless the person's total was
-        # entered directly. An entered total rounds once, as one amount.
-        sources = parameters(period).gov.usda.snap.income.sources.earned
-        calculated_total = add(person, period, sources) * countable
+        # Where a person has income from more than one earned source, each
+        # source rounds by itself. A total that isn't the sum of the sources
+        # was entered directly and rounds once, as one amount. So does a
+        # total from one source, which keeps an entered $500 at $500 when the
+        # wages it stands for come to $499.9967.
+        counted = counted_earned_sources(person, period, parameters)
+        calculated_total = sum(counted.values())
         change = 0
-        for source in sources:
-            amount = add(person, period, [source]) * countable * share
+        sources_with_income = 0
+        for amount in counted.values():
+            amount = amount * share
             change = change + (round_snap_amount(amount, person_each_income) - amount)
-        by_person = where(
-            is_calculated(person_total, calculated_total), by_person + change, by_person
+            sources_with_income = sources_with_income + (amount != 0)
+        rounds_each = is_calculated(person_total, calculated_total) & (
+            sources_with_income > 1
         )
+        by_person = where(rounds_each, by_person + change, by_person)
         by_person = round_snap_amount(by_person, person_each_income)
     total = spm_unit.sum(by_person) + counted_self_employment
     return max_(round_snap_amount(total, rounding.amount), 0)

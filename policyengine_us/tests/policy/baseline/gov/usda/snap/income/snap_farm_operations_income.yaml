@@ -41,7 +41,7 @@
     # $12,000 / 12 + max(-$6,000 / 12, 0) = $1,000.
     snap_earned_income: 1_000
 
-- name: A K-12 pupil and a federal work-study participant have excluded farm profit.
+- name: A K-12 pupil's farm profit is excluded and a work-study participant's counts.
   period: 2026-01
   input:
     people:
@@ -66,9 +66,9 @@
         members: [parent, pupil, student]
         state_code: KS
   output:
-    # Exclude both $1,000 and $500 per month, leaving $0.
-    snap_earned_income_person: [0, 0, 0]
-    snap_earned_income: 0
+    # The pupil's $1,000 a month is excluded. Work-study pay would be, but the
+    # student's own $500 a month of farm profit counts.
+    snap_earned_income_person: [0, 0, 500]
 
 - name: Texas prorates an ineligible noncitizen farmer's profit.
   period: 2026-01
@@ -241,3 +241,40 @@
     # $6,004.80 / 12 = $500.40 from each source. $500 + $500 = $1,000.
     # Together they are $1,000.80, which would round to $1,001.
     snap_earned_income: 1_000
+
+- name: A work-study participant's wages are excluded and their farm profit counts.
+  period: 2026-01
+  input:
+    age: 30
+    employment_income: 6_000
+    farm_operations_income: 18_000
+    is_federal_work_study_participant: true
+    state_code: KS
+  output:
+    # $6,000 / 12 of wages is excluded; $18,000 / 12 of farm profit counts.
+    snap_earned_income_person: 1_500
+    snap_earned_income: 1_500
+
+- name: Ohio rounds an entered total from one source once, as one amount.
+  period: 2026-01
+  input:
+    age: 30
+    employment_income: 5_999.96
+    weekly_hours_worked_before_lsr: 40
+    snap_earned_income_person: 500
+    state_code: OH
+  output:
+    # The wages come to $499.9967 a month, but the entered $500 stays $500.
+    snap_earned_income: 500
+
+- name: Ohio rounds an entered total that isn't the sum of its sources once.
+  period: 2026-01
+  input:
+    age: 30
+    employment_income: 6_007.20
+    farm_operations_income: 6_007.20
+    snap_earned_income_person: 1_200.60
+    state_code: OH
+  output:
+    # $1,200.60 entered, not the $1,001.20 the sources add to, drops to $1,200.
+    snap_earned_income: 1_200
