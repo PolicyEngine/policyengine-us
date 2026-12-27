@@ -151,6 +151,8 @@ class az_tanf_countable_income(Variable):
         support = annual_cents(person, "child_support_received", period.this_year) / (
             100 * MONTHS_IN_YEAR
         )
+        # Support entered on a different child stays with that child.
+        support = where(person("is_child", period.this_year) | person("az_tanf_dependent_child", period), 0, support)
         counted = where(
             spm_unit.any(children),
             # Support paid to the relative belongs to the applicant children.
