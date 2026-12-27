@@ -3,6 +3,10 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
 )
 
+# A modelling choice, not a rule of the manual: from this many years below the head's
+# age, someone whom no entry calls the spouse can be the head's grown child.
+GROWN_CHILD_AGE_GAP = 15
+
 
 class ca_tanf_has_other_adult(Variable):
     value_type = bool
@@ -15,7 +19,9 @@ class ca_tanf_has_other_adult(Variable):
         "unit (MPP 82-832.1(c)). So the maximum aid payment of such a unit is too "
         "high already. Its grant doesn't get an increase during the year. Parent ids "
         "name the parents. Without ids, the only adult or married couple in the "
-        "child's tax unit counts as the parents. Two unmarried parents need ids."
+        "child's tax unit counts as the parents. Two unmarried parents need ids. If "
+        "only their ages suggest a couple, someone at least 15 years younger than the "
+        "tax unit's head can be a grown child, so that unit counts another adult too."
     )
     definition_period = YEAR
     defined_for = StateCode.CA
@@ -57,7 +63,15 @@ class ca_tanf_has_other_adult(Variable):
         parent = parent | (presumed & oldest)
 
         spouse = person("ssi_co_resident_spouse_index", period)
-        married_to_parent = (spouse >= 0) & parent[spouse] & ~not_parent
+        # Someone much younger than the head can be a grown child instead of a spouse.
+        head = person("is_tax_unit_head", period)
+        years_below_head = where(head, age - age[spouse], age[spouse] - age)
+        can_be_grown_child = person.marital_unit(
+            "is_couple_inferred_from_ages", period
+        ) & (years_below_head >= GROWN_CHILD_AGE_GAP)
+        married_to_parent = (
+            (spouse >= 0) & parent[spouse] & ~not_parent & ~can_be_grown_child
+        )
         # Without a child, the unit is the pregnant person alone (MPP 82-836.1).
         belongs = where(
             person.spm_unit.any(child),

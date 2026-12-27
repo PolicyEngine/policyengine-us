@@ -127,10 +127,11 @@
       grandparent_alone: {members: [grandparent4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # Without marital units, roles or ids, the model takes the two adults of a tax unit
-    # for a married couple. So the third family gets the increase. An entry marks the
-    # last adult as a grandparent: $930 x 12 = $11,160.
-    ca_tanf_has_other_adult: [true, true, false, true]
-    ca_tanf: [14_100, 14_100, 14_163, 11_160]
+    # for a married couple. In the third family one is 23 years younger than the head,
+    # so they can also be a parent and a grown child, or a grandparent and a parent. An
+    # entry marks the last adult as a grandparent: $930 x 12 = $11,160.
+    ca_tanf_has_other_adult: [true, true, true, true]
+    ca_tanf: [14_100, 14_100, 14_100, 11_160]
 
 - name: Case 4, without a child the unit is the pregnant person alone.
   period: 2026
@@ -243,3 +244,106 @@
     ca_tanf_assistance_unit_size: [2, 2, 2, 2, 2]
     ca_tanf_has_other_adult: [true, false, true, false, false]
     ca_tanf: [12_468, 12_525, 12_468, 12_525, 12_525]
+
+- name: Case 7, without entries a much younger adult can be a grown child.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1}
+      child1: {age: 8, person_id: 2}
+      grown_child1: {age: 20, person_id: 3}
+      parent2: {age: 45, person_id: 4}
+      child2: {age: 8, person_id: 5}
+      adult2: {age: 30, person_id: 6}
+      parent3: {age: 45, person_id: 7}
+      child3: {age: 8, person_id: 8}
+      spouse3: {age: 31, person_id: 9}
+      mother4: {age: 25, person_id: 10}
+      child4: {age: 8, person_id: 11, parent_1_id: 10, parent_2_id: 12}
+      father4: {age: 45, person_id: 12}
+      grandparent5: {age: 58, person_id: 13}
+      parent5: {age: 35, person_id: 14}
+      child5: {age: 8, person_id: 15, parent_1_id: 14}
+    spm_units:
+      grown_child: {members: [parent1, child1, grown_child1], is_tanf_enrolled: true}
+      fifteen_years: {members: [parent2, child2, adult2], is_tanf_enrolled: true}
+      fourteen_years: {members: [parent3, child3, spouse3], is_tanf_enrolled: true}
+      both_parents_with_ids: {members: [mother4, child4, father4], is_tanf_enrolled: true}
+      one_parent_with_ids: {members: [grandparent5, parent5, child5], is_tanf_enrolled: true}
+    tax_units:
+      grown_child: {members: [parent1, child1, grown_child1]}
+      fifteen_years: {members: [parent2, child2, adult2]}
+      fourteen_years: {members: [parent3, child3, spouse3]}
+      both_parents_with_ids: {members: [mother4, child4, father4]}
+      one_parent_with_ids: {members: [grandparent5, parent5, child5]}
+    households:
+      grown_child: {members: [parent1, child1, grown_child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      fifteen_years: {members: [parent2, child2, adult2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      fourteen_years: {members: [parent3, child3, spouse3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      both_parents_with_ids: {members: [mother4, child4, father4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      one_parent_with_ids: {members: [grandparent5, parent5, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The entries don't say who the second adult is. From 15 years below the head's age,
+    # the unit keeps January's MAP: $1,175 x 12 = $14,100. A closer pair counts as a
+    # couple, and the fourth child's ids name both adults: $1,175 x 9 + $1,196 x 3 =
+    # $14,163. The last child's ids name the younger adult only. The older one can be the
+    # grandparent.
+    ca_tanf_has_other_adult: [true, true, false, false, true]
+    ca_tanf: [14_100, 14_100, 14_163, 14_163, 14_100]
+
+- name: Case 8, a marital unit shows a couple 20 years apart.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45}
+      child1: {age: 8}
+      spouse1: {age: 25}
+    spm_units:
+      couple: {members: [parent1, child1, spouse1], is_tanf_enrolled: true}
+    tax_units:
+      couple: {members: [parent1, child1, spouse1]}
+    marital_units:
+      couple: {members: [parent1, spouse1]}
+      child1: {members: [child1]}
+    households:
+      couple: {members: [parent1, child1, spouse1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_has_other_adult: false
+    ca_tanf: 14_163
+
+- name: Case 9, a tax role shows a couple 20 years apart.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45}
+      child1: {age: 8}
+      spouse1: {age: 25, is_tax_unit_spouse: true}
+    spm_units:
+      couple: {members: [parent1, child1, spouse1], is_tanf_enrolled: true}
+    tax_units:
+      couple: {members: [parent1, child1, spouse1]}
+    households:
+      couple: {members: [parent1, child1, spouse1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_has_other_adult: false
+    ca_tanf: 14_163
+
+- name: Case 10, an older adult beside a parent who is entered as the head.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true}
+      child1: {age: 8}
+      adult1: {age: 58}
+    spm_units:
+      family: {members: [parent1, child1, adult1], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: [parent1, child1, adult1]}
+    households:
+      family: {members: [parent1, child1, adult1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The adult of 58 isn't younger than the head, so the two count as a couple. They can
+    # also be a parent and a grandparent. A marital unit for each person, a tax role or
+    # ids that name the parent's own parent settle it.
+    ca_tanf_has_other_adult: false
+    ca_tanf: 14_163
