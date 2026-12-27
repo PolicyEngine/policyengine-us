@@ -322,7 +322,8 @@
     unemployment_insurance_insured_wages_since_prior_benefit_year: 3_590
   output:
     # The same entries as in the case before. 24 x 703 + 653 = 17,525 is paid, so
-    # 753 is left and the law pays 703 for the week.
+    # 753 is left and the law pays 703 for the week. The model still pays this year's
+    # 721, an older gap (PolicyEngine/policyengine-us#12887).
     ct_ui_meets_requalifying_test: true
     ct_ui: 703
 

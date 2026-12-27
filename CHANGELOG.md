@@ -1,3 +1,74 @@
+## [2.284.8] - 2026-12-26
+
+### Changed
+
+- End the bounded reforms in the ACA contribution percentage tests on 2099-12-31, so the tests no longer depend on policyengine-core ending a reform on 2100-12-31, which means no end date from its next release.
+
+
+## [2.284.7] - 2026-12-26
+
+### Fixed
+
+- Use Ohio's FY2026 HEAP payment coefficients from 2026. They come from Ohio's matrix workbook at the federal LIHEAP Clearinghouse, marked DRAFT, dated October 22, 2025 and last saved February 20, 2026; no final matrix was found. Keep the same PIPP Plus reduction for every fuel, 75% of the central non-targeted payment. Table 2A and the main heating source guidance disagree for targeted oil, kerosene, coal and wood households. Apply Ohio's 2026-2027 income limits for households of eight or more and project limits from 2028 onward using same-year state median income. Use state median income for payment rows from nine people in 2026 and eight people from 2027. In 2028 an eight-person Franklin County gas household earning $98,000 without targeting or PIPP Plus receives $196 instead of $0.
+
+
+## [2.284.6] - 2026-12-26
+
+### Changed
+
+- Clarified that Ohio households should report PIPP Plus enrollment only for the utility that supplies their main heat. Enrollment for electricity alone does not reduce HEAP payments for a gas-heated home.
+
+
+## [2.284.5] - 2026-12-26
+
+### Fixed
+
+- Restored the check of Montana TANF's required work hours for January 2008 through June 2009, which stopped with an error unless the eligible children were entered.
+
+
+## [2.284.4] - 2026-12-26
+
+### Fixed
+
+- Corrected the Florida School Readiness parent copayment and subsidy for families whose income is at or within a few cents of 150% of the federal poverty guideline or the state median income limits, and for enrolled families just above 55% of state median income. The 2026-27 state median income now applies from July 1, 2026, when that year's fee schedule starts.
+
+
+## [2.284.3] - 2026-12-26
+
+### Fixed
+
+- Correct Kentucky and Louisiana unemployment insurance eligibility near base-period wage thresholds by comparing whole cents.
+
+
+## [2.284.2] - 2026-12-26
+
+### Fixed
+
+- Stop Alabama's 2021 federal income tax deduction from subtracting a recomputed earned income credit at or above the income where the IRS ends the credit.
+
+
+## [2.284.1] - 2026-12-26
+
+### Fixed
+
+- Exclude pay for work while incarcerated, including work release, from EITC earned income when reported.
+- Exclude reported nonpassive rental real estate income and losses from the EITC investment income test.
+
+
+## [2.284.0] - 2026-12-26
+
+### Added
+
+- Add South Dakota Child Care Assistance hourly rate ceilings for the schedules effective June 2016, June 2018, July 2020, and July 2022.
+
+
+## [2.283.3] - 2026-12-26
+
+### Fixed
+
+- From 2027, Colorado's Old Age Pension and state supplement no longer count a spouse or parent as on Medicaid in the months before a first application, unless current coverage or an earlier renewal is entered.
+
+
 ## [2.283.2] - 2026-12-26
 
 ### Fixed

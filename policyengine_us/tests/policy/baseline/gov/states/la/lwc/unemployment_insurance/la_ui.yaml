@@ -151,3 +151,49 @@
     # Before August, 275 - (270 - 50) = 55. The annual rule would pay 153.
     # Keep the existing zero until payment uses the claim rate too.
     la_ui: 0
+
+- name: Claim from last year with 11 full payments before, $275 left
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -151
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
+  output:
+    # The claim began on August 3, 2025, at 275 a week. 1,675 reaches 6 x 275 = 1,650.
+    # The year's maximum is 12 x 275 = 3,300, and 11 x 275 = 3,025 is paid. So the law
+    # pays the last 275. The model pays this year's 282
+    # (PolicyEngine/policyengine-us#12887).
+    la_ui_meets_requalifying_test: true
+    la_ui: 282
+
+- name: Claim from last year with 11 full payments and one of $274 before, $1 left
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -151
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
+  output:
+    # The same entries as in the case before. 11 x 275 + 274 = 3,299 is paid, so the law
+    # pays the last 1. No input holds what is left
+    # (PolicyEngine/policyengine-us#12887), so the model pays a full week.
+    la_ui_meets_requalifying_test: true
+    la_ui: 282
+
+- name: Base wages exactly one and a half times the high quarter
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 800.38
+    la_ui_base_period_wages: 1_200.57
+    weeks_unemployed: 10
+  output:
+    # The waiting week leaves 9 weeks at the $35 minimum.
+    la_ui: 315
