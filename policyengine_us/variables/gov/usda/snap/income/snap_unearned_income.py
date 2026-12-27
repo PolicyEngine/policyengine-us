@@ -12,6 +12,13 @@ from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person 
 )
 
 
+# The state cash aid that SNAP counts by the month: the state's yearly total in `tanf`,
+# and the variable with each month's payable grant before take-up.
+MONTHLY_GRANTS = {
+    "ca_tanf": "ca_tanf_payable_grant",
+}
+
+
 def unit_income(spm_unit, period, source):
     """The month's income from an SPM unit-level `source`."""
     amount = add(spm_unit, period, [source])
@@ -19,18 +26,29 @@ def unit_income(spm_unit, period, source):
         return amount
     # `tanf` is a yearly total, so `amount` is a twelfth of the year's grants. 7 CFR
     # 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
-    # Texas TANF limits and grants change in October, so count the month's own Texas
-    # grant. Other states keep the twelfth, and so do a year's total that was entered or
-    # that a reform changed, and a home where the entries leave open how income counts
-    # for Texas TANF in any month. A twelfth in some months and the month's own grant in
-    # the others would count too much or too little over the year.
+    # The grants in MONTHLY_GRANTS can change during the year, so count the month's own
+    # grant. Other states keep the twelfth, and so does a year's total that was entered
+    # or that a reform changed. A CalWORKs unit that counts an adult whom the manual
+    # leaves out keeps the twelfth too (see ca_tanf_has_other_adult), and so does a home
+    # where the entries leave open how income counts for Texas TANF in any month: a
+    # twelfth in some months and the month's own grant in the others would count too much
+    # or too little over the year.
     year = period.this_year
+    simulation = spm_unit.simulation
     if any(
-        has_input_for_period(spm_unit.simulation, total, year)
+        has_input_for_period(simulation, total, year)
         for total in ("tanf", "tanf_if_takes_up")
     ):
         return amount
     takes_up = spm_unit("takes_up_tanf_if_eligible", year)
+    for state_total, monthly_grant in MONTHLY_GRANTS.items():
+        if has_input_for_period(simulation, state_total, year):
+            continue
+        state_grants = add(spm_unit, year, [monthly_grant]) * takes_up
+        is_state_total = is_calculated(spm_unit("tanf", year), state_grants)
+        by_month = is_state_total & ~spm_unit("ca_tanf_has_other_adult", year)
+        amount = where(by_month, spm_unit(monthly_grant, period) * takes_up, amount)
+    # Texas TANF limits and grants change in October.
     texas_grants = add(spm_unit, year, ["tx_tanf"]) * takes_up
     is_texas_total = is_calculated(spm_unit("tanf", year), texas_grants)
     settled = ~any_month(spm_unit, year, ["tx_tanf_has_unsettled_income"])

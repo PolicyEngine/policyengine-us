@@ -36,9 +36,11 @@ def medicaid_income_eligible(
     This convention applies only to the MAGI Medicaid category and CHIP
     financial-criteria variables that call this helper. Non-MAGI pathways
     (the optional senior or disabled group and the medically needy group)
-    and other direct consumers of medicaid_income_level (state programs,
-    CHIP premiums, and the Basic Health Program) are unchanged and compare
-    the raw ratio against their limits; a follow-up issue tracks them.
+    and other direct consumers of medicaid_income_level (state programs and
+    CHIP premiums) are unchanged and compare the raw ratio against their
+    limits; a follow-up issue tracks them. The Basic Health Program compares
+    the raw ratio in Minnesota, and elsewhere only if it can't tell the income
+    of the tax family.
 
     States apply those standards through published monthly dollar tables.
     Missouri's MAGI Appendix A converts each FPL percentage to a monthly
