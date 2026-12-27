@@ -1,3 +1,10 @@
+## [2.286.35] - 2026-12-27
+
+### Fixed
+
+- Restore dependent care benefits excluded above New York's 2021 limit to state income and current-year earnings for the state, supplemental and New York City earned income credits. Preserve elected 2019 earnings and use the New York exclusion limit for the child and dependent care credit.
+
+
 ## [2.286.34] - 2026-12-27
 
 ### Fixed
