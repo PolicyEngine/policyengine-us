@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     is_child_in_own_unit,
+    young_family_is_split,
 )
 
 
@@ -20,13 +21,17 @@ class fl_tca_eligible(Variable):
         # pregnancy far enough along (section 414.095(5)). Somebody must also be
         # left to pay for: the only child may receive SSI, but not everybody.
         # A child without an adult in the SPM unit lives with somebody if an adult
-        # has another one in the household or a parent id names somebody there.
+        # has another one in the household or a parent id names somebody there. So does
+        # a young parent whose child has another SPM unit.
         # If everybody there receives SSI, nobody can get a grant.
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
         minor_child = members("fl_tca_minor_child", period)
         shares_unit = spm_unit("spm_unit_size", period.this_year) > 1
-        has_child = (shares_unit & spm_unit.any(minor_child)) | spm_unit.any(
+        shares_home = shares_unit | spm_unit.any(
+            young_family_is_split(members, period, parameters)
+        )
+        has_child = (shares_home & spm_unit.any(minor_child)) | spm_unit.any(
             is_child_in_own_unit(members, period, parameters)
         )
         pregnant = spm_unit.any(members("fl_tca_pregnancy_eligible", period) & in_unit)

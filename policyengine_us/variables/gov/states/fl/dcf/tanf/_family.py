@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_us.model_api import (
     add,
+    has_input_for_period,
     max_,
     min_,
     select,
@@ -9,10 +10,12 @@ from policyengine_us.model_api import (
 )
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
+    sum_monthly_averages,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -127,6 +130,56 @@ def is_child_in_own_unit(person, period, parameters):
     )
 
 
+def young_family_is_split(person, period, parameters):
+    """Whether a child and a parent have two SPM units, and a parent is under 19.
+
+    The model has one group for an SPM unit, so it can't put such a family together.
+    Then the Florida formulas apply only the age limits and leave nobody out. A child's
+    parent is whoever a parent id names. If the ids leave a parent open, anybody can be
+    who is at least ``YOUNGEST_PARENT_AGE`` years older, except a relative whom the ids
+    show. If everybody in the household receives SSI, nobody can get a grant (DCF
+    2220.0409). An entry of fl_tca_is_in_filing_unit settles who is in the group.
+    """
+    split = np.zeros(person.count, dtype=bool)
+    if has_input_for_period(person.simulation, "fl_tca_is_in_filing_unit", period):
+        return split
+    year = period.this_year
+    age = person("age", year)
+    limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.student
+    household = person.household
+    unit = person.spm_unit.reference_entity.members_entity_id
+    child = ~reached_age_limit(person, period, parameters)
+    youngest = household.min(np.where(child, age, np.inf))
+    can_be_young_parent = (age < limit) & (age - youngest >= YOUNGEST_PARENT_AGE)
+    rows = np.flatnonzero(
+        child
+        & (household.max(unit) != household.min(unit))
+        & household.any(can_be_young_parent)
+        & household.any(~gets_ssi(person, period))
+    )
+    if not rows.size:
+        return split
+
+    first, second = co_resident_parent_indices(person, period)
+    parent_open = (first[rows] < 0) | (second[rows] < 0)
+    in_other_unit = np.zeros(rows.size, dtype=bool)
+    is_young = np.zeros(rows.size, dtype=bool)
+    for member in household_member_indices(person):
+        member = member[rows]
+        at_home = member >= 0
+        named = at_home & ((member == first[rows]) | (member == second[rows]))
+        old_enough = at_home & (age[member] - age[rows] >= YOUNGEST_PARENT_AGE)
+        possible = named | (
+            parent_open & old_enough & ~is_other_relative(first, second, member, rows)
+        )
+        in_other_unit |= possible & (unit[member] != unit[rows])
+        is_young |= possible & old_enough & (age[member] < limit)
+    young_parent = split.copy()
+    split[rows] = in_other_unit
+    young_parent[rows] = is_young
+    return household.any(split) & household.any(young_parent)
+
+
 def can_live_with_own_parent(person, period):
     """Whether somebody in the SPM unit can be the person's own parent.
 
@@ -159,6 +212,28 @@ def ids_show_sibling(person, period, children):
     )
 
 
+def is_other_relative(first, second, people, children):
+    """Whether parent ids show each of ``people`` beside a parent of the child.
+
+    ``people`` and ``children`` are rows, -1 for nobody. ``first`` and ``second`` are
+    the rows of everybody's parents. That parent must be the person's own child,
+    parent, brother or sister, and no id of the child may name the person.
+    """
+
+    def parents_of(rows):
+        return [np.where(rows >= 0, slot[rows], -1) for slot in (first, second)]
+
+    def named(rows, others):
+        return np.any([(a >= 0) & (a == b) for a in rows for b in others], axis=0)
+
+    parents = parents_of(children)
+    grandparents = [row for parent in parents for row in parents_of(parent)]
+    relative = named(grandparents, [people]) | named(
+        parents + grandparents, parents_of(people)
+    )
+    return relative & ~named(parents, [people])
+
+
 def ids_show_other_relative(person, period, children):
     """Whether parent ids show a relative beside a parent of each of ``children``.
 
@@ -171,23 +246,11 @@ def ids_show_other_relative(person, period, children):
     if not np.any((first >= 0) | (second >= 0)):
         return np.zeros(person.count, dtype=bool)
     own_row = np.arange(person.count)
-
-    def parents_of(rows):
-        return [np.where(rows >= 0, slot[rows], -1) for slot in (first, second)]
-
-    def named(rows, others):
-        return np.any([(a >= 0) & (a == b) for a in rows for b in others], axis=0)
-
     relative_of_all = person.spm_unit.any(children)
     for child in group_member_indices(person.spm_unit):
         is_child = (child >= 0) & children[child]
-        parents = parents_of(child)
-        grandparents = [row for parent in parents for row in parents_of(parent)]
-        relative = named(grandparents, [own_row]) | named(
-            parents + grandparents, [first, second]
-        )
-        is_own = named(parents, [own_row])
-        relative_of_all &= ~is_child | (relative & ~is_own)
+        relative = is_other_relative(first, second, own_row, child)
+        relative_of_all &= ~is_child | relative
     return relative_of_all
 
 
@@ -225,7 +288,11 @@ def birthday_month_is_in_doubt(person, period, parameters, in_unit):
     else is a minor child, and an SSI recipient is still ``in_unit`` or one of several
     adults there whom no minor child's id names, the entries don't show who is in the
     child's family. Then the grant for a pregnancy stays as it is without the child.
+    If fl_tca_is_in_filing_unit is entered, it says who is in the family. A person without
+    an entry is then outside, so nobody is left to ask about.
     """
+    if has_input_for_period(person.simulation, "fl_tca_is_in_filing_unit", period):
+        return np.zeros(person.count, dtype=bool)
     spm_unit = person.spm_unit
     minor_child = person("fl_tca_minor_child", period)
     adult = in_unit & ~minor_child
@@ -247,8 +314,11 @@ def can_be_sibling_of_student_parent(person, period, parameters):
     A minor child in high school can be the parent of a smaller child on SSI. Then
     the only adult, who is less than ``YOUNGEST_PARENT_AGE`` years older, can be the
     other parent or the student's brother or sister. Nobody names or marks the adult.
-    It decides the grant if the support for the child on SSI is at least what that
-    child adds to the payment standard, and below the standard for the others.
+    It decides the grant if the income of the child on SSI, and the support for that
+    child, is at least what the people on SSI add to the payment standard. With less,
+    the grant without them is nearer to the right one in both families: a student parent
+    who lives with a relative gets the standard without shelter costs (rule
+    65A-4.220(2)(a)).
     """
     spm_unit = person.spm_unit
     age = person("age", period.this_year)
@@ -262,20 +332,21 @@ def can_be_sibling_of_student_parent(person, period, parameters):
     student_age = spm_unit.max(np.where(student_parent, age, -np.inf))
     adult = (
         ~minor_child
-        & ~receives_ssi
         & (spm_unit.sum(~minor_child) == 1)
         & ~person("is_parent", period.this_year)
         & (linked_child_count(person, period, minor_child) == 0)
         & (age - student_age < YOUNGEST_PARENT_AGE)
     )
 
-    # Support on a child is the child's own. On a payee, it is for the child on SSI if
-    # there is no other child.
+    # Income on a child is the child's own. Support on a payee is for the child on SSI
+    # if there is no other child.
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    income = sum_monthly_averages(person, period, "tanf_gross_unearned_income", sources)
     support = monthly_average(person, "child_support_received", period)
     child = minor_child & ~person("fl_tca_is_payee", period)
     only_ssi_children = ~spm_unit.any(child & ~receives_ssi)
-    ssi_child_support = spm_unit.sum(
-        support * where(child, receives_ssi, only_ssi_children)
+    ssi_child_income = spm_unit.sum(
+        where(child, income * receives_ssi, support * only_ssi_children)
     )
     group = spm_unit.reference_entity
     size = group.nb_persons()
@@ -285,8 +356,7 @@ def can_be_sibling_of_student_parent(person, period, parameters):
     return (
         spm_unit.any(adult)
         & spm_unit.any(child & receives_ssi)
-        & (ssi_child_support >= standard - left)
-        & (ssi_child_support < left)
+        & (ssi_child_income >= standard - left)
     )
 
 
@@ -316,8 +386,10 @@ def entries_fit_other_families(
       lives with a parent of their own can be such a child, and so can a grown
       child of the person who has the entry, and a minor parent on SSI.
     - An adult who stays may be neither a parent nor the only caretaker, and the
-      adult or somebody who leaves has income, or the adult is pregnant. The only
-      adult beside a student parent can be the student's brother or sister.
+      adult or somebody who leaves has income, or the adult is pregnant. So may an
+      adult whom no id names if a pregnant parent on SSI leaves in a month that only
+      a birthday adds. The only adult beside a student parent can be the student's
+      brother or sister.
     - Somebody who can be a parent has a benefit that can be for a minor child, and
       the person or a minor child receives SSI.
     - A minor child in high school has wages that don't count, and can be the
@@ -416,12 +488,28 @@ def entries_fit_other_families(
         (spm_unit.any(may_not_belong) & spm_unit.any(income != 0))
         | (no_child_stays & (spm_unit.sum(adult) > 1))
     )
+    # If only a birthday makes anybody a minor child, and a pregnant parent leaves
+    # because of SSI, the grant would be for the child and an adult who stays.
+    before_birthday = minor_child & ~reached_age_limit(person, period, parameters)
+    pregnant_parent_leaves = (
+        person("fl_tca_pregnancy_eligible", period) & receives_ssi & can_have_child
+    )
+    unclear |= (
+        ~minor_child
+        & stays
+        & ~named
+        & spm_unit.any(pregnant_parent_leaves)
+        & ~spm_unit.any(before_birthday)
+    )
 
     # Benefits. They belong to the person they are for (DCF 1820.0903). Social
-    # Security for disability or retirement is the adult's own. The model stores
-    # amounts in 32 bits, so the difference is rounded.
-    benefit = person("survivor_benefits", year) + person("veterans_benefits", year)
-    benefit += np.round(
+    # Security for disability or retirement is the adult's own. A benefit matters only
+    # if the list of TANF sources counts it, which leaves out railroad benefits. The
+    # model stores amounts in 32 bits, so the difference is rounded.
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    names = ["survivor_benefits", "veterans_benefits", "railroad_benefits"]
+    benefit = add(person, year, [name for name in names if name in sources])
+    benefit = benefit + np.round(
         person("social_security", year)
         - person("social_security_disability", year)
         - person("social_security_retirement", year)

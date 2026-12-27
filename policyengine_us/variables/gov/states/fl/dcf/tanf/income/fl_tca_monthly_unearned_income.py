@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     gets_ssi,
     ids_show_sibling,
+    young_family_is_split,
 )
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
@@ -43,7 +44,8 @@ class fl_tca_monthly_unearned_income(Variable):
     the person or a child outside the unit receives SSI, support for children in
     and outside the unit is divided into equal parts, and only the parts of the
     minor children in the unit count. If none of them receives SSI, all of the
-    support counts.
+    support counts. So does all income if a child and a parent have different SPM
+    units and a parent is under 19 (see fl_tca_is_in_filing_unit).
     """
     reference = (
         # PDF pages 32-33
@@ -104,6 +106,7 @@ class fl_tca_monthly_unearned_income(Variable):
         # full, even when it is entered on a student who is left out.
         receives_ssi = gets_ssi(person, period)
         in_parts = receives_ssi | person.spm_unit.any(child_outside & receives_ssi)
+        in_parts &= ~young_family_is_split(person, period, parameters)
         return select(
             [in_unit & (own_support | ~in_parts), in_unit, own_support, in_parts],
             [income, income - support + support_for_unit, 0, support_for_unit],

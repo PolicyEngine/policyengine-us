@@ -1149,7 +1149,35 @@
   output:
     # a: the parent is alone in the group, and the partner's wages don't count.
     # b: the student is alone in the group. The support belongs to the child on SSI.
+    # By law, $95: a student parent who lives with a relative gets the standard without
+    # shelter costs (rule 65A-4.220(2)(a)). The model doesn't have that rule.
     fl_tca: [180, 180]
+
+- name: Entries for each person settle the group in a birthday month beside a pregnancy
+  period: 2026-04
+  input:
+    people:
+      mother_a: &mother_in_the_group {age: {2026: 38}, is_pregnant: {2026: true}, current_pregnancy_month: {2026-04: 9}, pre_subsidy_rent: {2026: 9_600}, fl_tca_is_in_filing_unit: true}
+      partner_a: {age: {2026: 45}, fl_tca_is_in_filing_unit: true}
+      child_a: &child_in_the_group {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}, fl_tca_is_in_filing_unit: true}
+      mother_b: *mother_in_the_group
+      partner_b: {age: {2026: 45}, fl_tca_is_in_filing_unit: false}
+      child_b: *child_in_the_group
+    tax_units:
+      a: {members: [mother_a, partner_a, child_a]}
+      b: {members: [mother_b, partner_b, child_b]}
+    spm_units:
+      a: {members: [mother_a, partner_a, child_a]}
+      b: {members: [mother_b, partner_b, child_b]}
+    households:
+      a: {members: [mother_a, partner_a, child_a], state_code: {2026: FL}}
+      b: {members: [mother_b, partner_b, child_b], state_code: {2026: FL}}
+  output:
+    # The child counts through the month of the birthday (rule 65A-4.207(2)).
+    # a: the partner is the other parent: $303 for three.
+    # b: he isn't a parent: $241 for the mother and the child.
+    fl_tca_assistance_group_size: [3, 2]
+    fl_tca: [303, 241]
 
 - name: The only adult beside a student parent can be the other parent or a sister
   period: 2026-04
@@ -1166,8 +1194,8 @@
       a: {members: [adult, student, child], state_code: {2026: FL}}
   output:
     # If the one of 23 is the other parent, $241 for two is right. If she is the
-    # student's sister, $180 for the student alone is. So nobody is left out:
-    # $303 - $1,200 / 12 = $203. The case above settles it.
+    # student's sister, $95 for the student alone is (rule 65A-4.220(2)(a)). So nobody
+    # is left out: $303 - $1,200 / 12 = $203.
     fl_tca: 203
 
 - name: Support for a child on SSI decides whether an only adult can be the student parent's sister
@@ -1261,23 +1289,55 @@
       l: {members: [adult_l, student_l, child_l], state_code: {2026: FL}}
       m: {members: [adult_m, student_m, child_m], state_code: {2026: FL}}
   output:
-    # $241 for two is right if the adult is the other parent, and $180 for the student
-    # alone if she is a sister. With everybody in the group, the grant is $303 less
-    # the support. From $62 up to $240 a month, that can be nearer to the $180.
+    # $241 for two is right if the adult is the other parent, and $95 for the student
+    # alone if she is a sister (rule 65A-4.220(2)(a)). With everybody in the group, the
+    # grant is $303 less the support. From $62 a month on, that can be nearer to the $95.
     # a, b: no support, and $732 / 12 = $61: the child on SSI is left out.
-    # c, d: $303 - $756 / 12 = $240, and $303 - $240 = $63.
-    # e: $2,892 / 12 = $241 is as much as the standard for two: left out.
+    # c, d, e: $303 - $756 / 12 = $240, $303 - $240 = $63 and $303 - $241 = $62.
     # f: the grant is as before, without the student's wages: $303 - $150 = $153.
     # g, h: the same without a mark, or with the support on the adult: $303 - $100.
     # i: without rent, $198 - $100 = $98.
     # j: the ids name both parents: $241.
     # k: the one of 31 is 13 years older and can be the student's own parent: $241.
-    # l: $4,800 / 12 = $400 is above the standard for two: left out. The student's $300
-    # leaves $241 - ($300 - $200) / 2 = $191. If the adult is a sister, $300 - $90 = $210
-    # is above the $180 for the student alone, and $0 is right.
+    # l: $4,800 / 12 = $400 is above $303: $0, as before. If the adult is the other
+    # parent, $241 - ($300 - $200) / 2 = $191 is right. If the adult is a sister,
+    # $300 - $90 = $210 is above the $95 for the student alone, and $0 is right.
     # m: the student turns 19 this month and files the child's return. The wages of
     # $700 count, as before: $0.
-    fl_tca: [241, 241, 240, 63, 241, 153, 203, 203, 98, 241, 241, 191, 0]
+    fl_tca: [241, 241, 240, 63, 62, 153, 203, 203, 98, 241, 241, 0, 0]
+
+- name: A benefit of a child on SSI and an only adult on SSI can decide the grant beside a student parent too
+  period: 2026-04
+  input:
+    people:
+      adult_a: {age: {2026: 23}, pre_subsidy_rent: {2026: 9_600}}
+      student_a: &marked_student_parent {age: {2026: 18}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      child_a: {age: {2026: 3}, ssi: 400, survivor_benefits: {2026: 1_200}}
+      adult_b: &renter_on_ssi {age: {2026: 23}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      student_b: *marked_student_parent
+      child_b: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 2_400}}
+      adult_c: *renter_on_ssi
+      student_c: *marked_student_parent
+      child_c: {age: {2026: 3}, ssi: 400, child_support_received: {2026: 1_200}}
+    tax_units:
+      a: {members: [adult_a, student_a, child_a]}
+      b: {members: [adult_b, student_b, child_b]}
+      c: {members: [adult_c, student_c, child_c]}
+    spm_units:
+      a: {members: [adult_a, student_a, child_a]}
+      b: {members: [adult_b, student_b, child_b]}
+      c: {members: [adult_c, student_c, child_c]}
+    households:
+      a: {members: [adult_a, student_a, child_a], state_code: {2026: FL}}
+      b: {members: [adult_b, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [adult_c, student_c, child_c], state_code: {2026: FL}}
+  output:
+    # a: by law $241, or $95 if the adult is the student's sister. With everybody in the
+    # group: $303 - $1,200 / 12 = $203.
+    # b, c: by law $180 for the student, or $95 beside a sister. Two people on SSI add
+    # $303 - $180 = $123 to the standard. $2,400 / 12 = $200 is more: $303 - $200 = $103.
+    # $1,200 / 12 = $100 is less, so they are left out: $180.
+    fl_tca: [203, 103, 180]
 
 - name: A student with wages who can be a small child's parent keeps everybody in until an entry settles it
   period: 2026-04
@@ -1476,6 +1536,34 @@
     # and the $241 for two, but below the $303 for three if the partner is a parent.
     # f: the ids name both parents: $303 - ($360 - $200) / 2 = $223.
     fl_tca: [0, 80, 141, 264, 0, 223]
+
+- name: In a month that only a birthday adds, a pregnant parent on SSI keeps the grant for one beside a partner
+  period: 2026-04
+  input:
+    people:
+      mother_a: {age: {2026: 38}, is_pregnant: {2026: true}, current_pregnancy_month: {2026-04: 9}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      partner_a: {age: {2026: 45}}
+      child_a: {age: {2026: 17}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}}
+      mother_b: {age: {2026: 38}, person_id: {2026: 1}, is_pregnant: {2026: true}, current_pregnancy_month: {2026-04: 9}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      partner_b: {age: {2026: 45}, person_id: {2026: 2}}
+      child_b: {age: {2026: 17}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, monthly_age: {2026-03: 17, 2026-04: 18}, social_security_birth_day: {2026: 17}}
+    tax_units:
+      a_mother: {members: [mother_a, child_a]}
+      a_partner: {members: [partner_a]}
+      b_mother: {members: [mother_b, child_b]}
+      b_partner: {members: [partner_b]}
+    spm_units:
+      a: {members: [mother_a, partner_a, child_a]}
+      b: {members: [mother_b, partner_b, child_b]}
+    households:
+      a: {members: [mother_a, partner_a, child_a], state_code: {2026: FL}}
+      b: {members: [mother_b, partner_b, child_b], state_code: {2026: FL}}
+  output:
+    # The mother on SSI is outside the group (rule 65A-4.208(5)(a)).
+    # a: if the partner is the other parent, $241 for him and the child is right. If he
+    # isn't, $180 for the child is. So the grant stays as before: $180 for one.
+    # b: the ids name both parents: $241.
+    fl_tca: [180, 241]
 
 - name: The months before the birthday month keep the grant of everybody in the home
   period: 2026

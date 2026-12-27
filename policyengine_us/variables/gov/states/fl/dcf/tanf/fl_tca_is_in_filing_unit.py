@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     is_child_in_own_unit,
     lives_with_own_parent,
     reached_age_limit,
+    young_family_is_split,
 )
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     sum_monthly_averages,
@@ -62,8 +63,11 @@ class fl_tca_is_in_filing_unit(Variable):
       taken for the parents if nobody is marked as one, neither has income other
       than wages and support, and nobody on SSI has any income but support. The
       only adult beside a student parent can be the student's brother or sister.
-      If support for a child on SSI then decides the grant, enter parent_2_id for
-      the other parent, or this variable for each person.
+      If support for a child on SSI, or its other income, then decides the grant,
+      enter parent_2_id for the other parent, or this variable for each person.
+      Enter parent_2_id too if a pregnant parent gets SSI in the month in which
+      the only child turns 18, or 19 in high school, and another adult lives in
+      the home.
     - Somebody who can be a parent has a benefit that can be a child's, and the
       person or a minor child receives SSI. Enter a child's benefit on the child.
       If it is the person's own, enter this variable for each person. Social
@@ -81,8 +85,14 @@ class fl_tca_is_in_filing_unit(Variable):
     unless somebody qualifies because of pregnancy.
     Nobody is left out either if a minor child in the household has an SPM unit
     without an adult and an adult lives in another one, or a parent id names
-    somebody there, unless everybody in the household receives SSI.
-    Entering this variable for everybody settles who is in the group.
+    somebody there, unless everybody in the household receives SSI. The same holds
+    if a child and a parent have different SPM units and a parent is under 19.
+    Without parent ids, anybody at least 13 years older than a child can be a parent.
+    Put such a family in one SPM unit.
+    Entering this variable for everybody settles who is in the group if the SPM
+    unit has a minor child, also in the month of a birthday. Without a minor child,
+    the group is the pregnant person alone, and this variable says whose income
+    counts.
     With no minor child, the student can be the father of an unborn child, whose
     income counts (DCF 2220.0410.01). An entry for one person sets everybody
     without an entry to false, so enter it for each person in the run.
@@ -158,8 +168,9 @@ class fl_tca_is_in_filing_unit(Variable):
         has_child_in_own_unit = person.household.any(
             is_child_in_own_unit(person, period, parameters)
         )
-        return where(
+        in_unit = where(
             fits_other_family,
             ~only_birthday_month,
             ~leaves | (has_child_in_own_unit & ~only_birthday_month),
         )
+        return in_unit | young_family_is_split(person, period, parameters)

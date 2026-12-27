@@ -582,6 +582,82 @@
     # e: the mother of 17 has no other home, and her baby on SSI is left out: $180.
     fl_tca: [0, 241, 0, 241, 0, 241, 0, 0, 180]
 
+- name: A child and a young parent in two SPM units keep the grants from before
+  period: 2026-04
+  input:
+    people:
+      student_a: {age: {2026: 18}, person_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, pre_subsidy_rent: {2026: 9_600}}
+      baby_a: {age: {2026: 1}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400, child_support_received: {2026: 1_080}}
+      wife_b: {age: {2026: 23}, person_id: {2026: 1}}
+      husband_b: {age: {2026: 18}, person_id: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      baby_b: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      other_parent_c: {age: {2026: 29}, own_children_in_household: {2026: 1}}
+      mother_c: {age: {2026: 18}, own_children_in_household: {2026: 1}, is_full_time_student: {2026: false}}
+      child_c: {age: {2026: 3}, ssi: 400}
+      grandmother_d: {age: {2026: 44}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      mother_d: {age: {2026: 17}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, child_support_received: {2026: 3_600}}
+      baby_d: {age: {2026: 1}, survivor_benefits: {2026: 300}}
+      other_parent_e: {age: {2026: 22}, person_id: {2026: 1}}
+      student_e: {age: {2026: 18}, person_id: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 3_480}}
+      child_e: {age: {2026: 3}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      student_f: {age: {2026: 17}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, pre_subsidy_rent: {2026: 9_600}}
+      baby_f: {age: {2026: 1}, ssi: 400}
+    marital_units:
+      a_student: {members: [student_a]}
+      a_baby: {members: [baby_a]}
+      b_couple: {members: [wife_b, husband_b]}
+      b_baby: {members: [baby_b]}
+      c_other_parent: {members: [other_parent_c]}
+      c_mother: {members: [mother_c]}
+      c_child: {members: [child_c]}
+      d_grandmother: {members: [grandmother_d]}
+      d_mother: {members: [mother_d]}
+      d_baby: {members: [baby_d]}
+      e_other_parent: {members: [other_parent_e]}
+      e_student: {members: [student_e]}
+      e_child: {members: [child_e]}
+      f_student: {members: [student_f]}
+      f_baby: {members: [baby_f]}
+    tax_units:
+      a: {members: [student_a, baby_a]}
+      b: {members: [wife_b, husband_b, baby_b]}
+      c: {members: [other_parent_c, mother_c, child_c]}
+      d: {members: [grandmother_d, mother_d, baby_d]}
+      e_other_parent: {members: [other_parent_e]}
+      e_student: {members: [student_e, child_e]}
+      f: {members: [student_f, baby_f]}
+    spm_units:
+      a_student: {members: [student_a]}
+      a_baby: {members: [baby_a]}
+      b_parents: {members: [wife_b, husband_b]}
+      b_baby: {members: [baby_b]}
+      c_other_parent: {members: [other_parent_c]}
+      c_mother: {members: [mother_c, child_c]}
+      d_mother: {members: [grandmother_d, mother_d]}
+      d_baby: {members: [baby_d]}
+      e_parents: {members: [other_parent_e, student_e]}
+      e_child: {members: [child_e]}
+      f: {members: [student_f, baby_f]}
+    households:
+      a: {members: [student_a, baby_a], state_code: {2026: FL}}
+      b: {members: [wife_b, husband_b, baby_b], state_code: {2026: FL}}
+      c: {members: [other_parent_c, mother_c, child_c], state_code: {2026: FL}}
+      d: {members: [grandmother_d, mother_d, baby_d], state_code: {2026: FL}}
+      e: {members: [other_parent_e, student_e, child_e], state_code: {2026: FL}}
+      f: {members: [student_f, baby_f], state_code: {2026: FL}}
+  output:
+    # The model has one group for an SPM unit, so it can't put these families together.
+    # a: $180 for the student. The baby's $95 less $1,080 / 12 = $90 in support is $5,
+    # and a grant below $10 isn't paid.
+    # b: $158 for the couple and $95 for the baby. By law, $198 for all three.
+    # c: $158 for the mother and the child, as by law for the two parents.
+    # d: $3,600 / 12 = $300 in support is above the $241 for two. $95 - $300 / 12 = $70
+    # for the baby. By law, $0 if the support is for the baby.
+    # e: $158 for the parents without the student's wages of $290, and $180 for the
+    # child. By law, $241 - ($290 - $200) / 2 = $196 for the parents.
+    # f: one SPM unit. The baby on SSI is left out: $180 for the student.
+    fl_tca: [180, 0, 158, 95, 0, 158, 0, 70, 158, 180, 180]
+
 - name: A child alone in an SPM unit does not get the month that only a birthday adds
   period: 2026
   input:

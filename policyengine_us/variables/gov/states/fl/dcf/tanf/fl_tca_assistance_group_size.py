@@ -22,7 +22,8 @@ class fl_tca_assistance_group_size(Variable):
     is in the group. DCF leaves the other parent out of it. The model keeps that
     group in a month in which only a birthday makes anybody a minor child, if the
     entries can fit two families: an SSI recipient is still counted, or one of
-    several adults whom no minor child's parent id names. With a minor child,
+    several adults whom no minor child's parent id names. An entry of
+    fl_tca_is_in_filing_unit settles that. With a minor child,
     the model counts everybody in the SPM unit except the people whom
     fl_tca_is_in_filing_unit leaves out. Florida also leaves out a parent who is
     an ineligible noncitizen and counts part of that parent's income, which the

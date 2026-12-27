@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     can_live_with_own_parent,
     reached_age_limit,
+    young_family_is_split,
 )
 
 
@@ -34,6 +35,10 @@ class fl_tca_is_payee(Variable):
     input for a relative payee, or when a parent's role is different. The month
     that a birthday adds to the age limits doesn't make a child of a marked
     parent, or of the head of a tax unit with another minor child.
+    If a child and a parent have different SPM units and a parent is under 19 (see
+    fl_tca_is_in_filing_unit), a person within the age limits is a payee only in an
+    SPM unit without an older person, and only a mark, a parent ID, the tax unit or
+    age makes a payee.
     An entry for one person sets everybody without an entry to false, so enter
     it for each person in the run.
     """
@@ -86,17 +91,16 @@ class fl_tca_is_payee(Variable):
             & person("is_full_time_student", year)
             & ((other_minor_children > 0) | ~lives_with_minor_child)
         )
+        split = young_family_is_split(person, period, parameters)
         payee = (
             parent
             | heads_minors
             | heads_family
-            | only_adult
-            | pregnant_applicant
-            | married_parent
+            | ((only_adult | pregnant_applicant | married_parent) & ~split)
         )
         # DCF 2420.0363: the student whose wages don't count is "the minor child
         # whose needs are included", not "a parent or relative payee". A parent of
         # that age is a child only beside a parent of their own (rule
         # 65A-4.208(6)).
-        own_household = parent & ~can_live_with_own_parent(person, period)
+        own_household = parent & ~can_live_with_own_parent(person, period) & ~split
         return payee & ~(minor_child & other_payee & ~own_household)
