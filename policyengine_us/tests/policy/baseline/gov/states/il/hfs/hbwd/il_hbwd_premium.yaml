@@ -300,3 +300,73 @@
     # Earned $900 → 751-1000 band → $19
     # Unearned $1,000 → 751-1000 band → $56
     # Total: $19 + $56 = $75
+
+- name: First paid HBWD band at $251 a month
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    is_disabled: true
+    employment_income: 3924.96
+    il_aabd_expense_exemption_person: 12.96
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # 3,924.96 - 600 - 300 - 12 x 1.08 = 3,012, the $6 band start.
+    il_hbwd_premium: {"2025-06": 6}
+
+- name: First paid HBWD band one cent below annually
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    is_disabled: true
+    employment_income: 3924.95
+    il_aabd_expense_exemption_person: 12.96
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # 3,924.96 - 600 - 300 - 12 x 1.08 = 3,012, the $6 band start.
+    il_hbwd_premium: {"2025-06": 0}
+
+- name: First paid HBWD band in separate households
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        is_disabled: true
+        employment_income: 3924.96
+        il_aabd_expense_exemption_person: 12.96
+      p1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        is_disabled: true
+        employment_income: 3924.95
+        il_aabd_expense_exemption_person: 12.96
+    tax_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    spm_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    families:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    marital_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    households:
+      unit0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      unit1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # 3,924.96 - 600 - 300 - 12 x 1.08 = 3,012, the $6 band start.
+    il_hbwd_premium: {"2025-06": [6, 0]}

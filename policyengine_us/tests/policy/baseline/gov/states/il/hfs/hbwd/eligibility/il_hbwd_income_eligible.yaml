@@ -49,3 +49,19 @@
     # Non-disabled person uses gross income (no exemptions)
     # Gross $5,000 > limit $4,393 → NOT eligible
     # (Same income as Case 3, but without exemptions)
+
+- name: Entered HBWD unit income affects only its own unit
+  period: 2025-06
+  input:
+    people:
+      worker: {age: 40, is_disabled: true, employment_income: 240}
+      neighbor: {age: 40, is_disabled: true, employment_income: 240}
+    spm_units:
+      first: {members: [worker], il_hbwd_countable_income: 4564.59}
+      second: {members: [neighbor], il_hbwd_countable_income: 4564.58}
+    households:
+      first: {members: [worker], state_code: IL}
+      second: {members: [neighbor], state_code: IL}
+  output:
+    # The two monthly entries straddle $54,775 / 12.
+    il_hbwd_income_eligible: [false, true]
