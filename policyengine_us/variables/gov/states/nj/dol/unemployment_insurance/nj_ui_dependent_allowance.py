@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.dol.unemployment_insurance._claim import (
+    claim_amount,
+)
 
 
 class nj_ui_dependent_allowance(Variable):
@@ -25,13 +28,14 @@ class nj_ui_dependent_allowance(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nj.dol.unemployment_insurance
         base_weeks = person("nj_ui_base_weeks", period)
+        maximum = claim_amount(person, period, parameters, lambda ui: ui.wba.max_amount)
         # The § 43:21-3(c)(1) rate, computed as in nj_ui_weekly_benefit_amount.
         wages = max_(person("nj_ui_base_period_wages", period), 0)
         wages_cents = np.round(np.asarray(wages, dtype=np.float64) * 100)
         divisor = min_(max_(base_weeks, 1), p.wba.max_base_weeks)
         basic = min_(
             np.floor(np.round(wages_cents * p.wba.rate / divisor, 6) / 100),
-            p.wba.max_amount,
+            maximum,
         )
         basic = where(base_weeks > 0, basic, 0)
         count = min_(
@@ -45,5 +49,5 @@ class nj_ui_dependent_allowance(Variable):
         # § 43:21-3(c)(2)(A): the increased rate is computed to the next lower
         # multiple of $1.00 and capped at the § 43:21-3(c)(1) maximum.
         # Rounding to six places first keeps 400 x 1.15 from flooring to $459.
-        total = min_(np.floor(np.round(basic * (1 + rate), 6)), p.wba.max_amount)
+        total = min_(np.floor(np.round(basic * (1 + rate), 6)), maximum)
         return total - basic

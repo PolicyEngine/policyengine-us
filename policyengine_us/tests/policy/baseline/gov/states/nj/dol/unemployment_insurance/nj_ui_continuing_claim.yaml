@@ -1,0 +1,73 @@
+# N.J.S.A. 43:21-3(b)-(d), 43:21-4(e)(4) and 43:21-19(d), (m).
+- name: A continuing claim has six full payments left while a new claim has all twenty requested.
+  period: 2025
+  input:
+    people:
+      continuing:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52_000
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: -143
+        unemployment_insurance_benefits_already_paid: 17_080
+      new:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52_000
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: 1
+    households:
+      first:
+        members: [continuing]
+        state_code: NJ
+      second:
+        members: [new]
+        state_code: NJ
+  output:
+    people:
+      continuing:
+        # 26 x 854 - 20 x 854.
+        nj_ui: 5_124
+        total_unemployment_compensation: 5_124
+      new:
+        # 20 x 875.
+        nj_ui: 17_500
+        total_unemployment_compensation: 17_500
+
+- name: Partial earnings reach the continuing claim cutoff but leave a new claim payable.
+  period: 2025
+  input:
+    state_code: [NJ, NJ]
+    nj_ui_base_weeks: [26, 26]
+    nj_ui_base_period_wages: [52_000, 52_000]
+    weeks_unemployed: [51, 51]
+    nj_ui_gross_weekly_earnings: [1_024, 1_024]
+    unemployment_insurance_benefit_year_start_day: [-3, 1]
+    unemployment_insurance_benefits_already_paid: [0, 0]
+  output:
+    # 854 + 170 = 1,024. New rate gives (875 + 175 - 1,024) x 51.
+    nj_ui: [0, 1_326]
+
+- name: Only weeks ending within the 364-day benefit year count.
+  period: 2025
+  input:
+    state_code: [NJ, NJ, NJ]
+    nj_ui_base_weeks: [26, 26, 26]
+    nj_ui_base_period_wages: [26_000, 26_000, 26_000]
+    weeks_unemployed: [2, 1, 1]
+    unemployment_insurance_benefit_year_start_day: [-357, -357, -364]
+    unemployment_insurance_benefits_already_paid: [0, 0, 0]
+  output:
+    # 51 completed weeks leave one at 60% of 1,000. 52 leave none.
+    nj_ui: [600, 600, 0]
+
+- name: The original base-week and alternative earnings tests apply through year end.
+  period: 2025
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    nj_ui_base_weeks: [20, 20, 19, 19]
+    nj_ui_base_period_wages: [5_660, 5_660, 14_200, 14_200]
+    weeks_unemployed: [1, 1, 1, 1]
+    unemployment_insurance_benefit_year_start_day: [-3, 1, -3, 1]
+    unemployment_insurance_benefits_already_paid: [0, 0, 0, 0]
+  output:
+    # 2024 thresholds are 20 x 283 or 14,200. Floor 60% of average wages.
+    nj_ui: [169, 0, 448, 0]
