@@ -1,1 +1,0 @@
-Require an allowable business cost for the flat SNAP self-employment deduction in Alaska, Delaware, Iowa, Nebraska, Oklahoma, Oregon, South Carolina, South Dakota, and Wyoming. Correct the start of Alaska's 50% deduction to October 2010.

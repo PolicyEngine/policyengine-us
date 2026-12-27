@@ -28330,6 +28330,36 @@ candidates:
     education credits (is_barred_from_education_credits_by_dependency.py). Ruled October 2026; the statute-first
     rule now requires changing the whole-return bar; verify the education-credit page anchor because the supplied
     URL is for student loan interest.'
+- id: us:eitc-2021-specified-student-longer-academic-period
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Is five calendar months of enrollment enough to make a specified student under the 2021 childless EITC age rule
+    when the program's academic period is longer than five months?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 32(n)(1)(C), added by P.L. 117-2 section 9621(a)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150
+  - kind: instructions
+    citation: 2021 Publication 596, Rule 11, "Specified student", page 17
+    url: https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=17
+  readings:
+    statute: A specified student is an eligible student "during at least 5 calendar months during the taxable year".
+    other: The publication asks for at least half the normal workload "during at least 5 calendar months of the year or
+      an academic period, if longer".
+  example: A single filer aged 20 with $10,000 of wages attends college half time for six months of a nine-month academic
+    period in 2021. Under the statute the filer is a specified student below age 24 and gets $0. Under the publication the
+    filer is not one and gets $1,502.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/is_eitc_specified_student.py
+    - policyengine_us/parameters/gov/irs/credits/eitc/eligibility/specified_student_months.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13134
+  state: unreviewed
 - id: us:eitc-qualifying-child-identification-bar
   program: income-tax
   years:
@@ -38754,7 +38784,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: ruled
-  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
 - id: us-mt:ui-requalifying-start-date
   program: unemployment-insurance
   years:
@@ -38785,7 +38815,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: unreviewed
-  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
+  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:
