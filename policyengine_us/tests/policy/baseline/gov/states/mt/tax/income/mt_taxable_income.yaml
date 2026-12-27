@@ -951,3 +951,186 @@
   output:
     mt_taxable_income: 21_100
     mt_income_tax: 991.70
+
+- name: 2024 Montana supplied AGI includes Treasury interest beside dividends
+  # Line 11 = min(30,000, 100 + 30,000).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 43
+    state_code: MT
+    employment_income: 80_000
+    ordinary_dividend_income: 100
+    us_govt_interest_person: 30_000
+    adjusted_gross_income: 110_100
+  output:
+    mt_us_govt_interest_subtraction: 30_000
+    mt_taxable_income: 65_500
+    mt_income_tax: 3_618.50
+
+- name: 2024 Montana supplied AGI includes separately entered taxable interest
+  # Line 11 = min(30,000, 100 + 30,000).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 43
+    state_code: MT
+    employment_income: 80_000
+    ordinary_dividend_income: 100
+    us_govt_interest_person: 30_000
+    taxable_interest_income: 30_000
+    adjusted_gross_income: 110_100
+  output:
+    mt_us_govt_interest_subtraction: 30_000
+    mt_taxable_income: 65_500
+    mt_income_tax: 3_618.50
+
+- name: 2024 Montana supplied AGI is fully explained by wages and dividends
+  # Line 11 = min(30,000, 100 + 0).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 43
+    state_code: MT
+    employment_income: 80_000
+    ordinary_dividend_income: 100
+    us_govt_interest_person: 30_000
+    adjusted_gross_income: 80_100
+  output:
+    mt_us_govt_interest_subtraction: 100
+    mt_taxable_income: 65_400
+    mt_income_tax: 3_612.60
+
+- name: 2024 Montana supplied AGI leaves 10,000 beyond wages and dividends
+  # Line 11 = min(30,000, 100 + 10,000).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 43
+    state_code: MT
+    employment_income: 80_000
+    ordinary_dividend_income: 100
+    us_govt_interest_person: 30_000
+    adjusted_gross_income: 90_100
+  output:
+    mt_us_govt_interest_subtraction: 10_100
+    mt_taxable_income: 65_400
+    mt_income_tax: 3_612.60
+
+- name: 2024 Montana supplied AGI includes interest beside one dollar of dividends
+  # Line 11 = min(30,000, 1 + 30,000).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 43
+    state_code: MT
+    employment_income: 80_000
+    ordinary_dividend_income: 1
+    us_govt_interest_person: 30_000
+    adjusted_gross_income: 110_001
+  output:
+    mt_us_govt_interest_subtraction: 30_000
+    mt_taxable_income: 65_401
+    mt_income_tax: 3_612.66
+
+- name: 2024 Montana supplied AGI has dividends covering all classified interest
+  # Line 11 = min(30,000, 30,000 + 30,000).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 43
+    state_code: MT
+    employment_income: 80_000
+    ordinary_dividend_income: 30_000
+    us_govt_interest_person: 30_000
+    adjusted_gross_income: 140_000
+  output:
+    mt_us_govt_interest_subtraction: 30_000
+    mt_taxable_income: 95_400
+    mt_income_tax: 5_382.60
+
+- name: 2024 Montana supplied AGI reflects an education savings bond exclusion
+  # 105,100 + 5,000 - 80,100 = 30,000 before the 5,000 exclusion.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 43
+    state_code: MT
+    employment_income: 80_000
+    ordinary_dividend_income: 100
+    us_govt_interest_person: 30_000
+    us_bonds_for_higher_ed: 5_000
+    adjusted_gross_income: 105_100
+  output:
+    mt_us_govt_interest_subtraction: 25_000
+    mt_taxable_income: 65_500
+    mt_income_tax: 3_618.50
+
+- name: 2024 Montana reserves interest for a spouse with two zero entries
+  # 95,100 - 80,100 - 5,000 reserved = 10,000 left for the head.
+  period: 2024
+  input:
+    people:
+      head:
+        age: 43
+        employment_income: 80_000
+        ordinary_dividend_income: 100
+        us_govt_interest_person: 30_000
+      spouse:
+        age: 43
+        us_govt_interest_person: 5_000
+    tax_units:
+      joint: {members: [head, spouse], adjusted_gross_income: 95_100}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    mt_us_govt_interest_subtraction: [10_100, 5_000]
+
+- name: 2024 Montana shares unexplained joint AGI by each spouse's shortfall
+  # Split 86,300 - 80,300 = 6,000 in the ratio 10,000 to 20,000.
+  period: 2024
+  input:
+    people:
+      head:
+        age: 43
+        employment_income: 80_000
+        ordinary_dividend_income: 100
+        us_govt_interest_person: 10_100
+      spouse:
+        age: 43
+        ordinary_dividend_income: 200
+        us_govt_interest_person: 20_200
+    tax_units:
+      joint: {members: [head, spouse], adjusted_gross_income: 86_300}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    mt_us_govt_interest_subtraction: [2_100, 4_200]
+
+- name: 2024 Montana keeps unexplained AGI on its own return
+  # Both report 80,100 of gross income. Only A has another 30,000 in AGI.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 43
+        employment_income: 80_000
+        ordinary_dividend_income: 100
+        us_govt_interest_person: 30_000
+      b:
+        age: 43
+        employment_income: 80_000
+        ordinary_dividend_income: 100
+        us_govt_interest_person: 30_000
+    tax_units:
+      a_return: {members: [a], adjusted_gross_income: 110_100}
+      b_return: {members: [b], adjusted_gross_income: 80_100}
+    households:
+      a_home: {members: [a], state_code: MT}
+      b_home: {members: [b], state_code: MT}
+  output:
+    mt_us_govt_interest_subtraction: [30_000, 100]
