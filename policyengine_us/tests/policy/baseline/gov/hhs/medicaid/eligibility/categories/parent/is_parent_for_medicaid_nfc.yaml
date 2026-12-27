@@ -1719,3 +1719,65 @@
     is_parent_for_medicaid_nfc: [true, false, true, false]
     medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD]
     medicaid_enrolled: [true, false, true, true]
+
+# The homes of Cases 34 and 32 in one run. The parent ids in the first home
+# say nothing about the second, so each home keeps its own result.
+- name: Case 39, parent ids in one Montana home do not change another home without them.
+  period: 2026
+  input:
+    people:
+      parent_a_named:
+        person_id: 1
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6_named:
+        person_id: 2
+        age: 6
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_b_named:
+        person_id: 3
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9_named:
+        person_id: 4
+        age: 9
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+      parent_a_unnamed:
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6_unnamed:
+        age: 6
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_b_unnamed:
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9_unnamed:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      a_named:
+        members: [parent_a_named, child_6_named]
+      b_named:
+        members: [parent_b_named, child_9_named]
+      a_unnamed:
+        members: [parent_a_unnamed, child_6_unnamed]
+      b_unnamed:
+        members: [parent_b_unnamed, child_9_unnamed]
+    households:
+      named:
+        members: [parent_a_named, child_6_named, parent_b_named, child_9_named]
+        state_code: MT
+      unnamed:
+        members: [parent_a_unnamed, child_6_unnamed, parent_b_unnamed, child_9_unnamed]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [false, false, true, false, true, false, true, false]
+    medicaid_enrolled: [false, false, true, true, true, false, true, true]
