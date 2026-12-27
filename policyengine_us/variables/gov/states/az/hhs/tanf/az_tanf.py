@@ -13,6 +13,11 @@ class az_tanf(Variable):
     )
     defined_for = "az_tanf_eligible"
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # A four-person A2 award can end in exactly half a cent.
+        self.dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         payment_standard = spm_unit("az_tanf_payment_standard", period)
         countable_income = spm_unit("az_tanf_countable_income", period)
@@ -24,4 +29,5 @@ class az_tanf(Variable):
         child_only = spm_unit.any(
             spm_unit.members("az_tanf_child_only_payment_member", period)
         )
-        return where(mixed_status | child_only, np.floor(np.round(benefit, 6)), benefit)
+        benefit = np.round(benefit, 6)
+        return where(mixed_status | child_only, np.floor(benefit), benefit)

@@ -487,3 +487,19 @@
   output:
     # $204.30 − ($99 − $90) × 70% = $198. Each $10 more costs $7, down to zero.
     az_tanf: [198, 191, 184, 177, 170, 163, 156, 149, 142, 135, 128, 121, 114, 107, 100, 93, 86, 79, 72, 65, 58, 51, 44, 37, 30, 23, 16, 9, 2, 0]
+
+- name: A four-person family without shelter costs retains the half cent
+  period: 2026-07
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      mother: {age: {2026: 34}, own_children_in_household: {2026: 3}}
+      first: {age: {2026: 8}}
+      second: {age: {2026: 6}}
+      third: {age: {2026: 4}}
+    tax_units: {tax: {members: [mother, first, second, third]}}
+    spm_units: {unit: {members: [mother, first, second, third]}}
+    households: {home: {members: [mother, first, second, third], state_code: {2026: AZ}}}
+  output:
+    # ($6,810 + 3 × $2,380) × 36% × 63% / 12 = $263.655.
+    az_tanf: 263.655
