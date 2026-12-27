@@ -300,3 +300,368 @@
     # A partial input disables the formula for both units (Core #810).
     # 0.09863 x [$17,000, $0].
     or_kicker: [1_676.71, 0]
+
+- name: Qualified tips reduce current Oregon tax but leave the kicker estimate intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 101
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # (8,560 - 4,560) x 4.75% = 190. Kicker = 190 x 9.863% = 18.7397.
+    # Two $256 exemptions cover $95. Refund adds 8,560 x 34% x 9% = 261.936.
+    or_agi: 6_560
+    or_taxable_income: 2_000
+    or_income_tax_before_credits: 95
+    or_income_tax_before_refundable_credits: 0
+    or_tax_before_credits_in_prior_year: 190
+    or_kicker: 18.74
+    or_income_tax: -280.68
+
+- name: The same parent without tips receives the same kicker
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # 4,000 x 4.75% = 190. Kicker = 190 x 9.863% = 18.7397.
+    or_income_tax_before_credits: 190
+    or_tax_before_credits_in_prior_year: 190
+    or_kicker: 18.74
+
+- name: Four exemptions cover the couple's tax before and after the tip subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23_000
+        tip_income: 6_000
+        treasury_tipped_occupation_code: 101
+      child:
+        age: 8
+      spouse:
+        age: 35
+      older:
+        age: 10
+    marital_units:
+      adults:
+        members: [parent, spouse]
+      child_unit:
+        members: [child]
+      older_unit:
+        members: [older]
+    tax_units:
+      unit:
+        members: [parent, spouse, child, older]
+    households:
+      household:
+        members: [parent, spouse, child, older]
+        state_code: OR
+  output:
+    # 23,000 - 5,670 = 17,330. Tax = 418 + 8,530 x 6.75% = 993.775.
+    # Tips cut current tax by 6,000 x 6.75% = 405. Both are below 4 x 256.
+    # 993.775 x 9.863% = 98.01602825.
+    or_taxable_income: 11_330
+    or_income_tax_before_credits: 588.775
+    or_income_tax_before_refundable_credits: 0
+    or_tax_before_credits_in_prior_year: 993.775
+    or_kicker: 98.02
+
+- name: All wages are tips and current taxable income is zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 10_000
+        tip_income: 10_000
+        treasury_tipped_occupation_code: 101
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # (10,000 - 4,560) x 4.75% = 258.40. Multiply by 9.863% for 25.486.
+    or_taxable_income: 0
+    or_tax_before_credits_in_prior_year: 258.40
+    or_kicker: 25.49
+
+- name: Other Oregon subtractions still reduce the estimate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 101
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+        or_other_subtractions: 500
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # (8,560 - 500 - 4,560) x 4.75% = 166.25. Kicker = 166.25 x 9.863%.
+    or_income_subtractions: 2_500
+    or_tax_before_credits_in_prior_year: 166.25
+    or_kicker: 16.40
+
+- name: The parent reports the actual tax on the 2024 return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 101
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+        or_tax_before_credits_in_prior_year: 190
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # (8,420 - 4,420) x 4.75% = 190. Refund = 261.936 + 190 x 9.863%.
+    or_kicker: 18.74
+    or_income_tax: -280.68
+
+- name: The parent reports no 2024 liability
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 101
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+        or_tax_before_credits_in_prior_year: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # Zero kicker leaves a refund of 8,560 x 34% x 9% = 261.936.
+    or_kicker: 0
+    or_income_tax: -261.94
+
+- name: The kicker estimate excludes the new subtraction for overtime pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+        fsla_overtime_premium: 2_000
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # Current tax = 2,000 x 4.75% = 95. Estimate = 4,000 x 4.75% = 190.
+    # 190 x 9.863% = 18.7397.
+    or_income_tax_before_credits: 95
+    or_tax_before_credits_in_prior_year: 190
+    or_kicker: 18.74
+
+- name: The kicker estimate excludes the new subtraction for vehicle loan interest
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+        qualified_passenger_vehicle_loan_interest_person: 2_000
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # Current tax = 2,000 x 4.75% = 95. Estimate = 4,000 x 4.75% = 190.
+    # 190 x 9.863% = 18.7397.
+    or_income_tax_before_credits: 95
+    or_tax_before_credits_in_prior_year: 190
+    or_kicker: 18.74
+
+- name: The parent with tips receives no kicker in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 8_560
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 101
+      child:
+        age: 8
+    marital_units:
+      adults:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # The 2026 kicker rate is zero regardless of the estimated tax.
+    or_kicker: 0
+
+- name: The 2023 estimate uses current taxable income
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    state_code: OR
+    or_taxable_income: 1_000
+  output:
+    # 1,000 x 4.75% = 47.50. Kicker = 47.50 x 44.28% = 21.033.
+    or_tax_before_credits_in_prior_year: 47.50
+    or_kicker: 21.033
+
+- name: The first kicker year needs no earlier parameters
+  period: 2015
+  input:
+    state_code: OR
+    or_income_tax_before_credits: 1_000
+  output:
+    # 1,000 x 5.6% = 56.
+    or_tax_before_credits_in_prior_year: 1_000
+    or_kicker: 56
+
+- name: Only the filer with tips needs a recomputed estimate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        age: 35
+        employment_income: 6_835
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 101
+      bob:
+        age: 35
+    tax_units:
+      first:
+        members: [alice]
+        or_taxable_income: 2_000
+      second:
+        members: [bob]
+        or_taxable_income: 1_000
+    households:
+      first:
+        members: [alice]
+        state_code: OR
+      second:
+        members: [bob]
+        state_code: OR
+  output:
+    # Alice uses (6,835 - 2,835) x 4.75%. Bob keeps 1,000 x 4.75%.
+    # Multiply each estimate by 9.863%.
+    or_tax_before_credits_in_prior_year: [190, 47.50]
+    or_kicker: [18.74, 4.68]
