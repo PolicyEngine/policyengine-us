@@ -1,0 +1,16 @@
+description: Washington waives the copayment for parents in high school equivalency training under the Working Connections Child Care program when this is in effect.
+values:
+  2018-07-01: false
+  2020-09-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Washington WCCC equivalency training copay waiver in effect
+  reference:
+    - title: Laws of 2020, chapter 339, section 1
+      href: https://lawfilesext.leg.wa.gov/biennium/2019-20/Pdf/Bills/Session%20Laws/House/2455-S.SL.pdf#page=2
+    - title: RCW 43.216.814(2)-(3)
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814
+    - title: WAC 110-15-0075(5)(a)
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075

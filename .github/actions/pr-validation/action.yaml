@@ -1,5 +1,5 @@
 name: Validate a pull request
-description: Check the registry lock, its guard tests, formatting and the changelog. Needs a checkout of the merge commit with its parents (fetch-depth 2).
+description: Check the registry lock, its guard tests, formatting, the rules registry, the shared formula rules and the changelog. Needs a checkout of the merge commit with its parents (fetch-depth 2).
 runs:
   using: composite
   steps:
@@ -39,6 +39,16 @@ runs:
       if: ${{ !cancelled() && steps.lint-install.outcome == 'success' }}
       shell: bash
       run: uv run --no-sync ruff format --check .
+    # Both commands come from the locked policyengine-core. HEAD^1 is the base
+    # branch's commit, which they compare the pull request with.
+    - name: Check the rules registry
+      if: ${{ !cancelled() && steps.lint-install.outcome == 'success' }}
+      shell: bash
+      run: uv run --no-sync policyengine-core rules guard --base-ref HEAD^1
+    - name: Check formulas against core's shared rules
+      if: ${{ !cancelled() && steps.lint-install.outcome == 'success' }}
+      shell: bash
+      run: uv run --no-sync policyengine-core check-formulas --base-ref HEAD^1
     - name: Check changed changelog fragments
       if: ${{ !cancelled() }}
       shell: bash
