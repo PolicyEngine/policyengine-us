@@ -2095,3 +2095,63 @@
     ar_tea: 162
     ar_tea_other_caretaker_would_join: false
     snap: 0
+
+# By law the brother and his son are a TEA family of their own. Each family gets $162, so everybody receives TEA. 30% of
+# $324 - $208 is $35, and SNAP is $973 - $35 = $938. But the same entries fit a boy for whom nobody in the home is
+# responsible, and then SNAP is $0. The model has one TEA unit for each home and tries the boy only in the mother's: her
+# $200 and his $2,900 are above TEA's $3,000, and outside the unit his $2,900 is above SNAP's $2,750. So it is $0. No
+# entry settles it.
+- name: A brother's son of 14 files alone and has 2900 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 41, person_id: 1, bank_account_assets: 200}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      brother: {age: 45, person_id: 3}
+      boy: {age: 14, person_id: 4, bank_account_assets: 2_900}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [brother]}
+      t3: {members: [boy]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [brother]}
+      m4: {members: [boy]}
+    spm_units:
+      unit: {members: [mother, child, brother, boy]}
+    households:
+      home: {members: [mother, child, brother, boy], state_code: AR}
+  output:
+    ar_tea_may_be_unshown_child: [false, false, false, true]
+    ar_tea: 162
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# Only the mother and her child receive TEA, and the boy's $2,900 is above SNAP's limit of $2,750.
+- name: Nobody in the home is responsible for the same boy of 14
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 41, person_id: 1, bank_account_assets: 200}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      brother: {age: 45, person_id: 3}
+      boy: {age: 14, person_id: 4, bank_account_assets: 2_900, ar_tea_may_be_unshown_child: false}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [brother]}
+      t3: {members: [boy]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [brother]}
+      m4: {members: [boy]}
+    spm_units:
+      unit: {members: [mother, child, brother, boy]}
+    households:
+      home: {members: [mother, child, brother, boy], state_code: AR}
+  output:
+    ar_tea_may_be_unshown_child: [false, false, false, false]
+    ar_tea: 162
+    meets_snap_categorical_eligibility: false
+    snap: 0

@@ -362,10 +362,23 @@ def unclear_support(person, period, p):
 
 
 def children_of_other_parent(person, period, p):
-    """The matches of ``match_other_parents``, unless the home has another family."""
+    """The matches of ``match_other_parents`` that show a parent of a child in the case.
+
+    If the count isn't large enough for every such child, and the ones it counts can all
+    be outside the case, nothing shows that the person is a parent of a child in it. Nor
+    does anything in a home with another family.
+    """
     other_family = has_other_family(person, period)
-    for member, is_parent, _ in match_other_parents(person, period, p):
-        yield member, is_parent & ~other_family
+    child = person("ar_tea_qualifying_child", period)
+    # A minor parent is in the case too.
+    in_case = child | is_parent_of_any(person, period.this_year, child)
+    matches = list(match_other_parents(person, period, p))
+    outside = np.zeros(person.count, dtype=int)
+    for member, is_parent, _, _ in matches:
+        outside = outside + (is_parent & ~in_case[member])
+    for member, is_parent, for_every_child, left_over in matches:
+        shown = for_every_child | (left_over > outside)
+        yield member, is_parent & shown & ~other_family
 
 
 def match_other_parents(person, period, p):
@@ -505,6 +518,7 @@ def match_other_parents(person, period, p):
             & (spm_unit[member] == spm_unit)
             & (left_over > before),
             for_every_child,
+            left_over,
         )
 
 
@@ -555,7 +569,7 @@ def has_two_families(person, period, p):
         shown = child & (parent >= 0) & (spm_unit[parent] == spm_unit)
         add_family(row[shown], parent[shown])
     linked = has_parent.copy()
-    for member, is_parent, for_every_child in match_other_parents(person, period, p):
+    for member, is_parent, for_every_child, _ in match_other_parents(person, period, p):
         # One of several children with a parent in the home: nothing shows which one.
         shown = is_parent & child[member] & (for_every_child | ~linked[member])
         add_family(member[shown], row[shown])
@@ -741,7 +755,7 @@ def lives_with_parent_or_relative(person, period, p):
     # If the parent reports fewer own children than these, nothing shows which of them are
     # the parent's. Then an id has to settle it.
     other_family = has_other_family(person, period)
-    for member, is_parent, for_every_child in match_other_parents(person, period, p):
+    for member, is_parent, for_every_child, _ in match_other_parents(person, period, p):
         placed = is_parent & for_every_child & ~other_family
         with_other_parent[member[placed]] = True
     # An application for a minor parent and her child says whose child it is.
