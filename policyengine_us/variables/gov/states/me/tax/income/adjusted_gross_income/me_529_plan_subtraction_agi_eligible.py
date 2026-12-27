@@ -24,9 +24,17 @@ class me_529_plan_subtraction_agi_eligible(Variable):
             # income that qualifies under either possible limit.
             surviving = status == status.possible_values.SURVIVING_SPOUSE
             limit = where(surviving, p.agi_limit.SINGLE, limit)
-        supplied = _is_supplied(tax_unit.simulation, "adjusted_gross_income", period)
+        # Do not replace an entered federal total with its missing parts.
+        supplied = any(
+            _is_supplied(tax_unit.simulation, name, period)
+            for name in (
+                "adjusted_gross_income",
+                "irs_gross_income",
+                "irs_employment_income",
+            )
+        )
         agi = tax_unit("adjusted_gross_income", period).astype(np.float64)
-        if supplied:
+        if supplied or parameters(period).gov.contrib.ubi_center.basic_income.taxable:
             return np.round(agi, 2) <= limit
 
         # A stored amount near $200,000 is up to 0.8 cents off, so a couple one

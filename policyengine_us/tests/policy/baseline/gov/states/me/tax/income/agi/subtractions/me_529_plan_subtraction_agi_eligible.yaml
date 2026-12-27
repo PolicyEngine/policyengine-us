@@ -79,3 +79,13 @@
       h3: {members: [p3], state_code: ME}
   output:
     me_529_plan_subtraction_agi_eligible: [true, false, false]
+
+- name: Maine uses supplied federal gross income when wages are absent
+  # With no deductions, $100,001 of gross income exceeds $100,000.
+  period: 2025
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    irs_gross_income: 100_001
+  output:
+    me_529_plan_subtraction_agi_eligible: false
