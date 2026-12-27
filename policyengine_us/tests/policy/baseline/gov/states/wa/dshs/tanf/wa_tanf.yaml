@@ -1861,3 +1861,48 @@
     # $13,000 > $12,000 >= $5,000. The eligible family gets $706 - $0.
     wa_tanf_resources_eligible: [false, true]
     wa_tanf: [0, 706]
+
+- name: A grant below $10 next to savings of somebody on SSI follows the resource limit of the month
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_ssi_1: &saver_on_ssi
+        age: {2024: 40}
+        immigration_status: {2024: CITIZEN}
+        is_disabled: {2024: true}
+        receives_ssi: true
+        ssi: 943
+        bank_account_assets: {2024: 3_000}
+      second_1: &working_saver
+        age: {2024: 39}
+        immigration_status: {2024: CITIZEN}
+        employment_income_before_lsr: {2024: 22_824}
+        bank_account_assets: {2024: 5_000}
+      child_1: &child_with_care_costs
+        age: {2024: 8}
+        immigration_status: {2024: CITIZEN}
+        is_tax_unit_dependent: {2024: true}
+        pre_subsidy_childcare_expenses: {2024: 60}
+      on_ssi_2: *saver_on_ssi
+      second_2: {<<: *working_saver, bank_account_assets: {2024: 11_000}}
+      child_2: *child_with_care_costs
+    marital_units:
+      couple_1: {members: [on_ssi_1, second_1]}
+      couple_2: {members: [on_ssi_2, second_2]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    spm_units:
+      below_limit: {members: [on_ssi_1, second_1, child_1]}
+      above_limit: {members: [on_ssi_2, second_2, child_2]}
+    households:
+      below_limit: {members: [on_ssi_1, second_1, child_1], state_code: {2024: WA}}
+      above_limit: {members: [on_ssi_2, second_2, child_2], state_code: {2024: WA}}
+  output:
+    # ($1,902 - $500) / 2 = $701, less $136 for the parent on SSI is $565, and $570 -
+    # $565 = $5. The $5 of care costs could bring it to $10, so it stays if all the
+    # savings together are within the limit. $3,000 + $5,000 = $8,000 is above
+    # January's $6,000 but below the $12,000 since February. $3,000 + $11,000 =
+    # $14,000 is above both.
+    wa_tanf_countable_resources: [5_000, 11_000]
+    wa_tanf: [5, 0]
