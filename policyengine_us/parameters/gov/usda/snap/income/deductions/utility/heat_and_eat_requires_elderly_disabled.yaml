@@ -7,10 +7,13 @@ description: The Department of Agriculture requires an elderly or disabled SNAP 
 # rule on energy assistance, heat_and_eat_until_recertification.yaml holds the
 # months until the last recertification.
 # On a data file without any heating or cooling input, this limit is switched
-# off (snap_utility_allowance_type). Changing this value there gives $0, which
-# is not an estimate of the limit's effect. Kentucky's rule for energy
-# assistance above a yearly amount (standard_with_energy_assistance.yaml) keeps
-# the limit, so a change can still move Kentucky households.
+# off (snap_utility_allowance_type), unless a household's rent and bills show
+# no heating or cooling cost of its own. That test starts later, in the month of
+# heat_and_eat_reads_rent_and_bills. For all others, changing this value
+# there gives $0, which is not an estimate of the limit's effect. Kentucky's
+# rule for energy assistance above a yearly amount
+# (standard_with_energy_assistance.yaml) keeps the limit, so a change can still
+# move Kentucky households.
 values:
   0000-01-01: false
   2025-07-04: true
