@@ -7,7 +7,8 @@
 # --- 273.24(c)(1): Age — under 18 or at least the dated upper threshold ---
 
 - name: Case 1, pre-HR1 age 17 exempt.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 17
     weekly_hours_worked_before_lsr: 1
@@ -16,7 +17,8 @@
     meets_snap_abawd_work_requirements: true
 
 - name: Case 2, pre-HR1 age 18 NOT exempt.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 18
     weekly_hours_worked_before_lsr: 1
@@ -25,7 +27,8 @@
     meets_snap_abawd_work_requirements: false
 
 - name: Case 3, pre-HR1 age 55 exempt.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 55
     weekly_hours_worked_before_lsr: 1
@@ -72,7 +75,8 @@
 # --- 273.24(c)(2): Medically certified disabled ---
 
 - name: Case 5, pre-HR1 disabled person exempt.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 1
@@ -83,7 +87,8 @@
 # --- 273.24(a)(1): Work activity — 20 hrs/week ---
 
 - name: Case 6, pre-HR1 working 19 hrs meets the 80-hour monthly requirement.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 19
@@ -94,7 +99,8 @@
     meets_snap_abawd_work_requirements: true
 
 - name: Case 7, pre-HR1 working 20 hrs meets requirement.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 20
@@ -124,7 +130,8 @@
 # --- 273.24(c)(4): Pregnant ---
 
 - name: Case 9, pre-HR1 pregnant person exempt.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     people:
       person1:
@@ -592,7 +599,8 @@
     meets_snap_abawd_work_requirements: false
 
 - name: Case 35, pre-HR1 discretionary exemption also applies.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 1
@@ -664,7 +672,8 @@
 # --- 273.24(a)(1)(ii): Work program participation 20+ hrs ---
 
 - name: Case 39, work program participation of 20 hrs meets requirement.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 0
@@ -676,7 +685,8 @@
 # --- 273.24(a)(1)(iii): Combination of work and work program hours ---
 
 - name: Case 40, combined work and work program hours of 20 meet requirement.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 10
@@ -686,7 +696,8 @@
     meets_snap_abawd_work_requirements: true
 
 - name: Case 41, combined work and work program hours below 80 a month fail.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 10
@@ -700,7 +711,8 @@
 # --- 273.24(a)(1)(iv): Workfare participation ---
 
 - name: Case 42, workfare participant meets requirement regardless of hours.
-  period: 2022
+  # 2019: the time limit was suspended from April 2020 through June 2023.
+  period: 2019
   input:
     age: 30
     weekly_hours_worked_before_lsr: 0
@@ -1010,3 +1022,87 @@
   output:
     is_in_snap_abawd_waived_area: false
     meets_snap_abawd_work_requirements: true
+
+# --- Public Law 116-127, section 2301(a): time limit suspended ---
+# From April 2020 through June 2023, eligibility is not limited under
+# 7 U.S.C. 2015(o)(2) unless the person does not comply with a work program
+# or workfare program the State agency offered. Each case is a 30-year-old
+# in Texas with no exemption, no hours and no waiver.
+
+- name: Case 62, March 2020, the month before the suspension, the time limit applies.
+  period: 2020-03
+  input:
+    age:
+      2020: 30
+    is_disabled:
+      2020: false
+    state_code:
+      2020: TX
+  output:
+    meets_snap_abawd_work_requirements: false
+
+- name: Case 63, April 2020, the first month of the suspension.
+  period: 2020-04
+  input:
+    age:
+      2020: 30
+    is_disabled:
+      2020: false
+    state_code:
+      2020: TX
+  output:
+    meets_snap_abawd_work_requirements: true
+
+- name: Case 64, June 2021, during the suspension.
+  period: 2021-06
+  input:
+    age:
+      2021: 30
+    is_disabled:
+      2021: false
+    state_code:
+      2021: TX
+  output:
+    meets_snap_abawd_work_requirements: true
+
+- name: Case 65, June 2023, the last month of the suspension.
+  period: 2023-06
+  input:
+    age:
+      2023: 30
+    is_disabled:
+      2023: false
+    state_code:
+      2023: TX
+  output:
+    meets_snap_abawd_work_requirements: true
+
+# In law this person could not lose benefits under the time limit before October
+# 2023: with no offered program they failed to comply with, their months through
+# June 2023 don't count toward it (section 2301; see also 89 FR 102372), and
+# 7 U.S.C. 2015(o)(2) takes three countable months. The model doesn't count
+# months, so it applies the limit from July.
+- name: Case 66, July 2023, the model applies the time limit again without counting months.
+  period: 2023-07
+  input:
+    age:
+      2023: 30
+    is_disabled:
+      2023: false
+    state_code:
+      2023: TX
+  output:
+    meets_snap_abawd_work_requirements: false
+
+- name: Case 67, June 2021, not complying with a work program the State offered keeps the time limit.
+  period: 2021-06
+  input:
+    age:
+      2021: 30
+    is_disabled:
+      2021: false
+    state_code:
+      2021: TX
+    is_snap_abawd_offered_program_noncompliant: true
+  output:
+    meets_snap_abawd_work_requirements: false

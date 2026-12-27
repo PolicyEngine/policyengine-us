@@ -2,14 +2,19 @@ description: Rhode Island provides this regular primary heating payment by incom
 
 1:
   2025-10-01: 861
+  2026-10-01: 895
 2:
   2025-10-01: 805
+  2026-10-01: 837
 3:
   2025-10-01: 752
+  2026-10-01: 782
 4:
   2025-10-01: 704
+  2026-10-01: 732
 5:
   2025-10-01: 657
+  2026-10-01: 683
 
 metadata:
   unit: currency-USD
@@ -19,5 +24,7 @@ metadata:
     - range(1, 6)
   propagate_metadata_to_children: true
   reference:
+    - title: Rhode Island FY2027 Grant Amounts, primary heating rows A-F
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/RI_BenefitMatrix_2027.pdf#page=1
     - title: Rhode Island FY2026 Grant Amounts, primary heating rows A-F
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/RI_BenefitMatrix_2026.pdf

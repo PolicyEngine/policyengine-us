@@ -89,3 +89,92 @@
     # Copay $2 biweekly -> 4.33/month. Monthly = 758.33 - 4.33 = 754.00;
     # annual = 754.00 * 12 = 9,048.
     mn_child_care_subsidies: 9_048
+
+- name: Registration payments increase only the entered month's award and reduce annual SPM expenses once
+  period: 2026
+  absolute_error_margin: 0.002
+  input: &becker_families
+    people:
+      parent1: &parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 18_000
+      infant1: &infant
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_quality_rating: NONE
+      parent2: *parent
+      infant2: *infant
+    spm_units:
+      first:
+        <<: &care
+          mn_ccap_enrolled: false
+          is_tanf_enrolled: false
+          spm_unit_work_expenses: 0
+          spm_unit_head_spouse_earned_cap: 18_000
+        members: [parent1, infant1]
+        spm_unit_pre_subsidy_childcare_expenses: 14_450
+        mn_ccap_registration_fee: {2026-01: 50}
+      second:
+        <<: *care
+        members: [parent2, infant2]
+        spm_unit_pre_subsidy_childcare_expenses: 14_475
+        mn_ccap_registration_fee: {2026-12: 50}
+    households:
+      home1:
+        members: [parent1, infant1]
+        state_code: MN
+        county: BECKER_COUNTY_MN
+      home2:
+        members: [parent2, infant2]
+        state_code: MN
+        county: BECKER_COUNTY_MN
+  output:
+    # Becker infant care as in case 1: (205 - 2 / 2) * 52 / 12 = 884.
+    # MN CCAP Manual 9.3.6: add the $50 payment once, giving $934.
+    mn_ccap:
+      2026-01: [934, 884]
+      2026-02: [884, 884]
+      2026-03: [884, 884]
+      2026-04: [884, 884]
+      2026-05: [884, 884]
+      2026-06: [884, 884]
+      2026-07: [884, 884]
+      2026-08: [884, 884]
+      2026-09: [884, 884]
+      2026-10: [884, 884]
+      2026-11: [884, 884]
+      2026-12: [884, 934]
+    # 12 * 884 + 50 = 10,658 for each family.
+    mn_child_care_subsidies: [10_658, 10_658]
+    child_care_subsidies: [10_658, 10_658]
+    # Census SPM technical documentation p. 17: both bills are below
+    # the cap after aid. 14,400 + (50 or 75) - 10,658 = 3,792 or 3,817.
+    spm_unit_capped_work_childcare_expenses: [3_792, 3_817]
+
+- name: Two registration payments, an explicit zero and a family with no payments
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    <<: *becker_families
+    spm_units:
+      first:
+        <<: *care
+        members: [parent1, infant1]
+        spm_unit_pre_subsidy_childcare_expenses: 14_470
+        mn_ccap_registration_fee: {2026-01: 50, 2026-03: 0, 2026-06: 20}
+      second:
+        <<: *care
+        members: [parent2, infant2]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+  output:
+    # Only January and June add to regular aid of $884.
+    mn_ccap:
+      2026-01: [934, 884]
+      2026-02: [884, 884]
+      2026-03: [884, 884]
+      2026-06: [904, 884]
+      2026-07: [884, 884]
+    # 12 * 884 = 10,608. The first family also gets 50 + 0 + 20.
+    mn_child_care_subsidies: [10_678, 10_608]
