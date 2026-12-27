@@ -487,6 +487,43 @@
     mn_msa_person: [107, 0, 0, 107, 0, 0, 107, 0, 0, 107, 81, 0]
     mn_msa: [107, 107, 107, 188]
 
+- name: A homeless blind child with a parent counts as living alone, and a housed one lives with others
+  # Social Security puts somebody who is homeless in Federal Living Arrangement
+  # A (POMS SI 00835.060 E.1) and counts no parent's income for a child without
+  # a residence (SI 01310.140 B.1.b). The parents don't qualify for SSI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      homeless_parent: &parent {age: {2024: 40, 2025: 41, 2026: 42}, own_children_in_household: {2024: 1, 2025: 1, 2026: 1}}
+      homeless_child: &blind_child {age: {2024: 10, 2025: 11, 2026: 12}, is_blind: {2024: true, 2025: true, 2026: true}}
+      housed_parent: *parent
+      housed_child: *blind_child
+    marital_units:
+      homeless_parent: {members: [homeless_parent]}
+      homeless_child: {members: [homeless_child]}
+      housed_parent: {members: [housed_parent]}
+      housed_child: {members: [housed_child]}
+    tax_units: &parents_with_children
+      homeless: {members: [homeless_parent, homeless_child]}
+      housed: {members: [housed_parent, housed_child]}
+    spm_units: *parents_with_children
+    households:
+      homeless: {members: [homeless_parent, homeless_child], state_code: {2024: MN, 2025: MN, 2026: MN}, is_homeless: {2024: true, 2025: true, 2026: true}}
+      housed: {members: [housed_parent, housed_child], state_code: {2024: MN, 2025: MN, 2026: MN}}
+  output:
+    ssi_federal_living_arrangement:
+      2024-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+      2025-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+    # Homeless: $1,004 - ($943 - $20), $1,028 - ($967 - $20) and
+    # $1,055 - ($994 - $20) are $81 each.
+    # Housed: $923, $947 and $974 are above $721, $737.33 and $755.33.
+    mn_msa_person:
+      2024-01: [0, 81, 0, 0]
+      2025-01: [0, 81, 0, 0]
+      2026-01: [0, 81, 0, 0]
+
 - name: People without an entry keep the earlier amounts when somebody else has one
   # An entry turns the formula for the arrangement off for everyone, so the
   # model can't read theirs from the household. The next case enters them.

@@ -89,8 +89,9 @@ class mn_msa_living_arrangement(Variable):
         "own minor children included, or if the federal SSI living "
         "arrangement is another person's household. Somebody in a Medicaid "
         "facility does not count as sharing the household. From 2019, people "
-        "with SSI of their own, at the rate for their own household, count as "
-        "living alone while is_homeless is true. "
+        "with SSI of their own count as living alone while is_homeless is "
+        "true, a blind child with a parent included, unless their federal SSI "
+        "living arrangement is another person's household. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
         "subject to an individual written lease or rental agreement', "
@@ -165,13 +166,16 @@ class mn_msa_living_arrangement(Variable):
             # Combined Manual 0020.21, since the issue of March 2019 at the
             # latest: somebody who "receives SSI with Federal Living Arrangement
             # A due to a presidential disaster declaration and/or being homeless"
-            # gets the standard for living alone. A spouse's SSI counts only for
-            # a couple in the community, so the $30 of a spouse in a Medicaid
-            # facility (arrangement D) doesn't. The model has no entry for a
-            # disaster.
-            own_ssi = (person("ssi", period) > 0) & (
-                federal_arrangement == federal_arrangement.possible_values.OWN_HOUSEHOLD
-            )
+            # gets the standard for living alone. Social Security puts somebody
+            # who is homeless in arrangement A (POMS SI 00835.060 E.1). That
+            # includes a child with a parent, because a family without a
+            # residence isn't a household (SI 01310.140 A), although the
+            # model's SSI has its own arrangement for the child. The $30 in a
+            # Medicaid facility (arrangement D) doesn't count, and SSI's
+            # reduced rate (arrangement B) still means living with others,
+            # below. A spouse's SSI counts only for a couple in the community.
+            # The model has no entry for a disaster.
+            own_ssi = (person("ssi", period) > 0) & ~in_medicaid_facility
             receives_ssi = where(
                 both_qualify,
                 _ssi_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
