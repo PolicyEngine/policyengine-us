@@ -1,1 +1,0 @@
-Corrected New Jersey's earned income tax credit for childless filers ages 21 to 24 who received the age expansion before 2020. The maximum excess annual credit was $150.90 in 2015, $177.10 in 2016, $178.50 in 2017, $192.03 in 2018, and $206.31 in 2019.
