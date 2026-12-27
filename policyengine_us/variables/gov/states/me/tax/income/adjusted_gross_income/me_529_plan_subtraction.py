@@ -22,16 +22,23 @@ class me_529_plan_subtraction(Variable):
     def formula_2015(tax_unit, period, parameters):
         p = parameters(period).gov.states.me.tax.income.agi.subtractions.plan_529
         # The law caps each beneficiary's contributions, not their total.
-        contributions = max_(
-            tax_unit("investment_in_529_plan", period)
-            - tax_unit("me_529_plan_contributions_above_cap", period),
-            0,
+        total = np.round(
+            tax_unit("investment_in_529_plan", period).astype(np.float64), 2
         )
+        excess = tax_unit("me_529_plan_contributions_above_cap", period).astype(
+            np.float64
+        )
+        contributions = max_(total - max_(np.round(excess, 2), 0), 0)
         beneficiaries = add(
             tax_unit,
             period,
             ["count_529_contribution_beneficiaries"],
         )
+        if period.year == 2015:
+            # Without a split, keep the prior zero if any one beneficiary
+            # could exceed the cap. An explicit zero settles the question.
+            unknown = (beneficiaries > 1) & (total > p.cap) & (excess < 0)
+            contributions = where(unknown, 0, contributions)
         cap = p.cap * beneficiaries
         eligible = tax_unit("me_529_plan_subtraction_agi_eligible", period)
         return eligible * min_(contributions, cap)

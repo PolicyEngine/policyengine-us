@@ -222,7 +222,8 @@
     me_agi: [49_875, 49_750, 49_750, 49_750, 50_000]
 
 - name: Maine 529 subtraction in 2015 - several beneficiaries
-  # Two and three beneficiaries with $250 each: $500 and $750. The third
+  # At $250 each, 2 x $250 = $500 and 3 x $250 = $750 by law. Both
+  # totals could hide an excess, so without an entry both retain $0. The third
   # couple paid $730, $10 and $10, so $480 is above the cap: $750 - $480 = $270.
   period: 2015
   input:
@@ -246,7 +247,32 @@
       h3: {members: [p5, p6], state_code: ME}
       h4: {members: [p7, p8], state_code: ME}
   output:
-    me_529_plan_subtraction: [500, 750, 270, 0]
+    me_529_plan_subtraction: [0, 0, 270, 0]
+
+- name: Maine 2015 distinguishes omitted excess from zero for unrelated families
+  # Four payments of $250 qualify for $1,000 with zero excess. Without
+  # the split, the same total could be $970 + 3 x $10, so retain $0.
+  # Entering $970 - $250 = $720 leaves $250 + 3 x $10 = $280.
+  # A total of $250 cannot exceed the cap even without an entry.
+  period: 2015
+  input:
+    people:
+      p1: {is_tax_unit_head: true, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 4}
+      p2: {is_tax_unit_head: true, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 4}
+      p3: {is_tax_unit_head: true, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 4}
+      p4: {is_tax_unit_head: true, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 2}
+    tax_units:
+      t1: {members: [p1], filing_status: SINGLE, adjusted_gross_income: 48_000, me_529_plan_contributions_above_cap: 0}
+      t2: {members: [p2], filing_status: SINGLE, adjusted_gross_income: 48_000}
+      t3: {members: [p3], filing_status: SINGLE, adjusted_gross_income: 48_000, me_529_plan_contributions_above_cap: 720}
+      t4: {members: [p4], filing_status: SINGLE, adjusted_gross_income: 48_000}
+    households:
+      h1: {members: [p1], state_code: ME}
+      h2: {members: [p2], state_code: ME}
+      h3: {members: [p3], state_code: ME}
+      h4: {members: [p4], state_code: ME}
+  output:
+    me_529_plan_subtraction: [1_000, 0, 280, 250]
 
 - name: Maine 529 subtraction in 2015 - income limits
   # The law denied the $250 only when federal AGI exceeded $100,000 on a single
