@@ -472,3 +472,117 @@
     ky_ccap_daily_benefit: [0, 24, 0, 30, 15, 0, 0, 0, 29.99, 30, 30, 0]
     # Zero copay. 24 x 20, 30 x 10 + 15 x 20, (29.99 + 30 + 30) x 20.
     ky_ccap: [480, 600, 1_799.80]
+
+- name: Kentucky CCAP pays nothing for an 18-year-old who lives only with a spouse.
+  period: 2026-01
+  input:
+    people:
+      spouse: *working
+      young_adult: &disabled_attendee
+        <<: *care
+        age: 18
+        is_disabled: true
+        weekly_hours_worked_before_lsr: 10
+    marital_units:
+      couple: {members: &couple [spouse, young_adult]}
+    tax_units:
+      family: {members: *couple}
+    spm_units:
+      family: {members: *couple, spm_unit_pre_subsidy_childcare_expenses: 5_760}
+    households:
+      family: {members: *couple, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The couple works 30 + 10 hours. A spouse cannot count as the parent.
+    ky_ccap_activity_eligible: true
+    ky_ccap_copay: 0
+    ky_ccap_daily_benefit: [0, 0]
+    ky_ccap: 0
+
+- name: Kentucky CCAP covers the same care for an 18-year-old living with a parent.
+  period: 2026-01
+  input:
+    people:
+      parent: *working
+      child: *disabled_attendee
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: *two}
+    spm_units:
+      family: {members: *two, spm_unit_pre_subsidy_childcare_expenses: 5_760}
+    households:
+      family: {members: *two, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $5,760 / 12 / 20 = $24 a day, below the $30 + $5 limit.
+    ky_ccap_daily_benefit: [0, 24]
+    ky_ccap: 480
+
+- name: Only the first child shares the Kentucky CCAP bill even though both attend.
+  period: 2026-01
+  input: &family_bill
+    people:
+      parent: *working
+      first:
+        <<: *care
+        shares_childcare_bill: true
+      second:
+        <<: &five_days
+          <<: *care
+          age: 8
+          childcare_attending_days_per_month: 5
+        shares_childcare_bill: false
+    tax_units:
+      family: {members: &three [parent, first, second]}
+    spm_units:
+      family: {members: *three, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      family: {members: *three, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $7,200 / 12 / 20 = $30 a day for the first child. The second pays nothing.
+    ky_ccap_daily_benefit: [0, 30, 0]
+    ky_ccap: 600
+
+- name: Without sharing entries both children take half the Kentucky CCAP bill.
+  period: 2026-01
+  input:
+    <<: *family_bill
+    people:
+      parent: *working
+      first: *care
+      second: *five_days
+  output:
+    # Each share is $300. The second child's $60 daily charge is capped at $30.
+    ky_ccap_daily_benefit: [0, 15, 30]
+    ky_ccap: 450
+
+- name: Excluding only the second child leaves the first child's share to attendance.
+  period: 2026-01
+  input:
+    <<: *family_bill
+    people:
+      parent: *working
+      first: *care
+      second:
+        <<: *five_days
+        shares_childcare_bill: false
+  output:
+    # The first child takes the full $600 monthly bill.
+    ky_ccap_daily_benefit: [0, 30, 0]
+    ky_ccap: 600
+
+- name: A child assigned a share keeps it even with no days of care.
+  period: 2026-01
+  input:
+    <<: *family_bill
+    people:
+      parent: *working
+      first: *care
+      second:
+        <<: *five_days
+        childcare_attending_days_per_month: 0
+        shares_childcare_bill: true
+  output:
+    # Only the first child's $300 share pays for days of care.
+    ky_ccap_daily_benefit: [0, 15, 0]
+    ky_ccap: 300
