@@ -34555,6 +34555,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a limit institutional couple-budgeting elections to spouses sharing the same room; separate-room spouses follow individual SPECIAL_INCOME budgeting in month seven and beyond over 441 IAC 75.82(2)(c) and 75.82(4)(d).
+- id: us-ia:ihhrc-child-participation-ssi-payment
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Does a child's own SSI payment count when Iowa works out what the child pays for in-home health-related care?
+  sources:
+  - kind: regulation
+    citation: 441 IAC 177.8(2)"a" and 177.2(1)"g"(2)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.177.pdf#page=2
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 6-B, Client Participation for Children (IHHRC)
+    url: https://hhs.iowa.gov/media/3987/download?inline=#page=49
+  readings:
+    regulation: The rule treats "all income remaining" after its listed disregards as client participation. Its list has the SSI standard, unmet medical needs and one-third of child support. The manual's text also counts "all income received by the child".
+    manual: The manual's example has a child with $1,500 of child support. It stops at $1,000 less $994, a participation of $6, and doesn't mention an SSI payment.
+  example: After the one-third exclusion, a child with $1,500 of child support gets $14 of SSI in January 2026. Participation is $20 with that payment and $6 without it, so Iowa pays $380 or $394 of care that costs $400.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/ssa/ia_ssa_care_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13097
+  state: unreviewed
+  note: The model counts the SSI payment, as the rule and the manual's text do. The manual's first example for adults, on its PDF page 43, counts a $471 SSI payment as income.
 - id: us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion
   program: medicaid-ltss
   years:
