@@ -1,0 +1,256 @@
+# The couple grant ($636 a month) is for two eligible people who are married to
+# each other. Anybody else has a case of their own at $387 (Marin Standards of
+# Aid, Sections 1.3, 4.6.1 and 4.6.3). All amounts are for one month of aid.
+- name: A single adult with $387 a month lives with a couple on CAPI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 35, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+      single: {age: 25, immigration_status: CITIZEN, veterans_benefits: 4_644}
+    households:
+      home: {members: [citizen, recipient, single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    marital_units:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    families:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    spm_units:
+      unit: {members: [citizen, recipient, single]}
+  output:
+    # The recipient gets CAPI of $1,233.94 a month, above the couple's $636, so
+    # the couple's case pays nothing. The single adult's case: 4,644 / 12 = 387;
+    # 387 - 387 = 0.
+    ca_marin_general_relief_countable_capi: 0
+    ca_marin_general_relief_max_grant: 387
+    ca_marin_general_relief: 0
+
+- name: A single adult without income lives with a couple on CAPI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 35, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: TPS}
+      single: {age: 25, immigration_status: CITIZEN}
+    households:
+      home: {members: [citizen, recipient, single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    marital_units:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    families:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    spm_units:
+      unit: {members: [citizen, recipient, single]}
+  output:
+    # 387 - 0 = 387.
+    ca_marin_general_relief_countable_capi: 0
+    ca_marin_general_relief_max_grant: 387
+    ca_marin_general_relief: 387
+
+- name: An adult child who files alone lives with two parents on CAPI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+      other_parent: {age: 67, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+      child: {age: 30, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, other_parent, child], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [parent, other_parent]}
+      single: {members: [child]}
+    marital_units:
+      couple: {members: [parent, other_parent]}
+      single: {members: [child]}
+    families:
+      family: {members: [parent, other_parent, child]}
+    spm_units:
+      unit: {members: [parent, other_parent, child]}
+  output:
+    # A child of 30 is too old for the parents' household (Section 4.6 ends at
+    # 21). The child's own case: 387 - 0 = 387.
+    ca_marin_general_relief_countable_capi: 0
+    ca_marin_general_relief_max_grant: 387
+    ca_marin_general_relief: 387
+
+- name: A married couple with a housemate on CAPI gets the couple grant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 35, immigration_status: CITIZEN}
+      spouse: {age: 34, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: TPS}
+    households:
+      home: {members: [citizen, spouse, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [citizen, spouse]}
+      single: {members: [recipient]}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+      single: {members: [recipient]}
+    families:
+      couple: {members: [citizen, spouse]}
+      single: {members: [recipient]}
+    spm_units:
+      unit: {members: [citizen, spouse, recipient]}
+  output:
+    # The housemate's CAPI is in another case: 636 - 0 = 636.
+    ca_marin_general_relief_countable_capi: 0
+    ca_marin_general_relief_max_grant: 636
+    ca_marin_general_relief: 636
+
+- name: A couple's own CAPI counts against the couple grant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 35, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [citizen, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [citizen, recipient]}
+    marital_units:
+      couple: {members: [citizen, recipient]}
+    families:
+      couple: {members: [citizen, recipient]}
+    spm_units:
+      unit: {members: [citizen, recipient]}
+  output:
+    # 636 - 1,233.94 is below zero.
+    ca_marin_general_relief_countable_capi: 1_233.94
+    ca_marin_general_relief_max_grant: 636
+    ca_marin_general_relief: 0
+
+- name: A single adult lives with a couple of whom one gets SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 45, immigration_status: CITIZEN}
+      recipient: {age: 67, immigration_status: CITIZEN}
+      single: {age: 25, immigration_status: CITIZEN}
+    households:
+      home: {members: [citizen, recipient, single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    marital_units:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    families:
+      couple: {members: [citizen, recipient]}
+      single: {members: [single]}
+    spm_units:
+      unit: {members: [citizen, recipient, single]}
+  output:
+    # Two people can apply, but they aren't married to each other, and the
+    # person on SSI can't apply (Section 4.9.3). Each case is a single one.
+    ca_marin_general_relief_eligible_person: [true, false, true]
+    ca_marin_general_relief_max_grant: 387
+
+- name: A single adult lives with a couple of whom one is undocumented
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 45, immigration_status: CITIZEN}
+      undocumented: {age: 43, immigration_status: UNDOCUMENTED}
+      single: {age: 25, immigration_status: CITIZEN, veterans_benefits: 1_200}
+    households:
+      home: {members: [citizen, undocumented, single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [citizen, undocumented]}
+      single: {members: [single]}
+    marital_units:
+      couple: {members: [citizen, undocumented]}
+      single: {members: [single]}
+    families:
+      couple: {members: [citizen, undocumented]}
+      single: {members: [single]}
+    spm_units:
+      unit: {members: [citizen, undocumented, single]}
+  output:
+    # The single adult's case: 1,200 / 12 = 100; 387 - 100 = 287.
+    ca_marin_general_relief_eligible_person: [true, false, true]
+    ca_marin_general_relief_max_grant: 387
+    ca_marin_general_relief: 287
+
+- name: Spouses in two SPM units each get the single grant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 45, immigration_status: CITIZEN}
+      spouse: {age: 43, immigration_status: CITIZEN}
+    households:
+      home: {members: [citizen, spouse], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      couple: {members: [citizen, spouse]}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+    families:
+      couple: {members: [citizen, spouse]}
+    spm_units:
+      first: {members: [citizen]}
+      second: {members: [spouse]}
+  output:
+    # Two units would each pay the couple's 636; one person per unit is one
+    # single grant.
+    ca_marin_general_relief_max_grant: [387, 387]
+
+- name: Homes with and without an applying couple are independent
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 40, immigration_status: CITIZEN}
+      other_partner: {age: 38, immigration_status: CITIZEN}
+      citizen: {age: 35, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+      single: {age: 25, immigration_status: CITIZEN}
+      husband: {age: 50, immigration_status: CITIZEN}
+      wife: {age: 49, immigration_status: CITIZEN}
+    households:
+      first: {members: [partner, other_partner], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      second: {members: [citizen, recipient, single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      third: {members: [husband, wife], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      a: {members: [partner]}
+      b: {members: [other_partner]}
+      c: {members: [citizen, recipient]}
+      d: {members: [single]}
+      e: {members: [husband, wife]}
+    marital_units:
+      a: {members: [partner]}
+      b: {members: [other_partner]}
+      c: {members: [citizen, recipient]}
+      d: {members: [single]}
+      e: {members: [husband, wife]}
+    families:
+      a: {members: [partner]}
+      b: {members: [other_partner]}
+      c: {members: [citizen, recipient]}
+      d: {members: [single]}
+      e: {members: [husband, wife]}
+    spm_units:
+      first: {members: [partner, other_partner]}
+      second: {members: [citizen, recipient, single]}
+      third: {members: [husband, wife]}
+  output:
+    # Unmarried partners: 387. Single adult beside a couple on CAPI: 387.
+    # Married couple: 636.
+    ca_marin_general_relief_max_grant: [387, 387, 636]
+    ca_marin_general_relief: [387, 387, 636]
