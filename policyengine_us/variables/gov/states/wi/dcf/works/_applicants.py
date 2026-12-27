@@ -94,10 +94,8 @@ def qualified_applicants(person, period):
     on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
     # The state's ordinary supplement follows federal SSI. Read reported
     # amounts for state-only recipients, including in years before SSP is modeled.
-    sim = person.simulation
-    supplement = person.get_holder("wi_ssp").get_array(period, sim.branch_name)
-    if supplement is not None:
-        on_ssi |= supplement > 0
+    if has_input_for_period(person.simulation, "wi_ssp", period):
+        on_ssi |= person("wi_ssp", period) > 0
     on_ssdi = person("wi_works_receives_ssdi", period)
     return (
         person("is_adult", year)
@@ -114,9 +112,7 @@ def arp_applicants(person, period, placement, custodial, qualified):
     married = (person.marital_unit.nb_persons() > 1) | person("is_separated", year)
     # A reported married filing status can identify a spouse who lives elsewhere.
     # Computing it requires federal exemptions missing in early W-2 years.
-    sim = person.simulation
-    status = sim.get_holder("filing_status").get_array(year, sim.branch_name)
-    if status is not None:
+    if has_input_for_period(person.simulation, "filing_status", year):
         status = person.tax_unit("filing_status", year)
         married |= person("is_tax_unit_head_or_spouse", year) & (
             (status == status.possible_values.JOINT)

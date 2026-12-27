@@ -56,11 +56,10 @@ class wi_works_eligible(Variable):
             | household_has_parent_ids(person, period.this_year)
         )
         # The federal age limits do not cover the earliest W-2 periods.
-        sim = spm_unit.simulation
-        demographic = spm_unit.get_holder("is_demographic_tanf_eligible").get_array(
-            period, sim.branch_name
-        )
-        if demographic is not None:
+        if has_input_for_period(
+            spm_unit.simulation, "is_demographic_tanf_eligible", period
+        ):
+            demographic = spm_unit("is_demographic_tanf_eligible", period)
             has_applicant |= (
                 missing_family_details & demographic & spm_unit.any(qualified)
             )
