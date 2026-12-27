@@ -23,27 +23,35 @@ LEAVING_AGE = 16
 ADULT_AGE = 18
 
 
-def no_own_children(person, year):
-    """An entered zero can identify a stepparent even when a child names them."""
-    name = "own_children_in_household"
+def entered_for(person, name, year):
+    """Who has an entry of their own for a yearly variable.
+
+    An entry for one person fills in the rows of everybody else. The situation still
+    shows who has one. Data without such rows doesn't, so there an entry counts for
+    everybody.
+    """
     sim = person.simulation
     if not has_input_for_period(sim, name, year):
         return person.filled_array(False)
-    zero = person(name, year) == 0
-    # A sparse situation fills every omitted row with the same zero.
     situation = getattr(sim, "situation_input", None) or getattr(
         sim, "_ltss_builder_input", None
     )
     people = (situation or {}).get("people", {})
     if not people:
-        return zero
+        return person.filled_array(True)
     entered = []
     for row in people.values():
         value = row.get(name)
         if isinstance(value, dict):
             value = value.get(str(year), value.get(year.start.year))
         entered.append(value is not None)
-    return zero & np.resize(entered, person.count)
+    return np.resize(entered, person.count)
+
+
+def no_own_children(person, year):
+    """An entered zero can identify a stepparent even when a child names them."""
+    name = "own_children_in_household"
+    return entered_for(person, name, year) & (person(name, year) == 0)
 
 
 class nj_wfnj_family_settled(Variable):
@@ -82,10 +90,10 @@ class nj_wfnj_family_settled(Variable):
     - The school of a child of 10 or older who earns money:
       is_in_secondary_school or nj_wfnj_is_middle_school_student. If
       is_full_time_student is entered for somebody, it has to be true for the pupil.
-      Entered for one child, is_in_k12_school is false for all people without an
-      entry. So it shows a school leaver only if it is false for everybody in the
-      unit, the child who earns is at least 16, and nobody else in the unit is under
-      6, or 16 or 17, because false can be meant for that other child.
+      Entered for one person, is_in_k12_school is false for all people without an
+      entry, in other families too. So it shows a school leaver only if false is
+      entered for the child who earns, that child is at least 16, and nobody else in
+      the unit is in school by it, under 6, or 16 or 17.
 
     Positive pay entered for even one month counts for the whole calendar year
     when checking school and the hours of a family that pays support. If either
@@ -229,13 +237,15 @@ class nj_wfnj_family_settled(Variable):
             (hours_matter | (pays_support & no_hours)) & earns & ~exempt & ~known
         )
 
-        # False on school can be meant for another child whom the law doesn't
-        # require to be in school.
+        # Only an entry of their own shows that somebody left school. Data without
+        # such rows can't show whom false is meant for. It can be another child whom
+        # the law doesn't require to be in school.
         old_enough_to_leave = age >= LEAVING_AGE
         may_be_out = (age < REQUIRED_AGE) | (old_enough_to_leave & (age < ADULT_AGE))
         others_may_be_out = person.spm_unit.sum(may_be_out) > may_be_out
         left_school = (
             old_enough_to_leave
+            & entered_for(person, "is_in_k12_school", year)
             & ~others_may_be_out
             & ~person.spm_unit.any(person("is_in_k12_school", year))
         )
