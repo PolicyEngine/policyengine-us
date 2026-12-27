@@ -1,3 +1,62 @@
+## [2.286.31] - 2026-12-27
+
+### Fixed
+
+- Excluded care for incapacitated adults receiving Supplemental Security Income from the Kentucky Transitional Assistance Program dependent care disregard.
+
+
+## [2.286.30] - 2026-12-27
+
+### Fixed
+
+- Restore Maine's 529 subtraction of up to $250 a beneficiary for 2015, apply its joint income limit to the cent, and add an input for contributions above one beneficiary's cap.
+  Use entered federal adjusted gross income (AGI) even when wages differ by a cent.
+  For 2007–2014, keep zero because federal income inputs are incomplete, leaving up to $250 per beneficiary per year unclaimed.
+  In 2015, keep zero for surviving spouses above $100,000 through $200,000 while their limit is unresolved, and for calculated income at the limit when a large payment loses cents in storage. Enter exact AGI to settle the latter case.
+  For several beneficiaries with more than $250 in total in 2015, enter the sum above each cap in `me_529_plan_contributions_above_cap`, including zero if none. Omission (-1) keeps zero. Each 2015 limitation can cost up to $250 per beneficiary per year.
+  From 2023, omitted excess keeps the combined cap and can overstate the subtraction by up to $1,000 per additional beneficiary per year. Lost cents at the income limit can still affect up to $1,000 per beneficiary per year.
+
+
+## [2.286.29] - 2026-12-27
+
+### Fixed
+
+- For 2015 through 2024, allow New Mexico filers with zero or negative adjusted gross income to deduct 25% of eligible care for themselves or their spouse, entered as `other_medical_expenses`. A medical subtotal (`itemized_medical_expenses`) alone does not identify that care and still gives them no deduction. The entries cannot show care that the statute leaves out, such as home visits by a doctor without a New Mexico license, cosmetic surgery, or equipment that no doctor prescribed. For these filers the deduction is now too high. The most is $8,850 a year ($522.15 of tax), for a couple in 2024 who are both 65 or older and blind.
+
+
+## [2.286.28] - 2026-12-27
+
+### Fixed
+
+- Honor categorical eligibility for children experiencing homelessness or in foster care in Illinois Preschool for All Expansion. Count parent or guardian income and all child support for the income limit and enrollment priorities. This changes the modeled value of preschool places for affected children in both Expansion and ordinary Preschool for All.
+- Pay Oregon ERDC for each filing group in a home instead of for everyone together. This corrects filing group size, countable income, income eligibility, monthly copays, monthly benefits and annual child care subsidies for families sharing a home when a child count, a parent id or a group number is entered, or when somebody is entered as a parent. It also corrects them for married parents who both have a disability when at least one of them works, for parents with a disability who work fewer hours than the other parent, for college students who file a return and work, and for married parents who are under 18, or 18 and in secondary school. When a child count can mean different children in the home, everyone stays in one group, as before. Four kinds of home also fit two families, and the more likely one is paid. The amount can then be further from the rule than before: for a minor on a filer's return who can be a brother or a nephew, by up to $54,000 a year in our test households; for the same minor when an id names the mother, who files her own return there, by up to $43,740; for a dependent with a child who is at least 15 years younger than the filer and can be a sister or a partner, by up to $107,760; and for a dependent at least 60 years older than a child, who can be the child's mother, by up to $36,612. Parent ids settle these four. A college student's class hours (up to $11,172) and a request for more hours with cash assistance (up to $11,660) aren't entries, and `or_erdc_caretaker_weekly_need_hours` takes the real hours.
+- Round weekly care hours to the nearest hour and treat 29 hours as full time under New Mexico's Child Care Assistance Program from November 4, 2025. Apply the published part-time preschool rates for licensed family homes from November 4, 2025, and update both full-time and part-time rates on September 9, 2026.
+- Corrected South Carolina Optional State Supplementation to recognize income before SSI disregards when selecting the personal needs allowance and to use the $1,526 net income limit from March through June 2022.
+
+
+## [2.286.27] - 2026-12-27
+
+### Fixed
+
+- Use the authorized half-day and full-time partial-day units for Washington Working Connections Child Care reimbursement. Use summer units from June through August for centers and in July and August for family homes. Apply school-age rates using monthly attendance or, by default, annual K–12 attendance.
+
+
+## [2.286.26] - 2026-12-27
+
+### Fixed
+
+- Size North Carolina Work First payments for the members with a qualifying immigration status, and leave out the income and savings of a child without one.
+
+
+## [2.286.25] - 2026-12-27
+
+### Fixed
+
+- Count co-resident parents and their tax-unit spouses for DC child care, use tax heads and spouses when no parent matches, and extend caregiver exemptions to linked dependents. Count verified monthly DC unemployment insurance as qualifying job search with no copay, and preserve age eligibility during each child's approved subsidy period when they turn 13 or 19 with a disability.
+- Count a Federal Work-Study participant's self-employment income for SNAP, and their wages from another job entered as `wages_outside_work_study`. Without that entry, all of a participant's wages are still taken to be work-study pay and left out (7 CFR 273.9(b)(1)(vi)).
+- Count nothing in household benefits for a Vermont child care payment when the provider bills the family nothing and a charge of zero is entered. The model counted the state's whole payment to the provider, $25,740 in 2026 for an infant in a licensed center for 35 hours a week. The payment itself doesn't change. The payment for a child without an entered charge still counts, also beside a sibling in free care.
+
+
 ## [2.286.24] - 2026-12-27
 
 ### Fixed
