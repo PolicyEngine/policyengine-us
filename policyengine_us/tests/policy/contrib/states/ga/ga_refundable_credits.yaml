@@ -1,0 +1,112 @@
+- name: GA Child credit alone
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ga.ctc.ga_ctc_reform.ga_ctc_reform
+  input:
+    gov.states.ga.tax.income.credits.ctc.amount: 500
+    gov.contrib.states.ga.ctc.refundable.in_effect: true
+    gov.contrib.states.ga.ctc.refundable.amount: 500
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: GA
+  output:
+    # Refundable child credit + refundable EITC = 500 + 0 = 500.
+    ga_refundable_credits: 500
+    state_income_tax: -500
+
+- name: GA Dashboard EITC alone
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ga.eitc.ga_eitc
+  input:
+    gov.contrib.states.ga.child_poverty_impact_dashboard.eitc.in_effect: true
+    gov.contrib.states.ga.child_poverty_impact_dashboard.eitc.match: 0.1
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: GA
+  output:
+    # Refundable child credit + refundable EITC = 0 + 600 = 600.
+    ga_refundable_credits: 600
+    state_income_tax: -600
+
+- name: GA Dashboard EITC with child credit
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ga.eitc.ga_eitc
+    - policyengine_us.reforms.states.ga.ctc.ga_ctc_reform.ga_ctc_reform
+  input:
+    gov.contrib.states.ga.child_poverty_impact_dashboard.eitc.in_effect: true
+    gov.contrib.states.ga.child_poverty_impact_dashboard.eitc.match: 0.1
+    gov.states.ga.tax.income.credits.ctc.amount: 500
+    gov.contrib.states.ga.ctc.refundable.in_effect: true
+    gov.contrib.states.ga.ctc.refundable.amount: 500
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: GA
+  output:
+    # Refundable child credit + refundable EITC = 500 + 600 = 1_100.
+    ga_refundable_credits: 1_100
+    state_income_tax: -1_100
+
+- name: Georgia surplus rebate without the EITC
+  period: 2021
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    ga_income_tax_before_non_refundable_credits: 500
+    eitc: 1_000
+  output:
+    # min($500 liability, $250 single cap) + $0.
+    ga_surplus_tax_rebate: 250
+    ga_refundable_credits: 250
+
+- name: Georgia surplus rebate with the EITC
+  period: 2021
+  reforms: policyengine_us.reforms.states.ga.eitc.ga_eitc
+  input:
+    gov.contrib.states.ga.child_poverty_impact_dashboard.eitc.in_effect: true
+    gov.contrib.states.ga.child_poverty_impact_dashboard.eitc.match: 0.1
+    state_code: GA
+    filing_status: SINGLE
+    ga_income_tax_before_non_refundable_credits: 500
+    eitc: 1_000
+  output:
+    # min($500 liability, $250 single cap) + 10% of $1,000.
+    ga_surplus_tax_rebate: 250
+    ga_refundable_credits: 350

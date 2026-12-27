@@ -1,0 +1,10 @@
+description: New York limits new geothermal lease credits to this many taxable years, including the first eligible year.
+values:
+  2022-01-01: 15
+metadata:
+  label: New York geothermal lease credit duration
+  unit: year
+  period: year
+  reference:
+    - title: New York Tax Law § 606(g-4)(2)(D)
+      href: https://www.nysenate.gov/legislation/laws/TAX/606

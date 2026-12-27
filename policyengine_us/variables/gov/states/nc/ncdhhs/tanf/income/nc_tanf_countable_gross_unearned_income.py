@@ -20,7 +20,7 @@ class nc_tanf_countable_gross_unearned_income(Variable):
         person = spm_unit.members
         # State Plan Financial Rules 3 and 4: no income of SSI recipients
         # is counted.
-        is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
+        is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
         gross_unearned = add(person, period, p.income.unearned)
         countable_unearned = spm_unit.sum(where(is_ssi_recipient, 0, gross_unearned))
         # WF-114 section XII: child support is unearned income of the

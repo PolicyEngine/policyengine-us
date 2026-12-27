@@ -1,0 +1,12 @@
+description: Vermont limits the maximum benefit amount to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2011-07-01: 26
+metadata:
+  unit: week
+  period: year
+  label: Vermont UI maximum benefit weeks multiple
+  reference:
+    - title: 21 V.S.A. § 1340(a)
+      href: https://legislature.vermont.gov/statutes/section/21/017/01340
+    - title: Vermont DOL Unemployment Insurance Claimant Handbook
+      href: https://labor.vermont.gov/sites/labor/files/documents/Unemployment%20Insurance%20Claimant%20Handbook.pdf#page=9

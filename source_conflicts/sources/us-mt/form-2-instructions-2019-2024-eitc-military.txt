@@ -1,0 +1,41 @@
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2019_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=16
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: 912820ea03cdd07b75e1ad1eaf8c73e288738ae2a3ff5c1d7d1836961d42c12e
+2019 Montana Form 2 Instructions, PDF page 16. Extracted with pdftotext -raw and joined wrapped lines.
+
+Your Montana EITC after reduction would be $10 ($60 x $5,000/$30,000)
+
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2020_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=15
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: 074dafa6a6b12587c7c93d2cac1018793fdd0641a513efafd78fcbe6b706f0f1
+2020 Montana Form 2 Instructions, PDF page 15. Extracted with pdftotext -raw and joined wrapped lines.
+
+Your Montana EITC after reduction would be $10 ($60 x $5,000/$30,000)
+
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2021_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=17
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: 464621ce2306850e0a8e41ab9a14be75df78eed4c8c03dacd21eff71e0c73f16
+2021 Montana Form 2 Instructions, PDF page 17. Extracted with pdftotext -raw and joined wrapped lines.
+
+Your Montana EITC after reduction would be $10 ($60 x $5,000/$30,000).
+
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=18
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: 5e79c2af4030d7aa53ff95a22e51dfa4bdb80004f475ec9f50f7fb0f5533bcf9
+2022 Montana Form 2 Instructions, PDF page 18. Extracted with pdftotext -raw and joined wrapped lines.
+
+Your Montana EITC after reduction would be $10 ($60 x $5,000/$30,000).
+
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=20
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: c8a173fae8e15909590b2ee8b8133411a24e84eeb25bf570bfceddba50d69cd1
+2023 Montana Form 2 Instructions, PDF page 20. Extracted with pdftotext -raw and joined wrapped lines.
+
+Your Montana EITC after reduction would be $10 ($60 x $5,000/$30,000).
+
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=18
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: a31a761150b7b092a688a00ebad3a1bb18a80a05143c097e8388d2f0d42440d4
+2024 Montana Form 2 Instructions, PDF page 18. Extracted with pdftotext -raw and joined wrapped lines.
+
+Your Montana EITC after reduction is $45 ($400 x ($5,000/$45,000)).

@@ -5,7 +5,7 @@ metadata:
   period: year
   reference:
     - title: 26 U.S. Code § 199A(a)(2) - Qualified business income
-      href: https://www.law.cornell.edu/uscode/text/26/199A#a_2
+      href: https://uscode.house.gov/us/usc/t26/s199A/#a-2
 values:
   2013-01-01: 0.0
   2014-01-01: 0.0

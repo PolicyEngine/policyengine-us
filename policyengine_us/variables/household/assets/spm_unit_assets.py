@@ -11,5 +11,5 @@ class spm_unit_assets(Variable):
 
     def __init__(self, baseline_variable=None):
         super().__init__(baseline_variable)
-        # Preserve cents in asset balances around million-dollar limits.
-        self.dtype = np.dtype(np.float64)
+        # Single precision cannot distinguish the CCDF ceiling from one cent above it.
+        self.dtype = np.float64

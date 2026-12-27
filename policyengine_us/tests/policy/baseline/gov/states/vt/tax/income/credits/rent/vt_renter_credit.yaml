@@ -1107,3 +1107,314 @@
     # AGI alone would give 500 / 28,450 x 1,324 = 23.27, rounded to 23.
     vt_renter_credit_income: 52_850
     vt_renter_credit: 0
+
+# Act 160 of 2020, sections 2 and 3, supplies the 2025 calendar-month
+# eligibility and proration rules. HUD FY2025 FMR Schedule page 51 gives
+# Addison's $1,103 monthly one-bedroom FMR.
+# https://legislature.vermont.gov/Documents/2020/Docs/ACTS/ACT160/ACT160%20As%20Enacted.pdf#page=4
+# https://www.huduser.gov/portal/datasets/fmr/fmr2025/FY2025_FMR_Schedule.pdf#page=51
+- name: Case 1, nine reported months prorate the unsubsidized annual base.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 9
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # $1,324 annual base times 9/12.
+    vt_renter_credit: 993
+
+- name: Case 2, six reported months prorate the income-adjusted annual base.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    employment_income: 38_625
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # The DOR 2025 workbook puts Addison's one-person thresholds at
+    # $24,400 and $52,850. The midpoint halves the annual $1,324 base,
+    # then six qualifying months halve the result again.
+    vt_renter_credit: 331
+
+- name: Case 3, a renter actually claimed as a dependent still receives no credit.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 22
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 9
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # 32 V.S.A. 6066(c)(2) and RCC-146 line 3.
+    vt_renter_credit: 0
+
+- name: Case 4, omitted duration and domicile preserve the legacy annual amount.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+  output:
+    vt_renter_credit: 1_324
+
+- name: Case 5, the explicit unreported sentinel preserves the legacy annual amount.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: -1
+    vt_renter_credit_domicile_status: UNREPORTED
+  output:
+    vt_renter_credit: 1_324
+
+- name: Case 6, six qualifying subsidized months retain the gross-rent credit.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    rent: 6_000
+    housing_assistance: 3_000
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # 32 V.S.A. 6066(b)(1)(D) and (E) give 10% of qualified rent actually
+    # paid over the subsidized occupancy. The model applies no month fraction
+    # to it, as on main.
+    vt_renter_credit: 600
+
+- name: Case 7, Burlington four-bedroom fair market rent is prorated before the cap.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+        rent: 6_000
+      person2:
+        age: 12
+      person3:
+        age: 9
+      person4:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        rent_is_shared_with_another_tax_unit: false
+        vt_renter_credit_months_rented: 6
+        vt_renter_credit_domicile_status: FULL_YEAR
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        housing_assistance: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: VT
+        county: CHITTENDEN_COUNTY_VT
+  output:
+    exemptions_count: 4
+    # HUD's monthly FMR is $2,567. With four exemptions, the full annual
+    # amount is $3,080.40 before rounding. Six months gives about $1,540
+    # under the model's whole-dollar convention and is below the $2,500 cap.
+    vt_renter_credit: 1_540
+
+# At $82,780, midway between Chittenden's eight-person limits of $54,150 and
+# $111,410, half the fair market rent credit is left: 10% x 12 x $2,567 =
+# $3,080, so $1,540. The $2,500 maximum limits the credit, not the rent, so it
+# doesn't bind. The Department's capped table gives $1,250.
+- name: Case 8, twelve reported months phase out the Burlington rent before the cap.
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 8
+    exemptions_count: 4
+    vt_renter_credit_income: 82_780
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 12
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    vt_renter_credit: 1_540
+
+- name: Case 9, one claimant's reported months don't move a neighbor who reports nothing.
+  period: 2025
+  input:
+    people:
+      reporter:
+        age: 30
+        rent: 6_000
+      neighbor:
+        age: 30
+        rent: 6_000
+    tax_units:
+      reporting_unit:
+        members: [reporter]
+        rent_is_shared_with_another_tax_unit: false
+        vt_renter_credit_months_rented: 9
+        vt_renter_credit_domicile_status: FULL_YEAR
+      silent_unit:
+        members: [neighbor]
+        rent_is_shared_with_another_tax_unit: false
+    spm_units:
+      reporting_spm_unit:
+        members: [reporter]
+        housing_assistance: 0
+      silent_spm_unit:
+        members: [neighbor]
+        housing_assistance: 0
+    households:
+      reporting_household:
+        members: [reporter]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+      silent_household:
+        members: [neighbor]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+  output:
+    # $1,324 x 9/12, then the full $1,324.
+    vt_renter_credit: [993, 1_324]
+
+- name: Case 10, three exemptions use the three-bedroom Burlington rent.
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 4
+    exemptions_count: 3
+    vt_renter_credit_income: 20_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # 10% x 12 x $2,491 = $2,989, x 6/12 = $1,494.50, rounded half up.
+    vt_renter_credit: 1_495
+
+- name: Case 11, the maximum still limits a claim that reports ten months.
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 4
+    exemptions_count: 4
+    vt_renter_credit_income: 20_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 10
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # $3,080 x 10/12 = $2,566.67, above the $2,500 maximum.
+    vt_renter_credit: 2_500
+
+- name: Case 12, a shared home halves the prorated credit.
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 4
+    exemptions_count: 4
+    vt_renter_credit_income: 20_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: true
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # $3,080 x 6/12 = $1,540, then half.
+    vt_renter_credit: 770
+
+- name: Case 13, months and domicile reported only for 2024 don't carry into 2025.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented:
+      2024: 5
+    vt_renter_credit_domicile_status:
+      2024: NOT_FULL_YEAR
+  output:
+    vt_renter_credit_months_rented: -1
+    vt_renter_credit_domicile_status: UNREPORTED
+    vt_renter_credit: 1_324
+
+- name: Case 14, the year's credit is rounded before the months are applied.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    employment_income: 25_100
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 9
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # $1,324 x ($52,850 - $25,100) / ($52,850 - $24,400) = $1,291.42, which the
+    # department's calculator rounds to $1,291. $1,291 x 9/12 = $968.25.
+    vt_renter_credit: 968
+
+- name: Case 15, the same renter's full year is the same with and without the months.
+  period: 2025
+  input:
+    people:
+      reports_twelve_months:
+        age: 30
+        employment_income: 25_100
+        rent: 6_000
+      reports_nothing:
+        age: 30
+        employment_income: 25_100
+        rent: 6_000
+    tax_units:
+      first:
+        members: [reports_twelve_months]
+        vt_renter_credit_months_rented: 12
+        vt_renter_credit_domicile_status: FULL_YEAR
+      second:
+        members: [reports_nothing]
+    households:
+      first_home:
+        members: [reports_twelve_months]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+      second_home:
+        members: [reports_nothing]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+  output:
+    # $1,291.42 for the year, rounded.
+    vt_renter_credit: [1_291, 1_291]

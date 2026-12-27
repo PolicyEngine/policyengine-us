@@ -15,3 +15,47 @@
     ca_fera: 30
   output:
     electricity_expense: 0
+
+- name: Georgia Power credit follows the billed SPM unit in a shared household
+  period: 2026
+  input:
+    people:
+      billed: {}
+      housemate: {}
+    spm_units:
+      pays:
+        members: [billed]
+        pre_subsidy_electricity_expense: 600
+      no_bill:
+        members: [housemate]
+        pre_subsidy_electricity_expense: 0
+    households:
+      household:
+        members: [billed, housemate]
+        state_code: GA
+        ga_power_iqd_eligible: true
+  output:
+    ga_power_iqd: 402
+    electricity_expense: [198, 0]
+
+- name: Georgia Power credit is shared in proportion to actual charges
+  period: 2026
+  input:
+    people:
+      first: {}
+      second: {}
+    spm_units:
+      first_unit:
+        members: [first]
+        pre_subsidy_electricity_expense: 900
+      second_unit:
+        members: [second]
+        pre_subsidy_electricity_expense: 300
+    households:
+      household:
+        members: [first, second]
+        state_code: GA
+        ga_power_iqd_eligible: true
+  output:
+    ga_power_iqd: 402
+    electricity_expense: [598.5, 199.5]

@@ -415,6 +415,7 @@
 - name: Leaf exclusions preserve the existing Form 2555 Worksheet B check
   period: 2025
   input:
+    state_code: MA
     ctc_qualifying_children: 2
     foreign_earned_income_exclusion_amount: 8_000
     foreign_housing_exclusion: 2_000

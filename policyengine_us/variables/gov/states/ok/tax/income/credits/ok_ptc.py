@@ -9,7 +9,10 @@ class ok_ptc(Variable):
     definition_period = YEAR
     reference = (
         # 2025 Form 538-H (Property Tax Credit form)
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-H.pdf",
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf",
+        # 2026 Form 538-H
+        # PDF pages 1-3
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-H.pdf#page=1",
         # 68 O.S. 2906: a person 65 or older or totally disabled who heads
         # the household
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93068",
@@ -73,6 +76,7 @@ class ok_ptc(Variable):
         eligible = unit_eligible & income_eligible
         # Step 3: Calculate credit if eligible
         # Credit = min($200, property_tax - 1% * income)
-        tax = add(tax_unit, period, ["real_estate_taxes"])
+        # Form 538-H line 15: real estate taxes paid on the homestead.
+        tax = tax_unit("ok_ptc_homestead_property_taxes", period)
         excess_property_tax = max_(0, tax - p.income_fraction * income)
         return eligible * min_(p.maximum_credit, excess_property_tax)

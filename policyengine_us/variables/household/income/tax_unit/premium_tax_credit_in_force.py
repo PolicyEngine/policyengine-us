@@ -15,6 +15,6 @@ class premium_tax_credit_in_force(Variable):
     )
     definition_period = YEAR
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/36B#b_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s36B/#b-2"
     defined_for = "federal_income_tax_in_force"
     adds = ["used_aca_ptc"]

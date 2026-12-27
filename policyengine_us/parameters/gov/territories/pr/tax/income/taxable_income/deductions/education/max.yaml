@@ -4,9 +4,15 @@ metadata:
   period: year
   label: Puerto Rico education contribution deduction maximum
   reference:
-    - title: P.R. Laws tit. 13, § 30135 (8)(B)
-      href: https://law.justia.com/codes/puerto-rico/title-thirteen/subtitle-17/part-ii/chapter-1005/subchapter-c/30135/
-    - title: Gov. of Puerto Rico Individual Income Tax Return Form 482.0 4 
-      href: https://hacienda.pr.gov/sites/default/files/individuals_2024_rev._jul_12_24_9-30-24_informative.pdf#page=4
+    - title: Puerto Rico Internal Revenue Code Section 1033.15(a)(8)(B), (F)
+      href: https://hacienda.pr.gov/sites/default/files/codigo_de_rentas_internas_2011_segun_enmendado_28.08.2026.pdf#page=181
+    - title: Act 178-2025, Article 1
+      href: https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/2020/0178-2025.pdf#page=2
+    - title: 2024 Individual Income Tax Return Instructions, Schedule A, line 8
+      href: https://hacienda.pr.gov/sites/default/files/inst_individuals_2024.pdf#page=27
+    - title: 2025 Individual Income Tax Return Instructions, Schedule A, line 8
+      href: https://hacienda.pr.gov/sites/default/files/inst_individuals_2025.pdf#page=26
 values:
   2023-01-01: 500
+  # Act 178-2025 applies to tax years beginning after December 31, 2024.
+  2025-01-01: 1_000

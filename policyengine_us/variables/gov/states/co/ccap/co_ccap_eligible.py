@@ -9,10 +9,14 @@ class co_ccap_eligible(Variable):
     documentation = (
         "Report application and redetermination in their actual months. "
         "An earlier eligibility input can record a current authorization. "
-        "A reported decision continues until the next review or eligibility input."
+        "A reported decision continues until the next review or eligibility input. "
+        "Once a family reports co_ccap_child_has_authorized_care for a month, that "
+        "input tracks its case instead. A later month without authorized care is a "
+        "new application, or a closed case if both review flags are false."
     )
     reference = (
-        # 8 CCR 1403-1 3.124(Q), PDF pages 90-91
+        # 8 CCR 1403-1 3.114 and 3.125(Q), PDF pages 60-61, 90-91
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=60",
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=90",
         # PDF pages 17, 19 and 31
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=17",
@@ -24,27 +28,39 @@ class co_ccap_eligible(Variable):
         entry = "co_ccap_is_in_entry_process"
         redetermination = "co_ccap_is_in_re_determination_process"
         authorization = "co_ccap_eligible"
+        care = "co_ccap_child_has_authorized_care"
         simulation = spm_unit.simulation
         reported = {
             name: {
                 month
-                for month in spm_unit.get_holder(name).get_input_periods(
+                for month in simulation.get_holder(name).get_input_periods(
                     simulation.branch_name
                 )
                 if month.start <= period.start
                 and has_input_for_period(simulation, name, month)
             }
-            for name in (entry, redetermination, authorization)
+            for name in (entry, redetermination, authorization, care)
         }
-        # With no review history, evaluate the household as a current applicant.
-        eligible = (
-            spm_unit(entry, period) & spm_unit("co_ccap_entry_eligible", period)
-        ) | (
-            spm_unit(redetermination, period)
-            & spm_unit("co_ccap_re_determination_eligible", period)
+        in_entry_process = spm_unit(entry, period)
+        in_re_determination_process = spm_unit(redetermination, period)
+        authorized_care = spm_unit.any(spm_unit.members(care, period))
+        ongoing = ~(in_entry_process | in_re_determination_process) & authorized_care
+        # With no review history, evaluate the household as a current applicant
+        # unless a child has authorized care.
+        current = (
+            (in_entry_process & spm_unit("co_ccap_entry_eligible", period))
+            | (
+                in_re_determination_process
+                & spm_unit("co_ccap_re_determination_eligible", period)
+            )
+            | ongoing
         )
+        eligible = current
         has_decision = spm_unit.filled_array(False)
-        for month in sorted(set.union(*reported.values())):
+        decision_months = (
+            reported[entry] | reported[redetermination] | reported[authorization]
+        )
+        for month in sorted(decision_months):
             if month in reported[authorization]:
                 authorized = spm_unit(authorization, month) > 0
                 has_decision = has_decision | authorized
@@ -63,4 +79,10 @@ class co_ccap_eligible(Variable):
             )
             has_decision = has_decision | reviewed
             eligible = where(reviewed, decision, eligible)
-        return eligible
+
+        # A family that reports authorized care also reports when it ends. An
+        # earlier decision doesn't outlast a case that the county has closed.
+        reports_care = spm_unit.filled_array(False)
+        for month in reported[care]:
+            reports_care = reports_care | spm_unit.any(spm_unit.members(care, month))
+        return where(reports_care, current, eligible)

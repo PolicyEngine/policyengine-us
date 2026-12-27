@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.az.hhs.ccap.eligibility.az_ccap_categorically_eligible import (
+    foster_children_only,
+)
 
 
 class az_ccap_activity_eligible(Variable):
@@ -9,6 +12,7 @@ class az_ccap_activity_eligible(Variable):
     defined_for = StateCode.AZ
     reference = (
         "https://des.az.gov/services/child-and-family/child-care/how-apply-for-child-care-assistance",
+        # PDF pages 26-28
         "https://apps.azsos.gov/public_services/Title_06/6-05.pdf#page=26",
     )
 
@@ -39,11 +43,13 @@ class az_ccap_activity_eligible(Variable):
         unable_to_care = person("is_disabled", period.this_year)
         eligible_person = working | teen_parent_in_school | unable_to_care
         all_parents_active = spm_unit.sum(head_or_spouse & ~eligible_person) == 0
-        # R6-5-4912(A)(9): a CPS-referred or CPS/DDD foster case plan is itself an
-        # eligible NEED, satisfying the activity-or-need test for the family
-        # without an employment requirement. (R6-5-4914(A)(3) likewise serves
-        # these families without regard to income.)
-        protective_or_foster_need = spm_unit.any(
+        # R6-5-4912(B)(9)(a): a CPS case plan covers the family, while a
+        # foster care case plan establishes need only for the foster child.
+        protective_need = spm_unit.any(
             person("receives_or_needs_protective_services", period.this_year)
-        ) | spm_unit.any(person("is_in_foster_care", period))
-        return all_parents_active | protective_or_foster_need
+        )
+        return (
+            all_parents_active
+            | protective_need
+            | foster_children_only(spm_unit, period)
+        )

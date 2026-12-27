@@ -1,0 +1,90 @@
+# End-to-end confirmation of Washington's 2026 regular benefit.
+# RCW 50.04.030, 50.20.010, 50.20.120, and 50.20.130.
+
+# 680 hours meets the monetary threshold. $5,098 × 0.0385 ≈ $196.27;
+# $5,098 ÷ 13 ≈ $392.15, so the early-2026 $366 minimum applies.
+# MBA = min(26 × $366, $17,000 ÷ 3), rounded down to $5,666.
+# No gross earnings and two claimed weeks yield (2 − 1) × $366 = $366.
+- name: Early-2026 minimum with one waiting week and one paid week
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        wa_ui_base_period_hours: 680
+        wa_ui_high_quarter_wages: 5_100
+        wa_ui_second_high_quarter_wages: 5_096
+        wa_ui_base_period_wages: 17_000
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 366
+        wa_ui_maximum_benefit_amount: 5_666
+        wa_ui_weekly_payable: 366
+        wa_ui: 366
+
+# 1,800 hours meets the monetary threshold. $32,000 × 0.0385 = $1,232;
+# neither the $2,461.54 claimant wage nor the $383 minimum binds. The July 5
+# maximum is $1,208. MBA = min(26 × $1,208, $110,000 ÷ 3) = $31,408.
+# Day 186 is Sunday, July 5; claim weeks starting on days 186 + 7k ≤ 365
+# allow k = 0 to 25, so 26 weeks fit in 2026.
+# After the wait, 25 × $1,208 = $30,200, below the $31,408 cap.
+- name: July 5 claim pays at the new maximum
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 44
+        wa_ui_base_period_hours: 1_800
+        wa_ui_claim_effective_day: 186
+        wa_ui_high_quarter_wages: 34_000
+        wa_ui_second_high_quarter_wages: 30_000
+        wa_ui_base_period_wages: 110_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 1_208
+        wa_ui_maximum_benefit_amount: 31_408
+        wa_ui_weekly_payable: 1_208
+        wa_ui: 30_200
+
+# 1,040 hours meets the monetary threshold. floor($10,400 × 0.0385) = $400.
+# MBA = min(26 × $400, $36,000 ÷ 3) = $10,400. Deduct earnings as in
+# WAC 192-270-075(2)(a): floor($400 − 0.75 × ($200 − $5)) = $253.
+# With one waiting week, 30 × $253 = $7,590, below the $10,400 cap.
+- name: Part-time earnings leave more than 26 partial payments affordable
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 31
+        wa_ui_base_period_hours: 1_040
+        wa_ui_high_quarter_wages: 11_000
+        wa_ui_second_high_quarter_wages: 9_800
+        wa_ui_base_period_wages: 36_000
+        wa_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 31
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 400
+        wa_ui_maximum_benefit_amount: 10_400
+        wa_ui_weekly_payable: 253
+        wa_ui: 7_590

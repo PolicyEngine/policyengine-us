@@ -36,7 +36,8 @@ class tiered_standard_repayment_payment(Variable):
         "https://www.govinfo.gov/content/pkg/FR-2026-05-01/pdf/2026-08556.pdf#page=120",
     )
 
-    def formula(person, period, parameters):
+    # 20 U.S.C. 1087e(d)(7)(A) makes the plan available starting July 1, 2026.
+    def formula_2026_07_01(person, period, parameters):
         p = parameters(period).gov.ed.student_loans.tiered_standard_repayment
         # 20 U.S.C. 1087e(d)(7)(A)(i)(II) sets the period by "the total
         # outstanding principal of all loans of the borrower made under this

@@ -813,6 +813,36 @@
     # Form 8962 line 3 uses zero when the combined MAGI is negative.
     aca_ptc_before_filing_gate: 12_000
     aca_ptc: 12_000
+
+- name: The 2018 credit cannot exceed the benchmark when supplied MAGI is negative
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    is_aca_ptc_eligible: true
+    slcsp: 12_000
+    aca_magi: -1_000
+    aca_magi_fraction: 0
+    tax_unit_is_filer: true
+  output:
+    # Form 8962 line 3 uses zero when the combined MAGI is negative, in the
+    # 2018 instructions as in 2014-2017.
+    aca_ptc_before_filing_gate: 12_000
+    aca_ptc: 12_000
+
+- name: The 2026 credit cannot exceed the benchmark when supplied MAGI is negative
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    is_aca_ptc_eligible: true
+    slcsp: 12_000
+    aca_magi: -1_000
+    aca_magi_fraction: 0
+    tax_unit_is_filer: true
+  output:
+    # Form 8962 line 3 uses zero when the combined MAGI is negative, in the
+    # 2026 instructions as in 2014-2017.
+    aca_ptc_before_filing_gate: 12_000
+    aca_ptc: 12_000
 - name: "2025 joint return with one claimable spouse: credit for the other spouse's benchmark (the claimable spouse is the head)"
   period: 2025
   absolute_error_margin: 0.01
@@ -1924,3 +1954,654 @@
         state_code: TX
   output:
     aca_ptc: 0
+
+- name: In 2026, a conditional entrant, a T status holder and a battered noncitizen get a permanent resident's credit
+  # 250% of the 2025 guideline: 2.5 x $15,650 = $39,125. The 2026 percentage
+  # there is 8.44%, so $8,000 - 0.0844 x $39,125 = $8,000 - $3,302.15.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: TX
+      household2:
+        members: [person2]
+        state_code: TX
+      household3:
+        members: [person3]
+        state_code: TX
+      household4:
+        members: [person4]
+        state_code: TX
+  output:
+    aca_ptc: [4_697.85, 4_697.85, 4_697.85, 4_697.85]
+
+- name: In 2027, a permanent resident keeps the credit and the three barred statuses lose it
+  # 250% of the 2026 guideline: 2.5 x $15,960 = $39,900. The 2027 percentage
+  # there is 8.66%, so $8,000 - 0.0866 x $39,900 = $8,000 - $3,455.34. The
+  # others are not eligible aliens under 26 U.S.C. 36B(e)(2)(B).
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: TX
+      household2:
+        members: [person2]
+        state_code: TX
+      household3:
+        members: [person3]
+        state_code: TX
+      household4:
+        members: [person4]
+        state_code: TX
+  output:
+    aca_ptc: [4_544.66, 0, 0, 0]
+
+- name: In 2026, a spouse with T status counts in the couple's benchmark premium
+  # Premium at age 40: 12 x $400 x 1.6706 = $8,018.88 a year each.
+  # 2.5 x $21,150 = $52,875; 8.44% of it is $4,462.65. Both premiums count:
+  # 2 x $8,018.88 - $4,462.65.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 52_875
+        tax_unit_is_filer: true
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    aca_ptc: 11_575.11
+
+- name: In 2027, a spouse with T status drops out of the couple's benchmark premium
+  # Premium at age 40: 12 x $400 x 1.6706 = $8,018.88 a year each.
+  # 2.5 x $21,640 = $54,100; 8.66% of it is $4,685.06. Only the permanent
+  # resident's premium counts (26 U.S.C. 36B(e)(1)(A)): $8,018.88 - $4,685.06.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    aca_ptc: 3_333.82
+
+- name: In 2027, entering that a T status spouse pays a premium doesn't bring it back into the benchmark
+  # The couple above, with both premiums entered as paid. The first couple's
+  # benchmark counts only the permanent resident: $8,018.88 - $4,685.06
+  # (26 U.S.C. 36B(e)(1)(A)). With a citizen spouse both count:
+  # 2 x $8,018.88 - $4,685.06.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person3:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person4:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+      tax_unit2:
+        members: [person3, person4]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: TX
+        slcsp_age_0: 4_800
+      household2:
+        members: [person3, person4]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    is_aca_ptc_eligible: [true, false, true, true]
+    aca_ptc: [3_333.82, 11_352.70]
+
+- name: In 2027, a benchmark entered as the couple's total leaves the T status spouse's half out
+  # Two premiums at age 40, 2 x $8,018.88 = $16,037.76, entered as one total.
+  # Couple 1: half of it is the permanent resident's, so $8,018.88 -
+  # $4,685.06 (26 U.S.C. 36B(e)(1)(A)). Couple 2, both eligible:
+  # $16,037.76 - $4,685.06. Couple 3 enters no benchmark, so the model's own
+  # price stands: $413 x 12 x 1.6706 = $8,279.49, less $4,685.06.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person3:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person4:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person5:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person6:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        slcsp: 16_037.76
+      tax_unit2:
+        members: [person3, person4]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        slcsp: 16_037.76
+      tax_unit3:
+        members: [person5, person6]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: TX
+      household2:
+        members: [person3, person4]
+        state_code: TX
+      household3:
+        members: [person5, person6]
+        state_code: TX
+  output:
+    aca_ptc_slcsp: [8_018.88, 16_037.76, 8_279.49]
+    aca_ptc: [3_333.82, 11_352.70, 3_594.43]
+
+- name: In 2027, a total benchmark is split the same way when enrollment is entered instead of payment
+  # Couple 1 of the case above.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_aca_marketplace_enrollee: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        slcsp: 16_037.76
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    aca_ptc_slcsp: 8_018.88
+    aca_ptc: 3_333.82
+
+- name: In 2027, a citizen child keeps the credit whichever place it has among four enrolled children
+  # Age-zero premium $800 x 12 = $9,600, the premium of each child under 15.
+  # A plan charges its three oldest children, 3 x $9,600 = $28,800. The
+  # benchmark counts only the citizen child: $9,600. 2.5 x $38,680 =
+  # $96,700; 8.66% of it is $8,374.22. $9,600 - $8,374.22 = $1,225.78. The
+  # parent has employer coverage. In family 1 the citizen is the youngest,
+  # for whom the plan charges nothing, and in family 2 the oldest.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child1_1:
+        age: 13
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_3:
+        age: 11
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      parent2:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child2_1:
+        age: 13
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_3:
+        age: 11
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_4:
+        age: 10
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        aca_magi: 96_700
+        tax_unit_is_filer: true
+        filing_status: HEAD_OF_HOUSEHOLD
+      tax_unit2:
+        members: [parent2, child2_1, child2_2, child2_3, child2_4]
+        aca_magi: 96_700
+        tax_unit_is_filer: true
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household1:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        state_code: TX
+        slcsp_age_0: 9_600
+      household2:
+        members: [parent2, child2_1, child2_2, child2_3, child2_4]
+        state_code: TX
+        slcsp_age_0: 9_600
+  output:
+    slcsp: [28_800, 28_800]
+    aca_ptc_slcsp: [9_600, 9_600]
+    aca_ptc: [1_225.78, 1_225.78]
+
+- name: In 2027, the youngest citizen child keeps the credit when the plan's total benchmark is entered
+  # Family 1 of the case above: $28,800 x $9,600 / $28,800 = $9,600.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child1_1:
+        age: 13
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_3:
+        age: 11
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        aca_magi: 96_700
+        tax_unit_is_filer: true
+        filing_status: HEAD_OF_HOUSEHOLD
+        slcsp: 28_800
+    households:
+      household:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        state_code: TX
+  output:
+    aca_ptc_slcsp: 9_600
+    aca_ptc: 1_225.78

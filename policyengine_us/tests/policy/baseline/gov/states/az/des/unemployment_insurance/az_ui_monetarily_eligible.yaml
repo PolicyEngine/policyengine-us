@@ -1,0 +1,137 @@
+# 390 × $15.15 = $5,908.50. $5,908.49 misses the minimum even with $9,000 total.
+# The rounded weekly benefit is $236, below the $320 alternate-test requirement.
+- name: Highest-quarter wages one cent below the minimum
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 5908.49
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: false
+
+# 390 × $15.15 = $5,908.50. 1.5 × $5,908.50 = $8,862.75. Both parts of test A pass.
+- name: Exactly the high-quarter and base-period requirements
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 5908.5
+        az_ui_base_period_wages: 8862.75
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: true
+
+# 1.5 × $5,908.50 = $8,862.75. $8,862.74 fails that test.
+# The rounded weekly benefit is $236, below the $320 alternate-test requirement.
+- name: Base-period wages one cent below 1.5 times highest-quarter wages
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 5908.5
+        az_ui_base_period_wages: 8862.74
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: false
+
+# $7,987.49 ÷ 25 = $319.4996, rounding to $319. $8,000 is below 1.5 × $7,987.49.
+- name: Highest-quarter wages one cent below the alternate-test threshold
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 7987.49
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: false
+
+# $7,987.50 ÷ 25 = $319.50, rounding to $320. $8,000 and two wage quarters
+# meet the other requirements even though $8,000 is below 1.5 × $7,987.50.
+- name: Exactly the alternate eligibility requirements
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 7987.5
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: true
+
+# $8,000 ÷ 25 = $320 and base-period wages equal $8,000. One quarter is below two.
+# $8,000 is also below 1.5 × $8,000 = $12,000.
+- name: One wage quarter fails the alternate test
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: false
+
+# $7,987.50 ÷ 25 = $319.50, rounding to $320. Two wage quarters suffice,
+# but $7,999.99 is below $8,000 and below 1.5 × $7,987.50.
+- name: Base-period wages one cent below the alternate-test minimum
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 7987.5
+        az_ui_base_period_wages: 7999.99
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_monetarily_eligible: false

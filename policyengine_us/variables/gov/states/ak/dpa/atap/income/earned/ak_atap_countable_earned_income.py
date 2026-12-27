@@ -8,8 +8,8 @@ class ak_atap_countable_earned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/alaska/7-AAC-45.480",
-        "https://www.law.cornell.edu/regulations/alaska/7-AAC-45.485",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.480&secEnd=7.45.480",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.485&secEnd=7.45.485",
     )
     defined_for = StateCode.AK
 

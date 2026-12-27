@@ -9,7 +9,7 @@ class ctc(Variable):
     documentation = "Total value of the non-refundable and refundable portions of the Child Tax Credit."
     definition_period = YEAR
     defined_for = "filer_meets_ctc_identification_requirements"
-    reference = "https://www.law.cornell.edu/uscode/text/26/24#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s24/#a"
 
     def formula(tax_unit, period, parameters):
         maximum_amount = tax_unit("ctc_maximum_with_arpa_addition", period)

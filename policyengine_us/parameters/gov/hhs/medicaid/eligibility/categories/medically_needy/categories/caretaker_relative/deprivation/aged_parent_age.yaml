@@ -1,0 +1,10 @@
+description: States that count an aged parent as a ground of deprivation for the Medicaid medically needy parent group count a parent who has reached this age.
+values:
+  2015-01-01: 65
+metadata:
+  label: Medicaid medically needy deprivation aged parent age
+  unit: year
+  period: year
+  reference:
+    - title: N.D. Admin. Code § 75-02-02.1-15(2) - a parent establishes incapacity by reaching age sixty-five
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=20

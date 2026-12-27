@@ -1,0 +1,14 @@
+Source: https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/16-26-twc.pdf#page=2
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: 1379f01a66f482abea7cd0965e69d6cf1853e6ef05984ae6c09f6f1a14a7c627
+Relevant procedures from pages 2–3, extracted with pdftotext -layout.
+
+Page 2
+NLF: Boards must inform staff that the Commission-approved methodology for determining
+     BCY 2027 rates sets the minimum level for those rates, and Boards must not reduce any
+     rate below these approved levels.
+
+Page 3
+NLF: Boards must inform staff that TWC will calculate and enter the payment rates for each
+     Board and each category of care into TX3C. These rates will be based on eight age
+     ranges.

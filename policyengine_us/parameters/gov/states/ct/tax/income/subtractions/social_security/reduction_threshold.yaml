@@ -1,4 +1,4 @@
-description: Connecticut reduces the amount of subtracted taxable social security benefits from state adjusted gross income for filers with adjusted gross income above this amount, based on filing status.
+description: Connecticut uses the reduced subtraction formula for taxable Social Security benefits when federal adjusted gross income is at or above this filing status threshold.
 metadata:
   propagate_metadata_to_children: true
   period: year
@@ -7,6 +7,8 @@ metadata:
   breakdown:
     - filing_status
   reference:
+    - title: "2026 Form CT-1040 Connecticut Resident Income Tax Return Instructions #page 8,24"
+      href: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=8
     - title: 2025 Form CT-1040 Connecticut Resident Income Tax Return Instructions
       href: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=24
     - title: 2024 Form CT-1040 Connecticut Resident Income Tax Return Instructions
@@ -15,16 +17,26 @@ metadata:
       href: https://portal.ct.gov/-/media/DRS/Forms/2023/Income/2023-CT-1040-Instructions_1223.pdf#page=8
     - title: 2022 Form CT-1040 Connecticut Resident Income Tax Return Instructions
       href: https://portal.ct.gov/-/media/DRS/Forms/2022/Income/2022-CT-1040-Instructions_1222.pdf#page=8
-    - title: Connecticut General Statutes, Chapter 229, Sec. 12-701, (20), (B), (x), (III) & (IV)
+    - title: Connecticut General Statutes, Chapter 229, Sec. 12-701(a)(20)(B)(x)(I)-(IV)
       href: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
 
+# Clauses (I) and (II) set $50,000 and $60,000 before 2019; clauses (III) and
+# (IV) set $75,000 and $100,000 from 2019.
 SINGLE:
-  2015-01-01: 75_000
+  2015-01-01: 50_000
+  2019-01-01: 75_000
 HEAD_OF_HOUSEHOLD:
-  2015-01-01: 100_000
+  2015-01-01: 60_000
+  2019-01-01: 100_000
 JOINT:
-  2015-01-01: 100_000
+  2015-01-01: 60_000
+  2019-01-01: 100_000
+# Clause (x) names unmarried individuals, separate, joint and head of household
+# filers but not a surviving spouse; the 2026 CT-1040 instructions (Line 41 and
+# the page 24 worksheet) apply the joint threshold.
 SURVIVING_SPOUSE:
-  2015-01-01: 100_000
+  2015-01-01: 60_000
+  2019-01-01: 100_000
 SEPARATE:
-  2015-01-01: 75_000
+  2015-01-01: 50_000
+  2019-01-01: 75_000

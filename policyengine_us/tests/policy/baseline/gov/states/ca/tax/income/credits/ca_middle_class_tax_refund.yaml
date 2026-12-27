@@ -1,0 +1,874 @@
+# Welfare and Institutions Code section 8161, added by AB 192 (Stats. 2022, ch. 51).
+# PolicyEngine books the one-time payment to the 2020 return that determines it.
+# Bands read "$X or less" and "more than $X" of 2020 California AGI.
+
+- name: Case 1, joint filers at or below $150,000 without dependents.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # $150,000 or less: $700.
+    ca_middle_class_tax_refund: 700
+
+- name: Case 2, joint filers at or below $150,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # $700 + $350 dependent supplement.
+    ca_middle_class_tax_refund: 1_050
+
+- name: Case 3, joint filers between $150,000 and $250,000 without dependents.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 200_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # More than $150,000 and $250,000 or less: $500.
+    ca_middle_class_tax_refund: 500
+
+- name: Case 4, joint filers between $150,000 and $250,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+        ca_agi: 200_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # $500 + $250 dependent supplement.
+    ca_middle_class_tax_refund: 750
+
+- name: Case 5, joint filers between $250,000 and $500,000 without dependents.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 400_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # More than $250,000 and $500,000 or less: $400.
+    ca_middle_class_tax_refund: 400
+
+- name: Case 6, joint filers between $250,000 and $500,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+        ca_agi: 400_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # $400 + $200 dependent supplement.
+    ca_middle_class_tax_refund: 600
+
+- name: Case 7, joint filers exactly at $150,000 stay in the first band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 150_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # "$150,000 or less" includes $150,000.
+    ca_middle_class_tax_refund: 700
+
+- name: Case 8, joint filers $1 above $150,000 move to the second band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 150_001
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 500
+
+- name: Case 9, joint filers exactly at $250,000 stay in the second band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 250_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 500
+
+- name: Case 10, joint filers $1 above $250,000 move to the third band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 250_001
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 400
+
+- name: Case 11, joint filers exactly at the $500,000 cap with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+        ca_agi: 500_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # "$500,000 or less" includes $500,000: $400 + $200.
+    ca_middle_class_tax_refund: 600
+
+- name: Case 12, joint filers above the $500,000 cap get nothing.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+        ca_agi: 500_001
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 0
+
+- name: Case 13, joint filers with three dependents get one dependent supplement.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 10
+        is_tax_unit_dependent: true
+      person5:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4, person5]
+        filing_status: JOINT
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: CA
+  output:
+    # The supplement is paid once for one or more dependents: $700 + $350.
+    ca_middle_class_tax_refund: 1_050
+
+- name: Case 14, single filer at or below $75,000 without dependents.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 50_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # $75,000 or less: $350.
+    ca_middle_class_tax_refund: 350
+
+- name: Case 15, single filer at or below $75,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SINGLE
+        ca_agi: 50_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # $350 + $350 dependent supplement.
+    ca_middle_class_tax_refund: 700
+
+- name: Case 16, single filer between $75,000 and $125,000 without dependents.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # More than $75,000 and $125,000 or less: $250.
+    ca_middle_class_tax_refund: 250
+
+- name: Case 17, single filer between $75,000 and $125,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SINGLE
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # $250 + $250 dependent supplement.
+    ca_middle_class_tax_refund: 500
+
+- name: Case 18, single filer between $125,000 and $250,000 without dependents.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 200_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # More than $125,000 and $250,000 or less: $200.
+    ca_middle_class_tax_refund: 200
+
+- name: Case 19, single filer between $125,000 and $250,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SINGLE
+        ca_agi: 200_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # $200 + $200 dependent supplement.
+    ca_middle_class_tax_refund: 400
+
+- name: Case 20, single filer exactly at $75,000 stays in the first band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 75_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 350
+
+- name: Case 21, single filer $1 above $75,000 moves to the second band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 75_001
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 250
+
+- name: Case 22, single filer exactly at $125,000 stays in the second band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 125_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 250
+
+- name: Case 23, single filer $1 above $125,000 moves to the third band.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 125_001
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 200
+
+- name: Case 24, single filer exactly at the $250,000 cap.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 250_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 200
+
+- name: Case 25, single filer above the $250,000 cap gets nothing.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 250_001
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 0
+
+- name: Case 26, single filer with zero California AGI gets the first-band amount.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # "$75,000 or less" includes zero.
+    ca_middle_class_tax_refund: 350
+
+- name: Case 27, negative California AGI does not change the first-band amount.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: -20_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 350
+
+- name: Case 28, separate filer uses the other-individual schedule.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SEPARATE
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # Section 8161(b)(1)(C): more than $75,000 and $125,000 or less: $250.
+    ca_middle_class_tax_refund: 250
+
+- name: Case 29, head of household at or below $150,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # $350 + $350 dependent supplement.
+    ca_middle_class_tax_refund: 700
+
+- name: Case 30, head of household between $150,000 and $250,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        ca_agi: 200_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # $250 + $250 dependent supplement.
+    ca_middle_class_tax_refund: 500
+
+- name: Case 31, head of household between $250,000 and $500,000 with one dependent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        ca_agi: 400_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # $200 + $200 dependent supplement.
+    ca_middle_class_tax_refund: 400
+
+- name: Case 32, head of household exactly at $150,000 without dependents.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        ca_agi: 150_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 350
+
+- name: Case 33, head of household above the $500,000 cap gets nothing.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        ca_agi: 500_001
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 0
+
+- name: Case 34, surviving spouse uses the head of household schedule.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SURVIVING_SPOUSE
+        ca_agi: 200_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # Section 8161(b)(1)(B): $250 + $250 dependent supplement.
+    ca_middle_class_tax_refund: 500
+
+- name: Case 35, filer who can be claimed as a dependent gets nothing.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # Section 8161(b)(4)(A)(iv).
+    ca_middle_class_tax_refund: 0
+
+- name: Case 36, joint return with one claimable spouse is still one qualified recipient.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ca_agi: 100_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # Section 8161(b)(4)(A)(iv) and (c): the other spouse qualifies, and the couple receives one joint payment.
+    ca_middle_class_tax_refund: 700
+
+- name: Case 37, household outside California gets nothing.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_agi: 50_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ca_middle_class_tax_refund: 0
+
+- name: Case 38, no payment in 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SINGLE
+        ca_agi: 50_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 0
+
+- name: Case 39, no payment in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SINGLE
+        ca_agi: 50_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_middle_class_tax_refund: 0
+- name: Case 40, the 2020 refund enters California refundable credits.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    ca_middle_class_tax_refund: 700
+    ca_eitc: 0
+    ca_yctc: 0
+  output:
+    ca_refundable_credits: 700
+    ca_income_tax_rebate_adjustment: 700
+
+- name: Case 41, the 2020-only credit list keeps a 2021 amount out of refundable credits.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    ca_middle_class_tax_refund: 700
+    ca_eitc: 0
+    ca_yctc: 0
+  output:
+    ca_refundable_credits: 0
+    ca_income_tax_rebate_adjustment: 0

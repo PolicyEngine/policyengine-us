@@ -1,6 +1,7 @@
 # Mississippi TANF resources eligibility tests
 # Resource limit: $2,000 for all households
 # Effective date: July 1, 2019
+# Miss. Admin. Code tit. 18, pt. 13, ch. 5, § 5300 (PDF p. 420).
 
 - name: Case 1, zero resources.
   period: 2026-01
@@ -56,6 +57,346 @@
     # $5,000 > $2,000 = false
     ms_tanf_resources_eligible: false
 
+- name: Cash and other real estate equity share the resource limit.
+  period: 2026-01
+  input:
+    people:
+      parent_over_limit:
+        age: 30
+        bank_account_assets: 500
+      child_over_limit:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_combined_at_limit:
+        age: 30
+        bank_account_assets: 1_500
+      child_combined_at_limit:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_cash_at_limit:
+        age: 30
+        bank_account_assets: 2_000
+      child_cash_at_limit:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        ms_tanf_reported_real_estate_equity: 3_000
+      combined_at_limit:
+        members: [parent_combined_at_limit, child_combined_at_limit]
+        ms_tanf_reported_real_estate_equity: 500
+      cash_at_limit:
+        members: [parent_cash_at_limit, child_cash_at_limit]
+    tax_units:
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+      combined_at_limit:
+        members: [parent_combined_at_limit, child_combined_at_limit]
+      cash_at_limit:
+        members: [parent_cash_at_limit, child_cash_at_limit]
+    households:
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        state_code: MS
+      combined_at_limit:
+        members: [parent_combined_at_limit, child_combined_at_limit]
+        state_code: MS
+      cash_at_limit:
+        members: [parent_cash_at_limit, child_cash_at_limit]
+        state_code: MS
+  output:
+    # $500 + $3,000 = $3,500 > $2,000. The ineligible unit receives $0.
+    # $1,500 + $500 = $2,000 and $2,000 + $0 = $2,000.
+    # The two eligible units have no income and receive $200 + $36 = $236 each.
+    ms_tanf_resources_eligible: [false, true, true]
+    ms_tanf_eligible: [false, true, true]
+    ms_tanf: [0, 236, 236]
+
+- name: Combined resources at the limit and one cent over.
+  period: 2026-01
+  input:
+    people:
+      at_limit_parent: {age: 30, bank_account_assets: 1_157.81}
+      at_limit_child: {age: 5, is_tax_unit_dependent: true}
+      cent_over_parent: {age: 30, bank_account_assets: 1_157.81}
+      cent_over_child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      at_limit: {members: [at_limit_parent, at_limit_child], ms_tanf_reported_real_estate_equity: 842.19}
+      cent_over: {members: [cent_over_parent, cent_over_child], ms_tanf_reported_real_estate_equity: 842.20}
+    tax_units:
+      at_limit: {members: [at_limit_parent, at_limit_child]}
+      cent_over: {members: [cent_over_parent, cent_over_child]}
+    households:
+      at_limit: {members: [at_limit_parent, at_limit_child], state_code: MS}
+      cent_over: {members: [cent_over_parent, cent_over_child], state_code: MS}
+  output:
+    # $1,157.81 + $842.19 = $2,000.00, which passes.
+    # $1,157.81 + $842.20 = $2,000.01, which fails.
+    ms_tanf_resources_eligible: [true, false]
+
+- name: Round the combined resources once.
+  period: 2026-01
+  input:
+    state_code: MS
+    bank_account_assets: 1_000.004
+    ms_tanf_reported_real_estate_equity: 1_000.004
+  output:
+    # $1,000.004 + $1,000.004 = $2,000.008, which rounds to $2,000.01.
+    ms_tanf_resources_eligible: false
+
+- name: A negative equity total or a negative cash total counts as zero.
+  period: 2026-01
+  input:
+    people:
+      under_water_parent: {age: 30, bank_account_assets: 2_001}
+      under_water_child: {age: 5, is_tax_unit_dependent: true}
+      overdrawn_parent: {age: 30, bank_account_assets: -100}
+      overdrawn_child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      under_water: {members: [under_water_parent, under_water_child], ms_tanf_reported_real_estate_equity: -100}
+      overdrawn: {members: [overdrawn_parent, overdrawn_child], ms_tanf_reported_real_estate_equity: 2_100}
+    tax_units:
+      under_water: {members: [under_water_parent, under_water_child]}
+      overdrawn: {members: [overdrawn_parent, overdrawn_child]}
+    households:
+      under_water: {members: [under_water_parent, under_water_child], state_code: MS}
+      overdrawn: {members: [overdrawn_parent, overdrawn_child], state_code: MS}
+  output:
+    # Flooring each negative total at zero leaves $2,001 and $2,100, both over
+    # $2,000. Netting would leave $1,901 and $2,000, and both would pass.
+    ms_tanf_resources_eligible: [false, false]
+
+- name: An occupied rental on the home tract is exempt.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 500}
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      # Equity in a rented second house on the occupied home tract.
+      home: {members: [parent, child], state_code: MS, household_rental_property_equity: 3_000}
+  output:
+    # The manual exempts that house (PDF p. 411), so $500 counts.
+    ms_tanf_resources_eligible: true
+
+- name: Available non-home rental equity counts alongside other property.
+  period: 2026-01
+  input:
+    state_code: [MS, MS, MS]
+    bank_account_assets: [500, 500, 500]
+    household_other_real_estate_equity: [0, 1_000, 1_000]
+    household_rental_property_equity: [3_000, 500, 501]
+    # Each rental is away from the home tract, so each unit reports it.
+    ms_tanf_reported_real_estate_equity: [3_000, 1_500, 1_501]
+  output:
+    # $500 + $0 + $3,000 = $3,500 > $2,000.
+    # $500 + $1,000 + $500 = $2,000, while $501 in rental equity totals $2,001.
+    ms_tanf_resources_eligible: [false, true, false]
+
+- name: An unrelated co-resident's property is unavailable to the TANF family.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 500}
+      child: {age: 5, is_tax_unit_dependent: true}
+      unrelated_owner: {age: 40}
+    spm_units:
+      applicant: {members: [parent, child]}
+      owner:
+        members: [unrelated_owner]
+        ms_tanf_reported_real_estate_equity: {"2026-01": 3_000}
+    tax_units:
+      applicant: {members: [parent, child]}
+      owner: {members: [unrelated_owner]}
+    households:
+      shared:
+        members: [parent, child, unrelated_owner]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+  output:
+    # $500 + $0 = $500 for the family. $0 + $3,000 = $3,000 for the owner.
+    # The family qualifies at $500 and receives min(60% of $460, $200 + $36).
+    ms_tanf_resources_eligible: [true, false]
+    ms_tanf_eligible: [true, false]
+    ms_tanf: [236, 0]
+
+- name: Count the unit's joint share and exclude property titled to an SSI parent.
+  period: 2026-01
+  input:
+    state_code: [MS, MS]
+    bank_account_assets: [500, 1_900]
+    household_other_real_estate_equity: [3_000, 3_000]
+    # The first unit owns half. The second parcel is titled to the SSI parent.
+    ms_tanf_reported_real_estate_equity: [1_500, 0]
+  output:
+    # $500 + 50% of $3,000 = $2,000. $1,900 + $0 = $1,900. Both pass.
+    ms_tanf_resources_eligible: [true, true]
+
+- name: Exclude probate and qualifying sale property from countable equity.
+  period: 2026-01
+  input:
+    state_code: [MS, MS]
+    bank_account_assets: [500, 1_500]
+    household_other_real_estate_equity: [3_000, 3_000]
+    household_rental_property_equity: [0, 500]
+    # The first parcel is in probate. The second household is making a
+    # qualifying good-faith effort to sell its $3,000 parcel.
+    ms_tanf_reported_real_estate_equity: [0, 500]
+  output:
+    # $500 + $0 = $500. $1,500 + $500 in available rental equity = $2,000.
+    ms_tanf_resources_eligible: [true, true]
+
+- name: A report keeps its amount in the next calendar year.
+  period: 2027-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: {2026: 500, 2027: 500}}
+      child: {age: 6, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: {"2026-12": 1_500}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: MS, 2027: MS}
+  output:
+    # $500 + $1,500 = $2,000, as in December. The two-person maximum is $236.
+    ms_tanf_reported_real_estate_equity: 1_500
+    ms_tanf_resources_eligible: true
+    ms_tanf: 236
+
+- name: Household property doesn't count without a report.
+  period: 2026-01
+  input:
+    people:
+      # a: a grandmother who owns the property, her daughter and a grandchild
+      a_grandmother: {age: 62, own_children_in_household: 1}
+      a_daughter: {age: 30, own_children_in_household: 1}
+      a_child: {age: 5, is_tax_unit_dependent: true}
+      # b: a parent and child whose property is in probate
+      b_parent: {age: 30, bank_account_assets: 500}
+      b_child: {age: 5, is_tax_unit_dependent: true}
+      # c: a grandmother who owns the property, and a grandchild
+      c_grandmother: {age: 48}
+      c_child: {age: 5, is_tax_unit_dependent: true}
+      # d: a parent who owns countable property but doesn't report it
+      d_parent: {age: 30}
+      d_child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      a: {members: [a_grandmother, a_daughter, a_child]}
+      b: {members: [b_parent, b_child]}
+      c: {members: [c_grandmother, c_child]}
+      d: {members: [d_parent, d_child]}
+    tax_units:
+      a: {members: [a_grandmother, a_daughter, a_child]}
+      b: {members: [b_parent, b_child]}
+      c: {members: [c_grandmother, c_child]}
+      d: {members: [d_parent, d_child]}
+    households:
+      a: {members: [a_grandmother, a_daughter, a_child], state_code: MS, household_other_real_estate_equity: 3_000}
+      b: {members: [b_parent, b_child], state_code: MS, household_other_real_estate_equity: 3_000}
+      c: {members: [c_grandmother, c_child], state_code: MS, household_other_real_estate_equity: 3_000}
+      d: {members: [d_parent, d_child], state_code: MS, household_other_real_estate_equity: 3_000}
+  output:
+    # The model pays for the whole SPM unit: $200 + $36 = $236 for two people
+    # and $260 for three.
+    ms_tanf:
+      - 260 # a: a caretaker's property doesn't bar the child (PDF p. 421)
+      - 236 # b: property in probate is inaccessible (PDF p. 428)
+      - 236 # c: as a (PDF p. 421)
+      - 236 # d: known limit. The right grant is $0, which needs a report
+
+- name: Reported countable property over the limit ends the grant.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: 3_000
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MS, household_other_real_estate_equity: 3_000}
+  output:
+    # $0 + $3,000 = $3,000 > $2,000 (PDF p. 420).
+    ms_tanf: 0
+
+- name: Property counts from July 2019, when every family's resources are evaluated.
+  period: 2019-06
+  input:
+    people:
+      parent: {age: {2019: 30}}
+      child: {age: {2019: 5}, is_tax_unit_dependent: {2019: true}}
+    spm_units:
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: {"2019-06": 3_000, "2019-07": 3_000}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2019: MS}
+  output:
+    # TANF State Plan, PDF p. 4. The June grant is $110 + $36 = $146.
+    ms_tanf_resources_eligible: {"2019-06": true, "2019-07": false}
+    ms_tanf: {"2019-06": 146, "2019-07": 0}
+
+- name: Count equity available in the application month.
+  period: 2026-01
+  input:
+    state_code: MS
+    bank_account_assets: 1_500
+    household_other_real_estate_equity: 501
+    ms_tanf_reported_real_estate_equity: {"2026-01": 501, "2026-02": 500}
+  output:
+    # $1,500 + $501 = $2,001 in January. $1,500 + $500 = $2,000 in February.
+    ms_tanf_resources_eligible: {"2026-01": false, "2026-02": true}
+
+- name: Ignore occupied home equity and sum countable cash across members.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 700, home_equity: 100_000}
+      child: {age: 5, bank_account_assets: 800, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: 500
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: MS
+  output:
+    # $700 + $800 + $500 = $2,000. The occupied home contributes $0.
+    # At zero net income, min(60% of $460, $200 + $36) = $236.
+    ms_tanf_resources_eligible: true
+    ms_tanf_eligible: true
+    ms_tanf: 236
+
+- name: The resource limit is the same across federal filing statuses.
+  period: 2026-01
+  input:
+    state_code: [MS, MS, MS, MS, MS]
+    filing_status: [SINGLE, SEPARATE, SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD, JOINT]
+    ms_tanf_reported_real_estate_equity: [2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    # Each unit has $0 in cash and $2,000 in equity, exactly the limit.
+    ms_tanf_resources_eligible: [true, true, true, true, true]
+
 - name: Case 7, not in Mississippi.
   period: 2026-01
   input:
@@ -63,4 +404,29 @@
     spm_unit_cash_assets: 500
   output:
     # Not in MS, returns false (defined_for = MS)
+    ms_tanf_resources_eligible: false
+
+# 1,157.81 + 285.17 + 557.02 = 2,000.00, at the limit.
+# The float32 balances add to a fraction of a cent above 2,000 unless rounded to cents.
+- name: Three accounts that total exactly the resource limit pass
+  period: 2025-01
+  input:
+    age: 30
+    bank_account_assets: 1_157.81
+    stock_assets: 285.17
+    bond_assets: 557.02
+    state_code: MS
+  output:
+    ms_tanf_resources_eligible: true
+
+# 1,157.81 + 285.17 + 557.03 = 2,000.01, a cent over the limit.
+- name: Three accounts a cent over the resource limit fail
+  period: 2025-01
+  input:
+    age: 30
+    bank_account_assets: 1_157.81
+    stock_assets: 285.17
+    bond_assets: 557.03
+    state_code: MS
+  output:
     ms_tanf_resources_eligible: false

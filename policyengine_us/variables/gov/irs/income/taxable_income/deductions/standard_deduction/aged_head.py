@@ -6,7 +6,7 @@ class aged_head(Variable):
     entity = TaxUnit
     label = "Aged head"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/63#f"
+    reference = "https://uscode.house.gov/us/usc/t26/s63/#f"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.deductions.standard.aged_or_blind

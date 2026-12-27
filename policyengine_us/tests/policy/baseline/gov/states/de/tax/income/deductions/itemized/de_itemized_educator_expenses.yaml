@@ -1,0 +1,87 @@
+# 30 Del. C. 1109(a) allows the itemized deductions "permitted under the laws
+# of the United States as the same are or shall become effective for any
+# taxable year", so Delaware takes in educator expenses from 2026. Each spouse
+# deducts what they paid (PIT-RES instructions).
+
+- name: Delaware allots each spouse their own educator expense deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        adjusted_gross_income_person: 40_000
+        educator_expense: 1_350
+      spouse:
+        is_tax_unit_spouse: true
+        adjusted_gross_income_person: 60_000
+        educator_expense: 650
+      dependent:
+        is_tax_unit_dependent: true
+        educator_expense: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, dependent]
+        itemized_taxable_income_deductions_allowed_share: 1
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: DE
+  output:
+    # Head: 1,350 - 350 = 1,000. Spouse: 650 - 350 = 300. The dependent's
+    # expenses are not on the couple's return.
+    de_itemized_deductions_unit: 1_300
+    # By payer. An income split would give 40% x 1,300 = 520 and 780.
+    de_itemized_deductions_indv: [1_000, 300, 0]
+
+- name: A filer who takes the federal standard deduction can still itemize in Delaware
+  # 30 Del. C. 1109(a): a person who does not itemize on the federal return may
+  # deduct the itemized deductions "to which the person would have been
+  # entitled" federally.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 80_000
+        educator_expense: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        interest_deduction: 8_000
+        salt_deduction: 0
+    households:
+      household:
+        members: [head]
+        state_code: DE
+  output:
+    # 8,000 + 650 = 8,650, below the 16,100 federal standard deduction.
+    tax_unit_itemizes: false
+    # 80,000 - 350 - 16,100, the same as without the extra 650.
+    taxable_income: 63_550
+    # The same 8,650 is above Delaware's 3,250 standard deduction.
+    de_itemized_deductions_unit: 8_650
+    de_tax_unit_itemizes: true
+
+- name: Delaware has no educator expense deduction in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        adjusted_gross_income_person: 40_000
+        educator_expense: 1_350
+    tax_units:
+      tax_unit:
+        members: [head]
+        interest_deduction: 5_000
+        itemized_taxable_income_deductions_allowed_share: 1
+    households:
+      household:
+        members: [head]
+        state_code: DE
+  output:
+    de_itemized_deductions_unit: 5_000

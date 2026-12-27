@@ -7,10 +7,10 @@ metadata:
     - filing_status
   reference:
     - title: 26 U.S.C. § 199A(e)(2)
-      href: https://www.law.cornell.edu/uscode/text/26/199A#e_2
+      href: https://uscode.house.gov/us/usc/t26/s199A/#e-2
       # Defines threshold amount for QBI deduction phase-out
     - title: 26 U.S.C. § 1(f)(7)
-      href: https://www.law.cornell.edu/uscode/text/26/1#f_7
+      href: https://uscode.house.gov/us/usc/t26/s1/#f-7
       # Rounding rules: $50 for general filers, $25 for married filing separately
     - title: 26 CFR § 1.199A-1(b)(12)
       href: https://www.ecfr.gov/current/title-26/part-1/section-1.199A-1#p-1.199A-1(b)(12)

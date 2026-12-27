@@ -15,16 +15,32 @@ class pell_grant(Variable):
         if p.uses_sai:
             sai = person("pell_grant_sai", period)
             eligibility = person("pell_grant_eligibility_type", period)
-            unbounded = coa - sai
-            amount = where(unbounded < p.amount.min, 0, unbounded)
+            max_pell = p.amount.max
+            # 20 U.S.C. 1070a(b)(1)(B): the total maximum Pell Grant less the
+            # SAI (a negative SAI counts as zero), rounded to the nearest $5,
+            # if the SAI is below the maximum and the result reaches the
+            # minimum award.
+            increment = p.amount.rounding_increment
+            calculated = np.round((max_pell - max_(sai, 0)) / increment) * increment
+            calculated_eligible = (sai < max_pell) & (calculated >= p.amount.min)
             uncapped = select(
                 [
+                    # (A) maximum award.
                     eligibility == eligibility.possible_values.MAXIMUM,
+                    calculated_eligible,
+                    # (C) minimum award for the income groups it guarantees.
                     eligibility == eligibility.possible_values.MINIMUM,
                 ],
-                [p.amount.max, amount],
+                [max_pell, calculated, p.amount.min],
                 default=0,
             )
+            # (F), from 2026-27: no award when the SAI equals or exceeds a
+            # multiple of the total maximum Pell Grant.
+            high_sai = p.sai.high_sai_ineligibility
+            if high_sai.in_effect:
+                uncapped = where(
+                    sai >= max_pell * high_sai.max_pell_multiple, 0, uncapped
+                )
         else:
             months_in_school = person("pell_grant_months_in_school", period)
             efc = person("pell_grant_efc", period)
