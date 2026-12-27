@@ -1,1 +1,1 @@
-Stopped CHIP eligibility under the unborn-child (FCEP) option from barring the pregnant person's premium tax credit, since that coverage is the unborn child's (CMS SHO #14-002).
+Stopped CHIP eligibility under the unborn-child (FCEP) option from barring the pregnant person's premium tax credit, since that coverage is the unborn child's (CMS SHO #14-002). A pregnant person on a Marketplace plan is not also counted as enrolled in unborn-child CHIP.

@@ -712,9 +712,13 @@
         msp_eligible: false
         medicaid: 0.0
         is_medicaid_eligible: false
-        # 2.0498 FPL in (2.03 pregnant Medicaid, 2.07 FCEP]
-        # -> chip = TX per-capita 522,954,572 / 359,047 = 1,456.51.
-        chip: 1_456.51
+        # 2.0498 FPL in (2.03 pregnant Medicaid, 2.07 FCEP] -> eligible
+        # under the unborn child option. She is on the couple's Marketplace
+        # plan, and Texas does not cover the unborn child while she has
+        # other coverage (Texas Works Handbook D-1210), so chip is 0. With
+        # takes_up_aca_if_eligible false it is the TX per-capita amount,
+        # 522,954,572 / 359,047 = 1,456.51, and premium_tax_credit is 0.
+        chip: 0.0
         chip_category: 2  # PREGNANT_FCEP
         is_chip_eligible: true
         # FCEP covers the unborn child, so it does not bar the pregnant

@@ -30,3 +30,231 @@
     aca_advance_ptc_paid_on_eligible_estimate: true
   output:
     chip_enrolled: false
+
+# The unborn child option (PREGNANT_FCEP) does not bar the pregnant woman's
+# premium tax credit, and CMS SHO #14-002 gives her "a choice of CHIP coverage
+# for the child she is expecting or APTC for QHP coverage for herself". CMS
+# lists "Uninsured" as a condition of the option, and Texas (Texas Works
+# Handbook D-1210), California (WIC 15834) and Missouri (RSMo 208.662.2) do
+# not cover the unborn child while she has other coverage. So she is enrolled
+# in one or the other.
+- name: Unborn child option with a Marketplace plan - not enrolled in CHIP
+  period: 2026
+  input:
+    chip_category: PREGNANT_FCEP
+    is_aca_marketplace_enrollee: true
+    enrolls_in_aca_marketplace: true
+  output:
+    is_chip_eligible: true
+    chip_enrolled: false
+    chip: 0
+
+- name: Unborn child option when the tax unit does not enroll in a Marketplace plan - enrolled in CHIP
+  period: 2026
+  input:
+    chip_category: PREGNANT_FCEP
+    is_aca_marketplace_enrollee: true
+    enrolls_in_aca_marketplace: false
+  output:
+    chip_enrolled: true
+
+- name: Unborn child option for a person who cannot enroll in a Marketplace plan - enrolled in CHIP
+  period: 2026
+  input:
+    chip_category: PREGNANT_FCEP
+    is_aca_marketplace_enrollee: false
+    enrolls_in_aca_marketplace: true
+  output:
+    chip_enrolled: true
+
+- name: The Marketplace rule applies only to the unborn child option
+  period: 2026
+  input:
+    chip_category: [CHILD, PREGNANT_STANDARD]
+    is_aca_marketplace_enrollee: [true, true]
+    enrolls_in_aca_marketplace: [true, true]
+  output:
+    chip_enrolled: [true, true]
+
+- name: Texas couple, pregnant spouse on the unborn child option - the Marketplace side of the choice
+  # Her Medicaid household counts the expected child: 56,000 / 27,320 = 205%
+  # of the three-person guideline, above Texas's 203% pregnancy limit and
+  # within its 207% unborn child limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 56_000
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+      spouse:
+        age: 28
+        is_pregnant: true
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+        county_str: DALLAS_COUNTY_TX
+  output:
+    chip_category: [NONE, PREGNANT_FCEP]
+    is_chip_eligible: [false, true]
+    is_aca_ptc_eligible: [true, true]
+    enrolls_in_aca_marketplace: true
+    chip_enrolled: [false, false]
+    chip: [0, 0]
+    # Benchmark 7,113.23 + 6,812.16 = 13,925.39, less 56,000 x 0.0887.
+    aca_ptc: 8_958.19
+    premium_tax_credit: 8_958.19
+
+- name: Texas couple, pregnant spouse on the unborn child option - the CHIP side of the choice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 56_000
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+      spouse:
+        age: 28
+        is_pregnant: true
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        takes_up_aca_if_eligible: false
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+        county_str: DALLAS_COUNTY_TX
+  output:
+    chip_category: [NONE, PREGNANT_FCEP]
+    is_aca_ptc_eligible: [true, true]
+    enrolls_in_aca_marketplace: false
+    chip_enrolled: [false, true]
+    # Texas per-capita separate CHIP spending, 522,954,572 / 359,047.
+    chip: [0, 1_456.51]
+    # aca_ptc is the credit the couple qualifies for; premium_tax_credit
+    # applies take-up.
+    aca_ptc: 8_958.19
+    premium_tax_credit: 0
+
+- name: Texas couple, undocumented pregnant spouse - the unborn child's CHIP beside the head's Marketplace plan
+  # The option covers the unborn child whatever the parent's immigration
+  # status. She cannot enroll in a Marketplace plan, so the head's plan does
+  # not end the unborn child's coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 56_000
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+      spouse:
+        age: 28
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+        county_str: DALLAS_COUNTY_TX
+  output:
+    chip_category: [NONE, PREGNANT_FCEP]
+    is_aca_marketplace_enrollee: [true, false]
+    chip_enrolled: [false, true]
+    chip: [0, 1_456.51]
+
+- name: Missouri, single pregnant woman with TPS - the Marketplace side of the choice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 30_000
+        immigration_status: TPS
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+        county_str: ST_LOUIS_COUNTY_MO
+  output:
+    chip_category: PREGNANT_FCEP
+    is_aca_ptc_eligible: true
+    chip_enrolled: false
+    chip: 0
+    aca_ptc: 3_489.90
+    premium_tax_credit: 3_489.90
+
+- name: Missouri, single pregnant woman with TPS - the CHIP side of the choice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 30_000
+        immigration_status: TPS
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        takes_up_aca_if_eligible: false
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+        county_str: ST_LOUIS_COUNTY_MO
+  output:
+    chip_category: PREGNANT_FCEP
+    is_aca_ptc_eligible: true
+    chip_enrolled: true
+    chip: 2_795.14
+    premium_tax_credit: 0
