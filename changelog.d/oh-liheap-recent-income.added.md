@@ -1,0 +1,1 @@
+Ohio's Home Energy Assistance Program can use the last 30 days of countable income, entered in oh_liheap_recent_income, when they are more favorable than the last 12 months. Without the entry nothing changes.
