@@ -2,9 +2,10 @@
 # A tax unit is eligible when the program is in effect (from PY2026 with no end
 # date: SB26-178 and Amended Regulation 4-2-78 apply to 2027 and each year
 # thereafter), the household is in Colorado, at least one member is eligible for
-# the federal ACA premium tax credit, the annual federal credit is positive,
-# and household ACA MAGI is at or below the 400% FPL ceiling (upper = 4.0
-# as an FPL fraction). Regulation 4-2-78 Section
+# the federal ACA premium tax credit, the household receives that credit (the
+# annual credit is positive, or advance payments are reported for an eligible
+# member), and household ACA MAGI is at or below the 400% FPL ceiling
+# (upper = 4.0 as an FPL fraction). Regulation 4-2-78 Section
 # 4.C ("no greater than 400% of the Federal Poverty Level") sets a 400%-inclusive
 # ceiling with NO lower bound, so there is no 100% FPL floor: a sub-100%-FPL unit
 # with an is_aca_ptc_eligible member and positive PTC is eligible. The ceiling
@@ -586,3 +587,275 @@
     co_premium_assistance_eligible: false
     co_premium_assistance: 0
     assigned_co_premium_assistance: 0
+
+- name: Case 23, advance payments reported but no credit for the year in 2026.
+  # C.R.S. 10-16-1205(1)(b)(II) covers "COLORADANS WHO RECEIVE THE PREMIUM TAX
+  # CREDIT". The Exchange paid advance credits on a lower income estimate.
+  # Actual income of $62,000 / $15,650 (2025 HHS guideline) is 396% FPL. Rev.
+  # Proc. 2025-25, section 3: required contribution = 9.96% * $62,000 =
+  # $6,175.20, above the $6,000 benchmark, so the annual credit is zero.
+  # Assistance = min(12 * $80, $6,000 - $0) = $960.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 960
+    assigned_co_premium_assistance: 960
+
+- name: Case 24, the same household without advance payments gets nothing.
+  # No annual credit and no advance payments: no premium tax credit received.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 25, a couple with advance payments reported for one member only.
+  # $84,000 / $21,150 (2025 guideline for two) is 397% FPL. Required
+  # contribution = 9.96% * $84,000 = $8,366.40, above the $8,200 benchmark.
+  # One report is enough for the tax unit. Both members are eligible for the
+  # credit, so assistance = min(12 * ($80 + $29), $8,200) = $1,308.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 60_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 40
+        employment_income: 24_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 8_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true, true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 1_308
+    assigned_co_premium_assistance: 1_308
+
+- name: Case 26, the same couple without advance payments gets nothing.
+  # The annual credit is zero, as in Case 25.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 60_000
+        is_aca_eshi_eligible: false
+      person2:
+        age: 40
+        employment_income: 24_000
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 8_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true, true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 27, a report for a member who is not eligible doesn't count.
+  # An offer of employer coverage bars person1's credit. person2 is eligible
+  # but has no advance payments, and the $4,000 benchmark is below the
+  # $8,366.40 required contribution, so nobody eligible receives the credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 60_000
+        is_aca_eshi_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 40
+        employment_income: 24_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 4_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [false, true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 28, advance payments reported at exactly 400% FPL.
+  # 4 * $15,650 = $62,600, within the inclusive ceiling. Required contribution
+  # = 9.96% * $62,600 = $6,234.96, above the $6,000 benchmark.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_600
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 960
+    assigned_co_premium_assistance: 960
+
+- name: Case 29, advance payments don't lift the 400% FPL ceiling.
+  # $62,601 is above 4 * $15,650 = $62,600.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_601
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [false]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 30, advance payments reported but no credit for the year in 2027.
+  # The household of Case 22. Required contribution = 10.22% * $63,000 =
+  # $6,438.60, above the $6,400 benchmark. Assistance = min(12 * $70, $6,400)
+  # = $840.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 63_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_400
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 840
+    assigned_co_premium_assistance: 840
+
+- name: Case 31, one household's report leaves another household alone.
+  # The households of Cases 23 and 24 in one simulation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        slcsp: 6_000
+      tax_unit2:
+        members: [person2]
+        slcsp: 6_000
+    households:
+      household1:
+        members: [person1]
+        state_code: CO
+      household2:
+        members: [person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true, true]
+    aca_ptc: [0, 0]
+    co_premium_assistance_eligible: [true, false]
+    co_premium_assistance: [960, 0]
+    assigned_co_premium_assistance: [960, 0]
