@@ -38,10 +38,11 @@ class il_fpp_income_level(Variable):
     def formula(person, period, parameters):
         # IDHS MR #22.28 and 42 CFR 435.603(k) use the applicant's own
         # Medicaid MAGI, not household income or unmodified AGI.
-        income, has_magi = reported_amount(person, "medicaid_magi_person", period)
+        magi, has_magi = reported_amount(person, "medicaid_magi_person", period)
 
-        # medicaid_magi_person divides some amounts of the return equally
-        # between spouses. Take those halves out again.
+        # A calculated medicaid_magi_person divides some amounts of the return
+        # equally between spouses. Take those halves out again.
+        income = magi
         additions = parameters(period).gov.hhs.medicaid.income.modification
         equal_share = filer_share(person, period, person.filled_array(0.0))
         if "tax_exempt_social_security" in additions:
@@ -60,6 +61,8 @@ class il_fpp_income_level(Variable):
             filers = person.tax_unit.sum(~person("is_tax_unit_dependent", period))
             excluded = person.tax_unit("section_911_excluded_income", period)
             income = income - where(filers > 1, excluded * equal_share, 0)
+        # An entered amount is already the person's own and has no such halves.
+        income = where(has_magi, magi, income)
 
         # Core skips the MAGI calculation for everyone if one person enters it.
         # Fill the missing amounts from each person's own income. An entered

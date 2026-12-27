@@ -362,3 +362,84 @@
   output:
     adjusted_gross_income_person: 16_020
     il_fpp_income_level: 1.0
+
+# An entered Medicaid MAGI is the applicant's own total, so nothing of the
+# couple's return comes out of it. 2026 limit: $21,640 x 2.13 = $46,093.20.
+- name: A spouse's Social Security doesn't lower an entered Medicaid MAGI.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 47_000
+        medicaid_magi_person: 47_000
+      spouse:
+        age: 66
+        is_tax_unit_spouse: true
+        social_security_retirement: 24_000
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: IL
+  output:
+    # $47,000 / $21,640 and the spouse's own $24,000 / $21,640.
+    il_fpp_income_level: [2.171904, 1.109057]
+    il_fpp_income_eligible: [false, true]
+
+- name: Excluded foreign earnings don't lower an entered Medicaid MAGI.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 50_000
+        medicaid_magi_person: 50_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+        foreign_earned_income_exclusion: 40_000
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: IL
+  output:
+    # $50,000 / $21,640.
+    il_fpp_income_level: [2.310536, 0]
+    il_fpp_income_eligible: [false, true]
+
+- name: Both spouses' entered Medicaid MAGI stay as entered.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 47_000
+        medicaid_magi_person: 47_000
+      spouse:
+        age: 66
+        is_tax_unit_spouse: true
+        social_security_retirement: 24_000
+        medicaid_magi_person: 24_000
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: IL
+  output:
+    # $47,000 / $21,640 and $24,000 / $21,640.
+    il_fpp_income_level: [2.171904, 1.109057]
+    il_fpp_income_eligible: [false, true]
