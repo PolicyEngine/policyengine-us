@@ -183,30 +183,28 @@
     medicaid_income_level: [1.53049, 1.53049]
   absolute_error_margin: 0.00001
 
-# Shared eligibility comparisons use the unmodified income ratio and a monthly
-# dollar ceiling, calculated uniformly as ceil(round(annual FPG * limit / 12, 2)).
-# CA tables additionally round monthly FPG, so the modeled size-2 child ceiling
-# below is $4,797 rather than the published $4,799. This is an approximation.
-# Annual inputs at and just above each ceiling check eligibility independently
-# of floating-point artifacts or a broad isclose tolerance.
+# From 2022 California Medicaid rounds the guideline up first. CHIP still
+# rounds once. Two people in 2026: ceil(21,640 / 12) = 1,804, then
+# ceil(1,804 x 2.66) = 4,799/month = 57,588/year. Add $0.12 for $0.01/month.
 
-- name: CA at the modeled 4,797 monthly limit in 2026.
+- name: CA at the published 4,799 monthly limit in 2026.
   period: 2026
   input:
     state_code: CA
     medicaid_household_size: 2
-    medicaid_household_income: 57564
+    medicaid_household_income: 57_588
   output:
     is_infant_for_medicaid_fc: true
     is_young_child_for_medicaid_fc: true
     is_older_child_for_medicaid_fc: true
 
-- name: CA ten cents above the modeled 4,797 monthly limit in 2026.
+- name: CA one cent above the published 4,799 monthly limit in 2026.
   period: 2026
   input:
     state_code: CA
     medicaid_household_size: 2
-    medicaid_household_income: 57565.2
+    medicaid_household_income: 57_588.12
+    age: 9
   output:
     is_infant_for_medicaid_fc: false
     is_young_child_for_medicaid_fc: false
@@ -280,10 +278,11 @@
   output:
     is_parent_for_medicaid_fc: false
 
-# Adult limit 138% FPL in CA, MO and OH, household of 3 in 2026 (FPG 15,960 +
-# 2 x 5,680 = 27,320): 27,320 x 1.38 / 12 = 3,141.80 -> $3,142 -> 37,704/yr;
-# 37,710 is $0.50 per month above that ceiling.
-- name: mixed states all reject income above the same modeled monthly ceiling.
+# Three people in 2026: MO and OH round 27,320 x 1.38 / 12 up to 3,142.
+# CA rounds 27,320 / 12 up first, then 2,277 x 1.38 = 3,142.26 up to
+# 3,143, or 37,716/year. Only CA admits 37,710. Its young adult group
+# has no income pathway (limit of negative infinity).
+- name: Only the California adult qualifies between the two ceilings.
   period: 2026
   input:
     people:
@@ -307,7 +306,7 @@
         members: [oh_adult]
         state_code: OH
   output:
-    is_adult_for_medicaid_fc: [false, false, false]
+    is_adult_for_medicaid_fc: [true, false, false]
     is_young_adult_for_medicaid_fc: [false, false, false]
 
 - name: MO infant one cent monthly above the published ceiling is ineligible.
@@ -319,8 +318,8 @@
   output:
     is_infant_for_medicaid_fc: false
 
-# Same derivation as above: 27,320 x 1.38 / 12 = 3,141.80 -> $3,142 -> 37,704/yr.
-- name: mixed states all include income at the same modeled monthly ceiling.
+# All three include the lower MO and OH limit of 3,142 x 12 = 37,704.
+- name: mixed states all include income at the Missouri and Ohio ceiling.
   period: 2026
   input:
     people:
@@ -356,21 +355,19 @@
   output:
     is_infant_for_medicaid: false
 
-# ACWDL 26-01 Enclosure 1 (2026 monthly FPL chart) publishes $4,799 for 266%
-# FPL at household size 2 because DHCS rounds the monthly FPG before
-# multiplying. The modeled ceiling is ceil(round(21,640 x 2.66 / 12, 2)) =
-# ceil(4,796.87) = $4,797 -> 57,564/yr, so income at the published
-# $4,799 x 12 = 57,588 is modeled ineligible. This pins the disclosed
-# rounding-order approximation so any change to it is deliberate.
+# ACWDL 26-01 Enclosure 1: ceil(ceil(21,640 / 12) x 2.66) = 4,799.
+# A nine-year-old without insurance qualifies at 4,799 x 12 = 57,588.
 # https://www.dhcs.ca.gov/services/medi-cal-resources/medi-cal-eligibility-division/all-county-welfare-directors-medi-cal-eligibility-division-information-letters/2026-fpl-calculation-chart-monthly-values-enclosure-1/
-- name: CA at the published ACWDL 26-01 4,799 monthly limit in 2026 is modeled ineligible.
+- name: CA uninsured nine-year-old qualifies at the published monthly limit.
   period: 2026
   input:
     state_code: CA
     medicaid_household_size: 2
     medicaid_household_income: 57_588
+    age: 9
   output:
-    is_older_child_for_medicaid_fc: false
+    is_older_child_for_medicaid: true
+    is_older_child_for_medicaid_fc: true
 
 # Territories carry a zero federal poverty guideline in gov/hhs/fpg.yaml and
 # have no row in the category income-limit tables, so the effective limit is
@@ -416,23 +413,23 @@
   output:
     is_older_child_for_medicaid_fc: false
 
-# Size 8: FPG 15,960 + 7 x 5,680 = 55,720; 55,720 x 2.66 / 12 = 12,351.27
-# -> $12,352 -> 148,224/yr.
-- name: CA size 8 at the modeled 12,352 monthly limit in 2026.
+# Size 8: ceil((15,960 + 7 x 5,680) / 12) = 4,644. Then 4,644 x 2.66
+# = 12,353.04 -> 12,354/month -> 148,248/year, plus $0.12 for a cent/month.
+- name: CA size 8 at the modeled 12,354 monthly limit in 2026.
   period: 2026
   input:
     state_code: CA
     medicaid_household_size: 8
-    medicaid_household_income: 148_224
+    medicaid_household_income: 148_248
   output:
     is_older_child_for_medicaid_fc: true
 
-- name: CA size 8 one cent monthly above the modeled 12,352 monthly limit in 2026.
+- name: CA size 8 one cent monthly above the modeled 12,354 monthly limit in 2026.
   period: 2026
   input:
     state_code: CA
     medicaid_household_size: 8
-    medicaid_household_income: 148_224.12
+    medicaid_household_income: 148_248.12
   output:
     is_older_child_for_medicaid_fc: false
 
@@ -512,3 +509,130 @@
     medicaid_household_income: [54_000, 54_000]
     medicaid_income_level: [2.553191, 2.553191]
     tax_unit_medicaid_income_level: 2.553191
+
+# Before 2022, ceil(17,420 x 2.66 / 12) = 3,862. 46_344 / 12 = 3,862.00.
+- name: CA older child age 9 with no coverage at 46,344 annually in 2021
+  period: 2021
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 46_344
+  output:
+    is_older_child_for_medicaid_fc: true
+
+# Before 2022, ceil(17,420 x 2.66 / 12) = 3,862. 46_344.12 / 12 = 3,862.01.
+- name: CA older child age 9 with no coverage at 46,344.12 annually in 2021
+  period: 2021
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 46_344.12
+  output:
+    is_older_child_for_medicaid_fc: false
+
+# From 2022, ceil(18,310 / 12) = 1,526. ceil(1,526 x 2.66) = 4,060. 48_720 / 12 = 4,060.00.
+- name: CA older child age 9 with no coverage at 48,720 annually in 2022
+  period: 2022
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 48_720
+  output:
+    is_older_child_for_medicaid_fc: true
+
+# From 2022, ceil(18,310 / 12) = 1,526. ceil(1,526 x 2.66) = 4,060. 48_720.12 / 12 = 4,060.01.
+- name: CA older child age 9 with no coverage at 48,720.12 annually in 2022
+  period: 2022
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 48_720.12
+  output:
+    is_older_child_for_medicaid_fc: false
+
+# 33,000 / 12 = 2,750 exactly. 2,750 x 2.66 = 7,315. 87_780 / 12 = 7,315.00.
+- name: CA older child age 9 with no coverage at 87,780 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 4
+    medicaid_household_income: 87_780
+  output:
+    is_older_child_for_medicaid_fc: true
+
+# 33,000 / 12 = 2,750 exactly. 2,750 x 2.66 = 7,315. 87_780.12 / 12 = 7,315.01.
+- name: CA older child age 9 with no coverage at 87,780.12 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 4
+    medicaid_household_income: 87_780.12
+  output:
+    is_older_child_for_medicaid_fc: false
+
+# ceil(27,320 / 12) = 2,277. ceil(2,277 x 1.38) = 3,143. 37_716 / 12 = 3,143.00.
+- name: CA adult age 36 with no coverage at 37,716 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 36
+    medicaid_household_size: 3
+    medicaid_household_income: 37_716
+  output:
+    is_adult_for_medicaid_fc: true
+
+# ceil(27,320 / 12) = 2,277. ceil(2,277 x 1.38) = 3,143. 37_716.12 / 12 = 3,143.01.
+- name: CA adult age 36 with no coverage at 37,716.12 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 36
+    medicaid_household_size: 3
+    medicaid_household_income: 37_716.12
+  output:
+    is_adult_for_medicaid_fc: false
+
+# Ohio rounds once: ceil(27,320 x 1.38 / 12) = 3,142 < 37,716 / 12.
+- name: Ohio adult alone is above the Ohio ceiling at the California limit
+  period: 2026
+  input:
+    state_code: OH
+    medicaid_household_size: 3
+    medicaid_household_income: 37_716
+  output:
+    is_adult_for_medicaid_fc: false
+
+# The same $3,143/month meets CA's ceil(2,277 x 1.38), but exceeds
+# Ohio's ceil(27,320 x 1.38 / 12) = 3,142, just as in separate runs.
+- name: California and Ohio families retain their separate adult ceilings together
+  period: 2026
+  input:
+    people:
+      ca:
+        age: 36
+        medicaid_household_size: 3
+        medicaid_household_income: 37_716
+      oh:
+        age: 36
+        medicaid_household_size: 3
+        medicaid_household_income: 37_716
+    families:
+      ca_family:
+        members: [ca]
+      oh_family:
+        members: [oh]
+    households:
+      ca_home:
+        members: [ca]
+        state_code: CA
+      oh_home:
+        members: [oh]
+        state_code: OH
+  output:
+    is_adult_for_medicaid_fc: [true, false]

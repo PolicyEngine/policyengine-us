@@ -23,7 +23,7 @@ class medicaid_income_level(Variable):
 def medicaid_income_eligible(
     person, period, parameters, income_limit, *, florida_category=None, chip=False
 ):
-    """Apply one monthly whole-dollar ceiling convention in every state.
+    """Compare income with the inclusive monthly Medicaid or CHIP ceiling.
 
     With ``chip``, the test uses the CHIP household size and income level,
     which follow the state's CHIP election for a pregnant household member
@@ -51,17 +51,12 @@ def medicaid_income_eligible(
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-10/
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
 
-    This function applies that round-up convention uniformly. It is a modeling
-    approximation, not an assertion that every state rounds identically:
-    against a state that publishes an exact or annual standard (for example,
-    California's DHCS program income eligibility comparison chart,
-    https://www.dhcs.ca.gov/services/HACCP/Documents/Program-Income-Eligibility-Comparison2025.pdf#page=1)
-    it admits up to $0.99 of monthly income above the exact standard, and it
-    does not reproduce tables that additionally round the monthly FPG base
-    before multiplying. For example, California's ACWDL 26-01 Enclosure 1
-    publishes $4,799 per month for 266% FPL at a household size of 2 in
-    2026, while this convention gives $4,797 (21,640 x 2.66 / 12 = 4,796.87,
-    rounded up):
+    From 2022, California MAGI Medicaid rounds the monthly guideline up
+    before applying the percentage, then rounds the result up. CHIP and
+    other states' percentage calculations round only the result. Florida's
+    separate Medicaid schedule applies where available. California's ACWDL
+    26-01 Enclosure 1 gives $4,799 per month for two people at 266% in 2026
+    ($21,640 / 12 rounds up to $1,804, then $1,804 x 2.66 = $4,798.64):
     https://www.dhcs.ca.gov/services/medi-cal-resources/medi-cal-eligibility-division/all-county-welfare-directors-medi-cal-eligibility-division-information-letters/2026-fpl-calculation-chart-monthly-values-enclosure-1/
     """
     program = "chip" if chip else "medicaid"
@@ -75,6 +70,14 @@ def medicaid_income_eligible(
         parameters,
     )
     monthly_limit = annual_fpg * income_limit / MONTHS_IN_YEAR
+    if not chip:
+        state = person.household("state_code_str", period)
+        rules = parameters(period).gov.hhs.medicaid.income
+        rounds_guideline = rules.rounds_monthly_guideline_up[state].astype(bool)
+        monthly_fpg = np.ceil(np.round(annual_fpg / MONTHS_IN_YEAR, 2))
+        monthly_limit = where(
+            rounds_guideline, monthly_fpg * income_limit, monthly_limit
+        )
     if florida_category is not None:
         # Use the year-end schedule for this annual income test.
         florida = parameters(period.stop).gov.states.fl.dcf.medicaid.income_limits
