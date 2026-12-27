@@ -1,1 +1,0 @@
-Restored WIC's postpartum category for a mother reported as under 60 days postpartum who lives with a foster infant under six months. If the entry applies throughout 2026, the model adds $919.23 for the year (about $76 a month).
