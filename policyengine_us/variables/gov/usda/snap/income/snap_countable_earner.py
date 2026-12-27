@@ -5,7 +5,12 @@ class snap_countable_earner(Variable):
     value_type = bool
     entity = Person
     label = "Countable income earner"
-    documentation = "Whether this person's earned income is counted for SNAP"
+    documentation = (
+        "Whether this person is neither a pupil whose earnings SNAP excludes nor a "
+        "Federal Work-Study participant. SNAP itself excludes only a participant's "
+        "work-study pay (federal_work_study_pay), not their other earnings. Energy "
+        "assistance in North Carolina and Nebraska reads this variable."
+    )
     definition_period = MONTH
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/",
