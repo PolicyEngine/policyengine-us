@@ -2,10 +2,19 @@ from policyengine_us.model_api import *
 
 
 # The unit's total is stored in single precision. One that the model adds up can differ
-# from the sum of its members' assets by a few storage steps, an entered one by half a
-# step.
+# from the sum of its members' assets by a few storage steps.
 MAX_STORAGE_STEPS = 4
-MAX_STORAGE_STEPS_ENTERED = 0.5
+CENT = 0.01
+
+
+def to_the_cent(amount):
+    return np.round(amount.astype(np.float64), 2)
+
+
+def lost_in_storage(amount):
+    """How far an entered amount can be from its stored one, beyond the cent."""
+    step = np.spacing(np.abs(amount)).astype(np.float64)
+    return where(step < CENT, 0, step / 2)
 
 
 class nd_tanf_resources_eligible(Variable):
@@ -30,22 +39,32 @@ class nd_tanf_resources_eligible(Variable):
             | person("nd_tanf_is_left_out_child", period)
             | person("nd_tanf_is_outside_household", period)
         )
-        # Add up each member's assets in double precision. Beside $300,000 of somebody
-        # who is left out, the unit's total can lose the cent that decides.
+        # Take each kind of a member's assets to the cent, then add them up in double
+        # precision. Beside $300,000 of somebody who is left out, the unit's total can
+        # lose the cent that decides.
         year = period.this_year
-        bank_accounts = person("bank_account_assets", year).astype(np.float64)
+        bank_accounts = person("bank_account_assets", year)
+        stocks = person("stock_assets", year)
+        bonds = person("bond_assets", year)
         own_assets = (
-            bank_accounts + person("stock_assets", year) + person("bond_assets", year)
+            to_the_cent(bank_accounts) + to_the_cent(stocks) + to_the_cent(bonds)
         )
         total = spm_unit("spm_unit_cash_assets", year)
-        unit_only = total.astype(np.float64) - spm_unit.sum(own_assets)
-        entered = has_input_for_period(
-            spm_unit.simulation, "spm_unit_cash_assets", year
-        )
-        steps = MAX_STORAGE_STEPS_ENTERED if entered else MAX_STORAGE_STEPS
-        storage_error = steps * np.spacing(np.abs(total))
+        unit_only = to_the_cent(total) - spm_unit.sum(own_assets)
+        if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
+            lost = lost_in_storage(bank_accounts) + lost_in_storage(stocks)
+            lost = spm_unit.sum(lost + lost_in_storage(bonds))
+            storage_error = lost + lost_in_storage(total) + CENT / 2
+        else:
+            storage_error = MAX_STORAGE_STEPS * np.spacing(np.abs(total))
         unit_only = where(np.abs(unit_only) <= storage_error, 0, unit_only)
-        cash_assets = spm_unit.sum(where(outside, 0, own_assets)) + unit_only
+        # A total below the members' own assets contradicts them. Then it decides
+        # alone, with everybody's assets in it.
+        cash_assets = where(
+            unit_only < 0,
+            to_the_cent(total),
+            spm_unit.sum(where(outside, 0, own_assets)) + unit_only,
+        )
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
         # Compare in cents to remove floating-point error at the inclusive limit.
         resources = np.round(cash_assets + real_estate_equity, 2)
