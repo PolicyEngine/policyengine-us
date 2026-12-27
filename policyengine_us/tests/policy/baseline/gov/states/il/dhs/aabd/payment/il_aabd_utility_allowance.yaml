@@ -105,4 +105,37 @@
   output:
     # De Witt County is in Area 5 (WAG 25-03-03). 89 Ill. Adm. Code 113.259,
     # Area 5, metered gas for 9-10 people: $14.00, below the $20 bill.
+    il_aabd_area: AREA_5
+    il_aabd_utility_allowance: 14
+
+- name: A household of nine uses the older spelling of De Witt County.
+  period: 2026-01
+  input:
+    spm_unit_size: 9
+    county_str: DEWITT_COUNTY_IL
+    gas_expense: 240
+    state_code: IL
+  output:
+    il_aabd_area: AREA_5
+    il_aabd_utility_allowance: 14
+
+- name: A De Witt County household of nine has no gas bill.
+  period: 2026-01
+  input:
+    spm_unit_size: 9
+    county: DE_WITT_COUNTY_IL
+    state_code: IL
+  output:
+    il_aabd_area: AREA_5
+    il_aabd_utility_allowance: 0
+
+- name: A Lake County household of nine stays in Area 2.
+  period: 2026-01
+  input:
+    spm_unit_size: 9
+    county_str: LAKE_COUNTY_IL
+    gas_expense: 240
+    state_code: IL
+  output:
+    il_aabd_area: AREA_2
     il_aabd_utility_allowance: 14

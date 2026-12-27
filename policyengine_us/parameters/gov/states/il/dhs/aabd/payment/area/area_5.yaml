@@ -13,7 +13,8 @@ values:
     - CLARK_COUNTY_IL 
     - COLES_COUNTY_IL
     - CUMBERLAND_COUNTY_IL
-    - DE_WITT_COUNTY_IL
+    - DE_WITT_COUNTY_IL  # The model generates this name.
+    - DEWITT_COUNTY_IL  # Older entries use this spelling.
     - DOUGLAS_COUNTY_IL
     - EDGAR_COUNTY_IL
     - EFFINGHAM_COUNTY_IL
