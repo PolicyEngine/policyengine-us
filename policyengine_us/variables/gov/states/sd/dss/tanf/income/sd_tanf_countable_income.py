@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def countable_earned_and_unearned_income(spm_unit, period):
+    return add(
+        spm_unit,
+        period,
+        ["sd_tanf_countable_earned_income", "sd_tanf_countable_unearned_income"],
+    )
+
+
 class sd_tanf_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -15,16 +23,10 @@ class sd_tanf_countable_income(Variable):
     defined_for = StateCode.SD
 
     def formula(spm_unit, period, parameters):
-        return add(
-            spm_unit,
-            period,
-            ["sd_tanf_countable_earned_income", "sd_tanf_countable_unearned_income"],
-        )
+        return countable_earned_and_unearned_income(spm_unit, period)
 
     def formula_1997_08_31(spm_unit, period, parameters):
-        countable_income = sd_tanf_countable_income.formula(
-            spm_unit, period, parameters
-        )
+        countable_income = countable_earned_and_unearned_income(spm_unit, period)
         is_member = spm_unit.members("sd_tanf_is_assistance_unit_member", period)
         receives_ssi = spm_unit.members("receives_ssi", period) | (
             spm_unit.members("ssi", period) > 0
