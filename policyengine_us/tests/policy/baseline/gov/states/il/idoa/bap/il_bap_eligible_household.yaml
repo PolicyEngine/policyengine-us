@@ -1,0 +1,198 @@
+# 320 ILCS 25/3.07(D). AGI already includes the taxable portion.
+- name: Social Security brings income exactly to the single limit
+  period: 2026
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 23_562
+    social_security: 10_000
+  output:
+    il_bap_eligible: false
+    il_cta_benefit: 480
+
+- name: Social Security brings income one dollar below the single limit
+  period: 2026
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 23_561
+    social_security: 10_000
+  output:
+    il_bap_eligible: true
+    il_cta_benefit: 900
+
+# 320 ILCS 25/3.05, 3.05a and 3.06. The son files independently.
+- name: An adult son cannot raise the single limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 70, employment_income: 33_562}
+      son: {age: 30, employment_income: 1_000}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [son]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [son]}
+    spm_units:
+      unit: {members: [parent, son]}
+    households:
+      home: {members: [parent, son], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 0]
+
+- name: Parent one dollar below the single limit with an independent adult son
+  period: 2026
+  input:
+    people:
+      parent: {age: 70, employment_income: 33_561}
+      son: {age: 30, employment_income: 1_000}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [son]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [son]}
+    spm_units:
+      unit: {members: [parent, son]}
+    households:
+      home: {members: [parent, son], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 0]
+
+- name: Independent adult income cannot disqualify a parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 70, employment_income: 33_561}
+      son: {age: 30, employment_income: 11_000}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [son]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [son]}
+    spm_units:
+      unit: {members: [parent, son]}
+    households:
+      home: {members: [parent, son], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+
+- name: Separate SPM resident raises only their own home's limit
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 44_532}
+      resident:
+        age: 75
+        social_security: 20_000
+        is_il_bap_qualified_additional_resident: true
+      neighbor: {age: 70, employment_income: 44_532}
+    tax_units:
+      first: {members: [claimant]}
+      second: {members: [resident]}
+      third: {members: [neighbor]}
+    families:
+      first: {members: [claimant, resident]}
+      second: {members: [neighbor]}
+    spm_units:
+      first: {members: [claimant]}
+      second: {members: [resident]}
+      third: {members: [neighbor]}
+    households:
+      home: {members: [claimant, resident], state_code: IL}
+      other: {members: [neighbor], state_code: IL}
+  output:
+    il_bap_eligible: [true, false, false]
+    il_cta_benefit: [900, 480, 480]
+
+- name: At the two-person limit with a supported senior in another SPM unit
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 44_533}
+      resident:
+        age: 75
+        is_il_bap_qualified_additional_resident: true
+    tax_units:
+      first: {members: [claimant]}
+      second: {members: [resident]}
+    spm_units:
+      first: {members: [claimant]}
+      second: {members: [resident]}
+    households:
+      home: {members: [claimant, resident], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 480]
+
+- name: A couple renting their home remains below the two-person limit
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 30_000, rent: 12_000}
+      spouse: {age: 68, employment_income: 14_532}
+    households:
+      home: {members: [claimant, spouse], state_code: IL}
+  output:
+    il_bap_eligible: [true, true]
+    il_cta_benefit: [900, 900]
+
+- name: Adult dependent's untaxed Social Security brings the pair to the limit
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 42_533}
+      dependent: {age: 25, is_tax_unit_dependent: true, social_security: 2_000}
+    tax_units:
+      unit: {members: [claimant, dependent]}
+    households:
+      home: {members: [claimant, dependent], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+
+- name: Adult dependent counts for size one dollar below the limit
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 42_532}
+      dependent: {age: 25, is_tax_unit_dependent: true, social_security: 2_000}
+    tax_units:
+      unit: {members: [claimant, dependent]}
+    households:
+      home: {members: [claimant, dependent], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+
+- name: Spouses on separate returns share income at the two-person limit
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 30_000}
+      spouse: {age: 68, social_security: 14_533}
+    tax_units:
+      first: {members: [claimant]}
+      second: {members: [spouse]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+
+- name: A minor on a separate return counts with their income
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 43_532}
+      child: {age: 17, employment_income: 1_000}
+    tax_units:
+      first: {members: [claimant]}
+      second: {members: [child]}
+    households:
+      home: {members: [claimant, child], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
