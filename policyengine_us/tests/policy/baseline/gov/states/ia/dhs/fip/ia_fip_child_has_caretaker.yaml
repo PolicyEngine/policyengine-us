@@ -758,6 +758,271 @@
     ia_fip_eligible_group_size: [3, 3, 3, 3, 4, 3, 2, 2, 3, 3]
     ia_fip: [361, 361, 426, 261, 0, 361, 183, 361, 326, 361]
 
+- name: A family that can apply without some of its children gets the higher grant
+  # Rule 441-41.28(2)"b"(4): a married couple is one group if the children of each get assistance. That "is not
+  # intended to mandate that an application for assistance be made for children who are not the natural or
+  # adoptive children of the applicant". Manual 4-C, page 53, example 2: he can get FIP for himself and his own
+  # children only. By 41.28(2)"b"(2), a mother under 18 whose parent "does not receive the FIP" is in the grant
+  # with her own child (manual 4-C, pages 53 to 55). At 18 she counts as an adult there.
+  # In the first four homes, a husband and a wife have a child each, and a friend claims another child.
+  # married: the friend claims her second child, who gets $600 of Social Security. If both want FIP, $548 - $600
+  # is below zero: $0. He and his child alone get $361. The grant without the second child is $495. It stays.
+  # married_without_income: the second child has no income. Five people get $548.
+  # married_with_shared_child: they also share a child of 3. Now all of them are one group. $610 - $600 = $10.
+  # married_shared_child_on_ssi: he and the shared child are on SSI, and the second child is his. If both want
+  # FIP, $495 - $600 is below zero. She and her child alone get $361, and she alone $183. The grant without the
+  # second child is $426 for her and the two others. It stays.
+  # In the other homes, a mother has a daughter and a son, and a friend claims the son.
+  # daughter_with_baby: the mother is on SSI, and the son gets $495 of Social Security. $426 - $495 is below
+  # zero. The daughter of 17 and her baby alone get $361.
+  # daughter_without_baby: she has no baby. She and her brother are one group. $361 - $495 is below zero: $0.
+  # daughter_of_18: she is 18, has a baby and goes to school. $361 as at 17.
+  # mother_in_group: the mother isn't on SSI, the daughter is 16, and the son gets $500. $495 - $500 is below
+  # zero. The daughter and her baby alone get $361. The grant without the son is $426 for three. It stays.
+  # mother_in_group_without_income: the son has no income. Four people get $495.
+  # child_on_ssi: the mother and her child of 6 are on SSI, and the son gets $600. $361 for the daughter and her
+  # baby, as above.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      wife1: {age: 36, person_id: 1}
+      husband1: {age: 38, person_id: 2}
+      hers1: {age: 9, person_id: 3, parent_1_id: 1}
+      his1: {age: 8, person_id: 4, parent_1_id: 2}
+      second1: {age: 10, person_id: 5, parent_1_id: 1, is_related_to_head_or_spouse: false, social_security: 7_200}
+      friend1: {age: 50, person_id: 6, employment_income_before_lsr: 36_000}
+      wife2: {age: 36, person_id: 7}
+      husband2: {age: 38, person_id: 8}
+      hers2: {age: 9, person_id: 9, parent_1_id: 7}
+      his2: {age: 8, person_id: 10, parent_1_id: 8}
+      second2: {age: 10, person_id: 11, parent_1_id: 7, is_related_to_head_or_spouse: false}
+      friend2: {age: 50, person_id: 12, employment_income_before_lsr: 36_000}
+      wife3: {age: 36, person_id: 13}
+      husband3: {age: 38, person_id: 14}
+      hers3: {age: 9, person_id: 15, parent_1_id: 13}
+      his3: {age: 8, person_id: 16, parent_1_id: 14}
+      second3: {age: 10, person_id: 17, parent_1_id: 13, is_related_to_head_or_spouse: false, social_security: 7_200}
+      shared3: {age: 3, person_id: 18, parent_1_id: 13, parent_2_id: 14}
+      friend3: {age: 50, person_id: 19, employment_income_before_lsr: 36_000}
+      wife4: {age: 36, person_id: 20}
+      husband4: {age: 38, person_id: 21, receives_ssi: true}
+      hers4: {age: 9, person_id: 22, parent_1_id: 20}
+      his4: {age: 8, person_id: 23, parent_1_id: 21}
+      second4: {age: 10, person_id: 24, parent_1_id: 21, is_related_to_head_or_spouse: false, social_security: 7_200}
+      shared4: {age: 3, person_id: 25, parent_1_id: 20, parent_2_id: 21, receives_ssi: true}
+      friend4: {age: 50, person_id: 26, employment_income_before_lsr: 36_000}
+      mother5: {age: 41, person_id: 27, receives_ssi: true}
+      daughter5: {age: 17, person_id: 28, parent_1_id: 27}
+      son5: {age: 10, person_id: 29, parent_1_id: 27, is_related_to_head_or_spouse: false, social_security: 5_940}
+      baby5: {age: 1, person_id: 30, parent_1_id: 28}
+      friend5: {age: 50, person_id: 31, employment_income_before_lsr: 36_000}
+      mother6: {age: 41, person_id: 32, receives_ssi: true}
+      daughter6: {age: 17, person_id: 33, parent_1_id: 32}
+      son6: {age: 10, person_id: 34, parent_1_id: 32, is_related_to_head_or_spouse: false, social_security: 5_940}
+      friend6: {age: 50, person_id: 35, employment_income_before_lsr: 36_000}
+      mother7: {age: 41, person_id: 36, receives_ssi: true}
+      daughter7: {age: 18, person_id: 37, parent_1_id: 36, is_in_secondary_school: true}
+      son7: {age: 10, person_id: 38, parent_1_id: 36, is_related_to_head_or_spouse: false, social_security: 5_940}
+      baby7: {age: 1, person_id: 39, parent_1_id: 37}
+      friend7: {age: 50, person_id: 40, employment_income_before_lsr: 36_000}
+      mother8: {age: 41, person_id: 41}
+      daughter8: {age: 16, person_id: 42, parent_1_id: 41}
+      son8: {age: 10, person_id: 43, parent_1_id: 41, is_related_to_head_or_spouse: false, social_security: 6_000}
+      baby8: {age: 1, person_id: 44, parent_1_id: 42}
+      friend8: {age: 50, person_id: 45, employment_income_before_lsr: 36_000}
+      mother9: {age: 41, person_id: 46}
+      daughter9: {age: 16, person_id: 47, parent_1_id: 46}
+      son9: {age: 10, person_id: 48, parent_1_id: 46, is_related_to_head_or_spouse: false}
+      baby9: {age: 1, person_id: 49, parent_1_id: 47}
+      friend9: {age: 50, person_id: 50, employment_income_before_lsr: 36_000}
+      mother10: {age: 41, person_id: 51, receives_ssi: true}
+      daughter10: {age: 17, person_id: 52, parent_1_id: 51}
+      son10: {age: 10, person_id: 53, parent_1_id: 51, is_related_to_head_or_spouse: false, social_security: 7_200}
+      baby10: {age: 1, person_id: 54, parent_1_id: 52}
+      disabled10: {age: 6, person_id: 55, parent_1_id: 51, receives_ssi: true}
+      friend10: {age: 50, person_id: 56, employment_income_before_lsr: 36_000}
+    marital_units:
+      m1: {members: [wife1, husband1]}
+      m2: {members: [hers1]}
+      m3: {members: [his1]}
+      m4: {members: [second1]}
+      m5: {members: [friend1]}
+      m6: {members: [wife2, husband2]}
+      m7: {members: [hers2]}
+      m8: {members: [his2]}
+      m9: {members: [second2]}
+      m10: {members: [friend2]}
+      m11: {members: [wife3, husband3]}
+      m12: {members: [hers3]}
+      m13: {members: [his3]}
+      m14: {members: [second3]}
+      m15: {members: [shared3]}
+      m16: {members: [friend3]}
+      m17: {members: [wife4, husband4]}
+      m18: {members: [hers4]}
+      m19: {members: [his4]}
+      m20: {members: [second4]}
+      m21: {members: [shared4]}
+      m22: {members: [friend4]}
+      m23: {members: [mother5]}
+      m24: {members: [daughter5]}
+      m25: {members: [son5]}
+      m26: {members: [baby5]}
+      m27: {members: [friend5]}
+      m28: {members: [mother6]}
+      m29: {members: [daughter6]}
+      m30: {members: [son6]}
+      m31: {members: [friend6]}
+      m32: {members: [mother7]}
+      m33: {members: [daughter7]}
+      m34: {members: [son7]}
+      m35: {members: [baby7]}
+      m36: {members: [friend7]}
+      m37: {members: [mother8]}
+      m38: {members: [daughter8]}
+      m39: {members: [son8]}
+      m40: {members: [baby8]}
+      m41: {members: [friend8]}
+      m42: {members: [mother9]}
+      m43: {members: [daughter9]}
+      m44: {members: [son9]}
+      m45: {members: [baby9]}
+      m46: {members: [friend9]}
+      m47: {members: [mother10]}
+      m48: {members: [daughter10]}
+      m49: {members: [son10]}
+      m50: {members: [baby10]}
+      m51: {members: [disabled10]}
+      m52: {members: [friend10]}
+    tax_units:
+      married: {members: [wife1, husband1, hers1, his1]}
+      married_2: {members: [friend1, second1]}
+      married_without_income: {members: [wife2, husband2, hers2, his2]}
+      married_without_income_2: {members: [friend2, second2]}
+      married_with_shared_child: {members: [wife3, husband3, hers3, his3, shared3]}
+      married_with_shared_child_2: {members: [friend3, second3]}
+      married_shared_child_on_ssi: {members: [wife4, husband4, hers4, his4, shared4]}
+      married_shared_child_on_ssi_2: {members: [friend4, second4]}
+      daughter_with_baby: {members: [mother5, daughter5, baby5]}
+      daughter_with_baby_2: {members: [friend5, son5]}
+      daughter_without_baby: {members: [mother6, daughter6]}
+      daughter_without_baby_2: {members: [friend6, son6]}
+      daughter_of_18: {members: [mother7, daughter7, baby7]}
+      daughter_of_18_2: {members: [friend7, son7]}
+      mother_in_group: {members: [mother8, daughter8, baby8]}
+      mother_in_group_2: {members: [friend8, son8]}
+      mother_in_group_without_income: {members: [mother9, daughter9, baby9]}
+      mother_in_group_without_income_2: {members: [friend9, son9]}
+      child_on_ssi: {members: [mother10, daughter10, baby10, disabled10]}
+      child_on_ssi_2: {members: [friend10, son10]}
+    spm_units:
+      married: {members: [wife1, husband1, hers1, his1, second1, friend1]}
+      married_without_income: {members: [wife2, husband2, hers2, his2, second2, friend2]}
+      married_with_shared_child: {members: [wife3, husband3, hers3, his3, second3, shared3, friend3]}
+      married_shared_child_on_ssi: {members: [wife4, husband4, hers4, his4, second4, shared4, friend4]}
+      daughter_with_baby: {members: [mother5, daughter5, son5, baby5, friend5]}
+      daughter_without_baby: {members: [mother6, daughter6, son6, friend6]}
+      daughter_of_18: {members: [mother7, daughter7, son7, baby7, friend7]}
+      mother_in_group: {members: [mother8, daughter8, son8, baby8, friend8]}
+      mother_in_group_without_income: {members: [mother9, daughter9, son9, baby9, friend9]}
+      child_on_ssi: {members: [mother10, daughter10, son10, baby10, disabled10, friend10]}
+    households:
+      married: {members: [wife1, husband1, hers1, his1, second1, friend1], state_code: IA}
+      married_without_income: {members: [wife2, husband2, hers2, his2, second2, friend2], state_code: IA}
+      married_with_shared_child: {members: [wife3, husband3, hers3, his3, second3, shared3, friend3], state_code: IA}
+      married_shared_child_on_ssi: {members: [wife4, husband4, hers4, his4, second4, shared4, friend4], state_code: IA}
+      daughter_with_baby: {members: [mother5, daughter5, son5, baby5, friend5], state_code: IA}
+      daughter_without_baby: {members: [mother6, daughter6, son6, friend6], state_code: IA}
+      daughter_of_18: {members: [mother7, daughter7, son7, baby7, friend7], state_code: IA}
+      mother_in_group: {members: [mother8, daughter8, son8, baby8, friend8], state_code: IA}
+      mother_in_group_without_income: {members: [mother9, daughter9, son9, baby9, friend9], state_code: IA}
+      child_on_ssi: {members: [mother10, daughter10, son10, baby10, disabled10, friend10], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [5, 5, 6, 4, 3, 2, 3, 4, 4, 3]
+    ia_fip: [495, 548, 10, 426, 361, 0, 361, 426, 495, 361]
+
+- name: A niece without parent ids has the entries of the mother's own child
+  # A mother earns $694 and has a child of 9. A friend claims her second child, who gets $554 of support. A
+  # child of 5 is entered as related to the mother, without parent ids.
+  # own_child: the child of 5 is her own. All four are one group. $694 less 20% is $555.20, and with the support
+  # that isn't below $986, whether the first $50 counts or not. $0 is right.
+  # niece: the same entries, but the child of 5 is her niece. Manual 4-C, page 56: the niece is "a separate
+  # eligible group" and gets $183. The mother and her own children get $0, because $555.20 and the support
+  # aren't below $849. No entry shows it, so the model pays $0. Before the parent ids brought in the second
+  # child, the grant was $192 for the mother and two children.
+  # niece_with_ids: the parent ids name the niece's own parent, who lives elsewhere. Now the home holds two
+  # families. The grant is the one without the second child: $555.20 less 58% is $233.19, and $361 - $233.19 =
+  # $127. By law the niece gets $183.
+  # own_child_with_ids: the parent ids name the mother. $0, as in the first home.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 36, person_id: 1, employment_income_before_lsr: 8_328}
+      child1: {age: 5, person_id: 2}
+      hers1: {age: 9, person_id: 3, parent_1_id: 1}
+      second1: {age: 10, person_id: 4, parent_1_id: 1, is_related_to_head_or_spouse: false, child_support_received: 6_648}
+      friend1: {age: 50, person_id: 5, employment_income_before_lsr: 36_000}
+      mother2: {age: 36, person_id: 6, employment_income_before_lsr: 8_328}
+      niece2: {age: 5, person_id: 7}
+      hers2: {age: 9, person_id: 8, parent_1_id: 6}
+      second2: {age: 10, person_id: 9, parent_1_id: 6, is_related_to_head_or_spouse: false, child_support_received: 6_648}
+      friend2: {age: 50, person_id: 10, employment_income_before_lsr: 36_000}
+      mother3: {age: 36, person_id: 11, employment_income_before_lsr: 8_328}
+      niece3: {age: 5, person_id: 12, parent_1_id: 903}
+      hers3: {age: 9, person_id: 13, parent_1_id: 11}
+      second3: {age: 10, person_id: 14, parent_1_id: 11, is_related_to_head_or_spouse: false, child_support_received: 6_648}
+      friend3: {age: 50, person_id: 15, employment_income_before_lsr: 36_000}
+      mother4: {age: 36, person_id: 16, employment_income_before_lsr: 8_328}
+      child4: {age: 5, person_id: 17, parent_1_id: 16}
+      hers4: {age: 9, person_id: 18, parent_1_id: 16}
+      second4: {age: 10, person_id: 19, parent_1_id: 16, is_related_to_head_or_spouse: false, child_support_received: 6_648}
+      friend4: {age: 50, person_id: 20, employment_income_before_lsr: 36_000}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [child1]}
+      m3: {members: [hers1]}
+      m4: {members: [second1]}
+      m5: {members: [friend1]}
+      m6: {members: [mother2]}
+      m7: {members: [niece2]}
+      m8: {members: [hers2]}
+      m9: {members: [second2]}
+      m10: {members: [friend2]}
+      m11: {members: [mother3]}
+      m12: {members: [niece3]}
+      m13: {members: [hers3]}
+      m14: {members: [second3]}
+      m15: {members: [friend3]}
+      m16: {members: [mother4]}
+      m17: {members: [child4]}
+      m18: {members: [hers4]}
+      m19: {members: [second4]}
+      m20: {members: [friend4]}
+    tax_units:
+      own_child: {members: [mother1, child1, hers1]}
+      own_child_2: {members: [friend1, second1]}
+      niece: {members: [mother2, niece2, hers2]}
+      niece_2: {members: [friend2, second2]}
+      niece_with_ids: {members: [mother3, niece3, hers3]}
+      niece_with_ids_2: {members: [friend3, second3]}
+      own_child_with_ids: {members: [mother4, child4, hers4]}
+      own_child_with_ids_2: {members: [friend4, second4]}
+    spm_units:
+      own_child: {members: [mother1, child1, hers1, second1, friend1]}
+      niece: {members: [mother2, niece2, hers2, second2, friend2]}
+      niece_with_ids: {members: [mother3, niece3, hers3, second3, friend3]}
+      own_child_with_ids: {members: [mother4, child4, hers4, second4, friend4]}
+    households:
+      own_child: {members: [mother1, child1, hers1, second1, friend1], state_code: IA}
+      niece: {members: [mother2, niece2, hers2, second2, friend2], state_code: IA}
+      niece_with_ids: {members: [mother3, niece3, hers3, second3, friend3], state_code: IA}
+      own_child_with_ids: {members: [mother4, child4, hers4, second4, friend4], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [4, 4, 3, 4]
+    ia_fip: [0, 0, 127, 0]
+
 - name: A half-sibling whom the parent ids let in doesn't join a second family to the grant
   # The model has one grant for a home. Unmarried adults who each have children and none together are two
   # groups (manual 4-C, page 53). A half-sibling could bring in the other family's income, so the grant stays

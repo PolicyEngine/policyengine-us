@@ -30,17 +30,21 @@ def sum_of_own_children(person, period, values):
     )
 
 
-def family_ids(person):
-    """Number the groups of people who share both a tax unit and an SPM unit."""
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
+def family_ids(person, unit=None):
+    """Number the groups of people who share both a tax unit and an SPM unit.
+
+    ``unit`` is another unit in place of the tax unit, such as the marital unit.
+    """
+    unit = person.tax_unit if unit is None else unit
+    unit_id = unit.reference_entity.members_entity_id
     spm_unit = person.spm_unit.reference_entity
-    pair = tax_unit.astype(np.int64) * spm_unit.count + spm_unit.members_entity_id
+    pair = unit_id.astype(np.int64) * spm_unit.count + spm_unit.members_entity_id
     return np.unique(pair, return_inverse=True)[1]
 
 
-def lives_with_another(person, selected):
+def lives_with_another(person, selected, unit=None):
     """Whether someone else in both the tax unit and the SPM unit is selected."""
-    family = family_ids(person)
+    family = family_ids(person, unit)
     return np.bincount(family, weights=selected)[family] > selected
 
 
@@ -142,6 +146,36 @@ def in_another_family(person, period, child):
         if np.array_equal(wider, family):
             return child & ~family
         family = wider
+
+
+def can_apply_apart(person, period, child):
+    """Parents who can get the grant without some of the other children at home.
+
+    Two rules let them choose, although the home holds one family:
+
+    - Rule 441-41.28(2)"b"(4) makes a married couple one group if the children of
+      each get assistance. It "is not intended to mandate that an application for
+      assistance be made for children who are not the natural or adoptive children of
+      the applicant". So one of them can apply without the other, unless they share a
+      dependent child (manual 4-C, page 53). A child on SSI isn't one (page 42).
+    - By rule 441-41.28(2)"b"(2), a parent under 18 whose own parent at home "does not
+      receive the FIP" is in the grant with their own children. From 18 on they count
+      as an adult there. If their parent gets FIP, all of them are one group (manual
+      4-C, pages 53 to 55).
+    """
+    dependent = child & ~person("ia_fip_excluded_for_ssi", period)
+    marriage = family_ids(person, person.marital_unit)
+    first, second = own_parents(person, period)
+    of_both = (first >= 0) & (second >= 0) & (marriage[first] == marriage[second])
+    has_child, shares_child, has_any_child = [
+        sum_of_own_children(person, period, selected) > 0
+        for selected in (dependent, dependent & of_both, child)
+    ]
+    spouse_has_child = lives_with_another(person, has_child, person.marital_unit)
+    anyone = np.ones(person.count, dtype=bool)
+    return (has_child & spouse_has_child & ~shares_child) | (
+        child & has_any_child & names_parent(person, period, anyone)
+    )
 
 
 def younger_at_home(person, period, caretaker):

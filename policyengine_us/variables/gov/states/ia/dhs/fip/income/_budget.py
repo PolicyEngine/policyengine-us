@@ -2,6 +2,7 @@ from typing import NamedTuple
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
+    can_apply_apart,
     in_another_family,
     is_or_is_married_to,
     lives_with_another,
@@ -193,11 +194,15 @@ def half_sibling_is_open(spm_unit, period, parameters):
     further child whose only tie is a parent let in here isn't in the group, although
     by rule 441-41.28(1)"a" that child belongs to it.
 
-    ``may_choose`` are other homes with a child on SSI. That child "is not considered a
-    'dependent child'", so the family can choose whether that child's brothers, sisters
-    and other parent are in the group (manual 4-C, page 42). The higher grant applies.
-    ``together`` are those where the half-sibling is also one of a related child who
-    isn't on SSI. Then both children are in the group, or neither.
+    ``may_choose`` are other homes where the family can choose who is in the group. The
+    higher grant applies. In a married couple with children of each and none together,
+    one can apply without the other, and a minor parent can apply without the parent
+    they live with (rule 441-41.28(2)"b"(4) and (2), manual 4-C, pages 53 to 55, see
+    ``can_apply_apart``). A child on SSI "is not considered a 'dependent child'", so
+    that child's brothers, sisters and other parent can stay out (page 42).
+    ``together`` are homes with a child on SSI, without such a couple or minor parent,
+    where the half-sibling is also one of a related child who isn't on SSI. Then both
+    children are in the group, or neither.
 
     Where the input calls every eligible child unrelated, the grant as entered is zero.
     Those homes keep it only for a further child, or if a parent would divert income to
@@ -237,13 +242,15 @@ def half_sibling_is_open(spm_unit, period, parameters):
             spm_unit.any(diverts_to_others),
         )
     )
-    may_choose = spm_unit.any(let_in) & has_related & ~keeps & spm_unit.any(on_ssi)
+    apart = spm_unit.any(can_apply_apart(person, period, child))
+    has_choice = apart | spm_unit.any(on_ssi)
+    may_choose = spm_unit.any(let_in) & has_related & ~keeps & has_choice
     # A parent who is there only for a child on SSI can stay out.
     can_stay_out = family.member & is_parent_of(on_ssi) & ~is_parent_of(here & ~on_ssi)
     tied = (
         let_in & ~on_ssi & names_parent(person, period, is_parent_of(related & ~on_ssi))
     )
-    together = spm_unit.any(tied) & ~spm_unit.any(can_stay_out)
+    together = spm_unit.any(tied) & ~spm_unit.any(can_stay_out) & ~apart
     return keeps, may_choose, together
 
 

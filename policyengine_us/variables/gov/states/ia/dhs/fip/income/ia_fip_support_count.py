@@ -25,9 +25,10 @@ class ia_fip_support_count(Variable):
         # PDF pages 43, 88
         "https://hhs.iowa.gov/media/3970/download#page=43",
         "https://hhs.iowa.gov/media/3970/download#page=88",
-        # PDF pages 47, 58
+        # PDF pages 47, 58-60
         "https://hhs.iowa.gov/media/3968/download#page=47",
         "https://hhs.iowa.gov/media/3968/download#page=58",
+        "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=32",
     )
     documentation = (
         "The first $50 a month of current child support is exempt, and past-due "
@@ -42,10 +43,12 @@ class ia_fip_support_count(Variable):
         "The grant as entered leaves out a half-sibling whom only the parent ids let "
         "in. It always stays if such a half-sibling lives with a barred child, with "
         "two families, or with a further child whose only tie to the group is the "
-        "half-sibling's parent. In other homes with a child on SSI it stays if it is "
-        "the highest, because the family can choose who is in the group. If the "
-        "half-sibling has to be in the group with a related child, it stays only if it "
-        "is nearer to the best grant that the family can choose."
+        "half-sibling's parent. In other homes it stays if it is the highest and the "
+        "family can choose who is in the group. That goes for a married couple with "
+        "children of each and none together, for a minor parent with their own child in "
+        "a grandparent's home, and for a family with a child on SSI. If only the last "
+        "is so and the half-sibling has to be in the group with a related child, it "
+        "stays only if it is nearer to the best grant that the family can choose."
     )
 
     def formula_2010_07_01(spm_unit, period, parameters):
@@ -68,9 +71,12 @@ class ia_fip_support_count(Variable):
         below_current = gives_more(current, entered)
         between = gives_more(entered, past_due) & below_current
         keeps, may_choose, together = half_sibling_is_open(spm_unit, period, parameters)
-        # The family of a child on SSI can choose the higher grant (manual 4-C, page 42).
-        # If the half-sibling has to be in the group with a related child, the grant as
-        # entered is no such choice. It stays only if it is nearer to the best of them.
+        # A married couple with children of each and none together, a minor parent who lives
+        # with their own parent, and the family of a child on SSI can choose who applies
+        # (rule 441-41.28(2)"b"(4) and (2), manual 4-C, pages 42 and 53 to 55). They get the
+        # higher grant. If only a child on SSI gives the choice and the half-sibling has to
+        # be in the group with a related child, the grant as entered is no such choice. It
+        # stays only if it is nearer to the best of them.
         best = max_(current[0], grant_without_children(spm_unit, period, parameters))
         nearer = grant - best <= best - current[0]
         stays = (
