@@ -226,32 +226,23 @@ def _less_support(
     support,
     is_child,
     best_reading,
-    of_parents=False,
 ):
     """Take the support that the children get off the sum of their allocations.
 
     MC 338, section II, lines 3 and 4. The entry of an adult who receives it
-    doesn't say for which child. At best it is for the other child with the
-    smallest allocation, or for one whose allocation isn't in the sum. At worst
-    it lowers the allocations of all.
-
-    The children of a couple are those on their returns. The parents of a worker
-    under 18 can be unmarried, so there it can be for any other child at home.
+    doesn't say for which child. It can be any child at home, whichever tax
+    return the child is on. At best it is for the other child with the smallest
+    allocation, or for one whose allocation isn't in the sum. At worst it lowers
+    the allocations of all.
     """
     limit = total
     if best_reading:
-        group = person.household if of_parents else person.tax_unit
+        home = person.household
         has_none = is_child & (allocations <= 0)
-        smallest = group.min(where(allocations > 0, allocations, np.inf))
-        in_group = group.sum(allocations)
-        can_be_for_another = group.sum(has_none) - has_none > 0
-        if not of_parents:
-            others = _total_on_spouses_other_return(person, month, is_child)
-            can_be_for_another |= (others > 0) & (group.sum(is_child) + others > 1)
-            in_group = in_group + _total_on_spouses_other_return(
-                person, month, allocations
-            )
-        can_be_for_another |= in_group > total + 0.01
+        smallest = home.min(where(allocations > 0, allocations, np.inf))
+        can_be_for_another = (home.sum(has_none) - has_none > 0) | (
+            home.sum(allocations) > total + 0.01
+        )
         limit = where(can_be_for_another, 0, min_(total, smallest))
     return total - min_(support, limit)
 
@@ -370,7 +361,9 @@ def _income_from_parents(
     are repeated here.
 
     Child support that a parent receives is the child's own income. If there
-    are other children at home, on any tax return, at best it is for one of them.
+    are other children at home, on any tax return, it can be for one of them. The
+    best reading takes the lower of the two incomes. It doesn't divide support
+    for several children. That has to be entered for each child.
     """
     own, safe_parents, counts, children = parents_at_home
 
@@ -380,44 +373,56 @@ def _income_from_parents(
     parents_support = np.zeros(person.count)
     parents_support[own] = total(support)
     allocations = np.zeros(person.count)
+    whole_allocations = np.zeros(person.count)
     for month in period.get_subperiods(MONTH):
         each = _child_allocations(
             person, month, parameters, is_applicant, own_children, best_reading
         )
+        whole = ssi_parental_child_allocation_total(person, month, child, each)
+        whole_allocations += whole
         allocations += _less_support(
             person,
             month,
             each,
-            ssi_parental_child_allocation_total(person, month, child, each),
+            whole,
             parents_support / MONTHS_IN_YEAR,
             is_child,
             best_reading,
-            of_parents=True,
-        )
-    allocations = np.round(allocations, 2)[own]
-    if best_reading:
-        parents_support = where(
-            person.household.sum(is_child) - is_child > 0, 0, parents_support
         )
     parents_unearned = total(unearned)
-    countable_income = _apply_ssi_exclusions(
-        max_(0, total(earned) - max_(0, allocations - parents_unearned)),
-        max_(0, parents_unearned - allocations),
-        parameters,
-        period,
-    )
     p = parameters(period).gov.ssa.ssi.amount
     rate = where(counts.sum(axis=1) > 1, p.couple, p.individual)
-    left = max_(0, countable_income - rate * MONTHS_IN_YEAR) / children
     disregard = parameters(
         period
     ).gov.states.ca.chhs.wdp.eligibility.income.child_support_share
-    income = np.zeros(person.count)
-    income[own] = (
-        where(total(stops_deeming) > 0, 0, left)
-        + (1 - disregard) * parents_support[own]
+
+    def income_with(allocations, own_support):
+        allocations = np.round(allocations, 2)[own]
+        countable_income = _apply_ssi_exclusions(
+            max_(0, total(earned) - max_(0, allocations - parents_unearned)),
+            max_(0, parents_unearned - allocations),
+            parameters,
+            period,
+        )
+        left = max_(0, countable_income - rate * MONTHS_IN_YEAR) / children
+        income = np.zeros(person.count)
+        income[own] = (
+            where(total(stops_deeming) > 0, 0, left)
+            + (1 - disregard) * own_support[own]
+        )
+        return income
+
+    if not best_reading:
+        return income_with(allocations, parents_support)
+    # If the support is for this child, the others keep their allocations. If it
+    # is for one of them, it isn't this child's income.
+    for_this_child = income_with(whole_allocations, parents_support)
+    has_others = person.household.sum(is_child) - is_child > 0
+    return where(
+        has_others,
+        min_(for_this_child, income_with(allocations, 0 * parents_support)),
+        for_this_child,
     )
-    return income
 
 
 def _property_is_open(person, period, parameters, child, parents_at_home):

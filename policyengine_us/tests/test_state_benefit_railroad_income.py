@@ -545,6 +545,10 @@ NO_RAILROAD_INCOME = {
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
+    # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
+    # ineligible spouse or parent who "receives disability benefits under title II
+    # of the Act".
+    _STATE_CODE + "ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py": SIGNAL,
     _STATE_CODE + "dc/dhs/ccsp/eligibility/qualified_activity_or_need/"
     "dc_ccsp_qualified_need_eligible.py": SIGNAL,
     # Schedule IQD, item (b): "Social Security Disability Income assistance or

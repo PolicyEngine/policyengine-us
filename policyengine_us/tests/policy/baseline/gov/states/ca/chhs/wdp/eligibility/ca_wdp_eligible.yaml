@@ -4500,3 +4500,515 @@
       father_4:
         # The support is the child's income: (30,000 - 1,020) / 2 = 14,490.
         ca_wdp_eligible: true
+
+- name: Case 61, child support that can be for a teenager whose parents have a pension.
+  period: 2026
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+      mother_1:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 42_000
+        own_children_in_household: 2
+        child_support_received: 6_000
+      father_1:
+        age: 41
+        is_tax_unit_spouse: true
+        pension_income: 12_000
+        own_children_in_household: 2
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+      mother_2:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 42_000
+        own_children_in_household: 2
+        child_support_received: 6_000
+      father_2:
+        age: 41
+        is_tax_unit_head: true
+        pension_income: 12_000
+        own_children_in_household: 2
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_3:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+      mother_3:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 43_642.46
+        own_children_in_household: 2
+        child_support_received: 6_000
+      father_3:
+        age: 41
+        is_tax_unit_spouse: true
+        pension_income: 12_000
+        own_children_in_household: 2
+      child_3:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_4:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+      mother_4:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 43_642.48
+        own_children_in_household: 2
+        child_support_received: 6_000
+      father_4:
+        age: 41
+        is_tax_unit_spouse: true
+        pension_income: 12_000
+        own_children_in_household: 2
+      child_4:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_5:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+        child_support_received: 6_000
+      mother_5:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 42_000
+        own_children_in_household: 2
+      father_5:
+        age: 41
+        is_tax_unit_spouse: true
+        pension_income: 12_000
+        own_children_in_household: 2
+      child_5:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_6:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+      mother_6:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 42_000
+        own_children_in_household: 2
+      father_6:
+        age: 41
+        is_tax_unit_spouse: true
+        pension_income: 12_000
+        own_children_in_household: 2
+      child_6:
+        age: 8
+        is_tax_unit_dependent: true
+        child_support_received: 6_000
+      teenager_7:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+      mother_7:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 59_000
+        own_children_in_household: 2
+        child_support_received: 6_000
+      father_7:
+        age: 41
+        is_tax_unit_spouse: true
+        pension_income: 3_000
+        own_children_in_household: 2
+      child_7:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_8:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_full_time_student: false
+        child_support_received: 3_000
+      mother_8:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 59_000
+        own_children_in_household: 2
+      father_8:
+        age: 41
+        is_tax_unit_spouse: true
+        pension_income: 3_000
+        own_children_in_household: 2
+      child_8:
+        age: 8
+        is_tax_unit_dependent: true
+        child_support_received: 3_000
+    marital_units:
+      teenager_1_unit:
+        members: [teenager_1]
+      couple_1:
+        members: [mother_1, father_1]
+      child_1_unit:
+        members: [child_1]
+      teenager_2_unit:
+        members: [teenager_2]
+      couple_2:
+        members: [mother_2, father_2]
+      child_2_unit:
+        members: [child_2]
+      teenager_3_unit:
+        members: [teenager_3]
+      couple_3:
+        members: [mother_3, father_3]
+      child_3_unit:
+        members: [child_3]
+      teenager_4_unit:
+        members: [teenager_4]
+      couple_4:
+        members: [mother_4, father_4]
+      child_4_unit:
+        members: [child_4]
+      teenager_5_unit:
+        members: [teenager_5]
+      couple_5:
+        members: [mother_5, father_5]
+      child_5_unit:
+        members: [child_5]
+      teenager_6_unit:
+        members: [teenager_6]
+      couple_6:
+        members: [mother_6, father_6]
+      child_6_unit:
+        members: [child_6]
+      teenager_7_unit:
+        members: [teenager_7]
+      couple_7:
+        members: [mother_7, father_7]
+      child_7_unit:
+        members: [child_7]
+      teenager_8_unit:
+        members: [teenager_8]
+      couple_8:
+        members: [mother_8, father_8]
+      child_8_unit:
+        members: [child_8]
+    tax_units:
+      family_1:
+        members: [teenager_1, mother_1, father_1, child_1]
+      mother_2_return:
+        members: [mother_2, teenager_2]
+      father_2_return:
+        members: [father_2, child_2]
+      family_3:
+        members: [teenager_3, mother_3, father_3, child_3]
+      family_4:
+        members: [teenager_4, mother_4, father_4, child_4]
+      family_5:
+        members: [teenager_5, mother_5, father_5, child_5]
+      family_6:
+        members: [teenager_6, mother_6, father_6, child_6]
+      family_7:
+        members: [teenager_7, mother_7, father_7, child_7]
+      family_8:
+        members: [teenager_8, mother_8, father_8, child_8]
+    households:
+      household_1:
+        members: [teenager_1, mother_1, father_1, child_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, mother_2, father_2, child_2]
+        state_code: CA
+      household_3:
+        members: [teenager_3, mother_3, father_3, child_3]
+        state_code: CA
+      household_4:
+        members: [teenager_4, mother_4, father_4, child_4]
+        state_code: CA
+      household_5:
+        members: [teenager_5, mother_5, father_5, child_5]
+        state_code: CA
+      household_6:
+        members: [teenager_6, mother_6, father_6, child_6]
+        state_code: CA
+      household_7:
+        members: [teenager_7, mother_7, father_7, child_7]
+        state_code: CA
+      household_8:
+        members: [teenager_8, mother_8, father_8, child_8]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # If the support is for the teenager, two-thirds count, and the other child
+        # keeps the allocation: 12,000 - 5,964 - 240 + (42,000 - 780) / 2 - 17,892 +
+        # 4,000 - 240 = 12,274, below 13,095.24. If it is for the other child: 12,000
+        # - 240 + 20,610 - 17,892 - 240 = 14,238. The earlier test stands. It leaves
+        # the parents' income out.
+        ca_wdp_eligible: true
+      teenager_2:
+        # The same on two tax returns.
+        ca_wdp_eligible: true
+      teenager_3:
+        # 13,095.23 if the support is for the teenager. The earlier test stands.
+        ca_wdp_eligible: true
+      teenager_4:
+        # 13,095.24 if the support is for the teenager, and more if it is for the
+        # other child.
+        ca_wdp_eligible: false
+      teenager_5:
+        # The support is entered for the teenager: 12,274.
+        ca_wdp_eligible: true
+      teenager_6:
+        # The support is entered for the other child: 14,238.
+        ca_wdp_eligible: false
+      teenager_7:
+        # If the support is for the teenager: (59,000 + 3,000 - 5,964 - 1,020) / 2 -
+        # 17,892 + 4,000 - 240 = 13,376. If it is for the other child: 3,000 - 240 +
+        # (59,000 - 780) / 2 - 17,892 - 240 = 13,738. The model reads the entry of a
+        # parent as support for one child. If it is for both, enter it for each child.
+        ca_wdp_eligible: false
+      teenager_8:
+        # Half of it is entered for each child: (59,000 + 3,000 - 2,964 - 1,020) / 2 -
+        # 17,892 + 2,000 - 240 = 12,876.
+        ca_wdp_eligible: true
+
+- name: Case 62, child support for a couple's child whom a grandmother at home claims.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        person_id: 11
+        age: 43
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+        child_support_received: 6_000
+      spouse_1:
+        person_id: 12
+        age: 41
+        is_tax_unit_spouse: true
+        employment_income: 56_000
+      child_1a:
+        person_id: 13
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 11
+        parent_2_id: 12
+      child_1b:
+        person_id: 14
+        age: 8
+        is_tax_unit_dependent: true
+        social_security_survivors: 6_000
+        parent_1_id: 11
+        parent_2_id: 12
+      grandmother_1:
+        person_id: 15
+        age: 70
+        is_tax_unit_head: true
+        pension_income: 14_000
+      worker_2:
+        person_id: 21
+        age: 43
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+        child_support_received: 6_000
+      spouse_2:
+        person_id: 22
+        age: 41
+        is_tax_unit_spouse: true
+        employment_income: 56_000
+      child_2a:
+        person_id: 23
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 21
+        parent_2_id: 22
+      child_2b:
+        person_id: 24
+        age: 8
+        is_tax_unit_dependent: true
+        social_security_survivors: 6_000
+        parent_1_id: 21
+        parent_2_id: 22
+      grandmother_2:
+        person_id: 25
+        age: 70
+        is_tax_unit_head: true
+        pension_income: 14_000
+      worker_3:
+        person_id: 31
+        age: 43
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+      spouse_3:
+        person_id: 32
+        age: 41
+        is_tax_unit_spouse: true
+        employment_income: 56_000
+      child_3a:
+        person_id: 33
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 31
+        parent_2_id: 32
+      child_3b:
+        person_id: 34
+        age: 8
+        is_tax_unit_dependent: true
+        social_security_survivors: 6_000
+        child_support_received: 6_000
+        parent_1_id: 31
+        parent_2_id: 32
+      grandmother_3:
+        person_id: 35
+        age: 70
+        is_tax_unit_head: true
+        pension_income: 14_000
+      worker_4:
+        person_id: 41
+        age: 43
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+      spouse_4:
+        person_id: 42
+        age: 41
+        is_tax_unit_spouse: true
+        employment_income: 56_000
+      child_4a:
+        person_id: 43
+        age: 7
+        is_tax_unit_dependent: true
+        child_support_received: 6_000
+        parent_1_id: 41
+        parent_2_id: 42
+      child_4b:
+        person_id: 44
+        age: 8
+        is_tax_unit_dependent: true
+        social_security_survivors: 6_000
+        parent_1_id: 41
+        parent_2_id: 42
+      grandmother_4:
+        person_id: 45
+        age: 70
+        is_tax_unit_head: true
+        pension_income: 14_000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      child_1a_unit:
+        members: [child_1a]
+      child_1b_unit:
+        members: [child_1b]
+      grandmother_1_unit:
+        members: [grandmother_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      child_2a_unit:
+        members: [child_2a]
+      child_2b_unit:
+        members: [child_2b]
+      grandmother_2_unit:
+        members: [grandmother_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      child_3a_unit:
+        members: [child_3a]
+      child_3b_unit:
+        members: [child_3b]
+      grandmother_3_unit:
+        members: [grandmother_3]
+      couple_4:
+        members: [worker_4, spouse_4]
+      child_4a_unit:
+        members: [child_4a]
+      child_4b_unit:
+        members: [child_4b]
+      grandmother_4_unit:
+        members: [grandmother_4]
+    tax_units:
+      worker_1_return:
+        members: [worker_1, spouse_1, child_1a]
+      grandmother_1_return:
+        members: [grandmother_1, child_1b]
+      worker_2_return:
+        members: [worker_2, spouse_2, child_2a, child_2b]
+      grandmother_2_return:
+        members: [grandmother_2]
+      worker_3_return:
+        members: [worker_3, spouse_3, child_3a]
+      grandmother_3_return:
+        members: [grandmother_3, child_3b]
+      worker_4_return:
+        members: [worker_4, spouse_4, child_4a]
+      grandmother_4_return:
+        members: [grandmother_4, child_4b]
+    households:
+      household_1:
+        members: [worker_1, spouse_1, child_1a, child_1b, grandmother_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2, child_2a, child_2b, grandmother_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3, child_3a, child_3b, grandmother_3]
+        state_code: CA
+      household_4:
+        members: [worker_4, spouse_4, child_4a, child_4b, grandmother_4]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # The second child is the couple's own and on the grandmother's return. If the
+        # support is for that child: (56,000 - 5,964 - 1,020) / 2 = 24,508, below
+        # 25,185.96. If it is for the first child: (56,000 - 1,020) / 2 = 27,490. The
+        # earlier SSI/SSP test stands, without the spouse's income.
+        ca_wdp_eligible: true
+      worker_2:
+        # The same with both children on the couple's return.
+        ca_wdp_eligible: true
+      worker_3:
+        # The support is entered for the second child: 24,508, and (24,000 + 56,000 -
+        # 5,964 - 1,020) / 2 = 36,508, below 54,100.
+        ca_wdp_eligible: true
+      worker_4:
+        # The support is entered for the first child: 27,490.
+        ca_wdp_eligible: false
