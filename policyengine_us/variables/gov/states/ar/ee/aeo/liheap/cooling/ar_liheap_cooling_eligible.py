@@ -16,9 +16,12 @@ class ar_liheap_cooling_eligible(Variable):
         "https://liheapch.acf.gov/docs/2026/state-plans/AR_Plan_2026.pdf#page=12",
         # FFY 2025 manual section 2.1: "Only electric benefits are available
         # during the Summer Program." Section 4.8.1: the energy burden of a
-        # household that receives a utility bill. No FY2026 manual was found.
+        # household that receives a utility bill.
         # PDF pages 29, 63
         "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=29",
+        # FFY 2026 manual sections 2.1, 4.7 and 4.8.
+        # PDF pages 20, 48, 54-55
+        "https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=54",
     )
 
     def formula(spm_unit, period, parameters):
@@ -26,23 +29,31 @@ class ar_liheap_cooling_eligible(Variable):
         income = spm_unit("ar_liheap_countable_income", period)
         income_limit = spm_unit("ar_liheap_income_limit", period)
         # The summer program pays only electric benefits (manual 2.1).
-        # Keep the separate cooling report where a housing allowance may
-        # cover the bill or section 4.7 full-time earnings may be omitted
-        # from countable income (issue 13306).
+        # A bill also needs a reported cooling cost in two kinds of homes that
+        # the model cannot settle (issue 13306): subsidized housing, where an
+        # allowance may cover the bill, and homes where countable income leaves
+        # out the earnings of a high school student aged 18. Section 4.7 counts
+        # those earnings when the student works full time or is emancipated and
+        # applies as the head of household.
         p = parameters(period).gov.states.ar.ee.aeo.liheap.income
         person = spm_unit.members
-        working_student = spm_unit.any(
-            (person("age", period) == p.high_school_student_age_limit)
-            & person("is_in_secondary_school", period)
-            & (
-                person("weekly_hours_worked_before_lsr", period)
-                >= p.full_time_weekly_hours
-            )
+        age = person("age", period)
+        in_high_school = person("is_in_secondary_school", period) | person(
+            "is_in_k12_school", period
+        )
+        earned_income = 0
+        for source in p.sources.earned:
+            earned_income = earned_income + max_(person(source, period), 0)
+        student_earnings_left_out = spm_unit.any(
+            in_high_school
+            & (age >= p.earned_minimum_age)
+            & (age <= p.high_school_student_age_limit)
+            & (earned_income > 0)
         )
         subsidized = spm_unit.household("is_in_public_housing", period) | spm_unit(
             "receives_housing_assistance", period
         )
-        needs_report = subsidized | working_student
+        needs_report = subsidized | student_earnings_left_out
         pays_electric_bill = (
             spm_unit("pre_subsidy_electricity_expense", period) > 0
         ) & (~needs_report | spm_unit("has_cooling_expense", period))

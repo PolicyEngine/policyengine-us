@@ -11,8 +11,11 @@ class ga_liheap_cooling_eligible(Variable):
     label = "Eligible for Georgia LIHEAP regular cooling assistance"
     defined_for = StateCode.GA
     reference = (
-        # Sections 101.2 and 101.4B cover vendor bills and electric payments.
-        "https://liheapch.acf.gov/docs/2025/manuals/GA_Manual_2025.pdf",
+        # Sections 101.2 and 101.4B: vendor bills and payment to the electric
+        # vendor. Section 1701.1: subsidized housing with a utility allowance
+        # and a vendor bill of its own has an energy burden.
+        # PDF pages 9-10, 115
+        "https://liheapch.acf.gov/docs/2025/manuals/GA_Manual_2025.pdf#page=115",
         # FY2026 state plan sections 3.1-3.5: 60% of state median income, no
         # additional eligibility requirements, no asset test, the first 30 days
         # for older and homebound residents, and the account-credit rule.

@@ -1353,7 +1353,7 @@ programs:
         variable: ar_liheap_cooling
         parameter_prefix: gov.states.ar.ee.aeo.liheap
         verified_years: "2025-2027"
-        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on a positive electric bill or through utilities included in unsubsidized rent. The bill also requires a reported cooling cost for public or assisted housing or a household with an 18-year-old high school student working at least 40 hours a week. Summer crisis and equipment are out of scope.
+        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on a positive electric bill or through utilities included in unsubsidized rent. The bill also requires a reported cooling cost for public or assisted housing or a household with an 18-year-old high school student who has earnings. Summer crisis and equipment are out of scope.
       - state: AZ
         status: partial
         name: Arizona LIHEAP
@@ -1548,7 +1548,7 @@ programs:
         variable: la_liheap_cooling
         parameter_prefix: gov.states.la.lhc.liheap
         verified_years: "2026"
-        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
+        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost, and their bill counts alone only with a supplied utility allowance. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
       - state: MD
         status: partial
         name: Maryland MEAP

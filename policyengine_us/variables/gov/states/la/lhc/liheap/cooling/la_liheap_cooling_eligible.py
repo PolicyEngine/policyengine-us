@@ -19,16 +19,10 @@ class la_liheap_cooling_eligible(Variable):
         income_eligible = spm_unit("la_liheap_income_eligible", period)
         # Vulnerability: responsibility for heating and cooling costs, or energy
         # costs included in the rent (Section 3.6 E; plan section 3.3).
-        # The electric bill documents responsibility without a separate
-        # cooling charge (service delivery guide, pages 41-42).
+        # An electric bill shows that responsibility without a separate cooling
+        # cost (Section 3.6 E.1, page 41).
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
-        )
-        pays_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
-        responsible = (
-            spm_unit("has_cooling_expense", period)
-            | pays_electric_bill
-            | utilities_in_rent
         )
         # As for heating, a subsidized household needs a positive total energy
         # cost: a cooling utility allowance greater than the bill makes it
@@ -36,6 +30,18 @@ class la_liheap_cooling_eligible(Variable):
         # leaves no excess energy charge (Section 3.6 E.1).
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
+        )
+        # hud_utility_allowance has no Louisiana schedule and is zero unless
+        # supplied. Without one, a subsidized household's bill may be covered by
+        # an allowance that the model does not know, so it does not count alone.
+        allowance_supplied = spm_unit.household("hud_utility_allowance", period) > 0
+        pays_electric_bill = (
+            spm_unit("pre_subsidy_electricity_expense", period) > 0
+        ) & (~subsidized | allowance_supplied)
+        responsible = (
+            spm_unit("has_cooling_expense", period)
+            | pays_electric_bill
+            | utilities_in_rent
         )
         energy_cost_eligible = ~subsidized | (
             spm_unit("la_liheap_energy_cost", period) > 0

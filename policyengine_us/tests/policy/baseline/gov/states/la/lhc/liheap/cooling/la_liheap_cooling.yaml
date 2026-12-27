@@ -231,13 +231,14 @@
 - name: Case 9, an electric bill or a reported cooling cost suffices, subject to the subsidy test.
   period: 2026
   input:
-    state_code: [LA, LA, LA, LA, LA]
-    age: [40, 40, 40, 40, 40]
-    employment_income_before_lsr: [15_080, 15_080, 15_080, 15_080, 15_080]
-    pre_subsidy_electricity_expense: [0, 0.01, 0, 1_740, 1_740]
-    has_cooling_expense: [false, false, true, false, false]
-    receives_housing_assistance: [false, false, false, true, true]
-    hud_utility_allowance: [0, 0, 0, 1_740, 1_739.99]
+    state_code: [LA, LA, LA, LA, LA, LA, LA]
+    age: [40, 40, 40, 40, 40, 40, 40]
+    employment_income_before_lsr: [15_080, 15_080, 15_080, 15_080, 15_080, 15_080, 15_080]
+    pre_subsidy_electricity_expense: [0, 0.01, 0, 1_740, 1_740, 1_740, 1_740]
+    has_cooling_expense: [false, false, true, false, false, false, true]
+    receives_housing_assistance: [false, false, false, true, true, true, true]
+    hud_utility_allowance: [0, 0, 0, 1_740, 1_739.99, 0, 0]
   output:
-    # Zero or negligible burden gives the size-one minimum when eligible.
-    la_liheap_cooling: [0, 200, 200, 0, 200]
+    # Zero or negligible burden gives the size-one minimum when eligible. A subsidized household
+    # without a supplied allowance needs a reported cooling cost: 1,740 / 15,080 is band 2, 350.
+    la_liheap_cooling: [0, 200, 200, 0, 200, 0, 350]

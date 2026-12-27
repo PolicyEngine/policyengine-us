@@ -185,16 +185,61 @@
   output:
     ar_liheap_cooling: [0, 77, 0, 77, 0, 77]
 
-- name: Case 9, an 18-year-old high school student working full time needs both a bill and a cooling report.
+# Manual section 4.7 (FFY 2026, page 48) counts the earnings of a high school student aged 18 who
+# works full time or is emancipated and applies as the head of household. Countable income leaves
+# them out either way (issue 13306), so with earnings of any amount the bill counts only together
+# with a reported cooling cost. Without countable income the grant is the first matrix row, 242.
+- name: Case 9, a high school student aged 18 with earnings needs both a bill and a reported cooling cost.
   period: 2026
   input:
-    state_code: [AR, AR, AR, AR, AR, AR]
-    age: [18, 18, 18, 18, 18, 18]
-    is_in_secondary_school: [true, true, true, true, true, true]
-    weekly_hours_worked_before_lsr: [39, 40, 41, 39, 40, 41]
-    employment_income_before_lsr: [22_308, 22_880, 23_452, 22_308, 22_880, 23_452]
-    pre_subsidy_electricity_expense: [1_800, 1_800, 1_800, 1_800, 1_800, 1_800]
-    has_cooling_expense: [false, false, false, true, true, true]
+    state_code: [AR, AR, AR, AR, AR, AR, AR]
+    age: [18, 18, 18, 18, 18, 18, 18]
+    is_in_secondary_school: [true, true, false, true, true, false, true]
+    is_in_k12_school: [false, false, true, false, false, true, false]
+    employment_income_before_lsr: [0, 0.01, 22_880, 22_308, 22_308, 22_880, 22_308]
+    pre_subsidy_electricity_expense: [1_800, 1_800, 1_800, 1_800, 1_800, 1_800, 0]
+    has_cooling_expense: [false, false, false, false, true, true, true]
   output:
-    # The existing income rule excludes these wages, giving the first matrix row.
-    ar_liheap_cooling: [242, 0, 0, 242, 242, 242]
+    ar_liheap_cooling: [242, 0, 0, 0, 242, 242, 0]
+
+# Earnings under 18 are always excluded (242). An 18-year-old out of school and a 19-year-old who
+# is nobody's dependent have their earnings counted: 22_880 x 0.8 / 12 = 1_525, the 1510-1569 row.
+- name: Case 10, a bill alone suffices for workers whose earnings are treated as the manual says.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR]
+    age: [17, 18, 19]
+    is_in_secondary_school: [true, false, true]
+    is_in_k12_school: [true, false, false]
+    employment_income_before_lsr: [22_880, 22_880, 22_880]
+    pre_subsidy_electricity_expense: [1_800, 1_800, 1_800]
+    has_cooling_expense: [false, false, false]
+  output:
+    ar_liheap_cooling: [242, 77, 77]
+
+- name: Case 11, a working high school student aged 18 in a family without a reported cooling cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income_before_lsr: 22_880
+      student:
+        age: 18
+        is_in_k12_school: true
+        employment_income_before_lsr: 24_000
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        pre_subsidy_electricity_expense: 1_800
+        has_cooling_expense: false
+        ar_tea: 0
+    households:
+      household:
+        members: [parent, student]
+        state_code: AR
+  output:
+    # With the student's earnings, 46_880 x 0.8 = 37_504 exceeds the size-two limit of 36_834.
+    ar_liheap_cooling_eligible: false
+    ar_liheap_cooling: 0
