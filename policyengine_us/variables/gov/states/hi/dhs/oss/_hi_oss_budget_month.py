@@ -20,6 +20,14 @@ from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_living_arrangement i
 # A billionth of a dollar keeps a whole mill whole in binary fractions.
 MILL_GUARD = 1e-9
 
+# 416.1111(b) divides a year's self-employment income equally among its months.
+SPREAD_OVER_THE_YEAR = ("self_employment_income", "sstb_self_employment_income")
+
+DEEMED_FROM_SPOUSE = tuple(
+    f"ssi_{kind}_income_deemed_from_ineligible_spouse"
+    for kind in ("earned", "unearned")
+)
+
 
 def _paid(person, month):
     """Paid federal SSI or a Hawaii award in a month of last year.
@@ -140,7 +148,7 @@ def _award(person, period, parameters, income_month, benefit_increase=0):
     )
 
 
-def _federally_eligible(person, month, parameters):
+def _federally_eligible(person, month, parameters, further_income=0):
     """Income within the full federal rate, even where $30 limits the payment."""
     federal = parameters(month).gov.ssa.ssi.amount
     federal_la = person("ssi_federal_living_arrangement", month)
@@ -150,7 +158,7 @@ def _federally_eligible(person, month, parameters):
     balance = person("uncapped_ssi", month) + where(
         in_facility, full_rate - federal.medical_facility, 0
     )
-    return person("is_ssi_eligible", month) & (balance >= 0)
+    return person("is_ssi_eligible", month) & (balance >= further_income)
 
 
 def _income_stopped(person, period, parameters):
@@ -166,22 +174,60 @@ def _income_stopped(person, period, parameters):
     return _ssi_couple_total(person, year, stopped.astype(int)) > 0
 
 
-def _wages_changed(person, period):
-    """Whether the yearly wages of the person or spouse differ from last year's.
+def _income_changed(person, period, parameters):
+    """Whether income that counts month by month differs from last year's.
 
-    416.1111(a) counts wages in the month of receipt. With the same yearly
-    entries, November's wages are a twelfth of last year's if the change came
-    in January, and this year's wages if it came earlier.
+    416.1111(a) counts wages in the month of receipt, and 416.1123(a) counts
+    unearned income by month. With the same yearly entries, November's amount
+    is a twelfth of last year's if the change came in January, and this year's
+    if it came earlier. A rise in the claimant's own Social Security counts at
+    once (SI 02005.010 B.2), so January takes this year's amount either way. If
+    last year had none, November had none.
     """
     year = period.this_year
-    before, now = (
-        np.round(person("employment_income", y).astype(float), 2)
-        for y in (year.offset(-1, "year"), year)
+
+    def difference(name):
+        before, now = (
+            np.round(add(person, y, [name]).astype(float), 2)
+            for y in (year.offset(-1, "year"), year)
+        )
+        return np.round(now - before, 2)
+
+    sources = parameters(period).gov.ssa.ssi.income.sources
+    changed = np.zeros(person.count, dtype=bool)
+    changed_for_deeming = np.zeros(person.count, dtype=bool)
+    for kind in ("earned", "unearned"):
+        # What the sources leave open: pretax premiums, or a total entered as such.
+        rest = difference(f"ssi_{kind}_income")
+        for source in sources[kind]:
+            by_source = difference(source)
+            rest = rest - by_source
+            if source == "social_security":
+                changed |= by_source < 0
+                changed_for_deeming |= by_source > 0
+            elif source not in SPREAD_OVER_THE_YEAR:
+                changed |= by_source != 0
+        changed |= np.abs(rest) > 0.02
+    # 416.1161(a)(10): support that the ineligible spouse pays comes off.
+    for expense in ("child_support_expense", "alimony_expense"):
+        changed_for_deeming |= difference(expense) != 0
+    changed_for_deeming |= changed
+
+    joint = person("ssi_couple_computation_applies", period)
+    of_couple = _ssi_couple_total(person, year, changed.astype(int)) > 0
+    of_spouse = (
+        _ssi_couple_total(person, year, changed_for_deeming.astype(int))
+        > changed_for_deeming
     )
-    return _ssi_couple_total(person, year, (before != now).astype(int)) > 0
+    # 416.1163(b)(2): an ineligible child's own income lowers the allocation.
+    child = person("is_ssi_ineligible_child", period)
+    of_child = (_ssi_spouse_index(person, year) >= 0) & person.household.any(
+        child & changed_for_deeming
+    )
+    return where(joint, of_couple, changed | of_spouse | of_child)
 
 
-def _last_years_income_applies(person, period, parameters):
+def _last_years_income_applies(person, period, parameters, earlier_rise):
     """Whether the entries settle that last year's income sets the award.
 
     SI 02005.005 A.2: the first two months on the rolls use later income, and
@@ -191,7 +237,7 @@ def _last_years_income_applies(person, period, parameters):
     joint = person("ssi_couple_computation_applies", period)
     federal_la = person("ssi_federal_living_arrangement", period)
     shelter = person("ssi_pmv_applies", period)
-    settled = ~_wages_changed(person, period)
+    settled = ~_income_changed(person, period, parameters)
     always_federal = np.ones(person.count, dtype=bool)
     for months_ago in range(1, period.start.month + 2):
         month = period.offset(-months_ago, "month")
@@ -206,6 +252,16 @@ def _last_years_income_applies(person, period, parameters):
         if not np.any(settled):
             return settled
         always_federal = always_federal & _federally_eligible(person, month, parameters)
+    budget_month = period.offset(-2, "month")
+    _, countable = _award(person, budget_month, parameters, budget_month)
+    model = person("ssi_countable_income_monthly", budget_month)
+    settled &= np.abs(countable - model) < 0.01
+    # The rise in Social Security may have come before November. The person must
+    # have been paid, and in the same cycle, on the higher benefit too.
+    award, higher = _award(person, budget_month, parameters, budget_month, earlier_rise)
+    rise = higher - countable
+    settled &= (award > 0) | (person("uncapped_ssi", budget_month) > rise)
+    always_federal &= _federally_eligible(person, budget_month, parameters, rise)
     # A.3: becoming federally eligible starts a new cycle on current income.
     settled &= always_federal | ~_federally_eligible(person, period, parameters)
     # A.4: a source that stops after the first month of a cycle is not carried
@@ -213,7 +269,6 @@ def _last_years_income_applies(person, period, parameters):
     october = period.offset(-period.start.month - 2, "month")
     since_october = _paid(person, october)
     settled &= since_october | ~_income_stopped(person, period, parameters)
-    budget_month = period.offset(-2, "month")
     if period.start.month == 1:
         # A.2: January's budget month is November after a return in November,
         # but December after a claim made in November.
@@ -222,9 +277,6 @@ def _last_years_income_applies(person, period, parameters):
             for month in (budget_month, period.last_month)
         )
         settled &= since_october | (np.abs(november - december) < 0.005)
-    _, countable = _award(person, budget_month, parameters, budget_month)
-    model = person("ssi_countable_income_monthly", budget_month)
-    settled &= np.abs(countable - model) < 0.01
     # Both members of an eligible couple have the same budget month.
     return _joint_total(person, period, (~settled).astype(int)) == 0
 
@@ -238,10 +290,15 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     current month's income stands in for it. ``payment`` stays where the
     entries do not settle the budget, and where the countable income of the
     month or its budget month is entered: a yearly average must not replace it.
+    A deemed amount entered for the year, or for the month alone, stands too.
     """
     budget_month = period.offset(-2, "month")
+
+    def entered(name, month):
+        return has_input_for_period(person.simulation, name, month)
+
     if any(
-        has_input_for_period(person.simulation, "ssi_countable_income_monthly", month)
+        entered("ssi_countable_income_monthly", month)
         for month in (period, budget_month)
     ):
         return payment
@@ -250,8 +307,14 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     payment = where(known, current + MILL_GUARD, payment)
     if period.start.month > 2 or period.start.year <= FIRST_MODELED_YEAR:
         return payment
-    known = known & _last_years_income_applies(person, period, parameters)
-    if not np.any(known):
+    if any(
+        entered(name, period.this_year)
+        or (
+            entered(f"{name}_monthly", period)
+            and not entered(f"{name}_monthly", budget_month)
+        )
+        for name in DEEMED_FROM_SPOUSE
+    ):
         return payment
 
     # SI 02005.010 B.2 to B.4: count a rise in the claimant's own Social
@@ -266,5 +329,12 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     receives = _joint_total(person, period, ((before > 0) & (now > 0)).astype(int)) > 0
     rise = _joint_total(person, period, now) - _joint_total(person, period, before)
     increase = where(receives, max_(rise, 0), 0)
+    # Only a benefit that was paid last year can have risen before November.
+    earlier_rise = _joint_total(
+        person, period, where(before > 0, max_(now - before, 0), 0)
+    )
+    known = known & _last_years_income_applies(person, period, parameters, earlier_rise)
+    if not np.any(known):
+        return payment
     award, _ = _award(person, period, parameters, budget_month, increase)
     return where(known, award + MILL_GUARD, payment)
