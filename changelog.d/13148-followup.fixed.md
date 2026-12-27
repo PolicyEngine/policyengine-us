@@ -1,1 +1,1 @@
-Count last fall's SSI and income for Virginia fuel assistance if the household's entries show both, and count SSI in June, July or August for cooling assistance.
+Count last fall's SSI and income for Virginia fuel assistance when the entries establish both. Keep the benefit-year estimate when SSI exclusions leave earnings or other income uncertain. Check cooling eligibility separately in June, July and August. The annual bill still stands in for the unpaid balance, so a paid account can receive up to $365 too much in 2026.

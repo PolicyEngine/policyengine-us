@@ -7,6 +7,35 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
 )
 
 
+def _wages_entered(person, year):
+    # A shared input array fills omitted people with zero. Check the original
+    # rows before treating a zero as an explicit report of no wages.
+    simulation = person.simulation
+    names = ("employment_income", "employment_income_before_lsr")
+    if not any(has_input_for_period(simulation, name, year) for name in names):
+        return person.filled_array(False)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("people")
+    if not rows:
+        # Direct array inputs supply every person.
+        return person.filled_array(True)
+    if person.count % len(rows):
+        return person.filled_array(False)
+    entered = [
+        any(
+            isinstance(row.get(name), dict)
+            and any(
+                row[name].get(key) is not None for key in (str(year), year.start.year)
+            )
+            for name in names
+        )
+        for row in rows.values()
+    ]
+    return np.tile(entered, person.count // len(rows))
+
+
 class va_eap_last_fall_known(Variable):
     value_type = bool
     entity = SPMUnit
@@ -86,9 +115,15 @@ class va_eap_last_fall_known(Variable):
         )
         reduced = person("ssi_countable_income_monthly", october) > 0
         verified = reduced & single_source & (ordinary_wages | counted)
+        # Full SSI cannot distinguish a new job from continuing wages
+        # within the general and earned exclusions. An explicit zero can.
+        no_income = ~had_other_income & (
+            (person("employment_income", period) <= 0)
+            | _wages_entered(person, last_year)
+        )
         income_known = where(
             receives,
-            as_calculated & (verified | ~had_other_income),
+            as_calculated & (verified | no_income),
             ~had_other_income & ~has_other_income(period),
         )
 

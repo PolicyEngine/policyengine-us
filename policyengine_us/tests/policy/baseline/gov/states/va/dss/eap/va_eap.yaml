@@ -1179,3 +1179,33 @@
     # income points, then multiply by 3.950584.
     va_eap_last_fall_known: [false, false, false, false, false, false]
     va_eap: [387.157232, 359.503144, 387.157232, 343.700808, 359.503144, 359.503144]
+
+- name: Case 25, full SSI with omitted wages and an unrelated worker reporting zero.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      omitted1:
+        age: {2025: 45, 2026: 46}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2026: 1020}
+        ssi: {2025-09: 967, 2025-10: 967, 2025-11: 967, 2026: 11928}
+      zero1:
+        age: {2025: 45, 2026: 46}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 0, 2026: 1020}
+        ssi: {2025-09: 967, 2025-10: 967, 2025-11: 967, 2026: 11928}
+    spm_units:
+      omitted: {members: [omitted1], heating_type: NATURAL_GAS, gas_expense: 850}
+      zero: {members: [zero1], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      omitted: {members: [omitted1], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      zero: {members: [zero1], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+  output:
+    # 20 CFR 416.1112: $20 + $65 excludes the entire $85 monthly wage.
+    # Without a prior wage entry, keep 994 + 85 - 50 = 1,029 per month.
+    # Reported zero gives 967 - 50 = 917. These are 52% and 46% of
+    # 1,956, so add 13 and 15 to 83 and multiply by 3.950584.
+    va_eap_last_fall_known: [false, true]
+    va_eap_countable_income: [12_348, 11_004]
+    va_eap: [379.256064, 387.157232]
