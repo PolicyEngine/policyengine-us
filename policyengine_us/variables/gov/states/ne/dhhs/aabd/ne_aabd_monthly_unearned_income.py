@@ -14,3 +14,7 @@ class ne_aabd_monthly_unearned_income(Variable):
         "month. Enter zero for none. A negative value leaves the amount unspecified."
     )
     reference = "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=37"
+
+    def formula(person, period):
+        # A prior month's entry cannot establish this month's circumstances.
+        return np.full(person.count, -1)

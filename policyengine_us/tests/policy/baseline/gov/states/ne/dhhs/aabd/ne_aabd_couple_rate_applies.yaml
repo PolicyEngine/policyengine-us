@@ -40,10 +40,10 @@
         age: {2026: 75}
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
         ssi_qualifying_quarters_earnings: {2026: 0}
-        ne_aabd_monthly_unearned_income: {2026-01: 0, 2026-03: 0}
+        ne_aabd_monthly_unearned_income: {2026-01: 0, 2026-03: 0, 2026-04: 0}
     marital_units:
       marriage: {members: [citizen, resident]}
     households:
       home: {members: [citizen, resident], state_code: {2026: NE}}
   output:
-    ne_aabd: {2026-01: [0, 0], 2026-02: [0, 0], 2026-03: [443.5, 443.5]}
+    ne_aabd: {2026-01: [0, 0], 2026-02: [0, 0], 2026-03: [443.5, 443.5], 2026-04: [0, 0]}
