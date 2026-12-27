@@ -148,13 +148,37 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
     # of grown people at home who can be the person's children.
     parent = person("is_parent", year)
     grown_fills = [fill & ~child[member] for member, fill in zip(members, fills)]
+    # A minor there can be another dependent's child, such as a niece beside her
+    # mother. Another dependent who has a child and is less than 15 years younger
+    # than the person can be a sister or a partner. The minor then counts like a
+    # grown dependent. A dependent who is old enough to be the person's parent
+    # needs a second child, because the first one is the person.
+    has_children = np.maximum(count, linked_child_count(person, year))
+    other_age = np.full(person.count, -np.inf)
+    for member in members:
+        first_is_person = age[member] - age >= PARENT_AGE_GAP
+        applies = (
+            (member >= 0)
+            & on_return_with(member)
+            & (has_children[member] > first_is_person)
+        )
+        other_age = where(applies, np.maximum(other_age, age[member]), other_age)
+    of_dependent = [
+        fill
+        & child[member]
+        & on_return_with(member)
+        & (other_age - age[member] >= PARENT_AGE_GAP)
+        & (age - other_age < PARENT_AGE_GAP)
+        for member, fill in zip(members, fills)
+    ]
     without_ids = left + sum(fills)
-    only_grown = left + sum(grown_fills) > 0
+    only_these = left + sum(grown_fills) + sum(of_dependent) > 0
     too_many = without_ids > sum(grown) + sum(grown_fills)
     parent_in_doubt = rival_of_peer | (rival & too_many)
+    doubt = rival & only_these
     in_doubt = sum(
-        fill & where(parent[member], parent_in_doubt, rival & only_grown)
-        for member, fill in zip(members, grown_fills)
+        (fill & where(parent[member], parent_in_doubt, doubt)) | (minor & doubt)
+        for member, fill, minor in zip(members, grown_fills, of_dependent)
     )
     unclear = unclear | ((without_ids > 0) & (left <= 0) & (in_doubt > 0))
     links = [
@@ -249,7 +273,8 @@ class or_erdc_filing_group_id(Variable):
         "lists her child applies for herself, unless an id names her own "
         "parent at home. A child count means the children on the person's own "
         "return first. A grown dependent there can also be a brother or a sister, "
-        "so the count is unclear when a child on another return can explain it "
+        "and a minor there can be the child of another dependent. The count is "
+        "then unclear when a child on another return can explain it "
         "too. A married couple are taken for both parents when their "
         "counts cover the children they list. A dependent at least 60 years "
         "older than a child is taken for a grandparent. When a child count "
