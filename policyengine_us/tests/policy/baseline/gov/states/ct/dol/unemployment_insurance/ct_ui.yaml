@@ -1363,3 +1363,114 @@
     # Head 500 + 75. Spouse 52 x (500 - 400) + 51 x 75. If the head alone were the
     # children's main support, the law would give the spouse 5,200.
     ct_ui: [575, 9_025, 0, 0, 0, 0, 0]
+# The head's claim of January 8, 2023 (day -358) has its 52nd week from December 31, 2023 to
+# January 6, 2024. The spouse's claim begins on January 7 (day 7). No week is shared, so the
+# child counts in both: 703 + 15 and 400 + 15.
+- name: The head's last benefit week ends the day before the spouse's claim begins
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        ct_ui_high_quarter_wages: 18_668
+        ct_ui_second_high_quarter_wages: 18_668
+        ct_ui_base_period_wages: 37_336
+        unemployment_insurance_benefit_year_start_day: -358
+        weeks_unemployed: 1
+      spouse:
+        age: 38
+        ct_ui_high_quarter_wages: 10_400
+        ct_ui_second_high_quarter_wages: 10_400
+        ct_ui_base_period_wages: 20_800
+        unemployment_insurance_benefit_year_start_day: 7
+        weeks_unemployed: 1
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: CT
+  output:
+    ct_ui: [718, 415, 0]
+# The same with a spouse's claim of January 14 (day 14).
+- name: The spouse's claim begins a week after the head's last benefit week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        ct_ui_high_quarter_wages: 18_668
+        ct_ui_second_high_quarter_wages: 18_668
+        ct_ui_base_period_wages: 37_336
+        unemployment_insurance_benefit_year_start_day: -358
+        weeks_unemployed: 1
+      spouse:
+        age: 38
+        ct_ui_high_quarter_wages: 10_400
+        ct_ui_second_high_quarter_wages: 10_400
+        ct_ui_base_period_wages: 20_800
+        unemployment_insurance_benefit_year_start_day: 14
+        weeks_unemployed: 1
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: CT
+  output:
+    ct_ui: [718, 415, 0]
+# The head's weeks end on January 6 and 13, the spouse's on January 13, 20 and 27. The child
+# counts for the spouse in two weeks: 2 x (703 + 15) and 3 x 400 + 2 x 15.
+- name: Two of the spouse's three weeks come after the head's last week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        ct_ui_high_quarter_wages: 18_668
+        ct_ui_second_high_quarter_wages: 18_668
+        ct_ui_base_period_wages: 37_336
+        unemployment_insurance_benefit_year_start_day: -358
+        weeks_unemployed: 2
+      spouse:
+        age: 38
+        ct_ui_high_quarter_wages: 10_400
+        ct_ui_second_high_quarter_wages: 10_400
+        ct_ui_base_period_wages: 20_800
+        unemployment_insurance_benefit_year_start_day: 7
+        weeks_unemployed: 3
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: CT
+  output:
+    ct_ui: [1_436, 1_230, 0]

@@ -36,7 +36,10 @@ def weeks_without_other_filer(person, period, paid_weeks):
     days = person("unemployment_insurance_benefit_year_start_day", period)
     dated = both_start_days_entered(person, period)
     elapsed = benefit_year_start_dates(days, period) - np.datetime64(period.start.date)
-    begins = where(filer & dated, elapsed.astype(int) / 7, 0)
+    # A claim from last year keeps its own weeks. The first one paid this year is the
+    # week that is open on January 1, which can have begun up to six days before.
+    open_days = where(days < 0, -days % 7, 0)
+    begins = where(filer & dated, (elapsed.astype(int) - open_days) / 7, 0)
     ends = begins + paid_weeks
     other_begins = tax_unit.sum(begins) - begins
     other_ends = tax_unit.sum(ends) - ends
