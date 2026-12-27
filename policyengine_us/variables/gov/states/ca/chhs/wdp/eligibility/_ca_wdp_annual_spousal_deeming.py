@@ -119,6 +119,16 @@ def _support_for_children(person, period, is_child):
     return where(has_child & ~is_child, support, 0)
 
 
+def _support_at_home(person, period, is_child):
+    """Return the child support that all adults at home get.
+
+    An adult who has no child on the own return can get it for a child on
+    another one.
+    """
+    support = max_(0, _in_cents(person, period, ["child_support_received"]))
+    return person.household.sum(where(is_child, 0, support))
+
+
 def _grown_people_who_may_be_own_children(person, period, is_child):
     """Count the grown people at home who could be each couple's children.
 
@@ -233,7 +243,7 @@ def _less_support(
     doesn't say for which child. It can be any child at home, whichever tax
     return the child is on. At best it is for the other child with the smallest
     allocation, or for one whose allocation isn't in the sum. At worst it lowers
-    the allocations of all.
+    the allocations of all, also if somebody else at home receives it.
     """
     limit = total
     if best_reading:
@@ -292,7 +302,11 @@ def _ineligible_spouse_income(
         is_student = person("ssi_student_earned_income", month)[safe_spouse] > 0
         return is_student * earned_left
 
-    support = (support + where(spouse >= 0, support[safe_spouse], 0)) / MONTHS_IN_YEAR
+    if best_reading:
+        support = support + where(spouse >= 0, support[safe_spouse], 0)
+    else:
+        support = _support_at_home(person, period, is_child)
+    support = support / MONTHS_IN_YEAR
     total_unearned = np.zeros(person.count)
     total_earned = np.zeros(person.count)
     for month in period.get_subperiods(MONTH):
@@ -371,7 +385,11 @@ def _income_from_parents(
         return where(counts, values[safe_parents], 0).sum(axis=1)
 
     parents_support = np.zeros(person.count)
-    parents_support[own] = total(support)
+    parents_support[own] = (
+        total(support)
+        if best_reading
+        else _support_at_home(person, period, is_child)[own]
+    )
     allocations = np.zeros(person.count)
     whole_allocations = np.zeros(person.count)
     for month in period.get_subperiods(MONTH):
