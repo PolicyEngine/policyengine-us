@@ -338,3 +338,15 @@
       h4: {members: [p7, p8], state_code: ME}
   output:
     me_529_plan_subtraction: [1_000, 1_000, 0, 0]
+
+- name: Maine keeps the prior zero before the supported federal income years
+  # The statutory $250 is unavailable because 2007 AGI cannot be calculated.
+  period: 2007
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    employment_income: 48_000
+    investment_in_529_plan_indv: 250
+    count_529_contribution_beneficiaries: 1
+  output:
+    me_529_plan_subtraction: 0

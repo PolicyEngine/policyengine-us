@@ -12,7 +12,7 @@ class me_529_plan_subtraction_agi_eligible(Variable):
     )
     defined_for = StateCode.ME
 
-    def formula(tax_unit, period, parameters):
+    def formula_2015(tax_unit, period, parameters):
         p = parameters(period).gov.states.me.tax.income.agi.subtractions.plan_529
         limit = p.agi_limit[tax_unit("filing_status", period)]
         agi = tax_unit("adjusted_gross_income", period).astype(np.float64)

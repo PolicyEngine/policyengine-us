@@ -17,7 +17,9 @@ class me_529_plan_subtraction(Variable):
     )
     defined_for = StateCode.ME
 
-    def formula_2007(tax_unit, period, parameters):
+    # Earlier federal income parameters are incomplete. Keep the prior zero
+    # before 2015 rather than evaluating an unsupported AGI calculation.
+    def formula_2015(tax_unit, period, parameters):
         p = parameters(period).gov.states.me.tax.income.agi.subtractions.plan_529
         # The law caps each beneficiary's contributions, not their total.
         contributions = max_(
