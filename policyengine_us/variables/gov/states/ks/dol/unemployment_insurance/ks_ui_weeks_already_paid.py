@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit
 )
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_payable import (
     weekly_payable,
+    weeks_behind,
 )
 
 
@@ -88,12 +89,22 @@ class ks_ui_weeks_already_paid(Variable):
             reduced_weeks = np.ceil(
                 already_paid / where(uses_reduced, reduced, weekly_benefit_amount)
             )
-            # Some of the weeks can have paid the full amount. So the claim had no more
-            # paid weeks than weeks out of work after the waiting week.
-            most_weeks = where(
-                weeks_out > 0,
-                max_(weeks_out - p.waiting_weeks, full_weeks),
-                reduced_weeks,
+            weeks = where(uses_reduced, reduced_weeks, weeks)
+            # Some of the weeks can have paid the full amount. Without last year's weeks,
+            # the amount itself shows how many.
+            shows_claim = same_claim & shows_last_year
+            has_weeks_out = weeks_out > 0
+            by_amount = weeks_behind(
+                already_paid,
+                weekly_benefit_amount,
+                where(uses_reduced, reduced, weekly),
             )
-            weeks = where(uses_reduced, min_(reduced_weeks, most_weeks), weeks)
+            weeks = where(shows_claim & ~has_weeks_out, by_amount, weeks)
+            # The claim had no more paid weeks than weeks out of work after the waiting
+            # week. If those are blank, it had no more than there are from its first day
+            # to January 1.
+            start_day = person("unemployment_insurance_benefit_year_start_day", period)
+            weeks_out = where(has_weeks_out, weeks_out, np.ceil(-start_day / 7))
+            most_weeks = max_(weeks_out - p.waiting_weeks, full_weeks)
+            weeks = where(shows_claim, min_(weeks, most_weeks), weeks)
         return where(already_paid > 0, weeks, 0)
