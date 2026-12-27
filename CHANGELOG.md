@@ -1,3 +1,10 @@
+## [2.286.18] - 2026-12-27
+
+### Fixed
+
+- Compute the Student Aid Index in whole dollars from the IRS Tax Table and the award year's own contribution rates when the second preceding tax year is entered for a Pell Grant. The alternative minimum tax is worked out from the tax in the table. When a return in cents and one in whole dollars have different taxes in the table and neither the tax nor the taxable income is entered, the previous result stays. Enter the amounts as they stand on the return: at the lowest Pell Grant, one dollar decides between $740 and nothing.
+
+
 ## [2.286.17] - 2026-12-27
 
 ### Fixed
