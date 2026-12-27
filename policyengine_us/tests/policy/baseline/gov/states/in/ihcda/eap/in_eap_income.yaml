@@ -222,7 +222,8 @@
   # Section 3.2 (page 24) does not count a live-in caregiver's stipend for the care.
   # qualified_medicaid_waiver_payments marks a part of employment_income.
   # Adult 1: $30,000 - $28,000 + $5,000 from self-employment = $7,000.
-  # Adult 2: at most the $10,000 of wages is left out: $0.
+  # Adult 2: the $28,000 of pay stands beside $10,000 of wages, not in them as the input
+  # asks. At most the $10,000 of wages is left out: $0.
   # Adult 3 has the same wages as adult 1 and no such pay: $35,000.
   period: 2026
   input:

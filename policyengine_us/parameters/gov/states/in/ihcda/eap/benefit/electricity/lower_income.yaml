@@ -1,5 +1,8 @@
 description: Indiana provides this regular electric supplement in the lowest income band under the Energy Assistance Program.
+# The PY2021 to PY2024 manuals pay one amount in every income band.
 values:
+  2020-10-01: 125
+  2022-10-01: 150
   2024-10-01: 100
   2025-10-01: 125
 metadata:
@@ -7,6 +10,14 @@ metadata:
   period: year
   label: Indiana EAP lower income electric payment
   reference:
+    - title: "Indiana PY2021 EAP Intake and Operations Manual, Section 8.7 #page 61"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=61
+    - title: "Indiana PY2022 EAP Intake and Operations Manual, Section 8.7 #page 63"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=63
+    - title: "Indiana PY2023 EAP Intake and Operations Manual, Section 8.7 #page 65"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf#page=65
+    - title: "Indiana PY2024 EAP Intake and Operations Manual, Section 8.7 #page 67"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf#page=67
     - title: Indiana PY2026 EAP Intake and Operations Manual, Section 8.7, page 72
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=72
     - title: Indiana PY2027 EAP Intake and Operations Manual, Section 8.7

@@ -13,7 +13,10 @@ class in_eap_income(Variable):
     unit = USD
     label = "Indiana EAP annual countable income"
     documentation = (
-        "Income adds up in whole cents in every program year, before 2021 too."
+        "Income adds up in whole cents in every program year, before 2021 too. This holds "
+        "for stored amounts up to $131,072: above that, 32 bits can lose a cent. The "
+        "manual counts the income of the three months before the application, and the "
+        "model takes a quarter of the year's income."
     )
     defined_for = StateCode.IN
     reference = (

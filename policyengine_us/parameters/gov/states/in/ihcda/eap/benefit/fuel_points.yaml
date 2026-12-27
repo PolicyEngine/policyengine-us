@@ -1,25 +1,44 @@
 description: Indiana provides these regular heating points by primary fuel under the Energy Assistance Program.
+# Only a home with heat in its rent gets the points of an unspecified fuel, because
+# heating_award_fuels leaves that fuel out. In PY2021 it gets the lowest fuel points of the
+# manual (Section 8.11, page 63).
 UNSPECIFIED:
-  2025-10-01: 0
+  2020-10-01: 2
+  2021-10-01: 0
 # The PY2024-25 matrix awarded zero points for natural gas and electric heat.
 ELECTRICITY:
+  2020-10-01: 2
+  2022-10-01: 3
   2024-10-01: 0
   2025-10-01: 1
 NATURAL_GAS:
+  2020-10-01: 2
+  2022-10-01: 3
   2024-10-01: 0
   2025-10-01: 1
 FUEL_OIL:
-  2025-10-01: 6
-# Section 1.1 bars EAP funds for kerosene, and Section 8.5 does not list it as a
-# bulk fuel, so a kerosene-primary household receives the electric allowance only.
+  2020-10-01: 11
+  2022-10-01: 12
+  2024-10-01: 6
+# The PY2021 to PY2023 manuals list kerosene as a bulk fuel. From PY2024 Section 1.1 bars
+# EAP funds for kerosene, and Section 8.5 does not list it as a bulk fuel, so a
+# kerosene-primary household receives the electric allowance only.
 KEROSENE:
-  2025-10-01: 0
+  2020-10-01: 11
+  2022-10-01: 12
+  2023-10-01: 0
 PROPANE:
-  2025-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2024-10-01: 6
 WOOD:
-  2025-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2024-10-01: 6
 COAL:
-  2025-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2024-10-01: 6
 # Assumption: neither the manual nor the matrix lists solar heat, so it is given
 # no fuel points.
 SOLAR:
@@ -28,7 +47,9 @@ SOLAR:
 # fuels (wood pellets, corn and biofuels) are bulk fuels that the heating type
 # input cannot separate within OTHER, so OTHER receives the bulk-fuel points.
 OTHER:
-  2025-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2024-10-01: 6
 NONE:
   2025-10-01: 0
 metadata:
@@ -38,6 +59,16 @@ metadata:
     - heating_type
   label: Indiana EAP heating fuel points
   reference:
+    - title: "Indiana PY2021 EAP Intake and Operations Manual, Section 8.5 #page 60"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=60
+    - title: "Indiana PY2022 EAP Intake and Operations Manual, Section 8.5 #page 62"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=62
+    - title: "Indiana PY2023 EAP Intake and Operations Manual, Section 8.5 #page 64"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf#page=64
+    - title: "Indiana PY2024 EAP Intake and Operations Manual, Sections 1.1 and 8.5 #page 9,66"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf#page=9
+    - title: "Indiana PY2025 EAP Intake and Operations Manual, Section 8.5 #page 64"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=64
     - title: Indiana PY2026 EAP Intake and Operations Manual, Sections 1.1 (page 10) and 8.5 (page 71)
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=71
     - title: "Indiana PY2027 EAP Intake and Operations Manual, Sections 1.1 and 8.5 #page 10,66"

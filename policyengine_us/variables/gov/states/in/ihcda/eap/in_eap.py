@@ -20,10 +20,10 @@ class in_eap(Variable):
     unit = USD
     label = "Indiana EAP regular heating assistance"
     documentation = (
-        "Verified for FY2026 and FY2027. FY2025 uses the PY2024-25 benefit "
-        "matrix for the income points, electric payments and fuel points that "
-        "differ from FY2026. Its other values, and all earlier years, use model "
-        "parameter backfilling and are unverified historical estimates."
+        "Verified for FY2026 and FY2027. FY2021 to FY2025 use the points and "
+        "electric payments of the manual for each program year. No manual was found "
+        "for earlier years: they use the FY2021 values and are unverified "
+        "historical estimates."
     )
     defined_for = "in_eap_eligible"
     reference = (
@@ -37,6 +37,16 @@ class in_eap(Variable):
         # (page 21), Section 3.4 (pages 23-25), Section 4.7 (pages 30-32) and Section 6
         # (page 43).
         "https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=71",
+        # Sections 8.3-8.7 (pages 58-61) and Section 8.11 (page 63).
+        "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=58",
+        # Sections 8.3-8.7 (pages 59-63) and Section 8.11 (page 65).
+        "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=59",
+        # Sections 8.3-8.7 (pages 62-65) and Section 8.11 (page 67).
+        "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf#page=62",
+        # Sections 8.3-8.7 (pages 64-67) and Section 8.11 (pages 70-71).
+        "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf#page=64",
+        # Sections 8.3-8.7 (pages 62-65).
+        "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=62",
     )
 
     def formula(spm_unit, period, parameters):
@@ -90,8 +100,11 @@ class in_eap(Variable):
                 spm_unit, pays_heating, where(heat_in_rent, 0, heating_expense)
             ),
         )
+        # Section 8.3 gives a household with heat in its rent the lowest income points from
+        # PY2025 on. Before that its income band decides, as for everyone else.
+        fixed_points = heat_in_rent & p.benefit.income.heat_in_rent_fixed
         income_points = select(
-            [heat_in_rent, low, middle],
+            [fixed_points, low, middle],
             [
                 p.benefit.income.higher_points,
                 p.benefit.income.lower_points,
@@ -105,9 +118,11 @@ class in_eap(Variable):
         reported_points = p.benefit.dwelling_points[dwelling]
         residence_points = spm_unit.household.min(spm_unit.project(reported_points))
         dwelling_points = where(separate, reported_points, residence_points)
-        # Section 8.4 awards zero dwelling points whenever heat is included in rent.
+        # Section 8.4 awards zero dwelling points whenever heat is included in rent. Section
+        # 8.5 awards zero fuel points too, from PY2022 on.
         dwelling_points = where(heat_in_rent, 0, dwelling_points)
-        fuel_points = where(heat_in_rent, 0, fuel_points)
+        zero_fuel = heat_in_rent & p.benefit.heat_in_rent_zero_fuel
+        fuel_points = where(zero_fuel, 0, fuel_points)
         age = person("age", period)
         # Reuse available benefit-receipt evidence. Doctor certification with a pending
         # SSA claim, vocational rehabilitation and black-lung receipt lack exact inputs.

@@ -1,0 +1,23 @@
+description: Indiana gives a household with heat included in rent no fuel points, whatever its fuel, if this is true under the Energy Assistance Program.
+# The PY2022 manual introduced this rule. The PY2021 matrix takes only the dwelling points
+# away, and Section 8.11 gives every household at least two fuel points.
+values:
+  2020-10-01: false
+  2021-10-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Indiana EAP gives no fuel points when heat is in rent
+  reference:
+    - title: "Indiana PY2021 EAP Intake and Operations Manual, Sections 8.5 and 8.11 #page 60,63"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=60
+    - title: "Indiana PY2022 EAP Intake and Operations Manual, Section 8.5 #page 62"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=62
+    - title: "Indiana PY2023 EAP Intake and Operations Manual, Section 8.5 #page 64"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf#page=64
+    - title: "Indiana PY2024 EAP Intake and Operations Manual, Section 8.5 #page 66"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf#page=66
+    - title: "Indiana PY2025 EAP Intake and Operations Manual, Section 8.5 #page 64"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=64
+    - title: "Indiana PY2026 EAP Intake and Operations Manual, Section 8.5 #page 71"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=71
