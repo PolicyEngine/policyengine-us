@@ -2,6 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.costs.medicaid_cost_group import (
     MedicaidCostGroup,
 )
+from policyengine_us.variables.gov.hhs.medicaid.costs.medicaid_slcsp_relative_cost_index import (
+    _align_baseline_values,
+    _baseline_person_value,
+    _baseline_simulation,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -71,6 +76,20 @@ def _receives_disability_benefits(person, period):
     return receives
 
 
+def _current_law_buy_in(person, period):
+    """Use the disability screen of the pathway selected under current law."""
+    simulation = person.simulation
+    baseline = _baseline_simulation(simulation)
+    if baseline is None:
+        category = person("medicaid_category", period)
+        return category == category.possible_values.WORKING_DISABLED_BUY_IN
+
+    category = _baseline_person_value(baseline, simulation, "medicaid_category", period)
+    buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
+    aligned = _align_baseline_values(baseline, simulation, buy_in)
+    return False if aligned is None else aligned
+
+
 class medicaid_non_ltss_cost_group(Variable):
     value_type = Enum
     possible_values = MedicaidCostGroup
@@ -78,14 +97,16 @@ class medicaid_non_ltss_cost_group(Variable):
     entity = Person
     label = "Medicaid policy-invariant cost group without long-term care"
     definition_period = YEAR
+    current_law_read = True
     documentation = (
         "The group that medicaid_cost_group gives a person who receives no "
         "long-term services and supports (LTSS): AGED, DISABLED, CHILD, "
         "ADULT_PARENT_OR_PREGNANT or ADULT_OTHER, by the definitions and the "
         "precedence order in medicaid_cost_group. It never returns LTSS or "
         "HCBS_LTSS. It prices coverage that doesn't pay for LTSS. Like "
-        "medicaid_cost_group, it reads zero policy parameters anywhere in its "
-        "dependency graph."
+        "medicaid_cost_group, it reads one current-law result: the "
+        "WORKING_DISABLED_BUY_IN category places enrollees under 65 in "
+        "DISABLED even when a reform changes their eligibility pathway."
     )
     reference = (
         # PDF pages 69-71 (page 70 defines the disabled category)
@@ -105,6 +126,12 @@ class medicaid_non_ltss_cost_group(Variable):
             | reports_ssi_any_month
             | _receives_disability_benefits(person, period)
         )
+        # The covered category list starts in 2015. The survey flag alone
+        # does not establish that Medicaid eligibility rests on disability.
+        if period.start.year >= 2015:
+            candidates = ~is_aged & ~is_disabled_trait & person("is_disabled", period)
+            if np.any(candidates):
+                is_disabled_trait |= candidates & _current_law_buy_in(person, period)
         is_minor = age < 19
 
         # Pure demographic caretaker identification: reads zero tax or benefit

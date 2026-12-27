@@ -596,3 +596,145 @@
     # $7,248.30 x (13,689 / 14,580) = $6,805.35: the FY 2024 entry leaves earlier years alone.
     medicaid_cost_if_enrolled: 6_805.35
     medicaid: 6_805.35
+
+- name: California Working Disabled Program in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 26_000
+    is_disabled: true
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_cost_group: DISABLED
+    # 35,893.60 x 0.89 = 31_945.30.
+    medicaid_cost_if_enrolled: 31_945.30
+
+- name: Illinois Health Benefits for Workers with Disabilities in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 31
+    employment_income: 26_000
+    is_disabled: true
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_cost_group: DISABLED
+    # 24,442.55 x 0.89 = 21_753.87.
+    medicaid_cost_if_enrolled: 21_753.87
+
+- name: California working disabled with ESI in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 28_500
+    is_disabled: true
+    has_esi: true
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_cost_group: DISABLED
+    # 35,893.60 x 0.89 x 0.22 = 7_027.97.
+    medicaid_cost_if_enrolled: 7_027.97
+
+- name: Illinois working disabled with ESI in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 31
+    employment_income: 28_500
+    is_disabled: true
+    has_esi: true
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_cost_group: DISABLED
+    # 24,442.55 x 0.89 x 0.22 = 4_785.85.
+    medicaid_cost_if_enrolled: 4_785.85
+
+- name: California working disabled with projected costs in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 26_000
+    is_disabled: true
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_cost_group: DISABLED
+    # 42,127.50 x 0.89 x (16,486 / 15,474) x (13,082 / 12,442) = 42_000.30.
+    medicaid_cost_if_enrolled: 42_000.30
+
+- name: California expansion adult with a survey disability in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 28
+    is_disabled: true
+  output:
+    medicaid_category: ADULT
+    medicaid_cost_group: ADULT_OTHER
+    # CA expansion adult anchor = 7_000.
+    medicaid_cost_if_enrolled: 7_000
+
+- name: California worker without a disability in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 26_000
+    is_disabled: false
+  output:
+    medicaid_category: NONE
+    medicaid_cost_group: ADULT_OTHER
+    # CA expansion adult anchor = 7_000.
+    medicaid_cost_if_enrolled: 7_000
+
+- name: Texas worker outside the buy-in programs in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 30
+    employment_income: 26_000
+    is_disabled: true
+  output:
+    medicaid_category: NONE
+    medicaid_cost_group: ADULT_OTHER
+    # 8,098.65 x (8,700.73 / 9,859.23) = 7_147.03.
+    medicaid_cost_if_enrolled: 7_147.03
+
+- name: California disability benefits before the Medicare waiting period ends in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 41
+    is_disabled: true
+    social_security_disability: 12_000
+    months_receiving_social_security_disability: 12
+  output:
+    medicaid_category: ADULT
+    medicaid_cost_group: DISABLED
+    # Reported SSDI counts even with expansion coverage. 35,893.60 x 0.89 = 31_945.30.
+    medicaid_cost_if_enrolled: 31_945.30
+
+- name: California worker before the covered category list begins in 2014.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 26_000
+    is_disabled: true
+    medicare_enrolled: false
+  output:
+    medicaid_cost_group: ADULT_OTHER
+    # 7,000 x (9,421 / 14,580) = 4_523.11.
+    medicaid_cost_if_enrolled: 4_523.11
