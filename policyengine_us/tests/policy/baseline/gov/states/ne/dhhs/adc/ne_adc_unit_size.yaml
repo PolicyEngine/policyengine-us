@@ -1,0 +1,201 @@
+# Entry requires 80% of earnings below $727, $897 or $1,067.
+# Payment is the smaller of 55% of need and need less half the wages.
+- name: Excluded parent earning $900 still contributes wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 900}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_unit_size: 1
+    ne_adc_gross_earned_income: 900
+    ne_adc: 277
+
+- name: Excluded parent earning $1000 still contributes wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 1000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_unit_size: 1
+    ne_adc_gross_earned_income: 1000
+    ne_adc: 0
+
+- name: Citizen parent counts toward need.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 900}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_unit_size: 2
+    ne_adc_gross_earned_income: 900
+    ne_adc: 447
+
+- name: An SSI child and their earnings are excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 900}
+      child: {age: 5}
+      sibling: {age: 16, ssi: 100, is_in_k12_school: false, tanf_gross_earned_income: 500}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NE}
+  output:
+    ne_adc_unit_size: 2
+    ne_adc_gross_earned_income: 900
+    ne_adc: 447
+
+- name: A child without qualifying status and their earnings are excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 900}
+      child: {age: 5}
+      sibling: {age: 16, immigration_status: UNDOCUMENTED, is_in_k12_school: false, tanf_gross_earned_income: 500}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NE}
+  output:
+    ne_adc_unit_size: 2
+    ne_adc_gross_earned_income: 900
+    ne_adc: 447
+
+- name: A qualifying sibling without SSI contributes earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 900}
+      child: {age: 5}
+      sibling: {age: 16, is_in_k12_school: false, tanf_gross_earned_income: 500}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NE}
+  output:
+    ne_adc_unit_size: 3
+    ne_adc_gross_earned_income: 1400
+    ne_adc: 0
+
+- name: A grown dependent does not raise the entry limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, tanf_gross_earned_income: 1150}
+      child: {age: 5}
+      sibling: {age: 20, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NE}
+  output:
+    ne_adc_unit_size: 2
+    ne_adc_gross_earned_income: 1150
+    ne_adc: 0
+
+- name: A younger sibling raises the entry limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, tanf_gross_earned_income: 1150}
+      child: {age: 5}
+      sibling: {age: 17}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NE}
+  output:
+    ne_adc_unit_size: 3
+    ne_adc_gross_earned_income: 1150
+    ne_adc: 492
+
+- name: A second adult with no child relationship stays in the unit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, tanf_gross_earned_income: 1150}
+      child: {age: 5}
+      adult: {age: 20}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: NE}
+  output:
+    ne_adc_unit_size: 3
+    ne_adc_gross_earned_income: 1150
+    ne_adc: 492
+
+- name: A parent link identifies a grown child even without tax roles.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 900, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      adult: {age: 20, person_id: 3, parent_1_id: 1, tanf_gross_earned_income: 800}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: NE}
+  output:
+    ne_adc_unit_size: 2
+    ne_adc_gross_earned_income: 900
+    ne_adc: 447
+
+- name: An empty unit has no need or payment standard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, ssi: 100}
+      child: {age: 5, ssi: 100}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_unit_size: 0
+    ne_adc_need_standard: 0
+    ne_adc_payment_standard: 0
+    ne_adc: 0
+
+- name: Ordinary family enters only wages ages and rent.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 10800, rent: 7200}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_unit_size: 2
+    ne_adc_gross_earned_income: 900
+    ne_adc: 447

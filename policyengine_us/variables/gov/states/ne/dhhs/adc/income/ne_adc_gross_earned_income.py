@@ -14,7 +14,7 @@ class ne_adc_gross_earned_income(Variable):
     defined_for = StateCode.NE
 
     def formula(spm_unit, period, parameters):
-        return add(spm_unit, period, ["tanf_gross_earned_income"])
+        return _unit_earnings(spm_unit, period, False)
 
     def formula_2015_09_01(spm_unit, period, parameters):
         person = spm_unit.members
@@ -26,5 +26,17 @@ class ne_adc_gross_earned_income(Variable):
         student = in_school & (
             person("age", year) <= p.student_earnings_exclusion_age_limit
         )
-        earnings = person("tanf_gross_earned_income", period)
-        return spm_unit.sum(where(student, 0, earnings))
+        return _unit_earnings(spm_unit, period, student)
+
+
+def _unit_earnings(spm_unit, period, student):
+    person = spm_unit.members
+    # A parent excluded for immigration status still contributes earnings.
+    excluded_parent = (
+        person("ne_adc_caretaker", period.this_year)
+        & ~person("is_citizen_or_legal_immigrant", period.this_year)
+        & (person("ssi", period) <= 0)
+    )
+    counts = person("ne_adc_unit_member", period) | excluded_parent
+    earnings = person("tanf_gross_earned_income", period)
+    return spm_unit.sum(where(student | ~counts, 0, earnings))
