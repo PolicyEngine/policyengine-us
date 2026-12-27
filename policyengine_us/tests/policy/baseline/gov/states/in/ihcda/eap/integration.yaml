@@ -792,8 +792,7 @@
   # Household 3 has a roommate of the same age who is not in secondary school. Section 4.4
   # (page 27) counts the income of an ineligible member: $45,000 + $2,000 = $47,000 is
   # above $45,292. Each student has an own tax unit: the wages of a dependent student
-  # would not count anyway. An exchange student at a college, who has the same inputs as
-  # this roommate, also counts, and without the student the family would get $250.
+  # would not count anyway. Case 37 has students at a college.
   period: 2027
   input:
     people:
@@ -1261,6 +1260,10 @@
   # Household 4: two youths in foster care share a home without another adult, so they are
   # roommates: two people with $24,000. $6,000 for three months is between $5,661 and
   # $8,492: 5 + 3 + 1 = 9 points x $25 + $100 = $325.
+  # Households 5 and 6: the youth has an own child who is not in foster care, which does
+  # not settle who the youth is. The adult with $36,000 is above the one-person limit of
+  # $34,635. The adult with $20,000 has $5,000 for three months, between $4,329 and
+  # $6,494: 5 + 3 + 1 = 9 points x $25 + $100 = $325.
   period: 2027
   input:
     people:
@@ -1294,6 +1297,23 @@
         age: 20
         employment_income: 12_000
         is_in_foster_care: true
+      adult5:
+        age: 45
+        employment_income: 36_000
+      youth5:
+        age: 19
+        is_in_foster_care: true
+      baby5:
+        age: 1
+      adult6:
+        age: 45
+        employment_income: 20_000
+      youth6:
+        age: 19
+        employment_income: 26_000
+        is_in_foster_care: true
+      child6:
+        age: 7
     spm_units:
       adult_unit1:
         members: [adult1]
@@ -1332,6 +1352,22 @@
       other_youth_unit4:
         members: [other_youth4]
         heating_type: NATURAL_GAS
+      adult_unit5:
+        members: [adult5]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      youth_unit5:
+        members: [youth5, baby5]
+        heating_type: NATURAL_GAS
+      adult_unit6:
+        members: [adult6]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      youth_unit6:
+        members: [youth6, child6]
+        heating_type: NATURAL_GAS
     households:
       household1:
         members: [adult1, youth1]
@@ -1345,10 +1381,16 @@
       household4:
         members: [youth4, other_youth4]
         state_code: IN
+      household5:
+        members: [adult5, youth5, baby5]
+        state_code: IN
+      household6:
+        members: [adult6, youth6, child6]
+        state_code: IN
   output:
-    in_eap_separate_household: [true, true, true, true, false, false, false, false, false]
-    in_eap_household_size: [1, 1, 1, 1, 2, 2, 2, 2, 2]
-    in_eap: [0, 450, 200, 450, 200, 0, 0, 325, 0]
+    in_eap_separate_household: [true, true, true, true, false, false, false, false, false, true, true, true, true]
+    in_eap_household_size: [1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 2, 1, 2]
+    in_eap: [0, 450, 200, 450, 200, 0, 0, 325, 0, 0, 0, 325, 0]
 
 - name: Case 29, PY2027 exchange student is not an applicant and a citizen student counts.
   # Section 3.3 (page 23) on exchange students: "They are considered an ineligible
@@ -1907,3 +1949,184 @@
         state_code: IN
   output:
     in_eap_household_member: [true, false, false]
+
+- name: Case 37, PY2027 college students who can be on exchange do not count and other students do.
+  # Section 3.3 (page 23) leaves out exchange students, and Section 3.2 (page 21) counts
+  # the income of a roommate. A full-time college student who is neither a citizen nor a
+  # qualified noncitizen, is alone in the SPM unit, is no one's dependent and has no bill
+  # for heat or electricity can be either.
+  # Household 1: the student is left out, so the host has $32,000, within $34,635. $8,000
+  # for three months is above $6,494: 2 + 3 + 1 = 6 points x $25 + $50 = $200. For a
+  # roommate it would be $0, as in households 2 and 3.
+  # Household 2: the student pays for the electricity. One eligible person with $38,000 is
+  # above $34,635.
+  # Household 3: the student is a dependent. The wages count after age 23: $38,000.
+  # Household 4: a citizen counts. Two people with $42,000 are within $45,292. $10,500 for
+  # three months is above $8,492: $200.
+  # Household 5 has a roommate too. $36,000 for two people would give $200, and with the
+  # student's wages $52,000 is above $45,292. Until an input tells the two apart, each SPM
+  # unit stands alone: one person with $36,000 is above $34,635.
+  # Household 6: two students share an SPM unit, so neither is alone in it and both count:
+  # one eligible person with $38,000.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 39
+        employment_income: 32_000
+      student1:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host2:
+        age: 39
+        employment_income: 32_000
+      student2:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host3:
+        age: 39
+        employment_income: 32_000
+      student3:
+        age: 25
+        employment_income: 6_000
+        is_full_time_college_student: true
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      host4:
+        age: 39
+        employment_income: 36_000
+      student4:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+      host5:
+        age: 39
+        employment_income: 36_000
+      roommate5:
+        age: 30
+      student5:
+        age: 20
+        employment_income: 16_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host6:
+        age: 39
+        employment_income: 32_000
+      student6:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      other_student6:
+        age: 20
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit1:
+        members: [host1]
+      tax_unit2:
+        members: [student1]
+      tax_unit3:
+        members: [host2]
+      tax_unit4:
+        members: [student2]
+      tax_unit5:
+        members: [host3]
+      tax_unit6:
+        members: [student3]
+      tax_unit7:
+        members: [host4]
+      tax_unit8:
+        members: [student4]
+      tax_unit9:
+        members: [host5]
+      tax_unit10:
+        members: [roommate5]
+      tax_unit11:
+        members: [student5]
+      tax_unit12:
+        members: [host6]
+      tax_unit13:
+        members: [student6]
+      tax_unit14:
+        members: [other_student6]
+    spm_units:
+      host_unit1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+      host_unit2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+      student_unit2:
+        members: [student2]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 1_000
+      host_unit3:
+        members: [host3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit3:
+        members: [student3]
+        heating_type: NATURAL_GAS
+      host_unit4:
+        members: [host4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit4:
+        members: [student4]
+        heating_type: NATURAL_GAS
+      host_unit5:
+        members: [host5]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit5:
+        members: [roommate5]
+        heating_type: NATURAL_GAS
+      student_unit5:
+        members: [student5]
+        heating_type: NATURAL_GAS
+      host_unit6:
+        members: [host6]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit6:
+        members: [student6, other_student6]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [host1, student1]
+        state_code: IN
+      household2:
+        members: [host2, student2]
+        state_code: IN
+      household3:
+        members: [host3, student3]
+        state_code: IN
+      household4:
+        members: [host4, student4]
+        state_code: IN
+      household5:
+        members: [host5, roommate5, student5]
+        state_code: IN
+      household6:
+        members: [host6, student6, other_student6]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, false, true, true, true, true, true, true, true, true, true, true, true, true]
+    in_eap_separate_household: [false, false, false, false, false, false, false, false, true, true, true, false, false]
+    in_eap_eligible: [true, false, false, false, false, false, true, true, false, true, false, false, false]
+    in_eap: [200, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0]

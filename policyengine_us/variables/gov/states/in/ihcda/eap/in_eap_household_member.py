@@ -6,6 +6,15 @@ class in_eap_household_member(Variable):
     entity = Person
     definition_period = YEAR
     label = "Counted as a member of the Indiana EAP household"
+    documentation = (
+        "Everyone entered in the home counts, except the people whom "
+        "in_eap_excluded_person leaves out. Do not enter a guest who has been in the "
+        "home for under three months and will stay for under three months: Section 3.3 "
+        "keeps such a guest off the application. Do not enter money that reimburses a "
+        "live-in caregiver for the costs of the care as employment_income: that input "
+        "holds wages and salaries, and Section 3.2 does not count the money. Either "
+        "entry can change the award by up to $625 a year."
+    )
     defined_for = StateCode.IN
     reference = (
         # Sections 3.2-3.3 (pages 19-21).
@@ -18,8 +27,8 @@ class in_eap_household_member(Variable):
 
     def formula(person, period, parameters):
         # Section 3.2 lists everyone living in the residence, and "any roommates or
-        # housemates must be counted as household members" even when unrelated. Guests of
-        # under three months, whom Section 3.3 leaves out, have no input.
+        # housemates must be counted as household members" even when unrelated. Section
+        # 3.3 leaves out guests of under three months, who are not entered.
         p = parameters(period).gov.states["in"].ihcda.eap.eligibility
         adult = person("age", period) >= p.adult_age
         left_out = person("in_eap_excluded_person", period)

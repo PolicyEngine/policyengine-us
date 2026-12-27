@@ -26,10 +26,10 @@ class in_eap_separate_household(Variable):
         age = person("age", period)
         adult = age >= p.eligibility.adult_age
         # 1. Section 3.3 leaves out foster children and gives no age. A youth aged 18 or
-        # over in foster care who has an SPM unit alone in someone else's home can be a
-        # foster child or a roommate.
+        # over in foster care, alone or with an own child in an SPM unit in someone else's
+        # home, can be a foster child or a roommate.
         foster = any_month(person, period, ["is_in_foster_care"])
-        foster_youth = adult & person.spm_unit.all(foster)
+        foster_youth = adult & foster & ~person.spm_unit.any(adult & ~foster)
         foster_home = spm_unit.household.any(foster_youth) & spm_unit.household.any(
             adult & ~foster
         )
@@ -56,17 +56,11 @@ class in_eap_separate_household(Variable):
             may_need_care
         )
         caregiver_home = spm_unit.household.any(possible_caregiver & in_other_units)
-        # 3. Section 3.3 leaves out exchange students. An adult in secondary school who
-        # is neither a citizen nor a qualified noncitizen can be one, or can be a
-        # roommate whose income counts. The student is left out in a home with one other
+        # 3. Section 3.3 leaves out exchange students. An adult who can be one can also be
+        # a roommate whose income counts. The student is left out in a home with one other
         # SPM unit, which then keeps the award it gets alone. With two or more other
-        # units, leaving the student out would change their award.
-        student = (
-            adult
-            & person("is_in_secondary_school", period)
-            & ~person("is_citizen_or_legal_immigrant", period)
-            & ~counted
-        )
+        # units with someone who counts, leaving the student out would change their award.
+        student = adult & person("in_eap_possible_exchange_student", period) & ~counted
         has_roommate = counted & (
             person.household.sum(counted) > person.spm_unit.sum(counted)
         )

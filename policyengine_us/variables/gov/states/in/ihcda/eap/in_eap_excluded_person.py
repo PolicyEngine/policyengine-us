@@ -27,12 +27,6 @@ class in_eap_excluded_person(Variable):
         all_year = np.all(
             [person("in_eap_excluded_in_month", month) for month in months], axis=0
         ) | (adult & person("in_out_of_home_care_facility", period))
-        # It also leaves out foreign exchange students. No input names one: a secondary
-        # school student who is neither a citizen nor a qualified noncitizen can be one,
-        # or can be a relative or a roommate. Such students are left out only when no one
-        # else is in their SPM unit.
-        exchange_student = person("is_in_secondary_school", period) & ~person(
-            "is_citizen_or_legal_immigrant", period
-        )
-        exchange_unit = person.spm_unit.all(exchange_student)
-        return (all_year | exchange_unit) & p.exclusions_apply
+        # It also leaves out foreign exchange students.
+        exchange_student = person("in_eap_possible_exchange_student", period)
+        return (all_year | exchange_student) & p.exclusions_apply
