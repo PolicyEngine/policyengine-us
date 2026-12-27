@@ -446,6 +446,144 @@
     # 6 x 387 = 2,322; 12 x 387 = 4,644; 6 x 636 = 3,816.
     ca_marin_general_relief: [2_322, 4_644, 3_816]
 
+- name: Unmarried partners who can work are two cases
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 40, immigration_status: CITIZEN}
+      other_partner: {age: 38, immigration_status: CITIZEN}
+    households:
+      home: {members: [partner, other_partner], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [partner]}
+      unit_2: {members: [other_partner]}
+    marital_units:
+      unit_1: {members: [partner]}
+      unit_2: {members: [other_partner]}
+    families:
+      unit_1: {members: [partner]}
+      unit_2: {members: [other_partner]}
+    spm_units:
+      unit: {members: [partner, other_partner]}
+  output:
+    # Section 4.6.3: 2 x 6 x 387 = 4,644.
+    ca_marin_general_relief:
+      2026-06: 774
+      2026-07: 0
+      2026: 4_644
+
+- name: Unmarried partners of whom one is disabled
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 40, immigration_status: CITIZEN}
+      disabled: {age: 38, immigration_status: CITIZEN, is_disabled: true}
+    households:
+      home: {members: [partner, disabled], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [partner]}
+      unit_2: {members: [disabled]}
+    marital_units:
+      unit_1: {members: [partner]}
+      unit_2: {members: [disabled]}
+    families:
+      unit_1: {members: [partner]}
+      unit_2: {members: [disabled]}
+    spm_units:
+      unit: {members: [partner, disabled]}
+  output:
+    # 6 x 387 + 12 x 387 = 6,966.
+    ca_marin_general_relief:
+      2026-06: 774
+      2026-07: 387
+      2026: 6_966
+
+- name: A parent and an adult child who files alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 55, immigration_status: CITIZEN}
+      child: {age: 30, immigration_status: CITIZEN, veterans_benefits: 1_200}
+    households:
+      home: {members: [parent, child], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [parent]}
+      unit_2: {members: [child]}
+    marital_units:
+      unit_1: {members: [parent]}
+      unit_2: {members: [child]}
+    families:
+      unit_1: {members: [parent]}
+      unit_2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+  output:
+    # The household of Section 4.6 has no children above 21, so the child is a
+    # case of their own: 6 x 387 + 6 x (387 - 100) = 4,044.
+    ca_marin_general_relief: 4_044
+
+- name: Spouses who file separately are one case
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: {age: 45, immigration_status: CITIZEN}
+      wife: {age: 43, immigration_status: CITIZEN}
+    households:
+      home: {members: [husband, wife], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [husband]}
+      unit_2: {members: [wife]}
+    marital_units:
+      unit_1: {members: [husband, wife]}
+    families:
+      unit_1: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife]}
+  output:
+    # Section 4.6.1: 6 x 636 = 3,816.
+    ca_marin_general_relief: 3_816
+
+- name: A single adult beside a couple of whom one is undocumented
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 45, immigration_status: CITIZEN}
+      undocumented: {age: 43, immigration_status: UNDOCUMENTED}
+      single: {age: 25, immigration_status: CITIZEN}
+    households:
+      home: {members: [citizen, undocumented, single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [citizen, undocumented]}
+      unit_2: {members: [single]}
+    marital_units:
+      unit_1: {members: [citizen, undocumented]}
+      unit_2: {members: [single]}
+    families:
+      unit_1: {members: [citizen, undocumented]}
+      unit_2: {members: [single]}
+    spm_units:
+      unit: {members: [citizen, undocumented, single]}
+  output:
+    # The citizen's case and the single adult's case: 2 x 6 x 387 = 4,644.
+    ca_marin_general_relief: 4_644
+
+- name: Each applicant must be 18 or older
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 18, ca_marin_general_relief_eligible_person: true}
+      minor: {age: 17, ca_marin_general_relief_eligible_person: true}
+    households:
+      home: {members: [adult, minor], in_marin: true}
+  output:
+    # Section 4.3.
+    ca_marin_general_relief_payable_person: [true, false]
+
 - name: Who is work-exempt
   period: 2026-01
   input:

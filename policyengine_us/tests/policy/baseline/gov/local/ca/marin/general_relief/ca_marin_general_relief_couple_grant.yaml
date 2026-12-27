@@ -157,9 +157,10 @@
       unit: {members: [citizen, recipient, single]}
   output:
     # Two people can apply, but they aren't married to each other, and the
-    # person on SSI can't apply (Section 4.9.3). Each case is a single one.
+    # person on SSI can't apply (Section 4.9.3). Two single cases:
+    # 387 + 387 = 774.
     ca_marin_general_relief_eligible_person: [true, false, true]
-    ca_marin_general_relief_max_grant: 387
+    ca_marin_general_relief_max_grant: 774
 
 - name: A single adult lives with a couple of whom one is undocumented
   period: 2026-01
@@ -183,10 +184,11 @@
     spm_units:
       unit: {members: [citizen, undocumented, single]}
   output:
-    # The single adult's case: 1,200 / 12 = 100; 387 - 100 = 287.
+    # The single adult's case: 1,200 / 12 = 100; 387 - 100 = 287. The citizen's
+    # case: 387. Together 674.
     ca_marin_general_relief_eligible_person: [true, false, true]
-    ca_marin_general_relief_max_grant: 387
-    ca_marin_general_relief: 287
+    ca_marin_general_relief_max_grant: 774
+    ca_marin_general_relief: 674
 
 - name: Spouses in two SPM units each get the single grant
   period: 2026-01
@@ -250,7 +252,7 @@
       second: {members: [citizen, recipient, single]}
       third: {members: [husband, wife]}
   output:
-    # Unmarried partners: 387. Single adult beside a couple on CAPI: 387.
-    # Married couple: 636.
-    ca_marin_general_relief_max_grant: [387, 387, 636]
-    ca_marin_general_relief: [387, 387, 636]
+    # Unmarried partners: 2 x 387 = 774. Single adult beside a couple on CAPI:
+    # 387. Married couple: 636.
+    ca_marin_general_relief_max_grant: [774, 387, 636]
+    ca_marin_general_relief: [774, 387, 636]
