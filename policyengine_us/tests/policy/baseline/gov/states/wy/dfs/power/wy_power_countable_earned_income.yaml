@@ -456,3 +456,32 @@
     wy_power_student_earnings_exempt: {"2026-10": [false, true], "2026-11": [false, false]}
     wy_power_countable_income: 100
     wy_power: 782
+
+- name: A child's monthly age leaves an aunt at her yearly age.
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {"2026": 40}, tanf_gross_earned_income: 700}
+      child: {age: {"2026": 10}, monthly_age: {"2026-07": 10}}
+    households:
+      home: {members: [aunt, child], state_code: {"2026": WY}}
+  output:
+    # The aunt is an adult worker: $700 - $600 = $100.
+    wy_power_individual_disregard_eligible: [true, false]
+    wy_power_countable_earned_income: 100
+
+- name: A parent's monthly age leaves a college student at 19.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 45}, monthly_age: {"2026-07": 45}, tanf_gross_earned_income: 700}
+      student:
+        age: {"2026": 19}
+        is_full_time_college_student: {"2026": true}
+        tanf_gross_earned_income: 800
+    households:
+      home: {members: [parent, student], state_code: {"2026": WY}}
+  output:
+    # At 19 the student's wages count: ($700 - $600) + ($800 - $600) = $300.
+    wy_power_student_earnings_exempt: [false, false]
+    wy_power_countable_earned_income: 300

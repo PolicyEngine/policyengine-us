@@ -23,7 +23,7 @@ class wy_power_individual_disregard_eligible(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         first, second = co_resident_parent_indices(person, year)
         unit = person.spm_unit.reference_entity.members_entity_id
         with_parent = ((first >= 0) & (unit[first] == unit)) | (
