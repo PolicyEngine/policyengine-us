@@ -11,7 +11,7 @@ def income_after_disregard(person, period, parameters, gross_earned):
     work_expense = min_(p.deductions.work_expense, gross_earned)
     after_work_expense = max_(gross_earned - work_expense, 0)
 
-    # For applicants (not enrolled): 1/3 disregard
+    # For applicants (not enrolled): the model takes 33%. Handbook A-1425.2 has 1/3.
     applicant_disregard = after_work_expense * p.disregards.applicant_fraction
 
     # A-1425.3 limits paid uses by worker, independently of the

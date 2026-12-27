@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
     linked_child_count,
 )
 
@@ -28,6 +29,35 @@ def has_unknown_parent(person, period):
     return (first == 0) | (second == 0) | (first == second)
 
 
+def may_be_sibling(person, period, parameters):
+    """Whether someone of a child's age may be a brother or sister of a child in the
+    certified group, with an own return or not.
+
+    § 372.403(3) counts the income of "each sibling of a dependent child in the
+    certified group" who is disqualified. The ids rule that out only if both ids of this
+    person and of every child are known, and none is shared.
+    """
+    p = parameters(period).gov.states.tx.tanf.age_threshold
+    age = person("age_in_month", period)
+    at_school = person("is_full_time_student", period)
+    # Someone of 19 at school is included.
+    young = (age < p.minor_child) | (at_school & (age < p.student_dependent + 1))
+
+    child = child_in_group(person, period)
+    unknown = has_unknown_parent(person, period)
+    first = person("parent_1_id", period.this_year)
+    second = person("parent_2_id", period.this_year)
+    shares_parent = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.spm_unit):
+        for parent_id in (first, second):
+            named = (first[member] == parent_id) | (second[member] == parent_id)
+            shares_parent = shares_parent | (
+                (member >= 0) & child[member] & (parent_id != 0) & named
+            )
+    open_id = unknown | person.spm_unit.any(child & unknown)
+    return young & person.spm_unit.any(child) & (shares_parent | open_id)
+
+
 def lives_with_named_parent(person, period):
     first, second = co_resident_parent_indices(person, period)
     return (first >= 0) | (second >= 0)
@@ -36,7 +66,9 @@ def lives_with_named_parent(person, period):
 def shown_parent(person, period):
     """Whether a parent id shows someone to be the parent of a child in the group.
 
-    A return does not show it, because the filer may be another relative.
+    A return does not show it, because the filer may be another relative. An id names
+    natural, adoptive and step parents alike. No entry shows whether a parent is the
+    legal parent, so a stepparent named by an id counts as a parent here.
     """
     child = child_in_group(person, period)
     return linked_child_count(person, period.this_year, child) > 0

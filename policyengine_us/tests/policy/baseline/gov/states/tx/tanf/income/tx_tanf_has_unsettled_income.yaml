@@ -451,13 +451,14 @@
       e: {members: *one_family_e, state_code: {2026: TX}}
       f: {members: *one_family_f, state_code: {2026: TX}}
   output:
-    # 450 - 120 - 313 = 17. a: 388 - 17 = 371. b: 191 - 17 = 174.
+    # a: 450 - 120 - 313 = 17 and 388 - 17 = 371.
     # c: the niece is a family of her own: (450 - 120) * 0.1 = 33 and 191 - 33 = 158.
-    # d: 158 as in c, because the children may belong to two families.
+    # b and d: 158 as in c, because the children may belong to two families. The only adult in a
+    # home may be the aunt of the other child. By law 191 - 17 = 174 if both are hers.
     # e: 430 - 120 is below 313, so all of the 191 for the mother of 17 and her baby.
     # f: all of the 388 for the grandfather and the two.
-    tx_tanf_has_unsettled_income: [false, false, true, true, false, false]
-    tx_regular_tanf: [371, 174, 158, 158, 191, 388]
+    tx_tanf_has_unsettled_income: [false, true, true, true, false, false]
+    tx_regular_tanf: [371, 158, 158, 158, 191, 388]
 
 - name: A home keeps its amounts if a citizen dependent outside the certified group has income.
   period: 2026-10
@@ -570,8 +571,9 @@
     # b: 433 - 120 = 313, one person's needs. Nothing counts for a father or another man.
     # c: with $434, $1 counts for a father: (434 - 120) * 0.1 = 31.40 as before.
     # d: § 372.403(3) counts "each sibling of a dependent child in the certified group"
-    # who is disqualified: (300 - 120) * 0.1 = 18 and 336 - 18 = 318.
-    tx_tanf_has_unsettled_income: [false, false, true, false]
+    # who is disqualified: (300 - 120) * 0.1 = 18 and 336 - 18 = 318. He may be a brother, so the
+    # home keeps its amount.
+    tx_tanf_has_unsettled_income: [false, false, true, true]
     tx_regular_tanf: [174, 336, 304.60, 318]
 
 - name: Support entered on an adult stays open if it may be for a child on SSI or arrears.
@@ -771,6 +773,366 @@
     # (433 - 120) * 0.1 = 31.30 of the young mother's wages counts, as before.
     tx_tanf_has_unsettled_income: [true, false]
     tx_regular_tanf: [0, 101]
+
+- name: The only adult in a home may be the mother of one child and the aunt of another.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # She earns $702.50. The niece's second parent is unknown.
+      a_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 8_430}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      a_niece: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}}
+      # The niece's second parent lives elsewhere.
+      b_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 8_430}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      b_niece: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}, parent_2_id: {2026: 78}}
+      # Both children are hers.
+      c_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 8_430}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      c_niece: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}, parent_2_id: {2026: 1}}
+      # The same three homes with $550.
+      d_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 6_600}}
+      d_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      d_niece: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}}
+      e_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 6_600}}
+      e_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      e_niece: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}, parent_2_id: {2026: 78}}
+      f_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 6_600}}
+      f_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      f_niece: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}, parent_2_id: {2026: 1}}
+      # Two children who share a parent who lives elsewhere. Their aunt earns $430.
+      g_aunt: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 5_160}}
+      g_niece: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 77}, parent_2_id: {2026: 78}}
+      g_nephew: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}, parent_2_id: {2026: 79}}
+      # The second child's other parent is unknown.
+      h_aunt: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 5_160}}
+      h_niece: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 77}, parent_2_id: {2026: 78}}
+      h_nephew: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 77}}
+    tax_units:
+      a: {members: [a_mother, a_child, a_niece]}
+      b: {members: [b_mother, b_child, b_niece]}
+      c: {members: [c_mother, c_child, c_niece]}
+      d: {members: [d_mother, d_child, d_niece]}
+      e: {members: [e_mother, e_child, e_niece]}
+      f: {members: [f_mother, f_child, f_niece]}
+      g: {members: [g_aunt, g_niece, g_nephew]}
+      h: {members: [h_aunt, h_niece, h_nephew]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_niece: {members: [a_niece]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_niece: {members: [b_niece]}
+      c_mother: {members: [c_mother]}
+      c_child: {members: [c_child]}
+      c_niece: {members: [c_niece]}
+      d_mother: {members: [d_mother]}
+      d_child: {members: [d_child]}
+      d_niece: {members: [d_niece]}
+      e_mother: {members: [e_mother]}
+      e_child: {members: [e_child]}
+      e_niece: {members: [e_niece]}
+      f_mother: {members: [f_mother]}
+      f_child: {members: [f_child]}
+      f_niece: {members: [f_niece]}
+      g_aunt: {members: [g_aunt]}
+      g_niece: {members: [g_niece]}
+      g_nephew: {members: [g_nephew]}
+      h_aunt: {members: [h_aunt]}
+      h_niece: {members: [h_niece]}
+      h_nephew: {members: [h_nephew]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_niece], is_tanf_enrolled: true}
+      b: {members: [b_mother, b_child, b_niece], is_tanf_enrolled: true}
+      c: {members: [c_mother, c_child, c_niece], is_tanf_enrolled: true}
+      d: {members: [d_mother, d_child, d_niece], is_tanf_enrolled: true}
+      e: {members: [e_mother, e_child, e_niece], is_tanf_enrolled: true}
+      f: {members: [f_mother, f_child, f_niece], is_tanf_enrolled: true}
+      g: {members: [g_aunt, g_niece, g_nephew], is_tanf_enrolled: true}
+      h: {members: [h_aunt, h_niece, h_nephew], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_mother, a_child, a_niece], state_code: {2026: TX}}
+      b: {members: [b_mother, b_child, b_niece], state_code: {2026: TX}}
+      c: {members: [c_mother, c_child, c_niece], state_code: {2026: TX}}
+      d: {members: [d_mother, d_child, d_niece], state_code: {2026: TX}}
+      e: {members: [e_mother, e_child, e_niece], state_code: {2026: TX}}
+      f: {members: [f_mother, f_child, f_niece], state_code: {2026: TX}}
+      g: {members: [g_aunt, g_niece, g_nephew], state_code: {2026: TX}}
+      h: {members: [h_aunt, h_niece, h_nephew], state_code: {2026: TX}}
+  output:
+    # § 372.104: a child, the parents, and the brothers and sisters are one group.
+    # a and b: the niece is a family of her own with 130 and 132 a month, 1,566 a year. The model
+    # has one group, so everyone's income counts as before: (702.50 - 120) * 0.1 = 58.25 off 188
+    # and 191. That is 1,566 for the year too. In a, the niece may also be her own child.
+    # c: 702.50 - 120 - 313 = 269.50 is over the limit of 92 for two children.
+    # d and e: (550 - 120) * 0.1 = 43, so 1,749 as before. f: 550 - 120 - 313 = 117 is over 92.
+    # g: the ids rule the aunt out, so nothing counts. h: (430 - 120) * 0.1 = 31, as before
+    # until both ids of each child are known. By law nothing counts, as in g.
+    tx_tanf_has_unsettled_income:
+      2026-10: [true, true, false, true, true, false, false, true]
+    tx_regular_tanf:
+      2026-09: [129.75, 129.75, 0, 145, 145, 0, 188, 157]
+      2026-10: [132.75, 132.75, 0, 148, 148, 0, 191, 160]
+      2026: [1_566, 1_566, 0, 1_749, 1_749, 0, 2_265, 1_893]
+
+- name: The income of a brother or sister of 17 without eligible status counts as before, also with an own return.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # $180 a month.
+      a_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      a_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 2_160}}
+      # $162.49 a month.
+      b_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      b_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 1_949.88}}
+      # $162.50 a month, the limit until September.
+      c_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      c_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 1_950}}
+      # $162.51 a month.
+      d_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      d_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      d_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 1_950.12}}
+      # $300 a month of wages.
+      e_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      e_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      e_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, employment_income: {2026: 3_600}}
+      # 18 years old and at school, with $180.
+      f_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      f_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      f_sister: {age: {2026: 18}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, is_full_time_student: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 2_160}}
+      # On the mother's return, with $162.49.
+      g_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      g_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      g_sister: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 1_949.88}}
+    tax_units:
+      a: {members: [a_mother, a_child]}
+      a_sister: {members: [a_sister]}
+      b: {members: [b_mother, b_child]}
+      b_sister: {members: [b_sister]}
+      c: {members: [c_mother, c_child]}
+      c_sister: {members: [c_sister]}
+      d: {members: [d_mother, d_child]}
+      d_sister: {members: [d_sister]}
+      e: {members: [e_mother, e_child]}
+      e_sister: {members: [e_sister]}
+      f: {members: [f_mother, f_child]}
+      f_sister: {members: [f_sister]}
+      g: {members: [g_mother, g_child, g_sister]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_sister: {members: [a_sister]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_sister: {members: [b_sister]}
+      c_mother: {members: [c_mother]}
+      c_child: {members: [c_child]}
+      c_sister: {members: [c_sister]}
+      d_mother: {members: [d_mother]}
+      d_child: {members: [d_child]}
+      d_sister: {members: [d_sister]}
+      e_mother: {members: [e_mother]}
+      e_child: {members: [e_child]}
+      e_sister: {members: [e_sister]}
+      f_mother: {members: [f_mother]}
+      f_child: {members: [f_child]}
+      f_sister: {members: [f_sister]}
+      g_mother: {members: [g_mother]}
+      g_child: {members: [g_child]}
+      g_sister: {members: [g_sister]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_sister], is_tanf_enrolled: true}
+      b: {members: [b_mother, b_child, b_sister], is_tanf_enrolled: true}
+      c: {members: [c_mother, c_child, c_sister], is_tanf_enrolled: true}
+      d: {members: [d_mother, d_child, d_sister], is_tanf_enrolled: true}
+      e: {members: [e_mother, e_child, e_sister], is_tanf_enrolled: true}
+      f: {members: [f_mother, f_child, f_sister], is_tanf_enrolled: true}
+      g: {members: [g_mother, g_child, g_sister], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_mother, a_child, a_sister], state_code: {2026: TX}}
+      b: {members: [b_mother, b_child, b_sister], state_code: {2026: TX}}
+      c: {members: [c_mother, c_child, c_sister], state_code: {2026: TX}}
+      d: {members: [d_mother, d_child, d_sister], state_code: {2026: TX}}
+      e: {members: [e_mother, e_child, e_sister], state_code: {2026: TX}}
+      f: {members: [f_mother, f_child, f_sister], state_code: {2026: TX}}
+      g: {members: [g_mother, g_child, g_sister], state_code: {2026: TX}}
+  output:
+    # § 372.403(3) counts the income of "each sibling of a dependent child in the certified
+    # group" who is disqualified. A-1362 of the handbook says that the income of "other
+    # noncertified children is not counted". So the home keeps its amounts.
+    # The largest grant for the mother and child is 331 until September and 336 from October.
+    # The limit is 162.50 and then 163, and income of exactly 162.50 failed before.
+    # e: (300 - 120) * 0.1 = 18.
+    tx_tanf_has_unsettled_income:
+      2026-10: [true, true, true, true, true, true, true]
+    tx_regular_tanf:
+      2026-09: [0, 168.51, 0, 0, 313, 0, 168.51]
+      2026-10: [0, 173.51, 173.50, 173.49, 318, 0, 173.51]
+      2026: [0, 2_037.12, 520.50, 520.47, 3_771, 0, 2_037.12]
+
+- name: The ids or the age can rule out that someone is a child's brother or sister.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # 19 years old and at school.
+      a_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      a_sister: {age: {2026: 19}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, is_full_time_student: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 2_160}}
+      # 20 years old and at school.
+      b_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      b_sister: {age: {2026: 20}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, is_full_time_student: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 2_160}}
+      # 18 years old and not at school.
+      c_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      c_sister: {age: {2026: 18}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, interest_income: {2026: 2_160}}
+      # The ids name two other parents.
+      d_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      d_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      d_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}, interest_income: {2026: 2_160}}
+      # No ids.
+      e_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      e_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      e_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, interest_income: {2026: 2_160}}
+      # The child's second parent is unknown.
+      f_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      f_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      f_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}, interest_income: {2026: 2_160}}
+      # The sister has $120 of wages, and the mother has $300.50.
+      g_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 3_606}}
+      g_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      g_sister: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, employment_income: {2026: 1_440}}
+    tax_units:
+      a: {members: [a_mother, a_child]}
+      a_sister: {members: [a_sister]}
+      b: {members: [b_mother, b_child]}
+      b_sister: {members: [b_sister]}
+      c: {members: [c_mother, c_child]}
+      c_sister: {members: [c_sister]}
+      d: {members: [d_mother, d_child]}
+      d_sister: {members: [d_sister]}
+      e: {members: [e_mother, e_child]}
+      e_sister: {members: [e_sister]}
+      f: {members: [f_mother, f_child]}
+      f_sister: {members: [f_sister]}
+      g: {members: [g_mother, g_child]}
+      g_sister: {members: [g_sister]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_sister: {members: [a_sister]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_sister: {members: [b_sister]}
+      c_mother: {members: [c_mother]}
+      c_child: {members: [c_child]}
+      c_sister: {members: [c_sister]}
+      d_mother: {members: [d_mother]}
+      d_child: {members: [d_child]}
+      d_sister: {members: [d_sister]}
+      e_mother: {members: [e_mother]}
+      e_child: {members: [e_child]}
+      e_sister: {members: [e_sister]}
+      f_mother: {members: [f_mother]}
+      f_child: {members: [f_child]}
+      f_sister: {members: [f_sister]}
+      g_mother: {members: [g_mother]}
+      g_child: {members: [g_child]}
+      g_sister: {members: [g_sister]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_sister], is_tanf_enrolled: true}
+      b: {members: [b_mother, b_child, b_sister], is_tanf_enrolled: true}
+      c: {members: [c_mother, c_child, c_sister], is_tanf_enrolled: true}
+      d: {members: [d_mother, d_child, d_sister], is_tanf_enrolled: true}
+      e: {members: [e_mother, e_child, e_sister], is_tanf_enrolled: true}
+      f: {members: [f_mother, f_child, f_sister], is_tanf_enrolled: true}
+      g: {members: [g_mother, g_child, g_sister], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_mother, a_child, a_sister], state_code: {2026: TX}}
+      b: {members: [b_mother, b_child, b_sister], state_code: {2026: TX}}
+      c: {members: [c_mother, c_child, c_sister], state_code: {2026: TX}}
+      d: {members: [d_mother, d_child, d_sister], state_code: {2026: TX}}
+      e: {members: [e_mother, e_child, e_sister], state_code: {2026: TX}}
+      f: {members: [f_mother, f_child, f_sister], state_code: {2026: TX}}
+      g: {members: [g_mother, g_child, g_sister], state_code: {2026: TX}}
+  output:
+    # a, e and f: she may be a sister, so the $180 count as before, over the limit of 163.
+    # b to d: § 372.403 doesn't list her, so nothing counts.
+    # g: no income of hers is left after the 120. (300.50 - 120) * 0.1 = 18.05 of the mother's
+    # is rounded down to 18.
+    tx_tanf_has_unsettled_income: [true, false, false, false, true, true, false]
+    tx_regular_tanf: [0, 336, 336, 336, 0, 0, 318]
+
+- name: Ids that name a married couple as the parents don't show whether one is a stepparent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # The husband is the children's father. The child on SSI has $87.50 a month.
+      a_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      a_husband: {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a_ssi_child: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, survivor_benefits: {2026: 1_050}}
+      # The same entries. He is their stepfather.
+      b_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      b_husband: {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      b_ssi_child: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, survivor_benefits: {2026: 1_050}}
+      # The husband is the child's father. The mother has no eligible status and earns $430.
+      c_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 5_160}}
+      c_husband: {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # The same entries. He is a stepfather.
+      d_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 5_160}}
+      d_husband: {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      d_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      a: {members: [a_mother, a_husband, a_child, a_ssi_child]}
+      b: {members: [b_mother, b_husband, b_child, b_ssi_child]}
+      c: {members: [c_mother, c_husband, c_child]}
+      d: {members: [d_mother, d_husband, d_child]}
+    marital_units:
+      a_couple: {members: [a_mother, a_husband]}
+      a_child: {members: [a_child]}
+      a_ssi_child: {members: [a_ssi_child]}
+      b_couple: {members: [b_mother, b_husband]}
+      b_child: {members: [b_child]}
+      b_ssi_child: {members: [b_ssi_child]}
+      c_couple: {members: [c_mother, c_husband]}
+      c_child: {members: [c_child]}
+      d_couple: {members: [d_mother, d_husband]}
+      d_child: {members: [d_child]}
+    spm_units:
+      a: {members: [a_mother, a_husband, a_child, a_ssi_child], is_tanf_enrolled: true}
+      b: {members: [b_mother, b_husband, b_child, b_ssi_child], is_tanf_enrolled: true}
+      c: {members: [c_mother, c_husband, c_child], is_tanf_enrolled: true}
+      d: {members: [d_mother, d_husband, d_child], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_mother, a_husband, a_child, a_ssi_child], state_code: {2026: TX}}
+      b: {members: [b_mother, b_husband, b_child, b_ssi_child], state_code: {2026: TX}}
+      c: {members: [c_mother, c_husband, c_child], state_code: {2026: TX}}
+      d: {members: [d_mother, d_husband, d_child], state_code: {2026: TX}}
+  output:
+    # An id names natural, adoptive and step parents alike, and no entry shows who is the legal
+    # parent. The model takes the husband as the father.
+    # a: 9 * 418 + 3 * 425 = 5,037 by law, because § 372.404(17) leaves out the income of the
+    # child on SSI. b: A-221 certifies a stepparent beside a parent only if the parent has a
+    # disability, so by law 9 * 331 + 3 * 336 = 3,987 for the mother and the first child.
+    # c: 430 - 120 is below 313, so by law 3,987 for the father and the child. d: by law
+    # 9 * 130 + 3 * 132 = 1,566 for the child alone.
+    tx_tanf_has_unsettled_income:
+      2026-10: [false, false, false, false]
+    tx_regular_tanf:
+      2026-09: [418, 418, 331, 331]
+      2026-10: [425, 425, 336, 336]
+      2026: [5_037, 5_037, 3_987, 3_987]
 
 - name: A home without a child has nothing to settle.
   period: 2026-10
