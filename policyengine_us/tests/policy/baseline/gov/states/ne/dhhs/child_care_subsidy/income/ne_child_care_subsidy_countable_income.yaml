@@ -92,3 +92,39 @@
   output:
     # $12,000 / 12 before age 19, then ($12,000 + $36,000) / 12.
     ne_child_care_subsidy_countable_income: {2026-09: 1_000, 2026-10: 4_000}
+
+- name: Grandparent wages count before the January 9, 2017 manual revision.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 44, person_id: 1, employment_income: 36_000}
+      parent:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        employment_income: 12_000
+        is_tax_unit_head_or_spouse: true
+      infant: {age: 0, person_id: 3, parent_1_id: 2}
+    spm_units:
+      family: {members: [grandparent, parent, infant]}
+    households:
+      home: {members: [grandparent, parent, infant], state_code: NE}
+  output:
+    # The revision's separate family for a minor parent first applies at the
+    # February month start: ($12,000 + $36,000) / 12, then $12,000 / 12.
+    ne_child_care_subsidy_countable_income: {2017-01: 4_000, 2017-02: 1_000}
+
+- name: An entered yearly unearned total replaces the separate sources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    employment_income: {2026: 24_000}
+    interest_income: {2026: 1_200}
+    ne_child_care_subsidy_gross_unearned_income: {2026: 6_000}
+    ne_child_care_subsidy_enrolled: true
+    state_code: NE
+  output:
+    # $24,000 / 12 + $6,000 / 12 = $2,500, less 10% of the $2,000 in wages.
+    ne_child_care_subsidy_monthly_gross_income: 2_500
+    ne_child_care_subsidy_countable_income: 2_300
