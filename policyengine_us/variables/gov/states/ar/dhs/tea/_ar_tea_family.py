@@ -738,8 +738,12 @@ def lives_with_parent_or_relative(person, period, p):
     parent = has_child_not_shown(person, period)
     with_parent = without_ids & (person.spm_unit.sum(parent) > parent)
     with_other_parent = np.zeros(person.count, dtype=bool)
-    for member, is_parent in children_of_other_parent(person, period, p):
-        with_other_parent[member[is_parent]] = True
+    # If the parent reports fewer own children than these, nothing shows which of them are
+    # the parent's. Then an id has to settle it.
+    other_family = has_other_family(person, period)
+    for member, is_parent, for_every_child in match_other_parents(person, period, p):
+        placed = is_parent & for_every_child & ~other_family
+        with_other_parent[member[placed]] = True
     # An application for a minor parent and her child says whose child it is.
     applies = person("ar_tea_in_minor_parent_application", period)
     in_application = applies & ~minor_applicant(person, period)

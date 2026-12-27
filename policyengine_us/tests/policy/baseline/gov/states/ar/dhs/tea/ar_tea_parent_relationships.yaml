@@ -2065,3 +2065,52 @@
     ar_tea_other_parent_is_unclear: [false, true, false]
     ar_tea_unit_member: [true, true, true]
     ar_tea: 0
+
+# One of them is his son, and nothing shows which. By law the two get $162 if nobody in the home is responsible for the
+# other boy. Nobody is placed, so there is no grant, as before.
+- name: A father reports one child beside two boys who file alone and whose one id names a parent elsewhere
+  period: 2024-01
+  input:
+    people:
+      father: {age: 45, person_id: 1, own_children_in_household: 1}
+      son: {age: 17, person_id: 2, parent_1_id: 91}
+      boy: {age: 16, person_id: 3, parent_1_id: 92}
+    tax_units:
+      t1: {members: [father]}
+      t2: {members: [son]}
+      t3: {members: [boy]}
+    marital_units:
+      m1: {members: [father]}
+      m2: {members: [son]}
+      m3: {members: [boy]}
+    spm_units:
+      unit: {members: [father, son, boy]}
+    households:
+      home: {members: [father, son, boy], state_code: AR}
+  output:
+    ar_tea_qualifying_child: [false, false, false]
+    ar_tea: 0
+
+# His count is filled, so the other boy isn't his son. Two people are in the unit.
+- name: The same father and the elder boy's one id names him
+  period: 2024-01
+  input:
+    people:
+      father: {age: 45, person_id: 1, own_children_in_household: 1}
+      son: {age: 17, person_id: 2, parent_1_id: 1}
+      boy: {age: 16, person_id: 3, parent_1_id: 92}
+    tax_units:
+      t1: {members: [father]}
+      t2: {members: [son]}
+      t3: {members: [boy]}
+    marital_units:
+      m1: {members: [father]}
+      m2: {members: [son]}
+      m3: {members: [boy]}
+    spm_units:
+      unit: {members: [father, son, boy]}
+    households:
+      home: {members: [father, son, boy], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162

@@ -17,6 +17,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     household_member_indices,
 )
 
+# With more people in doubt than this, there are too many combinations to try.
+MOST_IN_DOUBT = 6
+
 
 def passes_if_parent(spm_unit, period, parameters, outside):
     """Whether an Arkansas household can get SNAP if an unshown parent lives in it.
@@ -82,13 +85,17 @@ def passes_if_child(spm_unit, period, parameters, outside):
     the grant. While there is a grant, SNAP leaves out the savings of everybody in the
     unit. If nobody else is outside, the household is categorically eligible, and wages
     don't matter either. Otherwise it has to pass the ordinary tests, with this month's
-    grant as income. An unshown parent may join together with the child.
+    grant as income. An unshown parent may join too.
+
+    Some of the people in doubt may belong to the unit and others not, so every
+    combination is tried. With more than ``MOST_IN_DOUBT`` people the household counts as
+    before.
     """
     p = parameters(period).gov.usda.snap.income.limit
     person = spm_unit.members
-    row = np.arange(person.count)
-    may_be_child = person("ar_tea_may_be_unshown_child", period)
-    may_be_parent = person("ar_tea_may_be_unshown_parent", period)
+    in_doubt = person("ar_tea_may_be_unshown_child", period) | person(
+        "ar_tea_may_be_unshown_parent", period
+    )
     savings = savings_by_person(person, period, parameters)
     in_unit = person("ar_tea_unit_member", period)
     counted = person("ar_tea_income_and_resources_count", period)
@@ -99,13 +106,18 @@ def passes_if_child(spm_unit, period, parameters, outside):
     twelfth = tanf_income_this_month(spm_unit, period, parameters)
     without_tea = spm_unit("snap_gross_test_income", period) - twelfth
     income_limit = snap_monthly_income_standard(spm_unit, period, parameters, p.gross)
-    # Nobody joins, all join, all join with the parent, or only one joins.
-    choices = [np.zeros(person.count, dtype=bool)]
-    choices += [may_be_child, may_be_child | may_be_parent]
+    # Number the people in doubt in each unit. Bit n of a combination is person n.
+    row = np.arange(person.count)
+    unit = spm_unit.members_entity_id
+    place = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
-        choices.append(may_be_child & (member == row))
-    passes = np.zeros(spm_unit.count, dtype=bool)
-    for joins in choices:
+        earlier = (member >= 0) & (member < row) & (unit[member] == unit)
+        place = place + (earlier & in_doubt[member])
+    number = spm_unit.sum(in_doubt)
+    passes = number > MOST_IN_DOUBT
+    most = min(int(number.max(initial=0)), MOST_IN_DOUBT)
+    for combination in range(2**most):
+        joins = in_doubt & ((combination >> place) % 2 == 1)
         joined = spm_unit.sum(where(joins, savings, 0))
         has_grant = keeps_tea_grant(
             spm_unit, period, parameters, of_unit + joined, joins

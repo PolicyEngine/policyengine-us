@@ -28,8 +28,8 @@ class ar_tea_other_caretaker_would_join(Variable):
     reference = "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf#page=58"
 
     def formula(spm_unit, period, parameters):
-        # SNAP's limit for older people starts in 2021 in the model.
-        if period.start < (2021, 1, 1) or not tea_unit_is_known(spm_unit, period).any():
+        # The model's SNAP limits start in 2015.
+        if period.start < (2015, 1, 1) or not tea_unit_is_known(spm_unit, period).any():
             return False
         person = spm_unit.members
         eligibility = parameters(period).gov.states.ar.dhs.tea.eligibility
