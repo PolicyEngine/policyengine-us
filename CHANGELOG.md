@@ -1,3 +1,10 @@
+## [2.286.11] - 2026-12-27
+
+### Changed
+
+- Explain which weekly earnings to enter for Montana and Kansas unemployment insurance when earnings differ from week to week. A plain average is wrong for somebody with paid weeks both below and above a quarter of the weekly benefit amount: in made-up claims it put the year's total up to $1,397.50 further from the law than version 2.276.19 did in Montana, and up to $932 in Kansas.
+
+
 ## [2.286.10] - 2026-12-27
 
 ### Fixed
