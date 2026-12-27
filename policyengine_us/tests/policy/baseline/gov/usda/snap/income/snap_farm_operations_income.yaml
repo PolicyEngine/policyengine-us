@@ -116,13 +116,14 @@
     # $12,000 / 12 = $1,000.
     snap_farm_operations_income: 1_000
 
-- name: A farm loss is zero farm profit.
+- name: A farm loss is negative SNAP farm income.
   period: 2026-01
   input:
     farm_operations_income: -6_000
   output:
     # max(-$6,000 / 12, 0) = $0.
-    snap_farm_operations_income: 0
+    snap_farm_operations_income: -500
+    snap_counted_farm_profit: 0
 
 - name: Zero farm income adds nothing to SNAP earnings.
   period: 2026-01
@@ -640,7 +641,7 @@
         members: [person1, person2]
         state_code: KS
   output:
-    snap_farm_operations_income: [1_000, 0]
+    snap_farm_operations_income: [1_000, -1_000]
     snap_counted_farm_profit: [0, 0]
     # Only the wages count: 18,000 / 12 = 1,500.
     snap_earned_income: 1_500
@@ -750,3 +751,57 @@
   output:
     # $6,000 / 12 = $500, and $5,999.95 / 12 = $499.9958 drops to $499.
     snap_earned_income: 999
+
+- name: An entered SNAP farm loss equal to the entered profit leaves the maximum allotment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+        snap_farm_operations_income: 1_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+        # $10,800 a year of principal payments adds $900 a month to the $100 loss.
+        snap_farm_operations_income: -1_000
+        snap_farm_loss_status: QUALIFIES
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ND
+  output:
+    snap_earned_income: 0
+    snap: 546
+
+- name: An ineligible college student's open farm loss doesn't hold back the farmer's profit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      student:
+        age: 21
+        weekly_hours_worked_before_lsr: 10
+        is_full_time_college_student: true
+        farm_operations_income: -3_600
+    spm_units:
+      spm_unit:
+        members: [farmer, student]
+    households:
+      household:
+        members: [farmer, student]
+        state_code: KS
+  output:
+    # 7 CFR 273.11(d): the student's income doesn't count, so neither does the loss.
+    snap_earned_income: 1_000
+    snap: 120

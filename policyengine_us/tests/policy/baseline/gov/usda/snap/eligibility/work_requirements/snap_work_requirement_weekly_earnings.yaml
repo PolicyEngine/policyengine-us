@@ -141,3 +141,40 @@
   output:
     # Depreciation isn't allowed: 12,000 / 52 = 230.77
     snap_work_requirement_weekly_earnings: 230.77
+
+- name: Case 15, wages and farm profit that add up to the threshold exactly.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    age: 38
+    weekly_hours_worked_before_lsr: 10
+    employment_income_before_lsr: 4_095.97
+    farm_operations_income: 7_214.03
+  output:
+    # 4,095.97 + 7,214.03 = 11,310 = 7.25 x 30 x 52
+    is_snap_work_registration_exempt_employed: true
+
+- name: Case 16, wages and farm profit one cent below the threshold.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    age: 38
+    weekly_hours_worked_before_lsr: 10
+    employment_income_before_lsr: 4_095.96
+    farm_operations_income: 7_214.03
+  output:
+    is_snap_work_registration_exempt_employed: false
+
+- name: Case 17, the threshold is met exactly over the weeks worked.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    gov.simulation.snap_work_tests_average_over_year: false
+    age: 38
+    weeks_worked: 26
+    weekly_hours_worked_before_lsr: 10
+    employment_income_before_lsr: 2_047.84
+    farm_operations_income: 3_607.16
+  output:
+    # (2,047.84 + 3,607.16) / 26 = 217.50
+    is_snap_work_registration_exempt_employed: true

@@ -4,13 +4,13 @@ from policyengine_us.model_api import *
 def snap_farm_loss(person, period):
     """Each person's monthly farm loss, before asking whether it qualifies.
 
-    A pupil's farm income is excluded, so their loss is too. A person with SNAP
-    farm profit has no loss, whatever Schedule F says.
+    A pupil's farm income is excluded, and an ineligible student's income doesn't
+    count at all (7 CFR 273.11(d)), so their losses don't either.
     """
-    loss = max_(-person("farm_operations_income", period), 0)
-    has_profit = person("snap_farm_operations_income", period) > 0
+    loss = max_(-person("snap_farm_operations_income", period), 0)
     excluded_child = person("snap_excluded_child_earner", period)
-    return loss * ~has_profit * ~excluded_child
+    ineligible_student = person("is_snap_ineligible_student", period)
+    return loss * ~excluded_child * ~ineligible_student
 
 
 def qualifying_farm_loss(person, period):
@@ -29,8 +29,8 @@ class snap_counted_farm_profit(Variable):
     definition_period = MONTH
     label = "SNAP farm profit counted in the household"
     documentation = (
-        "This person's SNAP farm profit (snap_farm_operations_income), or zero while "
-        "a member of the household has a farm loss and snap_farm_loss_status doesn't "
+        "This person's SNAP farm profit (snap_farm_operations_income above zero), or "
+        "zero while a member of the household has a farm loss and snap_farm_loss_status doesn't "
         "say whether it qualifies. Without that answer, counting the profit could "
         "leave out a loss that SNAP allows."
     )
@@ -47,4 +47,5 @@ class snap_counted_farm_profit(Variable):
             status == status.possible_values.NOT_ENTERED
         )
         household_has_open_loss = person.spm_unit.any(open_loss)
-        return person("snap_farm_operations_income", period) * ~household_has_open_loss
+        profit = max_(person("snap_farm_operations_income", period), 0)
+        return profit * ~household_has_open_loss

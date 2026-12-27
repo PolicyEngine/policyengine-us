@@ -35,12 +35,16 @@ class snap_work_requirement_weekly_earnings(Variable):
     )
 
     def formula(person, period, parameters):
-        earnings = (
-            max_(person("employment_income_before_lsr", period), 0)
-            + max_(person("self_employment_income_before_lsr", period), 0)
-            + max_(person("sstb_self_employment_income_before_lsr", period), 0)
-            + add(person, period, ["snap_counted_farm_profit"])
-        )
+        sources = [
+            max_(person("employment_income_before_lsr", period), 0),
+            max_(person("self_employment_income_before_lsr", period), 0),
+            max_(person("sstb_self_employment_income_before_lsr", period), 0),
+            add(person, period, ["snap_counted_farm_profit"]),
+        ]
+        # Add in double precision and round to the cent, so that twelve months of
+        # farm profit stored in single precision don't put a person who earns the
+        # threshold exactly a hair below it.
+        earnings = np.round(sum(source.astype(np.float64) for source in sources), 2)
         if parameters(period).gov.simulation.snap_work_tests_average_over_year:
             return earnings / WEEKS_IN_YEAR
         weeks = person("weeks_worked", period)

@@ -7,16 +7,14 @@ class snap_farm_operations_income(Variable):
     definition_period = MONTH
     label = "SNAP farm operations income"
     documentation = (
-        "Monthly profit from active farming that SNAP counts for this person. "
-        "It is assumed to equal Schedule F profit (farm_operations_income) "
-        "divided by 12. Where SNAP's own profit differs, enter that profit here: "
-        "SNAP allows principal payments on farm property and equipment, which "
-        "Schedule F doesn't deduct, and disallows depreciation, which it does. "
-        "The figure counts as farm earnings for the 30-hour work exemption too. "
-        "A farm loss is zero here, and snap_earned_income takes the Schedule F "
-        "loss off the household's farm profit. Where that loss doesn't count for "
-        "SNAP, enter that in snap_farm_loss_status. There is no entry for a "
-        "SNAP loss of another size."
+        "This person's monthly net income from active farming as SNAP figures it, "
+        "negative for a loss. It is assumed to equal Schedule F net profit or loss "
+        "(farm_operations_income) divided by 12. Where SNAP's own figure differs, "
+        "enter that figure here: SNAP allows payments on the principal of the "
+        "purchase price of farm property and equipment, which Schedule F doesn't "
+        "deduct, and disallows depreciation, which it does. Some states figure farm "
+        "costs in another way. snap_counted_farm_profit and snap_farm_loss_status "
+        "say how a profit and a loss count."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/#d-9",
@@ -29,11 +27,6 @@ class snap_farm_operations_income(Variable):
     unit = USD
 
     def formula(person, period, parameters):
-        # A loss is taken off the household's farm profit in snap_earned_income.
-        # Its offset against other income isn't modeled yet (#9673).
-        # Schedule F profit is already net of costs, so skip the state's
-        # flat expense deduction. It can differ from SNAP net income both ways:
-        # Schedule F deducts depreciation, disallowed by 273.11(b)(2)(iii),
-        # but not principal payments on farm property and equipment, allowed
-        # by 273.11(b)(1).
-        return max_(person("farm_operations_income", period), 0)
+        # Schedule F profit is already net of costs, so skip the state's flat
+        # expense deduction.
+        return person("farm_operations_income", period)
