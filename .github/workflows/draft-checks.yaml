@@ -23,7 +23,7 @@ jobs:
     name: Draft validation (lock, guard tests, lint, changelog)
     if: github.event.pull_request.draft == true
     runs-on: ubuntu-latest
-    # Usually under a minute.
+    # Usually a minute or two.
     timeout-minutes: 20
     steps:
       - name: Checkout repo

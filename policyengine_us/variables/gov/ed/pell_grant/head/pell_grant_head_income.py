@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
 
 
 class pell_grant_primary_income(Variable):
@@ -14,8 +15,10 @@ class pell_grant_primary_income(Variable):
         "exclusion, minus education credits. The model has no inputs for "
         "taxable college grant and scholarship aid or Federal Work-Study "
         "earnings, the other excludable income. Like the Pell Grant "
-        "eligibility step, it uses the model year's tax data in place of the "
-        "second preceding tax year's. Before the Student Aid Index applies, "
+        "eligibility step, it uses the award year's tax data in place of the "
+        "second preceding tax year's unless "
+        "pell_grant_uses_second_preceding_tax_year is true. "
+        "Before the Student Aid Index applies, "
         "it is an input."
     )
     definition_period = YEAR
@@ -28,17 +31,21 @@ class pell_grant_primary_income(Variable):
         p = parameters(period).gov.ed.pell_grant
         if not p.uses_sai:
             return 0
-        agi = tax_unit("adjusted_gross_income", period)
-        untaxed_income = tax_unit_non_dep_add(
-            tax_unit, period, p.sai.income.untaxed_income_sources
-        )
-        # Schedule 1 line 8d is Form 2555 line 45, which leaves out the line 50
-        # housing deduction; the formula counts its absolute value.
-        foreign_income_exclusion = np.abs(
-            tax_unit("section_911_excluded_income", period)
-            - tax_unit("foreign_housing_deduction", period)
-        )
-        excludable_income = add(
-            tax_unit, period, p.sai.income.excludable_income_sources
-        )
-        return agi + untaxed_income + foreign_income_exclusion - excludable_income
+
+        def amount(year):
+            agi = tax_unit("adjusted_gross_income", year)
+            untaxed_income = tax_unit_non_dep_add(
+                tax_unit, year, p.sai.income.untaxed_income_sources
+            )
+            # Schedule 1 line 8d is Form 2555 line 45, which leaves out the line 50
+            # housing deduction; the formula counts its absolute value.
+            foreign_income_exclusion = np.abs(
+                tax_unit("section_911_excluded_income", year)
+                - tax_unit("foreign_housing_deduction", year)
+            )
+            excludable_income = add(
+                tax_unit, year, p.sai.income.excludable_income_sources
+            )
+            return agi + untaxed_income + foreign_income_exclusion - excludable_income
+
+        return from_income_year(tax_unit, period, amount)

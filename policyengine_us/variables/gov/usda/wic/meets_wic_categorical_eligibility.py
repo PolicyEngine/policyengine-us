@@ -13,7 +13,8 @@ class meets_wic_categorical_eligibility(Variable):
         spm_unit = person.spm_unit
         # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_ii
         receives_snap_or_tanf = (
-            (add(spm_unit, period, ["snap", "tanf"]) > 0)
+            (spm_unit("snap", period) > 0)
+            | spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
             | spm_unit("receives_snap", period)
             | spm_unit("receives_tanf", period)
         )

@@ -117,6 +117,25 @@ def ltss_monthly_age_explicit_mask(sim, holder, period):
     return None
 
 
+def monthly_age_entered_in_month(person, period):
+    """Return a bool mask of people with a ``monthly_age`` entered for ``period``.
+
+    Core carries the marker of who entered an age into later months, where
+    ``monthly_age`` itself falls back to the yearly age. This ignores the
+    carried value.
+    """
+    marker = "medicaid_ltss_monthly_age_explicit_marker"
+    # Read the marker in every case, so Core records the dependency.
+    entered = person(marker, period)
+    simulation = person.simulation
+    entered_periods = simulation.get_holder(marker).get_input_periods(
+        branch_name=simulation.branch_name
+    )
+    if period in entered_periods:
+        return entered
+    return np.zeros_like(entered)
+
+
 def ltss_formula_returned_none(sim, holder, period) -> bool:
     """Return True if a reformed LTSS variable formula ran for ``period`` and returned None."""
     if sim is None or holder is None:

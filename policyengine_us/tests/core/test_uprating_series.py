@@ -57,6 +57,7 @@ EXPECTED = {
     "tax_exempt_disability_benefits": EMPLOYMENT,
     "disability_benefits_before_minimum_retirement_age": EMPLOYMENT,
     "self_employed_pension_contributions_desired": SELF_EMPLOYMENT,
+    "self_employment_income_without_material_participation": SELF_EMPLOYMENT,
     # Components of capital gains.
     "long_term_capital_gains_on_collectibles": CAPITAL_GAINS,
     "long_term_capital_loss_carryover": CAPITAL_GAINS,
