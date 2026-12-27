@@ -152,3 +152,286 @@
         state_code: IL
   output:
     il_bap_eligible: [false, false, false]
+
+# 320 ILCS 25/3.06 leaves a qualified additional resident's income out of
+# household income. 25/3.05 lets the person count in the household size.
+# The Chicago transit benefit is $75 a month (12 * $75 = $900) with the
+# program and $75 - $35 = $40 a month (12 * $40 = $480) at 65 without it.
+- name: Supported resident's income doesn't count with the entry
+  # Counted income $37,533, below the two-person limit of $44,533.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 66
+        employment_income: 37_533
+      resident:
+        age: 20
+        employment_income: 7_000
+        is_il_bap_qualified_additional_resident: true
+    tax_units:
+      tax_unit1:
+        members: [senior]
+      tax_unit2:
+        members: [resident]
+    marital_units:
+      marital_unit1:
+        members: [senior]
+      marital_unit2:
+        members: [resident]
+    families:
+      family:
+        members: [senior, resident]
+    spm_units:
+      spm_unit:
+        members: [senior, resident]
+    households:
+      household:
+        members: [senior, resident]
+        state_code: IL
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 0]
+
+- name: The same resident's income counts without the entry
+  # $37,533 + $7,000 = $44,533, which isn't below $44,533.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 66
+        employment_income: 37_533
+      resident:
+        age: 20
+        employment_income: 7_000
+    tax_units:
+      tax_unit1:
+        members: [senior]
+      tax_unit2:
+        members: [resident]
+    marital_units:
+      marital_unit1:
+        members: [senior]
+      marital_unit2:
+        members: [resident]
+    families:
+      family:
+        members: [senior, resident]
+    spm_units:
+      spm_unit:
+        members: [senior, resident]
+    households:
+      household:
+        members: [senior, resident]
+        state_code: IL
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 0]
+
+- name: Senior's own income a cent above the limit with a supported resident
+  # Counted income $44,533.01, above the two-person limit of $44,533.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 66
+        employment_income: 44_533.01
+      resident:
+        age: 20
+        employment_income: 7_000
+        is_il_bap_qualified_additional_resident: true
+    tax_units:
+      tax_unit1:
+        members: [senior]
+      tax_unit2:
+        members: [resident]
+    marital_units:
+      marital_unit1:
+        members: [senior]
+      marital_unit2:
+        members: [resident]
+    families:
+      family:
+        members: [senior, resident]
+    spm_units:
+      spm_unit:
+        members: [senior, resident]
+    households:
+      household:
+        members: [senior, resident]
+        state_code: IL
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 0]
+
+- name: Spouse's income counts beside a supported resident, a dollar below the limit
+  # $40,000 + $15,499 = $55,499, below the three-person limit of $55,500.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 66
+        employment_income: 40_000
+      spouse:
+        age: 60
+        employment_income: 15_499
+      resident:
+        age: 20
+        employment_income: 7_000
+        is_il_bap_qualified_additional_resident: true
+    tax_units:
+      tax_unit1:
+        members: [senior, spouse]
+      tax_unit2:
+        members: [resident]
+    marital_units:
+      marital_unit1:
+        members: [senior, spouse]
+      marital_unit2:
+        members: [resident]
+    families:
+      family:
+        members: [senior, spouse, resident]
+    spm_units:
+      spm_unit:
+        members: [senior, spouse, resident]
+    households:
+      household:
+        members: [senior, spouse, resident]
+        state_code: IL
+  output:
+    il_bap_eligible: [true, false, false]
+    il_cta_benefit: [900, 0, 0]
+
+- name: Spouse's income counts beside a supported resident, at the limit
+  # $40,000 + $15,500 = $55,500, which isn't below $55,500.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 66
+        employment_income: 40_000
+      spouse:
+        age: 60
+        employment_income: 15_500
+      resident:
+        age: 20
+        employment_income: 7_000
+        is_il_bap_qualified_additional_resident: true
+    tax_units:
+      tax_unit1:
+        members: [senior, spouse]
+      tax_unit2:
+        members: [resident]
+    marital_units:
+      marital_unit1:
+        members: [senior, spouse]
+      marital_unit2:
+        members: [resident]
+    families:
+      family:
+        members: [senior, spouse, resident]
+    spm_units:
+      spm_unit:
+        members: [senior, spouse, resident]
+    households:
+      household:
+        members: [senior, spouse, resident]
+        state_code: IL
+  output:
+    il_bap_eligible: [false, false, false]
+    il_cta_benefit: [480, 0, 0]
+
+- name: One household's entry doesn't reach another household
+  # Both households have $37,533 and $7,000. Only the first has the entry.
+  period: 2026
+  input:
+    people:
+      senior1:
+        age: 66
+        employment_income: 37_533
+      resident1:
+        age: 20
+        employment_income: 7_000
+        is_il_bap_qualified_additional_resident: true
+      senior2:
+        age: 66
+        employment_income: 37_533
+      resident2:
+        age: 20
+        employment_income: 7_000
+    tax_units:
+      tax_unit1:
+        members: [senior1]
+      tax_unit2:
+        members: [resident1]
+      tax_unit3:
+        members: [senior2]
+      tax_unit4:
+        members: [resident2]
+    marital_units:
+      marital_unit1:
+        members: [senior1]
+      marital_unit2:
+        members: [resident1]
+      marital_unit3:
+        members: [senior2]
+      marital_unit4:
+        members: [resident2]
+    families:
+      family1:
+        members: [senior1, resident1]
+      family2:
+        members: [senior2, resident2]
+    spm_units:
+      spm_unit1:
+        members: [senior1, resident1]
+      spm_unit2:
+        members: [senior2, resident2]
+    households:
+      household1:
+        members: [senior1, resident1]
+        state_code: IL
+      household2:
+        members: [senior2, resident2]
+        state_code: IL
+  output:
+    il_bap_eligible: [true, false, false, false]
+    il_cta_benefit: [900, 0, 480, 0]
+
+- name: Supported resident of 88 files no claim of their own
+  # An additional resident doesn't file a separate claim (25/3.05a), so only
+  # the claimant gets the program. The resident still gets the reduced fare.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        employment_income: 30_000
+      resident:
+        age: 88
+        employment_income: 20_000
+        is_il_bap_qualified_additional_resident: true
+    tax_units:
+      tax_unit1:
+        members: [claimant]
+      tax_unit2:
+        members: [resident]
+    marital_units:
+      marital_unit1:
+        members: [claimant]
+      marital_unit2:
+        members: [resident]
+    families:
+      family:
+        members: [claimant, resident]
+    spm_units:
+      spm_unit:
+        members: [claimant, resident]
+    households:
+      household:
+        members: [claimant, resident]
+        state_code: IL
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 480]
