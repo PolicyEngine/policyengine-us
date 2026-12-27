@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
     SNAP_CONTIGUOUS_US_GUIDELINE_AREAS,
 )
@@ -14,6 +15,13 @@ class tanf_non_cash_fpg(Variable):
         "Monthly federal poverty guideline underlying the TANF non-cash "
         "(SNAP BBCE) income standards, using the guideline vintage each "
         "state's standard is based on in this month."
+    )
+    reference = (
+        # The 2016 table by household size.
+        "https://www.govinfo.gov/content/pkg/FR-2016-01-25/pdf/2016-01450.pdf#page=1",
+        # SNAP's limits from that table, with Guam and the Virgin Islands
+        # among the 48 states.
+        "https://fns-prod.azureedge.us/sites/default/files/resource-files/FY17-Income-Eligibility-Standards.pdf#page=1",
     )
 
     def formula(spm_unit, period, parameters):
@@ -43,16 +51,13 @@ class tanf_non_cash_fpg(Variable):
         )
         year = period.start.year
 
-        # snap_monthly_fpg_amounts in
-        # variables/gov/usda/snap/income/snap_income_standard_helpers.py
-        # encodes the same guideline arithmetic on the fixed federal October
+        # snap_fpg encodes the same guidelines on the fixed federal October
         # cycle; this variable generalizes it with a per-state cutover month.
-        # Keep the two in sync.
+        # Keep the two in sync. Like snap_fpg, it reads HHS's published table
+        # for 2016, when the steps between household sizes weren't equal.
         def monthly_fpg(guideline_year):
-            p_fpg = parameters(f"{guideline_year}-01-01").gov.hhs.fpg
-            p1 = p_fpg.first_person[state_group]
-            pn = p_fpg.additional_person[state_group]
-            return (p1 + pn * (n - 1)) / MONTHS_IN_YEAR
+            guideline_date = f"{guideline_year}-01-01"
+            return fpg(n, state_group, guideline_date, parameters) / MONTHS_IN_YEAR
 
         return where(
             period.start.month >= start_month,
