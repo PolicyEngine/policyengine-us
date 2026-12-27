@@ -1,1 +1,1 @@
-Count a Federal Work-Study participant's self-employment income for SNAP, and their wages from another job when `wages_outside_work_study` is entered. Only their work-study pay is excluded (7 CFR 273.9(b)(1)(vi)).
+Count a Federal Work-Study participant's self-employment income for SNAP, and their wages from another job entered as `wages_outside_work_study`. Without that entry, all of a participant's wages are still taken to be work-study pay and left out (7 CFR 273.9(b)(1)(vi)).
