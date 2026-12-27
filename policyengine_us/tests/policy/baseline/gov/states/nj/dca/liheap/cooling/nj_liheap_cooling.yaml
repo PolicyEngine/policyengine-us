@@ -197,10 +197,11 @@
 
 # FY2027 handbook 3.4.A.3.III (PDF page 15) and 2.3.B.4 (page 7):
 # https://www.nj.gov/dca/dhcr/offices/docs/FY2027%20LIHEAP%20Handbook.pdf#page=14
-# At the modeled October 1 application date, the facility resident is denied
-# and the otherwise identical resident of a private home qualifies for $300
-# of cooling assistance (3.4.A). January status is deliberately reversed.
-- name: Case 10, medical facility exclusion uses the October FY2027 start.
+# The first person lives in a facility in every month from October 2026 to
+# September 2027 and is denied. The otherwise identical resident of a private
+# home qualifies for $300 of cooling assistance (3.4.A). The status in January
+# 2026, before the period, is deliberately reversed.
+- name: Case 10, medical facility exclusion covers the October-start FY2027 year.
   period: "year:2026-10:1"
   input:
     state_code: [NJ, NJ]
@@ -213,6 +214,17 @@
     ssi_lives_in_medical_treatment_facility:
       2026-01: [false, true]
       2026-10: [true, false]
+      2026-11: [true, false]
+      2026-12: [true, false]
+      2027-01: [true, false]
+      2027-02: [true, false]
+      2027-03: [true, false]
+      2027-04: [true, false]
+      2027-05: [true, false]
+      2027-06: [true, false]
+      2027-07: [true, false]
+      2027-08: [true, false]
+      2027-09: [true, false]
   output:
     nj_liheap_income_eligible: [true, true]
     nj_liheap_eligible: [false, true]

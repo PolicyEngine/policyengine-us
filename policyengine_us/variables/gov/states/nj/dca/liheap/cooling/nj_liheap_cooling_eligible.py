@@ -29,8 +29,10 @@ class nj_liheap_cooling_eligible(Variable):
         "of the cooling fuel by people outside the household, residence in other "
         "excluded institutional settings and striking members (handbook 2.2.3) "
         "deny the benefit but need inputs not available here. The SSI medical-"
-        "facility flag at the start of the period approximates residence in a "
-        "licensed medical facility."
+        "facility flag approximates residence in a licensed medical facility. A unit "
+        "is denied when every member lives in a medical facility in every month of "
+        "the period. A unit with a month at home is not denied, because the month of "
+        "application is not an input."
     )
 
     def formula(spm_unit, period, parameters):
@@ -71,9 +73,14 @@ class nj_liheap_cooling_eligible(Variable):
         )
         # N.J.A.C. 5:49-3.3(a)3.iii and handbook 3.4.A.3.III deny cooling
         # assistance to households residing in licensed medical facilities.
-        in_medical_facility = spm_unit.all(
-            person("ssi_lives_in_medical_treatment_facility", period.first_month)
-        )
+        # An application can be filed in any month from October 1 to June 30
+        # (handbook 4.1.A), and its month is not an input. Deny only a unit whose
+        # members all live in a facility in every month of the period.
+        in_medical_facility = True
+        for month in period.get_subperiods(MONTH):
+            in_medical_facility = in_medical_facility & spm_unit.all(
+                person("ssi_lives_in_medical_treatment_facility", month)
+            )
         size = spm_unit("nj_liheap_household_size", period)
         return (
             p.in_effect

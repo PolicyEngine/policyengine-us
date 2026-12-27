@@ -211,3 +211,91 @@
     nj_liheap: 0
     nj_liheap_cooling_eligible: false
     nj_liheap_cooling: 0
+
+# Handbook 4.1.A (FY2026 PDF page 18) accepts heating and cooling applications
+# from October 1 until June 30, so this person can apply from home in February.
+- name: Case 11, a January stay does not bar the rest of the year.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 0
+        ssi: 0
+        has_medical_need_for_cooling: true
+        ssi_lives_in_medical_treatment_facility:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    spm_units:
+      unit:
+        members: [applicant]
+        tanf: 0
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        has_cooling_expense: true
+    households:
+      home:
+        members: [applicant]
+        state_code: NJ
+        county: HUDSON_COUNTY_NJ
+  output:
+    nj_liheap_eligible: true
+    # FY2026 matrix, gas, region 1, up to four people, $0-$1,000 a month.
+    nj_liheap: 334
+    nj_liheap_cooling_eligible: true
+    nj_liheap_cooling: 300
+
+- name: Case 12, a couple with one spouse in a facility stays eligible.
+  period: 2026
+  input:
+    people:
+      facility_resident:
+        age: 70
+        employment_income: 0
+        ssi: 0
+        ssi_lives_in_medical_treatment_facility:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      spouse_at_home:
+        age: 70
+        employment_income: 0
+        ssi: 0
+        has_medical_need_for_cooling: true
+    spm_units:
+      unit:
+        members: [facility_resident, spouse_at_home]
+        tanf: 0
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        has_cooling_expense: true
+    households:
+      home:
+        members: [facility_resident, spouse_at_home]
+        state_code: NJ
+        county: HUDSON_COUNTY_NJ
+  output:
+    nj_liheap_eligible: true
+    # FY2026 matrix, gas, region 1, up to four people, $0-$1,000 a month.
+    nj_liheap: 334
+    nj_liheap_cooling_eligible: true
+    nj_liheap_cooling: 300

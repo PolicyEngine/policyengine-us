@@ -20,9 +20,11 @@ class nj_liheap_eligible(Variable):
     documentation = (
         "Automatic enrollment does not waive the income test, and regular heating has "
         "no asset test. The program is modeled from FY2022, when the 60% SMI standard "
-        "began; earlier periods return false. The SSI medical-facility flag at the "
-        "start of the period approximates residence in a licensed medical facility. "
-        "Other institutional settings, striker exclusions, full utility-allowance "
+        "began; earlier periods return false. The SSI medical-facility flag "
+        "approximates residence in a licensed medical facility. A unit is denied when "
+        "every member lives in a medical facility in every month of the period. A unit "
+        "with a month at home is not denied, because the month of application is not "
+        "an input. Other institutional settings, striker exclusions, full utility-allowance "
         "coverage and payments by people outside the household need inputs not "
         "available here. Unknown county is unsupported, not a legal denial."
     )
@@ -41,11 +43,15 @@ class nj_liheap_eligible(Variable):
             & person("is_tax_unit_dependent", period)
         )
         # N.J.A.C. 5:49-2.3(b)4 and handbook 2.3.B.4 exclude households
-        # residing in licensed medical facilities. Use the first month of
-        # the annual period as the application snapshot.
-        in_medical_facility = spm_unit.all(
-            person("ssi_lives_in_medical_treatment_facility", period.first_month)
-        )
+        # residing in licensed medical facilities.
+        # An application can be filed in any month from October 1 to June 30
+        # (handbook 4.1.A), and its month is not an input. Deny only a unit whose
+        # members all live in a facility in every month of the period.
+        in_medical_facility = True
+        for month in period.get_subperiods(MONTH):
+            in_medical_facility = in_medical_facility & spm_unit.all(
+                person("ssi_lives_in_medical_treatment_facility", month)
+            )
         size = spm_unit("nj_liheap_household_size", period)
         # The modeled 60% SMI rules begin with FY2022 (BPU, October 19, 2021);
         # the earlier poverty-level standard is not encoded.
