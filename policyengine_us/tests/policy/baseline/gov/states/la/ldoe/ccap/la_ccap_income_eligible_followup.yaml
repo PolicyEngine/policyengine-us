@@ -1,0 +1,64 @@
+# LDOE sliding fee scale for two. January's limit is $4,614. From February,
+# $98,137 x 0.68 x 0.85 / 12 rounds to $4,727. The top copay is $10 a day.
+- name: Service business income at the printed limit qualifies from February.
+  period: 2026
+  input:
+    people:
+      parent: &owner
+        age: 34
+        weekly_hours_worked_before_lsr: 40
+        sstb_self_employment_income: 56_724
+      child: &toddler
+        age: 2
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 15_600
+    <<: &home
+      spm_units: {family: {members: [parent, child]}}
+      households: {home: {members: [parent, child], state_code: LA}}
+  output: &qualifies
+    la_ccap_income_eligible: {2026-01: false, 2026-02: true}
+    # 11 months x 22 days x ($42 - $10).
+    la_ccap: 7_744
+
+- name: Service business income of $4,726.94 is inside the printed limit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *owner
+        sstb_self_employment_income: 56_723.28
+      child: *toddler
+  output: *qualifies
+
+- name: Service business income one cent above the printed limit fails.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *owner
+        sstb_self_employment_income: 56_724.12
+      child: *toddler
+  output:
+    la_ccap_income_eligible: {2026-01: false, 2026-02: false}
+    la_ccap: 0
+
+- name: The printed limit for three rounds down to $5,839.
+  period: 2026-02
+  input:
+    # $98,137 x 0.84 x 0.85 / 12 = $5,839.1515.
+    state_code: LA
+    la_ccap_smi: 6_869.59
+    la_ccap_countable_income: 5_839.01
+  output:
+    la_ccap_income_eligible: false
+
+- name: A household at the rounded-down limit still qualifies.
+  period: 2026-02
+  input:
+    state_code: LA
+    la_ccap_smi: 6_869.59
+    la_ccap_countable_income: 5_839
+  output:
+    la_ccap_income_eligible: true

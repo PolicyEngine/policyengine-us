@@ -6,7 +6,10 @@ class la_ccap_income_eligible(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Louisiana CCAP income eligible"
-    reference = "https://www.doa.la.gov/media/043btqeh/28v165.docx"
+    reference = (
+        "https://www.doa.la.gov/media/043btqeh/28v165.docx",
+        "https://www.louisianabelieves.com/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf",
+    )
     defined_for = StateCode.LA
 
     def formula(spm_unit, period, parameters):
@@ -14,5 +17,5 @@ class la_ccap_income_eligible(Variable):
         income = spm_unit("la_ccap_countable_income", period)
         monthly_smi = spm_unit("la_ccap_smi", period)
         # LAC 28:CLXV.509.A.3: countable income at or below 85% of the
-        # state median income.
-        return income <= p.income.limit * monthly_smi
+        # state median income. LDOE prints the limit in whole dollars.
+        return income <= np.round(p.income.limit * monthly_smi)
