@@ -20,8 +20,9 @@ class snap_work_requirement_weekly_earnings(Variable):
         "earnings are divided by weeks worked instead (52 when weeks worked "
         "are not reported). Before-labor-supply-response inputs avoid a "
         "SNAP to labor supply to SNAP cycle, and self-employment losses are "
-        "floored at zero as in snap_gross_self_employment_income_person and "
-        "snap_farm_operations_income. "
+        "floored at zero as in snap_gross_self_employment_income_person. Farm "
+        "earnings are the farm profit SNAP counts as income "
+        "(snap_farm_operations_income), so a figure entered there counts here. "
         "Known limitation: under annual averaging, a part-year worker whose "
         "annual earnings reach the federal minimum wage x 30 hours x 52 "
         "weeks ($11,310 at $7.25 an hour) is exempt in every month of the "
@@ -37,7 +38,7 @@ class snap_work_requirement_weekly_earnings(Variable):
             max_(person("employment_income_before_lsr", period), 0)
             + max_(person("self_employment_income_before_lsr", period), 0)
             + max_(person("sstb_self_employment_income_before_lsr", period), 0)
-            + max_(person("farm_operations_income", period), 0)
+            + add(person, period, ["snap_farm_operations_income"])
         )
         if parameters(period).gov.simulation.snap_work_tests_average_over_year:
             return earnings / WEEKS_IN_YEAR

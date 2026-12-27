@@ -515,3 +515,97 @@
     # $1,000 - $200 earned income deduction - $209 standard deduction = $591.
     # 30% of $591 is $177.30, rounded up to $178; $298 - $178 = $120.
     snap: 120
+
+- name: A farm loss with under $1,000 of gross proceeds offsets nothing.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 12_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 18_000
+        farm_operations_income: -12_000
+        snap_farm_loss_qualifies: false
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # 12,000 / 12 + 18,000 / 12 = 2,500, above the $2,292 gross income limit for two.
+    snap_earned_income: 2_500
+    snap: 0
+
+- name: The same farm loss with at least $1,000 of gross proceeds offsets the profit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 12_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 18_000
+        farm_operations_income: -12_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # 12,000 / 12 - 12,000 / 12 + 18,000 / 12 = 1,500.
+    snap_earned_income: 1_500
+    # Net 1,500 - 300 - 209 = 991; 30% rounds up to 298; 546 - 298 = 248.
+    snap: 248
+
+- name: A large farm profit counts in full beside a farm loss that doesn't qualify.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 30_000
+      person2:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -30_000
+        snap_farm_loss_qualifies: false
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # 30,000 / 12 = 2,500, above the $2,292 gross income limit for two.
+    snap_earned_income: 2_500
+    snap: 0
+
+- name: A farmer with no SNAP farm profit and few hours stays under the time limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: KS
+    weekly_hours_worked_before_lsr: 10
+    farm_operations_income: 12_000
+    snap_farm_operations_income: 0
+  output:
+    # Allowed principal payments leave no farm profit, so no weekly earnings.
+    snap_work_requirement_weekly_earnings: 0
+    is_snap_work_registration_exempt_employed: false
