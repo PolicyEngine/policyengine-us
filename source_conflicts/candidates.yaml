@@ -25438,6 +25438,49 @@ candidates:
   state: unreviewed
   note: No document gives these families a share for April 1 to 6 or October 1 to 5, so the model pays them nothing for those
     days. The end of the co-payment through 175 percent needs no share, and the model applies it from April 1, 2024.
+- id: us-vt:ccfap-act-76-rate-increase-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Did CCFAP's 35 percent higher state rates and the end of its limit at the provider's rate start on December 17,
+    2023 or on January 1, 2024?
+  sources:
+  - kind: guidance
+    citation: Vermont DCF, Act 76 FAQs, revised June 10, 2024, section 2 A, question 1, pages 3 and 4
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/ACT-76-FAQs.pdf#page=3
+  - kind: guidance
+    citation: Vermont DCF, Report on Adjustment of Child Care Financial Assistance Program Rates, January 15, 2024, PDF page
+      6 and table 1
+    url: https://legislature.vermont.gov/assets/Legislative-Reports/Act-76-CCFAP-Rates-Jan-2024.pdf#page=6
+  - kind: guidance
+    citation: Vermont DCF, CCFAP Rates Per Act 76, the rate sheet with columns for July 2, 2023, January 1, 2024 and July 1,
+      2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/CCFAP-Rate-Increase-Per-Act-76.pdf
+  - kind: statute
+    citation: Act 76 of 2023, section 6(b)(1), page 17, with the effective date in section 47(b)(2), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=17
+  readings:
+    statute: The department adjusts the rates on January 1, 2024. The older rate sheet has the 35 percent increase on that
+      date and pays up to the provider's regular rate until December 31, 2023.
+    other: The FAQs have both changes "Effective with the CCFAP service period beginning December 17". The state report has
+      the rates and payment "regardless of the providers' published private pay tuition rate" from December 17, 2023.
+  example: A couple with $50,000 a year has a $75 weekly share and a 4-year-old in full-time center care for $10,000 a year.
+    The state pays $1,025.59 for December 2023 if both changes start on December 17, and $508.33 if they start on January
+    1.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/licensed_center.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/pays_above_provider_charge.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/registered_home.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_child_rate.py
+    prs: []
+  state: unreviewed
+  note: The model follows the two later documents, which describe the change after it was made. The rate sheet's file dates
+    from July 28, 2023, before it. December 2023 counts 16 days of the older rates and 15 of the new ones.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:

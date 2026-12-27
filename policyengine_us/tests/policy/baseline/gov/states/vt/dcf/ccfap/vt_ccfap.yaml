@@ -975,8 +975,10 @@
   output:
     vt_ccfap:
       # Preschooler with a $20,800 / 52 charge and teen with a $5,200 / 52 bill.
-      # min(325, 400) x 52 / 12 = 1,408.33 and min(151, 100) x 52 / 12 = 433.33.
-      2023-12: [1_408.33, 433.33]
+      # Through December 16 the cap gives min(325, 400) and min(151, 100). From
+      # December 17 the rates are 439 and 204, without a cap:
+      # (325 x 16 + 439 x 15) / 31 x 52 / 12 and (100 x 16 + 204 x 15) / 31 x 52 / 12.
+      2023-12: [1_647.37, 651.40]
       # The cap ends, so 439 x 52 / 12 = 1,902.33 and 204 x 52 / 12 = 884.
       2024-01: [1_902.33, 884]
 
@@ -1017,8 +1019,10 @@
   output:
     vt_ccfap:
       # Teen with a $5,200 / 52 bill and preschooler with a $20,800 / 52 charge.
-      # min(151, 100) x 52 / 12 = 433.33 and min(325, 400) x 52 / 12 = 1,408.33.
-      2023-12: [433.33, 1_408.33]
+      # Through December 16 the cap gives min(151, 100) and min(325, 400). From
+      # December 17 the rates are 204 and 439, without a cap:
+      # (100 x 16 + 204 x 15) / 31 x 52 / 12 and (325 x 16 + 439 x 15) / 31 x 52 / 12.
+      2023-12: [651.40, 1_647.37]
       # The cap ends, so 204 x 52 / 12 = 884 and 439 x 52 / 12 = 1,902.33.
       2024-01: [884, 1_902.33]
 
@@ -2146,8 +2150,9 @@
     # $14,584.58 a month is above $11,748, the last row for 6 or more on the February 26,
     # 2023 schedule. It is under 350 percent of the 2023 guideline for eight people,
     # $176,960 a year, and above it on the 2022 one. The last row's $200 share applies on
-    # February's last 3 days and from March: ($325 - $200) x (3/28 + 10) x 52 / 12.
-    vt_ccfap: 5_474.70
+    # February's last 3 days and from March. The rate is $439 from December 17:
+    # (($325 - $200) x (3/28 + 9 + 16/31) + ($439 - $200) x 15/31) x 52 / 12.
+    vt_ccfap: 5_713.73
 
 - name: Family of eight above the last printed row in 2026
   period: 2026
@@ -2476,3 +2481,100 @@
     # The rate is $640 until July 12, 2025 and $672 from July 13, and the share is $425:
     # (($640 - $425) x 12/31 + ($672 - $425) x 19/31) x 52 / 12.
     vt_ccfap: {2025-07: 1_016.66}
+
+- name: Bill below the state rate in December 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 10_000
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $4,166.67 a month is in the $75 row, above $4,143, on the February 26, 2023 schedule.
+    # Through December 16 the state counts the $10,000 / 52 bill, which is below the $325
+    # rate. From December 17 it counts the $439 rate, whatever the bill:
+    # (($192.31 - $75) x 16/31 + ($439 - $75) x 15/31) x 52 / 12.
+    vt_ccfap: {2023-11: 508.33, 2023-12: 1_025.59}
+
+- name: Share above both rates of December 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 84_000}
+      partner: {age: 38}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: REGISTERED_HOME
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $7,000 a month is in the $200 row. The part-time rate rises from $110 to $149 on
+    # December 17, 2023. The share takes all of both, so nothing moves.
+    vt_ccfap: {2023-11: 0, 2023-12: 0}
+    vt_ccfap_family_share: {2023-12: 866.67}
+
+- name: Two children in a registered home when its rates rise on June 30, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 60_000}
+      partner: {age: 38}
+      toddler:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: REGISTERED_HOME
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: REGISTERED_HOME
+    spm_units:
+      unit: {members: [parent, partner, toddler, child]}
+    households:
+      home: {members: [parent, partner, toddler, child], state_code: VT}
+  output:
+    # $5,000 a month is in the $50 row, which the toddler's rate takes. On June 30 that
+    # rate rises from $285 to $364. The five-year-old's rises from $270, for school age,
+    # to $361, for the preschool group: the older rates have 29 days and the new ones 1.
+    vt_ccfap_child_payment:
+      2024-05: [0, 0, 1_018.33, 1_170]
+      2024-06: [0, 0, 1_029.74, 1_183.14]
+      2024-07: [0, 0, 1_360.67, 1_564.33]
+
+- name: Center care in June 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # The center rates and a four-year-old's group stay on June 30, 2024:
+    # ($439 - $50) x 52 / 12 in each month.
+    vt_ccfap: {2024-05: 1_685.67, 2024-06: 1_685.67, 2024-07: 1_685.67}

@@ -27,7 +27,7 @@ from policyengine_us import Simulation
 WEEKS = 52
 TOLERANCE = 0.02
 PROVIDERS = ["LICENSED_CENTER", "REGISTERED_HOME"]
-# 2023 caps the state rate at the bill; 2024 and 2026 pay the state rate.
+# 2023 caps the state rate at the bill through December 16; 2024 and 2026 pay it.
 YEARS = [2023, 2024, 2026]
 
 
@@ -119,7 +119,7 @@ def vermont(
     share=50,
     year=2026,
 )
-# Through 2023 the bill caps the rate, and half of $350 falls below the $325
+# Until December 17, 2023 the bill caps the rate, and half of $350 falls below the $325
 # full-time preschool rate.
 @example(
     hours=35,
@@ -281,7 +281,7 @@ def test_a_sibling_with_no_hours_adds_nothing(
 def test_a_parents_care_hours_change_nothing(
     parent_hours, parent_age, roles, hours, sibling_hours, bill, share, year
 ):
-    # Through 2023 every minor with hours takes a share of the capped bill.
+    # Until December 17, 2023 every minor with hours takes a share of the capped bill.
     if year == 2023:
         parent_age = max(parent_age, 18)
     children = {
@@ -445,8 +445,9 @@ def test_free_care_adds_nothing_while_charges_cap_the_rate(hours, sibling_hours,
         "provider": "LICENSED_CENTER",
         "charge": 0,
     }
-    alone = vermont({"child": child}, bill, 0, 2023)
-    with_sibling = vermont({"child": child, "sibling": sibling}, bill, 0, 2023)
+    # Charges cap the rate in every month of 2022.
+    alone = vermont({"child": child}, bill, 0, 2022)
+    with_sibling = vermont({"child": child, "sibling": sibling}, bill, 0, 2022)
     assert with_sibling[0] == pytest.approx(alone[0], abs=TOLERANCE)
 
 

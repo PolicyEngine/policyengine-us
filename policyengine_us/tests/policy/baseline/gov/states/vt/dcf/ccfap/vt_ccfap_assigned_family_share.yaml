@@ -391,3 +391,53 @@
     vt_ccfap_child_payment: [0, 0, 0, 0, 0, 1_402.32, 2_509.42]
     household_child_care_subsidies: 3_102.32 # 1,402.32 + 1,700
     childcare_expenses: 22_597.68 # 24,000 - 1,402.32
+
+- name: Four siblings' bills in 2023, when the bill's limit ends and the rates rise on December 17
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 116_605}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: REGISTERED_HOME
+        childcare_hours_per_week: 30
+        pre_subsidy_childcare_expenses: 940
+      preschooler:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 25
+        pre_subsidy_childcare_expenses: 2_437
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 55
+        pre_subsidy_childcare_expenses: 4_041
+      oldest:
+        age: 11
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 55
+        pre_subsidy_childcare_expenses: 24_029
+    spm_units:
+      unit: {members: [parent, infant, preschooler, child, oldest]}
+    households:
+      home: {members: [parent, infant, preschooler, child, oldest], state_code: VT}
+  output:
+    # $9,717.08 a month is above $9,470, the end of the July 31, 2022 schedule for five, and
+    # in the $200 row, up to $10,249, from February 26, 2023. Through December 16 the bills
+    # cap the first three rates: $940 / 52, $2,437 / 52 and $4,041 / 52, or $142.65 a week.
+    # The share takes them all and $57.35 of the oldest child's $374, so the state pays
+    # $316.65 for 3/28 of February, March to November and 16/31 of December. From
+    # December 17 the rates are $304, $240, $505 and $505. The infant's takes the share, and
+    # the state pays $104, $240, $505 and $505 a week for 15/31 of December.
+    vt_ccfap_child_payment:
+      2023: [0, 218.06, 503.23, 1_058.87, 14_263.60]
+      2023-11: [0, 0, 0, 0, 1_372.17]
+      2023-12: [0, 218.06, 503.23, 1_058.87, 1_767.09]
+    # Each payment is below its bill.
+    household_child_care_subsidies: 16_043.77
+    childcare_expenses: 15_403.23 # 31,447 - 16,043.77

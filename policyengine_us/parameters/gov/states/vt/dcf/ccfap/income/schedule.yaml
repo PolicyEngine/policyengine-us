@@ -36,15 +36,18 @@ update_month:
 
 start_day:
   description: Vermont starts a new income schedule or new state rates on this day of the month under the Child Care Financial Assistance Program.
-  # The day is 1 when nothing changes inside the month. The infant and toddler
-  # rates changed on July 13, 2025. The registered home rates also rose on June 30,
-  # 2024, the last day of that month, and the model reads them from July 1.
+  # The day is 1 when nothing changes inside the month. The state's rates changed
+  # on December 17, 2023, June 30, 2024 and July 13, 2025.
   values:
     2009-02-09: 1
     2023-02-01: 26
     2023-03-01: 1
+    2023-12-01: 17
+    2024-01-01: 1
     2024-04-01: 7
     2024-05-01: 1
+    2024-06-01: 30
+    2024-07-01: 1
     2024-10-01: 6
     2024-11-01: 1
     2025-03-01: 23

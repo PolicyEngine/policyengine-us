@@ -21,6 +21,8 @@ For generated eligible families with up to three children:
 5. With no subsidy, the family owes its whole bill.
 """
 
+from calendar import monthrange
+
 import numpy as np
 import pytest
 from hypothesis import example, given, settings
@@ -35,6 +37,9 @@ TOLERANCE = 1.0
 PROVIDERS = ["LICENSED_CENTER", "REGISTERED_HOME"]
 # gov.states.vt.dcf.ccfap.age_threshold.base
 AGE_LIMIT = 13
+# The day on which new state rates start inside a month. On December 17, 2023 the
+# limit at the provider's charge ends too.
+NEW_RATE_DAYS = {"2023-12": 17, "2024-06": 30}
 YEARS = st.sampled_from([2023, 2024, 2026])
 SHARES = st.integers(min_value=0, max_value=600)
 
@@ -138,15 +143,36 @@ def unit_results(simulation, year, index=0):
     }
 
 
+def month_parts(simulation, year, month):
+    """First day, share of the month and weekly state rates of each part."""
+
+    def weekly_rates(period):
+        return np.array(simulation.calculate("vt_ccfap_state_rate", period)[1:], float)
+
+    period = f"{year}-{month:02d}"
+    average = weekly_rates(period)
+    if period not in NEW_RATE_DAYS:
+        return [(f"{period}-01", 1, average)]
+    day = NEW_RATE_DAYS[period]
+    before = (day - 1) / monthrange(year, month)[1]
+    # The month's rate is the average by days, and the month before has the old rates.
+    old = weekly_rates(f"{year}-{month - 1:02d}")
+    new = (average - before * old) / (1 - before)
+    return [(f"{period}-01", before, old), (f"{period}-{day}", 1 - before, new)]
+
+
 def expected_payments(simulation, kids, weekly_share, year):
     """Each child's yearly assigned share and payment, from the state's rates."""
     share_paid = np.zeros(len(kids))
     payment = np.zeros(len(kids))
-    for month in range(1, MONTHS + 1):
-        period = f"{year}-{month:02d}"
-        parameters = simulation.tax_benefit_system.parameters(f"{period}-01")
+    parts = [
+        part
+        for month in range(1, MONTHS + 1)
+        for part in month_parts(simulation, year, month)
+    ]
+    for day, weight, state_rates in parts:
+        parameters = simulation.tax_benefit_system.parameters(day)
         rates = parameters.gov.states.vt.dcf.ccfap.rates
-        state_rates = simulation.calculate("vt_ccfap_state_rate", period)[1:]
         remaining = weekly_share
         for i in sorted(range(len(kids)), key=lambda i: (kids[i]["age"], i)):
             child = kids[i]
@@ -160,8 +186,8 @@ def expected_payments(simulation, kids, weekly_share, year):
                 rate = min(rate, child["bill"])
             taken = min(remaining, rate)
             remaining -= taken
-            share_paid[i] += taken * WEEKS / MONTHS
-            payment[i] += (rate - taken) * WEEKS / MONTHS
+            share_paid[i] += weight * taken * WEEKS / MONTHS
+            payment[i] += weight * (rate - taken) * WEEKS / MONTHS
     return share_paid, payment
 
 
@@ -180,7 +206,7 @@ def expected_payments(simulation, kids, weekly_share, year):
 )
 # Children of one age, and an after-school bill beside a small charge.
 @example(kids=[kid(6, 10, 0, 40, 60), kid(6, 10, 1, 500)], weekly_share=90, year=2024)
-# The rate stops at the infant's charge through 2023.
+# The rate stops at the 3-year-old's charge through December 16, 2023.
 @example(kids=[kid(0, 35, 0, 400), kid(3, 35, 0, 300)], weekly_share=380, year=2023)
 @given(kids=itemizing, weekly_share=SHARES, year=YEARS)
 def test_each_provider_nets_its_own_payment(kids, weekly_share, year):

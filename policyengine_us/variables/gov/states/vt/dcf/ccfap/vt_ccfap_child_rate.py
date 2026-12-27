@@ -12,6 +12,37 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_state_rate impor
 )
 
 
+def provider_rates(person, period, parameters):
+    """What the state counts for the child's provider in each part of the month.
+
+    From December 17, 2023 that is the state rate, whatever the provider charges.
+    Before, it was the lesser of the state rate and the provider's rate, and the
+    child's bill stands in for that. With no bill the charge is unknown, so nothing
+    caps the state rate.
+    """
+    # Source: CCFAP Understanding Payments (Q3 and "Jane Smith" example)
+    # https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Understanding-Payments.pdf
+    year = period.this_year
+    bill = person("vt_ccfap_child_bill", period)
+    # A separate after-school bill leaves the charge unknown when the regular
+    # charge is 0.
+    after_school = person("after_school_expenses", year) > 0
+    charge_unknown = (bill == 0) & (
+        ~reports_childcare_charge(person, year) | after_school
+    )
+    state_rate = person("vt_ccfap_state_rate", period) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    days = [day for day, _ in month_parts(period, parameters)]
+    weekly_rates = [weekly_state_rate(person, period, parameters, day) for day in days]
+    average = month_average(weekly_rates, period, parameters)
+    rates = []
+    for day, weekly_rate in zip(days, weekly_rates):
+        p = parameters(day).gov.states.vt.dcf.ccfap.rates
+        rate = state_rate * (weekly_rate / average)
+        uncapped = p.pays_above_provider_charge | charge_unknown
+        rates.append(where(uncapped, rate, min_(rate, max_(bill, 0))))
+    return rates
+
+
 def rates_in_parts(person, period, parameters):
     """The month's rate for the child in each part of the month.
 
@@ -20,14 +51,13 @@ def rates_in_parts(person, period, parameters):
     """
     month_rate = person("vt_ccfap_child_rate", period).astype(np.float64)
     qualifies = qualifies_in_parts(person.spm_unit, period, parameters)
-    weekly_rates = [
-        weekly_state_rate(person, period, parameters, day)
-        for day, _ in month_parts(period, parameters)
-    ]
-    average = month_average(weekly_rates, period, parameters)
+    rates = provider_rates(person, period, parameters)
+    average = month_average(rates, period, parameters)
+    # Without a rate in either part, one that the household enters counts on every day.
+    average_or_one = where(average > 0, average, 1)
     return [
-        qualified * month_rate * (weekly_rate / average)
-        for qualified, weekly_rate in zip(qualifies, weekly_rates)
+        qualified * month_rate * where(average > 0, rate / average_or_one, 1)
+        for qualified, rate in zip(qualifies, rates)
     ]
 
 
@@ -51,14 +81,6 @@ class vt_ccfap_child_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        # From 2023-12-17 payment is based on the state rate regardless of the
-        # provider's charges. Before then, Vermont paid the lesser of the state
-        # rate and the provider's rate, and the child's bill stands in for that.
-        # With no bill the charge is unknown, so nothing caps the state rate. The
-        # model reads parameters at the start of each month, so all of December
-        # 2023 falls under the earlier rule.
-        # Source: CCFAP Understanding Payments (Q3 and "Jane Smith" example)
-        # https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Understanding-Payments.pdf
         # Section V pays from the first through the last week of submitted
         # attendance under the revision issued June 28, 2024 and effective
         # June 30, 2024. The 2009 rule uses the first and last days of actual
@@ -67,22 +89,7 @@ class vt_ccfap_child_rate(Variable):
         # count a sibling without a schedule who has a positive charge of their
         # own. A schedule cannot capture payable coded days on an active
         # certificate. Use positive bill shares when no such child has one.
-        p = parameters(period).gov.states.vt.dcf.ccfap.rates
-        year = period.this_year
         bill = person("vt_ccfap_child_bill", period)
         in_care = person("vt_ccfap_has_care_schedule", period) | (bill > 0)
-        # A separate after-school bill leaves the charge unknown when the
-        # regular charge is 0.
-        after_school = person("after_school_expenses", year) > 0
-        charge_unknown = (bill == 0) & (
-            ~reports_childcare_charge(person, year) | after_school
-        )
-        state_rate = (
-            person("vt_ccfap_state_rate", period) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
-        )
-        rate = where(
-            p.pays_above_provider_charge | charge_unknown,
-            state_rate,
-            min_(state_rate, max_(bill, 0)),
-        )
-        return rate * in_care
+        rates = provider_rates(person, period, parameters)
+        return month_average(rates, period, parameters) * in_care

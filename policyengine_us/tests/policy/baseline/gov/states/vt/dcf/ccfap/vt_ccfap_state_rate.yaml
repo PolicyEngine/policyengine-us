@@ -471,8 +471,9 @@
         members: [person1]
         state_code: {2024: VT}
   output:
-    # Registered home, full time, school age = $270 (rates from January 1, 2024)
-    vt_ccfap_state_rate: [270]
+    # Registered home, full time, school age = $270 through June 29, 2024. On June 30
+    # the child is in the preschool group, at $361: (270 x 29 + 361) / 30 = 273.03.
+    vt_ccfap_state_rate: [273.03]
 
 - name: Case 26, registered home full time at 5 years old in July 2024.
   absolute_error_margin: 0.01
