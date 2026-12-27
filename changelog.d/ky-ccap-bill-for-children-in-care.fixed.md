@@ -1,1 +1,1 @@
-Kentucky CCAP now splits one bill for a family's child care among the children who attend, instead of all children, when calculating reimbursement. If a child in care is outside the program, the bill is still split among all children.
+Kentucky CCAP now splits one bill for a family's child care among the children who attend, instead of all children, when calculating reimbursement. That includes a disabled or court-supervised 18-year-old who lives with a younger child. If a child in care is outside the program, the bill is still split among all children.

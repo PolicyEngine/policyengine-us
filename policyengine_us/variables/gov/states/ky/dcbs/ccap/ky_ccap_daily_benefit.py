@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 from policyengine_us.variables.household.expense.childcare.shares_childcare_bill import (
     default_childcare_bill_shares,
+    older_child_shares_bill,
 )
 
 
@@ -20,7 +21,8 @@ class ky_ccap_daily_benefit(Variable):
         "provider charges for that child. If a family enters one bill for all "
         "care, each person's shares_childcare_bill entry takes priority. "
         "Otherwise children with care days share it equally. An 18-year-old "
-        "must also meet the shared bill's caretaker rules. If a child in care is "
+        "must also meet the shared bill's caretaker rules, and then shares it "
+        "even if a younger child lives there. If a child in care is "
         "outside the program, for example too old, each child of the family "
         "keeps an equal share instead, because the entries don't say how much "
         "of the bill is for the covered child. An entered charge for each "
@@ -93,12 +95,19 @@ class ky_ccap_daily_benefit(Variable):
             entered = False
             inferred = shares
 
-        # At 18, use the shared bill's caretaker and spouse checks.
+        # At 18, use the shared bill's caretaker and spouse checks. The usual
+        # split leaves out an 18-year-old who lives with a younger child, so
+        # run the checks for them here.
         covered_child = person("ky_ccap_eligible_child", period)
+        older_child = has_care_days & covered_child & (age >= 18)
+        if older_child.any():
+            older_child = older_child & older_child_shares_bill(
+                person, year, parameters
+            )
         attending_child = (
             has_care_days
             & (person("is_child", year) | covered_child)
-            & ((age < 18) | inferred)
+            & ((age < 18) | inferred | older_child)
         )
         sharers = where(entered, shares, attending_child) & ~free_care
         uncovered_child_in_care = spm_unit.any(sharers & has_care_days & ~covered_child)

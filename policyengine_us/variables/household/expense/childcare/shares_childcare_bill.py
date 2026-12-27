@@ -54,13 +54,19 @@ class shares_childcare_bill(Variable):
 
 def default_childcare_bill_shares(person, period, parameters):
     """Who shares the bill when no one assigns it to specific people."""
-    age_limit = parameters(period).gov.hhs.ccdf.older_child_age_limit
-    spm_unit = person.spm_unit
-    age = person("age", period)
     is_child = person("is_child", period)
     # When only some people supply is_child, Core gives the others False,
     # so a unit with someone under 18 can have no one marked a child.
-    unit_has_minor = spm_unit.any(is_child | (age < 18))
+    unit_has_minor = person.spm_unit.any(is_child | (person("age", period) < 18))
+    older_child = older_child_shares_bill(person, period, parameters)
+    return where(unit_has_minor, is_child, older_child)
+
+
+def older_child_shares_bill(person, period, parameters):
+    """Whether someone under 19 who needs care lives with a parent or caretaker."""
+    age_limit = parameters(period).gov.hhs.ccdf.older_child_age_limit
+    spm_unit = person.spm_unit
+    age = person("age", period)
     needs_care = (
         person("is_disabled", period)
         | person("is_incapable_of_self_care", period)
@@ -117,5 +123,4 @@ def default_childcare_bill_shares(person, period, parameters):
         default=False,
     )
     has_caretaker = spm_unit.sum(is_caretaker) > has_caretaker_partner
-    shares_as_older_child = older_child & has_caretaker
-    return where(unit_has_minor, is_child, shares_as_older_child)
+    return older_child & has_caretaker

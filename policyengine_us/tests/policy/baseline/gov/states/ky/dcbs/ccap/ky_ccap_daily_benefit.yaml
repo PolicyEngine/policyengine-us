@@ -591,3 +591,78 @@
     # Only the first child's $300 share pays for days of care.
     ky_ccap_daily_benefit: [0, 15, 0]
     ky_ccap: 300
+
+# 922 KAR 2:160, sections 3(1)(b) and 10: Kentucky covers a child under 19 who
+# can't care for themselves, per child, up to the provider's charge.
+- name: Kentucky CCAP pays for a disabled 18-year-old in care with a younger child at home.
+  period: 2026-01
+  input:
+    people:
+      parent: *working
+      child: *disabled_attendee
+      sibling: &at_home
+        <<: *care
+        age: 8
+        childcare_attending_days_per_month: 0
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family: {members: &older_and_younger [parent, child, sibling]}
+    spm_units:
+      family: {members: *older_and_younger, spm_unit_pre_subsidy_childcare_expenses: 5_760}
+    households:
+      family: {members: *older_and_younger, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $5,760 / 12 / 20 = $24 a day, below the $30 + $5 limit. $24 x 20 = $480.
+    ky_ccap_daily_benefit: [0, 24, 0]
+    ky_ccap: 480
+
+- name: A disabled 18-year-old and a younger child in care share the Kentucky CCAP bill.
+  period: 2026-01
+  input:
+    people:
+      parent: *working
+      child: *disabled_attendee
+      sibling:
+        <<: *care
+        age: 8
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family: {members: *older_and_younger}
+    spm_units:
+      family: {members: *older_and_younger, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      family: {members: *older_and_younger, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $14,400 / 2 / 12 / 20 = $30 a day for each. ($30 + $30) x 20 = $1,200.
+    ky_ccap_daily_benefit: [0, 30, 30]
+    ky_ccap: 1_200
+
+- name: Kentucky CCAP pays nothing for an 18-year-old with a spouse and their young child.
+  period: 2026-01
+  input:
+    people:
+      spouse: *working
+      young_adult: *disabled_attendee
+      child:
+        <<: *at_home
+        age: 1
+    marital_units:
+      couple: {members: [spouse, young_adult]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: &young_family [spouse, young_adult, child]}
+    spm_units:
+      family: {members: *young_family, spm_unit_pre_subsidy_childcare_expenses: 5_760}
+    households:
+      family: {members: *young_family, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The spouse isn't the 18-year-old's parent (45 CFR 98.20(a)(3)), and the
+    # child has no days of care.
+    ky_ccap_daily_benefit: [0, 0, 0]
+    ky_ccap: 0
