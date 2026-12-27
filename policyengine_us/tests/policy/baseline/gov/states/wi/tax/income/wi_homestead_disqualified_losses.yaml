@@ -229,3 +229,13 @@
   output:
     wi_homestead_disqualified_losses: 10_000
     wi_homestead_income: 14_000
+
+- name: Wisconsin adds back the deductible part of a capital loss entered as a total.
+  period: 2026
+  input:
+    state_code: WI
+    age: 40
+    capital_gains: -10_000
+  output:
+    # Schedule H, Schedule 4 line 3: min($10,000, $3,000 under IRC 1211(b)).
+    wi_homestead_disqualified_losses: 3_000

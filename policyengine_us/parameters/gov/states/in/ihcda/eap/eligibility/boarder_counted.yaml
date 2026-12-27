@@ -1,0 +1,19 @@
+description: Indiana counts boarders who rent a room in the residence as household members if this is true under the Energy Assistance Program.
+# Section 3.3 of the PY2025 manual leaves boarders, "persons renting a specific defined
+# space (e.g., a bedroom) within the residence", and their income out of the household.
+# The PY2026 and PY2027 manuals drop that text, and Section 3.2 counts anyone living in
+# the household except the people whom Section 3.3 lists.
+values:
+  2024-10-01: false
+  2025-10-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Indiana EAP counts boarders
+  reference:
+    - title: "Indiana PY2025 EAP Intake and Operations Manual, Sections 3.2 and 3.3 #page 19,21"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=21
+    - title: "Indiana PY2026 EAP Intake and Operations Manual, Sections 3.2 and 3.3 #page 23-25"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=23
+    - title: "Indiana PY2027 EAP Intake and Operations Manual, Sections 3.2 and 3.3 #page 21-23"
+      href: https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=21

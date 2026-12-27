@@ -1,0 +1,79 @@
+- name: Child support a dollar above the $100 disregard gives a parent share
+  period: 2026-01
+  input:
+    people:
+      at_limit:
+        age: 35
+        immigration_status: CITIZEN
+        child_support_received: 1_200
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+      child1: {age: 8}
+      above_limit:
+        age: 35
+        immigration_status: CITIZEN
+        child_support_received: 1_212
+        taxable_pension_income: 7_320
+        pre_subsidy_rent: 3_696
+      child2: {age: 8}
+    spm_units:
+      ordinary: {members: [at_limit, child1]}
+      parent_share: {members: [above_limit, child2]}
+    households:
+      first: {members: [at_limit, child1], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [above_limit, child2], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Rule 2250.2(a) pays child support above $100 a month as a parent share.
+    vt_reach_up_receives_parent_share: [false, true]
+    # $100 - $100 + $611 pension. $101 - $100 + $610 pension.
+    vt_reach_up_countable_income: [611, 611]
+    # ($942 + $308) x 0.496 - $611 = $9. Rule 2242(b) pays it only with a parent share.
+    vt_reach_up: [0, 9]
+    vt_reach_up_grant_withheld: [true, false]
+
+- name: Before 2024 a parent share starts above $50 of child support
+  period: 2023-01
+  input:
+    people:
+      at_limit:
+        age: 35
+        immigration_status: CITIZEN
+        child_support_received: 600
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+      child1: {age: 8}
+      above_limit:
+        age: 35
+        immigration_status: CITIZEN
+        child_support_received: 612
+        taxable_pension_income: 7_320
+        pre_subsidy_rent: 3_696
+      child2: {age: 8}
+    spm_units:
+      ordinary: {members: [at_limit, child1]}
+      parent_share: {members: [above_limit, child2]}
+    households:
+      first: {members: [at_limit, child1], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [above_limit, child2], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Bulletin 19-04 disregards $50 a month. $400 of support gives a $350 parent share.
+    vt_reach_up_receives_parent_share: [false, true]
+    # $50 - $50 + $611 pension. $51 - $50 + $610 pension.
+    vt_reach_up_countable_income: [611, 611]
+    # ($942 + $308) x 0.496 - $611 = $9.
+    vt_reach_up: [0, 9]
+    vt_reach_up_grant_withheld: [true, false]
+
+- name: Child support gives no parent share without Reach Up
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, child_support_received: 12_000, pre_subsidy_rent: 3_696}
+      child: {age: 8}
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # $1,000 - $100 = $900 exceeds the $620 payment standard.
+    vt_reach_up_eligible: false
+    vt_reach_up_receives_parent_share: false
+    vt_reach_up: 0
