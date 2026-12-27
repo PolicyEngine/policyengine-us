@@ -1,0 +1,203 @@
+- name: False on school for a sister of 8 or for the parent keeps the pupil's previous grant
+  period: 2026
+  input:
+    people:
+      # The sister is taught at home.
+      a: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
+      a1: {age: 16, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+      a2: {age: 8, is_in_k12_school: false}
+      # The entry is for the parent.
+      b: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2, is_in_k12_school: false}
+      b1: {age: 16, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
+      b2: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+  output:
+    # 425 + 11 x (425 - 400 x 50%). By law 12 x (425 - 200) = 2,700, as with
+    # is_in_secondary_school: true for the pupil. A school leaver's family gets 500.
+    nj_wfnj: [2_900, 2_900]
+
+- name: An only child of 18 who goes to school part-time keeps the previous grant
+  period: 2026
+  input:
+    people:
+      a: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
+      a1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      b: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
+      b1: {age: 18, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # At 18, only a full-time student is a child. Part-time, the law gives zero, and the
+    # previous grant of 12 x (425 - 300) stays. Full-time, it is 12 x (425 - 300 + 120).
+    nj_wfnj: [1_500, 2_940]
+
+- name: A part-time student of 18 beside a child of 8 keeps the previous grant
+  period: 2026
+  input:
+    people:
+      a: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
+      a1: {age: 8}
+      a2: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      b: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
+      b1: {age: 8}
+      b2: {age: 18, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+  output:
+    # 12 x (559 - 300), and by law 12 x (425 - 300 + 120) = 2,940 for the parent and the
+    # child of 8. Full-time, it is 12 x (559 - 300 + 120).
+    nj_wfnj: [3_108, 4_548]
+
+- name: A part-time student of 18 does not raise the child support disregard
+  period: 2026
+  input:
+    people:
+      a: {age: 40}
+      a1: {age: 8, child_support_received: 2_400}
+      a2: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      b: {age: 40}
+      b1: {age: 8, child_support_received: 2_400}
+      b2: {age: 18, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+  output:
+    # $100 of the $200 is left out for one child: 12 x (559 - 100). By law 12 x (425 -
+    # 100) = 3,900. With two children all of it is left out: 12 x 559.
+    nj_wfnj: [5_508, 6_708]
+
+- name: Only an entry of their own shows a part-time student of 18
+  period: 2026
+  input:
+    people:
+      # The entry is for the parent.
+      a: {age: 40, pension_income: 3_600, child_support_expense: 1_440, is_full_time_student: false}
+      a1: {age: 18, is_in_secondary_school: true, is_tax_unit_dependent: true}
+      # At 17, a part-time student is a child too.
+      b: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
+      b1: {age: 17, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # 12 x (425 - 300 + 120).
+    nj_wfnj: [2_940, 2_940]
+
+- name: Default values filled in for everybody give the same grant as blank entries
+  period: 2026
+  input:
+    people:
+      a: {age: 34, self_employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 15, own_children_in_household: 0, person_id: 0, parent_1_id: 0, parent_2_id: 0, is_in_secondary_school: false, nj_wfnj_is_middle_school_student: false, is_related_to_head_or_spouse: true}
+      a1: {age: 8, weekly_hours_worked_before_lsr: 0, own_children_in_household: 0, person_id: 0, parent_1_id: 0, parent_2_id: 0, is_in_secondary_school: false, nj_wfnj_is_middle_school_student: false, is_related_to_head_or_spouse: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1], is_tanf_enrolled: true}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    # 425 in January, 6 x (425 - 800 x 25%), then 5 x (425 - 800 x 50%).
+    nj_wfnj: 1_900
+
+- name: Zero own children settles nothing unless an id names that adult
+  period: 2026
+  input:
+    people:
+      a: {age: 40, pension_income: 3_600, child_support_expense: 1_440, person_id: 1, own_children_in_household: 0}
+      a1: {age: 8, person_id: 2, own_children_in_household: 0}
+      # Nothing shows that this adult on SSI is the parent.
+      b: {age: 45, person_id: 3, receives_ssi: true, pension_income: 300, own_children_in_household: 0}
+      b1: {age: 8, person_id: 4, own_children_in_household: 0}
+      # The child's id names a stepparent.
+      c: {age: 45, person_id: 5, receives_ssi: true, pension_income: 300, own_children_in_household: 0}
+      c1: {age: 8, person_id: 6, parent_1_id: 5, own_children_in_household: 0}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+  output:
+    # 12 x (425 - 300 + 120), as without the zeros. The two others keep 12 x 214.
+    nj_wfnj: [2_940, 2_568, 2_568]

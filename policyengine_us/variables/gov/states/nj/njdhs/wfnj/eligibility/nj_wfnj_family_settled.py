@@ -73,8 +73,9 @@ class nj_wfnj_family_settled(Variable):
       parent covers everybody in the home who has no ids and is at least 12
       years younger, apart from the spouse. Spouses at least 12 years apart
       also need a child whose ids name both. Ids can also name a stepparent, so
-      a count of zero leaves the grant unchanged unless an id names another
-      parent at home. For married adults,
+      a count of zero for an adult whom an id names leaves the grant unchanged
+      unless an id names another parent at home. Other zeros settle nothing,
+      because a program can fill them in for blank entries. For married adults,
       each spouse needs the count, without stepchildren. Without
       these entries, one adult or a couple with children is enough if neither
       gets SSI and the rules can only raise the grant. Each child also has to be on
@@ -94,6 +95,8 @@ class nj_wfnj_family_settled(Variable):
       entry, in other families too. So it shows a school leaver only if false is
       entered for the child who earns, that child is at least 16, and nobody else in
       the unit is in school by it, under 6, or 16 or 17.
+      A student of 18 is a child only in full-time school. So the family keeps its
+      previous grant if false is entered for the student on is_full_time_student.
 
     Positive pay entered for even one month counts for the whole calendar year
     when checking school and the hours of a family that pays support. If either
@@ -256,10 +259,19 @@ class nj_wfnj_family_settled(Variable):
             & ~left_school
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
+        # A student of 18 is a child only in full-time school.
+        limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        part_time_student = (
+            child
+            & (person("age_in_month", period) >= limits.non_student)
+            & entered_for(person, "is_full_time_student", year)
+            & ~person("is_full_time_student", year)
+        )
         # A stepparent can be the only adult named by the child.
-        lone_stepparent = spm_unit.any(~child & zero_children) & ~spm_unit.any(
+        lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
             child & other_parent
         )
         parent_unclear = parent_unclear | lone_stepparent
         settled = (may_lower | may_raise) & ~parent_unclear
-        return settled & ~spm_unit.any(hours_unknown | school_unknown)
+        unclear = hours_unknown | school_unknown | part_time_student
+        return settled & ~spm_unit.any(unclear)
