@@ -159,18 +159,24 @@ class ssi_in_kind_support_month(Variable):
             known & (months_helped > 0) & (months_ended == months_helped) & ~ends_ssi(0)
         )
 
+        def year_total(name):
+            total = np.zeros(person.count)
+            for month in months:
+                total = total + person(name, month)
+            return total
+
         second_month = np.zeros(person.count, dtype=bool)
         if any(entered.values()):
             shown = ordinary_budget(months_before)
             for name in inputs:
                 if not entered[name]:
-                    shown = shown & ~(sum(person(name, month) for month in months) > 0)
+                    shown = shown & ~(year_total(name) > 0)
             presumed, ends_ssi = _budget(person, last_year, parameters)
             for month in months_before:
                 shown = shown & person("is_ssi_eligible", month)
                 shown = shown & ~ended(month, presumed, ends_ssi)
                 if not entered[VALUE]:
-                    value_used = sum(person(VALUE, m) for m in months) > 0
+                    value_used = year_total(VALUE) > 0
                     shown = shown & ~(helped(month) & value_used)
             second_month = known & for_both(shown) & (months_ended == 0)
 
