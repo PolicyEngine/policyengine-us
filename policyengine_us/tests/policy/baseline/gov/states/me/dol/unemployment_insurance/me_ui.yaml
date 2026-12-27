@@ -1490,3 +1490,277 @@
   output:
     # In 2022 the later terms apply. Head 400 + 25. Spouse 4 x 400 + 3 x 25.
     me_ui: [425, 1_675, 0]
+
+- name: A new claim's waiting week falls in the last paid week of the other claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 20000
+        me_ui_second_high_quarter_wages: 20000
+        me_ui_base_period_wages: 60000
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -263
+      spouse:
+        person_id: 2
+        age: 34
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: 4
+      child1: {person_id: 3, age: 4, is_tax_unit_dependent: true}
+      child2: {person_id: 4, age: 6, is_tax_unit_dependent: true}
+      child3: {person_id: 5, age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # The head's claim began on April 13, 2025, under the maximum of 595. It is paid for
+    # December 28 to January 3 and January 4 to 10: 2 x (595 + 3 x 25) = 1,340.
+    # The spouse's claim began on January 4. That week is the unpaid waiting week. Only
+    # the spouse is paid for January 11 to 17: 400 + 3 x 25 = 475. Together 1,815.
+    me_ui_paid_weeks: [2, 1, 0, 0, 0]
+    me_ui: [1_340, 475, 0, 0, 0]
+
+- name: A new claim starts when the other claim's paid weeks end
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 20000
+        me_ui_second_high_quarter_wages: 20000
+        me_ui_base_period_wages: 60000
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -263
+      spouse:
+        person_id: 2
+        age: 34
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: 11
+      child1: {person_id: 3, age: 4, is_tax_unit_dependent: true}
+      child2: {person_id: 4, age: 6, is_tax_unit_dependent: true}
+      child3: {person_id: 5, age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # The same head, paid until January 10. The spouse's waiting week is January 11 to 17
+    # and the paid week January 18 to 24: 400 + 3 x 25 = 475. Together 1,815.
+    me_ui_paid_weeks: [2, 1, 0, 0, 0]
+    me_ui: [1_340, 475, 0, 0, 0]
+
+- name: A new claim starts a week after the other claim's paid weeks end
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 20000
+        me_ui_second_high_quarter_wages: 20000
+        me_ui_base_period_wages: 60000
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -263
+      spouse:
+        person_id: 2
+        age: 34
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: 18
+      child1: {person_id: 3, age: 4, is_tax_unit_dependent: true}
+      child2: {person_id: 4, age: 6, is_tax_unit_dependent: true}
+      child3: {person_id: 5, age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # The same head, paid until January 10. The spouse's waiting week is January 18 to 24
+    # and the paid week January 25 to 31: 400 + 3 x 25 = 475. Together 1,815.
+    me_ui_paid_weeks: [2, 1, 0, 0, 0]
+    me_ui: [1_340, 475, 0, 0, 0]
+
+- name: The head's waiting week is open on January 1
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -3
+      spouse:
+        person_id: 2
+        age: 34
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -94
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The head's claim began on December 29, 2024. That week is the waiting week, so the
+    # head is paid for January 5 to 11 and 12 to 18: 2 x (400 + 25) = 850.
+    # The spouse's claim began on September 29, 2024. It is paid for December 29 to
+    # January 4, when the head isn't paid, and for January 5 to 11: 2 x 400 + 25 = 825.
+    me_ui_paid_weeks: [2, 2, 0]
+    me_ui: [850, 825, 0]
+
+- name: The head's waiting week ends on December 31
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -7
+      spouse:
+        person_id: 2
+        age: 34
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 1
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The head's claim began on December 25, 2022, and its waiting week was over on
+    # December 31. The head is paid for January 1 to 7 and 8 to 14: 2 x (400 + 25) = 850.
+    # The spouse's claim began on January 1, 2023. After the waiting week it is paid for
+    # January 8 to 14 and, without the head, 15 to 21: 2 x 400 + 25 = 825.
+    me_ui_paid_weeks: [2, 2, 0]
+    me_ui: [850, 825, 0]
+
+- name: Both claims are new and each has its waiting week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 4
+      spouse:
+        person_id: 2
+        age: 34
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 11
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The head's claim began on January 4 and is paid for January 11 to 17 and 18 to 24:
+    # 2 x (400 + 25) = 850. The spouse's claim began on January 11 and is paid for
+    # January 18 to 24 and, without the head, 25 to 31: 2 x 400 + 25 = 825.
+    me_ui_paid_weeks: [2, 2, 0]
+    me_ui: [850, 825, 0]
+
+- name: The head's claim is new and the spouse's is from last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 4
+      spouse:
+        person_id: 2
+        age: 34
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 26400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -263
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The spouse's claim began on April 13, 2025 and is paid for December 28 to January 3
+    # and January 4 to 10. The head's claim began on January 4. That week is the waiting
+    # week, and the head is paid for January 11 to 17 and 18 to 24. No week is shared.
+    # Head 2 x (400 + 25) = 850. Spouse 2 x (400 + 25) = 850.
+    me_ui_paid_weeks: [2, 2, 0]
+    me_ui: [850, 850, 0]

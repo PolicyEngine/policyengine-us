@@ -585,6 +585,125 @@
     vt_ccfap_payment_above_bill: [0, 0, 0]
     household_child_care_subsidies: 500
 
+- name: A family that a center bills nothing gets no household benefit from the state's payment to it.
+  # The center receives 495 x 52 for the infant and keeps it, because it charges nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 0
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VT
+  output:
+    child_care_subsidies: 25_740 # 495 x 52
+    vt_ccfap_payment_above_bill: [0, 25_740]
+    household_child_care_subsidies: 0
+    childcare_expenses: 0
+
+- name: A center's bill of 1 dollar a year limits the household benefit to 1 dollar.
+  # The neighbor of the case above.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 1
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VT
+  output:
+    vt_ccfap_payment_above_bill: [0, 25_739]
+    household_child_care_subsidies: 1
+    childcare_expenses: 0
+
+- name: With no charge entered the whole payment still counts in household benefits.
+  # Nothing says what the center charged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VT
+  output:
+    vt_ccfap_payment_above_bill: [0, 0]
+    household_child_care_subsidies: 25_740
+    childcare_expenses: 0
+
+- name: Free care for one child takes out only that child's payment when a sibling's charge isn't entered.
+  # The infant's center charges nothing and keeps 495 x 52. Nothing says what the
+  # preschooler's center charged, so 439 x 52 still counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 32
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 0
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+    spm_units:
+      spm_unit:
+        members: [parent, infant, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant, preschooler]
+        state_code: VT
+  output:
+    child_care_subsidies: 48_568 # (495 + 439) x 52
+    vt_ccfap_payment_above_bill: [0, 25_740, 0]
+    household_child_care_subsidies: 22_828 # 439 x 52
+    childcare_expenses: 0
+
 - name: Only the family reporting a shared UPK program combines the two payments.
   # (490 + 400 - 295 - 439) x 52 vs (490 - 295) x 52. Separate bills leave 39 x 52 unused.
   period: 2026

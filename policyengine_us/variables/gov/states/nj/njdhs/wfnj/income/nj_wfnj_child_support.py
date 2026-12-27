@@ -17,14 +17,26 @@ class nj_wfnj_child_support(Variable):
     documentation = (
         "Support is for the child, so support entered on a parent counts for the "
         "child's unit even when the parent is not in it. Support entered on a "
-        "child who is not in the unit does not."
+        "child who is not in the unit does not. Neither does support entered on a "
+        "student of 18 who is not in it, where nj_wfnj_family_settled is true. It is "
+        "false if the student is or can be the parent of a child in the unit. Then "
+        "the support counts, because it can be for that child."
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        adult = person("age", period.this_year) >= 18
-        ssi_adult = adult & person("nj_wfnj_immigration_status_eligible", period)
-        counts = person("nj_wfnj_unit_member", period) | ssi_adult
+        # Another adult on SSI may receive the child's support. A student of 18
+        # is a child where the entries settle the family.
+        student = person("nj_wfnj_dependent_child", period) & person.spm_unit(
+            "nj_wfnj_family_settled", period
+        )
+        caretaker = (
+            person("nj_wfnj_immigration_status_eligible", period)
+            & (person("age", period.this_year) >= 18)
+            & ~student
+            & ~person("nj_wfnj_deeming_parent", period)
+        )
+        counts = person("nj_wfnj_unit_member", period) | caretaker
         support = person("child_support_received", period)
         return spm_unit.sum(support * counts) + sum_by_unit(
             spm_unit, deeming_pairs(person, period), support
