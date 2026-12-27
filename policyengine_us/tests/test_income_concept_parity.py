@@ -404,6 +404,10 @@ SOCIAL_SECURITY_LEVERS_LESS_GPO = (
     "Pension Offset; it reads the dependents and survivors benefits before "
     "the offset, and their entitlement dates, only to split the offset"
 )
+SUPPORT_PAID = (
+    "sums the child and spousal support that household members pay, to take it "
+    "off the income used for the grant"
+)
 FORMULA_READS = {
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
@@ -437,6 +441,7 @@ FORMULA_READS = {
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
+    "nd_tanf": SUPPORT_PAID,
     "ne_adc": OFFSET,
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,

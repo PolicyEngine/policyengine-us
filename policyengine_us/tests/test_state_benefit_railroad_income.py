@@ -563,6 +563,7 @@ NO_RAILROAD_INCOME = {
     # The income test counts railroad benefits through ssi_unearned_income.
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
+    _STATE_CODE + "in/ihcda/eap/in_eap_separate_household.py": SIGNAL,
     _STATE_CODE + "la/lhc/liheap/la_liheap_matrix_amount.py": SIGNAL,
     # Minn. Stat. 256P.06, subd. 3(2)(xvi) counts only the part of "retirement,
     # survivors, and disability insurance payments" above the maximum SSI payment.
@@ -571,6 +572,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "mn/dcyf/mfip/income/unearned/"
     "mn_mfip_rsdi_income_exclusion.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
+    # Reads the disability benefit only to infer that a parent is incapacitated.
+    _STATE_CODE + "nd/dhs/tanf/eligibility/"
+    "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
