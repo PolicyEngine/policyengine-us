@@ -1118,3 +1118,11 @@ path = "policyengine_us/tools/ltss_mn_inputs.py"
 finding = "policyengine_us.system.system"
 reason = "_is_reformed_in_tbs and _is_var_reformed ask whether the reform changed a variable's definition, for the long-term care formulas that call them."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/hhs/basic_health_program/_income.py"
+function = "yearly"
+finding = "person.entity.get_variable(name, check_existence=True)"
+reason = "The function has to know which entries a listed total adds up, so that the same entries can be added again in cents. Only the variable's own list of parts says that."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
