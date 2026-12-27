@@ -301,7 +301,7 @@
     ctc_phase_in_relevant_earnings: 1_875
     mt_eitc: 36
 
-- name: 2024 statutory match with the Axiom companion household inputs.
+- name: 2024 match with a quarter of the earnings from a section 501(d) organization.
   # SB 121 sets a 10% match. $1,000 × 10% × (1 − $2,500 / $10,000) = $75.
   period: 2024
   input:

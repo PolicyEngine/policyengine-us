@@ -360,9 +360,7 @@
 
 - name: Case 14, $62,600 (exactly 400% of the 2025 guideline) is base-eligible.
   # The PY2026 manual: "consumers with household income over 400% of the FPL do
-  # not qualify". is_aca_ptc_eligible is supplied to isolate the state ceiling,
-  # and because the federal credit's income scale excludes exactly 400% until
-  # PolicyEngine/policyengine-us#10312 lands. Derive it here once that merges.
+  # not qualify". is_aca_ptc_eligible is supplied to isolate the state ceiling.
   period: 2026
   input:
     people:

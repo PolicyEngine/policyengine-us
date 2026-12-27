@@ -2,6 +2,24 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.section_911 import elects_section_911_exclusion
 
 
+def meets_requirements_since_2021(tax_unit, period):
+    # Use federal EITC eligibility, but replace demographic eligibility
+    # with NM's rule and waive the federal identification requirement.
+    investment_income_eligible = tax_unit("eitc_investment_income_eligible", period)
+    demographic_eligible = tax_unit("nm_eitc_demographic_eligible", period)
+    marital_eligible = tax_unit("eitc_marital_eligible", period)
+    # NMSA 7-2-18.15 lifts only the identification number and age
+    # requirements, so the federal bar on a filer who claims the foreign
+    # earned income exclusion (IRC 32(c)(1)(C)) still applies.
+    claims_section_911 = elects_section_911_exclusion(tax_unit, period)
+    return (
+        demographic_eligible
+        & investment_income_eligible
+        & marital_eligible
+        & ~claims_section_911
+    )
+
+
 class nm_eitc_eligible(Variable):
     value_type = bool
     entity = TaxUnit
@@ -22,25 +40,11 @@ class nm_eitc_eligible(Variable):
 
     def formula(tax_unit, period, parameters):
         # New Mexico applied the federal filer SSN requirement before 2021.
-        eligible = nm_eitc_eligible.formula_2021(tax_unit, period, parameters)
+        eligible = meets_requirements_since_2021(tax_unit, period)
         filer_identification_eligible = tax_unit(
             "filer_meets_eitc_identification_requirements", period
         )
         return eligible & filer_identification_eligible
 
     def formula_2021(tax_unit, period, parameters):
-        # Use federal EITC eligibility, but replace demographic eligibility
-        # with NM's rule and waive the federal identification requirement.
-        investment_income_eligible = tax_unit("eitc_investment_income_eligible", period)
-        demographic_eligible = tax_unit("nm_eitc_demographic_eligible", period)
-        marital_eligible = tax_unit("eitc_marital_eligible", period)
-        # NMSA 7-2-18.15 lifts only the identification number and age
-        # requirements, so the federal bar on a filer who claims the foreign
-        # earned income exclusion (IRC 32(c)(1)(C)) still applies.
-        claims_section_911 = elects_section_911_exclusion(tax_unit, period)
-        return (
-            demographic_eligible
-            & investment_income_eligible
-            & marital_eligible
-            & ~claims_section_911
-        )
+        return meets_requirements_since_2021(tax_unit, period)
