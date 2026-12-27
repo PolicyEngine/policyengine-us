@@ -1,0 +1,1 @@
+Exclude child and spousal support paid up to the court-ordered amounts from Ohio child care assistance income. The model takes the entered payments as ordered by a court. Alimony above the order still counts by law, so entering it can give a family aid that it isn't due, in one example $12,000 a year.
