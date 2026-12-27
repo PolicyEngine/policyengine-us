@@ -1,3 +1,22 @@
+## [2.286.0] - 2026-12-27
+
+### Added
+
+- Ohio's Home Energy Assistance Program can use the last 30 days of countable income, entered in oh_liheap_recent_income, when they are more favorable than the last 12 months. Without the entry nothing changes.
+
+### Changed
+
+- Add tests that CalEITC asks the filer and any spouse for a taxpayer number: 2024 cases, and checks of each kind of number that a filer, spouse or child can hold in 2019, 2020 and 2024.
+
+### Fixed
+
+- Round projected SNAP limited and individual utility allowances, including phone allowances, to the nearest dollar.
+- Require an allowable business cost for the flat SNAP self-employment deduction in Alaska, Delaware, Iowa, Nebraska, Oklahoma, Oregon, South Carolina, South Dakota, and Wyoming. Correct the start of Alaska's 50% deduction to October 2010.
+- Maine and Connecticut now pay the children's unemployment allowance to a spouse for paid weeks after the tax unit head's benefits end. In Connecticut the model takes a couple's children to depend on both spouses. If one alone is a child's main support, enter that person's ID in `ct_ui_in_loco_parentis_claimant_id`, or a couple with five children can get up to $1,950 a year too much, and up to $3,900 with partial payments all year. Connecticut also counts a disabled or pregnant spouse in the weeks in which only the other spouse is paid. Both states now apply the maximum of its own benefit year to a claim with a start day. Maine keeps the result of January 1 for a claim that can have been filed on either side of a new maximum. Maine leaves out a dependent whose parent IDs show other parents, and before October 18, 2021 it pays $10 a child, up to half the weekly amount. A claim that began after that day in 2021 needs its start day, or it gets up to $135 a year too little for each child, and up to $225 for a spouse's weeks after the head's benefits end. Before that day Maine's law paid the allowance only to the child's main support. No entry shows who that was, so for claims under the earlier terms the spouse still gets nothing for the children after the head's benefits end. That can be up to $260 a year too little for each child, and up to $510 with partial payments all year.
+- Apply Wyoming's published fiscal year 2027 fuel cost standards and count strike pay under the Low Income Energy Assistance Program from October 2026, except strike benefits identified as gifts, up to $360 a year or $330 of a larger amount. Preserve cents when adding annual income components. In every modeled year, even households heating with wood and receiving no strike pay can change payment brackets within a cent of a row start. Enter strike gifts in tax_exempt_strike_benefits; without that entry they count as strike pay, which can lower a payment by up to $281.80 a year when the gifts would be exempt.
+- Oklahoma's State Supplemental Payment uses the published 2027 standard of $1,585 a month for a person with an ineligible spouse, instead of a projected $1,587. In 2027, payments are up to $24 a year lower for people whose combined countable income is above $1,545 and below $1,587 a month.
+
+
 ## [2.285.2] - 2026-12-27
 
 ### Fixed
