@@ -11,6 +11,8 @@ class ga_liheap_cooling_eligible(Variable):
     label = "Eligible for Georgia LIHEAP regular cooling assistance"
     defined_for = StateCode.GA
     reference = (
+        # Sections 101.2 and 101.4B cover vendor bills and electric payments.
+        "https://liheapch.acf.gov/docs/2025/manuals/GA_Manual_2025.pdf",
         # FY2026 state plan sections 3.1-3.5: 60% of state median income, no
         # additional eligibility requirements, no asset test, the first 30 days
         # for older and homebound residents, and the account-credit rule.
@@ -36,8 +38,8 @@ class ga_liheap_cooling_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # Heating's household size and income tests apply. The energy burden is
-        # the household's own cooling cost or the heating program's direct
-        # payment route: unsubsidized rent that includes all utilities.
+        # a reported cooling cost, an electric bill even with a housing
+        # allowance, or unsubsidized rent that includes all utilities.
         # The matrix prints one cooling amount per level for every main heating
         # fuel, so the fuel does not affect eligibility; paying a home with no
         # heating reads that single cooling cell as covering it.
@@ -48,9 +50,10 @@ class ga_liheap_cooling_eligible(Variable):
         # page 4). The household's account is assumed to meet the $1,000
         # account-credit rule (plan item 3.5).
         cooling_cost = spm_unit("has_cooling_expense", period)
+        pays_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
         all_utilities_in_rent = ga_liheap_has_direct_payment_route(spm_unit, period)
         return (
             (spm_unit("ga_liheap_household_size", period) > 0)
             & spm_unit("ga_liheap_income_eligible", period)
-            & (cooling_cost | all_utilities_in_rent)
+            & (cooling_cost | pays_electric_bill | all_utilities_in_rent)
         )
