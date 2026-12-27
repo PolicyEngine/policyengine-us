@@ -1,0 +1,1 @@
+Honor categorical eligibility for children experiencing homelessness or in foster care in Illinois Preschool for All Expansion. Count parent or guardian income and all child support for the income limit and enrollment priorities. This changes the modeled value of preschool places for affected children in both Expansion and ordinary Preschool for All.
