@@ -1,0 +1,646 @@
+- name: One-third of an SSI child's support payments stays out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 50
+        person_id: 1
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        child_support_received: 3_600
+      student:
+        age: 19
+        person_id: 3
+        parent_1_id: 1
+        # The other parent, who isn't in the household.
+        parent_2_id: 7
+        child_support_received: 3_600
+        is_full_time_student: true
+      nonstudent:
+        age: 19
+        person_id: 4
+        parent_1_id: 1
+        child_support_received: 3_600
+      older_student:
+        age: 22
+        person_id: 5
+        parent_1_id: 1
+        child_support_received: 3_600
+        is_full_time_student: true
+      minor_head:
+        age: 17
+        person_id: 6
+        parent_1_id: 1
+        child_support_received: 3_600
+        is_household_head: true
+    tax_units:
+      tax_unit:
+        members: [parent, child, student, nonstudent, older_student, minor_head]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [student]
+      unit3:
+        members: [nonstudent]
+      unit4:
+        members: [older_student]
+      unit5:
+        members: [minor_head]
+    households:
+      household:
+        members: [parent, child, student, nonstudent, older_student, minor_head]
+  output:
+    # 20 CFR 416.1124(c)(11) and 416.1856: a child is under 18, or under 22 and a
+    # student, and neither married nor the head of a household. $3,600 / 3 = $1,200
+    ssi_child_support_exclusion: [0, 1_200, 1_200, 0, 0, 0]
+    ssi_unearned_income: [0, 3_600, 3_600, 3_600, 3_600, 3_600]
+
+- name: Two-thirds of a child's support payments count when the parent has a rental loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 27_600
+        rental_income: -2_400
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # 20 CFR 416.1165: ($2,300 - $20 - $65) / 2 - $994 = $113.50 is deemed.
+    # $994 - ($113.50 + $300 x 2/3 - $20) = $700.50. $700.50 x 12 = $8,406
+    ssi: [0, 8_406]
+
+- name: A child without support payments is unaffected
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 27_600
+        rental_income: -2_400
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # $994 - ($113.50 - $20) = $900.50. $900.50 x 12 = $10,806
+    ssi: [0, 10_806]
+
+- name: A child receives support and the parent pays support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 27_600
+        rental_income: -720
+        child_support_expense: 600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 1_200
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # ($2,300 - $50 - $20 - $65) / 2 - $994 = $88.50 is deemed.
+    # $994 x 12 - ($88.50 x 12 + $1,200 x 2/3 - $20 x 12) = $10,306
+    ssi: [0, 10_306]
+
+- name: An ineligible sibling's support payments still count in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 36_000
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+      sibling:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+  output:
+    # POMS SI 00830.420 B.1: the exclusion does not apply to ineligible children
+    # in a deeming computation. The allocation is $497 - $300 = $197.
+    # ($3,000 - $197 - $85) / 2 - $994 = $365. $994 - ($365 - $20) = $649.
+    # $649 x 12 = $7,788
+    ssi: [0, 7_788, 0]
+
+- name: A student aged 19 gets the exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+      student:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        # The other parent, who isn't in the household.
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        child_support_received: 6_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [student]
+    households:
+      household:
+        members: [parent, student]
+  output:
+    # $994 - ($500 x 2/3 - $20) = $680.67. $11,928 - ($4,000 - $240) = $8,168
+    ssi: [0, 8_168]
+
+- name: A student's support counts in full when the entries don't show who pays it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent:
+        # This parent pays the student $900 a month.
+        age: 45
+        person_id: 1
+      first_student:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        child_support_received: 10_800
+      second_parent:
+        # An absent parent pays the student $900 a month.
+        age: 45
+        person_id: 3
+      second_student:
+        age: 19
+        person_id: 4
+        parent_1_id: 3
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        child_support_received: 10_800
+    tax_units:
+      first_tax_unit:
+        members: [first_parent, first_student]
+      second_tax_unit:
+        members: [second_parent, second_student]
+    marital_units:
+      first_unit0:
+        members: [first_parent]
+      first_unit1:
+        members: [first_student]
+      second_unit0:
+        members: [second_parent]
+      second_unit1:
+        members: [second_student]
+    households:
+      first_household:
+        members: [first_parent, first_student]
+      second_household:
+        members: [second_parent, second_student]
+  output:
+    # POMS SI 00830.420 B.3.b: support from a parent in the same household counts
+    # in full. $994 - ($900 - $20) = $114. $114 x 12 = $1,368.
+    # NOTE: the entries are the same for both. By law the second student gets
+    # $994 - ($900 x 2/3 - $20) = $414, or $4,968 a year. Entering the absent
+    # parent's id settles it, as in the next case.
+    ssi: [0, 1_368, 0, 1_368]
+
+- name: A student's third stays out when the entered ids show a parent who lives elsewhere
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        person_id: 1
+      student:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        # The father's id. Nobody in the household has it.
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        child_support_received: 10_800
+      paying_mother:
+        age: 45
+        person_id: 4
+        child_support_expense: 10_800
+      paid_student:
+        age: 19
+        person_id: 5
+        parent_1_id: 4
+        parent_2_id: 6
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        child_support_received: 10_800
+      home_father:
+        age: 46
+        person_id: 7
+      home_mother:
+        age: 45
+        person_id: 8
+      home_student:
+        age: 19
+        person_id: 9
+        parent_1_id: 7
+        parent_2_id: 8
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        child_support_received: 10_800
+      named_twice:
+        age: 45
+        person_id: 10
+      other_student:
+        age: 19
+        person_id: 11
+        parent_1_id: 10
+        parent_2_id: 10
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        child_support_received: 10_800
+    tax_units:
+      away_tax_unit:
+        members: [mother, student]
+      payer_tax_unit:
+        members: [paying_mother, paid_student]
+      together_tax_unit:
+        members: [home_father, home_mother, home_student]
+      repeated_tax_unit:
+        members: [named_twice, other_student]
+    marital_units:
+      away_unit0:
+        members: [mother]
+      away_unit1:
+        members: [student]
+      payer_unit0:
+        members: [paying_mother]
+      payer_unit1:
+        members: [paid_student]
+      together_unit0:
+        members: [home_father, home_mother]
+      together_unit1:
+        members: [home_student]
+      repeated_unit0:
+        members: [named_twice]
+      repeated_unit1:
+        members: [other_student]
+    households:
+      away_household:
+        members: [mother, student]
+      payer_household:
+        members: [paying_mother, paid_student]
+      together_household:
+        members: [home_father, home_mother, home_student]
+      repeated_household:
+        members: [named_twice, other_student]
+  output:
+    # 20 CFR 416.1124(c)(11): $994 - ($900 x 2/3 - $20) = $414. $414 x 12 = $4,968.
+    # In the second home the mother enters $900 a month of support that she pays,
+    # so the student's $900 can come from her. In the third home both parents live
+    # with the student. In the fourth, both ids name one parent.
+    # $994 - ($900 - $20) = $114. $114 x 12 = $1,368.
+    ssi: [0, 4_968, 0, 1_368, 0, 0, 1_368, 0, 1_368]
+
+- name: A student aged 19 in a separate apartment doesn't get the exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 6_000
+    tax_units:
+      tax_unit:
+        members: [student]
+    marital_units:
+      unit0:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    # 20 CFR 416.1866(a) and POMS SI 00830.420 C.2: the head of a household isn't a
+    # child. $994 - ($500 - $20) = $514. $514 x 12 = $6,168
+    ssi: [6_168]
+
+- name: A person aged 19 who isn't a student doesn't get the exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+      person:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 6_000
+    tax_units:
+      tax_unit:
+        members: [parent, person]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [person]
+    households:
+      household:
+        members: [parent, person]
+  output:
+    # $994 - ($500 - $20) = $514. $514 x 12 = $6,168
+    ssi: [0, 6_168]
+
+- name: Support from a parent in the same home counts in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father:
+        age: 40
+        person_id: 1
+        employment_income: 48_000
+        child_support_expense: 3_600
+      mother:
+        age: 38
+        person_id: 3
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [father, mother, child]
+    marital_units:
+      unit0:
+        members: [father, mother]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [father, mother, child]
+  output:
+    # POMS SI 00830.420 B.3.b, example 1: the father pays the mother under a court
+    # order. ($4,000 - $300 - $20 - $65) / 2 - $1,491 = $316.50 is deemed.
+    # $994 - ($316.50 + $300 - $20) = $397.50. $397.50 x 12 = $4,770
+    ssi: [0, 0, 4_770]
+    ssi_child_support_exclusion: [0, 0, 0]
+
+- name: Support beyond what someone at home pays comes from an absent parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father:
+        age: 40
+        person_id: 1
+        child_support_expense: 1_200
+      mother:
+        age: 38
+        person_id: 3
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [father, mother, child]
+    marital_units:
+      unit0:
+        members: [father, mother]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [father, mother, child]
+  output:
+    # The stepfather pays $1,200, so at least $2,400 of the $3,600 comes from an
+    # absent parent. $2,400 / 3 = $800
+    ssi_child_support_exclusion: [0, 0, 800]
+
+- name: Two children share parental income after the exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 48_000
+      first:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 10_800
+      second:
+        age: 7
+        person_id: 3
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, first, second]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [first]
+      unit2:
+        members: [second]
+    households:
+      household:
+        members: [parent, first, second]
+  output:
+    # 20 CFR 416.1165(e)(3): ($4,000 - $85) / 2 - $994 = $963.50 is deemed. The first
+    # child counts $900 x 2/3 = $600, so $994 + $20 - $600 = $414 brings that child's
+    # payment to zero. The second child gets $963.50 - $414 = $549.50.
+    # $994 - ($549.50 - $20) = $464.50. $464.50 x 12 = $5,574
+    ssi: [0, 0, 5_574]
+
+- name: The exclusion ends when a child who isn't a student turns 18
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        # The other parent, who isn't in the household.
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+        # The model takes a 17-year-old without this entry for a student.
+        is_full_time_student: false
+        child_support_received: 3_600
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # 18 from July: six months at $994 - ($300 x 2/3 - $20) = $814 and six at
+    # $994 - ($300 - $20) = $714. $814 x 6 + $714 x 6 = $9,168
+    ssi: [0, 9_168]
+    ssi_child_support_exclusion: [0, 600]
+
+- name: The exclusion ends at 18 when nobody enters whether the child is a student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        # The other parent, who isn't in the household.
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # The model takes a 17-year-old without a school entry for a student. That
+    # guess doesn't carry the exclusion past 18, so the result is that of the
+    # case above: $814 x 6 + $714 x 6 = $9,168. A student is due $814 x 12 =
+    # $9,768.
+    ssi: [0, 9_168]
+    ssi_child_support_exclusion: [0, 600]
+
+- name: The exclusion applies in 2020 too
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # $783 - ($300 x 2/3 - $20) = $603. $603 x 12 = $7,236
+    ssi: [0, 7_236]

@@ -12,7 +12,7 @@ class fl_tca_payment_standard(Variable):
     definition_period = MONTH
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
-        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-4-220",
+        "https://ffic.myflfamilies.com/manual/2400.pdf#page=29",
     )
     defined_for = StateCode.FL
 

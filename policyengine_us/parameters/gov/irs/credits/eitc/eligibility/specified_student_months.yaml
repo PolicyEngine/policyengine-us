@@ -1,0 +1,13 @@
+description: The US treats a person as a specified student under the 2021 childless EITC age test after this many calendar months as an eligible student.
+values:
+  2021-01-01: 5
+  2022-01-01: null
+metadata:
+  unit: month
+  period: year
+  label: EITC specified student minimum months
+  reference:
+    - title: American Rescue Plan Act of 2021, section 9621(a), IRC section 32(n)(1)(C)
+      href: https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150
+    - title: 2021 IRS Publication 596, Rule 11, Specified student
+      href: https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=17

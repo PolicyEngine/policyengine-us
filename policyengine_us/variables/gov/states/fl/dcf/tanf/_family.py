@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_us.model_api import (
+    MONTHS_IN_YEAR,
     add,
     has_input_for_period,
     max_,
@@ -81,17 +82,67 @@ def payment_standard(spm_unit, period, parameters, size):
     -> rent -> housing_assistance -> hud_annual_income -> tanf.
     """
     p = parameters(period).gov.states.fl.dcf.tanf
-    shelter_costs = [
-        "pre_subsidy_rent",
-        "real_estate_taxes",
-        "homeowners_association_fees",
-        "mortgage_payments",
-        "homeowners_insurance",
-    ]
-    monthly_shelter = add(spm_unit, period, shelter_costs)
+    year = period.this_year
+    simulation = spm_unit.simulation
+
+    # Compare annual cents so prorating never rounds a positive cost
+    # down to zero or a cost above the threshold down to the threshold.
+    def cents(amount):
+        return np.rint(amount.astype(np.float64) * 100)
+
+    # DCF 2420.0339 and 2420.0342. Use gross rent unless the family
+    # reports a subsidy or tenant obligation for this specific month.
+    # The period checks prevent carryover. Other families keep the -1
+    # default, so one family's report cannot override another's rent.
+    tenant_rent = spm_unit.sum(cents(spm_unit.members("pre_subsidy_rent", year)))
+    if has_input_for_period(simulation, "fl_tca_housing_subsidy", period):
+        subsidy = spm_unit("fl_tca_housing_subsidy", period)
+        tenant_rent = where(
+            subsidy >= 0, tenant_rent - cents(subsidy) * MONTHS_IN_YEAR, tenant_rent
+        )
+    if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
+        rent = spm_unit("fl_tca_tenant_rent", period)
+        tenant_rent = where(rent >= 0, cents(rent) * MONTHS_IN_YEAR, tenant_rent)
+
+    # DCF 2420.0340. Interest is part of the mortgage payment.
+    # Tenure establishes an obligation without imputing a payment.
+    interest = spm_unit.members("home_mortgage_interest", year)
+    mortgage = max_(
+        cents(spm_unit("mortgage_payments", year)),
+        spm_unit.sum(max_(cents(interest), 0)),
+    )
+    purchased_shelter = max_(tenant_rent, 0) + mortgage
+    tenure = spm_unit.household("tenure_type", year)
+    has_mortgage = tenure == tenure.possible_values.OWNED_WITH_MORTGAGE
+
+    # Credits cannot cancel another cost or another member's taxes.
+    taxes = cents(spm_unit.members("real_estate_taxes", year))
+    dues = cents(spm_unit("homeowners_association_fees", year))
+    insurance = cents(spm_unit("homeowners_insurance", year))
+    related_housing_costs = (
+        spm_unit.sum(max_(taxes, 0)) + max_(dues, 0) + max_(insurance, 0)
+    )
+    annual_shelter = where(
+        (purchased_shelter > 0) | has_mortgage,
+        purchased_shelter + related_housing_costs,
+        0,
+    )
+
+    # Cap the size at max in parameter table
     capped_size = min_(size, p.max_family_size)
-    zero_shelter = monthly_shelter == 0
-    low_shelter = (monthly_shelter > 0) & (monthly_shelter <= p.shelter_cost_threshold)
+
+    # Determine payment standard based on shelter tier
+    threshold = np.floor(p.shelter_cost_threshold * MONTHS_IN_YEAR * 100)
+    shelter_status = spm_unit("fl_tca_shelter_status", period)
+    statuses = shelter_status.possible_values
+    housed = where(
+        shelter_status == statuses.UNSPECIFIED,
+        ~spm_unit.household("is_homeless", year),
+        shelter_status == statuses.HOUSED,
+    )
+    zero_shelter = housed & (annual_shelter == 0)
+    low_shelter = housed & (annual_shelter > 0) & (annual_shelter <= threshold)
+
     return select(
         [zero_shelter, low_shelter],
         [
