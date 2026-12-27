@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility.ok_ccs_certified_assets import (
-    certifications,
+from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
+    income_test_waived,
+    meets_nonincome_tests,
 )
 
 
@@ -25,39 +26,7 @@ class ok_ccs_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Use the federal ceiling's history, including before the FFY 2022 plan.
-        within_asset_limit = spm_unit("is_ccdf_asset_eligible", period.this_year)
-        for month, certified_assets in certifications(spm_unit, period):
-            asset_limit = parameters.gov.hhs.ccdf.asset_limit(month.start)
-            within_asset_limit = where(
-                certified_assets >= 0,
-                certified_assets <= asset_limit,
-                within_asset_limit,
-            )
-
-        person = spm_unit.members
-        eligible_child = person("ok_ccs_eligible_child", period)
-        exemption = person("ok_ccs_financial_exemption", period)
-        exemption_type = exemption.possible_values
-        income_and_asset_exempt = spm_unit.any(
-            eligible_child
-            & (
-                person("is_in_foster_care", period)
-                | (exemption == exemption_type.ADOPTED_FROM_FOSTER_CARE)
-                | (exemption == exemption_type.NONPARENT_CARETAKER)
-            )
-        )
-        asset_waiver = spm_unit.any(
-            eligible_child
-            & (exemption == exemption_type.PROTECTIVE_SERVICES_ASSET_WAIVER)
-        )
-
-        predetermined = spm_unit("ok_ccs_predetermined_eligible", period)
         income_eligible = spm_unit("ok_ccs_income_eligible", period)
-        activity_eligible = spm_unit("ok_ccs_activity_eligible", period)
-        return (
-            spm_unit.any(eligible_child)
-            & activity_eligible
-            & (predetermined | income_eligible | income_and_asset_exempt)
-            & (within_asset_limit | income_and_asset_exempt | asset_waiver)
+        return meets_nonincome_tests(spm_unit, period, parameters) & (
+            income_eligible | income_test_waived(spm_unit, period)
         )

@@ -472,3 +472,86 @@
     # $12,000 is above the $9,950 individual limit; the $14,910 couple limit
     # applies only to a married person.
     msp_asset_eligible: [false, true, true]
+
+- name: Texas applicant exceeds the 2026 limit.
+  period: 2026-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_200
+  output:
+    # 10,200 > 9,950
+    msp_asset_eligible: false
+
+- name: Texas applicant qualifies under the 2027 limit.
+  period: 2027-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_200
+  output:
+    # 10,200 < 10,320
+    msp_asset_eligible: true
+
+- name: Individual at the federal limit.
+  period: 2027-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_320
+  output:
+    # 10,320 = 10,320
+    msp_asset_eligible: true
+
+- name: Individual one dollar over the federal limit.
+  period: 2027-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_321
+  output:
+    # 10,320 + 1 = 10,321
+    msp_asset_eligible: false
+
+- name: Minnesota uses the higher federal limit.
+  period: 2027-01
+  input:
+    state_code: MN
+    ssi_countable_resources: 10_200
+  output:
+    # 10,000 < 10,200 < 10,320
+    msp_asset_eligible: true
+
+- name: Couple at the federal limit.
+  period: 2027-01
+  input:
+    people:
+      first:
+        ssi_countable_resources: 8_000
+      second:
+        ssi_countable_resources: 7_470
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 8,000 + 7,470 = 15,470
+    msp_asset_eligible: [true, true]
+
+- name: Couple one dollar over the federal limit.
+  period: 2027-01
+  input:
+    people:
+      first:
+        ssi_countable_resources: 8_000
+      second:
+        ssi_countable_resources: 7_471
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 8,000 + 7,471 = 15,471 > 15,470
+    msp_asset_eligible: [false, false]

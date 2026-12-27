@@ -199,3 +199,123 @@
     ssi: [994, 0]
     # person1's own sources are $0; deemed spouse income is not one of them: $20.
     wy_ssp: [20, 0]
+
+- name: Case 14, recurring cash lottery winnings prevent supplement eligibility.
+  period: 2026-07
+  input:
+    state_code:
+      2026: WY
+    age:
+      2026: 65
+    gambling_winnings:
+      2026: 120
+  output:
+    # The federal SSI model omits prizes from unearned income.
+    # Modeled federal SSI is $994 - $0 = $994.
+    ssi: 994
+    # $10 of other income in July fails the sole-income test, so SSP is $0.
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: Case 15, wages within the SSI exclusion prevent supplement eligibility.
+  period: 2026-01
+  input:
+    state_code:
+      2026: WY
+    age:
+      2026: 65
+    employment_income:
+      2026: 12
+  output:
+    # $12 / 12 = $1 a month. The $20 SSI general exclusion leaves
+    # $0 countable income, so federal SSI is $994 - $0 = $994.
+    ssi: 994
+    # $1 of other income in January fails the sole-income test, so SSP is $0.
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: Recurring lottery winnings prevent eligibility in June 2021.
+  period: 2021-06
+  input:
+    state_code:
+      2021: WY
+    age:
+      2021: 65
+    gambling_winnings:
+      2021: 120
+  output:
+    # $120 / 12 = $10 of other income in June, so SSP is $0.
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: A July-only cash prize affects only July eligibility.
+  period: 2026-07
+  input:
+    state_code:
+      2026: WY
+    age:
+      2026: 65
+    wy_ssp_monthly_gambling_winnings:
+      2026-07: 120
+  output:
+    # June and August each have $0 of other income and pay $20.
+    # July has $120 of other income and pays $0.
+    wy_ssp_eligible:
+      2026-06: true
+      2026-07: false
+      2026-08: true
+    wy_ssp:
+      2026-06: 20
+      2026-07: 0
+      2026-08: 20
+
+- name: Required legal fees and payer-designated medical amounts reduce lottery income.
+  period: 2026-07
+  input:
+    state_code:
+      2026: WY
+    age:
+      2026: 65
+    gambling_winnings:
+      2026: 120
+    wy_ssp_gambling_winnings_deductions:
+      2026-06: 10  # Required legal fees.
+      2026-07: 10  # Payer-designated medical amount.
+  output:
+    # $120 / 12 = $10 per month. $10 - $10 = $0 in June and July.
+    # August has no deduction, so $10 - $0 = $10 and SSP is $0.
+    wy_ssp_countable_gambling_winnings:
+      2026-06: 0
+      2026-07: 0
+      2026-08: 10
+    wy_ssp_eligible:
+      2026-06: true
+      2026-07: true
+      2026-08: false
+    wy_ssp:
+      2026-06: 20
+      2026-07: 20
+      2026-08: 0
+
+- name: A reported prize is counted once when it is included in annual winnings.
+  period: 2026-07
+  input:
+    state_code:
+      2026: WY
+    age:
+      2026: 65
+    gambling_winnings:
+      2026: 120
+    wy_ssp_monthly_gambling_winnings:
+      2026-07: 120
+  output:
+    # The July prize accounts for all $120 of the full-year winnings.
+    # June and August have $0 and pay $20. July has $120 and pays $0.
+    wy_ssp_countable_gambling_winnings:
+      2026-06: 0
+      2026-07: 120
+      2026-08: 0
+    wy_ssp:
+      2026-06: 20
+      2026-07: 0
+      2026-08: 20

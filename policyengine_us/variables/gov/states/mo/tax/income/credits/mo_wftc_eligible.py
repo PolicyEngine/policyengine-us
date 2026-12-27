@@ -13,7 +13,8 @@ class mo_wftc_eligible(Variable):
     )
     defined_for = StateCode.MO
 
-    def formula(tax_unit, period, parameters):
+    # RSMo 143.177.3(1): "Beginning with the 2023 calendar year".
+    def formula_2023(tax_unit, period, parameters):
         p = parameters(period).gov.states.mo.tax.income.credits.wftc
         # RSMo 143.177.2 defines an eligible taxpayer as one allowed a
         # federal earned income tax credit; Form MO-WFTC Line 1 stops

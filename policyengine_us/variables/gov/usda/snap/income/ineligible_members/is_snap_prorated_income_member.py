@@ -40,8 +40,15 @@ class is_snap_prorated_income_member(Variable):
         counts_all_battered_or_trafficking = np.isin(
             state, p.count_all_battered_and_trafficking_income_states
         )
-        full_count_alien = (discretion_alien & counts_all) | (
-            battered_or_trafficking_alien & counts_all_battered_or_trafficking
+        # Some states' full counts reach undocumented members only.
+        undocumented_alien = discretion_alien & (status == "UNDOCUMENTED")
+        counts_all_undocumented_only = np.isin(
+            state, p.count_all_undocumented_only_income_states
+        )
+        full_count_alien = (
+            (discretion_alien & counts_all)
+            | (undocumented_alien & counts_all_undocumented_only)
+            | (battered_or_trafficking_alien & counts_all_battered_or_trafficking)
         )
         prorated_alien = immigration_ineligible & ~student & ~full_count_alien
         # ABAWD time-limit ineligible members are prorated under
