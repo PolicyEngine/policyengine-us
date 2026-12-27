@@ -22,3 +22,53 @@
   output:
     # (24,000 - 6,000) / 12 and 24,000 / 12.
     medicaid_ltss_gross_earned_income: [1_500, 2_000]
+
+- name: Case 2, the checks that rebuild annual earned income leave out the same amounts as gross earned income.
+  # Counting the shareholders' premiums or the employee's health savings account
+  # contributions would flip each check.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ok_shareholder:
+        employment_income: {2026: 54_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 4_000
+      ok_employee:
+        employment_income: {2026: 54_000}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 4_000
+      ia_shareholder:
+        employment_income: {2026: 144_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tx_shareholder:
+        employment_income: {2026: 72_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      tx_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+    marital_units:
+      ok_1: {members: [ok_shareholder]}
+      ok_2: {members: [ok_employee]}
+      ia: {members: [ia_shareholder]}
+      tx: {members: [tx_shareholder, tx_spouse]}
+    households:
+      ok_1: {members: [ok_shareholder], state_code: {2026: OK}}
+      ok_2: {members: [ok_employee], state_code: {2026: OK}}
+      ia: {members: [ia_shareholder], state_code: {2026: IA}}
+      tx: {members: [tx_shareholder, tx_spouse], state_code: {2026: TX}}
+  output:
+    # 48,000 / 12, 48,000 / 12, 138,000 / 12 and 66,000 / 12.
+    medicaid_ltss_gross_earned_income: [4_000, 4_000, 11_500, 5_500, 0]
+    # The 4,000 deposit is all of the month's income. It would be part of 4,500.
+    ok_medicaid_ltss_income_trust_invalid: [false, false, false, false, false]
+    # The ceiling is 11,713.75. 144,000 / 12 is 12,000.
+    ia_medicaid_ltss_mait_invalid: [false, false, false, false, false]
+    # The couple limit is 2 x 3 x 994 = 5,964. 72,000 / 12 is 6,000. The model
+    # rebuilds a Texas couple's income here only alongside an Oklahoma household.
+    medicaid_ltss_assistance_unit_size: [1, 1, 1, 2, 2]

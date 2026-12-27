@@ -318,3 +318,22 @@
     itemized_medical_expenses: 0
     # 32,000 - 2,260.728 - 20,930.
     adjusted_gross_income: 8_809.272
+
+- name: Case 17, an S corporation shareholder whose wages exceed the premiums deducts them once and in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    is_self_employed: true
+    # Box 1 is 60,000, of which 10,000 is premiums the corporation pays.
+    employment_income: 60_000
+    s_corp_shareholder_medicare_wages: 50_000
+    s_corp_shareholder_health_insurance_premiums: 10_000
+    health_insurance_premiums: 10_000
+  output:
+    # Form 7206: line 3 is 10,000; line 13 is line 11, 50,000.
+    self_employed_health_insurance_ald_person: 10_000
+    irs_employment_income: 60_000
+    # 60,000 - 10,000.
+    adjusted_gross_income: 50_000
+    # 60,000 - 10,000.
+    payroll_tax_gross_wages: 50_000

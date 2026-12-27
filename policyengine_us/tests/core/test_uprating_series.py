@@ -87,7 +87,8 @@ EXPECTED = {
     "other_health_insurance_premiums": ESI,
     # Premiums for plans bought directly.
     "health_insurance_premiums": DIRECT_PURCHASE,
-    # The part of those premiums that an S corporation pays.
+    # The part of those premiums that an S corporation pays, plus any long-term
+    # care insurance premiums it pays.
     "s_corp_shareholder_health_insurance_premiums": DIRECT_PURCHASE,
     # Long-term care insurance premiums, whose deductible limits follow
     # medical care prices.

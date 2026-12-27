@@ -333,10 +333,16 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                         )
                     if "employment_income" in earned_sources:
                         wages_64 = np.maximum(_exact_ann_64("employment_income"), 0.0)
-                        pretax_64 = np.maximum(
-                            _exact_ann_64("pre_tax_health_insurance_premiums"), 0.0
-                        )
-                        e_tot = e_tot - np.minimum(wages_64, pretax_64)
+                        # The list medicaid_ltss_gross_earned_income subtracts,
+                        # so this annual total agrees with it.
+                        pretax_sources = parameters(
+                            year
+                        ).gov.irs.gross_income.fica_pre_tax_contributions
+                        pretax_64 = np.zeros_like(earned_64, dtype=np.float64)
+                        for src in pretax_sources:
+                            if src in tbs_vars:
+                                pretax_64 = pretax_64 + _exact_ann_64(src)
+                        e_tot = e_tot - np.minimum(wages_64, np.maximum(pretax_64, 0.0))
                     ann_e = np.maximum(e_tot, 0.0)
             ann_u = np.zeros_like(unearned_64, dtype=np.float64)
             if np.any(use_ann_u):

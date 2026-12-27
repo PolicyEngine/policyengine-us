@@ -347,11 +347,16 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                     _raw_e_sum = _raw_e_sum + _v
                 if "employment_income" in _e_sources:
                     _w = np.maximum(_exact_annual_64_local("employment_income"), 0.0)
-                    _pt = np.maximum(
-                        _exact_annual_64_local("pre_tax_health_insurance_premiums"),
-                        0.0,
-                    )
-                    _raw_e_sum = _raw_e_sum - np.minimum(_w, _pt)
+                    # The list medicaid_ltss_gross_earned_income subtracts, so
+                    # this annual total agrees with it.
+                    _pt_sources = parameters(
+                        year
+                    ).gov.irs.gross_income.fica_pre_tax_contributions
+                    _pt = np.zeros_like(_g_e, dtype=np.float64)
+                    for _src in _pt_sources:
+                        if _src in tbs_vars:
+                            _pt = _pt + _exact_annual_64_local(_src)
+                    _raw_e_sum = _raw_e_sum - np.minimum(_w, np.maximum(_pt, 0.0))
                 _ssi_e_ov = not _var_is_unmod_for_period("ssi_earned_income", year)
                 if _all_e_vars or _ssi_e_ov:
                     try:

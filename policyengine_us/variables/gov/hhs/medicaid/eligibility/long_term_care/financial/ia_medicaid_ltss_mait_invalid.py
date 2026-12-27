@@ -196,10 +196,16 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                         )
                 if "employment_income" in earned_sources:
                     wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
-                    pretax = np.maximum(
-                        _exact_annual_64("pre_tax_health_insurance_premiums"), 0.0
-                    )
-                    annual_e = annual_e - np.minimum(wages, pretax)
+                    # The list medicaid_ltss_gross_earned_income subtracts, so
+                    # this annual total agrees with it.
+                    pretax_sources = parameters(
+                        year
+                    ).gov.irs.gross_income.fica_pre_tax_contributions
+                    pretax = np.zeros_like(gross_e, dtype=np.float64)
+                    for src in pretax_sources:
+                        if src in tbs_vars:
+                            pretax = pretax + _exact_annual_64(src)
+                    annual_e = annual_e - np.minimum(wages, np.maximum(pretax, 0.0))
             gross_e = where(
                 used_annual_e,
                 np.maximum(annual_e / float(MONTHS_IN_YEAR), 0.0),

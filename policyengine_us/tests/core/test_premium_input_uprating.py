@@ -20,7 +20,9 @@ it:
   them, the direct purchase premium per enrollee (individually bought plans,
   Marketplace plans and Medigap).
   ``s_corp_shareholder_health_insurance_premiums`` holds the part of those
-  same dollars that an S corporation pays, so it follows the same series.
+  same dollars that an S corporation pays, so it follows the same series. It
+  can also hold long-term care insurance premiums, which one input can't grow
+  separately.
 - ``long_term_health_insurance_premiums``: no dataset fills it, and CMS's
   health expenditure projections have no long-term care insurance premium
   series. 26 U.S.C. 213(d)(10)(B) indexes the deductible limits on these

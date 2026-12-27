@@ -1,0 +1,1 @@
+Fixed the Oklahoma and Iowa Medicaid income trust checks, and the Texas couple budget when Oklahoma households are in the same simulation, to leave out health savings account payroll contributions and every other amount outside FICA wages, as Medicaid long-term care gross earned income does.

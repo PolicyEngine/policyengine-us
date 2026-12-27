@@ -176,3 +176,32 @@
     md_famli_taxable_wages: 50_000
     # Half of 0.9% x 50,000.
     md_employee_famli_contribution: 225
+
+- name: Case 9, when a Maryland employer pays the employee's FAMLI contribution, box 1 wages fall only by the fall in that contribution.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      shareholder:
+        employment_income: 60_000
+        s_corp_shareholder_health_insurance_premiums: 10_000
+        employer_state_payroll_premium_deduction_share: 0
+      employee:
+        employment_income: 60_000
+        employer_state_payroll_premium_deduction_share: 0
+    households:
+      household_1:
+        members: [shareholder]
+        state_code: MD
+      household_2:
+        members: [employee]
+        state_code: MD
+  output:
+    # The premiums stay in box 1. Half of 0.9% x 50,000 and of 0.9% x 60,000 is
+    # the contribution that the employer pays, which is wages too (Rev. Rul.
+    # 2025-4).
+    md_famli_employer_pickup: [225, 270]
+    # 60,000 + 225 and 60,000 + 270.
+    irs_employment_income: [60_225, 60_270]
+    # 50,000 + 225 and 60,000 + 270.
+    payroll_tax_gross_wages: [50_225, 60_270]

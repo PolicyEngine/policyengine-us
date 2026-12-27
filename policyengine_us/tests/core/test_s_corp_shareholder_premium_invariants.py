@@ -8,7 +8,10 @@ twins: each drawn worker enters one vectorized simulation without the premiums
 and again with them, alone in a tax unit and a household. For every worker:
 
 1. Box 1: employment income, income tax wages and adjusted gross income are the
-   same for both twins.
+   same for both twins, and income tax wages equal pay less pre-tax
+   contributions. Maryland isn't drawn: an employer there who pays the
+   employee's FAMLI contribution adds it to box 1, and it falls with payroll tax
+   wages. The YAML file has that case.
 2. Payroll tax wages: the twin with premiums has the other twin's wages less the
    premiums, floored at zero.
 3. Reference: Social Security, Medicare and Additional Medicare tax, federal
@@ -29,9 +32,11 @@ from policyengine_us import Simulation
 from policyengine_us.system import system
 
 YEAR = 2026
-# Outputs are float32, whose spacing exceeds a cent above $131,072.
+# Outputs are float32, whose spacing exceeds a cent above $131,072. The absolute
+# part is small enough to see a cap or threshold that is off by a dollar: 0.4%
+# of a dollar is the smallest such change.
 RTOL = 1e-6
-TOLERANCE = 0.01
+TOLERANCE = 0.001
 
 # Contribution and benefit base, https://www.ssa.gov/oact/cola/cbb.html.
 WAGE_BASE = 184_500
@@ -118,7 +123,8 @@ def _check(drawn):
 
     # 3. Reference.
     gross = np.array([float(w["wages"]) for w in drawn] * 2)
-    excluded = np.array([float(w["pre_tax"]) for w in drawn] * 2)
+    pre_tax_contributions = np.array([float(w["pre_tax"]) for w in drawn] * 2)
+    excluded = pre_tax_contributions.copy()
     excluded[n:] += shareholder_premiums
     base = np.maximum(gross - excluded, 0)
     capped = np.minimum(base, WAGE_BASE)
@@ -127,6 +133,7 @@ def _check(drawn):
     )
     state = np.array([w["state"] for w in drawn] * 2)
     expected = {
+        "irs_employment_income": np.maximum(gross - pre_tax_contributions, 0),
         "payroll_tax_gross_wages": base,
         "employee_social_security_tax": SOCIAL_SECURITY_RATE * capped,
         "employer_social_security_tax": SOCIAL_SECURITY_RATE * capped,
@@ -164,7 +171,8 @@ def test_premiums_leave_payroll_tax_wages_and_stay_in_box_1(drawn):
 
 def test_premiums_at_each_cap_and_threshold_in_every_state():
     """Fixed workers: every state with premiums that cross the wage base and the
-    Additional Medicare Tax threshold, equal wages, and exceed them."""
+    Additional Medicare Tax threshold, stop a dollar above each, equal wages, and
+    exceed them."""
     _check(
         [
             {"state": state, "wages": wage, "premiums": premium, "pre_tax": pre_tax}
@@ -173,6 +181,8 @@ def test_premiums_at_each_cap_and_threshold_in_every_state():
                 (22_000, 12_000, 0),
                 (190_000, 10_000, 0),
                 (210_000, 15_000, 3_000),
+                (184_502, 1, 0),
+                (200_002, 1, 0),
                 (10_000, 10_000, 0),
                 (5_000, 8_000, 1_000),
                 (0, 6_000, 0),
