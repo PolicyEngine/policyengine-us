@@ -55,3 +55,36 @@
   output:
     # Formula A lines 23 and 24 apply only to the dependent student.
     pell_grant_dependent_other_allowances: [0, 1_830]
+
+- name: Case 4, a dependent student's entered income tax is in whole dollars with the second preceding tax year.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_parent:
+        age: {2023: 43, 2025: 45}
+        is_tax_unit_dependent: {2023: false, 2025: false}
+      first_student:
+        age: {2023: 17, 2025: 19}
+        is_tax_unit_dependent: {2023: true, 2025: true}
+        employment_income: {2023: 20_010, 2025: 20_010}
+        pell_grant_dependent_income_tax_paid: 300.40
+      second_parent:
+        age: {2023: 43, 2025: 45}
+        is_tax_unit_dependent: {2023: false, 2025: false}
+      second_student:
+        age: {2023: 17, 2025: 19}
+        is_tax_unit_dependent: {2023: true, 2025: true}
+        employment_income: {2023: 20_010, 2025: 20_010}
+        pell_grant_dependent_income_tax_paid: 300.40
+    tax_units:
+      first_unit:
+        members: [first_parent, first_student]
+        pell_grant_uses_second_preceding_tax_year: true
+      second_unit:
+        members: [second_parent, second_student]
+        pell_grant_uses_second_preceding_tax_year: false
+  output:
+    # 20,010 x 1.45% = 290.145, so 290. 20,010 x 6.2% = 1,240.62, so 1,241.
+    # 300 + 1,531. Without that year: 300.40 + 20,010 x 7.65%.
+    pell_grant_dependent_other_allowances: [0, 1_831, 0, 1_831.165]
