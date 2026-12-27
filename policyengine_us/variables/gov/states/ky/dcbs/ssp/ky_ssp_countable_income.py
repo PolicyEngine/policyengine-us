@@ -128,14 +128,20 @@ def _ky_ssp_federal_ssi(person, period, parameters):
     alone = benefit(p.amount.individual, earned, unearned)
     # Someone who doesn't take up SSI is an ineligible spouse. 20 CFR 416.1163(d)
     # and (e)(2) deem their income, without in-kind support (416.1161(a)(11)).
+    # 20 CFR 416.1163(b): allocate income to children before the comparison
+    # in (d), using the spouse's unearned income first.
+    allocation = person("ssi_spousal_deeming_child_allocations", period)
+    spouse_unearned = max_(own_unearned[partner] - allocation, 0)
+    remaining = max_(allocation - own_unearned[partner], 0)
+    spouse_earned = max_(earned[partner] - remaining, 0)
     beside_ineligible = where(
-        (earned + own_unearned)[partner] > p.amount.couple - p.amount.individual,
+        spouse_earned + spouse_unearned > p.amount.couple - p.amount.individual,
         min_(
             alone,
             benefit(
                 p.amount.couple,
-                earned + earned[partner],
-                unearned + own_unearned[partner],
+                earned + spouse_earned,
+                unearned + spouse_unearned,
             ),
         ),
         alone,

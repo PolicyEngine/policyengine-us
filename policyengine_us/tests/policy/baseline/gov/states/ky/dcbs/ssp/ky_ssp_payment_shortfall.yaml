@@ -1171,10 +1171,9 @@
     households:
       home: {members: [a, b, child], state_code: KY}
   output:
-    # The deducted SSI is $1,491 - ($900 - $20) = $611: $1,552 - $900 - $611.
-    # It leaves out 20 CFR 416.1163(b), which first takes $497 off the spouse's
-    # $900 for the child. By law SSI is then $994, and no payment is left.
-    ky_ssp: [41, 0, 0]
+    # 20 CFR 416.1163(b), (d)(1): $900 - $497 = $403 <= $497, so SSI is
+    # $994. MS 2400 A counts both incomes: max($1,552 - $900 - $994, 0) = $0.
+    ky_ssp: [0, 0, 0]
 
 - name: A child beside a spouse who doesn't take up SSI, with the SSI amount entered
   period: 2026-01
@@ -1297,3 +1296,75 @@
     # Second: neither would get SSI on their own income. $1,610 - $3,100 / 2.
     ssi: [0, 0, 0, 0]
     ky_ssp: [0, 0, 60, 60]
+
+- name: Community integration with one or three children in unrelated households
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CIS}
+      b: {age: 70, social_security: 15_030, takes_up_ssi_if_eligible: false}
+      c: {age: 10}
+      d: {age: 70, ky_ssp_category: CIS}
+      e: {age: 70, social_security: 23_856, takes_up_ssi_if_eligible: false}
+      f: {age: 10}
+      g: {age: 8}
+      h: {age: 6}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f, g, h]}
+    households:
+      first: {members: [a, b, c], state_code: KY}
+      second: {members: [d, e, f, g, h], state_code: KY}
+  output:
+    # 20 CFR 416.1163(b), (d) and MS 2400 G after the first month.
+    # $1,252.50 - $497 = $755.50. SSI = $1,491 - ($755.50 - $20)
+    # = $755.50, leaving $1,514 - $755.50 = $758.50.
+    # $1,988 - 3 x $497 = $497, so no deeming. $1,514 - $994 = $520.
+    ky_ssp: [758.50, 0, 0, 520, 0, 0, 0, 0]
+
+- name: Child allocations with both spouses in community integration or one receiving caretaker services
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CIS}
+      b: {age: 70, ky_ssp_category: CIS, social_security: 15_030, takes_up_ssi_if_eligible: false}
+      c: {age: 10}
+      d: {age: 70, ky_ssp_category: CIS}
+      e: {age: 70, ky_ssp_category: CARETAKER, social_security: 2_400, employment_income: 25_200, takes_up_ssi_if_eligible: false}
+      f: {age: 10}
+      g: {age: 70, ky_ssp_category: CARETAKER}
+      h: {age: 70, ky_ssp_category: CIS, social_security: 10_800, takes_up_ssi_if_eligible: false}
+      i: {age: 10}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: KY}
+      second: {members: [d, e, f], state_code: KY}
+      third: {members: [g, h, i], state_code: KY}
+  output:
+    # MS 2400 C: as above for a. For b, $1,514 - $1,252.50 = $261.50.
+    # 20 CFR 416.1163(b): $497 uses $200 of Social Security then $297
+    # of wages. SSI = $1,491 - ($2,100 - $297 - $20 - $65) / 2 = $632.
+    # G gives d $1,514 - $632. A leaves e nothing after $632 + $200
+    # + ($2,100 - $65) / 2 exceeds $1,552.
+    # For g, $900 - $497 <= $497. $994 + $900 exceeds $1,552.
+    # For h, $1,514 - $900 = $614.
+    ky_ssp: [758.50, 261.50, 0, 882, 0, 0, 0, 614, 0]
