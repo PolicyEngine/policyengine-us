@@ -11,10 +11,10 @@ class mn_mfip_rent_subsidy_exempt(Variable):
         "assistance grant, if a member is aged 60 or older, or a caregiver is "
         "incapable of self-care or meets the SSI disability criteria. The law also "
         "exempts a caregiver with another certified incapacity that severely "
-        "limits work, or one who is needed at home to care for somebody. These "
-        "have no other input: enter this variable for such a family. The "
-        "exemption for a parent on SSI isn't here, because the rule never applies "
-        "in the model to a family with an SSI recipient."
+        "limits work, or one who is needed at home to care for somebody. Only "
+        "mn_mfip_reported_rent_subsidy_exemption shows these, and it decides where "
+        "it is entered. The exemption for a parent on SSI isn't here, because the "
+        "rule never applies in the model to a family with an SSI recipient."
     )
     definition_period = YEAR
     reference = "https://www.revisor.mn.gov/statutes/cite/142G.31#stat.142G.31.6"
@@ -28,4 +28,9 @@ class mn_mfip_rent_subsidy_exempt(Variable):
             "meets_ssi_disability_criteria", period
         )
         caregiver = is_caregiver(spm_unit, period, parameters)
-        return spm_unit.any(elderly | (caregiver & incapacitated))
+        shown = spm_unit.any(elderly | (caregiver & incapacitated))
+        reported = spm_unit("mn_mfip_reported_rent_subsidy_exemption", period)
+        exemption = reported.possible_values
+        return where(
+            reported == exemption.NOT_STATED, shown, reported == exemption.EXEMPT
+        )

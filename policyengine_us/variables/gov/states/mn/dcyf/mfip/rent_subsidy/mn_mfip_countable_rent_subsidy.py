@@ -13,7 +13,8 @@ class mn_mfip_countable_rent_subsidy(Variable):
         "against the cash part of the grant: $50 a month, or the whole subsidy if "
         "it is less. It counts only where the snap variable holds the food part "
         "of the family's grant. Without the food part the family already gets "
-        "less than the law gives."
+        "less than the law gives. It doesn't count either until an entry shows "
+        "whether the family is exempt (mn_mfip_rent_subsidy_unclear)."
     )
     unit = USD
     definition_period = MONTH

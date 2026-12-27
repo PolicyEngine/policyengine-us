@@ -9,7 +9,7 @@ class mn_mfip_has_rent_subsidy(Variable):
         "An entered voucher or public housing, or housing assistance that the "
         "model itself gives the family. The model takes it as paid by the federal "
         "housing department. MFIP doesn't count a subsidy that isn't: enter "
-        "mn_mfip_rent_subsidy_exempt for a family with one."
+        "mn_mfip_reported_rent_subsidy_exemption as EXEMPT for a family with one."
     )
     definition_period = YEAR
     reference = (

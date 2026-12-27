@@ -1,5 +1,6 @@
 # Minn. Stat. 142G.31, subd. 6: $50 of a federal rent subsidy counts as unearned
-# income "to the cash portion of the MFIP grant", or all of a smaller subsidy.
+# income "to the cash portion of the MFIP grant", or all of a smaller subsidy. The
+# rule needs an entry that the family isn't exempt.
 
 # October 2026 standards for three people: $799 cash and $671 food, and $778 cash
 # until September. a: a voucher. b: public housing. c: no subsidy. The year's tanf
@@ -24,8 +25,8 @@
       tb: {members: [b1, b2, b3]}
       tc: {members: [c1, c2, c3]}
     spm_units:
-      a: {members: [a1, a2, a3], receives_housing_assistance: true}
-      b: {members: [b1, b2, b3]}
+      a: {members: [a1, a2, a3], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2, b3], mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
       c: {members: [c1, c2, c3]}
     households:
       ha: {members: [a1, a2, a3], state_code: MN}
@@ -50,7 +51,7 @@
     tax_units:
       tax_unit: {members: [parent, child1, child2]}
     spm_units:
-      spm_unit: {members: [parent, child1, child2], housing_assistance: 240}
+      spm_unit: {members: [parent, child1, child2], housing_assistance: 240, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
     households:
       household: {members: [parent, child1, child2], state_code: MN}
   output:
@@ -80,9 +81,9 @@
       tb: {members: [b1, b2]}
       tc: {members: [c1, c2]}
     spm_units:
-      a: {members: [a1, a2], receives_housing_assistance: true, takes_up_tanf_if_eligible: true}
-      b: {members: [b1, b2], receives_housing_assistance: true, takes_up_tanf_if_eligible: true}
-      c: {members: [c1, c2], receives_housing_assistance: true, takes_up_tanf_if_eligible: false}
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT, takes_up_tanf_if_eligible: true}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT, takes_up_tanf_if_eligible: true}
+      c: {members: [c1, c2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT, takes_up_tanf_if_eligible: false}
     households:
       ha: {members: [a1, a2], state_code: MN}
       hb: {members: [b1, b2], state_code: MN}
@@ -111,9 +112,9 @@
       tb: {members: [b1, b2]}
       tc: {members: [c1, c2]}
     spm_units:
-      a: {members: [a1, a2], receives_housing_assistance: true, takes_up_snap_if_eligible: false}
-      b: {members: [b1, b2], receives_housing_assistance: true, takes_up_snap_if_eligible: true}
-      c: {members: [c1, c2], receives_housing_assistance: true, takes_up_snap_if_eligible: true}
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT, takes_up_snap_if_eligible: false}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT, takes_up_snap_if_eligible: true}
+      c: {members: [c1, c2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT, takes_up_snap_if_eligible: true}
     households:
       ha: {members: [a1, a2], state_code: MN}
       hb: {members: [b1, b2], state_code: MN}
@@ -136,7 +137,7 @@
     tax_units:
       tax_unit: {members: [parent, child1, child2]}
     spm_units:
-      spm_unit: {members: [parent, child1, child2], receives_housing_assistance: true}
+      spm_unit: {members: [parent, child1, child2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
     households:
       household: {members: [parent, child1, child2], state_code: MN}
   output:
@@ -181,7 +182,7 @@
       spm_unit:
         members: [parent, child1, child2]
         receives_housing_assistance: true
-        mn_mfip_rent_subsidy_exempt: true
+        mn_mfip_reported_rent_subsidy_exemption: EXEMPT
     households:
       household: {members: [parent, child1, child2], state_code: MN}
   output:
@@ -203,7 +204,7 @@
       spm_unit:
         members: [parent, child1, child2]
         receives_housing_assistance: true
-        mn_mfip_rent_subsidy_exempt: false
+        mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT
     households:
       household: {members: [parent, child1, child2], state_code: MN}
   output:
@@ -227,8 +228,8 @@
       ta: {members: [a1, a2]}
       tb: {members: [b1, b2]}
     spm_units:
-      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_rent_subsidy_exempt: true}
-      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_rent_subsidy_exempt: false}
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: EXEMPT}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
     households:
       ha: {members: [a1, a2], state_code: MN}
       hb: {members: [b1, b2], state_code: MN}
@@ -236,3 +237,94 @@
     mn_mfip: {2026-10: [679, 629]}
     mn_mfip_housing_assistance_grant: {2026-10: [120, 0]}
     snap: {2026-10: [466, 466]}
+
+# A caregiver whose certified illness limits work is exempt too, or one who is needed
+# at home, and nobody has to be entered as disabled for that. So a voucher alone
+# doesn't settle it, and the family keeps its whole cash and regular SNAP. October:
+# $783.25 average cash - $217 = $566.25. Rent above half of it: $500 - $283.13 =
+# $216.88. 30% of $349.38 is $105, $808 - $105 = $703. The year's tanf amount is
+# 9 x $778 + 3 x $799 = $9,399.
+- name: Case 10, a voucher, and nothing says whether the family is exempt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, rent: 6_000}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2], receives_housing_assistance: true}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip_rent_subsidy_unclear: true
+    mn_mfip: {2026-09: 778, 2026-10: 799}
+    mn_mfip_housing_assistance_grant: {2026-09: 0, 2026-10: 0}
+    snap: {2026-09: 676, 2026-10: 703}
+    tanf: 9_399
+
+# a adds the housing assistance grant to the year's cash: $9,399 + 9 x $117 + 3 x $120
+# = $10,812. b loses 12 x $50: $9,399 - $600 = $8,799.
+- name: Case 11, the same family, entered as exempt and as not exempt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 35, rent: 6_000}
+      a2: {age: 5}
+      a3: {age: 7}
+      b1: {age: 35, rent: 6_000}
+      b2: {age: 5}
+      b3: {age: 7}
+    tax_units:
+      ta: {members: [a1, a2, a3]}
+      tb: {members: [b1, b2, b3]}
+    spm_units:
+      a: {members: [a1, a2, a3], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: EXEMPT}
+      b: {members: [b1, b2, b3], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+  output:
+    mn_mfip_rent_subsidy_unclear: [false, false]
+    mn_mfip: {2026-09: [778, 728], 2026-10: [799, 749]}
+    mn_mfip_housing_assistance_grant: {2026-09: [117, 0], 2026-10: [120, 0]}
+    snap: {2026-09: [652, 652], 2026-10: [671, 671]}
+    tanf: [10_812, 8_799]
+
+# Only a has the entry. b still keeps its whole cash and regular SNAP, and the age of
+# the parent in c still shows an exemption.
+- name: Case 12, one family's entry doesn't settle another family's case.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 35, rent: 6_000}
+      a2: {age: 5}
+      a3: {age: 7}
+      b1: {age: 35, rent: 6_000}
+      b2: {age: 5}
+      b3: {age: 7}
+      c1: {age: 60, rent: 6_000}
+      c2: {age: 5}
+      c3: {age: 7}
+    tax_units:
+      ta: {members: [a1, a2, a3]}
+      tb: {members: [b1, b2, b3]}
+      tc: {members: [c1, c2, c3]}
+    spm_units:
+      a: {members: [a1, a2, a3], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2, b3], receives_housing_assistance: true}
+      c: {members: [c1, c2, c3], receives_housing_assistance: true}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+      hc: {members: [c1, c2, c3], state_code: MN}
+  output:
+    mn_mfip_rent_subsidy_exempt: [false, false, true]
+    mn_mfip_rent_subsidy_unclear: [false, true, false]
+    mn_mfip: {2026-10: [749, 799, 799]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0, 120]}
+    snap: {2026-10: [671, 703, 671]}

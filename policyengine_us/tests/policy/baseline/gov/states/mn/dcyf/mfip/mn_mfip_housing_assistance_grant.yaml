@@ -53,8 +53,9 @@
 
 # A federal rent subsidy bars the grant (a voucher, public housing), unless the
 # $50 subsidy rule of 142G.31, subd. 6 exempts the family: a participant aged 60
-# or older, or a caregiver who is ill or incapacitated. e: a parent incapable of
-# self-care. A disabled child (f) or a disabled parent (g) may or may not mean an
+# or older, or a caregiver who is ill or incapacitated. a, b and d are entered as
+# not exempt. c: a parent aged 60. e: a parent incapable of self-care. A disabled
+# child (f) or a disabled parent (g) may or may not mean an
 # exemption, so these families keep $679 of cash and regular SNAP: $665.50 average
 # cash - $217 = $448.50, 30% is $135, $562 - $135 = $427. Where the rule applies, the
 # cash is $50 less.
@@ -77,10 +78,10 @@
       g1: {age: 35, is_disabled: true}
       g2: {age: 5}
     spm_units:
-      a: {members: [a1, a2], receives_housing_assistance: true}
-      b: {members: [b1, b2]}
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2], mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
       c: {members: [c1, c2], receives_housing_assistance: true}
-      d: {members: [d1, d2], receives_housing_assistance: true}
+      d: {members: [d1, d2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
       e: {members: [e1, e2], receives_housing_assistance: true}
       f: {members: [f1, f2], receives_housing_assistance: true}
       g: {members: [g1, g2], receives_housing_assistance: true}
@@ -190,10 +191,10 @@
     mn_mfip_housing_assistance_grant: {2026-10: [120, 120, 120, 120, 120]}
     snap: {2026-10: [466, 465.9992, 466, 466, 466]}
 
-# The same families with a voucher and $600 less of pension a year. They don't get the
-# grant, and $50 a month of the voucher counts against their cash. Without cash they
-# get SNAP, $562, because it is more than $466 of MFIP food. Less than a cent isn't
-# cash.
+# The same families with a voucher, entered as not exempt, and $600 less of pension a
+# year. They don't get the grant, and $50 a month of the voucher counts against their
+# cash. Without cash they get SNAP, $562, because it is more than $466 of MFIP food.
+# Less than a cent isn't cash.
 - name: Case 7, less than a cent a month isn't MFIP cash.
   period: 2026
   absolute_error_margin: 0.002
@@ -216,11 +217,11 @@
       td: {members: [d1, d2]}
       te: {members: [e1, e2]}
     spm_units:
-      a: {members: [a1, a2], receives_housing_assistance: true}
-      b: {members: [b1, b2], receives_housing_assistance: true}
-      c: {members: [c1, c2], receives_housing_assistance: true}
-      d: {members: [d1, d2], receives_housing_assistance: true}
-      e: {members: [e1, e2], receives_housing_assistance: true}
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      c: {members: [c1, c2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      d: {members: [d1, d2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      e: {members: [e1, e2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
     households:
       ha: {members: [a1, a2], state_code: MN}
       hb: {members: [b1, b2], state_code: MN}
@@ -287,8 +288,8 @@
     tanf: 9_336
 
 # The model gives housing assistance to a renter it finds eligible, unless the
-# family is entered as not taking it up. A family that is entered as taking it up gets
-# no grant, and $50 of the aid counts against its $679 of cash.
+# family is entered as not taking it up. A family that takes it up and is entered as
+# not exempt gets no grant, and $50 of the aid counts against its $679 of cash.
 - name: Case 10, housing assistance that the model calculates also bars the grant.
   period: 2026
   input:
@@ -298,7 +299,7 @@
       b1: {age: 35, pre_subsidy_rent: 12_000}
       b2: {age: 5}
     spm_units:
-      a: {members: [a1, a2], takes_up_housing_assistance_if_eligible: true}
+      a: {members: [a1, a2], takes_up_housing_assistance_if_eligible: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
       b: {members: [b1, b2], takes_up_housing_assistance_if_eligible: false}
     households:
       ha: {members: [a1, a2], state_code: MN, ami: 130_000, pha_payment_standard: 18_000}
@@ -311,7 +312,7 @@
 # Nothing is entered about a rent subsidy here, and the model gives family a housing
 # assistance only because take-up defaults to true. That doesn't show a subsidy, so a
 # keeps its whole cash and regular SNAP, without the grant. b is the same family
-# entered with a voucher.
+# entered with a voucher and as not exempt.
 - name: Case 11, housing assistance that only the model assumes changes nothing.
   period: 2026
   input:
@@ -322,7 +323,7 @@
       b2: {age: 5}
     spm_units:
       a: {members: [a1, a2]}
-      b: {members: [b1, b2], receives_housing_assistance: true}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
     households:
       ha: {members: [a1, a2], state_code: MN, ami: 130_000, pha_payment_standard: 18_000}
       hb: {members: [b1, b2], state_code: MN, ami: 130_000, pha_payment_standard: 18_000}

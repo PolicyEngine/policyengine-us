@@ -1,9 +1,11 @@
-from policyengine_us.model_api import max_, min_, where
+from policyengine_us.model_api import any_month, max_, min_, where
 from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._child_support_paid import (
     deduct_child_support_paid,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
+    linked_child_count,
 )
 
 
@@ -33,8 +35,11 @@ def mfip_grant(spm_unit, period, parameters):
 def in_assistance_unit(spm_unit, period):
     """Whether each member can be in the MFIP unit.
 
-    MFIP leaves out SSI and Minnesota Supplemental Aid recipients (142G.17,
-    subd. 3) and undocumented members (142G.11, subd. 1).
+    MFIP leaves out SSI and Minnesota Supplemental Aid recipients and foster
+    children (142G.17, subd. 3), and undocumented members (142G.11, subd. 1). A
+    child in foster care in any month is left out for the whole year here: SNAP
+    counts a twelfth of the year's tanf, so the housing assistance grant of the
+    other months would lower the SNAP of the months in foster care.
     """
     person = spm_unit.members
     status = person("immigration_status", period.this_year)
@@ -42,6 +47,7 @@ def in_assistance_unit(spm_unit, period):
         (person("ssi", period) > 0)
         | person("receives_ssi", period)
         | (person("mn_msa_person", period) > 0)
+        | any_month(person, period.this_year, ["is_in_foster_care"])
         | (status == status.possible_values.UNDOCUMENTED)
     )
 
@@ -65,13 +71,35 @@ def is_caregiver(spm_unit, period, parameters):
     )
 
 
+def is_raised_by_relatives(spm_unit, period, parameters):
+    """Whether entries show that the adults raise somebody else's children.
+
+    Such a caregiver can choose to stay out of the unit (142G.17, subd. 4), and
+    nothing says what they chose. The entries show it if every minor child has a
+    parent id and none names an adult in the family, or if a member is a
+    grandparent raising a grandchild.
+    """
+    person = spm_unit.members
+    year = period.this_year
+    adult = is_adult(spm_unit, period, parameters)
+    ids_for_all = spm_unit.any(~adult) & spm_unit.all(
+        adult | has_parent_ids(person, year)
+    )
+    named_adult = adult & (linked_child_count(person, year, ~adult) > 0)
+    only_other_adults = spm_unit.any(adult) & ~spm_unit.any(named_adult)
+    return (ids_for_all & only_other_adults) | spm_unit.any(
+        person("is_grandparent_raising_grandchild", year)
+    )
+
+
 def unit_is_everybody(spm_unit, period, parameters):
     """Whether everybody in the family is in its MFIP unit.
 
     The unit holds the minor children, their parents and the parents' spouses
-    (142G.17, subd. 2). One adult or one married couple counts as the parents. Two
-    other adults do only if the parent ids of a minor child name both. Another
-    adult isn't in the unit, and a minor parent is in a unit of their own.
+    (142G.17, subd. 2). One adult or one married couple counts as the parents,
+    unless entries show that they are relatives. Two other adults do only if the
+    parent ids of a minor child name both. Another adult isn't in the unit, and a
+    minor parent is in a unit of their own.
     """
     person = spm_unit.members
     year = period.this_year
@@ -86,6 +114,7 @@ def unit_is_everybody(spm_unit, period, parameters):
         spm_unit.all(in_assistance_unit(spm_unit, period))
         & (one_couple | both_parents)
         & ~spm_unit.any(minor_parent)
+        & ~is_raised_by_relatives(spm_unit, period, parameters)
     )
 
 

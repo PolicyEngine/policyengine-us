@@ -316,6 +316,7 @@
       spm_unit:
         members: [parent, child1, child2]
         receives_housing_assistance: true
+        mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT
     households:
       household:
         members: [parent, child1, child2]
@@ -430,3 +431,126 @@
     mn_mfip: {2026-10: [799, 799, 799, 799, 799, 799]}
     snap: {2026-10: [638, 671, 671, 638, 638, 638]}
     mn_mfip_housing_assistance_grant: {2026-10: [0, 120, 120, 0, 0, 0]}
+
+# MFIP leaves out a child on whose behalf foster care payments are made (142G.17,
+# subd. 3), and the model sizes the grant by everybody. So these families get
+# ordinary SNAP. a: no income, $783.25 average cash - $217 = $566, 30% is $170, $808 -
+# $170 = $638. b: wages of $2,249.54 a month use up the cash. $2,249.54 - 20% - $217 =
+# $1,582.63, 30% is $475, $808 - $475 = $333.
+- name: Case 13, a family with a foster child keeps the ordinary SNAP calculation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 5}
+      a3: {age: 7, is_in_foster_care: true}
+      b1: {age: 40, employment_income: 26_994.44, rent: 2_541.68}
+      b2: {age: 8}
+      b3: {age: 1, is_in_foster_care: true}
+    tax_units:
+      ta: {members: [a1, a2, a3]}
+      tb: {members: [b1, b2, b3]}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+  output:
+    mn_mfip: {2026-09: [778, 0], 2026-10: [799, 0]}
+    mn_mfip_food_assistance: {2026-10: [0, 0]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0]}
+    snap: {2026-09: [612, 307], 2026-10: [638, 333]}
+
+# Family a with an entry for July to December only. With the housing assistance grant
+# from January to June, the year's tanf amount would lower the SNAP of the later
+# months. So the entry holds for the whole year.
+- name: Case 14, a child in foster care for a part of the year counts as left out all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 5}
+      child2:
+        age: 7
+        is_in_foster_care: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip_housing_assistance_grant: {2026-01: 0, 2026-10: 0}
+    snap: {2026-01: 612, 2026-09: 612, 2026-10: 638}
+    tanf: 9_399
+
+# A relative who raises a child can stay out of the grant (142G.17, subd. 4), and
+# nothing says whether they do. a: the child's parent ids name nobody in the family.
+# b: a grandparent. Both keep ordinary SNAP: $665.50 average cash - $217 = $448.50.
+# Rent above half of it: $600 - $224.25 = $375.75. 30% of $72.75 is $22, $562 - $22 =
+# $540. c: nothing shows a relative. d: the id names the adult. e: one of two children
+# has no id. These three get the food portion.
+- name: Case 15, an adult whom entries show to be a relative keeps ordinary SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 50, rent: 7_200, person_id: 1}
+      a2: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      b1: {age: 50, rent: 7_200, is_grandparent_raising_grandchild: true, person_id: 11}
+      b2: {age: 7, person_id: 12}
+      c1: {age: 50, rent: 7_200, person_id: 21}
+      c2: {age: 7, person_id: 22}
+      d1: {age: 50, rent: 7_200, person_id: 31}
+      d2: {age: 7, person_id: 32, parent_1_id: 31, parent_2_id: 903}
+      e1: {age: 50, rent: 7_200, person_id: 41}
+      e2: {age: 7, person_id: 42, parent_1_id: 904}
+      e3: {age: 9, person_id: 43}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+      tc: {members: [c1, c2]}
+      td: {members: [d1, d2]}
+      te: {members: [e1, e2, e3]}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+      e: {members: [e1, e2, e3]}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+      hc: {members: [c1, c2], state_code: MN}
+      hd: {members: [d1, d2], state_code: MN}
+      he: {members: [e1, e2, e3], state_code: MN}
+  output:
+    mn_mfip: {2026-10: [679, 679, 679, 679, 799]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0, 120, 120, 120]}
+    snap: {2026-10: [540, 540, 466, 466, 671]}
+
+# $783.25 average cash - $217 = $566, 30% is $170, $808 - $170 = $638.
+- name: Case 16, a married couple whom the child's parent ids don't name keeps ordinary SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 55, person_id: 1}
+      uncle: {age: 54, person_id: 2}
+      child: {age: 7, person_id: 3, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [aunt, uncle]}
+      child_alone: {members: [child]}
+    tax_units:
+      tax_unit: {members: [aunt, uncle, child]}
+    spm_units:
+      spm_unit: {members: [aunt, uncle, child]}
+    households:
+      household: {members: [aunt, uncle, child], state_code: MN}
+  output:
+    mn_mfip: {2026-10: 799}
+    mn_mfip_housing_assistance_grant: {2026-10: 0}
+    snap: {2026-10: 638}

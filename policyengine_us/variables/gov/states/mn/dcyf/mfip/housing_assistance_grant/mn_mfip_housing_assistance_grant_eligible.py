@@ -17,9 +17,10 @@ class mn_mfip_housing_assistance_grant_eligible(Variable):
         "are in the grant, or it has a federal rent subsidy without an exemption. "
         "The model sizes the MFIP grant by everybody in the household. So it gives "
         "no housing assistance grant to a family with a member whom MFIP leaves "
-        "out, such as an SSI recipient, or with a second adult who may not be in "
-        "the unit. An entered tanf amount counts as holding the grant already, so "
-        "nobody is eligible for more."
+        "out, such as an SSI recipient or a foster child, with a second adult who "
+        "may not be in the unit, or with adults whom entries show to be relatives, "
+        "not parents. An entered tanf amount counts as holding the grant already, "
+        "so nobody is eligible for more."
     )
     definition_period = MONTH
     reference = (
