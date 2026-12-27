@@ -32,8 +32,11 @@ class va_eap_disabled(Variable):
 
 # Manual chapter A.9 (PDF pages 14-15): fuel assistance applications run from
 # "the second Tuesday in October until the second Friday in November" and
-# cooling assistance applications "from June 15 through August 15".
-COOLING_MONTHS = (6, 7, 8)
+# cooling assistance applications "from June 15 through August 15". The state
+# pays the amount of the bill and denies an account with a balance of zero (J.6
+# and J.7.g, PDF pages 123 and 128). No entry gives the balance. SSI that starts
+# in August leaves two weeks for a bill, so August doesn't count yet.
+COOLING_MONTHS = (6, 7)
 
 
 def va_eap_october(year):

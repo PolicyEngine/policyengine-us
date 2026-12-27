@@ -534,7 +534,7 @@
     va_eap_income_eligible: [false, true, false, true]
     va_eap_cooling_eligible: [true, false, false, true]
 
-- name: Case 19, SSI in any month of the application period qualifies for cooling.
+- name: Case 19, SSI in June or July qualifies for cooling.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -608,10 +608,10 @@
       september_unit: {members: [september], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
     # Manual A.9 and J.2.b accept applications from June 15 through August
-    # 15, and J.4 gives "an electric payment in August" as an example. The
-    # last three households stay as they were.
-    va_eap_cooling_eligible: [true, true, true, false, false]
-    va_eap_cooling: [154, 154, 154, 0, 0]
+    # 15. By J.6 and J.7.g the second gets what it owes in the first two weeks
+    # of August, which no entry gives. It and the last three stay as they were.
+    va_eap_cooling_eligible: [true, false, true, false, false]
+    va_eap_cooling: [154, 0, 154, 0, 0]
 
 - name: Case 20, one month must meet the cooling limit or its SSI exception.
   period: 2026
@@ -669,7 +669,7 @@
           2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
           2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
-          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 300,
+          2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       e2:
         age: {2025: 44, 2026: 45}
@@ -690,7 +690,7 @@
           2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
           2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
-          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 300,
+          2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       f2:
         age: {2025: 44, 2026: 45}
@@ -711,7 +711,7 @@
           2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
           2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
           2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
-          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 300,
+          2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 0,
           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       g2:
         age: {2025: 44, 2026: 45}
@@ -811,3 +811,48 @@
     # A household that leaves the entry out in a shared run reads as zero too,
     # so cooling calculates both. 50,000 - 600 is above 23,940.
     va_eap_cooling: [164, 0]
+
+- name: Case 24, SSI from July counts and SSI from August does not, whatever the household owes.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owes:
+        age: {2025: 39, 2026: 40}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: 12_000
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
+      has_paid:
+        age: {2025: 39, 2026: 40}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: 12_000
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
+      from_august:
+        age: {2025: 39, 2026: 40}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: 12_000
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 536.5,
+          2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}
+    spm_units:
+      owes_unit: {members: [owes], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_200}
+      has_paid_unit: {members: [has_paid], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_200}
+      from_august_unit: {members: [from_august], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_200}
+    households:
+      owes_unit: {members: [owes], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      has_paid_unit: {members: [has_paid], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      from_august_unit: {members: [from_august], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # J.6 pays "the exact amount of the bill", up to 365. The first owes 400
+    # and gets 365. The second has paid every bill and gets no other one by
+    # August 15, so by J.7.g it gets 0. The entries are the same: the model has
+    # none for the balance owed. The third gets its August bill by law. It
+    # stays as it was.
+    va_eap_cooling: [365, 365, 0]

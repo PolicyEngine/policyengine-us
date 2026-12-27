@@ -20,7 +20,7 @@ class va_eap_cooling_eligible(Variable):
     entity = SPMUnit
     definition_period = YEAR
     label = "Eligible for Virginia EAP cooling assistance electric bill payment"
-    documentation = "Virginia takes applications from June 15 to August 15, and a household may apply more than once. SSI in June, July or August counts. All tests must pass in the same month."
+    documentation = "Virginia takes applications from June 15 to August 15, and a household may apply more than once. SSI in June or July counts. SSI in August alone doesn't count, because no entry gives the balance owed on the electric account. All tests must pass in the same month."
     reference = (
         # PDF page 15 (application period)
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=15",
@@ -40,8 +40,8 @@ class va_eap_cooling_eligible(Variable):
         limit = spm_unit("va_eap_cooling_income_limit", period)
         person = spm_unit.members
         # Manual J.4: "A household may apply more than one time", for example
-        # "in June and for an electric payment in August". Test each month of
-        # the application period.
+        # "in June and for an electric payment in August". Test each month that
+        # COOLING_MONTHS lists.
         eligible_in_window = spm_unit.filled_array(False)
         for month in va_eap_cooling_months(period):
             receives_ssi = va_eap_ssi(person, month)
