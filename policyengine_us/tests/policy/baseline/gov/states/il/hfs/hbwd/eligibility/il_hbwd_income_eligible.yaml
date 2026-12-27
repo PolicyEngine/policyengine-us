@@ -54,14 +54,14 @@
   period: 2025-06
   input:
     people:
-      worker: {age: 40, is_disabled: true, employment_income: 240}
-      neighbor: {age: 40, is_disabled: true, employment_income: 240}
+      worker: {age: {"2025": 40}, is_disabled: {"2025": true}, employment_income: {"2025": 240}}
+      neighbor: {age: {"2025": 40}, is_disabled: {"2025": true}, employment_income: {"2025": 240}}
     spm_units:
       first: {members: [worker], il_hbwd_countable_income: 4564.59}
       second: {members: [neighbor], il_hbwd_countable_income: 4564.58}
     households:
-      first: {members: [worker], state_code: IL}
-      second: {members: [neighbor], state_code: IL}
+      first: {members: [worker], state_code: {"2025": IL}}
+      second: {members: [neighbor], state_code: {"2025": IL}}
   output:
     # The two monthly entries straddle $54,775 / 12.
     il_hbwd_income_eligible: [false, true]
