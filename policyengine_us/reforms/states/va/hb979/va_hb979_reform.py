@@ -12,7 +12,7 @@ def create_va_hb979() -> Reform:
         reference = (
             "https://law.lis.virginia.gov/vacodefull/title58.1/chapter3/article2/"
         )
-        defined_for = StateCode.VA
+        defined_for = "va_must_file"
 
         def formula(tax_unit, period, parameters):
             taxable_income = tax_unit("va_taxable_income", period)
@@ -41,7 +41,7 @@ def create_va_hb979_reform(parameters, period, bypass: bool = False):
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

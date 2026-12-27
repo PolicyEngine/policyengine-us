@@ -1,0 +1,14 @@
+description: Missouri disregards a new spouse's income and assets for this number of consecutive months under the Temporary Assistance for Needy Families program.
+
+values:
+  2010-07-01: 0
+  2015-08-28: 6
+
+metadata:
+  unit: month
+  label: Missouri TANF new-spouse disregard months
+  reference:
+    - title: Revised Statutes of Missouri section 208.026(7)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.026
+    - title: Missouri DSS Income Maintenance Memorandum IM-85 (August 28, 2015)
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_15/im085_15.html

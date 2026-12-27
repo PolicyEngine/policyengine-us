@@ -69,8 +69,9 @@
     pre_subsidy_electricity_expense: 1_200
     # Overriding electricity_expense to 0 pins that the formula reads the
     # pre-subsidy variable. No naturally occurring household can distinguish
-    # the two by value: the only subsidies (ca_care_electricity_discount, ca_fera, ca_la_ez_save)
-    # are California-only and CA's electricity standard is 0.
+    # the two by value: the only subsidies (ca_care_electricity_discount, ca_fera, ca_la_ez_save,
+    # ga_power_iqd_spm_unit) apply only in California and Georgia, and both states' electricity
+    # standards are 0.
     electricity_expense: 0
   output:
     # MO FY26 electricity standard
@@ -88,7 +89,7 @@
     snap_individual_utility_allowance: 162
 
 # HI individual utility allowances vary by household size
-# HH1 FY2025: elec=291 + gas=291 + water=65 + sewage=97 + trash=97 + phone=42 = 883
+# HH1 FY2025: electricity/gas=291 + water=65 + sewer/trash=97 + phone=42 = 495
 - name: HI IUA HH size 1 with all utility expenses in FY2025
   period: 2025-01
   absolute_error_margin: 1
@@ -103,9 +104,9 @@
     phone_expense: 240
     trash_expense: 240
   output:
-    snap_individual_utility_allowance: 883
+    snap_individual_utility_allowance: 495
 
-# HH3 FY2025: elec=366 + gas=366 + water=81 + sewage=97 + trash=97 + phone=42 = 1049
+# HH3 FY2025: electricity/gas=366 + water=81 + sewer/trash=97 + phone=42 = 586
 - name: HI IUA HH size 3 with all utility expenses in FY2025
   period: 2025-01
   absolute_error_margin: 1
@@ -120,7 +121,7 @@
     phone_expense: 240
     trash_expense: 240
   output:
-    snap_individual_utility_allowance: 1_049
+    snap_individual_utility_allowance: 586
 
 - name: HI IUA HH size 3 with only electricity expenses in FY2025
   period: 2025-01
@@ -278,3 +279,633 @@
     cooking_fuel_expense: 120
   output:
     snap_individual_utility_allowance: 162
+
+# FACT58 supplies the FY2017 single and telephone amounts. Heat is
+# included in rent, so these separately billed utilities do not heat/cool.
+- name: Ohio FY2017 water-only utility allowance reaches the final earned-income benefit
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 24000
+        rent: 9000
+      child1:
+        age: 8
+      child2:
+        age: 6
+      child3:
+        age: 4
+    spm_units:
+      unit:
+        members:
+        - parent
+        - child1
+        - child2
+        - child3
+        tanf: 0
+        heat_expense_included_in_rent: true
+        water_expense: 600
+    households:
+      household:
+        members:
+        - parent
+        - child1
+        - child2
+        - child3
+        state_code: OH
+  output:
+    snap:
+      2017-01: 251
+    snap_gross_income:
+      2017-01: 2000
+    snap_earned_income_deduction:
+      2017-01: 400
+    snap_standard_deduction:
+      2017-01: 168
+    snap_net_income_pre_shelter:
+      2017-01: 1432
+    snap_utility_allowance_type:
+      2017-01: IUA
+    snap_individual_utility_allowance:
+      2017-01: 73
+    snap_excess_shelter_expense_deduction:
+      2017-01: 107
+    snap_net_income:
+      2017-01: 1325
+    snap_expected_contribution:
+      2017-01: 398
+    snap_max_allotment:
+      2017-01: 649
+    snap_normal_allotment:
+      2017-01: 251
+- name: Ohio FY2017 phone-only utility allowance reaches the final earned-income benefit
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 24000
+        rent: 9000
+      child1:
+        age: 8
+      child2:
+        age: 6
+      child3:
+        age: 4
+    spm_units:
+      unit:
+        members:
+        - parent
+        - child1
+        - child2
+        - child3
+        tanf: 0
+        heat_expense_included_in_rent: true
+        phone_expense: 600
+    households:
+      household:
+        members:
+        - parent
+        - child1
+        - child2
+        - child3
+        state_code: OH
+  output:
+    snap:
+      2017-01: 241
+    snap_gross_income:
+      2017-01: 2000
+    snap_earned_income_deduction:
+      2017-01: 400
+    snap_standard_deduction:
+      2017-01: 168
+    snap_net_income_pre_shelter:
+      2017-01: 1432
+    snap_utility_allowance_type:
+      2017-01: IUA
+    snap_individual_utility_allowance:
+      2017-01: 40
+    snap_excess_shelter_expense_deduction:
+      2017-01: 74
+    snap_net_income:
+      2017-01: 1358
+    snap_expected_contribution:
+      2017-01: 408
+    snap_max_allotment:
+      2017-01: 649
+    snap_normal_allotment:
+      2017-01: 241
+- name: Ohio FY2017 single-bill amounts cover each nonheating utility, phone and no utility
+  period: 2017
+  input:
+    state_code:
+    - OH
+    - OH
+    - OH
+    - OH
+    - OH
+    - OH
+    - OH
+    heat_expense_included_in_rent:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    pre_subsidy_electricity_expense:
+    - 120
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    gas_expense:
+    - 0
+    - 120
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    water_expense:
+    - 0
+    - 0
+    - 120
+    - 0
+    - 0
+    - 0
+    - 0
+    sewage_expense:
+    - 0
+    - 0
+    - 0
+    - 120
+    - 0
+    - 0
+    - 0
+    trash_expense:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 120
+    - 0
+    - 0
+    phone_expense:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 120
+    - 0
+  output:
+    snap_utility_allowance_type:
+      2017-01:
+      - IUA
+      - IUA
+      - IUA
+      - IUA
+      - IUA
+      - IUA
+      - NONE
+    snap_individual_utility_allowance:
+      2017-01:
+      - 73
+      - 73
+      - 73
+      - 73
+      - 73
+      - 40
+      - 0
+      2017-09:
+      - 73
+      - 73
+      - 73
+      - 73
+      - 73
+      - 40
+      - 0
+      2017-10:
+      - 76
+      - 76
+      - 76
+      - 76
+      - 76
+      - 39
+      - 0
+
+# Stored-amount component: the allowance type is supplied explicitly.
+# WA deemed-SUA and LUA-activation routing flags remain unchanged.
+# January 2018-2026 amounts preserve existing encoded history;
+# these are monthly January snapshots, not annual disbursements.
+- name: Case 24, Washington stored IUA amounts preserve January snapshots from 2017 through
+    2026.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2017: WA
+      2018: WA
+      2019: WA
+      2020: WA
+      2021: WA
+      2022: WA
+      2023: WA
+      2024: WA
+      2025: WA
+      2026: WA
+    snap_utility_allowance_type:
+      2017: IUA
+      2018: IUA
+      2019: IUA
+      2020: IUA
+      2021: IUA
+      2022: IUA
+      2023: IUA
+      2024: IUA
+      2025: IUA
+      2026: IUA
+    phone_expense:
+      2017: 120
+      2018: 120
+      2019: 120
+      2020: 120
+      2021: 120
+      2022: 120
+      2023: 120
+      2024: 120
+      2025: 120
+      2026: 120
+  output:
+    snap_individual_utility_allowance:
+      2017-01: 57
+      2018-01: 57
+      2019-01: 58
+      2020-01: 58
+      2021-01: 59
+      2022-01: 59
+      2023-01: 59
+      2024-01: 58
+      2025-01: 56
+      2026-01: 58
+
+# WSR 16-20-058 starts FY2017 on October 1, 2016; WSR 17-20-048
+# starts the preserved successor on October 1, 2017. The prior
+# zero is an unchanged placeholder, not a September 2016 law claim.
+# Categories are explicit components, not household routing tests.
+- name: Case 25, Washington stored IUA boundaries preserve flat amounts and category isolation.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2016:
+      - WA
+      - WA
+      - WA
+      - WA
+      - WA
+      - WA
+      2017:
+      - WA
+      - WA
+      - WA
+      - WA
+      - WA
+      - WA
+    snap_utility_allowance_type:
+      2016: &id001
+      - IUA
+      - IUA
+      - IUA
+      - SUA
+      - LUA
+      - NONE
+      2017: *id001
+    spm_unit_size:
+      2016:
+      - 1
+      - 4
+      - 10
+      - 4
+      - 4
+      - 4
+      2017:
+      - 1
+      - 4
+      - 10
+      - 4
+      - 4
+      - 4
+    phone_expense:
+      2016:
+      - 120
+      - 0
+      - 120
+      - 120
+      - 120
+      - 120
+      2017:
+      - 120
+      - 0
+      - 120
+      - 120
+      - 120
+      - 120
+  output:
+    snap_individual_utility_allowance:
+      2016-09:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      2016-10: &id002
+      - 57
+      - 0
+      - 57
+      - 0
+      - 0
+      - 0
+      2017-09: *id002
+      2017-10:
+      - 57
+      - 0
+      - 57
+      - 0
+      - 0
+      - 0
+
+# Hawaii and Guam amounts by household size. After the last amount they grow
+# with the June CPI-U (322.561 for fiscal 2026, 333.952 for 2027, 342.578 for
+# 2028), each rounded to the nearest dollar before they are added. Hawaii has
+# one allowance for electricity and gas together (Hawaii Administrative Rules
+# 17-676-73), so its household pays for electricity and water only.
+- name: Hawaii and Guam single-utility amounts rise in October 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [IUA, IUA]
+    snap_utility_region_str: [HI, GU]
+    spm_unit_size: [3, 1]
+    pre_subsidy_electricity_expense: [1_200, 1_200]
+    gas_expense: [0, 240]
+    water_expense: [240, 240]
+  output:
+    snap_individual_utility_allowance:
+      # Hawaii: 376 + 83. Guam: 193 + 37 + 39.
+      2026-09: [459, 269]
+      # Hawaii: 376 * 333.952 / 322.561 = 389.28 and 83 * 333.952 / 322.561 =
+      # 85.93, so 389 + 86. Guam: 199.82, 38.31 and 40.38, so 200 + 38 + 40.
+      2026-10: [475, 278]
+
+- name: Hawaii and Guam single-utility amounts rise in October 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [IUA, IUA]
+    snap_utility_region_str: [HI, GU]
+    spm_unit_size: [3, 1]
+    pre_subsidy_electricity_expense: [1_200, 1_200]
+    gas_expense: [0, 240]
+    water_expense: [240, 240]
+  output:
+    snap_individual_utility_allowance:
+      2027-09: [475, 278]
+      # Hawaii: 376 * 342.578 / 322.561 = 399.33 and 83 * 342.578 / 322.561 =
+      # 88.15, so 399 + 88. Guam: 204.98, 39.30 and 41.42, so 205 + 39 + 41.
+      2027-10: [487, 285]
+
+# West Virginia gives its One Utility Standard to a household with one utility
+# bill, and a landline or cell phone bill counts (Income Maintenance Manual,
+# chapter 4, section 4.4.2.C.1 and Appendix B).
+- name: West Virginia phone-only household keeps the one-utility amount in October 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        phone_expense: 600
+    households:
+      household:
+        members: [person]
+        state_code: WV
+  output:
+    snap_utility_allowance_type:
+      2022-09: IUA
+      2022-10: IUA
+    snap_utility_allowance:
+      2022-09: 77
+      2022-10: 74
+
+- name: West Virginia phone-only household gets $91 from October 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        phone_expense: 600
+    households:
+      household:
+        members: [person]
+        state_code: WV
+  output:
+    snap_utility_allowance:
+      2026-09: 88
+      2026-10: 91
+
+- name: West Virginia phone and water bills give the two-utility amount, not two single amounts
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        phone_expense: 600
+        water_expense: 480
+    households:
+      household:
+        members: [person]
+        state_code: WV
+  output:
+    snap_utility_allowance_type: LUA
+    snap_individual_utility_allowance: 0
+    # Non-Heating/Cooling Standard for fiscal 2026 (Appendix B, page 243).
+    snap_utility_allowance: 330
+
+- name: HI one person with electricity, cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 299
+
+- name: HI one person with electricity, gas, sewage, trash in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    gas_expense: 120
+    sewage_expense: 120
+    trash_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 399
+
+- name: HI one person with cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 299
+
+- name: HI one person with phone, cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    phone_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 342
+
+- name: HI one person with water in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    water_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 67
+
+- name: HI one person with sewage, trash in FY2020
+  period: 2020
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    sewage_expense: 120
+    trash_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2020-01: 91
+
+- name: GU one person with electricity, water, cooling in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    water_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 232
+
+- name: GU one person with electricity, gas in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    gas_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 230
+
+- name: GU one person with gas, cooling in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    gas_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    # Cooling means an electricity bill: 193 + 37.
+    snap_individual_utility_allowance:
+      2026-01: 230
+
+- name: HI one person with gas, cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    gas_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    # One allowance covers electricity and gas.
+    snap_individual_utility_allowance:
+      2026-01: 299
+
+- name: GU one person with gas heating in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    gas_expense: 120
+    has_heating_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    # The gas bill is the heating cost, so no electricity bill is assumed.
+    snap_individual_utility_allowance:
+      2026-01: 37
+
+- name: VI one person with phone, cooling in FY2026
+  period: 2026
+  input:
+    state_code: VI
+    spm_unit_size: 1
+    phone_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 34
+
+- name: VI one person with cooling in FY2026
+  period: 2026
+  input:
+    state_code: VI
+    spm_unit_size: 1
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 0

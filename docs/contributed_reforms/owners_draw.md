@@ -117,7 +117,32 @@ on. These are the draw profits whose SECA the deduction includes. Draw
 profits beyond the OASDI room with HI off stay out of line 5. With
 `half_seca_deduction: false` the draw's SECA is not deductible, so line 5
 omits the draw and the limit follows the baseline formula. Disabled years
-use the baseline formula.
+use the baseline formula. The draw enters line 5 only: the plan business is
+chosen as in the baseline, from the Schedule C business, the farm, the
+partnership or the S corporation named by
+`self_employed_health_insurance_plan_business`, or the one with the largest
+line 13 when none is named.
+
+The reform also replaces `self_employed_pension_earned_income` (Pub. 560
+Deduction Worksheet for Self-Employed, step 3). Step 2 takes the Schedule C
+business's share of the deductible SE tax, split by net profit as above, and
+the same draw profits join the split.
+
+## Qualified business income
+
+The reform also replaces `qualified_business_income`,
+`sstb_qualified_business_income` and `passive_qualified_business_income`. The
+deductible SE tax is shared by positive net profit, as on Form 7206, and the
+same draw profits join the split. The draw's share reduces
+`partnership_s_corp_income` and counts as active. Because the split follows
+profit, a business can bear more or less than its own tax. With HI off, the
+draw pays no Medicare tax but bears a full share. If one Schedule C business's
+loss offsets another's profit, the profitable one still bears a share. A
+general partner's passive SE earnings are read from
+`eitc_passive_income_also_in_earned_income`, not from
+`owners_draw_passive_se_overlap`, so supply both. With
+`material_participation_only: false` a passive owner's draw also bears SECA, so
+active qualified business income is then too low by the passive owner's share.
 
 ## Benefit credit and active NIIT interaction
 

@@ -191,3 +191,103 @@
     # countable income stays 0.
     ssi_countable_income: [25_370, 0]
     ssi: [0, 0]
+
+- name: A couple is paid as a couple through the month one spouse enters a Medicaid facility and as individuals from the first full month.
+  period: 2000
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_unearned_income: 4_800
+        ssi_lives_in_medical_treatment_facility:
+          2000-07: true
+        ssi_medicaid_pays_majority_of_care:
+          2000-07: true
+      person2:
+        age: 70
+        ssi_unearned_income: 2_400
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # POMS SI 02005.050 D.1: Allen (person1) has $400 a month of Social
+    # Security and Martha (person2) a $200 spouse's benefit. Allen enters a
+    # Title XIX facility on June 10, 2000 and stays.
+    # June, "the last month for which payment is computed for a couple":
+    # 400 + 200 - 20 = 580 of countable income against the 769 couple rate
+    # leaves 189, or 94.50 each.
+    # July, "computed as if Allen and Martha are individuals": Allen has
+    # 30 - 380, so no payment. Martha has 513 - 180 = 333. POMS shows 332
+    # from the 512 individual rate first set for 2000; SSA's rate table has
+    # 513 for 2000 after Public Law 106-554.
+    ssi_countable_income_monthly:
+      2000-06: [290, 290]
+      2000-07: [380, 180]
+    ssi:
+      2000-06: [94.5, 94.5]
+      2000-07: [0, 333]
+
+# POMS SI 00820.510 E.2: the student earned income exclusion "applies only
+# once to the combined earnings of the couple". 20 CFR 416.1802(b)(1) counts
+# an eligible couple's income together, and 416.1112(c)(3) takes the student
+# exclusion before the $20, $65 and one-half exclusions.
+- name: An eligible couple's countable income takes a student spouse's exclusion once, for both halves.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 24
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        ssi_earned_income: 1_000 * 12
+        is_ssi_aged_blind_disabled: true
+      spouse:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        ssi_earned_income: 800 * 12
+        is_ssi_aged_blind_disabled: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+    marital_units:
+      unit:
+        members: [head, spouse]
+  output:
+    # The student's $800 a month is within the $2,410 monthly amount and the
+    # $9,730 yearly limit, so it is excluded. Couple: ($1,800 - $800 - $20 -
+    # $65) / 2 = $457.50 a month, or $228.75 for each spouse: $2,745 a year.
+    ssi_countable_income: [2_745, 2_745]
+
+- name: When both spouses are working students, one exclusion covers the couple.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 21
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        ssi_earned_income: 2_000 * 12
+        is_ssi_aged_blind_disabled: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+      spouse:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        ssi_earned_income: 1_000 * 12
+        is_ssi_aged_blind_disabled: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+    marital_units:
+      unit:
+        members: [head, spouse]
+  output:
+    # One exclusion for the couple, capped at the $9,730 yearly limit
+    # ($810.83 a month as the model spreads it): ($3,000 - $810.83 - $20 -
+    # $65) / 2 = $1,052.08 a month, or $526.04 each: $6,312.50 a year.
+    ssi_countable_income: [6_312.50, 6_312.50]

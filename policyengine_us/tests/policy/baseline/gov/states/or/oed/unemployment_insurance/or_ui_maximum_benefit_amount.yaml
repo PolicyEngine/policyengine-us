@@ -1,0 +1,11 @@
+# ORS 657.150(5): floor(min(26 * WBA, BPW / 3)).
+- name: Base-period share binds and rounds down
+  period: 2026
+  input: {or_ui_base_period_wages: 10_000, state_code: OR}
+  # WBA=max(floor(10,000*.0125),204)=204; min(5,304,3,333.333)=3,333.
+  output: {or_ui_maximum_benefit_amount: 3_333}
+- name: Twenty-six WBA cap binds
+  period: 2026
+  input: {or_ui_base_period_wages: 41_600, state_code: OR}
+  # WBA=$520; min(26*$520=$13,520, $41,600/3=$13,866.67)=$13,520.
+  output: {or_ui_maximum_benefit_amount: 13_520}

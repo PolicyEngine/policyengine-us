@@ -1,0 +1,125 @@
+# End-to-end South Carolina unemployment insurance benefit cases.
+# SC Code §§ 41-27-140, 41-27-310, 41-27-370(1), 41-35-40,
+# 41-35-50, 41-35-60, and 41-35-110(4).
+
+# DEW Claimant Handbook, September 3, 2025, page 11, monetary example:
+# https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=11
+# $7,400 + $8,000 + $6,800 + $7,800 = $30,000 base period wages.
+# $8,000 >= $1,092; $30,000 >= $4,455 and 1.5 * $8,000 = $12,000.
+# WBA = floor($8,000 / 26) = $307 (no weekly earnings).
+# MBA = min(20 * $307 = $6,140, $30,000 / 3 = $10,000) = $6,140.
+# 21 claimed weeks - 1 waiting week = 20 payable weeks, $6,140 total.
+- name: DEW handbook worked benefit example
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        sc_ui_high_quarter_wages: 8_000
+        sc_ui_base_period_wages: 30_000
+        sc_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 21
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: SC
+  output:
+    people:
+      claimant:
+        sc_ui_monetarily_eligible: true
+        sc_ui_weekly_benefit_amount: 307
+        sc_ui_weekly_payable: 307
+        sc_ui_maximum_benefit_amount: 6_140
+        sc_ui: 6_140
+
+# Four quarters of $1,113.75 meet the $4,455 minimum and 1.5x test.
+# floor($1,113.75 / 26) = $42, MBA = min($840, $1,485) = $840.
+# No earnings; 5 claimed weeks - 1 waiting week = 4 payable weeks.
+# Annual benefit = min(4 * $42, $840) = $168.
+- name: Eligible claimant receiving minimum weekly amount
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 28
+        sc_ui_high_quarter_wages: 1_113.75
+        sc_ui_base_period_wages: 4_455
+        sc_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 5
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: SC
+  output:
+    people:
+      claimant:
+        sc_ui_monetarily_eligible: true
+        sc_ui_weekly_benefit_amount: 42
+        sc_ui_weekly_payable: 42
+        sc_ui_maximum_benefit_amount: 840
+        sc_ui: 168
+
+# $20,000 >= $1,092; $60,000 >= $4,455 and 1.5 * $20,000 = $30,000.
+# WBA = floor($20,000 / 26) = $769, capped at $350.
+# MBA = min(20 * $350 = $7,000, $60,000 / 3 = $20,000) = $7,000.
+# Earnings $100 < $350; disregard = $350 / 4 = $87.50.
+# Weekly payable = floor($350 - ($100 - $87.50)) = $337.
+# 10 claimed weeks - 1 waiting week = 9 payable weeks.
+# Annual benefit = min($337 * 9, $7,000) = $3,033.
+- name: High earner with partial weekly earnings
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+        sc_ui_high_quarter_wages: 20_000
+        sc_ui_base_period_wages: 60_000
+        sc_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+      child:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: SC
+  output:
+    people:
+      claimant:
+        sc_ui_monetarily_eligible: true
+        sc_ui_weekly_benefit_amount: 350
+        sc_ui_weekly_payable: 337
+        sc_ui_maximum_benefit_amount: 7_000
+        sc_ui: 3_033
+      child:
+        sc_ui_monetarily_eligible: false
+        sc_ui: 0
+
+# With no wage inputs, default wages are zero; $0 < $1,092 and $4,455.
+# Ineligible despite claiming 10 weeks; annual benefit is $0.
+- name: No wage inputs supplied
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: SC
+  output:
+    people:
+      claimant:
+        sc_ui_monetarily_eligible: false
+        sc_ui_weekly_payable: 0
+        sc_ui: 0

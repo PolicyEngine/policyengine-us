@@ -18,9 +18,14 @@ from policyengine_us import Simulation
 from policyengine_core.parameters import ParameterNode
 
 from policyengine_us.parameters.uprating_extensions import (
+    STATUTORY_HOME_EQUITY_MAXIMUM_BASE,
+    STATUTORY_HOME_EQUITY_MINIMUM_BASE,
+    adjust_home_equity_limit_by_multiplier,
     adjust_home_equity_limit_for_inflation,
     extend_medicaid_home_equity_limits,
     get_cms_cpi_u_percentage_increase,
+    get_statutory_home_equity_cpi_u_multiplier,
+    get_statutory_home_equity_cumulative_cpi_u_multiplier,
 )
 from policyengine_us.system import system
 
@@ -79,6 +84,8 @@ def test_a_falling_index_is_not_an_increase(current, percentage):
 
 
 def test_published_limits_are_parameter_values():
+    for year, (minimum, _) in PUBLISHED_LIMITS.items():
+        assert HOME_EQUITY.minimum_limit(f"{year}-01-01") == minimum
     for year in (2025, 2026):
         assert HOME_EQUITY.limit(f"{year}-01-01") == PUBLISHED_LIMITS[year][1]
         assert (
@@ -87,15 +94,86 @@ def test_published_limits_are_parameter_values():
         )
 
 
-def test_agricultural_limit_is_projected_year_to_year_on_january_1():
+@pytest.mark.parametrize(
+    "name, statutory_base",
+    [
+        ("minimum_limit", STATUTORY_HOME_EQUITY_MINIMUM_BASE),
+        ("agricultural_limit", STATUTORY_HOME_EQUITY_MAXIMUM_BASE),
+    ],
+)
+def test_indexed_limits_are_projected_year_to_year_on_january_1(name, statutory_base):
+    parameter = getattr(HOME_EQUITY, name)
     for year in range(2027, 2041):
-        current = HOME_EQUITY.agricultural_limit(f"{year}-01-01")
-        assert current == adjust_home_equity_limit_for_inflation(
-            HOME_EQUITY.agricultural_limit(f"{year - 1}-01-01"),
-            get_cms_cpi_u_percentage_increase(CPI, year),
+        cum_multiplier = get_statutory_home_equity_cumulative_cpi_u_multiplier(
+            CPI, year
+        )
+        current = parameter(f"{year}-01-01")
+        assert current == adjust_home_equity_limit_by_multiplier(
+            statutory_base,
+            cum_multiplier,
         )
         for month in ["02", "07", "12"]:
-            assert HOME_EQUITY.agricultural_limit(f"{year}-{month}-01") == current
+            assert parameter(f"{year}-{month}-01") == current
+
+
+def test_2027_projected_limits_match_rulespec_statutory_bases():
+    """2027 applies one common cumulative CPI-U factor from September 2009 to
+    the statutory $500,000 and $750,000 bases ($780,000 and $1,170,000),
+    matching RuleSpec us/statutes/42/1396p/f.yaml."""
+    assert HOME_EQUITY.minimum_limit("2027-01-01") == 780_000
+    assert HOME_EQUITY.agricultural_limit("2027-01-01") == 1_170_000
+    assert HOME_EQUITY.limit("2027-01-01") == 1_170_000
+    assert HOME_EQUITY.minimum_limit("2029-01-01") == 810_000
+
+
+def test_cumulative_home_equity_indexing_rounds_once_matching_statute():
+    """Two 0.14% CPI-U increases from $500,000 yield $501,000 when compounded
+    cumulatively and rounded once per 42 USC 1396p(f)(1)(C), vs $502,000 under
+    year-by-year intermediate $1,000 rounding."""
+    septembers = {
+        "2025-09-01": 100.0,
+        "2026-09-01": 100.14,
+        "2027-09-01": 100.14 * 1.0014,
+    }
+    parameters = ParameterNode(
+        data={
+            "gov": {
+                "hhs": {
+                    "medicaid": {
+                        "eligibility": {
+                            "long_term_care": {
+                                "home_equity": {
+                                    "minimum_limit": {
+                                        "values": {"2026-01-01": 500_000}
+                                    },
+                                    "agricultural_limit": {
+                                        "values": {"2026-01-01": 500_000}
+                                    },
+                                    "limit": {
+                                        "values": {
+                                            "2026-01-01": 500_000,
+                                            "2028-01-01": 1_000_000,
+                                        }
+                                    },
+                                }
+                            }
+                        }
+                    }
+                },
+                "bls": {
+                    "cpi": {
+                        "cpi_u_nsa_september": {"values": septembers},
+                        "cpi_u": {"values": septembers},
+                    }
+                },
+            }
+        }
+    )
+    extend_medicaid_home_equity_limits(parameters, end_year=2028)
+    he = parameters.gov.hhs.medicaid.eligibility.long_term_care.home_equity
+    assert he.minimum_limit("2027-01-01") == 501_000
+    assert he.minimum_limit("2028-01-01") == 501_000
+    assert he.agricultural_limit("2028-01-01") == 501_000
 
 
 def test_non_agricultural_limit_is_the_indexed_maximum_until_the_2028_cap():
@@ -134,11 +212,17 @@ def test_chassis_screen_reads_each_years_agricultural_limit():
 
 
 @pytest.mark.parametrize("agricultural_published_through", [2026, 2027])
-def test_non_agricultural_fill_follows_its_own_coverage(
+@pytest.mark.parametrize("minimum_published_through", [2026, 2027])
+def test_each_limit_follows_its_own_published_coverage(
     agricultural_published_through,
+    minimum_published_through,
 ):
     # Publishing the 2027 agricultural limit before the non-agricultural one
     # must not leave the non-agricultural 2027 limit at its 2026 value.
+    minimum = {"2025-01-01": 730_000, "2026-01-01": 752_000}
+    if minimum_published_through == 2027:
+        # A separately published value takes precedence over the projection.
+        minimum["2027-01-01"] = 776_000
     agricultural = {"2025-01-01": 1_097_000, "2026-01-01": 1_130_000}
     if agricultural_published_through == 2027:
         agricultural["2027-01-01"] = 1_164_000
@@ -158,6 +242,7 @@ def test_non_agricultural_fill_follows_its_own_coverage(
                         "eligibility": {
                             "long_term_care": {
                                 "home_equity": {
+                                    "minimum_limit": {"values": minimum},
                                     "agricultural_limit": {"values": agricultural},
                                     "limit": {"values": non_agricultural},
                                 }
@@ -181,8 +266,23 @@ def test_non_agricultural_fill_follows_its_own_coverage(
     )
     assert home_equity.limit("2027-01-01") > 1_130_000
     assert home_equity.limit("2028-01-01") == 1_000_000
-    assert home_equity.agricultural_limit(
-        "2028-01-01"
-    ) == adjust_home_equity_limit_for_inflation(
-        home_equity.agricultural_limit("2027-01-01"), 3.0
+    from decimal import Decimal
+
+    expected_ag_2028 = (
+        adjust_home_equity_limit_by_multiplier(1_164_000, Decimal("1.03"))
+        if agricultural_published_through == 2027
+        else adjust_home_equity_limit_by_multiplier(
+            1_130_000, Decimal("1.03") * Decimal("1.03")
+        )
     )
+    assert home_equity.agricultural_limit("2028-01-01") == expected_ag_2028
+    expected_minimum = 776_000 if minimum_published_through == 2027 else 775_000
+    assert home_equity.minimum_limit("2027-01-01") == expected_minimum
+    expected_min_2028 = (
+        adjust_home_equity_limit_by_multiplier(776_000, Decimal("1.03"))
+        if minimum_published_through == 2027
+        else adjust_home_equity_limit_by_multiplier(
+            752_000, Decimal("1.03") * Decimal("1.03")
+        )
+    )
+    assert home_equity.minimum_limit("2028-01-01") == expected_min_2028

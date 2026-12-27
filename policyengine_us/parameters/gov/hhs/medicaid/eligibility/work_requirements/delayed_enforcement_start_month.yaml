@@ -1,0 +1,346 @@
+description: The first calendar month in which a state denies or ends Medicaid for failing the work requirement when it delays enforcement for part of the year, or zero if it does not delay enforcement.
+metadata:
+  unit: month
+  period: year
+  label: First month of delayed Medicaid community engagement enforcement
+  breakdown:
+    - [application, renewal]
+    - state_code
+  reference:
+    - title: Public Law 119-21, Section 71119(a)
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+    - title: CMS State Medicaid Director Letter 26-006, optional hold harmless period
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf
+    - title: AK Medicaid good faith effort exemption
+      href: https://content.govdelivery.com/accounts/AKDHSS/bulletins/4373406
+    - title: AZ Medicaid good faith effort exemption
+      href: https://azpha.org/wp-content/uploads/2026/12/CMS-Work-Requirement-Exemption-Approval-Letter.pdf
+    - title: AZ Medicaid community engagement requirements from April 2027
+      href: https://azahcccs.gov/AHCCCS/Initiatives/HR1/
+    - title: CA Medicaid community engagement hold harmless period
+      href: https://www.chhs.ca.gov/blog/2026/11/19/california-to-use-hold-harmless-option-for-federal-medicaid-work-requirements/
+    - title: CO Medicaid community engagement hold harmless period
+      href: https://www.healthfirstcolorado.gov/are-work-requirements-still-starting-january-1-2027-i-heard-there-was-a-delay/
+    - title: CT Medicaid community engagement hold harmless period
+      href: https://portal.ct.gov/governor/news/press-releases/2026/11-2026/governor-lamont-and-commissioner-barton-reeves-announce-ct-will-participate-in-hold-harmless-period?language=en_US
+    - title: DC Medicaid community engagement hold harmless period
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/documents/Medicaid%20Director%20Letter%20-%20MDL%2026-04%20%28rev.%29%20-%20Medicaid%20Work%20Requirements%20Effective%20January%201%2C%202027.pdf
+    - title: DE Medicaid community engagement hold harmless period
+      href: https://news.delaware.gov/2026/12/02/del-protects-medicaid-coverage-through-june-2027-under-hold-harmless-option/
+    - title: GA Medicaid community engagement hold harmless period
+      href: https://dch.georgia.gov/announcement/2026-12-15/pathways-community-engagement-hold-harmless-period
+    - title: HI Medicaid community engagement hold harmless period
+      href: https://www.staradvertiser.com/2026/11/17/hawaii-news/new-med-quest-work-requirements-delayed/
+    - title: IL Medicaid community engagement hold harmless period
+      href: https://gov.illinois.gov/news/press-release.33201.html
+    - title: KY Medicaid community engagement hold harmless period
+      href: https://www.lpm.org/news/2026-11-23/kentucky-to-delay-medicaid-work-requirements-state-law-may-conflict
+    - title: LA Medicaid community engagement hold harmless period
+      href: https://ldh.la.gov/assets/docs/BayouHealth/Informational_Bulletins/2026/IB26-19-revised-12-09-26.pdf
+    - title: MA Medicaid community engagement hold harmless period
+      href: https://www.mass.gov/news/masshealth-announces-six-month-grace-period-for-compliance-with-federal-work-and-education-requirements
+    - title: MD Medicaid community engagement hold harmless period
+      href: https://health.maryland.gov/newsroom/Pages/Maryland%20to%20delay%20enforcement%20of%20new%20Medicaid%20work%20requirements%20through%20June%2030%2C%202027%2C%20helping%20Marylanders%20maintain%20coverage.aspx
+    - title: ME Medicaid community engagement hold harmless period
+      href: https://www.coverme.gov/learn/what-plans-are-available/mainecare
+    - title: MI Medicaid community engagement hold harmless period
+      href: https://www.mha.org/newsroom/michigan-opts-into-hold-harmless-period-for-medicaid-requirements/
+    - title: MI Medicaid work requirements for renewals due before and from July 2027
+      href: https://www.michigan.gov/healthymiplan/new-medicaid-work-requirements
+    - title: MN Medicaid community engagement hold harmless period
+      href: https://content.govdelivery.com/accounts/MNDHS/bulletins/434e66e
+    - title: NC Medicaid community engagement hold harmless period
+      href: https://www.ncdhhs.gov/news/press-releases/2026/11/25/north-carolina-opts-federal-six-month-hold-harmless-grace-period-new-medicaid-expansion-work
+    - title: NC Medicaid work requirements for renewals from July 2027
+      href: https://medicaid.ncdhhs.gov/beneficiaries/impact-hr-1-and-federal-changes-medicaid/nc-medicaid-work-and-community-engagement-requirements
+    - title: NH Medicaid community engagement hold harmless period
+      href: https://www.nhpr.org/nh-news/2026-11-20/medicaid-work-requirements-newhampshire-holdharmless-nh
+    - title: NJ Medicaid community engagement hold harmless period
+      href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/obbba/CE_quick_reference_guide.pdf
+    - title: NM Medicaid community engagement hold harmless period
+      href: https://www.governor.state.nm.us/newsroom/state-adopts-grace-period-for-federal-medicaid-work-rules-2269
+    - title: NV and RI Medicaid community engagement hold harmless period
+      href: https://medicaidmonitor.org/analysis/data-briefs/work-requirement-hold-harmless-2026-12-11
+    - title: NY Medicaid community engagement hold harmless period
+      href: https://www.governor.ny.gov/news/governor-hochul-takes-actions-protect-medicaid-coverage-nearly-2-million-new-yorkers
+    - title: OH Medicaid community engagement hold harmless period
+      href: https://signalcleveland.org/ohio-to-delay-enforcement-of-medicaid-work-rules/
+    - title: OR Medicaid community engagement hold harmless period
+      href: https://www.oregon.gov/oha/ERD/Pages/OHA-to-delay-enforcement-of-new-federal-Medicaid-work-rules-to-keep-people-in-Oregon-insured-11.23.2026.aspx
+    - title: PA Medicaid community engagement hold harmless period
+      href: https://www.pa.gov/agencies/dhs/newsroom/shapiro-admin-opt-in-to-six-month-hold-harmless-to-help-medicaid
+    - title: VA Medicaid community engagement hold harmless period
+      href: https://www.dmas.virginia.gov/news-updates/new-federal-requirements/federal-work-requirements/
+    - title: VT Medicaid community engagement hold harmless period
+      href: https://vtdigger.org/2026/12/02/vermont-delays-enforcement-of-federal-medicaid-work-requirements/
+    - title: WA Medicaid community engagement hold harmless period
+      href: https://www.hca.wa.gov/about-hca/news/announcements/washington-state-delay-enforcement-new-medicaid-work-requirements-through-june-30-2027
+    - title: WI Medicaid community engagement hold harmless period
+      href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-33.pdf
+    - title: WV Medicaid community engagement hold harmless period
+      href: https://bms.wv.gov/article/west-virginia-announces-temporary-medicaid-coverage-protection-new-requirements-begin
+
+# Announced plans as of December 25, 2026, subject to CMS approval.
+# Alaska has an exemption through June. CMS exempts Arizona through March 31,
+# 2027 (letter of December 22, 2026), and the state plans to start on April 1.
+# A hold harmless period until June 30 isn't approved there.
+# Kentucky's House Bill 2 requires work requirements no later than
+# January 1, 2027, and it is unresolved whether that law allows the delay.
+application:
+  AK:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  AZ:
+    0000-01-01: 0
+    2027-01-01: 4
+    2028-01-01: 0
+  CA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  CO:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  CT:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  DC:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  DE:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  GA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  HI:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  IL:
+    0000-01-01: 0
+    2027-01-01: 10
+    2028-01-01: 0
+  KY:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  LA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  MA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  MD:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  ME:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  MI:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  MN:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NC:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NH:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NJ:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NM:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NV:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NY:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  OH:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  OR:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  PA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  RI:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  VA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  VT:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  WA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  WI:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  WV:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+renewal:
+  AK:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  AZ:
+    0000-01-01: 0
+    2027-01-01: 4
+    2028-01-01: 0
+  CA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  CO:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  CT:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  DC:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  DE:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  GA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  HI:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  IL:
+    0000-01-01: 0
+    2027-01-01: 10
+    2028-01-01: 0
+  KY:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  LA:
+    0000-01-01: 0
+    2027-01-01: 9
+    2028-01-01: 0
+  MA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  MD:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  ME:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  MI:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  MN:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NC:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NH:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NJ:
+    0000-01-01: 0
+    2027-01-01: 9
+    2028-01-01: 0
+  NM:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NV:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  NY:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  OH:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  OR:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  PA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  RI:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  VA:
+    0000-01-01: 0
+    2027-01-01: 9
+    2028-01-01: 0
+  VT:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  WA:
+    0000-01-01: 0
+    2027-01-01: 7
+    2028-01-01: 0
+  WI:
+    0000-01-01: 0
+    2027-01-01: 9
+    2028-01-01: 0
+  WV:
+    0000-01-01: 0
+    2027-01-01: 9
+    2028-01-01: 0

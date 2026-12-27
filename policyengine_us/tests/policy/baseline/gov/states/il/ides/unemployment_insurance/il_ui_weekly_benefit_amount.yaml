@@ -1,0 +1,70 @@
+# BEN 548 Table 1 p. 1: $1,600 / 26 rounds to $62; ceil(47% × $62) = $30,
+# so the $51 floor applies.
+- name: Illinois UI weekly benefit floor
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 1_600
+    il_ui_high_quarter_wages: 1_160
+    il_ui_second_high_quarter_wages: 440
+  output:
+    il_ui_weekly_benefit_amount: 51
+
+# BEN 548 Table 1 p. 1: $2,821 / 26 = $108.50, which rounds to $109.
+# Ceil(47% × $109) = $52.
+- name: First wage point above the minimum weekly benefit
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 2_821
+    il_ui_high_quarter_wages: 1_821
+    il_ui_second_high_quarter_wages: 1_000
+  output:
+    il_ui_weekly_benefit_amount: 52
+
+# $26,000 / 26 = $1,000 and 47% × $1,000 = exactly $470.
+- name: A whole-dollar percentage result remains a whole dollar
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 26_000
+    il_ui_high_quarter_wages: 15_000
+    il_ui_second_high_quarter_wages: 11_000
+  output:
+    il_ui_weekly_benefit_amount: 470
+
+# BEN 548 Table 1 p. 18: $34,696.99 / 26 is just below $1,334.50.
+# Ceil(47% × $1,334) = $627.
+- name: Weekly benefit just below the maximum
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 34_696.99
+    il_ui_high_quarter_wages: 20_000
+    il_ui_second_high_quarter_wages: 14_696.99
+  output:
+    il_ui_weekly_benefit_amount: 627
+
+# BEN 548 Table 1 p. 19: $34,697 / 26 = $1,334.50, which rounds to $1,335.
+# Ceil(47% × $1,335) = $628, the same as ceil(47% × $1,334.81).
+- name: First wage point at the maximum weekly benefit
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 34_697
+    il_ui_high_quarter_wages: 20_000
+    il_ui_second_high_quarter_wages: 14_697
+  output:
+    il_ui_weekly_benefit_amount: 628
+
+# Round($40,000 / 26) = $1,538 and ceil(47% × $1,538) = $723.
+# The statewide cap is ceil(47% × $1,334.81) = $628.
+- name: Weekly benefit capped at the statewide maximum
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 40_000
+    il_ui_high_quarter_wages: 22_000
+    il_ui_second_high_quarter_wages: 18_000
+  output:
+    il_ui_weekly_benefit_amount: 628

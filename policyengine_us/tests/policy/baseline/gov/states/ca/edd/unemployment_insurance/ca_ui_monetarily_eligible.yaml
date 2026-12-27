@@ -1,0 +1,72 @@
+# CUIC § 1281(a): high-quarter wages of at least $1,300, or at least
+# $900 in the high quarter with total base-period wages >= 1.25 x HQ wages.
+
+# $1,299.99 < $1,300, and $1,299.99 < 1.25 x $1,299.99.
+- name: One cent below single-quarter eligibility threshold
+  period: 2026
+  input:
+    ca_ui_high_quarter_wages: 1_299.99
+    ca_ui_base_period_wages: 1_299.99
+    state_code: CA
+  output:
+    ca_ui_monetarily_eligible: false
+
+# $1,300 meets the first test even if there are no wages in other quarters.
+- name: Exactly at single-quarter eligibility threshold
+  period: 2026
+  input:
+    ca_ui_high_quarter_wages: 1_300
+    ca_ui_base_period_wages: 1_300
+    state_code: CA
+  output:
+    ca_ui_monetarily_eligible: true
+
+# $899.99 < $900, even though $1,200 exceeds 1.25 x $899.99.
+- name: One cent below alternative high-quarter threshold
+  period: 2026
+  input:
+    ca_ui_high_quarter_wages: 899.99
+    ca_ui_base_period_wages: 1_200
+    state_code: CA
+  output:
+    ca_ui_monetarily_eligible: false
+
+# $900 meets the high-quarter floor, but $1,124.99 < $900 x 1.25 = $1,125.
+- name: At alternative high-quarter threshold but below base-period minimum
+  period: 2026
+  input:
+    ca_ui_high_quarter_wages: 900
+    ca_ui_base_period_wages: 1_124.99
+    state_code: CA
+  output:
+    ca_ui_monetarily_eligible: false
+
+# EDD For Your Benefit (DE 2320, file page 5):
+# https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=5
+# $900 meets the high-quarter floor; $1,125 = $900 x 1.25.
+- name: EDD example at both alternative eligibility thresholds
+  period: 2026
+  input:
+    ca_ui_high_quarter_wages: 900
+    ca_ui_base_period_wages: 1_125
+    state_code: CA
+  output:
+    ca_ui_monetarily_eligible: true
+
+# $1,200 >= $900 and $1,501 > 1.25 x $1,200 = $1,500.
+- name: Alternative wage test above base-period wage minimum
+  period: 2026
+  input:
+    ca_ui_high_quarter_wages: 1_200
+    ca_ui_base_period_wages: 1_501
+    state_code: CA
+  output:
+    ca_ui_monetarily_eligible: true
+
+# The two direct wage inputs default to zero, below $900 and $1,300.
+- name: No wage inputs supplied
+  period: 2026
+  input:
+    state_code: CA
+  output:
+    ca_ui_monetarily_eligible: false

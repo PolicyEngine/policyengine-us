@@ -1,0 +1,59 @@
+# Workers' Compensation Law s. 209(3)(a): 0.5% of wages, up to $0.60 a week.
+- name: New York Disability Benefits contribution stops at 60 cents for each of 52 weeks.
+  period: 2026
+  input:
+    employment_income: 40_000
+    weeks_worked: 52
+    state_code: NY
+  output:
+    # 0.5% * 40,000 = 200, capped at 0.60 * 52 = 31.20.
+    ny_employee_disability_benefits_contribution: 31.20
+
+- name: New York Disability Benefits contribution counts only the weeks worked.
+  period: 2026
+  input:
+    employment_income: 40_000
+    weeks_worked: 30
+    state_code: NY
+  output:
+    # 0.5% * 40,000 = 200, capped at 0.60 * 30 = 18.
+    ny_employee_disability_benefits_contribution: 18
+
+- name: New York Disability Benefits contribution is 0.5% of low weekly wages.
+  period: 2026
+  input:
+    # 2,000 / 20 = 100 a week, under the 120 at which the weekly cap binds.
+    employment_income: 2_000
+    weeks_worked: 20
+    state_code: NY
+  output:
+    # 0.5% * 2,000 = 10, under 0.60 * 20 = 12.
+    ny_employee_disability_benefits_contribution: 10
+
+- name: New York Disability Benefits contribution assumes a full year when weeks worked went unreported.
+  period: 2026
+  input:
+    employment_income: 40_000
+    state_code: NY
+  output:
+    ny_employee_disability_benefits_contribution: 31.20
+
+- name: New York Disability Benefits contribution is zero without wages.
+  period: 2026
+  input:
+    employment_income: 0
+    weeks_worked: 30
+    state_code: NY
+  output:
+    ny_employee_disability_benefits_contribution: 0
+
+- name: New York Disability Benefits contribution follows each member's own weeks.
+  period: 2026
+  input:
+    people:
+      full_year: {age: 40, employment_income: 40_000, weeks_worked: 52}
+      part_year: {age: 40, employment_income: 25_000, weeks_worked: 26}
+    households:
+      household: {members: [full_year, part_year], state_code: NY}
+  output:
+    ny_employee_disability_benefits_contribution: [31.20, 15.60]

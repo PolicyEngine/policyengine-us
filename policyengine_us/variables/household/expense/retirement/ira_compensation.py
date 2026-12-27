@@ -13,13 +13,20 @@ class ira_compensation(Variable):
         "Taxable wages, including taxable dependent care benefits (Form 1040 "
         "line 1e), taxable alimony, and net self-employment earnings "
         "less deductible self-employment taxes and self-employed retirement "
-        "plan contributions. A net self-employment loss does not reduce wages."
+        "plan contributions. A net self-employment loss does not reduce wages. "
+        "From 2020, compensation also includes a taxable stipend or fellowship "
+        "that aids graduate or postdoctoral study (IRC 219(f)(1)). Stipends "
+        "have no input of their own, so for someone with one, supply this "
+        "variable with all of their compensation, and supply it for everyone "
+        "else in the simulation who has compensation. Enter the stipend in "
+        "miscellaneous_income as well, so that income counts it. A tax unit "
+        "dependent's own IRA deduction uses the supplied amount."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/219#f_1",
+        "https://uscode.house.gov/us/usc/t26/s219/#f-1",
         "https://www.ecfr.gov/current/title-26/section-1.219-1",
-        "https://www.law.cornell.edu/uscode/text/26/401#c_2",
+        "https://uscode.house.gov/us/usc/t26/s401/#c-2",
         "https://www.irs.gov/publications/p590a",
         "https://www.irs.gov/pub/irs-pdf/p4491.pdf#page=144",
     )

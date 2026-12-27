@@ -7,24 +7,49 @@ class mn_cdcc(Variable):
     label = "Minnesota child and dependent care expense credit"
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "Starting in 2026, the phaseout reduces the calculated credit. "
+        "Through 2025, the phaseout reduced a fixed cap determined by the number "
+        "of qualifying individuals."
+    )
     reference = (
+        "https://www.revisor.mn.gov/statutes/2017/cite/290.067#stat.290.067.1",
+        "https://www.revisor.mn.gov/laws/2017/1/1/",
+        "https://www.revenue.state.mn.us/sites/default/files/2018-11/m1cd_18.pdf#page=3",
+        "https://www.revenue.state.mn.us/sites/default/files/2019-12/m1cd_19.pdf#page=3",
+        "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_20.pdf#page=3",
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf",
+        "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1",
+        "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1a",
+        "https://www.law.cornell.edu/uscode/text/26/21#c",
+        # 2025 and 2026 Schedule M1CD, lines 1-9, and Part 4 (lines 28-32) for
+        # dependent care benefits. PDF pages 1-2 of each
+        "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf#page=1",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=1",
     )
     defined_for = "mn_cdcc_eligible"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.mn.tax.income.credits.cdcc
         dep_count = tax_unit("mn_cdcc_dependent_count", period)
-        # Minn. Stat. §290.067 computes the credit pursuant to IRC §21, whose
-        # employment-related expenses cover childcare plus care for a
-        # disabled adult qualifying individual (care_expenses).
-        childcare = tax_unit("tax_unit_childcare_expenses", period)
-        adult_care = add(tax_unit, period, ["care_expenses"])
-        expenses = childcare + adult_care
+        # Minn. Stat. §290.067 takes employment-related expenses from IRC
+        # §21(b)(2): childcare plus care for a disabled adult qualifying
+        # individual (care_expenses), for a unit with a qualifying individual.
+        expenses = tax_unit("cdcc_qualified_care_expenses", period)
+        # Dependent care benefits excluded under IRC §129 reduce the dollar
+        # limit, and expenses paid with them do not count: IRC §21(c) through
+        # 2025 (subd. 1(a) computed the credit under IRC §21) and subd. 1a(c)
+        # from 2026. Schedule M1CD, Part 4, lines 28-32.
+        excluded_benefits = tax_unit("dependent_care_assistance_exclusion", period)
+        remaining_expenses = max_(expenses - excluded_benefits, 0)
         # ... cap expense by number of qualifying dependents
         eligible_count = min_(dep_count, p.maximum_dependents)
-        maximum_eligible_expenses = min_(expenses, p.maximum_expense * eligible_count)
+        expense_limit = max_(
+            p.maximum_expense * eligible_count - excluded_benefits,
+            0,
+        )
+        maximum_eligible_expenses = min_(remaining_expenses, expense_limit)
         # ... cap expense by lower earnings of head and spouse if present
         # Line 2
         capped_expenses = min_(
@@ -34,10 +59,16 @@ class mn_cdcc(Variable):
         # calculate pre-phaseout credit amount
         # Line 5
         agi = tax_unit("adjusted_gross_income", period)
-        # Line 7
-        pre_phaseout_amount = capped_expenses * p.expense_fraction.calc(agi)
-        # calculate post-phaseout credit amount
-        # Line 8
+        # Schedule M1CD Table 3 and Minn. Stat. §290.067, subd. 1b:
+        # the percentage falls only when AGI exceeds a cutoff.
+        pre_phaseout_amount = capped_expenses * p.expense_fraction.calc(agi, right=True)
+
+        if p.phaseout_reduces_credit:
+            # Minn. Stat. §290.067, subd. 1(a), effective in 2026.
+            reduction = max_(0, agi - p.phaseout_threshold) * p.phaseout_rate
+            return max_(0, pre_phaseout_amount - reduction)
+
+        # Through 2025, excess AGI reduces the fixed cap on the credit.
         phaseout_amount = tax_unit("mn_cdcc_phase_out", period)
         smaller_of_expenses_and_reduced_credit = min_(
             pre_phaseout_amount, phaseout_amount

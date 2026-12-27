@@ -54,14 +54,20 @@ class nh_ssp_countable_income(Variable):
         net_earned = where(
             both_applicants, net_earned + spouse_value(net_earned, spouse), net_earned
         )
-        unearned = max_(person("ssi_unearned_income", period), 0) + person(
+        # Adult Assistance Manual 411 counts dividends and interest paid to the
+        # person as unearned income, although SSI excludes them.
+        # NOTE: He-W 654.04(b)(5) treats automatically reinvested dividends
+        # and interest added to an account as a resource; the inputs do not
+        # separate those, so all of it is counted.
+        unearned = max_(person("ssi_gross_unearned_income", period), 0) + person(
             "ssi", period
         )
-        # Blind children use the parental allocation in He-W 652.03(f)-(g).
+        # Blind children use the parental allocation in He-W 652.03(f)-(g),
+        # with siblings limited to those He-W 652.03(h)(1) allows.
         # NOTE: that term uses SSI's earned income, so the parents' pre-tax
         # health premiums are excluded there; 652.03(f)(2) names no such exclusion.
         unearned = unearned + person(
-            "ssi_unearned_income_deemed_from_ineligible_parent", period
+            "nh_ssp_unearned_income_deemed_from_ineligible_parent", period
         )
         unearned = unearned + spouse_value(unearned, spouse)
         other = max_(person("nh_ssp_other_income_deductions", period), 0)

@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
+from policyengine_us.variables.gov.states.co.ssa.oap._spouses import (
+    co_oap_couple_total,
+)
 from policyengine_us.variables.gov.states.co.ssa.oap._precision import (
     cents,
     ssi_paid,
@@ -60,10 +66,12 @@ class co_oap_deemed_income(Variable):
         dependent_child = person("is_tax_unit_dependent", year) & (
             person("age", year) < age_limit
         )
-        ssi_sources = parameters(period).gov.ssa.ssi.income.sources
+        # The gross sources keep interest and dividends, which SSI's own list
+        # leaves out (20 CFR 416.1124(c)(22)).
+        gross_sources = ssi_gross_unearned_sources(parameters, period)
         child_sources = [
             cents(max_(0, person(source, period)))
-            for source in ["ssi_earned_income", *ssi_sources.unearned]
+            for source in ["ssi_earned_income", *gross_sources]
         ]
         child_income = sum(child_sources) + ssi
         fbr = parameters(period).gov.ssa.ssi.amount.individual
@@ -74,10 +82,8 @@ class co_oap_deemed_income(Variable):
         # through the marital unit.
         child_allocations = person.household.sum(child_allocation) * deemable
 
-        marital_unit = person.marital_unit
-
         def spouse(values):
-            return marital_unit.sum(values) - values
+            return co_oap_couple_total(person, year, values) - values
 
         # 3.534(A): deduct $65 from the spouse's gross earned income and halve
         # the rest. Unlike SSI (20 CFR 416.1163) there is no deeming threshold.

@@ -94,18 +94,16 @@ def create_american_worker_rebate_act() -> Reform:
         adds = ["gov.contrib.congress.hawley.awra.amount.non_joint"]
 
     def modify_parameters(parameters):
-        parameters.gov.irs.credits.refundable.update(
-            start=instant("2024-01-01"),
-            stop=instant("2035-12-31"),
-            value=[
-                "eitc",
-                "refundable_american_opportunity_credit",
-                "refundable_ctc",
-                "recovery_rebate_credit",
-                "refundable_payroll_tax_credit",
-                "american_worker_tax_rebate",
-            ],
-        )
+        # Add to the list in force, which an earlier reform may have changed.
+        refundable = parameters.gov.irs.credits.refundable
+        for year in range(2024, 2036):
+            credits = refundable(f"{year}-01-01")
+            if "american_worker_tax_rebate" not in credits:
+                refundable.update(
+                    start=instant(f"{year}-01-01"),
+                    stop=instant(f"{year}-12-31"),
+                    value=[*credits, "american_worker_tax_rebate"],
+                )
         return parameters
 
     class reform(Reform):
@@ -128,7 +126,7 @@ def create_american_worker_rebate_act_reform(parameters, period, bypass: bool = 
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

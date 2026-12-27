@@ -1,0 +1,10 @@
+description: Colorado counts this share of rent paid as a tax-equivalent payment for the property tax grant under the Property Tax/Rent/Heat Rebate program.
+values:
+  2023-01-01: 0.2
+metadata:
+  unit: /1
+  period: year
+  label: Colorado PTC rebate rent tax-equivalent rate
+  reference:
+    - title: C.R.S. 39-31-101(4)(a), as amended by HB24-1268
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=3

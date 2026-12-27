@@ -7,6 +7,9 @@ description: California includes these immigration statuses as eligible for stat
 # - DHCS interpretation: move to Medi-Cal with no dental + premiums
 # - Governor's proposed budget (Jan 9, 2026): restricted-scope only
 # Update this parameter when legislation clarifies the outcome.
+# A status added to this list also needs a route in
+# is_ca_medicaid_immigration_status_eligible, which gives false to any
+# status it does not name.
 
 values:
   2016-01-01:
@@ -21,3 +24,10 @@ metadata:
   reference:
     - title: California Welfare and Institutions Code Section 14007.8
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=14007.8.&lawCode=WIC
+    # PRUCOL sources for the DACA route.
+    - title: "California Department of Finance, 2015-16 May Revision, Health and Human Services"
+      href: https://www.ebudget.ca.gov/2015-16/pdf/Revised/BudgetSummary/HealthandHumanServices.pdf#page=1
+    - title: "California Department of Health Services, form MC 13 (11/99), Statement of Citizenship, Alienage, and Immigration Status"
+      href: https://smcgov.org/media/63316/download#page=2
+    - title: "Los Angeles County Department of Public Social Services, Coverage For Immigrants Under Health Care Reform"
+      href: https://my.dpss.lacounty.gov/public/en/home/epolicy/program/medi-cal/general/cov-imm.html

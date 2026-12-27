@@ -1,0 +1,79 @@
+- name: Filer counts their five-year-old dependent for the child tax credit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc_qualifying_children: 1
+
+- name: Filer excludes their six-year-old dependent from the child tax credit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc_qualifying_children: 0
+
+- name: Filer counts only dependents for the child tax credit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 4
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc_qualifying_children: 0
+
+- name: Filer whom another taxpayer can claim counts no children
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc_qualifying_children: 0

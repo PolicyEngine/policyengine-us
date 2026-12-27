@@ -1,0 +1,21 @@
+description: Florida uses this divisor of high quarter wages to determine the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # Start of the current base weekly benefit formula under the 1997 statute.
+  1998-01-01: 26
+
+metadata:
+  unit: /1
+  period: year
+  label: Florida UI weekly benefit amount divisor
+  reference:
+    - title: Fla. Stat. § 443.111(3)
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.111.html
+    - title: FloridaCommerce Claimant FAQ (2026)
+      href: https://www.floridajobs.org/workforce-resources/reemployment-assistance/claimants/claimant-faq
+    - title: FloridaCommerce Reviewing Your Notice of Monetary Determination
+      href: https://www.floridajobs.org/docs/default-source/reemployment-assistance-center/unemployment/guides/20240523_guide_en_reviewmondet.pdf#page=3
+    - title: Florida Department of Revenue Employer Guide to Reemployment Assistance Benefits
+      href: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=2
+    - title: 1997 Fla. Stat. § 443.111(3)
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_Mode=Display_Statute&Search_String=&StatuteYear=1997&URL=Ch0443/Sec111.htm

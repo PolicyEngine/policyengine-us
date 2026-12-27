@@ -57,6 +57,21 @@ everything on a laptop.
 
 Python 3.9–3.14 (`requires-python = ">=3.9,<3.15"`; CI smoke-imports on every minor). Default branch: `main`.
 
+## Drafts and the full tests
+
+Main requires one check, the `PR validation` job. The test jobs aren't required, and GitHub counts a skipped required job as passed, so it won't stop a merge whose tests never ran. Follow these steps:
+
+1. **Open work in progress as a draft.** Each push to a draft runs the `Draft checks` workflow. It checks the dependency lock, the formatting, the list of source checks in `rules/registry.toml`, the formulas against the rules that country packages share, and the changelog entry, and runs tests for the files you changed. The opening comment of `rules/registry.toml` says how to run those two checks on your branch. It uses two machines, usually for a few minutes. The `Pull request` workflow is listed too, but it skips every job.
+2. **Mark the pull request ready for review to get the full tests.** That starts the `Pull request` workflow, which usually takes about an hour (about 40 jobs and 950 machine-minutes in December 2026). Each later push starts it again. Do one thing at a time: after a push, wait until GitHub lists its checks before you mark the pull request ready, and after you mark it ready, wait again before you push. GitHub can start two events that are seconds apart in either order, and the run that starts last cancels the other.
+3. **Merge only when the latest `Pull request` run at the head commit succeeded.** Green `Draft checks` don't count, and neither does a run at an older commit. If the head commit's latest run was skipped or cancelled, or it has none, turn the pull request back into a draft and mark it ready again. Then check that a new run is listed for the head commit. Re-running an older run isn't enough.
+
+Some details:
+
+- **`Draft checks` can leave tests out.** When your change matches more than 25 test folders and files, or more than 100 test files, it runs only the test files you edited, or none if you edited more than eight. That is so for most federal tax, SNAP and HHS variables and parameters. It also leaves whole slow folders, such as Social Security's, to the full tests. The job still passes, and its log says what ran.
+- **To run the full tests on a draft**, mark it ready and then turn it back into a draft. The full run carries on until you push or mark it ready again. Marking it ready starts the full tests from the beginning, even on the same commit, apart from the cases in the last point below.
+- **A pull request from a fork works the same way**, except that GitHub can hold a new contributor's runs until a maintainer approves them.
+- **No tests start** while the pull request has a merge conflict, when it targets a branch other than `main`, or when the head commit's message contains `[skip ci]`. None start either when a workflow marks the pull request ready with its own `GITHUB_TOKEN`: GitHub ignores that event, so a script needs a personal or app token.
+
 ## Writing variables and programs
 
 Four types of files usually change together:
@@ -123,6 +138,8 @@ For code already on `main` that the PR doesn't change, you can skip step 1: pin 
 
 The marker comes only in the follow-up PR, because the guard rejects a marker whose entry isn't in the pinned copy, or whose entry doesn't list the marker's file under `implementations`. A `proposed` row doesn't count.
 
+When a source site serves bot-check scripts, capture it as pandoc text with a `Source:` URL line and an extraction line, as [the capture guide](source_conflicts/sources/README.md) describes, to avoid publishing visitor tokens or the fetching machine's address.
+
 `policyengine_us/tests/code_health/test_source_conflicts.py` checks structure, not whether the code follows a statute. It fails when:
 
 - the vendored register (`source_conflicts/known-source-conflicts.yaml`) differs from its pin (`source_conflicts/pin.yaml`: rulespec-us commit and sha256);
@@ -130,13 +147,14 @@ The marker comes only in the follow-up PR, because the guard rejects a marker wh
 - a marker names an entry that isn't in the pinned copy, or whose entry doesn't list the file under `implementations`;
 - an implementation the register marks `cites_entry: true` is missing here or has lost its marker;
 - the count of comments that read like a conflict between sources ("the instructions say", "in practice", "discrepancy", "Source conflict:", ...) changes in a file without a marker. A new file or a higher count means reword a comment that describes no conflict. If it describes a real conflict, keep it, record the conflict as a candidate (step 1) and add or raise the file's `KNOWN_UNMARKED` line in the same PR; the marker in step 3 then exempts the file, and its line comes out. A lower count means lower `KNOWN_UNMARKED`. A file with any valid marker is exempt, so the count doesn't prove every conflict in it is marked;
-- a backlog item (`source_conflicts/candidates.yaml`) is malformed, already registered, cites a code path that isn't a file git tracks here (absolute, with `..`, or under a hidden directory such as `.github`), or contains a decision-queue id, a session id, a local path or an email address anywhere in the file: in its raw text, comments and keys included, and in every parsed value and key (escapes, `!!binary`, sets). Homoglyphs, such as a Cyrillic letter in "Source", are not caught; review catches those.
+- a backlog item (`source_conflicts/candidates.yaml`) is malformed, already registered, cites a code path that isn't a file git tracks here (absolute, with `..`, or under a hidden directory such as `.github`), or contains a decision-queue id, a session id, a local path or an email address anywhere in the file: in its raw text, comments and keys included, and in every parsed value and key (escapes, `!!binary`, sets). Homoglyphs, such as a Cyrillic letter in "Source", are not caught; review catches those;
+- any file under `source_conflicts/sources/` contains a bot-manager marker in its raw bytes, or a base64 token that decodes to a UUID, a dollar sign and an IPv4 address in its raw bytes or after one round of percent-decoding. Failures name the file and match kind without printing token values or addresses.
 
 A model that departs from the statute with no official source behind it is a bug, not a source conflict. Fix it, or open an issue.
 
 ## Repo-specific anti-patterns
 
-- Branching on upstream (`git push upstream <branch>`) is preferred when you have write access, but fork PRs are fine here: PR CI needs no repository secrets (the only one, `CODECOV_TOKEN`, uploads with `fail_ci_if_error: false`, and codecov passes tokenless) and downloads no gated data, so fork PRs run the full suite green.
+- Branching on upstream (`git push upstream <branch>`) is preferred when you have write access, but fork PRs are fine here: PR CI needs no repository secrets (the only one, `CODECOV_TOKEN`, uploads with `fail_ci_if_error: false`, and codecov passes tokenless) and downloads no gated data, so a ready fork PR can run the full suite.
 - **Don't** hardcode logic just to pass specific test cases. Fix the root cause. No `period.start.year == 2024` conditional returns.
 - **Don't** delete code without grepping for callers (`grep -r 'name' --include='*.py' | grep -v test | grep -v __pycache__`). Tests may bypass the code being removed.
 - **Don't** modify the `Variable` or `Parameter` base-class contracts without coordinating with `policyengine-core`.

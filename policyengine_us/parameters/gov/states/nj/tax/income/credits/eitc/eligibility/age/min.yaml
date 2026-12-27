@@ -4,6 +4,12 @@ metadata:
   unit: year
   label: New Jersey EITC minimum childless age
   reference:
+    - title: P.L. 2020, c.98, section 1a(4)
+      href: https://pub.njleg.state.nj.us/Bills/2020/PL20/98_.HTM
+    - title: 2020 NJ-1040 Instructions (line 58)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2020/1040i.pdf#page=43
+    - title: P.L. 2021, c.130, section 1a(4)
+      href: https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM
     - title: 54A:4-7 New Jersey Earned Income Tax Credit program.
       href: https://law.justia.com/codes/new-jersey/2022/title-54a/section-54a-4-7/
     - title: 2021 NJ-1040 Instructions (line 57)
@@ -11,10 +17,13 @@ metadata:
     - title: 2022 NJ-1040 Instructions (line 58)
       href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2022/1040i.pdf#page=43
     - title: 2023 NJ-1040 Instructions (line 58)
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=45
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2023/1040i.pdf#page=44
     - title: 2024 NJ-1040 Instructions (line 58)
-      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=44
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf#page=44
     - title: 2025 NJ-1040 Instructions (Line 58)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44
+    - title: 2026 NJ-1040 Instructions (Line 58)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=44
 values:
+  2020-01-01: 21
   2021-01-01: 18

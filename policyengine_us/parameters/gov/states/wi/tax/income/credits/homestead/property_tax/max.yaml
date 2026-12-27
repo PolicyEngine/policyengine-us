@@ -11,10 +11,12 @@ metadata:
       href: https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleH.pdf#page=2
     - title: Wisconsin Statutes 71.54 (2)(b)(4)
       href: https://docs.legis.wisconsin.gov/statutes/statutes/71/viii/54
-    - title: 2023 Wisconsin Form 1 Schedule H, Line 14
+    - title: 2022 Wisconsin Schedule H and H-EZ instructions, Table B
       href: https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleH-inst.pdf#page=26
     - title: 2025 Wisconsin Schedule H, Line 16
       href: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH.pdf#page=2
+    - title: 2026 Wisconsin Schedule H, line 16
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH.pdf#page=2
 
 values:
   2011-01-01: 1_460

@@ -15,6 +15,26 @@ COUNTY_FIPS_DATASET_FILENAME = "county_fips_2020.csv.gz"
 COUNTY_FIPS_PACKAGE = "policyengine_us.data"
 
 
+def county_has_state_suffix(county: np.ndarray, state_code: str) -> np.ndarray:
+    """Match county suffixes without ASCII-decoding UTF-8 byte inputs.
+
+    Core can store bytes inside object arrays, so match each value with a
+    suffix of the same type and leave the county lookup keys unchanged.
+    """
+    suffix = f"_{state_code}"
+    byte_suffix = suffix.encode("utf-8")
+    return np.fromiter(
+        (
+            value.endswith(byte_suffix)
+            if isinstance(value, bytes)
+            else str(value).endswith(suffix)
+            for value in county
+        ),
+        dtype=bool,
+        count=len(county),
+    )
+
+
 def _read_county_fips_dataset(dataset_file) -> pd.DataFrame:
     return pd.read_csv(
         dataset_file,
@@ -51,6 +71,19 @@ def state_fips_by_state_code() -> "pd.Series[str]":
         counties.assign(state_fips=counties["county_fips"].str[:2])
         .drop_duplicates("state")
         .set_index("state")["state_fips"]
+    )
+
+
+@lru_cache(maxsize=None)
+def county_str_by_fips() -> "pd.Series[str]":
+    """Name of each county in the County enum, by five-digit county FIPS code.
+
+    A county that the enum doesn't have maps to UNKNOWN."""
+    counties = load_county_fips_dataset().drop_duplicates("county_fips")
+    positions = map_county_string_to_enum(counties["county_name"], counties["state"])
+    return pd.Series(
+        np.array(County._member_names_)[positions.to_numpy()],
+        index=counties["county_fips"].to_numpy(),
     )
 
 

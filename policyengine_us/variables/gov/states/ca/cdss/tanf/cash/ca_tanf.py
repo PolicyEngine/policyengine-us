@@ -8,22 +8,20 @@ class ca_tanf(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "ca_tanf_eligible"
+    reference = (
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
+        "https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/12EAS.docx",
+    )
 
     def formula(spm_unit, period, parameters):
-        maximum_payment = spm_unit("ca_tanf_maximum_payment", period)
-        countable_income = spm_unit("ca_tanf_countable_income_recipient", period)
-        person = spm_unit.members
-        eligible_people_based_on_immigration_status = spm_unit.sum(
-            person("ca_tanf_immigration_status_eligible_person", period)
-        )
-        spm_unit_size = spm_unit("spm_unit_size", period)
-        prorated_fraction = np.zeros_like(spm_unit_size, dtype=float)
-        mask = spm_unit_size != 0
-        prorated_fraction[mask] = (
-            eligible_people_based_on_immigration_status[mask] / spm_unit_size[mask]
-        )
-        benefit = max_(maximum_payment - countable_income, 0)
-        # Cap benefit at maximum payment to prevent negative income
-        # from inflating benefits above the maximum.
-        capped_benefit = min_(benefit, maximum_payment)
-        return prorated_fraction * capped_benefit
+        benefit = 0
+        for month in period.get_subperiods(MONTH):
+            grant = spm_unit("ca_tanf_grant_before_minimum", month)
+            p = parameters(month).gov.states.ca.cdss.tanf.cash
+            if hasattr(p, "minimum_grant"):
+                # MPP 44-315.5 applies to each month's final grant, including
+                # special needs. Allow one float32 step for rounding.
+                minimum = np.nextafter(np.float32(p.minimum_grant), np.float32(0))
+                grant = where(grant >= minimum, grant, 0)
+            benefit = benefit + grant
+        return benefit

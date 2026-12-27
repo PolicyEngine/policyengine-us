@@ -20,6 +20,9 @@ GROUP_WORKFLOWS = {
 }
 PYTHON_JOBS = GROUP_WORKFLOWS["PythonTests"]["jobs"]
 PUSH_JOBS = yaml.safe_load((ROOT / ".github/workflows/push.yaml").read_text())["jobs"]
+DRAFT_JOBS = yaml.safe_load((ROOT / ".github/workflows/draft-checks.yaml").read_text())[
+    "jobs"
+]
 KEEP_RUNNING = "${{ !cancelled() }}"
 KEEP_RUNNING_WITH_SYSTEM_CA = (
     "${{ !cancelled() && steps.system-ca.outcome == 'success' }}"
@@ -70,19 +73,37 @@ def test_pr_runner_budget_keeps_the_heavy_suites_separate():
     # in October 2026, and by run 40014592006 its two chained runners took
     # 130 minutes. RestPlan now spreads the groups over parallel shards (five
     # from the October reports, at most MAX_SHARDS), and Rest checks their
-    # results on a runner of its own.
-    assert sum(counts.values()) == 27
+    # results on a runner of its own. SPM left the Microsimulation runner,
+    # which hit its 60-minute timeout with both suites in November 2026.
+    assert sum(counts.values()) == 28
     assert {
         name: counts[name]
-        for name in ("Baseline", "Contrib", "RestPlan", "Rest", "Microsimulation")
+        for name in (
+            "Baseline",
+            "Contrib",
+            "RestPlan",
+            "Rest",
+            "Microsimulation",
+            "SPM",
+        )
     } == {
         "Baseline": 11,
         "Contrib": 9,
         "RestPlan": 1,
         "Rest": 1,
         "Microsimulation": 1,
+        "SPM": 1,
     }
     assert (shards.MIN_SHARDS, shards.MAX_SHARDS) == (4, 12)
+
+
+def test_a_draft_holds_two_runners():
+    # Drafts were 31 of 42 pull request runs on 23 December 2026, when a full
+    # run took about 40 jobs and 950 machine-minutes and the organization was
+    # at its limit of 500 jobs at once. No called workflow, whose jobs would
+    # not count here.
+    assert not [name for name, job in DRAFT_JOBS.items() if "uses" in job]
+    assert sum(runners(job) for job in DRAFT_JOBS.values()) == 2
 
 
 def needs(job):
@@ -113,8 +134,11 @@ def test_uncapped_matrices_keep_a_pr_at_27_runners_at_once():
         for inner_name, inner in GROUP_WORKFLOWS[name]["jobs"].items():
             if not needs(inner):
                 first_wave[inner_name] = concurrent(inner)
-    assert not {"Rest", "RestPython", "Contrib"} & set(first_wave)
+    assert not {"Rest", "RestPython", "Contrib", "SPM"} & set(first_wave)
     assert sum(first_wave.values()) == 16
+    # SPM starts on the runner Microsimulation frees, so it never adds to the
+    # count of runners at once.
+    assert needs(PYTHON_JOBS["SPM"]) == ["Microsimulation"]
     # The shards start once RestPlan has finished. Contrib starts only after
     # Baseline has finished, so at most Contrib's groups, the shards and every
     # other first-wave job can be running then.
@@ -186,20 +210,29 @@ def test_suite_groups_have_no_extra_runners_or_triggers():
             "uses": f"./.github/workflows/{file}",
         }
         # PyYAML parses the bare `on` key as True. No push/PR trigger here:
-        # the draft guard must control the only route to these runners.
+        # the PR workflow, whose draft condition skips the call, must be the
+        # only route to these runners.
         assert GROUP_WORKFLOWS[name][True] == {"workflow_call": None}
-    assert set(PYTHON_JOBS) == {"RestPlan", "RestPython", "Rest", "Microsimulation"}
+    assert set(PYTHON_JOBS) == {
+        "RestPlan",
+        "RestPython",
+        "Rest",
+        "Microsimulation",
+        "SPM",
+    }
     assert {name: job["timeout-minutes"] for name, job in PYTHON_JOBS.items()} == {
         "RestPlan": 10,
         "RestPython": 90,
         "Rest": 5,
         "Microsimulation": 60,
+        "SPM": 45,
     }
     expected_needs = {
         "RestPlan": [],
         "RestPython": ["RestPlan"],
         "Rest": ["RestPlan", "RestPython"],
         "Microsimulation": [],
+        "SPM": ["Microsimulation"],
     }
     for name, job in PYTHON_JOBS.items():
         assert job["runs-on"] == "ubuntu-latest"
@@ -331,7 +364,10 @@ def test_every_python_version_keeps_import_and_dataset_semantics_checks():
 
 
 def test_validation_collects_independent_results_after_failure():
-    steps = JOBS["ReleaseLock"]["steps"]
+    # Drafts and the full set run these steps from one shared action.
+    (call,) = calls("ReleaseLock", "pr-validation")
+    assert "if" not in call and not call.get("continue-on-error")
+    steps = action("pr-validation")
     runs = [step for step in steps if "run" in step]
     assert runs[0]["run"] == "python .github/release_lock.py --committed"
     for step in runs[1:]:

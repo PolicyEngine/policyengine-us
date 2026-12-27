@@ -3,7 +3,7 @@
   input:
     state_code: MO
     mo_tanf_eligible: false
-    mo_tanf_standard_of_need: 846
+    mo_tanf_assistance_unit_size: 3
     mo_tanf_countable_income: 0
   output:
     mo_tanf: 0
@@ -13,30 +13,32 @@
   input:
     state_code: MO
     mo_tanf_eligible: true
-    mo_tanf_standard_of_need: 846
+    mo_tanf_assistance_unit_size: 3
     mo_tanf_countable_income: 0
   output:
-    mo_tanf: 292.09
+    # 13 CSR 40-2.310(13) prints a $292 maximum grant for three people.
+    mo_tanf: 292
 
 - name: Eligible household with countable income receives reduced benefit
   period: 2024-01
   input:
     state_code: MO
     mo_tanf_eligible: true
-    mo_tanf_standard_of_need: 846
+    mo_tanf_assistance_unit_size: 3
     mo_tanf_countable_income: 100
   output:
-    mo_tanf: 192.09
+    # $292 - $100 = $192.
+    mo_tanf: 192
 
 - name: Benefit below $10 minimum threshold is not paid
   period: 2024-01
   input:
     state_code: MO
     mo_tanf_eligible: true
-    mo_tanf_standard_of_need: 846
+    mo_tanf_assistance_unit_size: 3
     mo_tanf_countable_income: 285
   output:
-    # $292.09 - $285 = $7.09, but minimum payment is $10
+    # $292 - $285 = $7, below the $10 minimum.
     mo_tanf: 0
 
 - name: Benefit of $10
@@ -44,17 +46,273 @@
   input:
     state_code: MO
     mo_tanf_eligible: true
-    mo_tanf_standard_of_need: 846
+    mo_tanf_assistance_unit_size: 3
     mo_tanf_countable_income: 282
   output:
-    mo_tanf: 10.09
+    # $292 - $282 = $10.
+    mo_tanf: 10
 
 - name: Countable income exceeds maximum benefit results in zero
   period: 2024-01
   input:
     state_code: MO
     mo_tanf_eligible: true
-    mo_tanf_standard_of_need: 846
+    mo_tanf_assistance_unit_size: 3
     mo_tanf_countable_income: 300
   output:
     mo_tanf: 0
+
+- name: A size-two zero-income grant pays the printed maximum.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_countable_income: 0
+  output:
+    # 13 CSR 40-2.310(13) prints a $234 maximum grant for two people.
+    mo_tanf: 234
+
+- name: A payable grant just above ten dollars is lowered to ten.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_countable_income: 223.25
+  output:
+    # $234 - $223.25 = $10.75, lowered to $10.
+    mo_tanf: 10
+
+- name: A grant below ten dollars remains unpaid.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_countable_income: 224.10
+  output:
+    # $234 - $224.10 = $9.90, lowered to $9, below the $10 minimum.
+    mo_tanf: 0
+
+- name: A grant of exactly ten dollars is paid.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_maximum_benefit: 234
+    mo_tanf_countable_income: 224
+  output:
+    # 234 - 224 = 10, not less than the $10 minimum.
+    mo_tanf: 10
+
+- name: A sub-cent income difference rounds before the dollar floor.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_countable_income: 127.00001
+  output:
+    # Float32 stores $234 - $127.00001 as $106.99999237060547.
+    # Rounding to four decimals gives $107 before the whole-dollar floor.
+    mo_tanf: 107
+
+- name: A fractional deficit below the next dollar stays below it.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf_countable_income: 185.0001
+  output:
+    # $292 - $185.0001 = $106.9999, which remains below $107 after
+    # rounding to four decimals and pays $106.
+    mo_tanf: 106
+
+- name: A size-one zero-income grant pays the printed maximum.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_assistance_unit_size: 1
+    mo_tanf_countable_income: 0
+  output:
+    # 13 CSR 40-2.310(13) prints $136 for one person.
+    mo_tanf_maximum_benefit: 136
+    mo_tanf: 136
+
+- name: A size-sixteen zero-income grant includes four additional people.
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_eligible: true
+    mo_tanf_assistance_unit_size: 16
+    mo_tanf_countable_income: 0
+  output:
+    # The printed row gives $675 + 4 x $40 = $835.
+    mo_tanf_maximum_benefit: 835
+    mo_tanf: 835
+
+- name: A parent earning $600 loses the grant after the twelfth disregard month
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 31}
+        employment_income_before_lsr: {2025: 7_200, 2026: 7_200}
+        mo_tanf_two_thirds_disregard_months_used: {2025-12: 11, 2026-01: 12}
+      child:
+        age: {2025: 5, 2026: 6}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2025-12: true, 2026-01: true}
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2025: MO, 2026: MO}
+  output:
+    # $7,200 / 12 = $600 in monthly wages. In month 12, $600 - $490
+    # leaves $110 and the grant is $234 - $110 = $124. In month 13,
+    # $600 - $90 = $510, which exceeds the $234 grant standard.
+    mo_tanf: {2025-12: 124, 2026-01: 0}
+    mo_tanf_countable_income: {2025-12: 110, 2026-01: 510}
+    mo_tanf_eligible: {2025-12: true, 2026-01: false}
+
+- name: Two-thirds resumes when the prior grant was within four months
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026-02: 600, 2026-03: 600}
+        mo_tanf_two_thirds_disregard_months_used: {2026-02: 2, 2026-03: 2}
+        mo_tanf_months_since_two_thirds_disregard_with_grant: {2026-02: 4, 2026-03: 5}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family:
+        members: &reapplying_family [parent, child]
+        is_tanf_enrolled: {2026-02: false, 2026-03: false}
+    tax_units:
+      family: {members: *reapplying_family}
+    households:
+      family: {members: *reapplying_family, state_code: {2026: MO}}
+  output:
+    # After three months off, $600 x 2/3 + $90 = $490. The need test
+    # counts $600 - $400 = $200. The full-month grant is $234 - $110 = $124.
+    # If no grant was paid in February, by March the prior grant is five
+    # months back. The applicant deduction is $90 + $30 + $480 / 3 = $280.
+    # Need-test income is $600 and $320 of countable income exceeds $234.
+    mo_tanf_earned_income_deductions_person: {2026-02: [490, 0], 2026-03: [280, 0]}
+    mo_tanf_income_for_need_test: {2026-02: 200, 2026-03: 600}
+    mo_tanf_countable_income: {2026-02: 110, 2026-03: 320}
+    mo_tanf_eligible: {2026-02: true, 2026-03: false}
+    mo_tanf: {2026-02: 124, 2026-03: 0}
+
+- name: Approval keeps the applicant deductions for the same job
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026-01: 390, 2026-02: 390}
+        mo_tanf_employment_started_off_assistance: {2026-01: true, 2026-02: true}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family:
+        members: &approved_family [parent, child]
+        is_tanf_enrolled: {2026-01: false, 2026-02: true}
+    tax_units:
+      family: {members: *approved_family}
+    households:
+      family: {members: *approved_family, state_code: {2026: MO}}
+  output:
+    # $90 + $30 + ($390 - $90 - $30) / 3 = $210 in both months.
+    # The need test counts $390 and the grant is $234 - ($390 - $210) = $54.
+    mo_tanf_earned_income_deductions_person: {2026-01: [210, 0], 2026-02: [210, 0]}
+    mo_tanf_income_for_need_test: {2026-01: 390, 2026-02: 390}
+    mo_tanf_countable_income: {2026-01: 180, 2026-02: 180}
+    mo_tanf: {2026-01: 54, 2026-02: 54}
+
+- name: Approval after the four-month window does not bring back the two-thirds disregard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income: {2026-02: 390, 2026-03: 390}
+        mo_tanf_two_thirds_disregard_months_used: {2026-02: 2, 2026-03: 2}
+        mo_tanf_months_since_two_thirds_disregard_with_grant: {2026-02: 5, 2026-03: 6}
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: &late_family [parent, child]
+        is_tanf_enrolled: {2026-02: false, 2026-03: true}
+    tax_units:
+      family: {members: *late_family}
+    households:
+      family: {members: *late_family, state_code: MO}
+  output:
+    # $90 + $30 + $270 / 3 = $210 in both months. $234 - $180 = $54.
+    mo_tanf_earned_income_deductions_person: {2026-02: [210, 0], 2026-03: [210, 0]}
+    mo_tanf_countable_income: {2026-02: 180, 2026-03: 180}
+    mo_tanf: {2026-02: 54, 2026-03: 54}
+
+- name: The $30 plus one-third deduction shrinks after four months and ends after twelve
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        tanf_gross_earned_income: {2026-04: 390, 2026-05: 390, 2026-12: 390, 2027-01: 390}
+        mo_tanf_employment_started_off_assistance: {2026-04: true, 2026-05: true, 2026-12: true, 2027-01: true}
+        mo_tanf_months_since_thirty_plus_one_third_began: {2026-04: 3, 2026-05: 4, 2026-12: 11, 2027-01: 12}
+      child: {age: {2026: 5, 2027: 6}, is_tax_unit_dependent: {2026: true, 2027: true}}
+    spm_units:
+      family:
+        members: &working_family [parent, child]
+        is_tanf_enrolled: {2026-04: true, 2026-05: true, 2026-12: true, 2027-01: true}
+    tax_units:
+      family: {members: *working_family}
+    households:
+      family: {members: *working_family, state_code: {2026: MO, 2027: MO}}
+  output:
+    # Month 4: $90 + $30 + $270 / 3 = $210. Months 5 to 12: $90 + $30 = $120.
+    # Month 13: $90. Countable income of $270 or $300 is above $234.
+    mo_tanf_earned_income_deductions_person:
+      2026-04: [210, 0]
+      2026-05: [120, 0]
+      2026-12: [120, 0]
+      2027-01: [90, 0]
+    mo_tanf_countable_income: {2026-04: 180, 2026-05: 270, 2026-12: 270, 2027-01: 300}
+    mo_tanf: {2026-04: 54, 2026-05: 0, 2026-12: 0, 2027-01: 0}
+
+- name: A business loss does not reduce the same earner's wages in the grant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 7_200
+        self_employment_income_before_lsr: -720
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: &loss_grant_family [parent, child], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: *loss_grant_family}
+    households:
+      family: {members: *loss_grant_family, state_code: MO}
+  output:
+    # The $60 loss counts as $0. $600 - $400 = $200 for the need test.
+    # $600 - $400 - $90 = $110 for the grant. $234 - $110 = $124.
+    mo_tanf_income_for_need_test: 200
+    mo_tanf_countable_income: 110
+    mo_tanf: 124

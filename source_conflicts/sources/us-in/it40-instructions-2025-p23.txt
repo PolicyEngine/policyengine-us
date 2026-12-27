@@ -1,0 +1,115 @@
+Source: https://forms.in.gov/Download.aspx?id=16915#page=23
+Pages 23-23, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order.
+
+Schedule 2: Deductions Continued
+Deduct unemployment and/or sick pay benefits issued by the U.S.
+Railroad Retirement Board on this line if:
+• You included these benefits as taxable income on your federal tax
+return, and
+• You did not already deduct these benefits on Schedule 2, lines 5
+and/or 6.
+Do not include any supplemental sick pay benefits on this line.
+Make sure to keep the statements (such as Form 1099G) issued by the
+U.S. Railroad Retirement Board as DOR may request them at a later
+date.
+Enter code 624 on Schedule 2 under line 11 if claiming this deduction.
+
+Recovery of Deductions 616
+
+You are not eligible for this deduction if you did not complete the
+“other income” line on Schedule 1 of your federal Form 1040/1040-SR.
+Generally, Indiana does not allow you to claim itemized deductions
+from IRS Form 172, Part 1, or the equivalent worksheet from IRS
+Publication 536. However, if you reported recovered itemized
+deductions as “other income” on line 8 of your federal Schedule 1,
+enter that amount on this line. A recovery is a return of an amount
+you deducted in an earlier year. The most common recoveries are
+refunds (see Indiana’s Schedule 2, line 3), reimbursements and rebates
+of deductions previously itemized on IRS Form 172, Part 1, or the
+equivalent worksheet from IRS Publication 536.
+Enter code 616 on Schedule 2 under line 11 if claiming this deduction.
+
+Repayment of Previously Taxed Income Deduction 630
+You may be eligible to claim a deduction for the repayment of
+previously taxed income, also known as “claim of right,” if:
+• You reported the income to Indiana in a previous year,
+• You repaid some or all of it this year, and
+• For federal tax purposes, you are eligible to:
+ο claim the repayment as an itemized deduction, or
+ο claim a credit based on the repayment amount.
+
+Example 1. Ryan was a full-year Indiana resident in 2024, and received
+$1,700 unemployment compensation that year. He reported the full
+amount on his 2024 federal and Indiana income tax returns. In March
+of 2025 Ryan found out he had to repay $345 of that compensation; he
+repaid it that summer. For 2025 federal tax purposes he is eligible to
+claim an itemized deduction* based on the $345 amount repaid. Ryan
+is eligible to claim the $345 amount as a repayment of previously taxed
+income as a deduction on his 2025 state tax return.
+*In this example, Ryan is not required to claim itemized deductions
+when figuring his federal taxable income for 2025; he cannot claim
+miscellaneous itemized deductions for federal purposes. Regardless,
+he is still eligible to claim the deduction on his state tax return.
+Note. An adjustment will need to be made if an unemployment
+compensation deduction was claimed on the return in the year the income
+was reported. To do this, reduce the amount previously reported by the
+
+amount repaid; refigure the deduction based on the reduced amount.
+Subtract the difference from the repayment amount to be deducted.
+Example 1, continued. Ryan claimed a $73 unemployment
+compensation deduction on his 2024 state tax return. He refigured the
+deduction based on the reduced $1,355 compensation ($1,700 minus
+$345), which reduced the deduction by $15. Ryan will report the $330
+net difference ($345 repayment minus the $15 reduced deduction
+amount) as the repayment of previously taxed income deduction.
+Important. While no corresponding state credit for the repayment of
+previously taxed income is available, a deduction based on the amount
+repaid is.
+Example 2. In 2025 Cynthia repaid $3,400 of income originally reported
+on her 2024 federal and Indiana state tax returns. She claimed a credit
+on her 2025 federal tax return based on the $3,400 amount repaid.
+Cynthia is eligible to claim the $3,400 amount as a deduction.
+Important. Indiana does not tax Social Security income. Therefore,
+any amount of Social Security income repaid in a subsequent year is
+not eligible for a deduction (since Indiana has not previously taxed
+this income).
+Note. Keep a copy of your records detailing the required repayment as
+DOR can require you to provide this information at a later date.
+Enter code 630 on Schedule 2 under line 11 if claiming this deduction.
+
+Small Employer Health Insurance Premium
+Deduction 639
+
+If you:
+• Claimed a federal tax credit for small employer health insurance
+premiums under IRC section 45R; and
+• Would have been permitted a deduction for those premiums
+except for the disallowance under IRC section 280C(h),
+you are permitted a deduction for the portion of the premiums
+disallowed for federal purposes. Use Code 639 to enter the amount of
+premiums for which a deduction was disallowed for federal purposes
+because you claimed a federal tax credit for small employer health
+insurance premiums.
+
+Specified Research and Experimental Expenses
+Deduction 641
+
+If you claimed a federal income tax deduction for specified research
+and experimental expenses that are required to be amortized for
+federal purposes pursuant to IRC section 174, deduct the amount
+of expenses paid or incurred in the current taxable year for federal
+income tax purposes. See the instructions for Code 154 for further
+information on the amount of expenses required to be added back.
+Do not claim this deduction for any research expenses for which a
+deduction is disallowed under IRC section 280C(c).
+Note. If you are claiming a full federal deduction for domestic
+research expenses for 2025, do not enter a Code 641 deduction for
+those expenses. If you are electing to claim a full federal deduction
+for domestic research expenses for 2022 through 2024 and amend
+your 2022-2024 federal income tax return, amend your Indiana
+income tax return to reverse any Code 641 deduction based on those
+IT-40 Booklet 2025
+
+Page 23
+
+

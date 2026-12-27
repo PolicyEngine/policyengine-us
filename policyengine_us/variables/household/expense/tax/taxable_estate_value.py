@@ -17,6 +17,6 @@ class taxable_estate_value(Variable):
     quantity_type = STOCK
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/2051",
-        "https://www.law.cornell.edu/uscode/text/26/2001#b_1",
+        "https://uscode.house.gov/us/usc/t26/s2051/",
+        "https://uscode.house.gov/us/usc/t26/s2001/#b-1",
     )

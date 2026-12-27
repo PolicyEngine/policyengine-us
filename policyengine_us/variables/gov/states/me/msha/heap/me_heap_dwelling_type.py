@@ -13,6 +13,7 @@ class me_heap_dwelling_type(Variable):
     possible_values = MEHEAPDwellingType
     default_value = MEHEAPDwellingType.STICK_BUILT_OR_MODULAR
     definition_period = YEAR
+    defined_for = StateCode.ME
     label = "Maine HEAP dwelling type"
     documentation = (
         "Dwelling row of the Maine HEAP points matrix: a stick-built or modular "

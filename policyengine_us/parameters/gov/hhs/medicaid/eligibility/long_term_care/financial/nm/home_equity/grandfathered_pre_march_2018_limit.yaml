@@ -1,0 +1,12 @@
+description: New Mexico grandfathered Medicaid LTSS home-equity limit for beneficiaries continuously eligible on February 28, 2018 under CMS-approved SPA NM-18-0001.
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Mexico grandfathered pre-March 2018 Medicaid LTSS home-equity limit
+  reference:
+    - title: CMS Approval Letter for New Mexico Medicaid State Plan Amendment NM-18-0001 (May 11, 2018), p. 2
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-18-001.pdf#page=2
+    - title: 8.200.510.15 NMAC - Excess Home Equity Amount for Long-Term Care Services
+      href: https://www.srca.nm.gov/parts/title08/08.200.0510.html
+values:
+  2018-03-01: 858_000

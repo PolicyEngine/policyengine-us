@@ -1,4 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
+    FUEL_MONTH,
+    va_eap_ssi,
+)
+
+
+def va_eap_income_test(spm_unit, income, limit, receives_ssi):
+    """Countable income at or below limit, or every member receives SSI."""
+    # Manual B.6.a: "No eligible household shall exceed the income maximums
+    # set by the VDSS, except households in which all members are SSI
+    # recipients." 22VAC40-680-20(B)(1): income "must be at or below" the
+    # limit.
+    all_ssi = spm_unit.all(receives_ssi)
+    return (income <= limit) | all_ssi
 
 
 class va_eap_income_eligible(Variable):
@@ -15,13 +29,7 @@ class va_eap_income_eligible(Variable):
     defined_for = StateCode.VA
 
     def formula(spm_unit, period, parameters):
-        income = spm_unit("va_eap_countable_income", period)
         limit = spm_unit("va_eap_income_limit", period)
-        # Manual B.6.a: "No eligible household shall exceed the income maximums
-        # set by the VDSS, except households in which all members are SSI
-        # recipients." 22VAC40-680-20(B)(1): income "must be at or below" the
-        # limit.
-        person = spm_unit.members
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        all_ssi = spm_unit.all(receives_ssi)
-        return (income <= limit) | all_ssi
+        income = spm_unit("va_eap_countable_income", period)
+        receives_ssi = va_eap_ssi(spm_unit.members, period, FUEL_MONTH)
+        return va_eap_income_test(spm_unit, income, limit, receives_ssi)

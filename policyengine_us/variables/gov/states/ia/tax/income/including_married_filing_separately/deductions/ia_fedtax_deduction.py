@@ -20,20 +20,16 @@ class ia_fedtax_deduction(Variable):
     def formula(person, period, parameters):
         # Iowa deducts the federal tax paid (IA 1040 line 31) and adds back
         # on line 28 the federal 1040 Schedule 2 taxes those payments also
-        # covered, among them self-employment tax (line 4), additional Social
+        # covered, among them the excess advance premium tax credit repayment
+        # (line 2), self-employment tax (line 4), additional Social
         # Security and Medicare tax (line 7), additional tax on IRAs and other
         # tax-favored accounts (line 8), Additional Medicare tax (line 11) and
         # other additional taxes (line 18); the net investment income tax
         # (line 12) is not added back. With payments equal to the liability,
         # the deduction is the federal income tax without the added-back taxes.
-        ustax = person.tax_unit("income_tax_before_refundable_credits", period)
-        # correct ustax amount for flaw in CTC refundable/nonrefundable split
-        ctc = parameters(period).gov.irs.credits.ctc
-        ctc_fully_refundable = ctc.refundable.fully_refundable
-        if ctc_fully_refundable:
-            us_tax = ustax + person.tax_unit("non_refundable_ctc", period)
-        else:
-            us_tax = ustax
+        # The federal income tax is after nonrefundable credits, including the
+        # 2021 credit for other dependents, which reduces the liability paid.
+        us_tax = person.tax_unit("income_tax_before_refundable_credits", period)
         # income_tax_before_refundable_credits never includes the
         # self-employment or Additional Medicare tax, so only the added-back
         # Schedule 2 taxes it does include are removed.
@@ -41,6 +37,7 @@ class ia_fedtax_deduction(Variable):
             person.tax_unit,
             period,
             [
+                "excess_advance_ptc_repayment",
                 "unreported_payroll_tax",
                 "qualified_retirement_penalty",
                 "recapture_of_investment_credit",

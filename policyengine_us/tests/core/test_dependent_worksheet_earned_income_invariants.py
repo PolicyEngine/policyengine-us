@@ -41,13 +41,14 @@ requirement turns on the line 15 subtraction alone (property 6):
    standard deduction of a claimable unit equals min(regular amount,
    max(63(c)(5)(A) amount, worksheet earned income + 63(c)(5)(B) amount)).
 5. Table 2 (2025): for single claimable filers under 65 and not blind with
-   only wages, deferrals and interest, both `tax_unit_is_required_to_file` and
+   only wages, deferrals and interest, both
+   `tax_unit_is_required_to_file_under_section_6012` and
    `medicaid_person_is_required_to_file` equal Publication 501 (2025), Table
    2, computed with W-2 box 1 wages as earned income.
 6. Federal and Medicaid agree (2025): for every drawn single filer who can
    be claimed (under 65, not blind), including self-employment and farm
    income or loss, `medicaid_person_is_required_to_file` equals
-   `tax_unit_is_required_to_file`. Both apply section 6012(a)(1) through the
+   `tax_unit_is_required_to_file_under_section_6012`. Both apply section 6012(a)(1) through the
    same limited standard deduction, including its line 15 subtraction.
 """
 
@@ -227,14 +228,15 @@ def test_worksheet_properties(drawn):
     assert (claimable & wages_only & ~joint).any()
 
     for year in YEARS:
-        p = SYSTEM.parameters(year).gov.irs.deductions.standard
+        gov = SYSTEM.parameters(year).gov
+        p = gov.irs.deductions.standard
         values = {
             variable: np.asarray(simulation.calculate(variable, year))
             for variable in (
                 "standard_deduction_worksheet_earned_income",
                 "basic_standard_deduction",
                 "standard_deduction",
-                "tax_unit_is_required_to_file",
+                "tax_unit_is_required_to_file_under_section_6012",
                 "or_standard_deduction",
                 "hi_deductions",
                 "hi_standard_deduction",
@@ -258,8 +260,9 @@ def test_worksheet_properties(drawn):
         assert (basic[claimable] <= regular[claimable] + 1e-6).all(), year
         assert (basic[claimable] >= p.dependent.amount - 1e-6).all(), year
         np.testing.assert_allclose(basic[~claimable], regular[~claimable])
-        hi_limited = values["hi_deductions"][rows["base"]][hi]
-        hi_regular = values["hi_standard_deduction"][rows["base"]][hi]
+        hi_amount = gov.states.hi.tax.income.deductions.standard.amount
+        hi_regular = np.where(joint[hi], hi_amount["JOINT"], hi_amount["SINGLE"])
+        hi_limited = values["hi_deductions"].reshape(len(VARIANTS), n)[:, hi]
         assert (hi_limited <= hi_regular + 1e-6).all(), year
 
         # 3. Monotonicity in box 1 wages, both ways.
@@ -333,10 +336,15 @@ def test_worksheet_properties(drawn):
             all_single = ~joint & claimable
             np.testing.assert_array_equal(
                 values["medicaid_head"][rows["base"]][all_single],
-                values["tax_unit_is_required_to_file"][rows["base"]][all_single],
+                values["tax_unit_is_required_to_file_under_section_6012"][rows["base"]][
+                    all_single
+                ],
                 err_msg="2025: Medicaid and federal filing tests differ",
             )
-            for variable in ("tax_unit_is_required_to_file", "medicaid_head"):
+            for variable in (
+                "tax_unit_is_required_to_file_under_section_6012",
+                "medicaid_head",
+            ):
                 np.testing.assert_array_equal(
                     values[variable][rows["base"]][single],
                     expected[single],

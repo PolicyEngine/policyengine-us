@@ -1,0 +1,77 @@
+description: The Department of Health and Human Services limits the community spouse resource allowance to this amount under the Medicaid long-term services and supports program.
+values:
+  1989-09-30: 60_000
+  1990-01-01: 62_580
+  1991-01-01: 66_480
+  1992-01-01: 68_700
+  1993-01-01: 70_740
+  1994-01-01: 72_660
+  1995-01-01: 74_820
+  1996-01-01: 76_740
+  1997-01-01: 79_020
+  1998-01-01: 80_760
+  1999-01-01: 81_960
+  2000-01-01: 84_120
+  2001-01-01: 87_000
+  2002-01-01: 89_280
+  2003-01-01: 90_660
+  2004-01-01: 92_760
+  2005-01-01: 95_100
+  2006-01-01: 99_540
+  2007-01-01: 101_640
+  2008-01-01: 104_400
+  2009-01-01: 109_560
+  2010-01-01: 109_560
+  2011-01-01: 109_560
+  2012-01-01: 113_640
+  2013-01-01: 115_920
+  2014-01-01: 117_240
+  2015-01-01: 119_220
+  2016-01-01: 119_220
+  2017-01-01: 120_900
+  2018-01-01: 123_600
+  2019-01-01: 126_420
+  2020-01-01: 128_640
+  2021-01-01: 130_380
+  2022-01-01: 137_400
+  2023-01-01: 148_620
+  2024-01-01: 154_140
+  2025-01-01: 157_920
+  2026-01-01: 162_660
+  2027-01-01: 168_720
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Federal maximum Medicaid LTSS community spouse resource allowance
+  reference:
+    - title: "42 USC § 1396r-5(d)(3)(C), (f)(2)(A) (1989)"
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
+    - title: "Iowa Bulletin 4/4/90 (1990)"
+      href: https://www.legis.iowa.gov/docs/publications/IACB/854744.pdf#page=24
+    - title: "Minnesota Health Care Programs Manual § 22.40 (1991, 1993, 1994)"
+      href: https://hcopub.dhs.state.mn.us/hcpmstd/22_40.htm
+    - title: "Kansas legislative exhibits 1/21/92 (1992)"
+      href: https://www.kslegislature.gov/b2025_26/archive/historical/minutes/1992/1992_H_Min_PUL_0121.pdf#page=11
+    - title: "Connecticut OLR report 95-R-1349, Spousal Impoverishment (1995)"
+      href: https://www.cga.ct.gov/PS95/rpt/olr/htm/95-R-1349.htm
+    - title: "Pennsylvania Bulletin 26-11 (1996)"
+      href: https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol26/26-11/26-11.pdf#page=72
+    - title: "North Carolina Medicaid SFY 1997 annual report (1997)"
+      href: https://medicaid.ncdhhs.gov/documents/reports/annual-reports/medicaid-annual-report-sfy-1997/open#page=31
+    - title: "Connecticut OLR report 98-R-0621, Community Spousal Allowances (1998)"
+      href: https://www.cga.ct.gov/PS98/rpt%5Colr%5Chtm/98-R-0621.htm
+    - title: "Kansas KEESM §§ 8144 and 8244, January 2000 changes (1999, 2000)"
+      href: https://content.dcf.ks.gov/ees/KEESM/scl_.htm
+    - title: "Kansas KEESM January 2002, COLA Mass Change (2001, 2002)"
+      href: https://content.dcf.ks.gov/ees/keesm/summary1_02.htm
+    - title: "Kansas KEESM January 2003, COLA Mass Change (2003)"
+      href: https://content.dcf.ks.gov/ees/keesm/summary1_03.htm
+    - title: "Kansas KEESM January 2004, COLA Mass Change (2004)"
+      href: https://content.dcf.ks.gov/ees/keesm/summary1_04.htm
+    - title: "Nebraska DHHS table (2005–2025)"
+      href: https://dhhs.ne.gov/Guidance%20Docs/Calculation%20of%20Resources%20Reserved%20for%20Community%20Spouse.pdf#page=2
+    - title: "CMS Updated 2026 SSI and Spousal Impoverishment Standards (2026)"
+      href: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+    - title: "CMS 2027 SSI, Spousal Impoverishment, and Medicare Savings Program Resource Standards (2027)"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3

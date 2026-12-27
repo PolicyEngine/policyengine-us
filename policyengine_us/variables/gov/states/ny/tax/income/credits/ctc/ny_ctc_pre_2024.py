@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_core.tracers import TracingParameterNode
 from policyengine_us.tools.period_branch import drop_recomputed_values
 from policyengine_us.tools.pinned_tbs import (
     CREDIT_DEPENDENT_VARIABLES,
@@ -54,6 +55,16 @@ class ny_ctc_pre_2024(Variable):
                 simulation.tax_benefit_system
             )
             branch_parameters = pre_tcja_ctc.tax_benefit_system.parameters
+            if tax_unit.simulation.trace:
+                # This formula reads the pinned tree itself, not through its
+                # ``parameters`` argument. Record those reads as core records
+                # the argument's: in this simulation's tracer, under its
+                # branch name.
+                branch_parameters = TracingParameterNode(
+                    branch_parameters,
+                    tax_unit.simulation.tracer,
+                    tax_unit.simulation.branch_name,
+                )
             # Recalculate every CTC formula variable under the pinned rules, a
             # supplied current-law value included.
             drop_recomputed_values(pre_tcja_ctc, ["ctc", *CREDIT_DEPENDENT_VARIABLES])
@@ -91,12 +102,13 @@ class ny_ctc_pre_2024(Variable):
             where=federal_children > 0,
         )
         federal_match = federal_ctc * share * p.amount.percent
-        # Filers with income below the CTC phase-out threshold receive a
-        # minimum amount per child.
+        # Filers receive a minimum amount per child unless their federal AGI
+        # exceeds the CTC phase-out threshold (IT-213, line 3: "$110,000 or
+        # less" for joint filers).
         minimum = p.amount.minimum * qualifying_children
         federal_threshold = gov.irs.credits.ctc.phase_out.threshold[
             tax_unit("filing_status", period)
         ]
-        eligible_for_minimum = agi < federal_threshold
+        eligible_for_minimum = agi <= federal_threshold
         applicable_minimum = eligible_for_minimum * minimum
         return max_(applicable_minimum, federal_match)

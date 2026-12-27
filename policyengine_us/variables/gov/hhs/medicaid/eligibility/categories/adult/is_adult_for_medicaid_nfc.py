@@ -7,8 +7,8 @@ class is_adult_for_medicaid_nfc(Variable):
     label = "Medicaid adult non-financial criteria"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.119",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_i_VIII",
+        "https://www.ecfr.gov/current/title-42/section-435.119",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#a-10-A-i-VIII",
         "https://dssmanuals.mo.gov/family-mo-healthnet-magi/1865-000-00/1865-020-00/",
     )
 
@@ -40,4 +40,9 @@ class is_adult_for_medicaid_nfc(Variable):
             add(person, period, ["receives_ssi"]) > 0
         )
         ssi_excluded = ssi_mandatorily_covered | (excludes_all_ssi & receives_ssi)
-        return age_eligible & ~medicare_eligible & ~ssi_excluded
+        # 42 CFR 435.119(c): a parent or caretaker relative of a child under
+        # the state's age limit needs the child to have coverage.
+        meets_child_coverage = person(
+            "meets_medicaid_adult_group_child_coverage_requirement", period
+        )
+        return age_eligible & ~medicare_eligible & ~ssi_excluded & meets_child_coverage

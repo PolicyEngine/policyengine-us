@@ -36,10 +36,12 @@ class md_premium_assistance(Variable):
     # site ("Maryland Premium Assistance"); the statute and COMAR title the
     # program the "State-Based Health Insurance Subsidies Program".
     #
+    # The requirement to enroll in a QHP through the Exchange (.02B(1)) is
+    # applied downstream, in assigned_md_premium_assistance.
+    #
     # Not modeled: the April 1, 2026 enrollment cutoff and .03C budget-cap
     # authority, the mid-2026 special-enrollment-period closure, the Board's
-    # budget-limit authority, the requirement to enroll in a QHP through the
-    # Exchange (.02B(1)), and the monthly eligibility timing in .03E (this
+    # budget-limit authority, and the monthly eligibility timing in .03E (this
     # variable uses a year period).
 
     def formula(tax_unit, period, parameters):
@@ -47,9 +49,10 @@ class md_premium_assistance(Variable):
         md_percentage = tax_unit(
             "md_premium_assistance_target_contribution_percentage", period
         )
-        # slcsp is a MONTH-period variable; core sums the 12 months when
-        # called from this YEAR formula.
-        slcsp = add(tax_unit, period, ["slcsp"])
+        # The benchmark for the federal coverage family, a MONTH variable that
+        # core sums over the year here: COMAR 14.35.21.03A(1) limits the
+        # subsidy to members of an APTC-eligible tax filer's tax household.
+        slcsp = add(tax_unit, period, ["aca_ptc_slcsp"])
         aca_ptc = tax_unit("aca_ptc", period)
         # Premium balance remaining after the federal APTC (COMAR .04B).
         premium_after_aptc = max_(0, slcsp - aca_ptc)

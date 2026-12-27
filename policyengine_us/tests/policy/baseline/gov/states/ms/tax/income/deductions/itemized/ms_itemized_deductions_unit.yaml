@@ -41,3 +41,142 @@
   output:
     # 10,000 + 2,000; before the fix 13,000.
     ms_itemized_deductions_unit: 12_000
+
+- name: Mississippi itemized deductions leave out the federal wagering losses deduction.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    gambling_winnings: 10_000
+    gambling_losses: 8_000
+    charitable_deduction: 3_000
+    state_code: MS
+  output:
+    wagering_losses_deduction: 8_000
+    # Mississippi income here has no gambling winnings to deduct them from.
+    ms_itemized_deductions_unit: 3_000
+
+- name: Mississippi applies section 68 to a $100,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    # (100,000 - 5,000) x 35/37 = 89,864.86.
+    ms_itemized_deductions_unit: 89_864.86
+
+- name: Mississippi applies section 68 to a $110,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 110_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    # (110,000 - 5,000) x 35/37 = 99,324.32.
+    ms_itemized_deductions_unit: 99_324.32
+
+- name: Mississippi tax uses the reduced itemized amount
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    # 4% x (1,000,000 - 6,000 - 89,864.86 - 10,000) = 35,765.41.
+    ms_income_tax: 35_765.41
+
+- name: Mississippi allows the full $100,000 gift in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    # 100,000 x 1 = 100,000 in 2025.
+    ms_itemized_deductions_unit: 100_000
+
+- name: Mississippi limits real estate taxes to the phased federal SALT cap
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    real_estate_taxes: 30_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # max(10,000, 40,400 - 0.30 x (1,000,000 - 505,000)) = 10,000.
+    salt_deduction: 10_000
+    # (100,000 - 5,000 + 10,000) x 35/37 = 99,324.32.
+    ms_itemized_deductions_unit: 99_324.32
+    # (1,000,000 - 99,324.32 - 6,000 - 10,000) x 4% = 35,387.03.
+    ms_income_tax: 35_387.03
+
+# The model reads Form 80-108 line 3a as taxes paid before the cap.
+# It subtracts state income tax on line 3b, leaving $30,000 to cap.
+- name: Mississippi limits the taxes left after state income tax
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 550_000
+    state_withheld_income_tax: 20_000
+    real_estate_taxes: 30_000
+  output:
+    # 40,000 - 0.30 x (550,000 - 500,000) = 25,000.
+    salt_deduction: 25_000
+    ms_itemized_deductions_unit: 25_000
+
+- name: Mississippi stops the 2025 phase-down at $10,000
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 650_000
+    real_estate_taxes: 50_000
+  output:
+    # max(10,000, 40,000 - 0.30 x (650,000 - 500,000)) = 10,000.
+    ms_itemized_deductions_unit: 10_000

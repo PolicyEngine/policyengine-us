@@ -20,18 +20,33 @@ from policyengine_us.data.dataset_schema import (
 
 
 # These formulas reduce or rank across every unit in the simulation, rather
-# than within a household: the Medicaid state aggregates sum by state, and the
-# income deciles rank with MicroSeries.decile_rank. Guard at calculation time
-# so parameter-selected and reform dependencies are covered too, including
-# calculations made in branches, and readers such as income_decile.
-_POPULATION_AGGREGATES = frozenset(
+# than within a household: the Medicaid state aggregates sum by state (or
+# state-and-valuation-cell), and the income deciles rank with
+# MicroSeries.decile_rank. Guard at calculation time so parameter-selected and
+# reform dependencies are covered too, including calculations made in branches,
+# and readers such as income_decile. Publicly exported so downstream batch
+# runners (e.g., Populace / Microcosm) can align their watched-variable lists
+# directly with policyengine-us.
+STATE_AGGREGATE_VARIABLES = frozenset(
     (
+        "medicaid_slcsp_relative_cost_index",
         "medicaid_slcsp_state_average_cost_index",
         "medicaid_slcsp_state_denominator",
+    )
+)
+BASELINE_BRANCH_READER_VARIABLES = frozenset(
+    (
+        "medicaid_slcsp_relative_cost_index",
+        "medicaid_slcsp_state_denominator",
+    )
+)
+POPULATION_AGGREGATE_VARIABLES = STATE_AGGREGATE_VARIABLES | frozenset(
+    (
         "household_income_decile",
         "spm_unit_income_decile",
     )
 )
+_POPULATION_AGGREGATES = POPULATION_AGGREGATE_VARIABLES
 
 
 class _HouseholdLocalCalculations:
@@ -497,7 +512,8 @@ def calculate_chunked(
                 "household_chunks must assign each household an integer in [0, n_chunks)."
             )
 
-    # _ssi_spouses.py tests whether the simulation holds one marital unit.
+    # _ssi_spouses.py and gov/states/_spouses.py test whether the simulation
+    # holds one marital unit.
     # Count each nonempty chunk's units before any chunk is built; empty
     # chunks are skipped, and labels can be any integers below n_chunks.
     _, marital_units = np.unique(

@@ -1,0 +1,10 @@
+description: Children whose mother was eligible for and received Medicaid services for the date of birth stay eligible for Medicaid until they reach this age.
+values:
+  2015-01-01: 1
+metadata:
+  unit: year
+  period: year
+  label: Medicaid deemed newborn age limit
+  reference:
+    - title: 42 CFR 435.117, deemed newborn children
+      href: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-117.pdf

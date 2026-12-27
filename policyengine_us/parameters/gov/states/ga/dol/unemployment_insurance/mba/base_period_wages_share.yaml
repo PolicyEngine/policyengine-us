@@ -1,0 +1,16 @@
+description: Georgia limits the benefit-year award to this share of base-period wages before rounding under the Unemployment Insurance program.
+
+values:
+  1992-01-01: 0.25
+
+metadata:
+  label: Georgia UI base-period wage share cap
+  unit: /1
+  period: year
+  reference:
+    - title: "O.C.G.A. § 34-8-193(d)(1)"
+      href: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+    - title: "Georgia Department of Labor Unemployment Insurance Claimant Handbook"
+      href: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=32
+    - title: "Ga. L. 1991, p. 139, § 1 (HB 303)"
+      href: https://dlg.usg.edu/record/dlg_zlgl_515836355

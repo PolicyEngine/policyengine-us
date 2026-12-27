@@ -18,6 +18,8 @@ metadata:
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=6
     - title: MN House Research Department - Minnesota Supplemental Aid (October 2024), MSA Assistance Standards table
       href: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=6
+    - title: SSA SSI Federal Payment Amounts, eligible couple, 2024 and 2025
+      href: https://www.ssa.gov/oact/cola/SSIamts.html
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Minnesota, Table 1
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mn.html
 
@@ -44,6 +46,20 @@ COUPLE_LIVING_WITH_OTHERS:
   2024-01-01: 1_007
   2025-01-01: 1_030.67
   2026-01-01: 1_058
+
+COUPLE_LIVING_ALONE_PRE_1994:
+  2011-01-01: null
+  2024-01-01: 1_521
+  # Subd. 1 increases the standard by the SSI couple COLA ($1,450 - $1,415).
+  2025-01-01: 1_556
+  2026-01-01: 1_597
+
+COUPLE_LIVING_WITH_OTHERS_PRE_1994:
+  2011-01-01: null
+  2024-01-01: 1_270
+  # The 2025 shared rate is unverified. Do not carry the 2024 rate forward.
+  2025-01-01: null
+  2026-01-01: 1_321
 
 MEDICAID_FACILITY:
   2011-01-01: 89

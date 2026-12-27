@@ -27,3 +27,69 @@
     state_code: UT
   output:
     ut_taxpayer_credit_reduction: 0 # max((10000 - 15095),0) * 0.013
+
+- name: 2026 credit is reduced above the $18,696 single threshold
+  # 2026 Utah TC-40 Instructions (draft dated 10/20/26), line 15.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    filing_status: SINGLE
+    ut_taxable_income: 20_000
+    state_code: UT
+  output:
+    ut_taxpayer_credit_reduction: 16.952 # (20,000 - 18,696) * 0.013
+
+- name: 2026 credit is reduced above the $28,045 head of household threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    ut_taxable_income: 30_000
+    state_code: UT
+  output:
+    ut_taxpayer_credit_reduction: 25.415 # (30,000 - 28,045) * 0.013
+
+- name: 2027 credit is reduced above the projected $19,285 single threshold
+  # Utah Code 59-10-1018(5)(a)-(b), (d): $15,095 x CPI for 2026 / CPI for
+  # 2020, with the CPI under 26 U.S.C. 1(f)(4)-(5): 3,951.019 / 3,092.650 =
+  # 1.2775513, so $15,095 x 1.2775513 = $19,284.64, rounded to $19,285.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    filing_status: SINGLE
+    ut_taxable_income: 20_000
+    state_code: UT
+  output:
+    ut_taxpayer_credit_reduction: 9.295 # (20,000 - 19,285) * 0.013
+
+- name: 2027 credit is reduced above the projected $38,570 joint threshold
+  # 59-10-1018(5)(c): twice the rounded single amount, 2 x $19,285.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    filing_status: JOINT
+    ut_taxable_income: 40_000
+    state_code: UT
+  output:
+    ut_taxpayer_credit_reduction: 18.59 # (40,000 - 38,570) * 0.013
+
+- name: 2027 credit is reduced above the projected $28,928 head of household threshold
+  # $22,643 x 1.2775513 = $28,927.59, rounded to $28,928.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    ut_taxable_income: 30_000
+    state_code: UT
+  output:
+    ut_taxpayer_credit_reduction: 13.936 # (30,000 - 28,928) * 0.013
+
+- name: 2027 surviving spouse uses the joint threshold
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    filing_status: SURVIVING_SPOUSE
+    ut_taxable_income: 40_000
+    state_code: UT
+  output:
+    ut_taxpayer_credit_reduction: 18.59 # (40,000 - 38,570) * 0.013

@@ -1,0 +1,24 @@
+description: New Jersey requires at least this amount of remuneration for a calendar week to count as a base week under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-19(t)(3): 20 times the minimum wage in effect on October 1
+  # of the year before the benefit year begins, adjusted to the next higher
+  # dollar. NJDOL publishes the amount for benefit years commencing on or
+  # after January 1: 20 x $15.13 = $302.60 -> $303 (2025);
+  # 20 x $15.49 = $309.80 -> $310 (2026); and
+  # 20 x $15.92 = $318.40 -> $319 (2027).
+  2025-01-01: 303
+  2026-01-01: 310
+  2027-01-01: 319
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: New Jersey UI base-week amount
+  reference:
+    - title: N.J.S.A. 43:21-19(t)(3)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm
+    - title: NJDOL rate information, contributions, and due dates
+      href: https://www.nj.gov/labor/ea/employer-services/rate-info/
+    - title: NJDOL Division of Unemployment Insurance, Who is eligible for benefits
+      href: https://www.nj.gov/labor/myunemployment/before/about/who/

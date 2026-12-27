@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
@@ -30,41 +33,49 @@ class mn_msa_person(Variable):
         # The SSI track substitutes the federal SSI FBR for the recipient's
         # post-disregard SSI payment so MSA tops up against the FBR rather
         # than the federal payment. FLA-D recipients are exempt from the $20
-        # general disregard. Couples are computed at the marital unit then
+        # general disregard. Couples are computed using only the two spouses then
         # split 50/50 to avoid wasting disregards on asymmetric income.
         arrangement = person("mn_msa_payment_category", period)
         LA = arrangement.possible_values
-        is_couple = (arrangement == LA.COUPLE_LIVING_ALONE) | (
-            arrangement == LA.COUPLE_LIVING_WITH_OTHERS
-        )
+        is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
         standard = person("mn_msa_assistance_standard", period)
         special_needs = person("mn_msa_special_needs_total", period)
         need_standard = standard + special_needs
         # Couple income is tested at the assistance-unit level, but modeled
         # special needs remain attached to the spouse with the allowance.
-        couple_special_needs = person.marital_unit.sum(special_needs)
+        couple_special_needs = _ssi_couple_total(
+            person, period.this_year, special_needs
+        )
         special_needs_share = special_needs / max_(couple_special_needs, 1)
         ssi = person("ssi", period)
         receives_ssi = ssi > 0
         ssi_fbr = person("ssi_amount_if_eligible", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
+        # Net income uses SSI's income exclusions (Minn. Stat. 256D.435 subd.
+        # 4a), so interest and dividends stay out, as in
+        # mn_msa_net_income_eligible.
+        # Candidate: us-mn:msa-interest-and-dividends until registered.
         raw_unearned = add(
             person,
             period,
             [
                 "ssi_unearned_income",
-                "ssi_unearned_income_deemed_from_ineligible_spouse",
-                "ssi_unearned_income_deemed_from_ineligible_parent",
+                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
         disregard = where(is_medicaid_facility, 0, p.general)
 
-        # SSI track: aggregate FBR + unearned at marital unit for couples,
-        # apply $20 once, then split supplement 50/50.
+        # § 256D.435 subds. 1 and 5. For grandfathered community couples
+        # the FBR replaces actual income, even when housing changes the rate.
+        grandfathered = LA.is_grandfathered(person("mn_msa_living_arrangement", period))
+        couple_unearned = where(
+            grandfathered, 0, _ssi_couple_total(person, period.this_year, raw_unearned)
+        )
         couple_ssi_countable = max_(
-            person.marital_unit.sum(ssi_fbr)
-            + person.marital_unit.sum(raw_unearned)
+            _ssi_couple_total(person, period.this_year, ssi_fbr)
+            + couple_unearned
             - disregard,
             0,
         )
@@ -85,7 +96,7 @@ class mn_msa_person(Variable):
             period.this_year,
             [
                 "ssi_earned_income",
-                "ssi_earned_income_deemed_from_ineligible_spouse",
+                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
             ],
         )
         annual_unearned = add(
@@ -93,12 +104,12 @@ class mn_msa_person(Variable):
             period.this_year,
             [
                 "ssi_unearned_income",
-                "ssi_unearned_income_deemed_from_ineligible_spouse",
-                "ssi_unearned_income_deemed_from_ineligible_parent",
+                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
-        couple_earned = person.marital_unit.sum(annual_earned)
-        couple_unearned = person.marital_unit.sum(annual_unearned)
+        couple_earned = _ssi_couple_total(person, period.this_year, annual_earned)
+        couple_unearned = _ssi_couple_total(person, period.this_year, annual_unearned)
         couple_non_ssi_countable_annual = _apply_ssi_exclusions(
             couple_earned, couple_unearned, parameters, period
         )

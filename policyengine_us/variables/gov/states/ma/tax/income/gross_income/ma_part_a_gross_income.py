@@ -15,4 +15,6 @@ class ma_part_a_gross_income(Variable):
         nonnegative_short_term_capital_gains = max_(
             0, add(tax_unit, period, ["short_term_capital_gains"])
         )
-        return dividends + nonnegative_short_term_capital_gains
+        collectibles = tax_unit("ma_long_term_collectible_gains", period)
+        # M.G.L. c. 62, § 2(b)(1) includes long-term collectible gains in Part A.
+        return dividends + nonnegative_short_term_capital_gains + collectibles
