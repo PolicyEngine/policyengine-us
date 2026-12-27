@@ -329,6 +329,7 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 
     for variable_name in [
         "csrs_retirement_pay",
+        "in_civil_service_survivor_annuity",
         "keogh_distributions",
         "military_retirement_pay",
         "military_retirement_pay_survivors",
