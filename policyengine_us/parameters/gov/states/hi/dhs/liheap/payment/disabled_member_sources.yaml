@@ -11,10 +11,11 @@ values:
     # The manuals don't say whether a total rating based on individual
     # unemployability counts; this flag includes it.
     - is_fully_disabled_service_connected_veteran
+    # The manuals name "Individuals receiving Railroad Retirement Disability".
+    - railroad_disability_benefits
     # Modeling decision: a member reported as disabled counts as disabled,
     # although the manuals define the term by benefit receipt. This also covers
-    # governmental disability retirement and Railroad Retirement Disability,
-    # which have no input of their own.
+    # governmental disability retirement, which has no input of its own.
     - is_disabled
 metadata:
   unit: list
