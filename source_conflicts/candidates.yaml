@@ -12529,7 +12529,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction.py
+    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction_agi_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13113
   state: unreviewed
