@@ -47,8 +47,8 @@ def countable_income_cents(spm_unit, period, parameters):
 def month_parts(period, parameters):
     """The parts of the month with one schedule and one set of rates.
 
-    The state starts a schedule or new rates on a Sunday inside a month and pays
-    by the week. Each part is its first day and its share of the month's days.
+    The state can start a schedule or new rates inside a month, and it pays by the
+    week. Each part is its first day and its share of the month's days.
     """
     first = period.start
     p = parameters(period).gov.states.vt.dcf.ccfap.income.schedule
@@ -94,6 +94,23 @@ def income_within_schedule(spm_unit, period, parameters, day):
     # more and where the printed level rounds down.
     limit = max_(printed_level_cents(column, rate), exact_level_cents(own_size, rate))
     return income <= limit
+
+
+def eligibility_entered(spm_unit, period, within):
+    """Whether the household entered that the unit is eligible this month.
+
+    The state reviews eligibility once a year (regulations III B and III D), so a
+    household can enter that it qualifies with income above the last row. Core
+    reads a unit without an entry as false beside a unit with one. So in a month
+    that holds an entry, a unit's true value is its own. A true value also comes
+    from outside the schedule if no schedule of the month admits the income, that
+    is, if ``within`` is false.
+    """
+    entered = False
+    for name in ("vt_ccfap_eligible", "vt_ccfap_income_eligible"):
+        is_input = has_input_for_period(spm_unit.simulation, name, period)
+        entered = entered | (spm_unit(name, period) & (is_input | ~within))
+    return entered
 
 
 def schedule_rows(day, parameters):

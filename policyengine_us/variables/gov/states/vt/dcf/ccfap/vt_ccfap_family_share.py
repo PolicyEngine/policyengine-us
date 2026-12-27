@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
+    eligibility_entered,
     income_within_schedule,
     month_parts,
     schedule_monthly_share,
@@ -66,16 +67,23 @@ class vt_ccfap_family_share(Variable):
 
     def formula_2023_07_01(spm_unit, period, parameters):
         parts = month_parts(period, parameters)
+        if len(parts) > 1:
+            within = {
+                day: income_within_schedule(spm_unit, period, parameters, day)
+                for day, _ in parts
+            }
+            entered = eligibility_entered(spm_unit, period, sum(within.values()) > 0)
         monthly_share = 0
         for day, weight in parts:
             share = schedule_monthly_share(spm_unit, period, parameters, day)
             if len(parts) > 1:
                 # Each day the state pays the rates less the share. That is nothing
                 # once the share covers the rates, and nothing before the family
-                # qualifies, so the family then bears the rates.
+                # qualifies, so the family then bears the rates. A family whose
+                # eligibility the household enters qualifies on every day.
                 rates = monthly_rates_on(spm_unit, period, parameters, day)
-                within = income_within_schedule(spm_unit, period, parameters, day)
-                borne = where(within, min_(share, rates), rates)
+                qualifies = within[day] | entered
+                borne = where(qualifies, min_(share, rates), rates)
                 share = where(rates > 0, borne, share)
             monthly_share = monthly_share + weight * share
         exempt = spm_unit("vt_ccfap_categorically_exempt", period)
