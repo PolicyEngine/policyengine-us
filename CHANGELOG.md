@@ -1,3 +1,10 @@
+## [2.286.6] - 2026-12-27
+
+### Fixed
+
+- Fixed SNAP overpayments in Oregon when self-employment costs exceed half of gross receipts.
+
+
 ## [2.286.5] - 2026-12-27
 
 ### Fixed
