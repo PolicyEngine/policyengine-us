@@ -388,3 +388,127 @@
     part_d_lis_resource_eligible: true
     part_d_lis_eligible: true
     part_d_lis: 1_384
+
+# Two-year households. 2025 guidelines: $15,650 for one person and $21,150 for
+# two (contiguous states). The Medicare Savings Program QI limit is 135% of
+# them, $21,127.50 and $28,552.50 a year, or $1,760.63 and $2,379.38 a month.
+
+- name: Medicare Savings Program eligibility in one year carries Extra Help into the next.
+  period: 2026
+  input:
+    people:
+      under_qi_limit:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 21_360, 2026: 24_240}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+      over_qi_limit:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 21_372, 2026: 24_240}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+      under_subsidy_limit:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 21_372, 2026: 24_168}
+        bank_account_assets: {2025: 5_000, 2026: 5_000}
+    marital_units:
+      marital_unit_1: {members: [under_qi_limit]}
+      marital_unit_2: {members: [over_qi_limit]}
+      marital_unit_3: {members: [under_subsidy_limit]}
+    tax_units:
+      tax_unit_1: {members: [under_qi_limit]}
+      tax_unit_2: {members: [over_qi_limit]}
+      tax_unit_3: {members: [under_subsidy_limit]}
+    spm_units:
+      spm_unit_1: {members: [under_qi_limit]}
+      spm_unit_2: {members: [over_qi_limit]}
+      spm_unit_3: {members: [under_subsidy_limit]}
+    households:
+      household_1:
+        members: [under_qi_limit]
+        state_code: {2025: TX, 2026: TX}
+      household_2:
+        members: [over_qi_limit]
+        state_code: {2025: TX, 2026: TX}
+      household_3:
+        members: [under_subsidy_limit]
+        state_code: {2025: TX, 2026: TX}
+  output:
+    # 2025: 21,360 / 12 - 20 = 1,760 a month is under 1,760.63. 21,372 / 12 -
+    # 20 = 1,761 is over it. $5,000 is within the $9,660 resource limit.
+    msp_eligible:
+      2025-07: [true, false, false]
+      2026-01: [false, false, false]
+    part_d_lis_deemed_in_second_half: {2025: [true, false, false]}
+    # 2026: (24,240 / 12 - 20) x 12 = 24,000 is over the subsidy's 23,940.
+    # (24,168 / 12 - 20) x 12 = 23,928 is under it. The first person keeps the
+    # subsidy through December 2026 (42 CFR 423.773(c)(2)(ii)), the second has
+    # no deeming to carry, and the third passes the ordinary tests.
+    part_d_lis_countable_income: [24_000, 24_000, 23_928]
+    part_d_lis_income_eligible: [false, false, true]
+    part_d_lis_eligible: [true, false, true]
+    part_d_lis: [1_254, 0, 1_254]
+
+- name: Both spouses keep Extra Help the year after a Medicare Savings Program.
+  period: 2026
+  input:
+    people:
+      spouse1:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 16_000, 2026: 20_000}
+      spouse2:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 12_000, 2026: 12_800}
+    marital_units:
+      marital_unit:
+        members: [spouse1, spouse2]
+    tax_units:
+      tax_unit:
+        members: [spouse1, spouse2]
+    spm_units:
+      spm_unit:
+        members: [spouse1, spouse2]
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: {2025: TX, 2026: TX}
+  output:
+    # 2025: 28,000 / 12 - 20 = 2,313.33 a month is under 2,379.38.
+    # 2026: (32,800 / 12 - 20) x 12 = 32,560 is over the couple QI limit
+    # (29,214) and the subsidy's 32,460. Each spouse keeps 1 x $1,254.
+    msp_eligible:
+      2025-07: [true, true]
+      2026-01: [false, false]
+    part_d_lis_countable_income: [32_560, 32_560]
+    part_d_lis_income_eligible: [false, false]
+    part_d_lis_eligible: [true, true]
+    part_d_lis: [1_254, 1_254]
+
+- name: A working family outside Medicare gets no Extra Help in either year.
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: {2025: 40, 2026: 41}
+        employment_income: {2025: 20_000, 2026: 20_000}
+      parent2:
+        age: {2025: 39, 2026: 40}
+      child:
+        age: {2025: 9, 2026: 10}
+    marital_units:
+      couple:
+        members: [parent1, parent2]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2025: TX, 2026: TX}
+  output:
+    # Nobody is 65 or has a disability, so nobody is in Medicare.
+    part_d_lis_deemed_in_second_half: {2025: [false, false, false]}
+    part_d_lis: [0, 0, 0]

@@ -1,0 +1,1 @@
+Maine unemployment claims filed from June 1 with wages just below the new minimums now receive nothing ($1,938 less for an 18-week July 2026 claim with $2,450 in the second-highest quarter). Continuing claims that met the lower minimums when filed now receive benefits ($444 more for five weeks in 2026 on a February 2025 claim).

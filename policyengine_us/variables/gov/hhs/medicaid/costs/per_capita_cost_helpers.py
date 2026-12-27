@@ -7,6 +7,7 @@ class MedicaidPerEnrolleeCosts:
     """Use the state's total spending ratio for missing group prices."""
 
     def __init__(self, p, state_code):
+        self.parameters = p
         state_total = p.total[state_code]
         national_total = p.national.total
         self.state_ratio = np.divide(
@@ -32,4 +33,33 @@ class MedicaidPerEnrolleeCosts:
         self.aged = (
             state_or_scaled_national(p.aged, p.national.aged)
             * p.aged_non_institutional_factor
+        )
+
+    def primary_cost(self, cost_group):
+        """Price each Medicaid cost group before individual payer adjustments."""
+        groups = cost_group.possible_values
+        p = self.parameters
+        ltss_cost = p.institutional_ltss * self.state_ratio
+        hcbs_ltss_cost = p.hcbs_ltss * self.state_ratio
+
+        return np.select(
+            [
+                cost_group == groups.LTSS,
+                cost_group == groups.HCBS_LTSS,
+                cost_group == groups.AGED,
+                cost_group == groups.DISABLED,
+                cost_group == groups.CHILD,
+                cost_group == groups.ADULT_PARENT_OR_PREGNANT,
+                cost_group == groups.ADULT_OTHER,
+            ],
+            [
+                ltss_cost,
+                hcbs_ltss_cost,
+                self.aged,
+                self.disabled,
+                self.child,
+                self.other_adult,
+                self.new_adult,
+            ],
+            default=self.new_adult,
         )

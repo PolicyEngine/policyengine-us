@@ -21,6 +21,7 @@ class meets_snap_categorical_eligibility(Variable):
         receives_qualifying_benefit = (
             all_members_receive_ssi
             | (add(spm_unit, period, spm_level_programs) > 0)
+            | spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
             | spm_unit("receives_tanf", period)
         )
         # 7 CFR 273.2(j)(2)(vii)(C): no household is categorically eligible

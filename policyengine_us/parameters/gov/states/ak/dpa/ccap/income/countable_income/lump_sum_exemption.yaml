@@ -1,0 +1,10 @@
+description: Alaska exempts this amount of each nonrecurring lump sum under the Child Care Assistance Program.
+values:
+  2022-01-01: 500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Alaska CCAP lump sum exemption
+  reference:
+    - title: Alaska CCAP Policies and Procedures Manual §4080-3 C(2)(f)
+      href: https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=242

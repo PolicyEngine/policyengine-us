@@ -1,0 +1,56 @@
+description: Washington deducts at most this amount of court-ordered child support that a family pays for each child elsewhere under the Temporary Assistance for Needy Families program.
+
+# This is the need standard for one person. Values before October 25, 2020 are for
+# families with shelter costs.
+values:
+  2015-01-01: 1_254
+  2016-02-08: 1_308
+  2017-01-01: 1_348
+  2018-01-12: 1_388
+  2019-01-01: 1_460
+  2020-01-01: 1_520
+  2021-01-01: 1_538
+  2022-01-01: 1_631
+  2022-07-01: 2_998
+  2023-07-02: 3_258
+  2024-07-01: 3_732
+  2025-07-01: 3_816
+  2026-07-01: 3_942
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Washington TANF maximum deduction for child support paid
+  reference:
+    - title: WAC 388-450-0105(4) - Child support paid for legal dependents
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0105
+    - title: WAC 388-450-0165(3)(a) - Support paid and the gross earned income limit
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0165
+    - title: WAC 388-478-0015 - Need standards for cash assistance
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-478-0015
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jan 2015
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2014/24/14-24-072.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Feb 2016
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2016/03/16-03-013.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jan 2017
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2016/23/16-23-146.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jan 2018
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2018/01/18-01-040.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jan 2019
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2018/22/18-22-021.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jan 2020
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2019/24/19-24-032.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jan 2021
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2020/20/20-20-007.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jan 2022
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2021/23/21-23-102.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jul 2022
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2022/12/22-12-023.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jul 2023
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2023/12/23-12-053.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jul 2024
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2024/11/24-11-147.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jul 2025
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2025/10/25-10-017.htm
+    - title: WAC 388-478-0015 Need standards for cash assistance. Jul 2026
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2026/10/26-10-028.htm
