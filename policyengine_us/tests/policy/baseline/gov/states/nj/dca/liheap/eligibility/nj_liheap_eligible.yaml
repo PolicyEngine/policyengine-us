@@ -165,3 +165,49 @@
     # 110% x (14,580 + 5,140 x 27) = 168,696 for 28 people, above the 167,952
     # FY2024 annualized 60% SMI limit.
     nj_liheap_eligible: [true, false]
+
+# FY2026 handbook 2.3.B.4 (PDF page 7) and 3.4.A.3.III (page 14)
+# exclude licensed medical facility residents regardless of income:
+# https://www.nj.gov/dca/dhcr/offices/docs/FY2026%20LIHEAP%20Handbook%20.pdf#page=7
+# N.J.A.C. 5:49-2.3(b)4 and 5:49-3.3(a)3.iii agree.
+- name: Case 10, skilled nursing facility residence bars heating and cooling.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 0
+        ssi: 0
+        has_medical_need_for_cooling: true
+        ssi_lives_in_medical_treatment_facility:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    spm_units:
+      unit:
+        members: [applicant]
+        tanf: 0
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        has_cooling_expense: true
+    households:
+      home:
+        members: [applicant]
+        state_code: NJ
+        county: HUDSON_COUNTY_NJ
+  output:
+    nj_liheap_countable_income: 0
+    nj_liheap_income_eligible: true
+    nj_liheap_eligible: false
+    nj_liheap: 0
+    nj_liheap_cooling_eligible: false
+    nj_liheap_cooling: 0
