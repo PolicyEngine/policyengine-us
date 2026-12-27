@@ -132,3 +132,17 @@
   output:
     # Both ages are below 13. Only the first child has a qualifying status.
     co_ccap_child_eligible: [true, false]
+
+- name: The child status rule of November 2013 decides a child's eligibility in 2014.
+  period: 2014-09
+  input:
+    state_code: {"2014": [CO, CO, CO]}
+    age: {"2014": [4, 4, 4]}
+    is_tax_unit_dependent: {"2014": [true, true, true]}
+    immigration_status: {"2014": [CITIZEN, LEGAL_PERMANENT_RESIDENT, UNDOCUMENTED]}
+  output:
+    # 9 CCR 2503-9, 3.919.H.1, in effect November 1, 2013: each child must be a
+    # U.S. citizen or a qualified alien. All three are under 13.
+    co_ccap_child_eligible:
+      2014-01: [true, true, false]
+      2014-09: [true, true, false]

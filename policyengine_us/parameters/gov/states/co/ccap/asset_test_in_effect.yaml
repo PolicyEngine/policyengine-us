@@ -1,6 +1,6 @@
 description: Colorado applies the child care asset limit at application and redetermination.
 values:
-  2015-01-01: false
+  0000-01-01: false
   2016-05-06: true
 metadata:
   unit: bool
