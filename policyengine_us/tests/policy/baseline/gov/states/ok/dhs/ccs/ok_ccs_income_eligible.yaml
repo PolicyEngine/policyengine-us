@@ -806,13 +806,15 @@
         is_in_foster_care: {2026-02: true, 2026-08: true, 2027-01: true, 2027-02: false, 2027-03: false}
       parent_3: *parent_36
       adopted_3: *adopted_child_turned_6
-      child_3: *child_4
+      child_3: &child_4_in_care
+        age: {2026: 3, 2027: 4}
+        childcare_attending_days_per_month: {2026: 20, 2027: 20}
       parent_4: *parent_36
       adopted_4: *adopted_child_turned_6
-      child_4: *child_4
+      child_4: *child_4_in_care
       parent_5: *parent_36
       adopted_5: *adopted_child_turned_6
-      child_5: *child_4
+      child_5: *child_4_in_care
     spm_units:
       adopted_child_only:
         members: [parent_1, adopted_1]

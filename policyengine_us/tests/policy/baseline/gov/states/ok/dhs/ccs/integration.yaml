@@ -722,18 +722,155 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: *adoptive_parent
-      child:
+      parent_1: *adoptive_parent
+      child_1:
         <<: *adopted_child
-        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-03: ADOPTED_FROM_FOSTER_CARE, 2027-04: NONE}
-    spm_unit:
-      members: [parent, child]
-      ok_ccs_certified_assets: {2026-02: 0, 2027-04: 0}
-      spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000, 2028: 12_000}
-    tax_unit: {members: [parent, child]}
-    household: {members: [parent, child], state_code: {2026: OK, 2027: OK, 2028: OK}}
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-02: NONE, 2027-03: NONE, 2027-04: NONE}
+      parent_2: *adoptive_parent
+      child_2: &exempt_until_march
+        <<: *adopted_child
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-02: ADOPTED_FROM_FOSTER_CARE, 2027-03: ADOPTED_FROM_FOSTER_CARE, 2027-04: NONE}
+      parent_3:
+        <<: *adoptive_parent
+        employment_income: {2026: 42_000, 2027: 36_000, 2028: 42_000}
+      child_3: *exempt_until_march
+    spm_units:
+      records_the_renewal_month:
+        members: [parent_1, child_1]
+        ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000, 2028: 12_000}
+      records_the_application:
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: {2026-02: 0, 2027-04: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000, 2028: 12_000}
+      is_approved_and_renews:
+        members: [parent_3, child_3]
+        ok_ccs_certified_assets: {2026-02: 0, 2027-04: 0, 2028-04: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000, 2028: 12_000}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+      tax_unit_3: {members: [parent_3, child_3]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: OK, 2027: OK, 2028: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: OK, 2027: OK, 2028: OK}}
+      household_3: {members: [parent_3, child_3], state_code: {2026: OK, 2027: OK, 2028: OK}}
   output:
     # The state closes the case at the end of March, the month after the renewal
-    # month (OAC 340:40-9-2(f)(3)(D)). The family enters the exemption until then
-    # and records its new application in April. $3,500 is over the $3,008 to enter.
-    ok_ccs: {2027-02: 456, 2027-03: 456, 2027-04: 0, 2027-12: 0}
+    # month (OAC 340:40-9-2(f)(3)(D)). The second and third families enter the
+    # exemption until then and record the new application in April. $3,500 is over
+    # the $3,008 to enter, also for the first family, which records February. The
+    # third family applies at $36,000 / 12 = $3,000: $456 - $210 = $246. From 2028
+    # the rate is $18.80. It renews in April 2028 at $3,500, over the $3,082 to
+    # enter and under the $3,922 to renew: 20 x $18.80 - $223 = $153.
+    spm_units:
+      records_the_renewal_month:
+        ok_ccs: {2027-01: 456, 2027-04: 0, 2027-12: 0}
+      records_the_application:
+        ok_ccs: {2027-02: 456, 2027-03: 456, 2027-04: 0, 2027-12: 0}
+      is_approved_and_renews:
+        ok_ccs: {2027-03: 456, 2027-04: 246, 2027-12: 246, 2028-03: 166, 2028-04: 153, 2028-12: 153}
+
+- name: Case 25, a brother with no days of care does not keep the renewal of a family that has to apply again.
+  period: 2027-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent_50_400
+        age: {2026: 35, 2027: 36, 2028: 37}
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40, 2028: 40}
+        employment_income: {2026: 50_400, 2027: 50_400, 2028: 50_400}  # $4,200/month.
+      child: *adopted_child
+      brother:
+        age: {2026: 7, 2027: 8, 2028: 9}
+        childcare_attending_days_per_month: {2026: 0, 2027: 0, 2028: 0}
+    spm_unit:
+      members: [parent, child, brother]
+      ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0}
+      spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000, 2028: 12_000}
+    tax_unit: {members: [parent, child, brother]}
+    household: {members: [parent, child, brother], state_code: {2026: OK, 2027: OK, 2028: OK}}
+  output:
+    # The exemption ends at the renewal in February 2027. No child has care on the
+    # family's income, so the adopted child cannot be added to an open case (OAC
+    # 340:40-3-1(a)(1)(D)). For three people, $50,400 / 12 = $4,200 is over the
+    # $3,716 to enter in 2027 and the $3,807 in 2028.
+    ok_ccs: {2027-04: 0, 2027-12: 0, 2028-01: 0, 2028-02: 0, 2028-12: 0}
+
+- name: Case 26, a second adopted child who was exempt too does not keep the renewal.
+  period: 2028-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_50_400
+      older_child:
+        <<: *adopted_child
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-02: NONE, 2028-01: NONE, 2028-02: NONE}
+      younger_child:
+        <<: *adopted_child
+        age: {2026: 4, 2027: 5, 2028: 6}
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-02: ADOPTED_FROM_FOSTER_CARE, 2028-01: ADOPTED_FROM_FOSTER_CARE, 2028-02: NONE}
+    spm_unit:
+      members: [parent, older_child, younger_child]
+      ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0, 2028-02: 0}
+      spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000, 2027: 24_000, 2028: 24_000}
+    tax_unit: {members: [parent, older_child, younger_child]}
+    household: {members: [parent, older_child, younger_child], state_code: {2026: OK, 2027: OK, 2028: OK}}
+  output:
+    # January 2027: both children are exempt, so 2 x 20 x $22.80 = $912. The older
+    # child's exemption ends in February 2027. $4,200 is over the $3,716 to enter,
+    # so no case is open on the family's income in February 2028, when the younger
+    # child's exemption ends. $4,200 is over the $3,807 to enter in 2028.
+    ok_ccs: {2027-01: 912, 2028-04: 0, 2028-12: 0}
+
+- name: Case 27, a child whose care began after the approval does not keep the renewal.
+  period: 2027-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent_50_400
+      adopted_1: *adopted_child
+      sister_1: &sister_in_care_from_2027
+        age: {2026: 1, 2027: 2, 2028: 3}
+        ok_ccs_star_level: {2026-02: STAR_3}
+        childcare_hours_per_day: {2026: 0, 2027: 8, 2028: 8}
+        childcare_attending_days_per_month: {2026: 0, 2027: 20, 2028: 20}
+      parent_2:
+        <<: *parent_50_400
+        employment_income: {2026: 60_000, 2027: 60_000, 2028: 60_000}  # $5,000/month.
+      adopted_2:
+        <<: *adopted_child
+        age: {2026: 4, 2027: 5, 2028: 6}
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-02: ADOPTED_FROM_FOSTER_CARE, 2027-04: ADOPTED_FROM_FOSTER_CARE, 2028-01: ADOPTED_FROM_FOSTER_CARE, 2028-02: NONE}
+      brother_2:
+        age: {2026: 4, 2027: 5, 2028: 6}
+        ok_ccs_star_level: {2026-02: STAR_3}
+        childcare_hours_per_day: {2026: 8, 2027: 0, 2028: 0}
+        childcare_attending_days_per_month: {2026: 20, 2027: 0, 2028: 0}
+      sister_2: *sister_in_care_from_2027
+    spm_units:
+      sister_starts:
+        members: [parent_1, adopted_1, sister_1]
+        ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000, 2027: 36_000, 2028: 36_000}
+      brother_stops_and_sister_starts:
+        members: [parent_2, adopted_2, brother_2, sister_2]
+        ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0, 2028-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000, 2027: 36_000, 2028: 36_000}
+    tax_units:
+      tax_unit_1: {members: [parent_1, adopted_1, sister_1]}
+      tax_unit_2: {members: [parent_2, adopted_2, brother_2, sister_2]}
+    households:
+      household_1: {members: [parent_1, adopted_1, sister_1], state_code: {2026: OK, 2027: OK, 2028: OK}}
+      household_2: {members: [parent_2, adopted_2, brother_2, sister_2], state_code: {2026: OK, 2027: OK, 2028: OK}}
+  output:
+    # The entries do not show when the state approved the sister's care, and at
+    # which limit. So the family has to meet the limit to enter, unless
+    # ok_ccs_enrolled is true. The first family's $4,200 is over the $3,716 in 2027
+    # and the $3,807 in 2028. The second family's adopted child turns 6 in 2028.
+    # For four people, $60,000 / 12 = $5,000 is over the $4,532 to enter in 2028.
+    spm_units:
+      sister_starts:
+        ok_ccs: {2027-04: 0, 2027-12: 0, 2028-01: 0, 2028-12: 0}
+      brother_stops_and_sister_starts:
+        ok_ccs: {2028-04: 0, 2028-12: 0}
