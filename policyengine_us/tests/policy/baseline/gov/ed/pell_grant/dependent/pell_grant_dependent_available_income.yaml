@@ -66,3 +66,24 @@
         members: [person1, person2]
   output:
     pell_grant_dependent_available_income: [0, 0]
+
+- name: Use 2022 earnings for the 2024 award
+  period: 2024
+  input:
+    is_tax_unit_dependent: {2022: true, 2024: true}
+    employment_income: {2022: 10_000, 2024: 0}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Wages only. Payroll is 10,000 x 7.65% or zero.
+    pell_grant_dependent_available_income: 10_000
+    pell_grant_dependent_payroll_tax_allowance: 765
+
+- name: Use 2024 earnings for the 2024 award
+  period: 2024
+  input:
+    is_tax_unit_dependent: {2022: true, 2024: true}
+    employment_income: {2022: 10_000, 2024: 0}
+  output:
+    # Wages only. Payroll is 10,000 x 7.65% or zero.
+    pell_grant_dependent_available_income: 0
+    pell_grant_dependent_payroll_tax_allowance: 0
