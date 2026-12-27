@@ -323,7 +323,8 @@
       2026: false
     tx_lifeline_supplement: 3.5
 
-# In 2021 schools served free meals to every child without approving anyone.
+# In 2021 pandemic waivers made school meals free for every child. A free meal
+# under a waiver alone doesn't put a child in the free lunch program.
 - name: Texas Lifeline supplement is not given for pandemic school meals
   period: 2021-01
   input:

@@ -33,7 +33,7 @@ class tx_lifeline_eligible(Variable):
                 texas_program = texas_program | (np.rint(amount * 100) > 0)
         # The Texas list also has the "National School Lunch Program -- Free
         # Lunch Program". free_school_meals holds two other kinds of free meals:
-        # those of the pandemic waivers, which approved no child for free lunch,
+        # those of the pandemic waivers, which needed no approval for free lunch,
         # and reduced-price meals whose charge Texas pays. Leave both out.
         person = spm_unit.members
         category = spm_unit.any(
