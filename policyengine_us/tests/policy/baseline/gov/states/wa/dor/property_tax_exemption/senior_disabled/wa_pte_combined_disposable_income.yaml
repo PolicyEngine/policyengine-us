@@ -217,3 +217,93 @@
     # Cotenant filed a separate return; statute folds their disposable income
     # into the combined total. 30,000 + 25,000 = 55,000.
     wa_pte_combined_disposable_income: 55_000
+
+- name: Dependent pension does not enter claimant combined disposable income.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        real_estate_taxes: 6_000
+        assessed_property_value: 700_000
+      dependent:
+        age: 16
+        tax_exempt_pension_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [claimant, dependent]
+        adjusted_gross_income: 40_000
+    families:
+      family:
+        members: [claimant, dependent]
+    spm_units:
+      spm_unit:
+        members: [claimant, dependent]
+    households:
+      household:
+        members: [claimant, dependent]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    # RCW 84.36.383(2), (7)(d) and WAC 458-16A-120(2)(b)(v):
+    # Include the claimant's pension receipts, not a non-owning dependent's.
+    wa_pte_combined_disposable_income: 40_000
+    # DOR 2024-2026 income table: King County tier 1 limit is $60,000.
+    # https://dor.wa.gov/sites/default/files/2023-08/Income_ThreshTY24-26.pdf
+    wa_pte_income_eligible: true
+    wa_pte_tier: 1
+    # RCW 84.36.381(5), as applicable in 2026: all specified levies
+    # plus regular levies on 60% of the home's value. Using the model's
+    # existing 30% specified-levy share: $1,800 + 0.60 * $4,200 = $4,320.
+    wa_senior_disabled_property_tax_exemption: 4_320
+
+- name: Include spouses and cotenants, but exclude an adult dependent's add-backs and deductions.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        tax_unit_role_input: HEAD
+        tax_exempt_pension_income: 4_000
+        prescription_expense: 1_000
+        medicare_part_b_premium: 1_000
+      spouse:
+        age: 68
+        tax_unit_role_input: SPOUSE
+        tax_exempt_pension_income: 8_000
+        military_basic_pay: 2_000
+        tax_exempt_interest_income: 3_000
+        other_medical_expenses: 2_000
+        long_term_health_insurance_premiums: 1_000
+        medicare_part_b_premium: 1_000
+      dependent:
+        age: 30
+        tax_unit_role_input: DEPENDENT
+        tax_exempt_pension_income: 30_000
+        military_basic_pay: 7_000
+        tax_exempt_interest_income: 10_000
+        prescription_expense: 15_000
+        other_medical_expenses: 2_000
+        long_term_health_insurance_premiums: 3_000
+        medicare_part_b_premium: 2_000
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, dependent]
+        filing_status: JOINT
+        adjusted_gross_income: 30_000
+        tax_exempt_social_security: 5_000
+        wa_pte_cotenant_disposable_income: 6_000
+    spm_units:
+      spm_unit:
+        members: [claimant, spouse, dependent]
+    households:
+      household:
+        members: [claimant, spouse, dependent]
+        state_code: WA
+  output:
+    # RCW 84.36.383(2), (7) and WAC 458-16A-120: AGI + tax-exempt
+    # Social Security + cotenant income + claimant/spouse add-backs
+    # minus claimant/spouse medical payments.
+    # $30,000 + $5,000 + $6,000 + $4,000 + $8,000 + $2,000 + $3,000
+    # - ($1,000 + $1,000 + $2,000 + $1,000 + $1,000) = $52,000.
+    wa_pte_combined_disposable_income: 52_000
