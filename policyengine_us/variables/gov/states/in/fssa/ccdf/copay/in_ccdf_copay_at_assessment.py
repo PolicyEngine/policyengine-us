@@ -1,6 +1,20 @@
 from policyengine_us.model_api import *
 
 
+def copay_by_guideline_ratio(spm_unit, period, parameters):
+    p = parameters(period).gov.states["in"].fssa.ccdf.copay
+    # Income is floored at zero so a self-employment loss cannot produce a
+    # negative copay.
+    countable_income = max_(spm_unit("in_ccdf_countable_income", period), 0)
+    fpg = spm_unit("spm_unit_fpg", period)
+    fpg_ratio = where(fpg > 0, countable_income / fpg, 0)
+    # Use the Year 1–3 tier for the guideline-ratio approximation.
+    fee_factor = p.fee_factor.calc(fpg_ratio)
+    # The schedule sets a weekly copay; convert it to a monthly amount.
+    weekly_copay = countable_income * fee_factor
+    return weekly_copay * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+
+
 class in_ccdf_copay_at_assessment(Variable):
     value_type = float
     entity = SPMUnit
@@ -15,17 +29,7 @@ class in_ccdf_copay_at_assessment(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states["in"].fssa.ccdf.copay
-        # Income is floored at zero so a self-employment loss cannot produce a
-        # negative copay.
-        countable_income = max_(spm_unit("in_ccdf_countable_income", period), 0)
-        fpg = spm_unit("spm_unit_fpg", period)
-        fpg_ratio = where(fpg > 0, countable_income / fpg, 0)
-        # Use the Year 1–3 tier for the guideline-ratio approximation.
-        fee_factor = p.fee_factor.calc(fpg_ratio)
-        # The schedule sets a weekly copay; convert it to a monthly amount.
-        weekly_copay = countable_income * fee_factor
-        return weekly_copay * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+        return copay_by_guideline_ratio(spm_unit, period, parameters)
 
     def formula_2026_04_05(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.copay
@@ -43,5 +47,5 @@ class in_ccdf_copay_at_assessment(Variable):
         return where(
             (family_size >= 1) & (family_size <= len(band_starts)),
             monthly_copay,
-            in_ccdf_copay_at_assessment.formula(spm_unit, period, parameters),
+            copay_by_guideline_ratio(spm_unit, period, parameters),
         )
