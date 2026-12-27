@@ -301,3 +301,23 @@
     fl_sr_countable_income:
       "2026-01": [4_500, 2_100]
       "2026-02": [4_500, 2_120]
+
+- name: Interest, dividends and military retirement income count the cents of each part
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      saver: {age: 60, taxable_interest_income: 62_000.01, tax_exempt_interest_income: 4_000}
+      investor: {age: 60, qualified_dividend_income: 62_000.01, non_qualified_dividend_income: 4_000}
+      veteran: {age: 60, military_retirement_pay: 62_000.01, military_retirement_pay_survivors: 4_000}
+    spm_units:
+      first: {members: [saver]}
+      second: {members: [investor]}
+      third: {members: [veteran]}
+    households:
+      first_home: {members: [saver], state_code: FL}
+      second_home: {members: [investor], state_code: FL}
+      third_home: {members: [veteran], state_code: FL}
+  output:
+    # (62_000.01 + 4_000) / 12 = 5_500.00083. A cent more would be 5_500.00167.
+    fl_sr_countable_income: [5_500.00083, 5_500.00083, 5_500.00083]
