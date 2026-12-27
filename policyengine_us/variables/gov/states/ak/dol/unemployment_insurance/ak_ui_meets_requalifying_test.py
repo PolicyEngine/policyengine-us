@@ -24,7 +24,8 @@ class ak_ui_meets_requalifying_test(Variable):
     whatever the other inputs say. The amount multiplied is the prior year's,
     as 8 AAC 85.255(a) directs, not the new claim's. If the earlier amount is missing, use the
     highest maximum in force before this calendar year. If the claim also began
-    last year, the test needs the benefits already paid, too.
+    last year, the test needs the benefits already paid, too, and if some were
+    paid, the start day.
     Work need not be covered by unemployment insurance, so the test reads the
     larger of the insured-wages and any-work inputs. Amounts are compared in
     whole cents. ak_ui says what to enter.
@@ -57,5 +58,9 @@ class ak_ui_meets_requalifying_test(Variable):
         # A claim from last year may have used up its benefits. Pay it only if the
         # amount already paid is entered.
         already_paid = person("unemployment_insurance_benefits_already_paid", period)
-        unsettled = continued_repeat_claim(person, period) & (already_paid < 0)
+        continued = continued_repeat_claim(person, period)
+        # Pay before this year means that the claim isn't new. Without its start day
+        # nothing shows how much of the maximum benefit is left.
+        undated = (prior_wba == 0) & ~continued & (already_paid > 0)
+        unsettled = undated | (continued & (already_paid < 0))
         return ~paid_in_prior_benefit_year | (has_requalified & ~unsettled)

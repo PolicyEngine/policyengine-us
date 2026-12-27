@@ -455,3 +455,22 @@
     unemployment_insurance_benefits_already_paid: 0
     weeks_unemployed: 8
   output: {ak_ui: 1_088}
+# Three repeat claims in 2026 with no start day entered. The first was paid $2,448 before
+# January 1, its whole maximum of 18 x $136, so the law pays nothing. The second was paid
+# $2,312, so $136 is left. Without the start day the model doesn't know the benefit year and
+# pays nothing, as before. The third was paid nothing, so it can be a new claim: 7 x $136.
+- name: 8 weeks in 2026 on repeat claims with the amount already paid but no start day
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
+    unemployment_insurance_benefits_already_paid: [2_448, 2_312, 0]
+    weeks_unemployed: [8, 8, 8]
+  output:
+    ak_ui_meets_requalifying_test: [false, false, true]
+    ak_ui: [0, 0, 952]

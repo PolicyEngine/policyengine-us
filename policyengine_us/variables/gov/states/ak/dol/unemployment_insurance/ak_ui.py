@@ -163,7 +163,9 @@ class ak_ui(Variable):
     unemployment_insurance_benefits_already_paid is entered, because the claim
     may have used up its benefits. Neither entry carries over to a later year.
     - Enter the benefits for the weeks of this benefit year that ended before
-      January 1, with the dependent allowance, or zero if no week was paid. The
+      January 1, with the dependent allowance, or zero if no week was paid. If an
+      amount above zero is entered without the start day, the model pays nothing.
+      The
       model takes them off the maximum benefit. Count each week in the year in
       which it ends, because a week can't be claimed before its end (8 AAC
       85.102(g)).
