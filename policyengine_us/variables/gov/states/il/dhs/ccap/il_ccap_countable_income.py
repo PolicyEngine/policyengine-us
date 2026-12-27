@@ -1,4 +1,29 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+
+# Keep these parts in sync with each variable's adds list.
+_INCOME_PARTS = {
+    "pension_income": ["tax_exempt_pension_income", "taxable_pension_income"],
+    "tax_exempt_pension_income": [
+        "tax_exempt_public_pension_income",
+        "tax_exempt_private_pension_income",
+    ],
+    "taxable_pension_income": [
+        "taxable_public_pension_income",
+        "taxable_private_pension_income",
+    ],
+    "interest_income": ["tax_exempt_interest_income", "taxable_interest_income"],
+    "dividend_income": ["ordinary_dividend_income"],
+    "ordinary_dividend_income": [
+        "qualified_dividend_income",
+        "non_qualified_dividend_income",
+    ],
+    "earned_income": [
+        "employment_income",
+        "self_employment_income",
+        "sstb_self_employment_income",
+    ],
+}
 
 
 def _to_the_cent(amount):
@@ -17,17 +42,13 @@ def _yearly_to_the_cent(person, variable, year):
 
     The stored 32-bit sum of two pensions can read a cent high or low. Reading
     each part to the cent and adding the parts in 64-bit gives the true total.
-    A total that was entered itself stays the total.
+    At each level, use the stored total if the simulation records an input
+    for that variable and year, even when its parts differ by just one cent.
     """
-    stored = person(variable, year)
-    parts = person.simulation.tax_benefit_system.get_variable(variable).adds
-    if not isinstance(parts, list):
-        return _to_the_cent(stored)
-    # A calculated total is within two 32-bit steps of its stored parts' sum.
-    stored_parts = sum(person(part, year).astype(np.float64) for part in parts)
-    entered = np.abs(stored_parts - stored) > 2 * np.spacing(np.abs(stored))
-    parts_to_the_cent = sum(_yearly_to_the_cent(person, part, year) for part in parts)
-    return where(entered, _to_the_cent(stored), parts_to_the_cent)
+    parts = _INCOME_PARTS.get(variable)
+    if parts is None or has_input_for_period(person.simulation, variable, year):
+        return _to_the_cent(person(variable, year))
+    return sum(_yearly_to_the_cent(person, part, year) for part in parts)
 
 
 def il_ccap_annual_countable_income(spm_unit, period, parameters):

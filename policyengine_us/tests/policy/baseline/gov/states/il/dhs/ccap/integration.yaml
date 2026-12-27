@@ -670,3 +670,122 @@
   output:
     # The same family as in case 16: $67 * 20 = $1,340, less the $1 copay.
     il_ccap: {2026-07: 1_339}
+
+- name: Case 18, Entered pensions at the limit and one cent above it.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 62, employment_income: 8256, is_tax_unit_head_or_spouse: true, pension_income: 66000, taxable_private_pension_income: 65999.99}
+      child10: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child20: {age: 2, is_tax_unit_dependent: true}
+      child30: {age: 3, is_tax_unit_dependent: true}
+      parent1: {age: 62, employment_income: 8256.01, is_tax_unit_head_or_spouse: true, pension_income: 66000, taxable_private_pension_income: 65999.99}
+      child11: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child21: {age: 2, is_tax_unit_dependent: true}
+      child31: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent0, child10, child20, child30]}
+      unit1: {members: [parent1, child11, child21, child31]}
+    tax_units:
+      claim0: {members: [parent0, child10, child20, child30]}
+      claim1: {members: [parent1, child11, child21, child31]}
+    households:
+      home0: {members: [parent0, child10, child20, child30], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, child11, child21, child31], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $66,000 + $8,256 = 12 * $6,188. One more cent ends eligibility.
+    # Six months at $1,340 less $424 gives $5,496.
+    il_ccap: [5496, 0]
+
+- name: Case 19, Entered pension at the $6,051 copayment step.
+  period: 2026
+  input:
+    people:
+      parent: {age: 62, employment_income: 6612, is_tax_unit_head_or_spouse: true, pension_income: 66000, taxable_private_pension_income: 65999.99}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child2: {age: 2, is_tax_unit_dependent: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    tax_units:
+      claim: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $66,000 + $6,612 = 12 * $6,051, so the copay is $424.
+    # Six months at $1,340 less $424 gives $5,496.
+    il_ccap: 5496
+
+- name: Case 20, Entered interest exceeds its breakdown by one cent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 62, employment_income: 8256.01, is_tax_unit_head_or_spouse: true, interest_income: 66000, taxable_interest_income: 65999.99}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child2: {age: 2, is_tax_unit_dependent: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    tax_units:
+      claim: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $66,000 + $8,256.01 exceeds 12 * $6,188.
+    il_ccap: 0
+
+- name: Case 21, Entered dividends exceed qualified dividends by one cent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 62, employment_income: 8256.01, is_tax_unit_head_or_spouse: true, dividend_income: 66000, qualified_dividend_income: 65999.99}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child2: {age: 2, is_tax_unit_dependent: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    tax_units:
+      claim: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $66,000 + $8,256.01 exceeds 12 * $6,188.
+    il_ccap: 0
+
+- name: Case 22, Pension total alone at the limit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 62, employment_income: 8755.99, is_tax_unit_head_or_spouse: true, pension_income: 65500.01}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child2: {age: 2, is_tax_unit_dependent: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    tax_units:
+      claim: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $65,500.01 + $8,755.99 = 12 * $6,188.
+    # Six months at $1,340 less $424 gives $5,496.
+    il_ccap: 5496
+
+- name: Case 23, Two pension parts without a total at the limit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 62, employment_income: 8255.99, is_tax_unit_head_or_spouse: true, taxable_private_pension_income: 61000.35, taxable_public_pension_income: 4999.66}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      child2: {age: 2, is_tax_unit_dependent: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    tax_units:
+      claim: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $61,000.35 + $4,999.66 + $8,255.99 = 12 * $6,188.
+    # Six months at $1,340 less $424 gives $5,496.
+    il_ccap: 5496
