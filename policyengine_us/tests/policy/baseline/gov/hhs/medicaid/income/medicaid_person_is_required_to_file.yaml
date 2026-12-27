@@ -367,11 +367,14 @@
 
 # Pat and Sam, below, are married to each other. Pat is a dependent.
 # 2018 to 2025, 26 U.S.C. 6012(f)(2): a separate return by Sam makes Pat file
-# on any gross income. A claim to Sam by another taxpayer does not.
+# on any gross income. When both are claimed, so does combined gross income
+# above the joint deduction or either spouse's unearned income above the
+# dependent floor without additions for age or blindness.
 # Before 2018 and from 2026, the sentence after 6012(a)(1)(A)(iv): Pat must
 # file, even with no income, if Sam makes a separate return or if another
 # taxpayer can claim Sam. The same test applies to Sam when Pat is claimed.
-# Otherwise Pat files only above the dependent limit, or on reaching it before
+# If these spouse tests permit the exception, Pat files only above the
+# dependent limit, or on reaching it before
 # 2018 and from 2026. For $1,000 of wages in 2025 and 2026 the limit is the
 # larger of $1,350 and $1,000 + $450 = $1,450.
 - name: Sam's parent's separate return does not require Pat to file in 2025.
@@ -631,3 +634,174 @@
   output:
     # 3,997.41 + 286.77 + 163.22 = 4,447.40.
     medicaid_person_is_required_to_file: [true, false]
+
+- name: Pat must file when Sam has excess interest and Sam's parent files separately.
+  # $3,200 + $1,351 = $4,551 > $3,200 + $450 = $3,650, and $1,351 > $1,350.
+  # Count $27,600 + $3,200 = $30,800 and $31,400 + $1,351 = $32,751.
+  period: 2025
+  input: &ohio
+    people: &ohio_people
+      pats_parent: &ohio_pat_parent {age: 46, employment_income: 27_600, tax_unit_role_input: HEAD}
+      pat: &ohio_pat {age: 18, employment_income: 3_200, tax_unit_role_input: DEPENDENT}
+      sams_parent: &ohio_sam_parent {age: 48, employment_income: 31_400, tax_unit_role_input: HEAD}
+      sam: &ohio_sam {age: 18, taxable_interest_income: 1_351, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      pats_unit: *pats_unit
+      sams_unit: &ohio_sams_unit {members: [sams_parent, sam], filing_status: SEPARATE}
+    marital_units: &ohio_marriages
+      first_parent: {members: [pats_parent]}
+      couple: {members: [pat, sam]}
+      second_parent: {members: [sams_parent]}
+    families:
+      family: &ohio_group {members: [pats_parent, pat, sams_parent, sam]}
+    spm_units:
+      unit: *ohio_group
+    households:
+      household: &ohio_home {<<: *ohio_group, state_name: OH, household_vehicles_value: 0}
+  output: &ohio_both_file
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [30_800, 32_751]
+    aca_magi: [30_800, 32_751]
+
+- name: Both spouses must still file when Sam's parent files as head of household.
+  # The parent's status changes neither $4,551 > $3,650 nor $1,351 > $1,350.
+  period: 2025
+  input:
+    <<: *ohio
+    tax_units: &ohio_heads
+      pats_unit: *pats_unit
+      sams_unit: {members: [sams_parent, sam], filing_status: HEAD_OF_HOUSEHOLD}
+  output: *ohio_both_file
+
+- name: Neither spouse must file at the joint deduction.
+  # $3,200 + $450 = $3,650 exactly and $450 < $1,350. Count only parents' wages.
+  period: 2025
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: &sam_at_limit {<<: *ohio_sam, taxable_interest_income: 450}
+  output: &ohio_parents_only
+    medicaid_person_is_required_to_file: [true, false, true, false]
+    medicaid_magi: [27_600, 31_400]
+    aca_magi: [27_600, 31_400]
+
+- name: Both spouses must file one dollar over the joint deduction.
+  # $3,200 + $451 = $3,651 > $3,650 even though $451 < $1,350.
+  # Count $27,600 + $3,200 = $30,800 and $31,400 + $451 = $31,851.
+  period: 2025
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {<<: *ohio_sam, taxable_interest_income: 451}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [30_800, 31_851]
+    aca_magi: [30_800, 31_851]
+
+- name: Two wage earners below the joint deduction with a separate-filing parent.
+  # $3,200 + $3,000 = $6,200 < $6,200 + $450 = $6,650. Neither has interest.
+  period: 2025
+  input: &ohio_wages
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {age: 18, employment_income: 3_000, tax_unit_role_input: DEPENDENT}
+  output: *ohio_parents_only
+
+- name: Two wage earners below the joint deduction with two heads of household.
+  # $6,200 < $6,650 and $0 < $1,350 regardless of either parent's status.
+  period: 2025
+  input:
+    <<: *ohio_wages
+    tax_units: *ohio_heads
+  output: *ohio_parents_only
+
+- name: Blindness increases the joint deduction but not Sam's unearned income limit.
+  # $4,551 < $3,650 + $1,600 = $5,250, but $1,351 > $1,350 under (f)(2)(D).
+  period: 2025
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {<<: *ohio_sam, is_blind: true}
+  output: *ohio_both_file
+
+- name: One parent claims both spouses above the joint deduction.
+  # $4,551 > $3,650 and $1,351 > $1,350. Count $27,600 + $4,551 = $32,151.
+  period: 2025
+  input:
+    people:
+      pats_parent: *ohio_pat_parent
+      pat: *ohio_pat
+      sam: *ohio_sam
+    tax_units:
+      unit: {members: [pats_parent, pat, sam], filing_status: HEAD_OF_HOUSEHOLD}
+    marital_units:
+      first_parent: {members: [pats_parent]}
+      couple: {members: [pat, sam]}
+    families:
+      family: &three_people {members: [pats_parent, pat, sam]}
+    spm_units:
+      unit: *three_people
+    households:
+      household: {<<: *three_people, state_name: OH, household_vehicles_value: 0}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 32_151
+    aca_magi: 32_151
+
+- name: The joint conditions apply in 2018.
+  # $4,251 > $3,200 + $350 = $3,550 and $1,051 > $1,050.
+  # Count $27,600 + $3,200 = $30,800 and $31,400 + $1,051 = $32,451.
+  period: 2018
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {<<: *ohio_sam, taxable_interest_income: 1_051}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [30_800, 32_451]
+    aca_magi: [30_800, 32_451]
+
+- name: Each spouse being claimed requires the other to file in 2026.
+  # Count both incomes under (a)(1)(A), $27,600 + $3,200 and $31,400 + $1,351.
+  period: 2026
+  input: *ohio
+  output: *ohio_both_file
+
+- name: A couple over the limit and an unrelated couple at equality keep their own results.
+  # $4,551 > $3,650 in the first household. $3,650 = $3,650 in the second.
+  period: 2025
+  input:
+    people:
+      <<: *ohio_people
+      parent_a: *ohio_pat_parent
+      a: *ohio_pat
+      parent_b: *ohio_sam_parent
+      b: *sam_at_limit
+    tax_units:
+      pats_unit: *pats_unit
+      sams_unit: *ohio_sams_unit
+      unit_a: {members: [parent_a, a], filing_status: HEAD_OF_HOUSEHOLD}
+      unit_b: {members: [parent_b, b], filing_status: SEPARATE}
+    marital_units:
+      <<: *ohio_marriages
+      third_parent: {members: [parent_a]}
+      other_couple: {members: [a, b]}
+      fourth_parent: {members: [parent_b]}
+    families:
+      family: *ohio_group
+      other_family: &other_group {members: [parent_a, a, parent_b, b]}
+    spm_units:
+      unit: *ohio_group
+      other_unit: *other_group
+    households:
+      household: *ohio_home
+      other_household: {<<: *other_group, state_name: OH, household_vehicles_value: 0}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true, true, false, true, false]
+    medicaid_magi: [30_800, 32_751, 27_600, 31_400]
+    aca_magi: [30_800, 32_751, 27_600, 31_400]

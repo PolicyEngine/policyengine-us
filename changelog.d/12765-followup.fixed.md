@@ -1,0 +1,1 @@
+Corrected how Medicaid and Marketplace income counts married dependents' income for 2018 through 2025 only. In a 2025 Ohio family where each parent claimed one spouse, the model counted $3,200 too little for one parent, wrongly gave that parent Medicaid and left them without a $5,882 premium tax credit.

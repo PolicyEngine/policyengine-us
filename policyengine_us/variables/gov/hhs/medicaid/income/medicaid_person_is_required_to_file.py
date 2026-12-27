@@ -17,8 +17,11 @@ class medicaid_person_is_required_to_file(Variable):
         "Medicaid waiver payments from earned income and from the earned "
         "part of gross income. Under section 6012(a)(1), reaching the "
         "limited basic deduction plus the age addition requires filing. "
-        "For 2018 to 2025, a married dependent whose spouse files a separate "
-        "return must file with any gross income (section 6012(f)(2)(C)). "
+        "For 2018 to 2025, a married dependent must file with any gross "
+        "income if their spouse files separately. When both are claimed, "
+        "the same applies if their combined gross income exceeds their "
+        "joint standard deduction or either spouse's unearned income "
+        "exceeds the dependent floor (section 6012(f)(2)(A), (C), (D)). "
         "Before 2018 and from 2026, a married dependent must file, even with "
         "no gross income, if their spouse files a separate return or another "
         "taxpayer can claim their spouse (section 6012(a)(1)(A)). "
@@ -33,7 +36,7 @@ class medicaid_person_is_required_to_file(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.603#d_2",
-        # Section 6012(a)(1)(A)-(D) and (f)(2)(C).
+        # Section 6012(a)(1)(A)-(D) and (f)(2)(A), (C), (D).
         "https://uscode.house.gov/us/usc/t26/s6012/",
         "https://www.irs.gov/publications/p501",
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4",
@@ -124,20 +127,44 @@ class medicaid_person_is_required_to_file(Variable):
         spouse_files_separately = in_other_tax_unit & (
             person.marital_unit.sum(separate) > separate
         )
-        if filing_requirement.standard_deduction_rule.applies:
-            # Section 6012(f)(2)(C) requires positive gross income.
-            return where(
-                dependent & spouse_files_separately, gross_income > 0, required
-            )
 
-        # Section 6012(a)(1)(A) also ends the exception if "any other taxpayer
-        # is entitled to an exemption for such spouse": the taxpayer whose
-        # tax unit lists the spouse as a dependent, or one outside it.
+        # A spouse can be claimed in their own tax unit or by someone else.
         claimed = (person("is_tax_unit_dependent", period) & ~filer) | (
             in_other_tax_unit
             & person("claimable_as_dependent_on_another_return", period)
         )
         spouse_is_claimed = married & (person.marital_unit.sum(claimed) > claimed)
+
+        if filing_requirement.standard_deduction_rule.applies:
+            # Section 6012(f)(2)(A): apply the dependent worksheet once to
+            # the couple. Round each person's amounts before adding them.
+            joint_gross = person.marital_unit.sum(
+                np.round(gross_income.astype(np.float64), 2)
+            )
+            joint_earned = person.marital_unit.sum(
+                np.round(earned_income.astype(np.float64), 2)
+            )
+            joint_basic = min_(
+                standard.amount.JOINT,
+                max_(
+                    standard.dependent.amount,
+                    joint_earned + standard.dependent.additional_earned_income,
+                ),
+            )
+            joint_deduction = joint_basic + (
+                standard.aged_or_blind.amount.JOINT
+                * person.marital_unit.sum(aged_or_blind_count)
+            )
+            joint_over_limit = np.round(joint_gross - joint_deduction, 2) > 0
+            # (D) gives neither spouse an age or blindness addition.
+            either_over_limit = person.marital_unit.any(
+                np.round(unearned_income.astype(np.float64), 2)
+                > standard.dependent.amount
+            )
+            joint_exception_fails = spouse_files_separately | (
+                spouse_is_claimed & (joint_over_limit | either_over_limit)
+            )
+            return where(dependent & joint_exception_fails, gross_income > 0, required)
 
         # Under (a)(1)(A), (B) and (D)(ii) the exemption is zero and only
         # age raises the basic threshold. Without the joint-return exception,
