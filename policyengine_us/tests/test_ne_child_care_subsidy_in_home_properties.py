@@ -11,12 +11,14 @@ eligible. Every person is a citizen, and the household enters each charge.
 1. How a family divides its in-home provider's charge among the children whose
    in-home care the rules allow never changes the payment.
 2. The payment for those children's in-home care never exceeds the charge. From
-   October 2025, when any of them has weekly hours above zero, it also never
-   exceeds $13.50 for the longest of those weekly hours, plus 25 percent for
-   each of them with a special need.
+   October 2025, weekly entries alone cap payment at $13.50 per hour for the
+   longest authorization, or 60 hours if none, plus 25 percent for each
+   child with a special need.
 3. In-home care that meets none of the conditions adds nothing to the payment.
 4. Which provider a third child uses never changes whether the first two
    qualify for in-home care.
+5. With daily schedules, provider hours lie between the longest authorization
+   and the sum of authorizations, subject to the 60-hour limit.
 """
 
 import pytest
@@ -39,11 +41,14 @@ def nebraska(children, year, variable="ne_child_care_subsidy", nontraditional=Fa
             "age": {year: child["age"]},
             "ne_dhhs_has_special_needs": {year: child.get("special_needs", False)},
             "ne_child_care_subsidy_provider_type": {month: child["provider"]},
-            "ne_child_care_subsidy_authorized_weekly_hours": {
-                month: child.get("hours", 0)
-            },
+            "childcare_hours_per_day": {year: child.get("daily", 0)},
+            "childcare_days_per_week": {year: child.get("days", 0)},
             "pre_subsidy_childcare_expenses": {year: child.get("charge", 0) * 12},
         }
+        if "daily" not in child:
+            people[f"child_{i}"]["ne_child_care_subsidy_authorized_weekly_hours"] = {
+                month: child.get("hours", 0)
+            }
     members = list(people)
     simulation = Simulation(
         situation={
@@ -108,8 +113,9 @@ def test_dividing_the_in_home_charge_never_changes_the_payment(year, children):
 
     longest = max(child["hours"] for child in children)
     increase = 0.25 * sum(child["special_needs"] for child in children)
-    maximum = HOURLY_RATE * longest * 52 / 12 * (1 + increase)
-    if year == 2025 or longest == 0:
+    # Missing hours cannot authorize more than 60 hours under 2-013.03(A).
+    maximum = HOURLY_RATE * (longest or 60) * 52 / 12 * (1 + increase)
+    if year == 2025:
         maximum = total
     assert paid == pytest.approx(min(total, maximum), abs=TOLERANCE)
 
@@ -166,3 +172,21 @@ def test_any_provider_counts_toward_three_children_in_care(
     ]
     in_care = third_age <= 12 or special_needs
     assert allowed == [[in_care, in_care], [in_care, in_care], [False, False]]
+
+
+@settings(max_examples=12, deadline=None)
+@given(
+    schedules=st.lists(
+        st.tuples(st.integers(1, 20), st.integers(1, 7)), min_size=3, max_size=4
+    )
+)
+def test_provider_hours_stay_within_child_authorizations(schedules):
+    children = [
+        dict(age=i + 1, provider=IN_HOME, daily=daily, days=days)
+        for i, (daily, days) in enumerate(schedules)
+    ]
+    rates = nebraska(children, 2026, "ne_child_care_subsidy_maximum_provider_rate")
+    provider_hours = rates[1:].sum() * 12 / (HOURLY_RATE * 52)
+    authorized = [min(60, min(daily, 18) * days) for daily, days in schedules]
+    assert max(authorized) - 1e-5 <= provider_hours
+    assert provider_hours <= min(60, sum(authorized)) + 1e-5
