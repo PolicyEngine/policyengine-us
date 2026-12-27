@@ -609,6 +609,37 @@
       adult:
         age: 35
       protected_infant:
+        age: 0
+        receives_or_needs_protective_services: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, protected_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [adult, protected_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 64.15, 0]
+    az_ccap_max_reimbursement: [0, 1_283, 0]
+    az_ccap: 1_283
+
+- name: The center invoice alone exceeds the referred infant’s maximum.
+  # R6-5-4911(H)(2) bars only the relative. The referred infant keeps the center rate.
+  # With no copay, ($64.15 + $0) * 20 days = $1,283.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      protected_infant:
         # Center care costs $18,000 / 12 = $1,500, above the $1,283 maximum.
         pre_subsidy_childcare_expenses: 18_000
         age: 0

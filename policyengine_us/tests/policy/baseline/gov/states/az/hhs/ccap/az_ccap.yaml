@@ -351,7 +351,7 @@
       home: {members: *special_circumstances_members, state_code: AZ}
   output:
     # $116,592 / 12 = $9,716 (level 6). Only 6 x 20 days are authorized.
-    # $108,000 / 12 x 120/160 = $6,750 exceeds the $5,040 ceiling.
+    # $108,000 / 12 less seven $30 copays exceeds the $5,040 ceiling.
     # Copay = 120 x $1.50 = $180. Benefit = 120 x $42 - $180 = $4,860.
     az_ccap_income_eligible: true
     az_ccap: 4_860
@@ -407,7 +407,7 @@
     az_ccap: 4_980
     az_ccap_copay: 60
 
-- name: With only a family bill, reimbursement excludes the seventh child's share.
+- name: A small family bill keeps the earlier payment below the six-child ceiling.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -416,8 +416,8 @@
       family: {<<: *seven_child_bill, spm_unit_pre_subsidy_childcare_expenses: 33_600}
     households: *seven_child_home
   output:
-    # $33,600 / 12 / 7 = $400 per child. Six shares less $60 copay = $2,340.
-    az_ccap: 2_340
+    # $33,600 / 12 - 7 x $10 = $2,730, below 6 x $830.
+    az_ccap: 2_730
 
 - name: Case 6, above the two-person limit only the foster infant receives assistance.
   # $36,000 / 12 = $3,000 exceeds $2,909 for two but is below $3,665 for three.
@@ -572,7 +572,7 @@
     az_ccap_copay_exempt: [false, true]
     az_ccap_copay: [0, 0]
 
-- name: Only assisted children's shares count toward a family bill.
+- name: An ambiguous special-circumstances bill keeps the earlier payment.
   period: 2026-01
   input:
     people: *special_circumstances_people
@@ -580,12 +580,10 @@
       family:
         members: *special_circumstances_members
         spm_unit_pre_subsidy_childcare_expenses: 48_000
-        az_ccap_copay: 0
     households: *special_circumstances_home
   output:
-    # Eight children attend 20 days each, including the 13-year-old.
-    # $48,000 / 12 x 120 authorized days / 160 days = $3,000.
-    az_ccap: 3_000
+    # $48,000 / 12 - 7 x 20 x $1.50 = $3,790, below 6 x $810.
+    az_ccap: 3_790
 
 - name: Known assisted invoices are preserved when one bill is unitemized.
   period: 2026-01
@@ -626,7 +624,7 @@
     households: *seven_child_home
   output: *youngest_six_outputs
 
-- name: A reported zero leaves the remainder to unpriced children only.
+- name: Free care and a known invoice leave a mixed balance.
   period: 2026-01
   input:
     people:
@@ -637,13 +635,12 @@
       family:
         <<: *seven_child_bill
         spm_unit_pre_subsidy_childcare_expenses: 29_400
-        az_ccap_copay: 0
     households: *seven_child_home
   output:
-    # ($2,450 - $450) / 5 = $400. Four authorized shares plus $450.
-    az_ccap: 2_050
+    # $2,450 - $450 leaves $2,000 unsettled. Keep $2,450 - 7 x $10.
+    az_ccap: 2_380
 
-- name: A family bill alone covers six shares before any copay.
+- name: An unresolved bill includes all seven fees in the earlier payment.
   period: 2026-01
   input:
     people: *seven_center_children
@@ -651,11 +648,10 @@
       family:
         <<: *seven_child_bill
         spm_unit_pre_subsidy_childcare_expenses: 33_600
-        az_ccap_copay: 0
     households: *seven_child_home
   output:
-    # $33,600 / 12 / 7 x 6 = $2,400.
-    az_ccap: 2_400
+    # min($2,800 - 7 x $10, 6 x ($840 - $10)) = $2,730.
+    az_ccap: 2_730
 
 - name: Special circumstances one cent below the eleven-person limit.
   period: 2026-01
@@ -774,7 +770,7 @@
     # $500 - $10 = $490.
     az_ccap: 490
 
-- name: A brother of 13 in care retains his uncovered share.
+- name: A brother of 13 in care leaves the bill unresolved.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -789,8 +785,8 @@
     households:
       home: {members: [parent, child, sibling], state_code: AZ}
   output:
-    # $840 x 20/40 - $10 = $410.
-    az_ccap: 410
+    # $840 - $10 = $830 for the only eligible child.
+    az_ccap: 830
 
 - name: A foster infant attends twice as often as the uncovered child.
   period: 2026-01
@@ -807,7 +803,7 @@
     households:
       home: {members: [parent, child, sibling], state_code: AZ}
   output:
-    # min($2,000 x 20/30, $64.15 x 20) = $1,283.
+    # min($2,000, $64.15 x 20) = $1,283.
     az_ccap: 1_283
 
 - name: A family bill in another unit does not cap an itemized charge.
@@ -831,3 +827,306 @@
   output:
     # Each unit pays $10,080 / 12 - $10 = $830.
     az_ccap: [830, 830]
+
+- name: Invoices in another family do not reduce assistance on an unresolved bill.
+  period: 2026
+  input:
+    people:
+      parent: &wage_parent {age: 36, employment_income: 15_000, weekly_hours_worked_before_lsr: 35}
+      child: *center_age_4
+      teen: &teen {age: 13, childcare_attending_days_per_month: 10}
+      other_parent: *wage_parent
+      other_child: &paid_child {<<: *center_age_4, pre_subsidy_childcare_expenses: 7_200}
+      other_teen: &paid_teen {<<: *teen, pre_subsidy_childcare_expenses: 3_600}
+    spm_units:
+      first: &siblings {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+      second: {<<: *siblings, members: [other_parent, other_child, other_teen]}
+    tax_units:
+      first: {members: [parent, child, teen]}
+      second: {members: [other_parent, other_child, other_teen]}
+    households:
+      first: &sibling_home {members: [parent, child, teen], state_code: AZ}
+      second: {members: [other_parent, other_child, other_teen], state_code: AZ}
+  output:
+    # 12 x ($840 - $10) and 12 x ($600 - $10).
+    az_ccap: [9_960, 7_080]
+
+- name: Working parent with only a family bill for siblings aged four and thirteen.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child: *center_age_4
+      teen: *teen
+    spm_units: {family: *siblings}
+    households: {home: *sibling_home}
+  output:
+    # 12 x ($840 - $10).
+    az_ccap: 9_960
+
+- name: Working parent with free teen care for siblings aged four and thirteen.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child: {<<: *center_age_4, pre_subsidy_childcare_expenses: 10_800}
+      teen: {<<: *teen, pre_subsidy_childcare_expenses: 0}
+    spm_units: {family: *siblings}
+    households: {home: *sibling_home}
+  output:
+    # 12 x ($840 - $10).
+    az_ccap: 9_960
+
+- name: Working parent with paid teen care for siblings aged four and thirteen.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child: *paid_child
+      teen: *paid_teen
+    spm_units: {family: *siblings}
+    households: {home: *sibling_home}
+  output:
+    # 12 x ($600 - $10).
+    az_ccap: 7_080
+
+- name: Protective services with only a family bill for siblings aged four and thirteen.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child: {<<: *center_age_4, receives_or_needs_protective_services: true}
+      teen: *teen
+    spm_units: {family: *siblings}
+    households: {home: *sibling_home}
+  output:
+    # 12 x ($840 - $0).
+    az_ccap: 10_080
+
+- name: Protective services with free teen care for siblings aged four and thirteen.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child: {<<: {<<: *center_age_4, pre_subsidy_childcare_expenses: 10_800}, receives_or_needs_protective_services: true}
+      teen: {<<: *teen, pre_subsidy_childcare_expenses: 0}
+    spm_units: {family: *siblings}
+    households: {home: *sibling_home}
+  output:
+    # 12 x ($840 - $0).
+    az_ccap: 10_080
+
+- name: Protective services with paid teen care for siblings aged four and thirteen.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child: {<<: *paid_child, receives_or_needs_protective_services: true}
+      teen: *paid_teen
+    spm_units: {family: *siblings}
+    households: {home: *sibling_home}
+  output:
+    # 12 x ($600 - $0).
+    az_ccap: 7_200
+
+- name: An enrolled senior parent reports only the family bill.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *wage_parent, age: 68, employment_income: 12_000, social_security_retirement: 12_000}
+      child: *center_age_3
+      teen: {<<: *teen, childcare_attending_days_per_month: 15}
+    spm_units:
+      family:
+        <<: *siblings
+        spm_unit_assets: 20_000
+        az_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households: {home: *sibling_home}
+  output:
+    # 12 x ($600 - 20 x $1).
+    az_ccap: 6_960
+
+- name: 7 four-year-olds in ordinary care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: &seven_paid
+      parent: *wage_parent
+      child1: &thousand {<<: *center_age_4, pre_subsidy_childcare_expenses: 12_000}
+      child2: *thousand
+      child3: *thousand
+      child4: *thousand
+      child5: *thousand
+      child6: *thousand
+      child7: *thousand
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7], state_code: AZ}
+  output:
+    # 6 x 12 x ($840 - $10).
+    az_ccap: 59_760
+
+- name: 7 four-year-olds in transitional care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: *seven_paid
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+        az_ccap_enrolled: true
+        az_ccap_transitional_child_care: true
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7], state_code: AZ}
+  output:
+    # 12 x (7 x $840 - 3 x $10).
+    az_ccap: 70_200
+
+- name: 8 four-year-olds in ordinary care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: &eight_paid
+      <<: *seven_paid
+      child8: *thousand
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+        spm_unit_pre_subsidy_childcare_expenses: 96_000
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8], state_code: AZ}
+  output:
+    # 6 x 12 x ($840 - $10).
+    az_ccap: 59_760
+
+- name: 8 four-year-olds in transitional care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: *eight_paid
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+        spm_unit_pre_subsidy_childcare_expenses: 96_000
+        az_ccap_enrolled: true
+        az_ccap_transitional_child_care: true
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8], state_code: AZ}
+  output:
+    # 12 x (8 x $840 - 3 x $10).
+    az_ccap: 80_280
+
+- name: 9 four-year-olds in ordinary care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: &nine_paid
+      <<: *eight_paid
+      child9: *thousand
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        spm_unit_pre_subsidy_childcare_expenses: 108_000
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9], state_code: AZ}
+  output:
+    # 6 x 12 x ($840 - $10).
+    az_ccap: 59_760
+
+- name: 9 four-year-olds in transitional care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: *nine_paid
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        spm_unit_pre_subsidy_childcare_expenses: 108_000
+        az_ccap_enrolled: true
+        az_ccap_transitional_child_care: true
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9], state_code: AZ}
+  output:
+    # 12 x (9 x $840 - 3 x $10).
+    az_ccap: 90_360
+
+- name: 10 four-year-olds in ordinary care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: &ten_paid
+      <<: *nine_paid
+      child10: *thousand
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        spm_unit_pre_subsidy_childcare_expenses: 120_000
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10], state_code: AZ}
+  output:
+    # 6 x 12 x ($840 - $10).
+    az_ccap: 59_760
+
+- name: 10 four-year-olds in transitional care with invoices at $1000 each per month.
+  period: 2026
+  input:
+    people: *ten_paid
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        spm_unit_pre_subsidy_childcare_expenses: 120_000
+        az_ccap_enrolled: true
+        az_ccap_transitional_child_care: true
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10], state_code: AZ}
+  output:
+    # 12 x (10 x $840 - 3 x $10).
+    az_ccap: 100_440
+
+- name: 10 four-year-olds in ordinary care with only the family bill at $700 each per month.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child1: *center_age_4
+      child2: *center_age_4
+      child3: *center_age_4
+      child4: *center_age_4
+      child5: *center_age_4
+      child6: *center_age_4
+      child7: *center_age_4
+      child8: *center_age_4
+      child9: *center_age_4
+      child10: *center_age_4
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10], state_code: AZ}
+  output:
+    # min($84,000 - 10 x $120, 6 x $9,960).
+    az_ccap: 59_760
+
+- name: 10 four-year-olds in ordinary care with invoices at $700 each per month.
+  period: 2026
+  input:
+    people:
+      parent: *wage_parent
+      child1: &seven_hundred {<<: *center_age_4, pre_subsidy_childcare_expenses: 8_400}
+      child2: *seven_hundred
+      child3: *seven_hundred
+      child4: *seven_hundred
+      child5: *seven_hundred
+      child6: *seven_hundred
+      child7: *seven_hundred
+      child8: *seven_hundred
+      child9: *seven_hundred
+      child10: *seven_hundred
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+    households:
+      home: {members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10], state_code: AZ}
+  output:
+    # 6 x 12 x ($700 - $10).
+    az_ccap: 49_680
