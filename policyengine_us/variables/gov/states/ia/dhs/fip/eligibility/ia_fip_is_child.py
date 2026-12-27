@@ -25,7 +25,9 @@ class ia_fip_is_child(Variable):
         "in ia_fip_reported_caretaker_role or a parent at home whom the child's "
         "parent ids name shows the relationship. If another child at home is "
         "related, only a half-sibling joins this way, because the caretaker or "
-        "parent may belong to the other child's family. A reported role shows "
+        "parent may belong to the other child's family. A half-sibling of a barred "
+        "child stays out if the related children who can get the grant name no "
+        "parent at home, because they may be another family. A reported role shows "
         "nothing either when two or more children are entered as unrelated, "
         "because it doesn't say which of them it covers, or when someone younger "
         "than the caretaker lives there who is no longer a child for this "
@@ -66,8 +68,20 @@ class ia_fip_is_child(Variable):
             & ~caretaker
             & ~person("is_tax_unit_head_or_spouse", period.this_year)
         )
-        # The parents of a related child bring in that child's half-siblings.
-        its_parent = sum_of_own_children(person, period, related_child) > 0
+        # The parents of a related child bring in that child's half-siblings. A barred
+        # child can't do that beside children who can get the grant and name no parent
+        # at home. They may be nieces of the caretaker, another family that would lose
+        # its grant to the income or the place of the half-sibling's parent.
+        anyone = np.ones(person.count, dtype=bool)
+        eligible_child = related_child & person(
+            "ia_fip_immigration_status_eligible_person", period
+        )
+        perhaps_nieces = person.spm_unit.any(eligible_child) & ~person.spm_unit.any(
+            eligible_child & names_parent(person, period, anyone)
+        )
+        its_parent = ~perhaps_nieces & (
+            sum_of_own_children(person, period, related_child) > 0
+        )
         # The head isn't the parent of a child whom the input calls unrelated to
         # them, so that role belongs to another child.
         parent_of_other_child = (reported == r.PARENT) & person(
@@ -83,7 +97,6 @@ class ia_fip_is_child(Variable):
         role_shows_it = (
             (others > caretaker) & only_one & ~person.spm_unit.any(no_longer_child)
         )
-        anyone = np.ones(person.count, dtype=bool)
         relative_at_home = where(
             person.spm_unit.any(related_child),
             names_parent(person, period, its_parent),

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
 )
 
 
@@ -99,3 +100,75 @@ def is_or_is_married_to(person, selected):
     unit_id = person.spm_unit.reference_entity.members_entity_id
     spouse_unit = person.marital_unit.max(np.where(selected, unit_id, -1))
     return selected | (spouse_unit == unit_id)
+
+
+def parents_and_stepparents(person, period, child):
+    """The parents and stepparents of these children, where no role is reported."""
+    year = period.this_year
+    # A caretaker needs a child of their own who can qualify the family.
+    child = child & person("ia_fip_immigration_status_eligible_person", period)
+    linked_parent = sum_of_own_children(person, period, child) > 0
+
+    # A minor can head the unit and be the parent of a baby in it. The spouse
+    # may file separately.
+    unlinked_child = (
+        child
+        & ~has_parent_ids(person, year)
+        & person("is_related_to_head_or_spouse", year)
+    )
+    presumed_parent = is_or_is_married_to(
+        person,
+        (~has_parent_ids(person, year) | person("is_parent", year))
+        & heads_household_of_child(person, year, unlinked_child),
+    )
+    # Without marital units, the shared tax unit roles can pair an adult with
+    # their own parent or child. The parent ids show that they aren't spouses.
+    own_relative = names_parent(person, period, linked_parent) | (
+        sum_of_own_children(person, period, linked_parent) > 0
+    )
+    stepparent = ~own_relative & is_or_is_married_to(person, linked_parent)
+    parent = linked_parent | presumed_parent
+    return parent, stepparent & ~parent
+
+
+def lives_with_caretaker(person, period, parent):
+    """Who lives with one of these parents, or with a relative who cares for them."""
+    reported = person("ia_fip_reported_caretaker_role", period)
+    r = reported.possible_values
+
+    def another_in_unit(selected):
+        # Minors who are parents or relatives aren't their own caretaker.
+        return person.spm_unit.sum(selected) > selected
+
+    has_ids = has_parent_ids(person, period.this_year)
+    presumed_parent = ~has_ids & (
+        lives_with_another(person, parent)
+        | (without_adult_in_family(person, period.this_year) & another_in_unit(parent))
+        | another_in_unit(reported == r.PARENT)
+    )
+    # The inputs don't say which child a specified relative cares for.
+    relative = another_in_unit(
+        (reported == r.INCLUDED_RELATIVE) | (reported == r.EXCLUDED_RELATIVE)
+    )
+    # Beside a FIP parent, a child whose ids don't name that parent is the
+    # stepparent's own or someone else's, and stays out of the application.
+    parent_in_unit = person.spm_unit.any(parent)
+    stepparent = another_in_unit(reported == r.STEPPARENT) & ~(has_ids & parent_in_unit)
+    # With only absent parents named and no FIP parent in the unit, the child
+    # lives with the tax unit head, who is a relative outside the grant.
+    year = period.this_year
+    head = person("is_tax_unit_head_or_spouse", year) & (reported == r.NOT_REPORTED)
+    kin = (
+        has_ids
+        & ~parent_in_unit
+        & ~names_parent(person, period, np.ones(person.count, dtype=bool))
+        & person("is_related_to_head_or_spouse", year)
+        & lives_with_another(person, head)
+    )
+    return (
+        names_parent(person, period, parent)
+        | presumed_parent
+        | relative
+        | stepparent
+        | kin
+    )

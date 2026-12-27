@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
-    child_called_unrelated,
     grant_in_count,
+    has_related_child,
 )
 
 
@@ -19,27 +19,28 @@ class ia_fip_support_count(Variable):
     label = "Iowa FIP count of child support that the whole grant uses"
     definition_period = MONTH
     defined_for = StateCode.IA
-    # PDF page 43
-    reference = "https://hhs.iowa.gov/media/3970/download#page=43"
+    reference = (
+        # PDF pages 43, 88
+        "https://hhs.iowa.gov/media/3970/download#page=43",
+        "https://hhs.iowa.gov/media/3970/download#page=88",
+    )
     documentation = (
         "The first $50 a month of current child support is exempt, and past-due "
         "support has no exemption. One entry holds both. So the whole grant is "
         "worked out three times, each time with one count of support in all of the "
         "income tests: as entered, with all of it past due, and with all of it "
-        "current. If the grant as entered lies between the two others or equals one "
+        "current. What a parent's unmarried companion gets may be for a child outside "
+        "the grant, so the count with current support leaves that out. "
+        "If the grant as entered lies between the two others or equals one "
         "of them, it stays. If not, the nearer one is paid. Where grants are equal, "
         "countable income decides in the same way which count is shown."
     )
 
     def formula_2010_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip
-        person = spm_unit.members
-        in_grant = person("ia_fip_child_has_caretaker", period) & person(
-            "ia_fip_group_member", period
-        )
         # Without the children whom only a role or parent ids let in, some homes
-        # have no child in the grant. There all of the support counts.
-        has_child = spm_unit.any(in_grant & ~child_called_unrelated(person, period))
+        # have no eligible child. There all of the support counts.
+        has_child = has_related_child(spm_unit, period)
 
         home, exemption = [spm_unit, period, p], p.income.child_support_exemption
         grant, countable = grant_in_count(*home, True)

@@ -476,6 +476,106 @@
     ia_fip_eligible_group_size: [4, 2, 2]
     ia_fip: [495, 361, 361]
 
+- name: A partner's own child doesn't take the grant from a niece whose parents live elsewhere
+  # An aunt and her unmarried partner share a barred child. The partner has a child of 8, whom the aunt
+  # claims and the input calls unrelated to her. The ids show that this child is the barred child's
+  # half-sibling.
+  # niece: the aunt cares for a niece of 9, whose ids name a parent elsewhere. The partner gets $500 a
+  # month of Social Security. By law the niece gets $183, and the partner and the child of 8 get nothing,
+  # because $361 - $500 is below zero. The model has one grant for a home. If the child of 8 joined, the
+  # partner would be the only parent in it and the niece would lose her place. So the child stays out:
+  # $183.
+  # nieces: three nieces, and the partner is on SSI and gets $100 of support. $426 stays.
+  # needy_aunt: the aunt is in the grant as a needy relative, and the niece has no parent id. $361 for
+  # the two of them. The partner's $500 isn't theirs.
+  # no_niece: nobody else is at home. The partner and the child of 8 are two people: $361.
+  # own_child: the aunt has a child of her own instead. Manual 4-C, page 42, example 2: a child who can't
+  # get FIP for another reason than SSI "is still considered a dependent child", so the brothers and
+  # sisters are one group with their parents. Four people: $495.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1}
+      niece1: {age: 9, person_id: 2, parent_1_id: 99}
+      barred1: {age: 2, person_id: 5, parent_1_id: 1, parent_2_id: 6, immigration_status: UNDOCUMENTED}
+      child1: {age: 8, person_id: 7, parent_1_id: 6, is_related_to_head_or_spouse: false}
+      partner1: {age: 36, person_id: 6, social_security: 6_000}
+      aunt2: {age: 40, person_id: 8}
+      niece2_1: {age: 9, person_id: 9, parent_1_id: 99}
+      niece2_2: {age: 7, person_id: 10, parent_1_id: 99}
+      niece2_3: {age: 5, person_id: 11, parent_1_id: 99}
+      barred2: {age: 2, person_id: 12, parent_1_id: 8, parent_2_id: 13, immigration_status: UNDOCUMENTED}
+      child2: {age: 8, person_id: 14, parent_1_id: 13, is_related_to_head_or_spouse: false}
+      partner2: {age: 36, person_id: 13, receives_ssi: true, child_support_received: 1_200}
+      aunt3: {age: 40, person_id: 15, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      niece3: {age: 9, person_id: 16}
+      barred3: {age: 2, person_id: 19, parent_1_id: 15, parent_2_id: 20, immigration_status: UNDOCUMENTED}
+      child3: {age: 8, person_id: 21, parent_1_id: 20, is_related_to_head_or_spouse: false}
+      partner3: {age: 36, person_id: 20, social_security: 6_000}
+      aunt4: {age: 40, person_id: 22}
+      barred4: {age: 2, person_id: 26, parent_1_id: 22, parent_2_id: 27, immigration_status: UNDOCUMENTED}
+      child4: {age: 8, person_id: 28, parent_1_id: 27, is_related_to_head_or_spouse: false}
+      partner4: {age: 36, person_id: 27}
+      aunt5: {age: 40, person_id: 29}
+      own5: {age: 9, person_id: 30, parent_1_id: 29}
+      barred5: {age: 2, person_id: 33, parent_1_id: 29, parent_2_id: 34, immigration_status: UNDOCUMENTED}
+      child5: {age: 8, person_id: 35, parent_1_id: 34, is_related_to_head_or_spouse: false}
+      partner5: {age: 36, person_id: 34}
+    marital_units:
+      m1: {members: [aunt1]}
+      m2: {members: [niece1]}
+      m3: {members: [barred1]}
+      m4: {members: [child1]}
+      m5: {members: [partner1]}
+      m6: {members: [aunt2]}
+      m7: {members: [niece2_1]}
+      m8: {members: [niece2_2]}
+      m9: {members: [niece2_3]}
+      m10: {members: [barred2]}
+      m11: {members: [child2]}
+      m12: {members: [partner2]}
+      m13: {members: [aunt3]}
+      m14: {members: [niece3]}
+      m15: {members: [barred3]}
+      m16: {members: [child3]}
+      m17: {members: [partner3]}
+      m18: {members: [aunt4]}
+      m19: {members: [barred4]}
+      m20: {members: [child4]}
+      m21: {members: [partner4]}
+      m22: {members: [aunt5]}
+      m23: {members: [own5]}
+      m24: {members: [barred5]}
+      m25: {members: [child5]}
+      m26: {members: [partner5]}
+    tax_units:
+      niece: {members: [aunt1, niece1, barred1, child1]}
+      niece_partner: {members: [partner1]}
+      nieces: {members: [aunt2, niece2_1, niece2_2, niece2_3, barred2, child2]}
+      nieces_partner: {members: [partner2]}
+      needy_aunt: {members: [aunt3, niece3, barred3, child3]}
+      needy_aunt_partner: {members: [partner3]}
+      no_niece: {members: [aunt4, barred4, child4]}
+      no_niece_partner: {members: [partner4]}
+      own_child: {members: [aunt5, own5, barred5, child5]}
+      own_child_partner: {members: [partner5]}
+    spm_units:
+      niece: {members: [aunt1, niece1, barred1, child1, partner1]}
+      nieces: {members: [aunt2, niece2_1, niece2_2, niece2_3, barred2, child2, partner2]}
+      needy_aunt: {members: [aunt3, niece3, barred3, child3, partner3]}
+      no_niece: {members: [aunt4, barred4, child4, partner4]}
+      own_child: {members: [aunt5, own5, barred5, child5, partner5]}
+    households:
+      niece: {members: [aunt1, niece1, barred1, child1, partner1], state_code: IA}
+      nieces: {members: [aunt2, niece2_1, niece2_2, niece2_3, barred2, child2, partner2], state_code: IA}
+      needy_aunt: {members: [aunt3, niece3, barred3, child3, partner3], state_code: IA}
+      no_niece: {members: [aunt4, barred4, child4, partner4], state_code: IA}
+      own_child: {members: [aunt5, own5, barred5, child5, partner5], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [1, 3, 2, 2, 4]
+    ia_fip: [183, 426, 361, 361, 495]
+
 - name: A role stays reported after the caretaker's own child is too old
   # Rule 441-41.28(1)"a": the group needs a child of the caretaker.
   # mother: her child of 19 is out of school, and her former partner's child of 6 isn't

@@ -1,15 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
-    heads_household_of_child,
-    is_or_is_married_to,
-    names_parent,
-    sum_of_own_children,
+    parents_and_stepparents,
 )
 from policyengine_us.variables.gov.states.ia.dhs.fip.eligibility.ia_fip_reported_caretaker_role import (
     IAFIPCaretakerRole,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    has_parent_ids,
 )
 
 
@@ -42,35 +36,12 @@ class ia_fip_caretaker_role(Variable):
     )
 
     def formula(person, period, parameters):
-        year = period.this_year
-        # A caretaker needs a child of their own who can qualify the family.
-        child = person("ia_fip_is_child", period) & person(
-            "ia_fip_immigration_status_eligible_person", period
-        )
-        linked_parent = sum_of_own_children(person, period, child) > 0
-
-        # A minor can head the unit and be the parent of a baby in it. The spouse
-        # may file separately.
-        unlinked_child = (
-            child
-            & ~has_parent_ids(person, year)
-            & person("is_related_to_head_or_spouse", year)
-        )
-        presumed_parent = is_or_is_married_to(
-            person,
-            (~has_parent_ids(person, year) | person("is_parent", year))
-            & heads_household_of_child(person, year, unlinked_child),
-        )
-        # Without marital units, the shared tax unit roles can pair an adult with
-        # their own parent or child. The parent ids show that they aren't spouses.
-        own_relative = names_parent(person, period, linked_parent) | (
-            sum_of_own_children(person, period, linked_parent) > 0
-        )
-        stepparent = ~own_relative & is_or_is_married_to(person, linked_parent)
+        child = person("ia_fip_is_child", period)
+        parent, stepparent = parents_and_stepparents(person, period, child)
         reported = person("ia_fip_reported_caretaker_role", period)
         r = IAFIPCaretakerRole
         derived = select(
-            [linked_parent | presumed_parent, stepparent],
+            [parent, stepparent],
             [r.PARENT, r.STEPPARENT],
             default=r.NONE,
         )
