@@ -30,3 +30,136 @@
         members: person
   output:
     acp: 75 * 12
+
+- name: Only January and May WIC qualify, not June or October after ACP ended
+  period: 2024
+  input:
+    state_code: [OH, OH, OH, OH]
+    age: [29, 29, 29, 29]
+    is_pregnant: [true, true, true, true]
+    employment_income: [56_000, 56_000, 56_000, 56_000]
+    broadband_cost: [720, 720, 720, 720]
+    receives_wic:
+      2024-01: [true, false, false, false]
+      2024-02: [false, false, false, false]
+      2024-05: [false, true, false, false]
+      2024-06: [false, false, true, false]
+      2024-07: [false, false, false, false]
+      2024-10: [false, false, false, true]
+      2024-11: [false, false, false, false]
+  output:
+    # FCC DOC-399712A1 ends ACP June 1. The annual cap still uses $30 x 12.
+    acp: [360, 360, 0, 0]
+
+- name: March WIC in one household cannot qualify another with October WIC
+  period: 2024
+  input:
+    age: [29, 29]
+    state_code: [OH, OH]
+    employment_income: [56_000, 56_000]
+    broadband_cost: [720, 720]
+    receives_wic:
+      2024-03: [true, false]
+      2024-04: [false, false]
+      2024-10: [false, true]
+      2024-11: [false, false]
+  output:
+    acp: [360, 0]
+
+- name: October SNAP qualifies for Lifeline alone while May SNAP qualifies for both
+  period: 2024
+  input:
+    state_code: [OH, OH]
+    age: [39, 39]
+    employment_income: [48_000, 48_000]
+    broadband_cost: [720, 720]
+    receives_snap:
+      2024-05: [false, true]
+      2024-06: [false, false]
+      2024-10: [true, false]
+      2024-11: [false, false]
+  output:
+    lifeline: [111, 111]
+    acp: [0, 360]
+
+- name: SNAP payments from October through December cannot qualify through Lifeline
+  period: 2024
+  input:
+    state_code: OH
+    age: 39
+    employment_income: 48_000
+    broadband_cost: 720
+    snap:
+      2024-01: 0
+      2024-10: 100
+      2024-11: 100
+      2024-12: 100
+  output:
+    lifeline: 111
+    acp: 0
+
+- name: August SSI or Tribal TANF receipt alone is too late for ACP on Tribal land
+  period: 2024
+  input:
+    state_code: [OH, OH]
+    age: [39, 39]
+    employment_income: [48_000, 48_000]
+    broadband_cost: [720, 720]
+    is_on_tribal_land: [true, true]
+    receives_ssi:
+      2024-08: [true, false]
+      2024-09: [false, false]
+    receives_tanf:
+      2024-08: [false, true]
+      2024-09: [false, false]
+  output:
+    acp: [0, 0]
+
+- name: Income below twice the poverty guideline qualifies without program receipt
+  period: 2024
+  input:
+    state_code: OH
+    age: 39
+    employment_income: 30_119
+    broadband_cost: 720
+  output:
+    acp: 360
+
+- name: Entered Lifeline without any listed program still qualifies
+  period: 2024
+  input:
+    state_code: OH
+    age: 39
+    employment_income: 48_000
+    broadband_cost: 720
+    lifeline: 1
+  output:
+    acp: 360
+
+- name: October WIC alone qualifies in 2022 when ACP ran all year
+  period: 2022
+  input:
+    state_code: OH
+    age: 29
+    is_pregnant: true
+    employment_income: 56_000
+    broadband_cost: 720
+    receives_wic:
+      2022-10: true
+      2022-11: false
+  output:
+    acp: 360
+
+- name: October WIC alone qualifies in 2023 when ACP ran all year
+  period: 2023
+  input:
+    state_code: OH
+    age: 29
+    is_pregnant: true
+    employment_income: 56_000
+    broadband_cost: 720
+    receives_wic:
+      2023-10: true
+      2023-11: false
+  output:
+    acp: 360

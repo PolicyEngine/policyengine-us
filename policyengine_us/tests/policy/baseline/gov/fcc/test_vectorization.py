@@ -1,4 +1,5 @@
 import numpy as np
+from policyengine_core.periods import period
 
 from policyengine_us.variables.gov.fcc.acp import is_acp_eligible as acp_module
 from policyengine_us.variables.gov.fcc.ebb import is_ebb_eligible as ebb_module
@@ -27,6 +28,9 @@ def _parameter_tree():
     gov = Node()
     gov.fcc = Node()
     gov.fcc.acp = Node()
+    gov.fcc.acp.amount = Node()
+    gov.fcc.acp.amount.standard = 30
+    gov.fcc.acp.amount.tribal = 75
     gov.fcc.acp.categorical_eligibility = ["lifeline", "wic"]
     gov.fcc.acp.fpg_limit = 2
     gov.fcc.ebb = Node()
@@ -60,7 +64,9 @@ def test_acp_lifeline_categorical_eligibility_is_vectorized(monkeypatch):
         acp_module, "any_month", lambda *arguments: fake_add(*arguments) > 0
     )
 
-    result = acp_module.is_acp_eligible.formula(spm_unit, "2022", _parameter_tree())
+    result = acp_module.is_acp_eligible.formula(
+        spm_unit, period(2022), _parameter_tree()
+    )
 
     # Household 2 is on Tribal land and enrolled in Medicaid: 47 CFR 54.409(b)
     # keeps the standard routes for Tribal households, so it is eligible.
