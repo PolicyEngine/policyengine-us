@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_us.model_api import (
+    MONTH,
     MONTHS_IN_YEAR,
     WEEKS_IN_YEAR,
     add,
@@ -33,18 +34,25 @@ def yearly(amount, parts_of_a_cent=1):
     return np.round(amount.astype(np.float64) * MONTHS_IN_YEAR * parts) / parts
 
 
-def entered_by_month(amount):
+def entered_by_month(person, period, total, amount):
     """Yearly amounts of a total that is entered for the month.
 
     A stored amount that stands for a whole cent counts as twelve times that cent.
     From $8,192 a month, twelve times the stored amount can be a cent off. Others
-    are twelfths of an amount entered for the year.
+    are twelfths of an amount entered for the year. Twelve identical entries
+    can be the stored twelfths of a single yearly input.
     """
+    uniform = np.ones(person.count, dtype=bool)
+    for month in period.this_year.get_subperiods(MONTH):
+        if not has_input_for_period(person.simulation, total, month):
+            uniform[:] = False
+            break
+        uniform &= person(total, month) == amount
     stored = amount.astype(np.float32)
     exact = stored.astype(np.float64)
     cent = np.round(exact, 2)
     is_whole_cent = np.abs(exact - cent) <= np.spacing(np.abs(stored)) / 2
-    return np.where(is_whole_cent, np.round(cent * MONTHS_IN_YEAR, 2), yearly(amount))
+    return np.where(is_whole_cent & ~uniform, np.round(cent * MONTHS_IN_YEAR, 2), yearly(amount))
 
 
 def whole_cents(person, period, total, sources):
@@ -57,7 +65,7 @@ def whole_cents(person, period, total, sources):
     """
     monthly = person(total, period)
     if has_input_for_period(person.simulation, total, period):
-        return entered_by_month(monthly)
+        return entered_by_month(person, period, total, monthly)
     by_month = yearly(monthly)
     by_year = np.zeros(person.count)
     for source in sources:
@@ -87,7 +95,7 @@ def gross_unearned(person, period, parameters):
     total = "nj_wfnj_unearned_income"
     monthly = person(total, period)
     if has_input_for_period(person.simulation, total, period):
-        return entered_by_month(monthly)
+        return entered_by_month(person, period, total, monthly)
     by_month = yearly(monthly)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     federal = whole_cents(person, period, "tanf_gross_unearned_income", sources)
