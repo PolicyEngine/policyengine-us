@@ -322,8 +322,7 @@
     unemployment_insurance_insured_wages_since_prior_benefit_year: 3_590
   output:
     # The same entries as in the case before. 24 x 703 + 653 = 17,525 is paid, so
-    # 753 is left and the law pays 703 for the week. The model still pays this year's
-    # 721, an older gap (PolicyEngine/policyengine-us#12887).
+    # 753 is left and the law pays 703 for the week, as the model does.
     ct_ui_meets_requalifying_test: true
     ct_ui: 703
 
@@ -1437,7 +1436,8 @@
         state_code: CT
   output:
     ct_ui: [718, 415, 0]
-# The head's weeks end on January 6 and 13, the spouse's on January 13, 20 and 27. The child
+# The head's claim of January 15, 2023 (day -351) has its last two weeks from December 31,
+# 2023 to January 13, 2024. They end on January 6 and 13, the spouse's on January 13, 20 and 27. The child
 # counts for the spouse in two weeks: 2 x (703 + 15) and 3 x 400 + 2 x 15.
 - name: Two of the spouse's three weeks come after the head's last week
   period: 2024
@@ -1449,7 +1449,7 @@
         ct_ui_high_quarter_wages: 18_668
         ct_ui_second_high_quarter_wages: 18_668
         ct_ui_base_period_wages: 37_336
-        unemployment_insurance_benefit_year_start_day: -358
+        unemployment_insurance_benefit_year_start_day: -351
         weeks_unemployed: 2
       spouse:
         age: 38
@@ -1474,3 +1474,141 @@
         state_code: CT
   output:
     ct_ui: [1_436, 1_230, 0]
+
+- name: Five children whom both spouses support, the spouse's claim right after the head's
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 48000
+        ct_ui_high_quarter_wages: 10400
+        ct_ui_second_high_quarter_wages: 10400
+        ct_ui_base_period_wages: 20800
+        weeks_unemployed: 1
+        unemployment_insurance_benefit_year_start_day: -358
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        employment_income: 36000
+        ct_ui_high_quarter_wages: 10400
+        ct_ui_second_high_quarter_wages: 10400
+        ct_ui_base_period_wages: 20800
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: 7
+      child1:
+        person_id: 3
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+      child2:
+        person_id: 4
+        age: 5
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+      child3:
+        person_id: 5
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+      child4:
+        person_id: 6
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+      child5:
+        person_id: 7
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+        state_code: CT
+  output:
+    # The head's claim of January 8, 2023 has its last week until January 6, 2024. The
+    # spouse's begins on January 7, so no week is shared: 400 + 75 and 26 x (400 + 75).
+    ct_ui: [475, 12_350, 0, 0, 0, 0, 0]
+
+- name: Five children whom the head alone supports, the spouse's claim right after the head's
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 48000
+        ct_ui_high_quarter_wages: 10400
+        ct_ui_second_high_quarter_wages: 10400
+        ct_ui_base_period_wages: 20800
+        weeks_unemployed: 1
+        unemployment_insurance_benefit_year_start_day: -358
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        employment_income: 36000
+        ct_ui_high_quarter_wages: 10400
+        ct_ui_second_high_quarter_wages: 10400
+        ct_ui_base_period_wages: 20800
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: 7
+      child1:
+        person_id: 3
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+        ct_ui_in_loco_parentis_claimant_id: 1
+      child2:
+        person_id: 4
+        age: 5
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+        ct_ui_in_loco_parentis_claimant_id: 1
+      child3:
+        person_id: 5
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+        ct_ui_in_loco_parentis_claimant_id: 1
+      child4:
+        person_id: 6
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+        ct_ui_in_loco_parentis_claimant_id: 1
+      child5:
+        person_id: 7
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+        ct_ui_in_loco_parentis_claimant_id: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+        state_code: CT
+  output:
+    # The same couple with the head's ID in ct_ui_in_loco_parentis_claimant_id: 26 x 400.
+    ct_ui: [475, 10_400, 0, 0, 0, 0, 0]

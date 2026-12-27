@@ -25,8 +25,8 @@ def both_start_days_entered(person, period):
 def weeks_without_other_filer(person, period, paid_weeks):
     """Return each filer's paid weeks in which the other filer isn't paid.
 
-    If both filers entered a start day, their paid weeks run from those days,
-    or from the period's first day for a claim that began before it.
+    If both filers entered a start day, their paid weeks run from those days. A
+    claim from last year begins with the week that is open on January 1.
     Otherwise both claims are taken to start together, which gives the fewest
     such weeks.
     """
