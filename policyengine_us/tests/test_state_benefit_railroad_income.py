@@ -811,6 +811,8 @@ FEDERAL_GAPS = {
     # gross income. On main, the list names taxable_social_security and omits
     # the railroad amount.
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    # The school meal income list names social_security and no railroad amount.
+    "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
