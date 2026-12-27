@@ -1169,14 +1169,6 @@ reason = "The credits have to come off the tax in the Tax Table instead of the t
 until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
 
 [[include.exception]]
-rule = "core.formulas.population-calls"
-path = "policyengine_us/variables/gov/fcc/acp/acp_pell_grant.py"
-function = "acp_pell_grant.formula"
-finding = "branch.calculate('pell_grant', period)"
-reason = "Without an entry for the earlier year, the grant is worked out once more with the worksheet in cents. Only that choice differs, and a formula's own calls can't read the second calculation."
-until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
-
-[[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_us/variables/gov/ed/pell_grant/_tax_year.py"
 function = "uses_earlier_year"
