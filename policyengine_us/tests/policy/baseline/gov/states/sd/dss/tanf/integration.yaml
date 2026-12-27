@@ -544,6 +544,7 @@
       child:
         age: {2026: 18}
         is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
         sd_tanf_meets_child_dependency_conditions: true
         sd_tanf_school_attendance: FULL_TIME_SECONDARY
         tanf_gross_earned_income: 400
