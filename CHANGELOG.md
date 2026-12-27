@@ -1,3 +1,12 @@
+## [2.286.3] - 2026-12-27
+
+### Fixed
+
+- Correct New Jersey child care assistance at the entry, exit and federal income limits and at the start of each copayment bracket for families whose income is entered by source, if their yearly amounts keep their cents in 32 bits, as every amount up to $131,072 does. This includes the $663.32 payment at the February 2026 limit and the $0 payment one cent above the April limit. A larger amount that is stored for cents on both sides of a limit or bracket keeps the earlier result. If `nj_ccap_countable_income` itself is entered, the income limits, and the brackets from March on, are still compared by the month, as before. In January and February, the copayment bracket now follows the poverty guideline of the schedule that applies until March 1.
+- Corrected notes on Alaska's repeat unemployment claims, the help text of `unemployment_insurance_benefit_year_start_day`, and three earlier changelog entries (Alaska's waiting week, SNAP's utility allowance with an entered heating cost, and Georgia's withholding estimate). No amount changes.
+- Fixed Montana unemployment insurance to use the minimum and maximum weekly benefit and the average annual wage in force when the claimant's benefit year began. A claim from the year before keeps its weekly amount, and gets its waiting week and the rest of its maximum benefit right, if you enter a positive amount paid in `mt_ui_benefits_already_paid_reported`, or last year's inputs for the same claim, with its start day, weeks out of work, weekly pay and claim history. With neither, or with a blank start day or zero weeks for last year, these claims keep the earlier result, within what their own amounts can pay. Last year's `unemployment_insurance_benefit_year_start_day` shows which claim last year's inputs describe. Of 6,451 invented claims, the model now pays 5,496 as the law does, up from 4,627.
+
+
 ## [2.286.2] - 2026-12-27
 
 ### Fixed
