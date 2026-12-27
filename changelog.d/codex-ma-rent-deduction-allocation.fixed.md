@@ -1,0 +1,1 @@
+Supported documented Massachusetts rent deduction allocations from 2011 and required verification of the other spouse’s allowable deduction. Rejected ordinary elections that conflict with a verified above-cap spouse claim.
