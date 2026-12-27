@@ -3341,3 +3341,32 @@
   output:
     # Only the second adult's pension counts, reducing 12 x 214 by 300.
     nj_wfnj: [2_568, 2_268]
+
+- name: Married adults sharing a return with a pupil need the relationship to distinguish a stranger
+  period: 2026
+  input:
+    people:
+      a: {age: 39}
+      a_spouse: {age: 40}
+      a1: {age: 16, is_related_to_head_or_spouse: false, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+      b: {age: 39}
+      b_spouse: {age: 40}
+      b1: {age: 16, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      b: {members: [b, b_spouse]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+      b: {members: [b, b_spouse, b1], state_code: NJ}
+  output:
+    # A stranger is due zero but keeps 12 x 559 - 300. With the relationship
+    # omitted, the exemption gives 12 x 559, right only for the related pupil.
+    nj_wfnj: [6_408, 6_708]
