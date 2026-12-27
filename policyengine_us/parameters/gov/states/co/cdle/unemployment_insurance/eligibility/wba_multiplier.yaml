@@ -1,0 +1,11 @@
+description: Colorado requires base period wages of at least this multiple of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  1999-08-04: 40
+metadata:
+  unit: /1
+  label: Colorado UI minimum base period wages weekly benefit multiplier
+  reference:
+    - title: C.R.S. § 8-73-107(1)(e)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1333
+    - title: Colorado Legislative Council 1999 Digest of Bills (SB 99-34)
+      href: https://spl.cde.state.co.us/artemis/gaserials/ga61509internet/ga615091999internet.pdf#page=131

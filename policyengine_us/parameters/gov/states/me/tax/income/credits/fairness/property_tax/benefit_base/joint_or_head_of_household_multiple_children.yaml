@@ -6,6 +6,8 @@ values:
   2023-01-01: 3_700
   2024-01-01: 3_900
   2025-01-01: 4_050
+  # Under §5403(6)(A), $3,250 × 1.279 rounds down to $4,150.
+  2026-01-01: 4_150
 
 metadata:
   unit: currency-USD
@@ -25,6 +27,8 @@ metadata:
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/23_1040me_sched_pstfc_ff.pdf#page=2
     - title: 2025 Form 1040ME Schedule PTFC/STFC Line 8
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_ptfc_fillable.pdf#page=2
+    - title: November 2025 Maine Tax Alert (2026 cost-of-living adjustment)
+      href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ta_november2025_vol35_iss15.pdf#page=1
   period: year
   uprating:
     parameter: gov.irs.uprating

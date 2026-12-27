@@ -1,0 +1,43 @@
+description: The Department of Health and Human Services sets this standard annual limitation on cost sharing for other than self-only coverage under 45 CFR 156.130(a)(2), and from plan year 2027 lets certain individual-market bronze plans exceed it under 45 CFR 156.136.
+metadata:
+  unit: currency-USD
+  period: year
+  label: ACA annual cost-sharing limit for other than self-only coverage
+  reference:
+    - title: HHS Notice of Benefit and Payment Parameters for 2018 (December 22, 2016)
+      href: https://www.govinfo.gov/content/pkg/FR-2016-12-22/html/2016-30433.htm
+    - title: HHS Notice of Benefit and Payment Parameters for 2019 (April 17, 2018)
+      href: https://www.govinfo.gov/content/pkg/FR-2018-04-17/html/2018-07355.htm
+    - title: HHS Notice of Benefit and Payment Parameters for 2020 (April 25, 2019)
+      href: https://www.govinfo.gov/content/pkg/FR-2019-04-25/html/2019-08017.htm
+    - title: HHS Notice of Benefit and Payment Parameters for 2021 (May 14, 2020)
+      href: https://www.govinfo.gov/content/pkg/FR-2020-05-14/html/2020-10045.htm
+    - title: HHS Notice of Benefit and Payment Parameters for 2022 (May 5, 2021)
+      href: https://www.govinfo.gov/content/pkg/FR-2021-05-05/html/2021-09102.htm
+    - title: 2023 premium adjustment percentage guidance (December 28, 2021)
+      href: https://www.cms.gov/files/document/2023-papi-parameters-guidance-v4-final-12-27-21-508.pdf#page=3
+    - title: 2024 premium adjustment percentage guidance (December 12, 2022)
+      href: https://www.cms.gov/files/document/2024-papi-parameters-guidance-2022-12-12.pdf#page=2
+    - title: 2025 premium adjustment percentage guidance (November 15, 2023)
+      href: https://www.cms.gov/files/document/2025-papi-parameters-guidance-2023-11-15.pdf#page=2
+    - title: 2026 premium adjustment percentage guidance (October 8, 2024; superseded)
+      href: https://www.cms.gov/files/document/2026-papi-parameters-guidance-2024-10-08.pdf#page=2
+    - title: Marketplace Integrity and Affordability final rule (June 25, 2025; effective August 25, 2025)
+      href: https://www.govinfo.gov/content/pkg/FR-2025-06-25/html/2025-11606.htm
+    - title: 2027 premium adjustment percentage guidance (January 29, 2026)
+      href: https://www.cms.gov/files/document/2027-papi-parameters-guidance-2026-01-29.pdf#page=2
+    - title: HHS Notice of Benefit and Payment Parameters for 2027 (May 20, 2026), 45 CFR 156.136
+      href: https://www.govinfo.gov/content/pkg/FR-2026-05-20/pdf/2026-10050.pdf#page=349
+values:
+  2018-01-01: 14_700
+  2019-01-01: 15_800
+  2020-01-01: 16_300
+  2021-01-01: 17_100
+  2022-01-01: 17_400
+  2023-01-01: 18_200
+  2024-01-01: 18_900
+  2025-01-01: 18_400
+  # HHS set the 2026 limit at $20,300 in October 2024 guidance and raised
+  # it to $21,200 in its June 2025 final rule, before the 2026 plan year.
+  2026-01-01: 21_200
+  2027-01-01: 24_000

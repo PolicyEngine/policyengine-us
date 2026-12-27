@@ -1,0 +1,29 @@
+description: The Department of Agriculture lets states count all of the Supplemental Nutrition Assistance Program income of ineligible household members with these battered noncitizen and trafficking survivor immigration statuses.
+values:
+  # P.L. 119-21, Sec. 10108 (July 4, 2025) ended eligibility for both unless they
+  # are permanent residents. 7 CFR 273.11(c)(3)(i)(A)-(G) names neither among the
+  # statuses a state can't count in full. 22 U.S.C. 7105(b)(1)(A) gives survivors
+  # benefits "to the same extent" as refugees, but (C) covers only a person
+  # "admitted as a refugee under section 207 of the INA". No federal text found
+  # applies that parity to counting income.
+  # They are kept apart from pre_prwora_statuses.yaml because states that count
+  # all of an undocumented member's income don't all do so here. Kansas, for
+  # example, prorates both (KEESM 4212.2).
+  2018-01-01:
+    - QUALIFIED_BATTERED_NONCITIZEN
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
+metadata:
+  label: SNAP battered noncitizen and trafficking survivor immigration statuses
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(3)(i)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
+    - title: 7 USC 2015(f) - Aliens
+      href: https://uscode.house.gov/us/usc/t7/s2015/#f
+    - title: 22 USC 7105(b)(1)(A) - Benefits for victims of trafficking
+      href: https://uscode.house.gov/us/usc/t22/s7105/#b_1_A
+    - title: USDA FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Alien SNAP Eligibility (October 31, 2025), Attachment 1 (battered aliens and victims of severe trafficking)
+      href: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-alien-eligibility.pdf#page=7
+    - title: Kansas Economic and Employment Services Manual 4212.2 - Excluded members
+      href: https://content.dcf.ks.gov/EES/KEESM/Current/keesm4212.htm

@@ -1,0 +1,15 @@
+description: California excludes this number of initial weeks from benefit payments under the Unemployment Insurance program.
+values:
+  # Current language effective 1995-01-01. Emergency waivers are not modeled.
+  1995-01-01: 1
+metadata:
+  unit: week
+  period: year
+  label: California UI unpaid waiting weeks
+  reference:
+    - title: California Unemployment Insurance Code Section 1253(d)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1253.
+    - title: EDD Benefit Determination Guide MI 20
+      href: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_20
+    - title: For Your Benefit (DE 2320 Rev. 67, 1-24)
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=3

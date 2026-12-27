@@ -274,7 +274,7 @@
     # --- Federal SSI ---
     ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
     ssi: 30
-    # In Medicaid facility -> federal SSI reduced to $30/mo per 42 USC § 1382(e)(1)(A)
+    # In Medicaid facility -> federal SSI reduced to $30/mo per 20 CFR § 416.414(b)(1)
 
     # --- Need Standard ---
     ct_ssp_shelter_allowance: 0
@@ -284,23 +284,21 @@
     # Need = $0 + $75 + $0 = $75
 
     # --- Income ---
-    ct_ssp_unearned_income_disregard: 562
-    # Medicaid facility uses community disregard = $562
+    ct_ssp_unearned_income_disregard: 0
     ct_ssp_earned_income_disregard: 0
-    ct_ssp_countable_income: 0
-    # Unearned: max(0, 30 - 562) = $0
+    ct_ssp_countable_income: 30
+    # Countable unearned income = $30 SSI - $0 disregard = $30.
 
     # --- Eligibility ---
     ct_ssp_resource_eligible: true
     ct_ssp_income_eligible: true
-    # Countable $0 <= Need $75, Gross $30 <= Cap $2,982
+    # Countable $30 <= Need $75, Gross $30 <= Cap $2,982
     ct_ssp_eligible_person: true
 
     # --- Benefit ---
-    # Benefit = max(0, 75 - 0) = $75
-    # Total: $30 federal + $75 state = $105 combined
-    ct_ssp_person: 75
-    ct_ssp: 75
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
+    ct_ssp: 45
 
 - name: Case 6, married couple both aged in community.
   period: 2026-01
@@ -623,7 +621,7 @@
     ct_ssp_person: 165.35
     ct_ssp: 165.35
 
-- name: Case 12, Medicaid facility resident with therapeutic diet.
+- name: Case 12, Medicaid facility resident gets no therapeutic diet add-on.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -661,15 +659,16 @@
     # --- Need Standard ---
     ct_ssp_shelter_allowance: 0
     ct_ssp_personal_needs_allowance: 75
-    ct_ssp_special_needs: 36.20
-    ct_ssp_need_standard: 111.20
-    # Need = $0 + $75 + $36.20 = $111.20
+    ct_ssp_special_needs: 0
+    # UPM 4525: special needs are not available in a long-term care facility.
+    ct_ssp_need_standard: 75
+    # Need = $0 + $75 + $0 = $75
 
     # --- Income ---
-    ct_ssp_unearned_income_disregard: 562
+    ct_ssp_unearned_income_disregard: 0
     ct_ssp_earned_income_disregard: 0
-    ct_ssp_countable_income: 0
-    # Unearned: max(0, 30 - 562) = $0
+    ct_ssp_countable_income: 30
+    # Countable unearned income = $30 SSI - $0 disregard = $30.
 
     # --- Eligibility ---
     ct_ssp_resource_eligible: true
@@ -677,10 +676,9 @@
     ct_ssp_eligible_person: true
 
     # --- Benefit ---
-    # Benefit = max(0, 111.20 - 0) = $111.20
-    # Total: $30 federal + $111.20 state = $141.20 combined
-    ct_ssp_person: 111.20
-    ct_ssp: 111.20
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
+    ct_ssp: 45
 
 - name: Case 13, income at gross cap boundary eligible but countable exceeds need.
   period: 2026-01
@@ -774,5 +772,868 @@
     # Medicaid facility -> $30/mo federal
 
     # --- State SSP ---
-    ct_ssp_person: 75
-    ct_ssp: 75
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
+    ct_ssp: 45
+
+- name: Case 15, federal SSI counts toward the Medicaid facility allowance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age: 80
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      marital_unit:
+        members: [resident]
+    tax_units:
+      tax_unit:
+        members: [resident]
+    spm_units:
+      spm_unit:
+        members: [resident]
+    households:
+      household:
+        members: [resident]
+        state_code: CT
+  output:
+    ct_ssp_living_arrangement: MEDICAID_FACILITY
+    ssi: 30
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp: 45
+
+- name: Case 16, Medicaid facility supplement increases in July 2021.
+  period: 2021
+  input: &facility_2021
+    state_code: CT
+    age: 80
+    immigration_status: CITIZEN
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    ssi: {2021-06: 30, 2021-07: 30}
+    ct_ssp_personal_needs_allowance: {2021-06: 60, 2021-07: 75}
+    # No general facility disregard applies in either month. $30 SSI counts.
+    ct_ssp_unearned_income_disregard: {2021-06: 0, 2021-07: 0}
+    ct_ssp_countable_income: {2021-06: 30, 2021-07: 30}
+    # June: $60 - $30 = $30. July: $75 - $30 = $45.
+    ct_ssp_person: {2021-06: 30, 2021-07: 45}
+
+- name: Case 17, Medicaid facility resident without income in July 2021.
+  period: 2021
+  input:
+    <<: *facility_2021
+    takes_up_ssi_if_eligible: false
+  output:
+    # No SSI or other income means no state payment, even with a $75 allowance.
+    ssi: {2021-07: 0}
+    ct_ssp_eligible_person: {2021-07: false}
+    ct_ssp_person: {2021-07: 0}
+
+- name: Case 18, Medicaid facility resident without income in January 2026.
+  period: 2026-01
+  input:
+    <<: &facility
+      state_code: CT
+      age: 80
+      immigration_status: CITIZEN
+      ssi_lives_in_medical_treatment_facility: true
+      ssi_medicaid_pays_majority_of_care: true
+    takes_up_ssi_if_eligible: false
+  output:
+    # No SSI or other income means no state payment, even with a $75 allowance.
+    ssi: 0
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 19, resident receives SSI despite a self-employment loss.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi: 30
+    self_employment_income: -360
+  output:
+    # $30 SSI - $360 / 12 = $0 gross. SSI still qualifies as an income source.
+    ct_ssp_gross_income: 0
+    ct_ssp_eligible_person: true
+    ct_ssp_earned_income_disregard: 0
+    # Count $30 SSI and $0 available earnings. $75 - $30 = $45.
+    ct_ssp_countable_income: 30
+    ct_ssp_person: 45
+
+- name: Case 20, facility wages leave one dollar of the allowance unpaid.
+  period: 2026-01
+  input: {<<: *facility, employment_income: 528}
+  output:
+    ct_ssp_earned_income_disregard: 0
+    # $528 / 12 + $30 SSI = $74. $75 - $74 = $1.
+    ssi: 30
+    ct_ssp_countable_income: 74
+    ct_ssp_person: 1
+
+- name: Case 21, facility wages exactly fill the allowance gap.
+  period: 2026-01
+  input: {<<: *facility, employment_income: 540}
+  output:
+    # $540 / 12 + $30 SSI = $75. $75 - $75 = $0.
+    ssi: 30
+    ct_ssp_countable_income: 75
+    # UPM 5520.10 B.3: income that equals the need means no eligibility.
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 22, facility wages exceed the allowance gap by one dollar.
+  period: 2026-01
+  input: {<<: *facility, employment_income: 552}
+  output:
+    # $552 / 12 + $30 SSI = $76. The $75 - $76 payment is floored at $0.
+    ssi: 30
+    ct_ssp_countable_income: 76
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 23, a protected VA pension does not reduce the facility supplement.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi: 30
+    veterans_benefits: 1_080
+    ct_ssp_protected_va_pension: 90
+  output:
+    # SSI is supplied at its right amount. POMS SI 00830.308 B says the $90 is not
+    # income, but the model's federal formula counts it and would pay $0 of SSI.
+    # The state payment would then come out at $75, not $45.
+    # $30 SSI + $1,080 / 12 VA pension - $90 protected pension = $30.
+    # $75 - $30 = $45.
+    ct_ssp_countable_income: 30
+    ct_ssp_person: 45
+
+- name: Case 24, ordinary pension income reduces the facility supplement.
+  period: 2026-01
+  input: {<<: *facility, ssi: 30, taxable_pension_income: 240}
+  output:
+    # $30 SSI + $240 / 12 = $50. $75 - $50 = $25.
+    ct_ssp_countable_income: 50
+    ct_ssp_person: 25
+
+- name: Case 25, a blind facility worker gets no earned income disregard.
+  period: 2026-01
+  input: {<<: *facility, is_blind: true, employment_income: 528}
+  output:
+    # UPM 5030.10 A counts facility earnings in full, including a blind worker's,
+    # who would keep the first $85 in the community.
+    ct_ssp_earned_income_disregard: 0
+    # $528 / 12 + $30 SSI = $74. $75 - $74 = $1.
+    ssi: 30
+    ct_ssp_countable_income: 74
+    ct_ssp_person: 1
+
+- name: Case 26, ordinary VA benefits count toward the facility allowance.
+  period: 2026-01
+  input: {<<: *facility, ssi: 30, veterans_benefits: 1_080}
+  output:
+    # $30 SSI + $1,080 / 12 ordinary VA benefits = $120. $75 - $120 floors at $0.
+    ct_ssp_countable_income: 120
+    ct_ssp_person: 0
+
+- name: Case 27, Social Security is an income source despite an equal business loss.
+  period: 2026-01
+  input:
+    <<: *facility
+    social_security_retirement: 720
+    self_employment_income: -720
+  output:
+    # $720 / 12 = $60 of Social Security. SSI counts $60 - $20 = $40, over its $30 rate.
+    ssi: 0
+    # The $60 monthly business loss does not cancel the Social Security.
+    ct_ssp_countable_income: 60
+    ct_ssp_eligible_person: true
+    # $75 - $60 = $15.
+    ct_ssp_person: 15
+
+- name: Case 28, a resident who declines payable SSI does not qualify.
+  period: 2026-01
+  input:
+    <<: *facility
+    taxable_pension_income: 240
+    takes_up_ssi_if_eligible: false
+  output:
+    # $240 / 12 = $20 of pension, all excluded, so SSI would pay the full $30.
+    # UPM 3030.05 B.1 requires SSI or other income above the SSI amount.
+    ssi: 0
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 29, a resident may go without SSI once income leaves none to pay.
+  period: 2026-01
+  input:
+    people:
+      one_dollar_payable:
+        <<: &resident
+          age: 80
+          immigration_status: CITIZEN
+          ssi_lives_in_medical_treatment_facility: true
+          ssi_medicaid_pays_majority_of_care: true
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 588
+      nothing_payable:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 600
+    marital_units:
+      first: {members: [one_dollar_payable]}
+      second: {members: [nothing_payable]}
+    tax_units:
+      first: {members: [one_dollar_payable]}
+      second: {members: [nothing_payable]}
+    spm_units:
+      first: {members: [one_dollar_payable]}
+      second: {members: [nothing_payable]}
+    households:
+      first: {members: [one_dollar_payable], state_code: CT}
+      second: {members: [nothing_payable], state_code: CT}
+  output:
+    # $588 / 12 = $49 leaves $30 - ($49 - $20) = $1 of SSI. $600 / 12 = $50 leaves $0.
+    ct_ssp_eligible_person: [false, true]
+    # $75 - $50 = $25.
+    ct_ssp_person: [0, 25]
+
+- name: Case 30, a spouse's pension gives the other resident no income source.
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        <<: *resident
+        taxable_pension_income: 2_400
+      spouse:
+        <<: *resident
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      facility: {members: [pensioner, spouse], state_code: CT}
+  output:
+    # $2,400 / 12 = $200. SSI counts ($200 - $20) / 2 = $90 for each, over the $30 rate.
+    ssi: [0, 0]
+    # $200 exceeds the pensioner's $75 allowance. The spouse has nothing to supplement.
+    ct_ssp_countable_income: [200, 0]
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+
+- name: Case 31, protected VA amounts are bounded separately for each resident.
+  period: 2026-01
+  input:
+    people:
+      first:
+        <<: *resident
+        ssi: 30
+        veterans_benefits: 240
+        taxable_pension_income: 120
+        ct_ssp_protected_va_pension: 90
+      second:
+        <<: *resident
+        ssi: 30
+        veterans_benefits: 240
+        ct_ssp_protected_va_pension: -10
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: CT}
+  output:
+    # First: the $90 is capped at $240 / 12 = $20 of VA benefits.
+    # $30 SSI + $20 VA + $120 / 12 pension - $20 = $40. $75 - $40 = $35.
+    # Second: a negative amount protects nothing. $30 + $20 = $50. $75 - $50 = $25.
+    ct_ssp_countable_income: [40, 50]
+    ct_ssp_person: [35, 25]
+    ct_ssp: 60
+
+- name: Case 32, unearned income entered as a total is an income source.
+  period: 2026-01
+  input: {<<: *facility, ssi_unearned_income: 720}
+  output:
+    # $720 / 12 = $60. SSI counts $60 - $20 = $40, over its $30 rate.
+    ssi: 0
+    ct_ssp_countable_income: 60
+    ct_ssp_eligible_person: true
+    # $75 - $60 = $15.
+    ct_ssp_person: 15
+
+- name: Case 33, a business loss does not cancel unearned income entered as a total.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi_unearned_income: 720
+    self_employment_income: -720
+  output:
+    ssi: 0
+    ct_ssp_countable_income: 60
+    ct_ssp_eligible_person: true
+    # $75 - $60 = $15.
+    ct_ssp_person: 15
+
+- name: Case 34, the SSI limit is judged in whole cents.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      tie_one:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 455.55
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+      tie_two:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 28.51
+        social_security_retirement: 533.03
+        veterans_benefits: 38.46
+      under_a_cent_payable:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.99
+      one_cent_payable:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.88
+      one_cent_over:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 600.12
+    marital_units:
+      a: {members: [tie_one]}
+      b: {members: [tie_two]}
+      c: {members: [under_a_cent_payable]}
+      d: {members: [one_cent_payable]}
+      e: {members: [one_cent_over]}
+    tax_units:
+      a: {members: [tie_one]}
+      b: {members: [tie_two]}
+      c: {members: [under_a_cent_payable]}
+      d: {members: [one_cent_payable]}
+      e: {members: [one_cent_over]}
+    spm_units:
+      a: {members: [tie_one]}
+      b: {members: [tie_two]}
+      c: {members: [under_a_cent_payable]}
+      d: {members: [one_cent_payable]}
+      e: {members: [one_cent_over]}
+    households:
+      a: {members: [tie_one], state_code: CT}
+      b: {members: [tie_two], state_code: CT}
+      c: {members: [under_a_cent_payable], state_code: CT}
+      d: {members: [one_cent_payable], state_code: CT}
+      e: {members: [one_cent_over], state_code: CT}
+  output:
+    # The first two residents have exactly $600 / 12 = $50.00 a month, and the
+    # third has $49.999. SSI would pay $30 - ($50 - $20) = $0.00 to each.
+    # $599.88 / 12 = $49.99 leaves $0.01 of SSI payable. $600.12 / 12 = $50.01
+    # leaves none.
+    ct_ssp_eligible_person: [true, true, true, false, true]
+    # $75 - $50.00 = $25.00, $75 - $49.9992 = $25.0008 and $75 - $50.01 = $24.99.
+    ct_ssp_person: [25, 25, 25.0008, 0, 24.99]
+
+- name: Case 35, a fraction of a cent of SSI is not SSI receipt.
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        <<: *resident
+        taxable_pension_income: 959.99
+      spouse:
+        <<: *resident
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      facility: {members: [pensioner, spouse], state_code: CT}
+  output:
+    # $959.99 / 12 = $79.999. SSI counts ($79.999 - $20) / 2 = $29.9996 for each,
+    # which leaves $0.0004 of the $30 rate. The spouse has no other income.
+    # The pensioner's $79.999 exceeds the $75 allowance.
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+
+- name: Case 36, no more than $90 of a VA pension is protected.
+  period: 2026-01
+  input:
+    <<: *facility
+    veterans_benefits: 1_440
+    ct_ssp_protected_va_pension: 120
+  output:
+    # $1,440 / 12 = $120 of VA benefits. 38 U.S.C. § 5503(d)(2) caps the reduced
+    # pension at $90, so $120 - $90 = $30 counts. $75 - $30 = $45.
+    # NOTE: This is what the model pays, not the right amount. POMS SI 00830.308 B
+    # says the $90 is not income, so SSI should count $30 - $20 = $10 and pay $20.
+    # The right supplement is $75 - $30 - $20 = $25. The model's federal formula
+    # counts all $120 and pays $0 of SSI.
+    ssi: 0
+    ct_ssp_countable_income: 30
+    ct_ssp_person: 45
+
+- name: Case 37, a community resident's VA pension is not protected.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 80
+    immigration_status: CITIZEN
+    rent: 12_000
+    veterans_benefits: 12_000
+    ct_ssp_protected_va_pension: 90
+  output:
+    # $12,000 / 12 = $1,000 of VA benefits. SSI pays $994 - ($1,000 - $20) = $14.
+    ssi: 14
+    # $1,000 + $14 - $562 disregard = $452, with no $90 deduction.
+    ct_ssp_countable_income: 452
+    # $400 shelter + $197.35 personal needs - $452 = $145.35.
+    ct_ssp_person: 145.35
+
+- name: Case 38, the same income gives the same result at a half cent of SSI.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      one_source:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.94
+      three_sources:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 455.49
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+      other_three_sources:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 28.45
+        social_security_retirement: 533.03
+        veterans_benefits: 38.46
+    marital_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+      c: {members: [other_three_sources]}
+    tax_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+      c: {members: [other_three_sources]}
+    spm_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+      c: {members: [other_three_sources]}
+    households:
+      a: {members: [one_source], state_code: CT}
+      b: {members: [three_sources], state_code: CT}
+      c: {members: [other_three_sources], state_code: CT}
+  output:
+    # Each has $599.94 / 12 = $49.995 a month. SSI would pay
+    # $30 - ($49.995 - $20) = $0.005, and half a cent goes up to $0.01. They
+    # decline SSI that is still payable, so none of them qualifies.
+    ct_ssp_eligible_person: [false, false, false]
+    ct_ssp_person: [0, 0, 0]
+
+- name: Case 39, the same income gives the same result half a cent under the need.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      one_source:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 899.94
+      three_sources:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 755.49
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+    marital_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+    tax_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+    spm_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+    households:
+      a: {members: [one_source], state_code: CT}
+      b: {members: [three_sources], state_code: CT}
+  output:
+    # Each has $899.94 / 12 = $74.995 a month, and half a cent goes up to $75.00.
+    # That equals the $75 need, so there is no eligibility (UPM 5520.10 B.3).
+    ct_ssp_income_eligible: [false, false]
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+
+- name: Case 40, storage error does not make income equal to the need eligible.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      stored_below:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 531.73
+        social_security_retirement: 328.11
+        veterans_benefits: 40.16
+      stored_above:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 372.89
+        social_security_retirement: 510.78
+        veterans_benefits: 16.33
+    marital_units:
+      a: {members: [stored_below]}
+      b: {members: [stored_above]}
+    tax_units:
+      a: {members: [stored_below]}
+      b: {members: [stored_above]}
+    spm_units:
+      a: {members: [stored_below]}
+      b: {members: [stored_above]}
+    households:
+      a: {members: [stored_below], state_code: CT}
+      b: {members: [stored_above], state_code: CT}
+  output:
+    # $531.73 + $328.11 + $40.16 = $900 and $372.89 + $510.78 + $16.33 = $900.
+    # $900 / 12 = $75.00 equals the $75 need. The model stores the first as
+    # $74.999992 and the second as $75.000008.
+    ct_ssp_income_eligible: [false, false]
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+    ct_ssp: [0, 0]
+
+- name: Case 41, the payment is not rounded to whole cents.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      rounds_up:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.95
+      rounds_down:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 605.06
+      half_cent:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 606.06
+      half_cent_split:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 461.61
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+    marital_units:
+      a: {members: [rounds_up]}
+      b: {members: [rounds_down]}
+      c: {members: [half_cent]}
+      d: {members: [half_cent_split]}
+    tax_units:
+      a: {members: [rounds_up]}
+      b: {members: [rounds_down]}
+      c: {members: [half_cent]}
+      d: {members: [half_cent_split]}
+    spm_units:
+      a: {members: [rounds_up]}
+      b: {members: [rounds_down]}
+      c: {members: [half_cent]}
+      d: {members: [half_cent_split]}
+    households:
+      a: {members: [rounds_up], state_code: CT}
+      b: {members: [rounds_down], state_code: CT}
+      c: {members: [half_cent], state_code: CT}
+      d: {members: [half_cent_split], state_code: CT}
+  output:
+    # $599.95 / 12 = $49.9958. SSI would pay $30 - $29.9958 = $0.0042, which
+    # the SSI test rounds to $0.00. $75 - $49.9958 = $25.0042.
+    # $605.06 / 12 = $50.4217. $75 - $50.4217 = $24.5783.
+    # $606.06 / 12 = $50.505. $75 - $50.505 = $24.495.
+    # $461.61 + $72.85 + $71.60 = $606.06 gives $24.495 too.
+    ct_ssp_eligible_person: [true, true, true, true]
+    ct_ssp_person: [25.0042, 24.5783, 24.495, 24.495]
+
+- name: Case 42, income of a spouse at home does not count for a facility resident.
+  period: 2026-01
+  input:
+    people:
+      resident_no_income:
+        <<: *resident
+      spouse_no_income:
+        age: 60
+        immigration_status: CITIZEN
+      resident_pension_20:
+        <<: *resident
+      spouse_pension_20:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 240
+      resident_pension_45:
+        <<: *resident
+      spouse_pension_45:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 540
+      resident_pension_400:
+        <<: *resident
+      spouse_pension_400:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 4800
+      resident_wages_100:
+        <<: *resident
+      spouse_wages_100:
+        age: 60
+        immigration_status: CITIZEN
+        employment_income: 1200
+      resident_interest_400:
+        <<: *resident
+      spouse_interest_400:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_interest_income: 4800
+    marital_units:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+    tax_units:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+    spm_units:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+    households:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+        state_code: CT
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+        state_code: CT
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+        state_code: CT
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+        state_code: CT
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+        state_code: CT
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+        state_code: CT
+  output:
+    # UPM 5020.70 B.1 and B.2.b: income is not deemed once one spouse has left the
+    # home. Each resident gets $30 of SSI and has no other income. The spouse at
+    # home has $0, a $20, $45 or $400 pension, $100 of wages, or $400 of interest
+    # a month.
+    ssi: [30, 0, 30, 0, 30, 0, 30, 0, 30, 0, 30, 0]
+    ct_ssp_gross_income: [30, 0, 30, 20, 30, 45, 30, 400, 30, 100, 30, 400]
+    ct_ssp_eligible_person: [true, false, true, false, true, false, true, false, true, false, true, false]
+    # $75 - $30 = $45.
+    ct_ssp_person: [45, 0, 45, 0, 45, 0, 45, 0, 45, 0, 45, 0]
+
+- name: Case 43, deemed income alone is not a source for a facility resident.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi_unearned_income_deemed_from_ineligible_spouse: 720
+    ssi_income_deemed_from_ineligible_spouse: 480
+  output:
+    # The federal formula still counts the $480 / 12 = $40 deemed, over its $30
+    # rate. 20 CFR 416.1163(f)(5) says it should not, and the right amounts are
+    # $30 of SSI and $45 here (PolicyEngine/policyengine-us#10455).
+    ssi: 0
+    # Connecticut counts none of the $720 / 12 = $60 (UPM 5020.70 B.1, B.2.b).
+    ct_ssp_gross_income: 0
+    ct_ssp_countable_income: 0
+    # So this is a resident with no SSI and no income to supplement.
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 44, a spouse at home does not put a facility resident over the gross limit.
+  period: 2026-01
+  input:
+    people:
+      resident_pension_4000:
+        <<: *resident
+        ssi: 30
+      spouse_pension_4000:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 48000
+    marital_units:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+    tax_units:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+    spm_units:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+    households:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+        state_code: CT
+  output:
+    # The spouse's $48,000 / 12 = $4,000 exceeds 3 x $994 = $2,982, but only the
+    # resident's $30 of SSI counts. SSI is supplied, because the federal formula
+    # still deems the $4,000 (#10455). $75 - $30 = $45.
+    ct_ssp_income_eligible: [true, false]
+    ct_ssp_eligible_person: [true, false]
+    ct_ssp_person: [45, 0]
+
+- name: Case 45, rounding does not take a cent from a couple in the community.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker_one_source: &community_worker
+        age: 80
+        immigration_status: CITIZEN
+        employment_income: 1_369.05
+      spouse_one_source:
+        age: 80
+        immigration_status: CITIZEN
+        taxable_pension_income: 414.40
+      worker_two_sources:
+        <<: *community_worker
+      spouse_two_sources:
+        age: 80
+        immigration_status: CITIZEN
+        taxable_pension_income: 266.54
+        social_security_retirement: 147.86
+      only_worker:
+        <<: *community_worker
+        employment_income: 1_032.25
+      spouse_no_income:
+        age: 80
+        immigration_status: CITIZEN
+    marital_units:
+      one_source: {members: [worker_one_source, spouse_one_source]}
+      two_sources: {members: [worker_two_sources, spouse_two_sources]}
+      one_worker: {members: [only_worker, spouse_no_income]}
+    tax_units:
+      one_source: {members: [worker_one_source, spouse_one_source]}
+      two_sources: {members: [worker_two_sources, spouse_two_sources]}
+      one_worker: {members: [only_worker, spouse_no_income]}
+    spm_units:
+      one_source: {members: [worker_one_source, spouse_one_source]}
+      two_sources: {members: [worker_two_sources, spouse_two_sources]}
+      one_worker: {members: [only_worker, spouse_no_income]}
+    households:
+      one_source: {members: [worker_one_source, spouse_one_source], state_code: CT}
+      two_sources: {members: [worker_two_sources, spouse_two_sources], state_code: CT}
+      one_worker: {members: [only_worker, spouse_no_income], state_code: CT}
+  output:
+    # The first two couples have the same income: $266.54 + $147.86 = $414.40.
+    # Wages are $1,369.05 / 12 = $114.0875 and the pension is $34.5333 a month.
+    # SSI counts ($114.0875 - $65) / 2 + $34.5333 - $20 = $39.0771 and pays each
+    # spouse ($1,491 - $39.0771) / 2 = $725.9615.
+    # Worker: $725.9615 - $562 = $163.9615, plus ($114.0875 - $65) / 2 = $24.5438.
+    # $198.55 - $188.5052 = $10.0448.
+    # Second spouse: $725.9615 + $34.5333 - $562 = $198.4948 counts.
+    # $198.55 - $198.4948 = $0.0552, which is $0.06 to the cent.
+    # Third couple: wages of $1,032.25 / 12 = $86.0208 leave SSI of
+    # ($1,491 - $0.5104) / 2 = $745.2448 each.
+    # The worker: $198.55 - ($183.2448 + ($86.0208 - $65) / 2) = $4.7948.
+    # The spouse: $198.55 - ($745.2448 - $562) = $15.3052, which is $15.31.
+    # Rounding income to whole cents first would pay $0.05 and $15.30.
+    ct_ssp_person: [10.0448, 0.0552, 10.0448, 0.0552, 4.7948, 15.3052]
+
+- name: Case 46, half a cent of SSI is SSI receipt and the next amount down is not.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      pensioner_one_source:
+        <<: *resident
+        taxable_pension_income: 959.88
+      spouse_one_source:
+        <<: *resident
+      pensioner_three_sources:
+        <<: *resident
+        taxable_pension_income: 158.60
+        social_security_retirement: 569.07
+        veterans_benefits: 232.21
+      spouse_three_sources:
+        <<: *resident
+      pensioner_one_cent_more:
+        <<: *resident
+        taxable_pension_income: 959.89
+      spouse_one_cent_more:
+        <<: *resident
+    marital_units:
+      one_source: {members: [pensioner_one_source, spouse_one_source]}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources]}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more]}
+    tax_units:
+      one_source: {members: [pensioner_one_source, spouse_one_source]}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources]}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more]}
+    spm_units:
+      one_source: {members: [pensioner_one_source, spouse_one_source]}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources]}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more]}
+    households:
+      one_source: {members: [pensioner_one_source, spouse_one_source], state_code: CT}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources], state_code: CT}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more], state_code: CT}
+  output:
+    # $158.60 + $569.07 + $232.21 = $959.88. $959.88 / 12 = $79.99, so each spouse
+    # is due $30 - ($79.99 - $20) / 2 = $0.005 of SSI. Half a cent goes up to a
+    # cent, so the spouse without income receives SSI.
+    # $959.89 / 12 = $79.9908 leaves $0.0046, which goes down to $0.00. That
+    # spouse has neither SSI nor income of their own.
+    # The pensioners' $79.99 exceeds the $75 allowance.
+    ct_ssp_income_eligible: [false, true, false, true, false, true]
+    ct_ssp_eligible_person: [false, true, false, true, false, false]
+    # $75 - $0.005 = $74.995.
+    ct_ssp_person: [0, 74.995, 0, 74.995, 0, 0]

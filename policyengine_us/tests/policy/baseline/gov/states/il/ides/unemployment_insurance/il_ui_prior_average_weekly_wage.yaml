@@ -1,0 +1,21 @@
+# $6,018.99 / 26 is just below $231.50, so the prior wage rounds to $231.
+- name: Prior average wage just below a half-dollar tie
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 6_018.99
+    il_ui_high_quarter_wages: 4_000
+    il_ui_second_high_quarter_wages: 2_018.99
+  output:
+    il_ui_prior_average_weekly_wage: 231
+
+# $6,019 / 26 = $231.50, so the prior wage rounds up to $232.
+- name: Prior average wage rounds a half-dollar tie up
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_base_period_wages: 6_019
+    il_ui_high_quarter_wages: 4_000
+    il_ui_second_high_quarter_wages: 2_019
+  output:
+    il_ui_prior_average_weekly_wage: 232

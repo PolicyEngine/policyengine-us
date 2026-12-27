@@ -1,10 +1,7 @@
 """Compare Idaho premium election with independently enumerated legal routes."""
 
-from importlib.metadata import version
-
 from hypothesis import example, given, settings, strategies as st
 import numpy as np
-from packaging.version import Version
 import pytest
 
 from policyengine_us import Simulation
@@ -226,15 +223,6 @@ def test_actual_medical_deduction_is_scoped_to_period_and_branch():
     assert deleted_claim.calculate(variable, 2025).tolist() == [750]
 
 
-@pytest.mark.xfail(
-    condition=Version(version("policyengine-core")) < Version("3.32.27"),
-    strict=True,
-    reason=(
-        "policyengine-core<3.32.27 retains deleted input provenance and "
-        "misclassifies a federal medical deduction recalculated before the "
-        "Idaho helper as supplied; fixed by policyengine-core#561."
-    ),
-)
 def test_deleted_medical_input_recalculated_federal_first():
     year = 2025
     simulation = Simulation(
@@ -249,7 +237,11 @@ def test_deleted_medical_input_recalculated_federal_first():
                 "dependent": {
                     "age": {year: 20},
                     "is_tax_unit_dependent": {year: True},
-                    "health_insurance_premiums": {year: 500},
+                    # Other costs, which the federal subtotal counts for every
+                    # member and Idaho's claimant worksheet leaves out, keep
+                    # the two amounts apart. A dependent's own premiums would
+                    # not: neither counts them.
+                    "other_medical_expenses": {year: 500},
                 },
             },
             "tax_units": {
@@ -273,7 +265,7 @@ def test_deleted_medical_input_recalculated_federal_first():
 
     # Federal first: 3,000 + 500 - 30,000 * 7.5% = 1,250.
     assert simulation.calculate("medical_expense_deduction", year).tolist() == [1_250]
-    # Idaho excludes the dependent's payment: medical overlap is
+    # Idaho excludes the dependent's costs: medical overlap is
     # 3,000 - 30,000 * 7.5% = 750, leaving 3,000 - 750 = 2,250.
     # Core's provenance defect before 3.32.27 uses 1,250 and returns 1,750.
     assert simulation.calculate(

@@ -1,0 +1,22 @@
+# 42 CFR 435.123(b)(1) requires entitlement to Medicare Part A. A person without
+# premium-free Part A can enroll in premium Part A (42 CFR 406.20(b)), and a QMB
+# applicant is enrolled with the state paying that premium (42 CFR 406.26(a)), so
+# QMB does not turn on enrollment or on quarters of coverage.
+#
+# Same household as msp_category Case 8, as a citizen. 2026 individual FPL:
+# $15,960 / 12 = $1,330 a month. $10,000 pension: $10,000 / 12 - $20 = $813.33
+# countable, at or below 100%.
+
+- name: Case 1, person without premium-free Part A who is not enrolled is QMB eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_enrolled: false
+    pension_income: 10_000
+    state_code: TX
+  output:
+    is_medicare_eligible: true
+    is_premium_free_part_a: false
+    is_qmb_eligible:
+      2026-01: true

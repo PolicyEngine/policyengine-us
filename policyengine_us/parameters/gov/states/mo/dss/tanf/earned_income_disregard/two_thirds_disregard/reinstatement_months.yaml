@@ -1,0 +1,14 @@
+description: Missouri resumes the two-thirds disregard for the same job when the earner last received a grant with it within this number of preceding months under the Temporary Assistance for Needy Families program.
+
+values:
+  # The manual gives no start date for this window. The date is the start
+  # of the two-thirds disregard (RSMo 208.040.5(1)).
+  1999-10-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: Missouri TANF two-thirds disregard reinstatement window
+  reference:
+    - title: Missouri DSS Manual 0210.015.30.20
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-20/

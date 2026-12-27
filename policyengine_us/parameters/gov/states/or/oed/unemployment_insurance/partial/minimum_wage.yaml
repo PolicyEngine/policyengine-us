@@ -1,0 +1,18 @@
+description: Oregon uses this Portland metropolitan minimum hourly wage to determine the weekly earnings disregard under the Unemployment Insurance program.
+
+values:
+  2024-07-01: 15.95
+  2025-07-01: 16.30
+  2026-07-01: 16.80
+
+metadata:
+  unit: currency-USD
+  label: Oregon UI applicable minimum hourly wage
+  period: hour
+  reference:
+    - title: ORS 653.025(2)
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors653.html
+    - title: OAR 471-030-0017
+      href: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=2337
+    - title: Oregon BOLI Minimum Wage Rate Summary
+      href: https://www.oregon.gov/boli/workers/Pages/minimum-wage-schedule.aspx

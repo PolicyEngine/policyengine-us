@@ -1,0 +1,47 @@
+# Georgia DFCS TANF Policy Manual, Section 1310, and Public Law 118-42.
+
+- name: Case 1, lawful COFA residents qualify as parents and children from March 2024.
+  period: 2024
+  input:
+    people:
+      person1: {age: 35, immigration_status: COFA_RESIDENT}
+      person2: {age: 10, immigration_status: CITIZEN}
+      person3: {age: 35, immigration_status: CITIZEN}
+      person4: {age: 10, immigration_status: COFA_RESIDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: GA}
+      household2: {members: [person3, person4], state_code: GA}
+  output:
+    ga_tanf_immigration_status_eligible_person:
+      2024-02: [false, true, true, false]
+      2024-03: [true, true, true, true]
+    ga_tanf_is_assistance_unit_member:
+      2024-02: [false, true, true, false]
+      2024-03: [true, true, true, true]
+    ga_tanf_eligible:
+      2024-02: [true, false]
+      2024-03: [true, true]
+    # Only the first family has an eligible child before March 9.
+    # Both families qualify for the two-person maximum by month end.
+    ga_tanf:
+      2024-02: [155, 0]
+      2024-03: [235, 235]
+      2024-12: [235, 235]
+
+- name: Case 2, a supplied annual citizenship determination is honored.
+  period: 2024
+  input:
+    state_code: GA
+    is_citizen_or_legal_immigrant: false
+    age: 10
+  output:
+    ga_tanf_immigration_status_eligible_person:
+      2024-12: false
+    ga_tanf_eligible:
+      2024-12: false

@@ -10,6 +10,7 @@ class nj_ccap(Variable):
     defined_for = "nj_ccap_eligible"
     reference = (
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-15-5-2",
+        "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_15%20CHILD%20CARE%20SERVICES.PDF#page=85",
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=14",
     )
 
@@ -28,14 +29,13 @@ class nj_ccap(Variable):
             | (monthly_days > 0)
             | (weekly_days > 0)
         )
-        maximum_weekly_benefit = spm_unit.sum(
-            person("nj_ccap_maximum_weekly_benefit", period) * in_care
-        )
-        maximum_monthly_benefit = maximum_weekly_benefit * (
-            WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        maximum_monthly_benefit = spm_unit.sum(
+            person("nj_ccap_maximum_monthly_benefit", period) * in_care
         )
         pre_subsidy_childcare_expenses = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period
         )
+        # N.J.A.C. 10:15-9.1(k): the remaining balance of the cost of care, up to
+        # the maximum rates. The bill stands for the cost of care.
         capped_expenses = min_(pre_subsidy_childcare_expenses, maximum_monthly_benefit)
         return max_(capped_expenses - copay, 0)

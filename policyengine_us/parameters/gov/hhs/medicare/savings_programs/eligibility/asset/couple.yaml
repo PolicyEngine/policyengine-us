@@ -16,6 +16,7 @@ values:
   2024-01-01: 14_130
   2025-01-01: 14_470
   2026-01-01: 14_910
+  2027-01-01: 15_470
 
 metadata:
   unit: currency-USD
@@ -30,3 +31,9 @@ metadata:
       href: https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/smd10003.pdf
     - title: Missouri DSS Historical QMB Resource Limits
       href: https://web.archive.org/web/20250311062044/https://dss.mo.gov/fsd/iman/medasst/0865-010-15.html
+    - title: CMS Informational Bulletin, November 24, 2026
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf
+    - title: 42 U.S.C. 1396d(p)(1)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396d#p_1_C
+    - title: 42 U.S.C. 1395w-114(a)(3)(D)
+      href: https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_D

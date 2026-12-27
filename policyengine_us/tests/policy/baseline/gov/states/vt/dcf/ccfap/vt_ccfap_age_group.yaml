@@ -50,7 +50,7 @@
   output:
     vt_ccfap_age_group: [PRESCHOOL]
 
-- name: Case 5, school age at 5 years old.
+- name: Case 5, preschooler at 5 years old.
   period: 2025-01
   input:
     people:
@@ -61,7 +61,7 @@
         members: [person1]
         state_code: VT
   output:
-    vt_ccfap_age_group: [SCHOOL_AGE]
+    vt_ccfap_age_group: [PRESCHOOL]
 
 - name: Case 6, school age at 10 years old.
   period: 2025-01
@@ -88,3 +88,117 @@
         state_code: VT
   output:
     vt_ccfap_age_group: [INFANT]
+
+- name: Case 8, 5-year-olds are school age in June 2024.
+  period: 2024-06
+  input:
+    people:
+      person1:
+        age: {2024: 0}
+      person2:
+        age: {2024: 1}
+      person3:
+        age: {2024: 2}
+      person4:
+        age: {2024: 3}
+      person5:
+        age: {2024: 4}
+      person6:
+        age: {2024: 5}
+      person7:
+        age: {2024: 6}
+      person8:
+        age: {2024: 12}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: {2024: VT}
+  output:
+    # The 2009 rules end the preschool group at 60 months.
+    vt_ccfap_age_group:
+      [
+        INFANT,
+        INFANT,
+        TODDLER,
+        PRESCHOOL,
+        PRESCHOOL,
+        SCHOOL_AGE,
+        SCHOOL_AGE,
+        SCHOOL_AGE,
+      ]
+
+- name: Case 9, 5-year-olds join the preschool group in July 2024.
+  period: 2024-07
+  input:
+    people:
+      person1:
+        age: {2024: 0}
+      person2:
+        age: {2024: 1}
+      person3:
+        age: {2024: 2}
+      person4:
+        age: {2024: 3}
+      person5:
+        age: {2024: 4}
+      person6:
+        age: {2024: 5}
+      person7:
+        age: {2024: 6}
+      person8:
+        age: {2024: 12}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: {2024: VT}
+  output:
+    # From June 30, 2024, the department ends the preschool group at 72 months.
+    vt_ccfap_age_group:
+      [
+        INFANT,
+        INFANT,
+        TODDLER,
+        PRESCHOOL,
+        PRESCHOOL,
+        PRESCHOOL,
+        SCHOOL_AGE,
+        SCHOOL_AGE,
+      ]
+
+- name: Case 10, 5-year-olds stay in the preschool group in July 2025.
+  period: 2025-07
+  input:
+    people:
+      person1:
+        age: {2025: 0}
+      person2:
+        age: {2025: 1}
+      person3:
+        age: {2025: 2}
+      person4:
+        age: {2025: 3}
+      person5:
+        age: {2025: 4}
+      person6:
+        age: {2025: 5}
+      person7:
+        age: {2025: 6}
+      person8:
+        age: {2025: 12}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: {2025: VT}
+  output:
+    # The July 13, 2025 rate chart defines preschool as 3 up to 6 years old.
+    vt_ccfap_age_group:
+      [
+        INFANT,
+        INFANT,
+        TODDLER,
+        PRESCHOOL,
+        PRESCHOOL,
+        PRESCHOOL,
+        SCHOOL_AGE,
+        SCHOOL_AGE,
+      ]

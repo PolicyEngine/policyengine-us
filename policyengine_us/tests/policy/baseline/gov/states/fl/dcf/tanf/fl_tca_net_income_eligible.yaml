@@ -87,3 +87,30 @@
         state_code: FL
   output:
     fl_tca_net_income_eligible: false
+
+- name: Case 5, wages and dividends exactly at the threshold are eligible.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_147.36}
+        dividend_income: {2026: 1_018.32}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # Monthly wages: $6,147.36 / 12 = $512.28. Monthly dividends:
+    # $1,018.32 / 12 = $84.86.
+    # Countable income: ($512.28 - $200) / 2 + $84.86 = $156.14 + $84.86 = $241.
+    # An exact equal leaves no surplus, so the family passes. Float32 noise
+    # stores the total just above $241.
+    fl_tca_countable_income: 241
+    fl_tca_net_income_eligible: true
+    fl_tca_eligible: true
+    # $241 - $241 = $0.
+    fl_tca: 0

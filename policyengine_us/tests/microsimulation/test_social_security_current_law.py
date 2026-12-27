@@ -66,8 +66,30 @@ REVIEWED_MAIN_SHA = "8986e05cab65d56435a23df1910e2d35f2c5f5bf"
 # Security ingress. The reference predates the Medicare premium projection,
 # so its 2027 Part B premium differs. The medicare_irmaa_magi requests still
 # pin the IRMAA ingress path. Remove this entry once REVIEWED_MAIN_SHA
-# includes the projection.
-CHANGED_SINCE_REFERENCE = {"medicare_part_b_premium@2027"}
+# includes the projection. The reference also predates SSI's interest and
+# dividend exclusion (20 CFR 416.1124(c)(22)), so its ssi_unearned_income
+# still holds the probe's taxable interest; ssi stays pinned. Remove those
+# entries once REVIEWED_MAIN_SHA includes the exclusion.
+CHANGED_SINCE_REFERENCE = {
+    "medicare_part_b_premium@2027",
+    "ssi_unearned_income@2024",
+    "ssi_unearned_income@2026",
+    "ssi_unearned_income@2027",
+}
+# The reviewed main dropped earnings entered through the YAML route before they
+# reached formulas that read pay before a labor supply response. The YAML route
+# must now equal what the reviewed main's Simulation gives for the same inputs.
+# Remove this entry once REVIEWED_MAIN_SHA includes that fix.
+REFERENCE_ROUTE = {"yaml_core_downstream": "constructor_downstream"}
+# Gross income now adds its sources in 64 bits and rounds once. The reviewed
+# main rounded each addition, so on the two downstream routes these amounts
+# differ by less than a cent. Remove this entry once REVIEWED_MAIN_SHA includes
+# that change.
+ROUNDED_ONCE_SINCE_REFERENCE = {
+    "adjusted_gross_income@2026",
+    "income_tax@2026",
+    "medicare_irmaa_tax_year_magi@2026",
+}
 # Rev. Proc. 2026-35 replaced the 2027 federal forecasts that the reviewed
 # main used (brackets, standard deduction and other indexed amounts). On these
 # routes 2027 income tax falls by exactly these amounts and household net
@@ -412,8 +434,10 @@ def _probe():
         gc.collect()
 
     # YAML reaches Core's builder directly, bypassing both US constructors.
-    yaml_inputs = yaml.safe_load(yaml.safe_dump(situation()))
+    # Keep the people in order, so each array lines up with the constructor's.
+    yaml_inputs = yaml.safe_load(yaml.safe_dump(situation(), sort_keys=False))
     simulation = SimulationBuilder().build_from_dict(system, yaml_inputs)
+    assert list(simulation.persons.ids) == list(situation()["people"])
     result["yaml_core_builder"] = _snapshot(simulation, (2024, 2026))
     result["yaml_core_downstream"] = _snapshot(simulation, (2026,), DOWNSTREAM)
     del simulation
@@ -1101,11 +1125,15 @@ def differential(tmp_path_factory):
 )
 def test_legacy_public_ingress_matches_unmodified_main(differential, route):
     current, main, _ = differential
-    for request in main[route]:
+    reference = {
+        request: main[REFERENCE_ROUTE.get(route, route)][request]
+        for request in main[route]
+    }
+    for request in reference:
         if request in CHANGED_SINCE_REFERENCE:
             continue
         if request in current[route] and not np.array_equal(
-            current[route][request], main[route][request]
+            current[route][request], reference[request]
         ):
             print(
                 "Social Security differential mismatch: "
@@ -1114,12 +1142,12 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
                         "route": route,
                         "request": request,
                         "current": current[route][request],
-                        "main": main[route][request],
+                        "main": reference[request],
                     }
                 )
             )
-    assert current[route].keys() == main[route].keys()
-    for request in main[route]:
+    assert current[route].keys() == reference.keys()
+    for request in reference:
         if request in CHANGED_SINCE_REFERENCE:
             continue
         if route in INCOME_TAX_CHANGE_2027 and request in (
@@ -1130,7 +1158,7 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
             if request == "household_net_income@2027":
                 change = -change
             np.testing.assert_allclose(
-                np.asarray(current[route][request]) - np.asarray(main[route][request]),
+                np.asarray(current[route][request]) - np.asarray(reference[request]),
                 [change],
                 rtol=0,
                 atol=0.01,
@@ -1138,9 +1166,19 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
                 "beyond the Rev. Proc. 2026-35 income tax change",
             )
             continue
+        if route.endswith("_downstream") and request in ROUNDED_ONCE_SINCE_REFERENCE:
+            np.testing.assert_allclose(
+                current[route][request],
+                reference[request],
+                rtol=0,
+                atol=0.01,
+                err_msg=f"Legacy public ingress differs on {route}: {request} "
+                "by more than a cent",
+            )
+            continue
         np.testing.assert_array_equal(
             current[route][request],
-            main[route][request],
+            reference[request],
             err_msg=f"Legacy public ingress differs on {route}: {request}",
         )
 

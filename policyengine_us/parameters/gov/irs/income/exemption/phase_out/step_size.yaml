@@ -7,7 +7,7 @@ metadata:
   unit: currency-USD
   reference:
     - title: 26 U.S. Code § 151 - Allowance of deductions for personal exemptions (d)(3)(B)
-      href: https://www.law.cornell.edu/uscode/text/26/151#d_3_B
+      href: https://uscode.house.gov/us/usc/t26/s151/#d-3-B
 HEAD_OF_HOUSEHOLD:
   2013-01-01: 2_500
 JOINT:

@@ -14,4 +14,4 @@ class medicaid_ltss_home_encumbrances(Variable):
         "from market value before applying the applicant's ownership share "
         "in the Medicaid LTSS home-equity payment-bar calculation."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f"

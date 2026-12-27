@@ -105,8 +105,16 @@ def _parent_indices(person, period, group):
 
 
 def co_resident_parent_indices(person, period):
-    """Rows of the parents each person's ids name within their household."""
-    return _parent_indices(person, period, person.household)
+    """Rows of the parents each person's ids name within their household.
+
+    The rows are person-level variables, so a simulation works each one out
+    once a year however many formulas ask.
+    """
+    year = period.this_year
+    return (
+        person("co_resident_parent_1_index", year),
+        person("co_resident_parent_2_index", year),
+    )
 
 
 def tax_unit_parent_indices(person, period):
@@ -154,6 +162,18 @@ def unlinked_parent(person, period):
     )
 
 
+def possible_parent(person, period):
+    """Whether a person may be the parent of a child whose ids name no one.
+
+    This is unlinked_parent, without its dependence on other households: one
+    is_parent input anywhere gives everyone without one False, so a person's
+    own child count identifies them too.
+    """
+    return unlinked_parent(person, period) | (
+        person("own_children_in_household", period) > linked_child_count(person, period)
+    )
+
+
 def is_parent_of_any(person, period, children):
     """Whether any of a boolean selection of people is each person's child.
 
@@ -166,3 +186,22 @@ def is_parent_of_any(person, period, children):
         unlinked_parent(person, period)
         & (person.tax_unit.sum(children_without_ids) > 0)
     )
+
+
+def is_parent_of_child_in_spm_unit(person, period, children):
+    """Whether each person is a parent of one of ``children`` in their SPM unit.
+
+    A child with ids belongs only to the parents they name. A child without
+    ids may belong to any other possible parent in the unit.
+    """
+    first, second = co_resident_parent_indices(person, period)
+    units = person.spm_unit.reference_entity.members_entity_id
+    first = first[children & (first >= 0) & (units[first] == units)]
+    second = second[children & (second >= 0) & (units[second] == units)]
+    parents = np.concatenate((first, second))
+    linked = np.bincount(parents, minlength=person.count) > 0
+    children_without_ids = children & ~has_parent_ids(person, period)
+    others_without_ids = person.spm_unit.sum(children_without_ids) - (
+        children_without_ids
+    )
+    return linked | (possible_parent(person, period) & (others_without_ids > 0))

@@ -1,0 +1,98 @@
+# Va. Code §§ 60.2-602, 60.2-603(A), 60.2-607 and 60.2-612(A)(1), (9).
+
+# July VEC Benefits Estimator case, linked from Benefits Information.
+# https://uidirect.vec.virginia.gov/CSS/BenefitEstimatorInteractiveNonReg.htm
+# § 60.2-612(A)(1): $1,500 + $1,500 = $3,000 in 2 quarters.
+# § 60.2-602(D): $3,000 yields $160 per week. The first printed 12-week
+# cell starts at $3,000.01, so $3,000.00 of base-period wages sits one cent
+# below it, and the code gives the table's 12-week minimum.
+# § 60.2-607: $160 × 12 = $1,920.
+# §§ 60.2-603(A) and 60.2-612(A)(9): $160 - $0 = $160 payable per week;
+# 13 - 1 = 12 payable weeks, so min($160 × 12, $1,920) = $1,920.
+- name: July claimant at the monetary eligibility boundary
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        va_ui_claim_effective_month: 7
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_500
+        va_ui_base_period_wages: 3_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 160
+        va_ui_max_weeks: 12
+        va_ui_maximum_benefit_amount: 1_920
+        va_ui_weekly_payable: 160
+        va_ui: 1_920
+
+# § 60.2-612(A)(1): $25,000 + $20,000 = $45,000 >= $3,000 in 4 quarters.
+# §§ 60.2-602(C) and 60.2-607: $45,000 yields $430, $65,000 of base-period
+# wages reaches 26 weeks, and the maximum is $430 × 26 = $11,180.
+# § 60.2-603(A): $220.25 - $100 = $120.25, rounded up to $121.
+# The weekly amount is $430 - $121 = $309. § 60.2-612(A)(9):
+# 30 - 1 = 29 weeks paid. § 60.2-607 caps the year in dollars, so
+# min($309 × 29, $11,180) = min($8,961, $11,180) = $8,961.
+# 16VAC5-60-10(A): a May claim's effective Sunday is May 3 at the
+# earliest, which leaves 34 claim weeks ending by December 26, enough
+# for 30 weeks in 2026.
+- name: First-half claimant with part-time earnings and a long spell
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+        va_ui_claim_effective_month: 5
+        va_ui_high_quarter_wages: 25_000
+        va_ui_second_high_quarter_wages: 20_000
+        va_ui_base_period_wages: 65_000
+        va_ui_quarters_with_wages: 4
+        va_ui_gross_weekly_earnings: 220.25
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+        va_ui_weekly_benefit_amount: 430
+        va_ui_max_weeks: 26
+        va_ui_maximum_benefit_amount: 11_180
+        va_ui_weekly_payable: 309
+        va_ui: 8_961
+
+# § 60.2-612(A)(1): $5,000 + $0 >= $3,000, but 1 < 2 wage quarters,
+# so $0 is payable even with 10 weeks claimed under § 60.2-603(A).
+- name: Claimant with wages in only one quarter receives no benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 28
+        va_ui_high_quarter_wages: 5_000
+        va_ui_second_high_quarter_wages: 0
+        va_ui_base_period_wages: 5_000
+        va_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: false
+        va_ui_weekly_benefit_amount: 0
+        va_ui_weekly_payable: 0
+        va_ui: 0

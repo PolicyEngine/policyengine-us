@@ -1,0 +1,160 @@
+# Kansas TANF countable resources
+# K.A.R. 30-4-106(g) excludes an SSI recipient's own resources (also KEESM 5200).
+# Every family lives in Allen County and has no countable income.
+
+# The SSI parent's $2,900 is excluded, so $0 <= $2,750. The assistance unit is
+# the other parent and the child: the Group I two-person grant is $309.
+- name: SSI parent's own savings are left out
+  period: 2024
+  input:
+    people:
+      ssi_parent:
+        age: 32
+        receives_ssi: true
+        bank_account_assets: 2_900
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [ssi_parent, parent, child]
+    tax_units:
+      family: {members: [ssi_parent, parent, child]}
+    households:
+      home:
+        members: [ssi_parent, parent, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_countable_resources: {2024-09: 0}
+    ks_tanf_resources_eligible: {2024-09: true}
+    ks_tanf_eligible: {2024-09: true}
+    ks_tanf: {2024-09: 309}
+
+# $2,900 > $2,750, so the family gets $0.
+- name: The same savings held by the other parent count
+  period: 2024
+  input:
+    people:
+      ssi_parent:
+        age: 32
+        receives_ssi: true
+      parent:
+        age: 30
+        bank_account_assets: 2_900
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [ssi_parent, parent, child]
+    tax_units:
+      family: {members: [ssi_parent, parent, child]}
+    households:
+      home:
+        members: [ssi_parent, parent, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_countable_resources: {2024-09: 2_900}
+    ks_tanf_resources_eligible: {2024-09: false}
+    ks_tanf_eligible: {2024-09: false}
+    ks_tanf: {2024-09: 0}
+
+# The SSI child's $1,000 + $1,000 + $900 = $2,900 is excluded. The parent's
+# $2,750 is at the limit. The parent and the other child get $309.
+- name: SSI child with savings, stocks and bonds is left out
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: 2_750
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      ssi_child:
+        age: 10
+        is_tax_unit_dependent: true
+        receives_ssi: true
+        bank_account_assets: 1_000
+        stock_assets: 1_000
+        bond_assets: 900
+    spm_units:
+      family:
+        members: [parent, child, ssi_child]
+    tax_units:
+      family: {members: [parent, child, ssi_child]}
+    households:
+      home:
+        members: [parent, child, ssi_child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_countable_resources: {2024-09: 2_750}
+    ks_tanf_resources_eligible: {2024-09: true}
+    ks_tanf_eligible: {2024-09: true}
+    ks_tanf: {2024-09: 309}
+
+# $5,650.01 - the SSI parent's $2,900 = $2,750.01 > $2,750, so the family gets $0.
+- name: The other parent's savings a cent over the cap still count
+  period: 2024
+  input:
+    people:
+      ssi_parent:
+        age: 32
+        receives_ssi: true
+        bank_account_assets: 2_900
+      parent:
+        age: 30
+        bank_account_assets: 2_750.01
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [ssi_parent, parent, child]
+    tax_units:
+      family: {members: [ssi_parent, parent, child]}
+    households:
+      home:
+        members: [ssi_parent, parent, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_countable_resources: {2024-09: 2_750.01}
+    ks_tanf_resources_eligible: {2024-09: false}
+    ks_tanf_eligible: {2024-09: false}
+    ks_tanf: {2024-09: 0}
+
+# No person is named as the owner, so none of the $2,900 can be excluded.
+- name: Assets entered only for the whole unit count in full
+  period: 2024
+  input:
+    people:
+      ssi_parent:
+        age: 32
+        receives_ssi: true
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [ssi_parent, parent, child]
+        spm_unit_cash_assets: 2_900
+    tax_units:
+      family: {members: [ssi_parent, parent, child]}
+    households:
+      home:
+        members: [ssi_parent, parent, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_countable_resources: {2024-09: 2_900}
+    ks_tanf_resources_eligible: {2024-09: false}
+    ks_tanf_eligible: {2024-09: false}
+    ks_tanf: {2024-09: 0}

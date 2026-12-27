@@ -1,0 +1,12 @@
+description: Rhode Island monthly personal needs allowance protected for institutionalized long-term care recipients during medically needy spenddown and post-eligibility budgeting (210-RICR-50-00-2 § 2.5(B)(3) and 210-RICR-50-00-8 § 8.6(A)(1)(a)).
+values:
+  2026-01-01: 75
+metadata:
+  unit: currency-USD
+  period: month
+  label: Rhode Island Medicaid LTSS personal needs allowance
+  reference:
+    - title: 210-RICR-50-00-2 § 2.5(B)(3) (Medicaid LTSS Medically Needy Income Deductions)
+      href: https://rules.sos.ri.gov/regulations/part/210-50-00-2
+    - title: 210-RICR-50-00-8 § 8.6(A)(1)(a) (Personal Needs Allowance)
+      href: https://rules.sos.ri.gov/regulations/part/210-50-00-8

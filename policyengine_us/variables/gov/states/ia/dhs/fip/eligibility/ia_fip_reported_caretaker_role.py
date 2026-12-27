@@ -1,0 +1,29 @@
+from policyengine_us.model_api import *
+
+
+class IAFIPCaretakerRole(Enum):
+    NOT_REPORTED = "Not reported"
+    NONE = "Neither a parent nor a specified relative in the FIP family"
+    PARENT = "Natural or adoptive parent in the home"
+    STEPPARENT = "Able-bodied stepparent outside the grant"
+    INCLUDED_RELATIVE = (
+        "Specified relative or stepparent who qualifies to join the grant"
+    )
+    EXCLUDED_RELATIVE = "Specified relative who cares for the child outside the grant"
+
+
+class ia_fip_reported_caretaker_role(Variable):
+    value_type = Enum
+    entity = Person
+    possible_values = IAFIPCaretakerRole
+    default_value = IAFIPCaretakerRole.NOT_REPORTED
+    label = "Reported role of an Iowa FIP caretaker"
+    definition_period = MONTH
+    reference = (
+        "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=31"
+    )
+    documentation = (
+        "Supply this for relatives other than parents, for a stepparent whom "
+        "the child's parent ids name (those ids cover natural, adoptive and "
+        "step parents alike), and for unrelated adults."
+    )

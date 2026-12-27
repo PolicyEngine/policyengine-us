@@ -12,8 +12,8 @@ class ctc_qualifying_children(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#c",
-        "https://www.law.cornell.edu/uscode/text/26/24#h_7",
+        "https://uscode.house.gov/us/usc/t26/s24/#c",
+        "https://uscode.house.gov/us/usc/t26/s24/#h-7",
     )
 
     adds = ["ctc_qualifying_child"]

@@ -1,0 +1,52 @@
+description: The Internal Revenue Service treats an eligible employer-sponsored plan as affordable, which bars the premium tax credit, when the employee's required contribution does not exceed this share of household income.
+values:
+  2014-01-01: 0.095
+  2015-01-01: 0.0956
+  2016-01-01: 0.0966
+  2017-01-01: 0.0969
+  2018-01-01: 0.0956
+  2019-01-01: 0.0986
+  2020-01-01: 0.0978
+  2021-01-01: 0.0983
+  2022-01-01: 0.0961
+  2023-01-01: 0.0912
+  2024-01-01: 0.0839
+  2025-01-01: 0.0902
+  2026-01-01: 0.0996
+  2027-01-01: 0.1022
+
+metadata:
+  unit: /1
+  period: year
+  label: ACA employer coverage affordability percentage
+  reference:
+    - title: 26 U.S. Code § 36B(c)(2)(C)(i)(II) and (iv) - Required contribution percentage
+      href: https://www.law.cornell.edu/uscode/text/26/36B#c_2_C
+    - title: 26 CFR 1.36B-2(c)(3)(v)(C) - Required contribution percentage
+      href: https://www.ecfr.gov/current/title-26/section-1.36B-2#p-1.36B-2(c)(3)(v)(C)
+    - title: IRS Revenue Procedure 2014-37 - Required contribution percentage for 2015
+      href: https://www.irs.gov/pub/irs-drop/rp-14-37.pdf#page=6
+    - title: IRS Revenue Procedure 2014-62 - Required contribution percentage for 2016
+      href: https://www.irs.gov/pub/irs-drop/rp-14-62.pdf#page=2
+    - title: IRS Revenue Procedure 2016-24 - Required contribution percentage for 2017
+      href: https://www.irs.gov/pub/irs-drop/rp-16-24.pdf#page=2
+    - title: IRS Revenue Procedure 2017-36 - Required contribution percentage for 2018
+      href: https://www.irs.gov/pub/irs-drop/rp-17-36.pdf#page=2
+    - title: IRS Revenue Procedure 2018-34 - Required contribution percentage for 2019
+      href: https://www.irs.gov/pub/irs-drop/rp-18-34.pdf#page=2
+    - title: IRS Revenue Procedure 2019-29 - Required contribution percentage for 2020
+      href: https://www.irs.gov/pub/irs-drop/rp-19-29.pdf#page=3
+    - title: IRS Revenue Procedure 2020-36 - Required contribution percentage for 2021
+      href: https://www.irs.gov/pub/irs-drop/rp-20-36.pdf#page=2
+    - title: IRS Revenue Procedure 2021-36 - Required contribution percentage for 2022
+      href: https://www.irs.gov/pub/irs-drop/rp-21-36.pdf#page=3
+    - title: IRS Revenue Procedure 2022-34 - Required contribution percentage for 2023
+      href: https://www.irs.gov/pub/irs-drop/rp-22-34.pdf#page=3
+    - title: IRS Revenue Procedure 2023-29 - Required contribution percentage for 2024
+      href: https://www.irs.gov/pub/irs-drop/rp-23-29.pdf#page=3
+    - title: IRS Revenue Procedure 2024-35 - Required contribution percentage for 2025
+      href: https://www.irs.gov/pub/irs-drop/rp-24-35.pdf#page=3
+    - title: IRS Revenue Procedure 2025-25 - Required contribution percentage for 2026
+      href: https://www.irs.gov/pub/irs-drop/rp-25-25.pdf#page=3
+    - title: IRS Revenue Procedure 2026-26 - Required contribution percentage for 2027
+      href: https://www.irs.gov/pub/irs-drop/rp-26-26.pdf#page=3

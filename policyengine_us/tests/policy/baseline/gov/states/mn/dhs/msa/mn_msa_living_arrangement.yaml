@@ -80,3 +80,22 @@
         state_code: MN
   output:
     mn_msa_living_arrangement: NONE
+
+- name: The reported pre-1994 arrangement distinguishes couples living alone and with others.
+  period: 2026-01
+  input:
+    people:
+      living_alone:
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      living_with_others:
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+    households:
+      alone_household:
+        members: [living_alone]
+        state_code: MN
+      shared_household:
+        members: [living_with_others]
+        state_code: MN
+  output:
+    # The reported categories select the $1,597 and $1,321 standards, respectively.
+    mn_msa_living_arrangement: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
