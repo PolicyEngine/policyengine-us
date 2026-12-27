@@ -969,6 +969,25 @@
     snap_emergency_allotment: {2021-06: 0, 2021-07: 0}
     snap: {2021-06: 0, 2021-07: 0}
 
+# The same calculation gives $0. The family reports $100 for June only.
+# Emergency SNAP adds $616 - $100 = $516 in June and $0 in July.
+- name: Texas counts an entered regular SNAP payment only in June 2021
+  period: 2021
+  input:
+    people: *tx_snap_three_people
+    households: *tx_snap_three_household
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        meets_snap_categorical_eligibility: {2021-06: true, 2021-07: true}
+        snap_net_income: {2021-06: 3_000, 2021-07: 3_000}
+        snap_normal_allotment: {2021-06: 100}
+  output:
+    snap_allotment_before_eligibility: {2021-06: 0, 2021-07: 0}
+    is_snap_eligible: {2021-06: true, 2021-07: false}
+    snap_emergency_allotment: {2021-06: 516, 2021-07: 0}
+    snap: {2021-06: 616, 2021-07: 0}
+
 # $2,500 a month: net $2,000 - $167 = $1,833. ceil(0.30 x $1,833) = $550,
 # above the $509 maximum. Texas Works Handbook A-1341, revision 20-1,
 # effective January 1, 2020, denies a zero allotment.

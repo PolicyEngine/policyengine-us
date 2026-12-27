@@ -328,6 +328,100 @@
   output:
     tx_ceap_eligible: [true, true, false]
 
+# $57,600 exceeds $39,975. SNAP pays $0. A January report leaves
+# December eligibility to decide, and the family fails the income tests.
+- name: Texas CEAP counts a January SNAP report for January alone
+  period: 2025
+  input:
+    people: &ceap_wage_family
+      adult: {age: 35, employment_income: 57_600}
+      child1: {age: 4}
+      child2: {age: 11}
+    households: *ceap_receipt_households
+    tax_units: &ceap_wage_tax_units
+      unit: {members: [adult, child1, child2]}
+    spm_units:
+      unit:
+        <<: &ceap_wage_unit
+          members: [adult, child1, child2]
+          electricity_expense: 720
+        receives_snap: {2025-01: true}
+  output:
+    snap: 0
+    is_snap_eligible_before_allotment_requirement: {2025-12: false}
+    tx_ceap_eligible: false
+    tx_ceap: 0
+    liheap: 0
+
+# With a yearly report, all twelve months count. The four-year-old
+# makes the family vulnerable, so CEAP pays min($1,200, $720) = $720.
+- name: Texas CEAP counts an annual SNAP report for every month
+  period: 2025
+  input:
+    people: *ceap_wage_family
+    households: *ceap_receipt_households
+    tax_units: *ceap_wage_tax_units
+    spm_units:
+      unit:
+        <<: *ceap_wage_unit
+        receives_snap: {2025: true}
+  output:
+    snap: 0
+    tx_ceap_eligible: true
+    tx_ceap: 720
+    liheap: 720
+
+# With January receipt alone, an entered December approval qualifies
+# the same family for all $720 even though the calculated allotment is $0.
+- name: Texas CEAP keeps an entered December SNAP approval
+  period: 2025
+  input:
+    people: *ceap_wage_family
+    households: *ceap_receipt_households
+    tax_units: *ceap_wage_tax_units
+    spm_units:
+      unit:
+        <<: *ceap_wage_unit
+        receives_snap: {2025-01: true}
+        is_snap_eligible: {2025-12: true}
+  output:
+    snap_allotment_before_eligibility: {2025-12: 0}
+    snap: 0
+    tx_ceap_eligible: true
+    tx_ceap: 720
+    liheap: 720
+
+# The $50,000 family qualifies for SNAP before the Texas screen.
+# With only a December report, an entered December denial decides.
+- name: Texas CEAP keeps an entered December SNAP denial
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        receives_snap: {2025-12: true}
+        is_snap_eligible: {2025-12: false}
+  output:
+    is_snap_eligible_before_allotment_requirement: {2025-12: true}
+    tx_ceap_eligible: false
+
+# The same family has no payment or report in 2025. The previous
+# December cannot establish receipt in any month of 2025.
+- name: Texas CEAP ignores a SNAP report from last December
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        receives_snap: {2024-12: true}
+  output:
+    snap: 0
+    tx_ceap_eligible: false
+
 # SNAP counts if the household receives it when the state decides. The month of
 # the decision isn't an entry. $57,600 of wages is over 150% of the three-person
 # guideline ($26,650 x 1.5 = $39,975 in 2025, $27,320 x 1.5 = $40,980 in 2026)

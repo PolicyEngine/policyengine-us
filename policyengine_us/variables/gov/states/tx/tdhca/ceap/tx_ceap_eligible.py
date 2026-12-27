@@ -51,18 +51,29 @@ class tx_ceap_eligible(Variable):
         # month isn't an entry. Receipt in every month settles it, and so does
         # receipt in none.
         first_month = period.first_month
-        monthly_snap = [
-            spm_unit("receives_snap", month) | (spm_unit("snap", month) > 0)
-            for month in [first_month.offset(i) for i in range(12)]
-        ]
-        # For receipt in some months, December's eligibility decides, before
-        # Texas's rule on zero allotments.
-        december = first_month.offset(11)
-        december_eligible = where(
-            spm_unit("tx_snap_meets_allotment_requirement", december),
-            spm_unit("is_snap_eligible", december),
-            spm_unit("is_snap_eligible_before_allotment_requirement", december),
+        simulation = spm_unit.simulation
+        reports = simulation.get_holder("receives_snap").get_input_periods(
+            simulation.branch_name
         )
+        monthly_snap = []
+        for month in period.get_subperiods(MONTH):
+            received = np.round(spm_unit("snap", month), 2) > 0
+            # A yearly report covers all twelve months. Ignore carried values.
+            report_period = month if month in reports else period
+            if report_period in reports:
+                received = received | spm_unit("receives_snap", report_period)
+            monthly_snap.append(received)
+
+        # For partial years, keep an entered December decision. Otherwise
+        # use December eligibility before Texas's zero-allotment rule.
+        december = first_month.offset(11)
+        december_eligible = spm_unit("is_snap_eligible", december)
+        if not has_input_for_period(simulation, "is_snap_eligible", december):
+            december_eligible = where(
+                spm_unit("tx_snap_meets_allotment_requirement", december),
+                december_eligible,
+                spm_unit("is_snap_eligible_before_allotment_requirement", december),
+            )
         snap = np.all(monthly_snap, axis=0) | (
             np.any(monthly_snap, axis=0) & december_eligible
         )

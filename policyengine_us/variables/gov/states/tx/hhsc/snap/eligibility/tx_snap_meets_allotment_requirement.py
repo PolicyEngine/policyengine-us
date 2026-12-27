@@ -26,8 +26,11 @@ class tx_snap_meets_allotment_requirement(Variable):
         p = parameters(period).gov.usda.snap
         size = spm_unit("snap_unit_size", period)
         allotment = spm_unit("snap_allotment_before_eligibility", period)
+        # Calculating the regular payment here would require eligibility.
+        if has_input_for_period(spm_unit.simulation, "snap_normal_allotment", period):
+            allotment = max_(allotment, spm_unit("snap_normal_allotment", period))
         return where(
             size > p.min_allotment.maximum_household_size,
-            allotment > 0,
+            np.round(allotment, 2) > 0,
             True,
         )
