@@ -36,11 +36,13 @@ premium cases:
 3. Monotonicity, for the drawn couples in every year and the seeded
    population: marking another filer as claimable never raises the tax
    family size, never raises the benchmark while the same people are
-   enrolled, and never raises the credit, except in two intended cases:
+   enrolled, and never raises the credit, except in three intended cases:
    income crosses the 100% floor (below it for two, above it for one, so IRC
-   36B allows a credit that was not allowed), or dependents leave the family
+   36B allows a credit that was not allowed), dependents leave the family
    and their countable MAGI leaves household income
-   (identity 2 checks the amount removed).
+   (identity 2 checks the amount removed), or the income is above the Basic
+   Health Program's limit for the smaller family (42 CFR 600.5), so somebody
+   who had that program no longer does.
 """
 
 import numpy as np
@@ -413,6 +415,8 @@ def check_monotone(units, year, require_removal=False):
     if require_removal:
         assert (removed > 0).any(), "no dependent income leaves household income"
     enrollees = _enrollment_signature(sim, year).reshape(-1, 4)
+    basic_health = _tax_unit_sum(sim, "is_basic_health_program_eligible", year)
+    basic_health = basic_health.reshape(-1, 4)
     for name in ("aca_tax_family_size", "aca_ptc_slcsp", "aca_ptc"):
         values = _calc(sim, name, year).reshape(-1, 4)
         for more, fewer, label in (
@@ -427,7 +431,8 @@ def check_monotone(units, year, require_removal=False):
             if name == "aca_ptc":
                 crosses_floor = (fraction[:, fewer] < 1) & (fraction[:, more] >= 1)
                 income_left = removed[:, more] > removed[:, fewer] + TOLERANCE
-                rises &= ~crosses_floor & ~income_left
+                leaves_basic_health = basic_health[:, more] < basic_health[:, fewer]
+                rises &= ~crosses_floor & ~income_left & ~leaves_basic_health
             assert not rises.any(), (
                 f"{name} in {year} rises when the {label} is claimed "
                 "elsewhere: "

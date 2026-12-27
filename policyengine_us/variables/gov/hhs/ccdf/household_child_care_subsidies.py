@@ -13,7 +13,9 @@ class household_child_care_subsidies(Variable):
         "Child care subsidies up to the family's pre-subsidy bill for child "
         "care and after-school care. A payment above a provider's bill goes "
         "to that provider, not the family, and pays none of another "
-        "provider's bill. With no bill recorded, the whole subsidy counts."
+        "provider's bill. With no bill recorded, the whole subsidy counts. "
+        "In Vermont, the payment for a child whose charge is entered as zero "
+        "doesn't."
     )
     unit = USD
     reference = (
@@ -59,4 +61,6 @@ class household_child_care_subsidies(Variable):
             )
         )
         kept_by_providers = max_(above_bills - after_school_paid, 0)
-        return where(bill > 0, min_(subsidies - kept_by_providers, bill), subsidies)
+        # Free care leaves nothing for the family. Its provider keeps the payment.
+        for_family = subsidies - kept_by_providers
+        return where(bill > 0, min_(for_family, bill), for_family)

@@ -1,6 +1,6 @@
 description: New York provides a flat Drive Clean point-of-sale rebate for vehicles with base MSRP over this amount.
 metadata:
-  unit: miles
+  unit: currency-USD
   period: year
   label: New York Drive Clean point-of-sale flat rebate MSRP threshold
   reference:
