@@ -14,6 +14,7 @@ class va_ccsp_copay(Variable):
         # PDF pages 63-64, 123, 137
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=63",
         "https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/125.10/",
+        "https://register.dls.virginia.gov/details.aspx?id=11939",
     )
 
     def formula(spm_unit, period, parameters):
@@ -48,13 +49,7 @@ def _family_copay(spm_unit, period, parameters, countable_income):
     n_eligible_children = spm_unit.sum(eligible_child & in_paid_care)
     n_assessed = min_(n_eligible_children, p.max_children)
 
-    household_copay = p.below_fpg_household_copay
-    uses_household_copay = (household_copay > 0) & (countable_income < fpg)
-    total_from_scale = where(
-        uses_household_copay,
-        household_copay * (n_eligible_children > 0),
-        per_child_copay * n_assessed,
-    )
+    total_from_scale = per_child_copay * n_assessed
 
     # Income cap
     income_cap = countable_income * p.income_cap_rate

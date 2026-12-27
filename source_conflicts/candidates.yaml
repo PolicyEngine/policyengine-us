@@ -33097,6 +33097,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12911
   state: unreviewed
   note: The model follows the guide, because the statute's words leave the point open. The guide was made in 2010 and its page on § 60.2-614 quotes the section without the 240 hours that a 1997 act added, so its reading of the hours rests on the page about § 60.2-618. That page says that the Circuit Court of Fairfax County adopted the reading for § 60.2-618; the decision itself was not read. The Commission's web page asks for work "for at least one covered employer" and then for "30 additional days or 240 hours of covered employment", which does not settle it. The model asks users for one employer's days and hours, so to follow the other reading they would enter the sums. Case 15 of va_ui_meets_requalifying_test.yaml tests this example.
+- id: us-va:ccsp-copay-below-poverty-per-child
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+  question: Does a Virginia family below the poverty guideline with several children in subsidized care owe $5 a month in all, or $5 for each child?
+  sources:
+  - kind: statute
+    citation: 2025 Appropriation Act (HB1600, Chapter 725), Item 125.10 B.4
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/125.10/
+  - kind: regulation
+    citation: 8VAC20-790-40, final rule made under Item 125.10, effective November 19, 2025
+    url: https://register.dls.virginia.gov/details.aspx?id=11939
+  readings:
+    statute: 'The rates "shall be $5 per month for households whose income is below 100% of the federal poverty level". Read alone, this can mean one $5 charge for the household.'
+    other: 'The rule made under the same item says that "families below the poverty level will owe $5.00 per child monthly".'
+  example: 'A parent with two children of 6 and 8 in subsidized care has $1,200 a month in January 2026, below the poverty guideline. One charge for the household is $5 a month. A charge for each child is $10.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/dss/ccsp/copay/va_ccsp_copay.py
+    - policyengine_us/parameters/gov/states/va/dss/ccsp/copay/per_child_scale.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11507
+  state: unreviewed
+  note: The act doesn't say whether the $5 is charged once or for each child, so the rule made under it fills the gap.
 - id: us-va:ui-requalifying-exempt-work
   program: unemployment-insurance
   years:

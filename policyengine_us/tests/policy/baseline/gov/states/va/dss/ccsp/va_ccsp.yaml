@@ -325,7 +325,7 @@
     # The bill is $7,200 / 12 = $600 and the copay is $0.
     va_ccsp: 600
 
-- name: Two children below poverty incur one FY 2026 household copay.
+- name: Two children below poverty incur an FY 2026 copay of $5 each.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -358,10 +358,10 @@
         state_code: VA
         county: ACCOMACK_COUNTY_VA
   output:
-    # Income is $14,400 / 12 = $1,200. The fee is min($5, 5% × $1,200) = $5.
-    # min((10 + 10) × $30, $7,200 / 12) − $5 = $595.
-    va_ccsp_copay: 5
-    va_ccsp: 595
+    # Income is $14,400 / 12 = $1,200. The fee is min(2 × $5, 5% × $1,200) = $10.
+    # min((10 + 10) × $30, $7,200 / 12) − $10 = $590.
+    va_ccsp_copay: 10
+    va_ccsp: 590
 
 - name: The October 2018 payment cap counts the eligible child.
   period: 2018-10

@@ -334,13 +334,13 @@
         members: [parent, child, sibling]
         state_code: VA
   output:
-    # June uses the old $0 fee. July is min($5, 5% × $80) = $4.
-    # August charges one $5 fee. At 100% the existing scale gives 2 × $5.
+    # June uses the old $0 fee. July is min(2 × $5, 5% × $80) = $4.
+    # August and September charge 2 × $5.
     # Neither zero nor negative days count.
     va_ccsp_copay:
-      {2025-06: 0, 2025-07: 4, 2025-08: 5, 2025-09: 10, 2025-10: 0, 2025-11: 0}
+      {2025-06: 0, 2025-07: 4, 2025-08: 10, 2025-09: 10, 2025-10: 0, 2025-11: 0}
 
-- name: The household fee follows the income cap and stops at exactly poverty.
+- name: The fee for each child follows the income cap up to poverty.
   period: 2026
   absolute_error_margin: 0.0001
   input:
@@ -363,12 +363,11 @@
           2026-05: 2000
           2026-06: 2000.01
   output:
-    # Below $24,000 / 12 = $2,000, min($5, 0.05 × income).
-    # At and just above $2,000 the existing scale gives 2 × $5 until 1.0001 FPG.
+    # min(2 × $5, 0.05 × income) up to 1.0001 times the guideline of $24,000 / 12.
     va_ccsp_copay:
       2026-01: 4.9995
       2026-02: 5
-      2026-03: 5
-      2026-04: 5
+      2026-03: 5.0005
+      2026-04: 10
       2026-05: 10
       2026-06: 10
