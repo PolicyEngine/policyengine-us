@@ -39,7 +39,12 @@ def fics_groups(spm_unit, period, parameters):
         if np.array_equal(fics_smi(current).amounts, fics_smi(earliest).amounts):
             yield current, ~supplied, fics_smi(current).calc(size[~supplied])
         else:
-            yield earliest, ~supplied, np.zeros(np.count_nonzero(~supplied))
+            # Above the earlier limit, a family can only be on the new schedule.
+            countable = spm_unit("ak_ccap_countable_income", period)
+            above = countable > spm_unit("hhs_smi", period) * p.smi_rate(earliest)
+            earlier, later = ~supplied & ~above, ~supplied & above
+            yield earliest, earlier, np.zeros(np.count_nonzero(earlier))
+            yield current, later, fics_smi(current).calc(size[later])
     for schedule_date in np.unique(start[supplied]):
         selected = start == schedule_date
         instant = on_record(schedule_date.item())

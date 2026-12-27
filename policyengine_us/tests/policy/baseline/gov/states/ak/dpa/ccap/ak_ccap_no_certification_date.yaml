@@ -1,0 +1,127 @@
+# Families that enter no certification date in the first eleven months of the
+# January 2026 schedule, in force from December 1, 2026. A certification can
+# still be on the old schedule, so up to 85% of the HHS median the earlier
+# calculation stays. Above it a family can't have been certified before
+# December, because the old state limit is lower ($5,012 for two people). The new
+# schedule applies: for two people, 7% from $5,395 and a limit of $7,655.
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
+# Anchorage licensed home, preschool, full-time month, from December 2026: $945.
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
+
+- name: A parent with 84,000 qualifies from December 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34, immigration_status: CITIZEN, employment_income: 84_000}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 21_600
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # 84,000 / 12 = 7,000, above 5,012 through November and within 7,655 in December.
+    # 7% * 7,000 = 490. 945 - 490 = 455.
+    ak_ccap: {2026-11: 0, 2026-12: 455}
+    ak_child_care_subsidies: 455
+
+- name: The same parent has the same help in every month of 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34, immigration_status: CITIZEN, employment_income: 84_000}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 21_600
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # 945 - 7% * 7,000 = 455. 12 * 455 = 5,460.
+    ak_ccap: {2027-01: 455, 2027-10: 455, 2027-11: 455}
+    ak_child_care_subsidies: 5_460
+
+- name: A parent at 85 percent of the HHS median qualifies on the new schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34, immigration_status: CITIZEN, employment_income: 74_359.70}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 21_600
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # 74,359.70 / 12 = 6,196.64, above 5,012 through November.
+    # December: 7% * 6,196.64 = 433.76, rounded to 434. 945 - 434 = 511.
+    ak_ccap: {2026-11: 0, 2026-12: 511}
+    ak_child_care_subsidies: 511
+
+- name: The earlier limit and the new one, two people, December 2026.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [AK, AK, AK, AK]}
+    spm_unit_size: {2026: [2, 2, 2, 2]}
+    hhs_smi: {2026: [84_000, 84_000, 84_000, 84_000]}
+    ak_ccap_countable_income: [5_950, 5_951, 7_655, 7_655.01]
+  output:
+    # The entered median is 84,000 / 12 = 7,000, and 85% of it is 5,950.
+    # Up to it: 9% * 5,950 = 535.50. Above it: 7% * 5,951 = 416.57, rounded to 417,
+    # and 7% * 7,655 = 535.85, rounded to 536.
+    ak_ccap_income_eligible: [true, true, true, false]
+    ak_ccap_copay: [535.50, 417, 536, 536]
+
+- name: The earlier limit and the new one, a size that no schedule lists.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [AK, AK, AK]}
+    spm_unit_size: {2026: [18, 18, 18]}
+    hhs_smi: {2026: [216_000, 216_000, 216_000]}
+    ak_ccap_countable_income: [15_000, 18_000, 19_000]
+  output:
+    # The entered median is 216,000 / 12 = 18,000: 85% is 15,300, 105% is 18,900.
+    # 9% * 15,000 = 1,350. 7% * 18,000 = 1,260. 7% * 19,000 = 1,330.
+    ak_ccap_income_eligible: [true, true, false]
+    ak_ccap_copay: [1_350, 1_260, 1_330]
+
+- name: From the twelfth month every family without a date is on the new schedule.
+  period: 2027-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2027: [AK, AK]}
+    spm_unit_size: {2027: [2, 2]}
+    ak_ccap_countable_income: [5_951, 7_655]
+  output:
+    # 7% * 5,951 = 416.57 and 7% * 7,655 = 535.85, in whole dollars.
+    ak_ccap_income_eligible: [true, true]
+    ak_ccap_copay: [417, 536]
