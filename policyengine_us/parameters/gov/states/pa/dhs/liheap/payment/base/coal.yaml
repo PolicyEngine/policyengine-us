@@ -278,10 +278,6 @@ metadata:
   unit: currency-USD
   period: year
   label: Pennsylvania LIHEAP coal heating base
-  breakdown:
-    - county
-  breakdown_labels:
-    - County
   reference:
     - title: Pennsylvania LIHEAP Handbook 638.3, benefit calculation
       href: http://services.dpw.state.pa.us/oimpolicymanuals/liheap/638_LIHEAP_Program_Benefits/638.3_Benefit_Calculation.htm

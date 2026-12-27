@@ -32,7 +32,7 @@ class meets_snap_general_work_requirements(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.snap.work_requirements.general
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # Exemptions under 7 CFR 273.7(b)(1):
         # Under 16 or 60 years of age or older are exempted
         worked_exempted_age = p.age_threshold.exempted.calc(age)

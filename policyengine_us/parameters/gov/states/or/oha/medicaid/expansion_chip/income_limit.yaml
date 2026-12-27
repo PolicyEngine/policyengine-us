@@ -1,0 +1,15 @@
+description: Oregon limits Medicaid expansion CHIP to children with MAGI household income at or below this share of the federal poverty level, including the five-percentage-point disregard.
+values:
+  # OR-24-0006 sets a 300% standard. The MAGI disregard raises it to 305%.
+  2024-01-01: 3.05
+metadata:
+  unit: /1
+  period: year
+  label: Oregon Medicaid expansion CHIP income limit
+  reference:
+    - title: CMS, Oregon Medicaid State Plan Amendment OR-24-0006
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OR-24-0006.pdf#page=11
+    - title: 42 CFR 435.603(d)(4)
+      href: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)
+    - title: OAR 410-200-0315, 2024 income standards
+      href: https://www.oregon.gov/oha/HSD/OHP/Policies/200-1360-030124.pdf#page=3

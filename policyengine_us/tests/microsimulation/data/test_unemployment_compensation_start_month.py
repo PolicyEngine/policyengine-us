@@ -2,8 +2,8 @@
 
 is_receiving_unemployment_compensation used to place each person's months
 of unemployment compensation by hashing person_id (the splitmix64 finalizer,
-modulo 12) inside the formula. The synthetic datasets in these tests store
-the same month as unemployment_compensation_start_month.
+modulo 12) inside the formula. The synthetic datasets can store that month
+or override it with a different unemployment_compensation_start_month.
 
 Invariants checked on one dataset, against a frozen copy of the retired
 formula:
@@ -25,11 +25,10 @@ formula:
   unsupplied; neutralizing it on a live simulation raises.
 - Subsampling, on the default branch or a branch whose parent has calculated
   receipt, keeps a missing column missing and a stored one stored.
-- A simulation built the way policyengine.py's input-table adapter builds one
-  (an empty situation, then the dataset's populations and columns) is a
-  household situation to pe-us. Without the column it keeps the retired
-  formula's household-position months; with a complete column it gives the
-  same months as a Microsimulation of the same file.
+- The policyengine.py 6.20.3 adapter sets dataset context and loads native
+  IDs as inputs. Without a start month the fallback hashes the live person_id.
+  Storing the same month preserves receipt, and a different month overrides it.
+  Household situations use member position when the month is absent.
 
 TRANSITIONAL: a dataset without the column still hashes person_id. When the
 hash is deleted, test_dataset_without_the_column_gives_the_same_results
@@ -128,22 +127,20 @@ def _with_stored_column(person: pd.DataFrame) -> pd.DataFrame:
     return person.assign(**{COLUMN: stored_start_month(person["person_id"])})
 
 
-def _population_built(person: pd.DataFrame):
-    """A simulation built as policyengine.py's input-table adapter builds one.
+def _population_built(person: pd.DataFrame, *, over_dataset=True, live_ids=True):
+    """Mirror policyengine.py 6.20.3's US input-table adapter.
 
-    The adapter subclasses Microsimulation with no default dataset, starts
-    from an empty situation, declares the dataset's populations and sets each
-    column other than the ids as an input
-    (src/policyengine/tax_benefit_models/us/model.py), so person_id keeps its
-    default and the simulation is not over a dataset.
+    The switches let controls isolate dataset context from live ID inputs.
     """
 
     class InputMicrosimulation(Microsimulation):
         default_dataset = None
 
     simulation = InputMicrosimulation(situation={}, default_input_period=YEAR)
+    system = simulation.tax_benefit_system
+    simulation.is_over_dataset = over_dataset
     builder = SimulationBuilder()
-    builder.populations = simulation.tax_benefit_system.instantiate_entities()
+    builder.populations = system.instantiate_entities()
     builder.declare_person_entity("person", person["person_id"].values)
     for group in GROUPS:
         link = person[f"person_{group}_id"].values
@@ -152,9 +149,22 @@ def _population_built(person: pd.DataFrame):
             builder.populations[group], link, np.array(["member"] * link.size)
         )
     simulation.build_from_populations(builder.populations)
-    for column in person.columns:
-        if column != "person_id" and not column.startswith("person_"):
-            simulation.set_input(column, YEAR, person[column].values)
+
+    # Declaring a population doesn't set its ID variable. Load each table in
+    # population order, with membership links on people and group IDs on groups.
+    dataset = _dataset(person)
+    for entity, table in zip(dataset.table_names, dataset.tables):
+        key = f"{entity}_id"
+        table = table.set_index(key, drop=False).loc[simulation.populations[entity].ids]
+        ids = [key]
+        if entity == "person":
+            ids.extend(f"person_{group}_id" for group in GROUPS)
+        columns = list(table.columns.drop(ids))
+        if live_ids:
+            columns = ids + columns
+        for column in columns:
+            if column in system.variables:
+                simulation.set_input(column, YEAR, table[column].values)
     return simulation
 
 
@@ -496,36 +506,93 @@ def test_reform_that_neutralizes_the_column_leaves_it_unsupplied(people):
     )
 
 
-def test_population_built_simulation_keys_household_position(people):
-    simulation = _population_built(people)
-    assert not simulation.is_over_dataset
-    # The retired formula ranked the default person_id within the household,
-    # which is each member's position there.
-    position = people.groupby("person_household_id").cumcount().values
-    months = np.asarray(
-        simulation.calculate("unemployment_compensation_months", YEAR).values
-    )
-    expected = np.stack(
-        [
-            retired_receipt(retired_start_month_index(position), months, month)
-            for month in range(1, 13)
-        ],
-        axis=1,
-    )
-    np.testing.assert_array_equal(_receipt_by_month(simulation, YEAR), expected)
+@pytest.fixture(scope="module")
+def adapter_people(people):
+    # A fixed three-month duration makes every change of start observable.
+    return people.assign(unemployment_compensation_months=3)
 
 
-def test_population_built_simulation_follows_a_stored_column(people, stored_simulation):
-    # With the column, the adapter gives the dataset's months, as a
-    # Microsimulation of the file does, not the household-position months it
-    # gave without it. A release that adds the column changes the adapter's
-    # results for that reason, and has to be qualified through the adapter.
-    stored = _population_built(_with_stored_column(people))
-    unstored = _population_built(people)
+def _three_month_blocks(first):
+    return np.stack(
+        [retired_receipt(first - 1, 3, month) for month in range(1, 13)], axis=1
+    )
+
+
+@pytest.mark.parametrize("with_column", [False, True], ids=["missing", "stored"])
+def test_population_built_dataset_flag_without_live_ids(adapter_people, with_column):
+    # The old double used the household path. Switching only the flag makes
+    # the fallback hash the default person_id (row number), even though the
+    # builder already knows the native IDs.
+    person = _with_stored_column(adapter_people) if with_column else adapter_people
+    rows = np.arange(len(person))
+    positions = person.groupby("person_household_id").cumcount().values
+    # The first four household members start in Jan, Feb, Nov and Sep.
+    household = np.array([1, 2, 11, 9])[positions]
+    row_months = stored_start_month(rows)
+    native = stored_start_month(person["person_id"])
+    assert (
+        (household != row_months) & (row_months != native) & (household != native)
+    ).any()
+
+    for over_dataset, fallback in [(False, household), (True, row_months)]:
+        simulation = _population_built(
+            person, over_dataset=over_dataset, live_ids=False
+        )
+        assert simulation.is_over_dataset == over_dataset
+        np.testing.assert_array_equal(
+            simulation.populations["person"].ids, person["person_id"]
+        )
+        np.testing.assert_array_equal(
+            np.asarray(simulation.calculate("person_id", YEAR)), rows
+        )
+        first = person[COLUMN].values if with_column else fallback
+        np.testing.assert_array_equal(
+            _receipt_by_month(simulation, YEAR), _three_month_blocks(first)
+        )
+
+
+def test_population_built_without_column_hashes_native_person_ids(adapter_people):
+    simulation = _population_built(adapter_people)
+    assert simulation.is_over_dataset
+    ids = adapter_people["person_id"].values
     np.testing.assert_array_equal(
-        _receipt_by_month(stored, YEAR), _receipt_by_month(stored_simulation, YEAR)
+        np.asarray(simulation.calculate("person_id", YEAR)), ids
     )
-    assert (_receipt_by_month(stored, YEAR) != _receipt_by_month(unstored, YEAR)).any()
+    for group in GROUPS:
+        link = f"person_{group}_id"
+        members = adapter_people[link].values
+        np.testing.assert_array_equal(
+            np.asarray(simulation.calculate(link, YEAR)), members
+        )
+        np.testing.assert_array_equal(
+            np.asarray(simulation.calculate(f"{group}_id", YEAR)), np.unique(members)
+        )
+    assert not simulation.get_holder(COLUMN).get_input_periods(simulation.branch_name)
+    np.testing.assert_array_equal(np.asarray(simulation.calculate(COLUMN, YEAR)), 0)
+    np.testing.assert_array_equal(
+        _receipt_by_month(simulation, YEAR),
+        _three_month_blocks(stored_start_month(ids)),
+    )
+
+
+@pytest.mark.parametrize("shifted", [False, True], ids=["native", "shifted"])
+def test_population_built_uses_stored_start_month(adapter_people, shifted):
+    # The usual stored month agrees with the fallback. Shift it by one month
+    # (including December to January) to prove the column takes precedence.
+    ids = adapter_people["person_id"].values
+    native = stored_start_month(ids)
+    first = native % 12 + 1 if shifted else native
+    simulation = _population_built(adapter_people.assign(**{COLUMN: first}))
+    assert simulation.is_over_dataset
+    np.testing.assert_array_equal(
+        np.asarray(simulation.calculate("person_id", YEAR)), ids
+    )
+    assert simulation.get_holder(COLUMN).get_input_periods(simulation.branch_name)
+    np.testing.assert_array_equal(np.asarray(simulation.calculate(COLUMN, YEAR)), first)
+    receipt = _receipt_by_month(simulation, YEAR)
+    np.testing.assert_array_equal(receipt, _three_month_blocks(first))
+    if shifted:
+        assert (receipt != _three_month_blocks(native)).any()
 
 
 @pytest.mark.parametrize("start_month", [13, -1, 4294967297, -4294967295, 12.9])

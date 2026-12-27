@@ -416,3 +416,24 @@
     # points. 5 + 2 mobile home + 6 bulk fuel + 2 vulnerable (age 60 or over)
     # = 15 points x $25 = $375, plus the $100 electric payment = $475.
     in_eap: 475
+- name: Case 20, PY2027 pregnancy earns no vulnerability points and leaves other categories in place.
+  period: 2027
+  input:
+    state_code: [IN, IN]
+    age: [40, 60]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    receives_ssi: [false, false]
+    receives_medicaid: [false, false]
+    rent: [0, 0]
+    in_eap_eligible: [true, true]
+    in_eap_income: [0, 0]
+    heating_type: [PROPANE, PROPANE]
+    heating_expense: [1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000]
+    current_pregnancies: [1, 1]
+  output:
+    # Household 1: 9 income points + 3 single-family + 6 bulk fuel = 18 points x
+    # $25 = $450, plus the $125 electric payment = $575. Household 2 adds 2 points
+    # for a member aged 60 or over = $625.
+    in_eap: [575, 625]

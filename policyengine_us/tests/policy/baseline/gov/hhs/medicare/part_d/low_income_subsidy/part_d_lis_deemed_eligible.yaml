@@ -169,3 +169,41 @@
     # $2,156 x 12/12 = $2,156 (2026 Medicare Trustees, Table IV.B9, PDF p. 158).
     part_d_lis_deemed_eligible: true
     part_d_lis: 2_156
+
+- name: One month in a Medicare Savings Program gives Extra Help for the year.
+  period: 2031
+  # Months in the program: none, all, December, January to November, June. Then
+  # a Medicaid enrollee with none, and a Puerto Rico resident with June.
+  input:
+    state_code: [OH, OH, OH, OH, OH, OH, PR]
+    age: [70, 70, 70, 70, 70, 70, 70]
+    # Too much to qualify by income.
+    employment_income: [60_000, 60_000, 60_000, 60_000, 60_000, 60_000, 60_000]
+    medicare_enrolled: [true, true, true, true, true, true, true]
+    medicare_part_d_enrolled: [true, true, true, true, true, true, true]
+    takes_up_part_d_lis_if_eligible: [true, true, true, true, true, true, true]
+    medicaid_enrolled: [false, false, false, false, false, true, false]
+    part_d_lis_deemed_in_second_half:
+      2030: [false, false, false, false, false, false, false]
+    ssi: [0, 0, 0, 0, 0, 0, 0]
+    msp_eligible:
+      2031-01: [false, true, false, true, false, false, false]
+      2031-02: [false, true, false, true, false, false, false]
+      2031-03: [false, true, false, true, false, false, false]
+      2031-04: [false, true, false, true, false, false, false]
+      2031-05: [false, true, false, true, false, false, false]
+      2031-06: [false, true, false, true, true, false, true]
+      2031-07: [false, true, false, true, false, false, false]
+      2031-08: [false, true, false, true, false, false, false]
+      2031-09: [false, true, false, true, false, false, false]
+      2031-10: [false, true, false, true, false, false, false]
+      2031-11: [false, true, false, true, false, false, false]
+      2031-12: [false, true, true, false, false, false, false]
+  output:
+    # 42 CFR 423.773(c)(2): one deemed month lasts at least until 31 December.
+    # Medicaid deems the sixth person. Extra Help covers residents of the 50
+    # states and DC, so the last person gets none.
+    part_d_lis_deemed_eligible: [false, true, true, true, true, true, false]
+    # The model pays the full-year average, $1,922 in 2031 (2026 Medicare
+    # Trustees Report, Table IV.B9), whichever month Extra Help starts.
+    part_d_lis: [0, 1_922, 1_922, 1_922, 1_922, 1_922, 0]

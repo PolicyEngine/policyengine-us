@@ -1,7 +1,10 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
+    medicaid_senior_or_disabled_marital_unearned_income,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
-from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
 )
@@ -12,9 +15,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     ssi_parental_deemed_income,
     ssi_parental_deeming_recipients,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
-    medicaid_senior_or_disabled_marital_unearned_income,
-)
 
 
 class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
@@ -23,12 +23,14 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     label = "SSI countable income under the state's Medicaid income rules"
     unit = USD
     definition_period = MONTH
-    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
+    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. Virginia uses its own parental budget. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.601",
         "https://www.ecfr.gov/current/title-42/section-435.602",
         "https://www.ecfr.gov/current/title-42/section-435.121",
         "https://www.ecfr.gov/current/title-42/section-435.831",
+        # Virginia M0530.300 B.
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
         # Connecticut UPM 2015.05 A and C: separate assistance units.
         "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2015_05.doc?rev=964cdf0a191e40a3b794f57a90f6f74f",
         # 89 Ill. Adm. Code 120.390(b): individual AABD assistance units.
@@ -75,29 +77,49 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 ssi_parental_deeming_recipients(person, period)
                 & counts_parent_interest_and_dividends
             )
-            # Connecticut and Illinois budget each eligible child in a
-            # separate assistance unit, so each gets the full increment.
-            split_between_children = (state != "CT") & (state != "IL")
-            with_interest_and_dividends = ssi_parental_deemed_income(
-                person,
-                period,
-                parameters,
-                recipients=recipients,
-                unearned=person("medicaid_senior_or_disabled_unearned_income", period),
-                split_between_children=split_between_children,
-            )
-            without_interest_and_dividends = ssi_parental_deemed_income(
-                person,
-                period,
-                parameters,
-                recipients=recipients,
-                split_between_children=split_between_children,
-            )
-            parent_deemed = (
-                parent_deemed
-                + with_interest_and_dividends
-                - without_interest_and_dividends
-            )
+            if np.any(recipients):
+                # Connecticut and Illinois budget each eligible child in a
+                # separate assistance unit, so each gets the full increment.
+                split_between_children = (state != "CT") & (state != "IL")
+                with_interest_and_dividends = ssi_parental_deemed_income(
+                    person,
+                    period,
+                    parameters,
+                    recipients=recipients,
+                    unearned=person(
+                        "medicaid_senior_or_disabled_unearned_income", period
+                    ),
+                    split_between_children=split_between_children,
+                )
+                without_interest_and_dividends = ssi_parental_deemed_income(
+                    person,
+                    period,
+                    parameters,
+                    recipients=recipients,
+                    split_between_children=split_between_children,
+                )
+                parent_deemed = (
+                    parent_deemed
+                    + with_interest_and_dividends
+                    - without_interest_and_dividends
+                )
+            else:
+                # Preserve the float64 promotion previously introduced by adding
+                # the two zero-valued float64 parental deeming arrays.
+                parent_deemed = parent_deemed.astype(np.float64, copy=False)
+            state_own_parental = (state == "VA") | (state == "MO")
+            if np.any(state_own_parental):
+                # M0530.300 B (VA) and MHABD 0805.020.15 (MO) use each state's
+                # own parental budget. Apply it before the child's exclusions,
+                # only in unsupplied months.
+                parent_deemed = where(
+                    state_own_parental,
+                    person(
+                        "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
+                        period,
+                    ),
+                    parent_deemed,
+                )
         return ssi_countable_income(
             person,
             period,

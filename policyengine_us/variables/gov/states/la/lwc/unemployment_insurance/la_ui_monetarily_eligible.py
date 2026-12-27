@@ -1,17 +1,14 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wage_records import (
-    ui_wage_record_fits,
-)
 
 
 class la_ui_monetarily_eligible(Variable):
-    """Monetarily eligible for Louisiana Unemployment Insurance.
-
-    The formula also rejects wage inputs that no real four-quarter base period
-    could produce: base-period wages and high-quarter wages must meet the
-    necessary conditions listed in the _ui_wage_records module docstring. This
-    is an input-consistency check, not a statutory test. High-quarter wages
-    left at zero make the claimant ineligible.
+    documentation = """
+    Whether a claimant meets both of Louisiana's wage tests: the base-period
+    tests (la_ui_meets_base_period_test) and, for a claimant paid in an earlier
+    benefit year, the R.S. 23:1601(9) test of insured wages earned since that
+    year began (la_ui_meets_requalifying_test). The statute makes the second a
+    disqualification that later work can end. It bars every payment, so the
+    model applies it here.
     """
 
     value_type = bool
@@ -22,15 +19,10 @@ class la_ui_monetarily_eligible(Variable):
     reference = (
         "https://www.legis.la.gov/Legis/LawPrint.aspx?d=83605",
         "https://www.legis.la.gov/Legis/LawPrint.aspx?d=83614",
+        "https://www.legis.la.gov/Legis/LawPrint.aspx?d=83615",
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.la.lwc.unemployment_insurance
-        bpw = person("la_ui_base_period_wages", period)
-        hqw = person("la_ui_high_quarter_wages", period)
-        wage_record_fits = ui_wage_record_fits(bpw, hqw)
-        return (
-            wage_record_fits
-            & (bpw >= p.eligibility.min_base_period_wages)
-            & (bpw >= p.eligibility.high_quarter_wage_multiplier * hqw)
-        )
+        meets_base_period_test = person("la_ui_meets_base_period_test", period)
+        meets_requalifying_test = person("la_ui_meets_requalifying_test", period)
+        return meets_base_period_test & meets_requalifying_test

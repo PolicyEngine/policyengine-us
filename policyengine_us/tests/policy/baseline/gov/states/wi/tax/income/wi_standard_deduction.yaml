@@ -132,7 +132,7 @@
   output:
     wi_standard_deduction: 12_187
 
-- name: WI 2026 surviving spouse shares the joint deduction
+- name: WI 2026 qualifying surviving spouse uses the head-of-household table column
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -140,13 +140,31 @@
     filing_status: SURVIVING_SPOUSE
     wi_agi: 30_000
   output:
-    wi_standard_deduction: 25_601
+    # The $30,000 row midpoint is $30,250. The head-of-household formula is
+    # $18,030 - ($30,250 - $20,120) * 22.515% = $15,749.2305, rounded to $15,749.
+    wi_standard_deduction: 15_749
 
-- name: WI 2026 head uses the single table amount above the crossover
+- name: WI 2024 qualifying surviving spouse gets the head-of-household maximum
+  period: 2024
+  input:
+    state_code: WI
+    filing_status: SURVIVING_SPOUSE
+    wi_agi: 10_000
+  output:
+    # 2024 Form 1 instructions, PDF pages 13 and 35.
+    wi_standard_deduction: 17_090
+
+- name: WI 2026 head of household and qualifying surviving spouse use the single table column above the crossover
   period: 2026
   absolute_error_margin: 0.01
-  input: {state_code: WI, filing_status: HEAD_OF_HOUSEHOLD, wi_agi: 60_000}
-  output: {wi_standard_deduction: 9_144}
+  input:
+    state_code: [WI, WI]
+    filing_status: [HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+    wi_agi: [60_000, 60_000]
+  output:
+    # The $60,000 row midpoint is $60,250. Above the crossover, the single
+    # formula is $13,960 - ($60,250 - $20,120) * 12% = $9,144.40, rounded to $9,144.
+    wi_standard_deduction: [9_144, 9_144]
 
 # 2026 Form 1 instructions, p. 35. The midpoint is $58,750, below the
 # $58,827 crossover even though the filer's income is above it.

@@ -16,11 +16,21 @@ import platform
 import re
 import subprocess
 import sys
+import tarfile
 import tomllib
 from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# PyPI limits the project's total size, so the source archive holds only what
+# the package needs. Readers get the rest from the repository.
+SDIST_LEAVES_OUT = (
+    "docs",
+    "docs-quarto",
+    "policyengine_us/tests",
+    "source_conflicts",
+)
 
 
 def prepare_candidate(root: Path, kind: str) -> None:
@@ -115,6 +125,15 @@ def wheel_identity(
     }
 
 
+def check_sdist(path: Path) -> None:
+    """Reject a source archive that holds a folder it must leave out."""
+    with tarfile.open(path) as sdist:
+        names = [name.partition("/")[2] for name in sdist.getnames()]
+    for folder in SDIST_LEAVES_OUT:
+        if any(name == folder or name.startswith(f"{folder}/") for name in names):
+            raise ValueError(f"The source archive must leave out {folder}")
+
+
 def write_build_receipt(root: Path = ROOT) -> Path:
     """Fail if tests changed package inputs, then retain only public build facts."""
     subprocess.run(
@@ -134,6 +153,10 @@ def write_build_receipt(root: Path = ROOT) -> Path:
     wheels = sorted((root / "dist").glob("*.whl"))
     if len(wheels) != 1:
         raise ValueError("Expected exactly one freshly built release wheel")
+    sdists = sorted((root / "dist").glob("*.tar.gz"))
+    if len(sdists) != 1:
+        raise ValueError("Expected exactly one freshly built source archive")
+    check_sdist(sdists[0])
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "policyengine_us", ":!policyengine_us/tests/"],
         cwd=root,

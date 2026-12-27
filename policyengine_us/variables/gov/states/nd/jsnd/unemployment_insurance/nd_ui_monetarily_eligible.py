@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
+from policyengine_us.variables.gov.states.nd.jsnd.unemployment_insurance._unbounded_weekly_amount import (
+    nd_ui_unbounded_weekly_amount,
+)
 
 
 class nd_ui_monetarily_eligible(Variable):
@@ -18,17 +25,15 @@ class nd_ui_monetarily_eligible(Variable):
         high_quarter = person("nd_ui_high_quarter_wages", period)
         quarters = person("nd_ui_quarters_with_wages", period)
         wba = person("nd_ui_weekly_benefit_amount", period)
-        raw_wba = np.floor(
-            (
-                high_quarter
-                + person("nd_ui_second_high_quarter_wages", period)
-                + person("nd_ui_third_high_quarter_wages", period) / 2
-            )
-            / p.wba.divisor
+        raw_wba = nd_ui_unbounded_weekly_amount(person, period, p.wba.divisor)
+        meets_multiplier = reaches_multiple(
+            whole_cents(base_wages),
+            p.eligibility.high_quarter_multiplier,
+            whole_cents(high_quarter),
         )
         return (
             (quarters >= p.eligibility.quarters)
-            & (base_wages >= p.eligibility.high_quarter_multiplier * high_quarter)
+            & meets_multiplier
             & (raw_wba >= p.wba.min_amount)
             & (wba > 0)
         )

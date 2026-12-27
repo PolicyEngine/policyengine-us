@@ -20,7 +20,7 @@ class capped_cdcc(Variable):
             return cdcc
         # follow Credit Limit Worksheet in 2022 Form 2441 instructions:
         itaxbc = tax_unit("income_tax_before_credits", period)  # WS Line1
-        # Excess Advance PTC Repayment (Form 8962) assumed zero in above line
+        # The line above includes any Excess Advance PTC Repayment (Form 8962)
         offset = tax_unit("foreign_tax_credit", period)
         # Partner Additional Reporting Year Tax (Form 8978) assumed zero above
         cap = max_(itaxbc - offset, 0)  # WS Line 2

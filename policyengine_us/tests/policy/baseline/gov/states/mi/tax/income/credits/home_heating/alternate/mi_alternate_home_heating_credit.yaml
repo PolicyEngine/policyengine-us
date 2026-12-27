@@ -39,3 +39,28 @@
     mi_alternate_home_heating_credit_eligible: true
   output: # (3,765 - 1,000 * 0.11) * 0.7 = 3,655 * 0.7 = 2,558.50
     mi_alternate_home_heating_credit: 2_558.5
+
+- name: alternate heating credit 2025, resources at the cap for one exemption
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 1
+    mi_household_resources: 18_592
+    heat_expense_included_in_rent: false
+    heating_expenses: 3_765
+  output:
+    # (3,765 - 18,592 * 0.11) * 0.7 = 1,203.916
+    mi_alternate_home_heating_credit: 1_203.916
+    # Resources exceed the $17,243 standard ceiling. Apply the 60% funding factor.
+    mi_home_heating_credit: 722.3496
+
+- name: alternate heating credit 2025, resources at the cap for four exemptions
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 4
+    mi_household_resources: 34_227
+    heat_expense_included_in_rent: false
+    heating_expenses: 3_765
+  output: # (3,765 - 34,227 * 0.11) * 0.7 = 0.03 * 0.7
+    mi_alternate_home_heating_credit: 0.021

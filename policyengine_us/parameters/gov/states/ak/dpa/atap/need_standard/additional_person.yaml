@@ -1,4 +1,4 @@
-description: Alaska provides this amount for each person beyond size 8 under the Alaska Temporary Assistance Program.
+description: Alaska adds this amount for each person above the largest family size in the Alaska Temporary Assistance Program need standard table.
 
 # Note: Values from 2017-2022 are estimated by applying SSI COLA percentages
 # backwards from 2023 authoritative values. No official documentation exists
@@ -22,5 +22,5 @@ metadata:
   reference:
     - title: 7 AAC 45.520(a)(1) - Qualifying standards
       href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.520&secEnd=7.45.520
-    - title: Temporary Assistance Need and Maximum Payment Standards
+    - title: "Temporary Assistance Need and Maximum Payment Standards #page 1-2"
       href: http://dpaweb.hss.state.ak.us/POLICY/PDF/TA-Standards.pdf#page=1

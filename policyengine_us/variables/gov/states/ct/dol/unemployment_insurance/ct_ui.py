@@ -2,12 +2,13 @@ from policyengine_us.model_api import *
 
 
 class ct_ui(Variable):
-    """Annual Connecticut Unemployment Insurance benefit. Implements monetary
-    eligibility (Conn. Gen. Stat. § 31-235(a)(3)), the total unemployment
-    benefit rate with its minimum and maximum (§ 31-231a), the dependency
-    allowance (§ 31-234), total and partial weekly benefits (§§ 31-228,
-    31-229), the benefit year (§ 31-230(a)) and the maximum benefit amount
-    (§ 31-231b).
+    documentation = """
+    Annual Connecticut Unemployment Insurance benefit. Implements monetary
+    eligibility (Conn. Gen. Stat. § 31-235(a)(3)), the wage test for a later
+    benefit year (§ 31-236(a)(8)), the total unemployment benefit rate with its
+    minimum and maximum (§ 31-231a), the dependency allowance (§ 31-234), total
+    and partial weekly benefits (§§ 31-228, 31-229), the benefit year
+    (§ 31-230(a)) and the maximum benefit amount (§ 31-231b).
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, with constant weekly earnings, starting from the
@@ -55,39 +56,193 @@ class ct_ui(Variable):
     effective on or after October 1, 2023"); the model's maximum is $703 in
     a 2023 run and $721 in a separate 2024 run.
 
+    Later benefit years. A claimant is ineligible if, "having received benefits
+    in a prior benefit year, the individual has not again become employed and
+    been paid wages since the commencement of said prior benefit year in an
+    amount equal to the greater of three hundred dollars or five times the
+    individual's weekly benefit rate by an employer subject to the provisions
+    of this chapter or by an employer subject to the provisions of any other
+    state or federal unemployment compensation law" (§ 31-236(a)(8)). Enter
+    that history in unemployment_insurance_received_in_prior_benefit_year and
+    unemployment_insurance_insured_wages_since_prior_benefit_year. The defaults
+    describe a first claim. Where those inputs' own notes differ from these,
+    follow these for Connecticut. A claimant marked as paid whose wages are
+    left at zero gets no benefits and no dependency allowance.
+    - Which earlier year: the last one in which Connecticut paid benefits,
+      however long ago and even if only one partial payment. That includes a
+      combined-wage claim that Connecticut paid (20 C.F.R. § 616.8(a)) and, as
+      the model reads 5 U.S.C. §§ 8502(b) and 8521(b), benefits based on
+      federal civilian or military service. If the most recent year paid
+      nothing but an older one did, look past it: mark
+      unemployment_insurance_received_in_prior_benefit_year true and count
+      wages from the start of the year that paid. The statute says only "a
+      prior benefit year"; abstracts of Board of Review decisions use the last
+      year that paid.
+    - Not settled about that year: whether a year counts if another state paid
+      the benefits, or if they were later repaid. Leaving out another state's
+      year is the model's choice. For a repaid year, the model follows what is
+      marked.
+    - Amount: the larger of $300 and five times the new benefit year's rate
+      (ct_ui_weekly_benefit_amount). The $300 is larger when the rate is below
+      $60. Neither the statute nor the regulation (Regs., Conn. State Agencies
+      § 31-236-55) says which year's rate to use. CT DOL's benefits guide uses
+      "the weekly benefit rate calculated for your second benefit year", and
+      abstracts of Board of Review decisions agree. The dependency allowance is
+      not part of the rate (§ 31-234).
+      unemployment_insurance_prior_weekly_benefit_amount is not used. If the
+      state corrects the wages behind the new rate, enter the corrected ones.
+      The law does not say which rate then applies, so that is the model's
+      choice.
+    - First day: that year normally began on the Sunday of the week its claim
+      was filed (§ 31-230(a)). The regulations set another date for some
+      claims, such as one backdated for good cause (Regs., Conn. State Agencies
+      § 31-222-13(c)). If the state set another date, use that one.
+    - Wages to count: pay for work done since that year began that was also
+      paid since then, in a job covered by the unemployment insurance law of
+      Connecticut, any other state or the federal government. CT DOL's guide
+      names only "federal or Connecticut" law, but the statute includes other
+      states'. Include wages that are also part of the new base period, tips
+      reported to the employer (§ 31-222(b)(2)(E)) and, except for farm or
+      domestic work, the cash value of noncash pay (§ 31-222(b)(1)). Wages are
+      "all remuneration for employment" (§ 31-232b(b)), which the model reads
+      to include a bonus for that work.
+    - A job that never stopped: the statute asks that the claimant "again
+      become employed", and no decision was found on a job held without a break
+      since before that year began. Leaving out its pay is the model's choice.
+      Do count a job that started after that year began, part-time work while
+      drawing benefits included. The statute does not ask for a different
+      employer, so also count a return to a former one after the job had ended.
+      This rule replaces the wages input's own instruction to include part-time
+      wages earned while drawing benefits.
+    - Wages to leave out: pay for work done before that year began, even if it
+      was paid later; self-employment income; and work that no state or federal
+      unemployment insurance law covers, because wages here are pay for
+      "employment". Connecticut's law does not cover, for example, work for
+      one's own child or spouse (§ 31-222(a)(5)) or, as abstracts of Board of
+      Review decisions say, National Guard duty. Workers' compensation is not
+      wages (239 Conn. 233, as the statute's annotations summarize it). Nor is
+      a payment without a real hiring: in 1958 a court refused to count $150
+      that a claimant's spouse had paid for covering the spouse's practice
+      (21 Conn. Supp. 144).
+    - Severance, and vacation pay paid out when a job ends: leave them out.
+      Section 31-222(b)(1) counts "dismissal payments" in "total wages", but
+      § 31-232b(b), which defines wages for this test, does not name them. In
+      1966 the state supreme court refused both kinds of pay to a claimant who
+      was laid off just before the earlier year began and had not worked since
+      (153 Conn. 691, on an earlier text of this test). Severance failed
+      because wages end when employment does, and vacation pay because it makes
+      up for lost wages. "Dismissal payments" joined "total wages" later, in
+      1993, but abstracts of Board of Review decisions from 1998 and 2007, both
+      affirmed on appeal, still refuse severance. Applying all this to a job
+      that began after the earlier year did is the model's choice.
+    - Back pay for time not worked: not settled by the statute. Abstracts of
+      Board of Review decisions differ; the later ones do not count it for a
+      claimant who never went back to work. Leaving it out for that claimant is
+      the model's choice. For one who did go back, the model counts whatever is
+      entered.
+    - Not settled: vacation, holiday or sick pay during a new job; railroad
+      pay, which § 31-222(a)(5)(C) disregards "in computing benefits"; and
+      payments that § 31-222(b)(2) leaves out of the wages that employers pay
+      contributions on, such as employer-plan payments for sickness, medical
+      costs, retirement or death. That list is not written for this test. The
+      model counts whatever is entered. Do not stop counting at the taxable
+      wage base.
+    - Federal civilian and military work: the model reads "federal unemployment
+      compensation law" to include it, whatever the new claim is based on. No
+      decision was found on full-time military service. For qualifying military
+      service, enter the pay and allowances in the federal schedule that
+      5 U.S.C. § 8521(a)(2) describes, not actual pay or basic pay alone. Use
+      the pay grade at the latest discharge or release, and the schedule that
+      applied when the first claim for the new benefit year was filed.
+    - Work after the new claim is filed: count it. The statute gives a start
+      and no end, so that is the model's choice. In 1959 a court upheld
+      benefits for a claimant who did the work after filing, though no one
+      argued that it came too late (21 Conn. Supp. 203). Abstracts of several
+      Board of Review decisions ask about wages paid before filing, but we
+      found none that decides whether later pay is too late. If later work is
+      what meets the test, count in weeks_unemployed only the weeks after that.
+      Whether earlier weeks become payable is not settled; leaving them out is
+      the model's choice.
+    - An otherwise valid claim that fails this test still starts a benefit
+      year by the terms of § 31-230(a), which does not list this test. Whether
+      the state treats it that way is not settled. Failing this test does not
+      change ct_ui_weekly_benefit_amount.
+    - The claim-history inputs carry over: a later year without its own values
+      keeps the last ones entered, in the same dollars. For a claim that
+      continues past January 1, keep describing the same earlier benefit year,
+      and do not mark the claim's own benefit year as an earlier one. If more
+      wages have been paid, enter one new total: all the wages to count since
+      the earlier year began. Enter the claim's original
+      ct_ui_high_quarter_wages, ct_ui_second_high_quarter_wages and
+      ct_ui_base_period_wages again, all three: unlike the claim history, they
+      grow with incomes when carried over, which can raise the weekly benefit
+      amount and so this test. Also enter the new year's own weeks_unemployed,
+      which otherwise keeps the last number entered, and
+      ct_ui_gross_weekly_earnings, which grows with incomes when carried over,
+      so enter it even if it has not changed.
+    - For a different claim, enter that claim's own history. If the claim you
+      described before it paid benefits, that claim's benefit year is now the
+      earlier one. Enter every history input again, with false or zero for one
+      that does not apply: each keeps the last value entered. Set the history
+      inputs to false and zero only if Connecticut paid no benefits in any
+      earlier year.
+
+    Claims that run past January 1. The model works out each calendar year on
+    its own. It gives a new maximum benefit amount, whatever the claim has
+    already used, and applies the minimum and maximum rates of the new
+    January 1. A claim keeps the rate of its own benefit year (§ 31-228), so
+    the model gets some claims wrong.
+    - Minimum: take claims that meet every other rule. One that began in 2026
+      with base-period wages of $1,760.00 to $1,799.99 is wrongly refused in
+      2027, and one at the $44 rate that still qualifies is paid at $45. The
+      model also wrongly refuses a 2025 claim with $1,680.00 to $1,759.99 in
+      2026, a 2024 claim with $1,600.00 to $1,679.99 in 2025, and a 2023
+      claim with $600.00 to $1,599.99 in 2024. This cannot change the test for
+      a later benefit year, because five times any of these minimums is below
+      $300.
+    - Maximum: an October increase moves five times the maximum rate as well.
+      Take a claimant whose uncapped rate is $721 or more. A claim that began
+      in October to December 2023 is tested in 2023 against 5 x $703 = $3,515,
+      not 5 x $721 = $3,605. One that began before that October, at the $703
+      maximum, is tested in 2024 against $3,605, not $3,515. For an uncapped
+      rate of $704 to $720, read five times that rate in place of $3,605. So
+      wages of $3,515.00 to $3,604.99 since the earlier year began can give the
+      wrong answer. So can $3,425.00 to $3,514.99 around October 2022 and
+      $3,335.00 to $3,424.99 around October 2021. The maximum cannot rise again
+      before October 2028.
+
     Not modeled: a claim whose benefit year spans two calendar years (no
-    balance or prior payments carry across January 1, and each period uses
-    the rates in force on its January 1); the 53rd week that § 31-230(a) adds
-    when a benefit year would otherwise end before the end of the third
-    complete calendar quarter after the one it began in; the alternative base
-    period (§ 31-230(b)) and the base period for claimants receiving workers'
+    balance or prior payments carry across January 1, and each period uses the
+    rates in force on its January 1); the 53rd week that § 31-230(a) adds when
+    a benefit year would otherwise end before the end of the third complete
+    calendar quarter after the one it began in; the alternative base period
+    (§ 31-230(b)) and the base period for claimants receiving workers'
     compensation or on sick or disability leave (§ 31-230(a)); interstate
     claims: the model treats a Connecticut resident as a Connecticut claimant
     and gives no Connecticut benefit to a nonresident whose service was
     localized in Connecticut (§ 31-222(a)(2)), and combined wage claims
     (§ 31-255) are not modeled; the $15 minimum rate that applies while the
     federal government pays a fully federally funded supplement
-    (§ 31-231a(a)(2)-(3), (b)(2)-(3)) and other emergency (COVID-era)
-    waivers; the regulation's NCCI codes that identify construction workers
+    (§ 31-231a(a)(2)-(3), (b)(2)-(3)) and other emergency (COVID-era) waivers;
+    the regulation's NCCI codes that identify construction workers
     (§ 31-231a(c); ct_ui_construction_worker is an input); non-monetary
     eligibility (able, available and work search, registration, reemployment
-    services, § 31-235(a)(1), (2) and (4)); the § 31-235 rule for
-    involuntarily retired claimants aged 62 or older; disqualifications
-    (§ 31-236); requalification for a second benefit year; offsets for
-    pensions, severance and other deductible payments; the § 31-229
-    exclusion of services performed in lieu of delinquent municipal taxes;
-    mid-year changes in dependents and a spouse living apart from the
-    claimant; the dependency allowance approximations listed in
+    services, § 31-235(a)(1), (2) and (4)); the § 31-235 rule for involuntarily
+    retired claimants aged 62 or older; the other disqualifications of
+    § 31-236; offsets for pensions, severance and other deductible payments;
+    the § 31-229 exclusion of services performed in lieu of delinquent
+    municipal taxes; mid-year changes in dependents and a spouse living apart
+    from the claimant; the dependency allowance approximations listed in
     ct_ui_dependent_allowance; Extended Benefits and other extensions
     (§§ 31-232b to 31-232k); training extensions; and Shared Work.
 
     Microsimulation limitation: the wage and earnings inputs
     (ct_ui_high_quarter_wages, ct_ui_second_high_quarter_wages,
     ct_ui_base_period_wages, ct_ui_gross_weekly_earnings and
-    ct_ui_construction_worker) default to 0 or false and are not imputed in
-    the national dataset, so the program is inert in dataset runs and
-    produces nonzero benefits only when those inputs are supplied through the
-    household calculator.
+    ct_ui_construction_worker) and the two claim-history inputs above default
+    to 0 or false and are not imputed in the national dataset, so the program
+    is inert in dataset runs and produces nonzero benefits only when those
+    inputs are supplied through the household calculator.
     """
 
     value_type = float
@@ -100,7 +255,29 @@ class ct_ui(Variable):
         "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231b",
         "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-230",
         "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-229",
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-228",
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231a",
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234",
+        # The test for a later benefit year, and the wages it counts
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-236",
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-232b",
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-222",
+        "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_31Subtitle_31-236Section_31-236-55",
+        "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_31Subtitle_31-222Section_31-222-13",
+        # Abstracts of Board of Review decisions
+        "https://ctdoladlib.ct.gov/",
+        # 153 Conn. 691, 21 Conn. Supp. 144 and 21 Conn. Supp. 203
+        "https://law.justia.com/cases/connecticut/supreme-court/1966/153-conn-691-2.html",
+        "https://www.courtlistener.com/opinion/3358537/",
+        "https://www.courtlistener.com/opinion/3349620/",
+        "https://www.law.cornell.edu/cfr/text/20/616.8",
+        "https://www.law.cornell.edu/uscode/text/5/8502",
+        "https://www.law.cornell.edu/uscode/text/5/8521",
+        # The other sections of chapter 567 named above
+        "https://www.cga.ct.gov/current/pub/chap_567.htm",
+        # Connecticut's benefits guide and its 2023 maximum rate notice
         "https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut",
+        "https://portal.ct.gov/dol/communications/press-room/2023/ct-dept-of-labor-unemployment-benefit-maximum-rate-goes-up",
         "https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=26",
     )
 

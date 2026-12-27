@@ -71,6 +71,15 @@ BASE_MODE_PARAMETERS = _base_mode_parameters()
 BASE_MODE_IDS = [parameter.name for parameter in BASE_MODE_PARAMETERS]
 
 NYC_THRESHOLDS = "gov.local.ny.nyc.tax.income.credits.income_tax_elimination"
+ROTH_IRA_START = (
+    "gov.irs.gross_income.retirement_contributions.roth_ira.phase_out.start"
+)
+ROTH_IRA_BASES = {
+    "SINGLE": 95_000,
+    "HEAD_OF_HOUSEHOLD": 95_000,
+    "JOINT": 150_000,
+    "SURVIVING_SPOUSE": 150_000,
+}
 ME_STFC_START = "gov.states.me.tax.income.credits.fairness.sales_tax.reduction.start"
 UT_TAXPAYER = "gov.states.ut.tax.income.credits.taxpayer"
 UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
@@ -78,6 +87,17 @@ UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
 # household amounts; separate filers have single filing status ((1)(d)(ii)).
 UT_INDEXED_STATUSES = ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD")
 MT_TUITION = "gov.states.mt.tax.income.subtractions.tuition"
+NY_ITEMIZED_PHASE_OUT = "gov.states.ny.tax.income.deductions.itemized.phase_out"
+NY_ITEMIZED_START = f"{NY_ITEMIZED_PHASE_OUT}.start"
+NY_ITEMIZED_INDEX = f"{NY_ITEMIZED_PHASE_OUT}.cpi"
+EITC_PHASE_OUT = "gov.irs.credits.eitc.phase_out"
+# Washington's copy of the federal amounts.
+WA_EITC_PHASE_OUT = (
+    "gov.states.wa.tax.income.credits.working_families_tax_credit"
+    ".federal_eitc.phase_out"
+)
+EITC_INVESTMENT_LIMIT = f"{EITC_PHASE_OUT}.max_investment_income"
+WA_INVESTMENT_LIMIT = f"{WA_EITC_PHASE_OUT}.max_investment_income"
 ME_STFC_STATUSES = (
     "SINGLE",
     "SEPARATE",
@@ -97,9 +117,18 @@ def test_base_mode_covers_the_statutory_amounts():
         "gov.irs.credits.ctc.refundable.individual_max",
         "gov.irs.deductions.standard.dependent.amount",
         "gov.irs.deductions.standard.dependent.additional_earned_income",
+        *(
+            f"gov.irs.deductions.standard.aged_or_blind.amount.{status}"
+            for status in ME_STFC_STATUSES
+        ),
+        "gov.irs.deductions.qbi.deduction_floor.amount[1].threshold",
+        "gov.irs.deductions.qbi.deduction_floor.amount[1].amount",
+        EITC_INVESTMENT_LIMIT,
+        WA_INVESTMENT_LIMIT,
         "gov.irs.ald.educator_expense.cap",
         "gov.irs.gross_income.health_savings_account_contributions.limit.self_only",
         "gov.irs.gross_income.health_savings_account_contributions.limit.family",
+        *(f"{ROTH_IRA_START}.{status}" for status in ROTH_IRA_BASES),
         "gov.states.or.tax.income.credits.ctc.amount",
         "gov.states.or.tax.income.credits.ctc.reduction.start",
         "gov.states.az.tax.income.deductions.standard.amount.SINGLE",
@@ -110,6 +139,7 @@ def test_base_mode_covers_the_statutory_amounts():
         *(f"{UT_THRESHOLD}.{status}" for status in UT_INDEXED_STATUSES),
         f"{MT_TUITION}.cap",
         f"{MT_TUITION}.joint_cap",
+        *(f"{NY_ITEMIZED_START}.{status}" for status in ME_STFC_STATUSES),
         *(
             "gov.irs.deductions.itemized.medical.long_term_care_premium_limit"
             f"[{bracket}].amount"
@@ -356,6 +386,33 @@ STATUTE = {
         "downwards",
         50,
     ),
+    # 63(f) $750 for unmarried filers and $600 for others, base year 1987,
+    # increases rounded to the next lowest $50.
+    **{
+        f"gov.irs.deductions.standard.aged_or_blind.amount.{status}": Statute(
+            "26 U.S.C. 63(f)", IRS_C_CPI_U, amount, 1988, True, "downwards", 50
+        )
+        for amount, statuses in (
+            (750, ("SINGLE", "HEAD_OF_HOUSEHOLD")),
+            (600, ("JOINT", "SEPARATE", "SURVIVING_SPOUSE")),
+        )
+        for status in statuses
+    },
+    # 199A(i) $1,000 income test and $400 deduction, base year 2025, nearest $5.
+    "gov.irs.deductions.qbi.deduction_floor.amount[1].threshold": Statute(
+        "26 U.S.C. 199A(i)", IRS_UPRATING, 1_000, 2026, True, "nearest", 5
+    ),
+    "gov.irs.deductions.qbi.deduction_floor.amount[1].amount": Statute(
+        "26 U.S.C. 199A(i)", IRS_UPRATING, 400, 2026, True, "nearest", 5
+    ),
+    # 32(i)(1) $10,000 for 2021, whose index value covers calendar year 2020;
+    # 32(j)(2)(B) next lowest $50. Washington copies the federal limit.
+    **{
+        name: Statute(
+            "26 U.S.C. 32(i)(1), (j)", IRS_UPRATING, 10_000, 2021, True, "downwards", 50
+        )
+        for name in (EITC_INVESTMENT_LIMIT, WA_INVESTMENT_LIMIT)
+    },
     # 62(a)(2)(D) $250; 62(d)(3) base year 2014, nearest $50.
     "gov.irs.ald.educator_expense.cap": Statute(
         "26 U.S.C. 62(a)(2)(D), (d)(3)",
@@ -366,6 +423,21 @@ STATUTE = {
         "nearest",
         50,
     ),
+    # 408A(c)(3)(B)(ii) $95,000 and $150,000; (D) base year 2005, nearest
+    # $1,000. The IRS gives heads of household the lower range and surviving
+    # spouses the joint one.
+    **{
+        f"{ROTH_IRA_START}.{status}": Statute(
+            "26 U.S.C. 408A(c)(3)(B)(ii), (D)",
+            IRS_C_CPI_U,
+            base,
+            2006,
+            True,
+            "nearest",
+            1_000,
+        )
+        for status, base in ROTH_IRA_BASES.items()
+    },
     # 223(b)(2) $2,250 and $4,500; 223(g)(1) base year 1997 on 12 months
     # ending March 31; 223(g)(2) nearest $50.
     "gov.irs.gross_income.health_savings_account_contributions.limit.self_only": (
@@ -479,6 +551,36 @@ STATUTE = {
         "nearest",
         100,
     ),
+    # NY Tax Law 615(a) retains pre-TCJA 26 U.S.C. 68(b): 2013 base amounts
+    # ($250k single, $275k HoH, $300k joint/surviving spouse) indexed by the
+    # 68(b)(2) CPI ratio (floor 1.0), rounded down to the next $50; separate
+    # is half of the adjusted joint threshold (nearest $25 clears float error).
+    **{
+        f"{NY_ITEMIZED_START}.{status}": Statute(
+            "NY Tax Law 615(a); pre-TCJA 26 U.S.C. 68(b)",
+            NY_ITEMIZED_INDEX,
+            base,
+            2013,
+            True,
+            "downwards",
+            50,
+        )
+        for status, base in [
+            ("SINGLE", 250_000),
+            ("HEAD_OF_HOUSEHOLD", 275_000),
+            ("JOINT", 300_000),
+            ("SURVIVING_SPOUSE", 300_000),
+        ]
+    },
+    f"{NY_ITEMIZED_START}.SEPARATE": Statute(
+        "NY Tax Law 615(a); pre-TCJA 26 U.S.C. 68(b)(1)(D)",
+        f"{NY_ITEMIZED_START}.JOINT",
+        None,
+        2026,
+        False,
+        "nearest",
+        25,
+    ),
 }
 # NY Tax Law 1310(h)(1)(B)(iii): each 2025 amount times one plus the
 # percentage by which the CPI for the preceding year exceeds the 2024 CPI; no
@@ -570,6 +672,85 @@ def test_projections_follow_the_statute_table(parameter):
             assert value == pytest.approx(expected, rel=1e-12), year
         else:
             assert value == expected, (year, value, expected)
+
+
+@pytest.mark.parametrize(
+    "name, first",
+    [
+        ("gov.irs.deductions.standard.aged_or_blind.amount.SINGLE", 2018),
+        ("gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD", 2018),
+        # From 2019: the 2018 departure is in the back-tests below.
+        ("gov.irs.deductions.standard.aged_or_blind.amount.JOINT", 2019),
+        ("gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE", 2019),
+        ("gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE", 2019),
+        ("gov.irs.deductions.qbi.deduction_floor.amount[1].threshold", 2026),
+        # From 2023: the 2022 departure is in the back-tests below.
+        (EITC_INVESTMENT_LIMIT, 2023),
+        (WA_INVESTMENT_LIMIT, 2023),
+    ],
+)
+def test_statute_table_gives_the_published_amounts_through_2027(name, first):
+    """The back-tests below skip 2027, whose window lacks October 2025. These
+    amounts match the IRS's in 2027 too, on the index the projections use. The
+    $400 in 199A(i) is left out: the formula gives $410 for 2027, and the IRS
+    published $415."""
+    statute, parameter = STATUTE[name], get_parameter(PARAMETERS, name)
+    for year in range(first, 2028):
+        published = parameter(f"{year}-01-01")
+        assert _statutory_value(statute, statute.base, year) == published, year
+
+
+# Amounts that grow from the IRS's 2027 amount instead of the statute's base:
+# 26 U.S.C. 32(b)(2) and (j)(1)(B)(i)-(ii), and 55(b)(1)(A) and (d)(3).
+# Each row gives the base amount, the base period on gov.irs.indexing.c_cpi_u
+# and the rounding interval ("nearest"). The model's index is about 0.2% below
+# the one the IRS's 2027 amounts imply, so projecting from these bases would
+# put 2028 below the growth of the IRS's 2027 amount: $50 below for the EITC
+# start with children and $600 for the AMT threshold. These round to the
+# nearest $10 or $100, so growing the published amount loses at most half an
+# interval. Amounts rounded down to $50 lose up to a whole one, so those
+# project from the base.
+GROWN_FROM_PUBLISHED = {
+    **{
+        f"{phase_out}.{name}[{bracket}].amount": (base, period, 10)
+        for phase_out in (EITC_PHASE_OUT, WA_EITC_PHASE_OUT)
+        for name, bracket, base, period in (
+            ("start", 0, 5_280, 1996),
+            ("start", 1, 11_610, 1996),
+            ("start", 2, 11_610, 1996),
+            ("start", 3, 11_610, 1996),
+            ("joint_bonus", 0, 5_000, 2009),
+            ("joint_bonus", 1, 5_000, 2009),
+        )
+    },
+    "gov.irs.income.amt.brackets[1].threshold": (175_000, 2012, 100),
+}
+
+
+@pytest.mark.parametrize("name", GROWN_FROM_PUBLISHED)
+def test_growth_from_2027_differs_from_the_base_only_by_the_2027_gap(name):
+    """For each year to 2100, compare growth from the IRS's 2027 amount with
+    the projection from the statute's base. Scaling the base projection by the
+    2027 gap gives the parameter's amount to within half a rounding interval,
+    so no other error builds up over time."""
+    base, period, interval = GROWN_FROM_PUBLISHED[name]
+    parameter = get_parameter(PARAMETERS, name)
+    index = get_parameter(PARAMETERS, IRS_C_CPI_U)
+
+    def formula(year):
+        return base * index(f"{year}-01-01") / index(f"{period}-01-01")
+
+    # The base amounts give the IRS's 2015 to 2017 amounts. A joint bonus is
+    # the difference of two rounded amounts, so it can be an interval off.
+    for year in range(2015, 2018):
+        assert abs(parameter(f"{year}-01-01") - formula(year)) <= interval, year
+    published = parameter("2027-01-01")
+    gap = published / formula(2027)
+    assert 1 < gap < 1.004
+    assert _last_stated_year(parameter) == 2027
+    for year in range(2028, LAST_YEAR + 1):
+        difference = parameter(f"{year}-01-01") - formula(year) * gap
+        assert abs(difference) <= interval / 2 + 1e-6, year
 
 
 def test_joint_standard_deduction_is_twice_the_single_amount_in_every_year():
@@ -739,6 +920,42 @@ BACK_TESTS = [
         50,
         _down,
         {},
+    ),
+    # 63(f): $750 for unmarried filers and $600 for others, from 1987.
+    (
+        "additional standard deduction, unmarried",
+        PARAMETERS.gov.irs.deductions.standard.aged_or_blind.amount.SINGLE,
+        750,
+        1987,
+        2018,
+        2027,
+        50,
+        _down,
+        {},
+    ),
+    (
+        "additional standard deduction, married",
+        PARAMETERS.gov.irs.deductions.standard.aged_or_blind.amount.JOINT,
+        600,
+        1987,
+        2018,
+        2027,
+        50,
+        _down,
+        # The formula's 2018 increase, $699.76, is just short of $700.
+        {2018: (1_300, 1_250)},
+    ),
+    # 32(i)(1) and (j)(1)(B)(iii): $10,000 for 2021, from calendar year 2020.
+    (
+        "EITC investment income limit",
+        PARAMETERS.gov.irs.credits.eitc.phase_out.max_investment_income,
+        10_000,
+        2020,
+        2021,
+        2027,
+        50,
+        _down,
+        {2022: (10_300, 10_250)},
     ),
     # 62(d)(3): $250 from 2014, to the nearest $50.
     (

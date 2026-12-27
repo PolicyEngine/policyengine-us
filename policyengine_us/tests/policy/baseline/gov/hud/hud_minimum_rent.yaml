@@ -1,7 +1,7 @@
-- name: Everybody gets a min of $25 minimum rent
+- name: The $25 minimum rent is monthly, $300 a year.
   period: 2023
   input:
     in_la: true
   output:
-    hud_minimum_rent: 25
-
+    # 24 CFR 5.630(a): "no less than a minimum monthly rent".
+    hud_minimum_rent: 25 * 12

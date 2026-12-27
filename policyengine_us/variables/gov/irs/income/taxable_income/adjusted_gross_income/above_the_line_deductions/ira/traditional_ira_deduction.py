@@ -22,6 +22,8 @@ class traditional_ira_deduction(Variable):
     )
 
     def formula(person, period, parameters):
+        if not above_the_line(parameters, period, ["traditional_ira_deduction"]):
+            return 0
         compensation = person("ira_compensation", period)
         filer = person("is_tax_unit_head_or_spouse", period)
         joint = person.tax_unit("tax_unit_is_joint", period)

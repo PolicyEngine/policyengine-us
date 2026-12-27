@@ -2,25 +2,31 @@ from policyengine_us.model_api import *
 
 
 class wv_ui_weekly_bonus_paid(Variable):
-    """Bonuses paid to the claimant in a claimed week by any source except
+    documentation = """
+    Bonuses paid to the claimant in a claimed week by any source except
     accepted part-time employment, whatever week they are payable for. W. Va.
-    Code §21A-6-11 deducts "that part of wages from any source payable or
-    bonus paid to him with respect to such week which is in excess of $60",
-    and the benefit table's note (b) pays a totally unemployed claimant who
-    "is paid a bonus in any benefit week" under §21A-6-11, so the model
-    deducts each bonus once, in the week it is paid. For the §21A-1A-27(2)
-    test, which turns on wages "payable" rather than "whether the claimant
-    has, in fact, been paid" (Myers v. Outdoor Express, W. Va. 2015), enter
-    bonuses payable for the week in wv_ui_weekly_bonus_payable. Examples: an
-    employer's $100 weekly incentive paid one week in arrears is paid in, and
-    payable for, every representative week, so enter $100 here and $100 in
-    wv_ui_weekly_bonus_payable; a one-time bonus paid in the week for earlier
-    weeks goes here only. Bonuses from an accepted part-time job go in
-    wv_ui_accepted_part_time_bonus_paid. Stored at the annual definition
-    period but holds a single WEEKLY figure, assumed the same in every
-    claimed week. PolicyEngine cannot derive bonus payments during a claim
-    from annual data, so this is a direct input; populate it through test
-    fixtures or the household calculator. It defaults to zero.
+    Code § 21A-6-11 deducts "that part of wages from any source payable or
+    bonus paid to him with respect to such week which is in excess of $60", and
+    the benefit table's note (b) pays a totally unemployed claimant who "is
+    paid a bonus in any benefit week" under § 21A-6-11. So the model deducts
+    each bonus once, in the week it is paid. The § 21A-1A-27(2) test turns on
+    wages "payable" rather than "whether the claimant has, in fact, been paid"
+    (No. 14-0315, W. Va. 2015). For it, enter bonuses payable for the week in
+    wv_ui_weekly_bonus_payable.
+    - Example: an employer's $100 weekly incentive paid one week in arrears is
+      paid in, and payable for, every representative week, so enter $100 here
+      and $100 in wv_ui_weekly_bonus_payable.
+    - A one-time bonus paid in the week for earlier weeks goes here only.
+    - Bonuses from an accepted part-time job go in
+      wv_ui_accepted_part_time_bonus_paid.
+
+    The input holds a single weekly figure for the year, assumed the same in
+    every claimed week. For a claim that continues past January 1, enter the
+    new year's amount even if it has not changed. Left out, it grows with
+    incomes.
+
+    This is a direct input, set through the household calculator: PolicyEngine
+    cannot derive it from annual data. It defaults to zero.
     """
 
     value_type = float

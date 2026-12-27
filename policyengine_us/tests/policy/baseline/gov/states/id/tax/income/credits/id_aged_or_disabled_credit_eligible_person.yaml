@@ -224,3 +224,109 @@
         members: [person1, person2, person3, person4]
   output:  
     id_aged_or_disabled_deduction_eligible_person: [true, false, true, true]
+
+- name: A share of support entered for 2024 stays the same in 2026
+  period: 2026
+  input:
+    people:
+      parent_48_percent:
+        age: 70
+        is_tax_unit_head_or_spouse: false
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      parent_52_percent:
+        age: 70
+        is_tax_unit_head_or_spouse: false
+        care_and_support_payments_from_tax_filer: {2024: 5_200}
+        care_and_support_costs: {2024: 10_000}
+    households:
+      household:
+        members: [parent_48_percent, parent_52_percent]
+        state_code: ID
+  output:
+    # Both amounts come from 2024, so the shares stay 48% and 52%. Idaho asks for more than half.
+    id_aged_or_disabled_credit_eligible_person: [false, true]
+
+- name: A share entered for one parent leaves the other parent's dollar amounts in effect
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      parent_with_amounts:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 5_200
+        care_and_support_costs: 10_000
+      person_with_share:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.4
+    tax_units:
+      unit: {members: [filer, parent_with_amounts, person_with_share]}
+    households:
+      home: {members: [filer, parent_with_amounts, person_with_share], state_code: ID}
+  output:
+    # 5,200 / 10,000 = 52%, and Idaho asks for more than half.
+    # The other person's 40% doesn't change that.
+    id_aged_or_disabled_credit_eligible_person: [false, true, false]
+
+- name: A share entered in one household leaves another household's dollar amounts in effect
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      other_filer: {age: 45, is_tax_unit_head: true}
+      parent_with_amounts:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 5_200
+        care_and_support_costs: 10_000
+      person_with_share:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.4
+    tax_units:
+      unit: {members: [filer, parent_with_amounts]}
+      other_unit: {members: [other_filer, person_with_share]}
+    households:
+      home: {members: [filer, parent_with_amounts], state_code: ID}
+      other_home: {members: [other_filer, person_with_share], state_code: ID}
+  output:
+    # 5,200 / 10,000 = 52%, and Idaho asks for more than half.
+    # The other person's 40% doesn't change that.
+    id_aged_or_disabled_credit_eligible_person: [false, false, true, false]
+
+- name: Figures one person enters for 2026 leave another person's 2024 figures in effect
+  period: 2026
+  input:
+    people:
+      over_half_in_2024:
+        age: 71
+        is_tax_unit_head_or_spouse: false
+        care_and_support_payments_from_tax_filer: {2024: 5_200}
+        care_and_support_costs: {2024: 10_000}
+      under_half_in_2024:
+        age: 71
+        is_tax_unit_head_or_spouse: false
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      stopped_paying:
+        age: 71
+        is_tax_unit_head_or_spouse: false
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      over_half_in_2026:
+        age: 71
+        is_tax_unit_head_or_spouse: false
+        care_and_support_payments_from_tax_filer: {2026: 7_000}
+        care_and_support_costs: {2026: 10_000}
+    households:
+      first_home: {members: [over_half_in_2024, under_half_in_2024], state_code: ID}
+      second_home: {members: [stopped_paying, over_half_in_2026], state_code: ID}
+  output:
+    # 52%, 48%, 0 / 10,000 = 0% and 70%. The rule asks for more than half.
+    id_aged_or_disabled_credit_eligible_person: [true, false, false, true]

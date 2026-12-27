@@ -19,17 +19,14 @@ class mo_tanf_if_non_parent_caretaker_excluded(Variable):
         # mo_tanf_if_non_parent_caretaker_included.
         simulation = spm_unit.simulation
         branch_name = f"{simulation.branch_name}_mo_tanf_npcr_excluded_{period}"
-        try:
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {
-                    "mo_tanf_non_parent_caretaker_included": np.zeros(
-                        spm_unit.count, dtype=bool
-                    )
-                },
-            )
+        with temporary_override_branch(
+            simulation,
+            branch_name,
+            period,
+            {
+                "mo_tanf_non_parent_caretaker_included": np.zeros(
+                    spm_unit.count, dtype=bool
+                )
+            },
+        ) as branch:
             return branch.calculate("mo_tanf", period)
-        finally:
-            simulation.branches.pop(branch_name, None)

@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class ct_ui_gross_weekly_earnings(Variable):
-    """Total remuneration payable to the claimant for services during a week
+    documentation = """
+    Total remuneration payable to the claimant for services during a week
     of partial unemployment, per Conn. Gen. Stat. § 31-229, which limits
     partial unemployment to "any week of less than full-time work"; a week of
     full-time work is not a week in weeks_unemployed. It includes any

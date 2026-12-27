@@ -8,7 +8,7 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409",
     )
     defined_for = StateCode.TX
@@ -18,32 +18,43 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
         gross_earned = person("tx_tanf_gross_earned_income", period)
         p = parameters(period).gov.states.tx.tanf.income
 
+        is_continuing_recipient = person.spm_unit(
+            "tx_tanf_is_continuing_recipient", period
+        )
+        if period.start.date >= date(2026, 10, 1):
+            # Core divides float32 annual wages by 12 before the deduction.
+            # Restore annual cents only when they reproduce that monthly input.
+            # Keep the division and subsequent subtraction in double precision.
+            annual = np.round(gross_earned.astype(float) * MONTHS_IN_YEAR, 2)
+            monthly = annual.astype(gross_earned.dtype) / MONTHS_IN_YEAR
+            gross_earned = where(
+                is_continuing_recipient & (monthly == gross_earned),
+                annual / MONTHS_IN_YEAR,
+                gross_earned,
+            )
+
         # Step 1: Subtract work expense deduction ($120, not to exceed earnings)
         work_expense = min_(p.deductions.work_expense, gross_earned)
         after_work_expense = max_(gross_earned - work_expense, 0)
 
-        # Step 2: Apply appropriate earned income disregard
-        # Check if household is enrolled in TANF
-        spm_unit = person.spm_unit
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-
         # For applicants (not enrolled): 1/3 disregard
         applicant_disregard = after_work_expense * p.disregards.applicant_fraction
 
-        # For continuing recipients (enrolled): 90% disregard (capped at $1,400)
-        # Note: This disregard is limited to 4 months per 12-month period (not yet implemented)
-        potential_recipient_disregard = (
-            after_work_expense * p.disregards.continuing_recipient_rate
-        )
-        actual_recipient_disregard = min_(
-            potential_recipient_disregard,
+        # A-1425.3 limits paid uses by worker, independently of the
+        # household's Part B status under A-1341.
+        recipient_disregard = min_(
+            after_work_expense * p.disregards.continuing_recipient_rate,
             p.disregards.continuing_recipient_cap,
         )
+        if period.start.date >= date(2026, 10, 1):
+            used = person("tx_tanf_disregard_months_used", period)
+            unavailable = person("tx_tanf_disregard_unavailable", period)
+            exhausted = used >= p.disregards.continuing_recipient_months
+            recipient_disregard = where(unavailable | exhausted, 0, recipient_disregard)
 
-        # Return appropriate value based on enrollment status
         disregard = where(
-            is_enrolled,
-            actual_recipient_disregard,
+            is_continuing_recipient,
+            recipient_disregard,
             applicant_disregard,
         )
 

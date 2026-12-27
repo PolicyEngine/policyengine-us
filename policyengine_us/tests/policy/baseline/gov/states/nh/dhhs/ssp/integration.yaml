@@ -286,3 +286,40 @@
     nh_ssp_countable_income: [3_495.43, 1_001]
     # 1,008 - 1,001 = 7.
     nh_ssp: [0, 7]
+
+- name: Case 11, an applicant above the work earnings limit receives no three-person grant.
+  period: 2026-08
+  input:
+    people:
+      applicant:
+        age:
+          2026: 40
+        meets_ssi_disability_criteria:
+          2026: true
+        is_permanently_and_totally_disabled:
+          2026: true
+        employment_income:
+          2026: 20_400
+        nh_ssp_has_essential_person: true
+      spouse:
+        age:
+          2026: 40
+      caregiver:
+        age:
+          2026: 40
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      caregiver_unit:
+        members: [caregiver]
+    households:
+      home:
+        members: [applicant, spouse, caregiver]
+        state_code:
+          2026: NH
+  output:
+    # Each spouse counts themself, the other spouse, and the essential person.
+    nh_ssp_assistance_group_size: [3, 3, 1]
+    # $20,400 / 12 = $1,700 exceeds $1,690. No one qualifies for a grant.
+    nh_ssp_eligible: [false, false, false]
+    nh_ssp: [0, 0, 0]

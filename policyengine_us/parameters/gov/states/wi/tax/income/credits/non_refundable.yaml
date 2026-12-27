@@ -20,6 +20,10 @@ metadata:
     href: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=16
   - title: Wisconsin Statutes 71.10(4)
     href: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=58
+  - title: 2026 Form 1 instructions
+    href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=17
+  - title: 2025 Wisconsin Act 241, section 2
+    href: https://docs.legis.wisconsin.gov/2025/related/acts/241.pdf#page=1
 
 values:
   2021-01-01:
@@ -34,6 +38,14 @@ values:
   2024-01-01:
     - wi_itemized_deduction_credit
     - wi_childcare_expense_credit
+    - wi_blind_worker_transportation_credit
+    - wi_property_tax_credit
+    - wi_married_couple_credit
+  2026-01-01:
+    - wi_itemized_deduction_credit
+    - wi_childcare_expense_credit
+    # 2025 Wisconsin Act 241 creates 71.10(4)(ct), after (cs) for 71.07(9g).
+    - wi_stillborn_child_credit
     - wi_blind_worker_transportation_credit
     - wi_property_tax_credit
     - wi_married_couple_credit

@@ -258,3 +258,26 @@
       tanf: 0
   output:
     pell_grant_simplified_formula_applies: true
+
+- name: Reports a listed benefit in one month of the year
+  period: 2023
+  # In June only: SSI, then SNAP. The last student has neither. July's value
+  # holds until December.
+  input:
+    pell_grant_primary_income: [49_999, 49_999, 49_999]
+    medicaid_enrolled: [false, false, false]
+    school_meal_net_subsidy: [0, 0, 0]
+    snap: [0, 0, 0]
+    ssi: [0, 0, 0]
+    tanf: [0, 0, 0]
+    wic: [0, 0, 0]
+    receives_ssi:
+      2023-06: [true, false, false]
+      2023-07: [false, false, false]
+    receives_snap:
+      2023-06: [false, true, false]
+      2023-07: [false, false, false]
+  output:
+    # 20 U.S.C. 1087ss(b): a benefit received "at any time" in the window counts.
+    # Income is $1 under the $50,000 limit.
+    pell_grant_simplified_formula_applies: [true, true, false]

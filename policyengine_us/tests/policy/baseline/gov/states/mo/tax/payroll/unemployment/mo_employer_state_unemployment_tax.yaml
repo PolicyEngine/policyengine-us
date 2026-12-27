@@ -123,3 +123,12 @@
     employment_income: 100_000
   output:
     mo_employer_state_unemployment_tax: 0
+
+- name: Missouri 2027, taxable earnings stop at the $8,500 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 8_500

@@ -1,0 +1,117 @@
+- name: Only the flat rate taxes Montgomery County income (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    md_taxable_income: 200_000
+    md_must_file: true
+  output:
+    # 200,000 * 0.032 = 6,400
+    md_flat_rate_county_tax: 6_400
+    md_montgomery_county_tax: 0
+    md_local_income_tax_before_credits: 6_400
+
+- name: Only the graduated schedule taxes Montgomery County income (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    md_taxable_income: 200_000
+    md_must_file: true
+  output:
+    # 50,000 * 0.027 + 100,000 * 0.03 + 50,000 * 0.033 = 6,000
+    md_flat_rate_county_tax: 0
+    md_montgomery_county_tax: 6_000
+    md_local_income_tax_before_credits: 6_000
+
+- name: The schedule applies only to Maryland's Montgomery County (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      montgomery_md:
+        age: 40
+      cecil_md:
+        age: 40
+      montgomery_pa:
+        age: 40
+      virginia:
+        age: 40
+    tax_units:
+      tax_unit_1:
+        members: [montgomery_md]
+        md_taxable_income: 200_000
+        md_must_file: true
+      tax_unit_2:
+        members: [cecil_md]
+        md_taxable_income: 200_000
+        md_must_file: true
+      tax_unit_3:
+        members: [montgomery_pa]
+        md_taxable_income: 200_000
+      tax_unit_4:
+        members: [virginia]
+        md_taxable_income: 200_000
+    households:
+      household_1:
+        members: [montgomery_md]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+      household_2:
+        members: [cecil_md]
+        state_code_str: MD
+        county_str: CECIL_COUNTY_MD
+      household_3:
+        members: [montgomery_pa]
+        state_code_str: PA
+        county_str: MONTGOMERY_COUNTY_PA
+      household_4:
+        members: [virginia]
+        state_code_str: VA
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    md_montgomery_county_tax: [6_000, 0, 0, 0]
+    # Cecil: 200,000 * 0.0272 = 5,440
+    md_flat_rate_county_tax: [0, 5_440, 0, 0]
+    md_applicable_local_tax_rate: [0.027, 0.0272, 0, 0]
+    md_local_income_tax_before_credits: [6_000, 5_440, 0, 0]
+
+- name: A reform to the flat rate does not stack on the graduated schedule (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.local.md.flat_rate.MONTGOMERY_COUNTY_MD: 0.035
+    gov.states.md.tax.income.deductions.standard.max.SINGLE: 2_800
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    adjusted_gross_income_person: 202_800
+    md_taxable_income: 200_000
+    md_must_file: true
+  output:
+    # 50,000 * 0.027 + 100,000 * 0.03 + 50,000 * 0.033 = 6,000
+    md_flat_rate_county_tax: 0
+    md_montgomery_county_tax: 6_000
+    md_local_income_tax_before_credits: 6_000
+    # State withholding on 202,800 - 2,800 = 200,000 is 10,010, plus the county tax.
+    md_withheld_income_tax: 16_010
+
+- name: A reform that starts the graduated schedule early replaces the flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.local.md.montgomery_county.tax.income.rates[0].rate: 0.02
+    gov.states.md.tax.income.deductions.standard.max.SINGLE: 2_800
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    adjusted_gross_income_person: 202_800
+    md_taxable_income: 200_000
+    md_must_file: true
+  output:
+    # 50,000 * 0.02 = 1,000; the upper brackets are still zero
+    md_flat_rate_county_tax: 0
+    md_montgomery_county_tax: 1_000
+    md_local_income_tax_before_credits: 1_000
+    # State withholding on 202,800 - 2,800 = 200,000 is 10,010, plus the county tax.
+    md_withheld_income_tax: 11_010

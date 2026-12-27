@@ -503,3 +503,39 @@
     ia_liheap_points: 13
     # 40 x 13 = 520, inside the 80 to 800 range
     ia_liheap: 520
+
+- name: Case 13, FY27 grandparent on Social Security with a grandchild receiving child support gets the fixed income point.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 63
+        social_security: 18_000
+      person2:
+        age: 8
+        child_support_received: 3_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        ia_liheap_dwelling_type: DETACHED
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # ia_liheap.yaml Case 15's household in FY27. Child support is not countable.
+    ia_liheap_countable_income: 18_000
+    # "no other countable sources of income" (Appendix I, PDF page 147).
+    ia_liheap_fixed_income_only: true
+    # 15,960 + 5,680; 18,000 / 21,640 = 83.2 percent -> 76 to 100 band.
+    ia_liheap_fpg: 21_640
+    ia_liheap_poverty_points: 6
+    # fixed income +1, elderly +1, detached +1
+    ia_liheap_targeting_points: 3
+    ia_liheap_fuel_points: 4
+    # 6 + 3 + 4
+    ia_liheap_points: 13
+    # 40 x 13
+    ia_liheap: 520

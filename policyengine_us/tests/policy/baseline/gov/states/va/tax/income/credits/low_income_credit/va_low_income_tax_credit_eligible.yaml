@@ -168,7 +168,7 @@
   input:
     state_code: VA
     age: 30
-    military_service_income: 1_000
+    va_national_guard_pay: 1_000
   output:
     va_national_guard_subtraction: 1_000
     va_low_income_tax_credit_eligible: false

@@ -176,7 +176,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_eligible.py": 1,
-    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py": 1,
+    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/ca_cc_general_assistance_maximum_grant.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/eligibility/ca_cc_general_assistance_eligible.py": 1,
     "policyengine_us/variables/gov/local/ny/nyc/tax/income/credits/household/nyc_household_credit.py": 2,
@@ -899,6 +899,42 @@ def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
         assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
 
 
+PENDING_SNAP_BBCE_NET_TEST_CANDIDATES = (
+    "us-al:snap-bbce-net-income-test",
+    "us-hi:snap-bbce-net-income-test",
+    "us-ky:snap-ece-net-income-test",
+    "us-ne:snap-bbce-net-income-test",
+    "us-ok:snap-bbce-net-income-test",
+    "us-ga:snap-bbce-net-income-test",
+    "us-la:snap-bbce-net-income-test",
+    "us-nm:snap-bbce-net-income-test",
+    "us-ri:snap-bbce-net-income-test",
+    "us-ar:snap-bbce-net-income-test",
+    "us-id:snap-bbce-net-income-test",
+    "us-in:snap-bbce-net-income-test",
+    "us-ms:snap-bbce-net-income-test",
+    "us-nd:snap-bbce-net-income-test",
+    "us-co:snap-bbce-net-income-test",
+)
+
+
+def test_pending_snap_bbce_net_test_candidates_do_not_cite_their_entry():
+    # The initial register pin requires cites_entry: false, and the external
+    # verifier reads raw file text, so the BBCE flag files name no candidate
+    # id until the registered marker is added. One test for every id, so the
+    # candidate file is parsed once.
+    _, entries = _load()
+    candidates = {item["id"]: item for item in _candidates()}
+    for global_id in PENDING_SNAP_BBCE_NET_TEST_CANDIDATES:
+        if global_id in entries:
+            continue
+        paths = candidates[global_id]["pe_us"]["code"]
+        assert paths, global_id
+        for path in paths:
+            text = (REPO_ROOT / path).read_text(encoding="utf-8")
+            assert global_id not in text, f"{path} names {global_id}"
+
+
 def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():
     # The annual benefit overview describes the same reading but does not
     # hold a deciding line, so it is not in the candidate's pe_us.code list.
@@ -975,6 +1011,21 @@ def test_candidate_fields():
                     f"{label}: prs must be PolicyEngine/policyengine-us pull request URLs: {pr}"
                 )
     assert not problems, "\n".join(problems)
+
+
+def test_wi_school_property_credit_candidate_covers_verified_years_and_pr():
+    global_id = "us-wi:school-property-credit-lookup-tables"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["years"]["from"] <= 2021
+    assert candidate["years"]["to"] >= 2025
+    assert (
+        "https://github.com/PolicyEngine/policyengine-us/pull/11003"
+        in candidate["pe_us"]["prs"]
+    )
 
 
 def test_co_amt_duplication_candidate_requires_a_ruling():

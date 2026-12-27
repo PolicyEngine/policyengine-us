@@ -30,11 +30,19 @@ class va_taxable_income(Variable):
         # adjusted gross income (Schedule ADJ code 104, Form 760 line 13), not
         # a subtraction in computing it.
         plan_529_deduction = tax_unit("va_529_plan_deduction", period)
+        # Schedule ADJ deduction codes 116 and 117 (business interest, net of
+        # the recovery) and 119 (utility interconnect upgrades).
+        business_interest_deduction = tax_unit("va_business_interest_deduction", period)
+        utility_interconnect_deduction = tax_unit(
+            "va_utility_interconnect_deduction", period
+        )
         return max_(
             agi
             - total_deductions
             - cdcc_expense_deduction
             - educator_deduction
-            - plan_529_deduction,
+            - plan_529_deduction
+            - business_interest_deduction
+            - utility_interconnect_deduction,
             0,
         )

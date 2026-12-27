@@ -23,7 +23,7 @@ class ca_marin_general_relief_net_income(Variable):
         )
         # The Standards allow only mandatory deductions (income tax, Social
         # Security, Medicare, State Disability/Unemployment Insurance). We use
-        # paycheck withholdings (FICA + income tax) as the proxy; we do not
-        # subtract SDI/UI employee contributions at the moment.
+        # paycheck withholdings (payroll taxes, including the State Disability
+        # Insurance contribution, and income tax) as the proxy.
         paycheck_withholdings = spm_unit("spm_unit_paycheck_withholdings", period)
         return max_(gross_income - paycheck_withholdings, 0)

@@ -8,17 +8,21 @@ class nm_net_capital_gains_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        # NMSA 7-2-34(A): the deduction is on the taxpayer's own net capital
+        # gain income.
         "https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503882/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgAcwgEwBKADTJspQhACKiQrgCe0AOSapEQmFwJlqjdt37DIAMp5SAIQ0AlAKIAZZwDUAggDkAws5SpGAARtCk7BISQA",
         # 2019 HB6, section 14: NMSA 7-2-34(B) gives each spouse filing
         # separately one-half of the joint-return deduction, and 7-2-34(D)
-        # adopts IRC 1222(11).
-        "https://www.nmlegis.gov/Sessions/19%20Regular/final/HB0006.pdf#page=41",
+        # adopts IRC 1222(11). 7-2-34(A) is on the first page.
+        # PDF pages 40-41
+        "https://www.nmlegis.gov/Sessions/19%20Regular/final/HB0006.pdf#page=40",
         # 2019 HB6, section 59(A): section 14 applies from tax year 2019.
         "https://www.nmlegis.gov/Sessions/19%20Regular/final/HB0006.pdf#page=105",
         # 2024 HB252, section 8: from 2025 (section 42(B)) subsection (B) keeps
         # the separate-return rule and the same definition is in NMSA
         # 7-2-34(C).
-        "https://www.nmlegis.gov/Sessions/24%20Regular/final/HB0252.pdf#page=30",
+        # PDF pages 29-30
+        "https://www.nmlegis.gov/Sessions/24%20Regular/final/HB0252.pdf#page=29",
         # 2023 PIT-ADJ instructions, line 16.
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/90560f4e-0ef0-4e52-a003-878b84f858bb/PITbook2023.pdf#page=53",
         "https://www.law.cornell.edu/uscode/text/26/1222#11",
@@ -29,12 +33,20 @@ class nm_net_capital_gains_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nm.tax.income.deductions.net_capital_gains
+        # NMSA 7-2-34(A) (2019 HB6, section 14(A); 2024 HB252, section 8(A))
+        # gives the deduction on the taxpayer's net capital gain income, so a
+        # dependent's gains and losses, which belong on the dependent's own
+        # return, are left out. The model doesn't have the election in
+        # 26 USC 1(g)(7) to report a child's capital gain distributions on the
+        # parent's return.
         # Capital gain distributions reported without Schedule D are
         # long-term capital gains under IRC 852(b)(3)(B).
-        unit_long_term_gain = add(
+        unit_long_term_gain = tax_unit_non_dep_add(
             tax_unit, period, ["long_term_capital_gains", "non_sch_d_capital_gains"]
         )
-        unit_short_term_gain = add(tax_unit, period, ["short_term_capital_gains"])
+        unit_short_term_gain = tax_unit_non_dep_add(
+            tax_unit, period, ["short_term_capital_gains"]
+        )
         unit_business_gain = tax_unit("nm_business_sale_net_capital_gain", period)
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE

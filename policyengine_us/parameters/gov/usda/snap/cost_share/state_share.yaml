@@ -1,0 +1,32 @@
+description: States pay this share of SNAP benefit costs, by payment error rate, in the fiscal years when the state share is in effect.
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: /1
+  period: year
+  label: SNAP state share of benefit costs
+  reference:
+    - title: Public Law 119-21, section 10105(a) (139 Stat. 84), State share by payment error rate
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=14
+    - title: 7 U.S.C. 2013(a)(2)(B)(i), State cost share
+      href: https://uscode.house.gov/us/usc/t7/s2013/
+# A rate of exactly 6, 8 or 10 percent falls in the higher tier. The share
+# applies to the whole cost, not only to the part above a cut-off. The
+# in_effect parameter says from when.
+brackets:
+  - threshold:
+      0000-01-01: 0
+    amount:
+      0000-01-01: 0
+  - threshold:
+      0000-01-01: 0.06
+    amount:
+      0000-01-01: 0.05
+  - threshold:
+      0000-01-01: 0.08
+    amount:
+      0000-01-01: 0.10
+  - threshold:
+      0000-01-01: 0.10
+    amount:
+      0000-01-01: 0.15

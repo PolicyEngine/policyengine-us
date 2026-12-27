@@ -13,7 +13,7 @@ class wi_unemployment_compensation_subtraction(Variable):
         "https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleSB-inst.pdf#page=3",
         "https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleSB-Inst.pdf#page=2",
         "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf#page=2",
-        # PDF pages 1-2
+        # PDF pages 1-2; worksheet line 2 on page 2.
         "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=1",
         # A dependent's own filing requirement
         "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=3",
@@ -27,7 +27,9 @@ class wi_unemployment_compensation_subtraction(Variable):
         us_tuc = tax_unit_non_dep_add(
             tax_unit, period, ["taxable_unemployment_compensation"]
         )
-        us_agi = tax_unit("adjusted_gross_income", period)
+        # Worksheet line 2: federal adjusted gross income from Form 1 line 3,
+        # which includes the Schedule I adjustments.
+        us_agi = tax_unit("wi_federal_agi", period)
         wi = parameters(period).gov.states.wi.tax.income
         p = wi.subtractions.unemployment_compensation.income_phase_out
         filing_status = tax_unit("filing_status", period)
@@ -36,7 +38,7 @@ class wi_unemployment_compensation_subtraction(Variable):
             filing_status == statuses.HEAD_OF_HOUSEHOLD
         )
         # IRC 85(b)(3) as of December 31, 1985; Schedule SB worksheet box B.
-        lived_with_spouse = tax_unit("wi_unemployment_lived_with_spouse", period)
+        lived_with_spouse = tax_unit("wi_unemployment_spouse_residence", period)
         base_income = where(
             nonjoint & lived_with_spouse,
             p.base_if_married_lived_together,

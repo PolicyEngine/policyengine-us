@@ -60,8 +60,14 @@ EXEMPT = {
         ("<module>", "hash library"): 1,
         ("sha256", "hash use"): 1,
     },
+    # SHA-256 check of each source file in the offline ACA county benchmark
+    # builder; the model never imports it (test_model_never_imports_offline_modules).
+    "tools/aca/build_county_slcsp.py": {
+        ("<module>", "hash library"): 1,
+        ("build.read", "hash use"): 1,
+    },
 }
-OFFLINE_MODULES = {"policyengine_us.tools.taxsim"}
+OFFLINE_MODULES = {"policyengine_us.tools.taxsim", "policyengine_us.tools.aca"}
 
 
 def package_modules():

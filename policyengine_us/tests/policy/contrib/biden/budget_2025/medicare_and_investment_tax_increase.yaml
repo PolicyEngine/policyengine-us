@@ -36,6 +36,59 @@
   output:
     additional_medicare_tax: 2_850 # (450k - 200k) * 0.9% + (450k - 400k) * 1.2%
 
+- name: Form 8959 line 4 includes unreported tips below the proposed threshold
+  period: 2024
+  reforms: policyengine_us.reforms.biden.budget_2025.medicare_and_investment_tax_increase.medicare_and_investment_tax_increase
+  input:
+    gov.contrib.biden.budget_2025.medicare.rate: 0.012
+    people:
+      head:
+        employment_income: 190_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        additional_medicare_tax_wages: 210_000 # Includes 20,000 of Form 4137 tips.
+  output:
+    # (210,000 - 200,000) * 0.9% = 90. No extra tax below 400,000.
+    additional_medicare_tax: 90
+
+- name: Both Medicare tax rates apply to Form 8959 line 4 above the proposed threshold
+  period: 2024
+  reforms: policyengine_us.reforms.biden.budget_2025.medicare_and_investment_tax_increase.medicare_and_investment_tax_increase
+  input:
+    gov.contrib.biden.budget_2025.medicare.rate: 0.012
+    people:
+      head:
+        employment_income: 430_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        additional_medicare_tax_wages: 450_000
+  output:
+    # (450,000 - 200,000) * 0.9% + (450,000 - 400,000) * 1.2% = 2,250 + 600.
+    additional_medicare_tax: 2_850
+
+- name: Self-employment income counts alongside supplied Form 8959 wages
+  period: 2024
+  reforms: policyengine_us.reforms.biden.budget_2025.medicare_and_investment_tax_increase.medicare_and_investment_tax_increase
+  input:
+    gov.contrib.biden.budget_2025.medicare.rate: 0.012
+    people:
+      head:
+        employment_income: 300_000
+        taxable_self_employment_income: 150_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        additional_medicare_tax_wages: 300_000
+  output:
+    # Earnings are 300,000 + 150,000 = 450,000.
+    # 250,000 * 0.9% + 50,000 * 1.2% = 2,850.
+    additional_medicare_tax: 2_850
+
 - name: The additional NIIT uses MAGI, including positive code H
   period: 2024
   reforms: policyengine_us.reforms.biden.budget_2025.medicare_and_investment_tax_increase.medicare_and_investment_tax_increase

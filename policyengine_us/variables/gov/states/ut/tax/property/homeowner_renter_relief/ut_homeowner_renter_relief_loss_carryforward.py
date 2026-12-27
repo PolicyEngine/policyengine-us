@@ -64,11 +64,20 @@ class ut_homeowner_renter_relief_loss_carryforward(Variable):
         tax_unit = person.tax_unit
         filer = ~is_dependent
         filing_status = tax_unit("filing_status", period)
-        return_claimed = carryover_claimed(
-            tax_unit.sum(filer * net_gain),
-            tax_unit.sum(filer * carryover),
-            deduct_losses * loss_limit[filing_status],
-        )
+        if deduct_losses:
+            return_claimed = carryover_claimed(
+                tax_unit.sum(filer * net_gain),
+                tax_unit.sum(filer * carryover),
+                loss_limit[filing_status],
+            )
+        else:
+            # loss_ald is what nets one spouse's loss against the other's
+            # gains and against distributions. Without it a carryover offsets
+            # only the same person's gains in capital_gains.
+            own_claimed = carryover_claimed(
+                person("capital_gains", period), carryover, 0
+            )
+            return_claimed = tax_unit.sum(filer * own_claimed)
         head = person("is_tax_unit_head", period)
         # A dependent's own return, as dependent_adjusted_gross_income
         # figures it: a dependent who lives with their spouse files

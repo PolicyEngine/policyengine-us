@@ -372,3 +372,69 @@
     # https://www.nmlegis.gov/Sessions/19%20Regular/final/HB0006.pdf#page=40
     # Known bases [0, 100, 1,000, 1,000]; the fourth tax unit is ineligible.
     nm_eitc: [0, 17, 170, 0]
+
+- name: New Mexico EITC is barred for a filer who claims the foreign earned income exclusion
+  # IRC 32(c)(1)(C); NMSA 7-2-18.15 lifts only the identification number and
+  # age requirements.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 27_355
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        foreign_earned_income_exclusion_amount: 1_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NM
+  output:
+    eitc: 0
+    nm_eitc_eligible: false
+    nm_eitc: 0
+
+- name: New Mexico EITC for an 18-year-old who claims the foreign earned income exclusion
+  # The age exception doesn't lift the section 911 bar.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 18
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        foreign_earned_income_exclusion_amount: 1_000
+    households:
+      household:
+        members: [head]
+        state_code: NM
+  output:
+    nm_eitc_eligible: false
+    nm_eitc: 0
+
+- name: New Mexico EITC for the same 18-year-old without the exclusion
+  # 25% x 7.65% x $5,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 18
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NM
+  output:
+    nm_eitc_eligible: true
+    nm_eitc: 95.63

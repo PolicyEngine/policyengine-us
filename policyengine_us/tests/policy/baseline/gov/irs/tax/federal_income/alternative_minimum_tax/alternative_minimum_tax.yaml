@@ -235,3 +235,79 @@
     form_4972_lumpsum_distributions: 0
   output:
     alternative_minimum_tax: 0
+
+# Form 6251 line 10 adds Schedule 2 line 1z, which holds the repayment of excess
+# advance premium tax credit, to the regular tax. The tentative minimum tax is
+# 12,000 and the regular tax 11,000 in the next four cases, a gap of 1,000.
+- name: No repayment, AMT is the whole gap
+  period: 2025
+  input:
+    amt_base_tax: 12_000
+    amt_part_iii_required: false
+    amt_tax_including_cg: 0
+    foreign_tax_credit_potential: 0
+    regular_tax_before_credits: 11_000
+    form_4972_lumpsum_distributions: 0
+  output:
+    # 12,000 - 11,000; total 11,000 + 1,000.
+    alternative_minimum_tax: 1_000
+    income_tax_before_credits: 12_000
+
+- name: A repayment below the gap lowers AMT by the same amount
+  period: 2025
+  input:
+    amt_base_tax: 12_000
+    amt_part_iii_required: false
+    amt_tax_including_cg: 0
+    foreign_tax_credit_potential: 0
+    regular_tax_before_credits: 11_000
+    form_4972_lumpsum_distributions: 0
+    excess_advance_ptc_repayment: 600
+  output:
+    # 12,000 - (11,000 + 600); total 11,000 + 400 + 600.
+    alternative_minimum_tax: 400
+    income_tax_before_credits: 12_000
+
+- name: A repayment equal to the gap ends AMT
+  period: 2025
+  input:
+    amt_base_tax: 12_000
+    amt_part_iii_required: false
+    amt_tax_including_cg: 0
+    foreign_tax_credit_potential: 0
+    regular_tax_before_credits: 11_000
+    form_4972_lumpsum_distributions: 0
+    excess_advance_ptc_repayment: 1_000
+  output:
+    # 12,000 - (11,000 + 1,000); total 11,000 + 0 + 1,000.
+    alternative_minimum_tax: 0
+    income_tax_before_credits: 12_000
+
+- name: A repayment above the gap leaves no AMT
+  period: 2025
+  input:
+    amt_base_tax: 12_000
+    amt_part_iii_required: false
+    amt_tax_including_cg: 0
+    foreign_tax_credit_potential: 0
+    regular_tax_before_credits: 11_000
+    form_4972_lumpsum_distributions: 0
+    excess_advance_ptc_repayment: 1_500
+  output:
+    # 12,000 is below 11,000 + 1,500; total 11,000 + 0 + 1,500.
+    alternative_minimum_tax: 0
+    income_tax_before_credits: 12_500
+
+- name: The foreign tax credit comes off the regular tax and the repayment together
+  period: 2025
+  input:
+    amt_base_tax: 2_000
+    amt_part_iii_required: false
+    amt_tax_including_cg: 0
+    foreign_tax_credit_potential: 800
+    regular_tax_before_credits: 500
+    form_4972_lumpsum_distributions: 0
+    excess_advance_ptc_repayment: 600
+  output:
+    # Line 9: 2,000 - 800 = 1,200. Line 10: 500 + 600 - 800 = 300.
+    alternative_minimum_tax: 900

@@ -12,7 +12,7 @@ class dc_tanf_is_working(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.tanf.work_requirement.required_hours
         weekly_hours_worked = person("weekly_hours_worked", period.this_year)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # For single parent with a child under 6, work 20 hours pr week
         # For single parent with a child at 6 or older, work 30 hours pr week
         spm_unit = person.spm_unit
