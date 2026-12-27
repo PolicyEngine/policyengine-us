@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import (
     has_member_outside_grant,
-    mfip_grant,
+    payable_grant,
 )
 
 
@@ -12,7 +12,8 @@ class mn_mfip_food_assistance(Variable):
     documentation = (
         "The food part of the MFIP grant. A family on MFIP gets it instead of "
         "SNAP, so the snap variable holds it. Income reduces the cash part of the "
-        "grant first. The amount is 0 for a family that doesn't take up MFIP, and "
+        "grant first. The amount is 0 if cash and food together are less than $1, "
+        "for a family that doesn't take up MFIP, and "
         "for one with a recipient of SSI or Minnesota Supplemental Aid, a foster "
         "child, a member who is neither a citizen nor a qualified noncitizen, or a "
         "second adult who may not be in the MFIP unit. MFIP leaves out the "
@@ -48,7 +49,7 @@ class mn_mfip_food_assistance(Variable):
         if parameters(year).gov.hhs.tanf.abolish_tanf:
             return 0
         food = min_(
-            mfip_grant(spm_unit, period, parameters),
+            payable_grant(spm_unit, period, parameters),
             spm_unit("mn_mfip_food_portion", period),
         )
         on_mfip = spm_unit("tanf", year) > 0

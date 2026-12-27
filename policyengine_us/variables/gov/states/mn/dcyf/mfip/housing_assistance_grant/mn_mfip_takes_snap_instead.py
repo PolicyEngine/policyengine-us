@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import mfip_grant
+from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import payable_grant
 
 
 class mn_mfip_takes_snap_instead(Variable):
@@ -16,9 +16,15 @@ class mn_mfip_takes_snap_instead(Variable):
     defined_for = "mn_mfip_housing_assistance_grant_eligible"
 
     def formula(spm_unit, period, parameters):
+        # Emergency allotments bring SNAP alone to the SNAP maximum, or to at most $95
+        # more than that. They bring MFIP food to the maximum too, and the housing
+        # assistance grant of $110 comes on top.
+        emergency = parameters(period).gov.usda.snap.emergency_allotment
+        if emergency.allowed and emergency.in_effect.MN:
+            return False
         p = parameters(period).gov.states.mn.dcyf.mfip.housing_assistance_grant
         food = min_(
-            mfip_grant(spm_unit, period, parameters),
+            payable_grant(spm_unit, period, parameters),
             spm_unit("mn_mfip_food_portion", period),
         )
         snap = spm_unit("mn_mfip_snap_without_housing_grant", period)

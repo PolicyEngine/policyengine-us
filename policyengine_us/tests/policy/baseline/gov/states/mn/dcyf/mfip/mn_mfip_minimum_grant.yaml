@@ -1,0 +1,218 @@
+# Minn. Stat. 142G.16, subd. 2: "To be eligible for MFIP, the result of the
+# computations ... must be at least $1." A smaller grant pays neither food nor the
+# housing assistance grant, and the family has SNAP alone. The year's cents decide.
+
+# Two people in October 2025: 110% of ($661 + $453) = $1,225.40. Wages of $30,165.60
+# a year count as ($30,165.60 - $780) / 24 = $1,224.40 a month, which leaves $1. a
+# earns a cent less, c a cent more. a and b are on MFIP from October: $1 of food and
+# $117. Until September all three are above the family wage level. SNAP alone is the
+# minimum: $23, and $24 from October. The year's cash and food: a and b $207 + 3 x $118
+# = $561, c $279.
+- name: Case 1, two people in 2025, a cent below, at and a cent above the wage that leaves $1.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 34, employment_income: 30_165.59}
+      a2: {age: 8}
+      b1: {age: 34, employment_income: 30_165.60}
+      b2: {age: 8}
+      c1: {age: 34, employment_income: 30_165.61}
+      c2: {age: 8}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+      tc: {members: [c1, c2]}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+      hc: {members: [c1, c2], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2025-09: [0, 0, 0], 2025-10: [1.0004, 1, 0]}
+    mn_mfip_housing_assistance_grant: {2025-09: [0, 0, 0], 2025-10: [117, 117, 0]}
+    snap: {2025-01: [23, 23, 23], 2025-09: [23, 23, 23], 2025-10: [1.0004, 1, 24]}
+    tanf: [351, 351, 0]
+
+# Three people: 110% of ($778 + $652) = $1,573. Wages of $38,508 a year count as
+# $1,572 a month. SNAP alone: $3,209 - 20% - $204 = $2,363, 30% is $709, $768 - $709 =
+# $59. From October $2,567.20 - $209 = $2,358, 30% is $708, $785 - $708 = $77. The
+# year's cash and food: a and b $531 + 3 x $118 = $885, c $531 + $231 = $762.
+- name: Case 2, three people in 2025, a cent below, at and a cent above the wage that leaves $1.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 34, employment_income: 38_507.99}
+      a2: {age: 8}
+      a3: {age: 6}
+      b1: {age: 34, employment_income: 38_508}
+      b2: {age: 8}
+      b3: {age: 6}
+      c1: {age: 34, employment_income: 38_508.01}
+      c2: {age: 8}
+      c3: {age: 6}
+    tax_units:
+      ta: {members: [a1, a2, a3]}
+      tb: {members: [b1, b2, b3]}
+      tc: {members: [c1, c2, c3]}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+      hc: {members: [c1, c2, c3], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2025-09: [0, 0, 0], 2025-10: [1.0004, 1, 0]}
+    mn_mfip_housing_assistance_grant: {2025-09: [0, 0, 0], 2025-10: [117, 117, 0]}
+    snap: {2025-01: [59, 59, 59], 2025-09: [59, 59, 59], 2025-10: [1.0004, 1, 77]}
+    tanf: [351, 351, 0]
+
+# Four people in October 2026: 110% of ($910 + $853) = $1,939.30. Wages of $47,299.20 a
+# year count as $1,938.30 a month. a and b can be on MFIP, but SNAP alone is more than
+# $1 + $120: $3,941.60 - 20% - $229 = $2,924, 30% is $878, $1,023 - $878 = $145. Until
+# September: $3,153.28 - $223 = $2,930, 30% is $879, $994 - $879 = $115.
+- name: Case 3, four people in 2026, a cent below, at and a cent above the wage that leaves $1.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 34, employment_income: 47_299.19}
+      a2: {age: 8}
+      a3: {age: 6}
+      a4: {age: 4}
+      b1: {age: 34, employment_income: 47_299.20}
+      b2: {age: 8}
+      b3: {age: 6}
+      b4: {age: 4}
+      c1: {age: 34, employment_income: 47_299.21}
+      c2: {age: 8}
+      c3: {age: 6}
+      c4: {age: 4}
+    tax_units:
+      ta: {members: [a1, a2, a3, a4]}
+      tb: {members: [b1, b2, b3, b4]}
+      tc: {members: [c1, c2, c3, c4]}
+    spm_units:
+      a: {members: [a1, a2, a3, a4]}
+      b: {members: [b1, b2, b3, b4]}
+      c: {members: [c1, c2, c3, c4]}
+    households:
+      ha: {members: [a1, a2, a3, a4], state_code: MN}
+      hb: {members: [b1, b2, b3, b4], state_code: MN}
+      hc: {members: [c1, c2, c3, c4], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2026-09: [0, 0, 0], 2026-10: [1.0004, 1, 0]}
+    mn_mfip_housing_assistance_grant_eligible: {2026-09: [false, false, false], 2026-10: [true, true, false]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0, 0]}
+    snap: {2026-01: [115, 115, 115], 2026-09: [115, 115, 115], 2026-10: [145, 145, 145]}
+    tanf: [0, 0, 0]
+
+# Two people with wages of $30,165.61 in 2026. Until September the grant would be a
+# little less than $1, so the family has SNAP alone, the minimum of $24. From October
+# the standards are $679 + $466: 110% is $1,259.50, which leaves $35.10 of food, and
+# $120 of housing assistance grant. The year: 9 x $24 + 3 x $155.10 = $681.30.
+- name: Case 4, a grant below $1 until September and a larger one from October.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 30_165.61}
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2026-01: 0, 2026-09: 0, 2026-10: 35.0996}
+    mn_mfip_housing_assistance_grant: {2026-01: 0, 2026-09: 0, 2026-10: 120}
+    snap: {2026-01: 24, 2026-09: 24, 2026-10: 35.0996}
+    tanf: 360
+
+# Four people in October 2021: 110% of $1,429 = $1,571.90. Wages of $38,481.60 a year
+# leave a exactly $1, and the emergency allotment brings that to the SNAP maximum of
+# $835. b earns a cent more and isn't on MFIP. SNAP alone also comes to $835.
+- name: Case 5, a grant of exactly $1 gets the emergency allotment.
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 34, employment_income: 38_481.60}
+      a2: {age: 8}
+      a3: {age: 6}
+      a4: {age: 4}
+      b1: {age: 34, employment_income: 38_481.61}
+      b2: {age: 8}
+      b3: {age: 6}
+      b4: {age: 4}
+    tax_units:
+      ta: {members: [a1, a2, a3, a4]}
+      tb: {members: [b1, b2, b3, b4]}
+    spm_units:
+      a: {members: [a1, a2, a3, a4]}
+      b: {members: [b1, b2, b3, b4]}
+    households:
+      ha: {members: [a1, a2, a3, a4], state_code: MN}
+      hb: {members: [b1, b2, b3, b4], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2021-09: [0, 0], 2021-10: [1, 0]}
+    mn_mfip_housing_assistance_grant: {2021-09: [0, 0], 2021-10: [110, 0]}
+    snap: {2021-01: [782, 782], 2021-09: [782, 782], 2021-10: [835, 835]}
+    tanf: [330, 0]
+
+# Entered monthly amounts count as entered: $1,225.40 - $1,224.40 = $1, and a cent of
+# income more leaves $0.99.
+- name: Case 6, entered countable income that leaves $1 and $0.99.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 34}
+      a2: {age: 8}
+      b1: {age: 34}
+      b2: {age: 8}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+    spm_units:
+      a: {members: [a1, a2], mn_mfip_countable_earned_income: {2025-10: 1_224.40}}
+      b: {members: [b1, b2], mn_mfip_countable_earned_income: {2025-10: 1_224.41}}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2025-10: [1, 0]}
+    mn_mfip_housing_assistance_grant_eligible: {2025-10: [true, false]}
+
+# With a voucher that counts, $50 comes off the cash only while the grant pays food. b
+# is the family of case 1 with $0.99958, so nothing counts.
+- name: Case 7, no part of a rent subsidy counts for a family whose grant is below $1.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 34, employment_income: 30_165.60}
+      a2: {age: 8}
+      b1: {age: 34, employment_income: 30_165.61}
+      b2: {age: 8}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+    spm_units:
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+  output:
+    mn_mfip_countable_rent_subsidy: {2025-10: [50, 0]}
+    mn_mfip: {2025-10: [0, 0]}
+    snap: {2025-10: [24, 24]}
+    tanf: [0, 0]

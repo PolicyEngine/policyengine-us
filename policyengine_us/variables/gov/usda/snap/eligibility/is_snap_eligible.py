@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import (
+    housing_grant_only_in_other_months,
+)
 
 
 class is_snap_eligible(Variable):
@@ -42,10 +45,17 @@ class is_snap_eligible(Variable):
         block_grant_states = parameters(
             period
         ).gov.usda.snap.eligibility.block_grant_states
-        return (
+        eligible = (
             ~np.isin(state, block_grant_states)
             & (normal_eligibility | categorical_eligibility)
             & eligible_member_present
             & ca_allotment_requirement
             & state_allotment_requirement
+        )
+        # Minnesota's MFIP housing assistance grant of other months decides nothing in
+        # a month without MFIP. The family is eligible if SNAP pays it without the grant.
+        return where(
+            housing_grant_only_in_other_months(spm_unit, period, parameters),
+            spm_unit("mn_mfip_snap_without_housing_grant", period) > 0,
+            eligible,
         )

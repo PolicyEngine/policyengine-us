@@ -1,6 +1,16 @@
-from policyengine_us.model_api import any_month, max_, min_, where
+from policyengine_us.model_api import (
+    add,
+    any_month,
+    has_input_for_period,
+    max_,
+    min_,
+    where,
+)
 from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._child_support_paid import (
     deduct_child_support_paid,
+)
+from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._yearly_countable_income import (
+    yearly_grant_is_at_least,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -30,6 +40,19 @@ def mfip_grant(spm_unit, period, parameters):
     after_unearned = max_(earned_based_benefit - countable_unearned, 0)
     # Cap at full TS (guards against negative unearned inflating benefit)
     return min_(after_unearned, full_ts)
+
+
+def payable_grant(spm_unit, period, parameters):
+    """The monthly MFIP grant, or 0 if it is less than the smallest one.
+
+    "To be eligible for MFIP, the result ... must be at least $1" (142G.16, subd.
+    2). The year's cents decide, because the stored monthly amount can be a little
+    off. For the same reason a grant of exactly $1 could be stored as less.
+    """
+    grant = mfip_grant(spm_unit, period, parameters)
+    minimum = parameters(period).gov.states.mn.dcyf.mfip.minimum_grant
+    enough = yearly_grant_is_at_least(minimum, spm_unit, period, parameters)
+    return where(enough, max_(grant, minimum), 0)
 
 
 def in_assistance_unit(spm_unit, period):
@@ -115,6 +138,28 @@ def unit_is_everybody(spm_unit, period, parameters):
         & (one_couple | both_parents)
         & ~spm_unit.any(minor_parent)
         & ~is_raised_by_relatives(spm_unit, period, parameters)
+    )
+
+
+def housing_grant_only_in_other_months(spm_unit, period, parameters):
+    """Whether a family without MFIP food or a housing assistance grant this month
+    gets the grant in another month of the year.
+
+    The year's tanf amount holds that grant. SNAP counts a twelfth of tanf in every
+    month, and a family with tanf is categorically eligible for SNAP.
+    """
+    year = period.this_year
+    if parameters(year).gov.hhs.tanf.abolish_tanf or has_input_for_period(
+        spm_unit.simulation, "tanf", year
+    ):
+        return False
+    grant = "mn_mfip_housing_assistance_grant"
+    return (
+        (add(spm_unit, year, [grant]) > 0)
+        & (spm_unit(grant, period) == 0)
+        & (spm_unit("mn_mfip_food_assistance", period) == 0)
+        & spm_unit("takes_up_tanf_if_eligible", year)
+        & spm_unit("takes_up_snap_if_eligible", year)
     )
 
 

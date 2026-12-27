@@ -9,9 +9,10 @@ class mn_mfip_snap_without_housing_grant(Variable):
     entity = SPMUnit
     label = "SNAP for a Minnesota family without the MFIP housing assistance grant"
     documentation = (
-        "The regular SNAP amount for a month without MFIP cash, if the family "
-        "gets neither MFIP food nor the housing assistance grant. Calculated "
-        "for families that can get the grant in some month of the year. SNAP "
+        "The regular SNAP amount for a month, without an emergency allotment, if "
+        "the family gets neither MFIP food nor the housing assistance grant. "
+        "Calculated for families that can get the grant in some month of the year, "
+        "for months without MFIP cash or with a member outside the MFIP unit. SNAP "
         "counts a twelfth of the year's tanf amount, which can hold the grant of "
         "other months, so this leaves the grant out."
     )
@@ -23,24 +24,25 @@ class mn_mfip_snap_without_housing_grant(Variable):
     def formula(spm_unit, period, parameters):
         year = period.this_year
         simulation = spm_unit.simulation
-        p = parameters(period).gov.usda.snap
-        # Without SNAP, or with emergency allotments that lift either choice to
-        # the SNAP maximum, MFIP with the housing grant is always more.
-        no_choice = p.abolish_snap or (
-            p.emergency_allotment.allowed and p.emergency_allotment.in_effect.MN
+        abolished = (
+            parameters(period).gov.usda.snap.abolish_snap
+            or parameters(year).gov.hhs.tanf.abolish_tanf
         )
-        abolished = parameters(year).gov.hhs.tanf.abolish_tanf
-        if no_choice or abolished or has_input_for_period(simulation, "tanf", year):
+        if abolished or has_input_for_period(simulation, "tanf", year):
             return 0
         takes_up_tanf = spm_unit("takes_up_tanf_if_eligible", year)
-        compares = (
+        # These are the families that compare SNAP with MFIP this month, and the ones
+        # that get the grant only in other months.
+        needed = (
             any_month(spm_unit, year, ["mn_mfip_housing_assistance_grant_eligible"])
-            & (spm_unit("mn_mfip", period) == 0)
+            & (
+                (spm_unit("mn_mfip", period) == 0)
+                | has_member_outside_grant(spm_unit, period, parameters)
+            )
             & takes_up_tanf
             & spm_unit("takes_up_snap_if_eligible", year)
-            & ~has_member_outside_grant(spm_unit, period, parameters)
         )
-        if not compares.any():
+        if not needed.any():
             return 0
         # SNAP counts tanf, and tanf holds the housing assistance grant, which
         # depends on this amount. So calculate SNAP in a branch in which tanf is
@@ -54,4 +56,4 @@ class mn_mfip_snap_without_housing_grant(Variable):
                 "mn_mfip_food_assistance": np.zeros(spm_unit.count),
             },
         ) as branch:
-            return where(compares, branch.calculate("snap_normal_allotment", period), 0)
+            return where(needed, branch.calculate("snap_normal_allotment", period), 0)

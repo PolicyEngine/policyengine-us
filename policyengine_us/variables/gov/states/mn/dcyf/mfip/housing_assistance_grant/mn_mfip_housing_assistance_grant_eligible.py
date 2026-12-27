@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import (
     has_member_outside_grant,
     in_assistance_unit,
     is_caregiver,
-    mfip_grant,
+    payable_grant,
     unit_is_everybody,
 )
 
@@ -38,10 +38,8 @@ class mn_mfip_housing_assistance_grant_eligible(Variable):
         year = period.this_year
         if has_input_for_period(spm_unit.simulation, "tanf", year):
             return False
-        p = parameters(period).gov.states.mn.dcyf.mfip
-        # 142G.16, subd. 2: the whole grant must be at least $1.
-        grant = mfip_grant(spm_unit, period, parameters).astype(np.float64)
-        on_mfip = np.round(grant, 3) >= p.minimum_grant
+        # A grant of less than $1 isn't paid (142G.16, subd. 2).
+        on_mfip = payable_grant(spm_unit, period, parameters) > 0
 
         # 142G.32, subd. 1(a)(2) and 142G.01, subd. 8: a unit without a caregiver
         # is a child-only case. SSI and Minnesota Supplemental Aid recipients

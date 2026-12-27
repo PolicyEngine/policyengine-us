@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dcyf.mfip._grant import (
     has_member_outside_grant,
+    payable_grant,
 )
 
 
@@ -40,6 +41,7 @@ class mn_mfip_countable_rent_subsidy(Variable):
         person = spm_unit.members
         gets_food = (
             spm_unit("takes_up_snap_if_eligible", year)
+            & (payable_grant(spm_unit, period, parameters) > 0)
             & ~has_member_outside_grant(spm_unit, period, parameters)
             & spm_unit.any(person("is_snap_immigration_status_eligible", period))
         )
