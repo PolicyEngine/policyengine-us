@@ -35,7 +35,17 @@ class il_aabd_budgeted_income(Variable):
         spouse_index = _ssi_spouse_index(person, period.this_year)
         spouse = max_(spouse_index, 0)
         both_applying = (spouse_index >= 0) & applicant & applicant[spouse]
+        # Keep separate budgets even when the report does not establish duration.
+        status = person.spm_unit("il_aabd_institutional_status", period)
+        custody = (
+            person("is_incarcerated", period)
+            | person("il_aabd_incarcerated_full_month", period)
+            | (status == status.possible_values.D)
+        )
+        separate_budgets = custody | custody[spouse]
         spouse_has_more_income = countable_income[spouse] > countable_income
         return countable_income + where(
-            both_applying & spouse_has_more_income, excess[spouse], 0
+            both_applying & spouse_has_more_income & ~separate_budgets,
+            excess[spouse],
+            0,
         )

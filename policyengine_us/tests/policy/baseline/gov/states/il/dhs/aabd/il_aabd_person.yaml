@@ -261,3 +261,73 @@
     il_aabd_incarcerated_full_month: true
   output:
     il_aabd_person: {2025-01: 0, 2025: 0}
+
+- name: Custody reports keep the spouse at home on a separate budget
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &away
+        age: 68
+        immigration_status: CITIZEN
+        social_security: 24_000
+        ssi: 0
+        is_incarcerated: true
+      b: &home {age: 71, immigration_status: CITIZEN, social_security: 7_200, ssi: 0}
+      c: {<<: *away, il_aabd_incarcerated_full_month: true}
+      d: *home
+      e: {<<: *away, is_incarcerated: false}
+      f: *home
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+    spm_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f], il_aabd_institutional_status: D}
+    households:
+      ab: {members: [a, b], state_code: IL, county_str: COOK_COUNTY_IL}
+      cd: {members: [c, d], state_code: IL, county_str: COOK_COUNTY_IL}
+      ef: {members: [e, f], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 846.15 - (600 - 25) = 271.15 regardless of the duration reported.
+    il_aabd_person: [0, 271.15, 0, 271.15, 0, 271.15]
+
+- name: Spouse transfers and the community minimum in 2025
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *home, il_aabd_countable_income: 975}
+      b: &equal {<<: *home, il_aabd_countable_income: 475}
+      c: &donor {<<: *home, il_aabd_countable_income: 875}
+      d: {<<: *home, il_aabd_countable_income: 816.30}
+      e: *donor
+      f: {<<: *home, il_aabd_countable_income: 816.31}
+      g: *donor
+      h: {<<: *home, il_aabd_countable_income: 816.29}
+      i: *equal
+      j: *equal
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      gh: {members: [g, h]}
+      ij: {members: [i, j]}
+    spm_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      gh: {members: [g, h]}
+      ij: {members: [i, j]}
+    households:
+      ab: {members: [a, b], state_code: IL, county_str: COOK_COUNTY_IL}
+      cd: {members: [c, d], state_code: IL, county_str: COOK_COUNTY_IL}
+      ef: {members: [e, f], state_code: IL, county_str: COOK_COUNTY_IL}
+      gh: {members: [g, h], state_code: IL, county_str: COOK_COUNTY_IL}
+      ij: {members: [i, j], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 846.15 - 475 - 128.85 = 242.30. A transfer of 28.85 leaves
+    # 1, 0.99 or 1.01. Equal incomes leave 846.15 - 475 each.
+    il_aabd_person: [0, 242.30, 0, 1, 0, 0, 0, 1.01, 371.15, 371.15]
