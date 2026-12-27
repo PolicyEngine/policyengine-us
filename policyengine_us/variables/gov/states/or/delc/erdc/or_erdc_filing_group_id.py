@@ -26,10 +26,11 @@ def spread_lowest(values, links):
             return values
 
 
-def own_child_links(person, year, child, included, tax_head, partner, family):
+def own_child_links(person, year, child, young, included, tax_head, partner, family):
     """Find the children that own_children_in_household can refer to.
 
     The input says how many children a person lives with, not which ones.
+    ``child`` leaves out married people. ``young`` is the age test alone.
     ``tax_head`` and ``partner`` are the rows of the head of each person's
     return and of each person's spouse, or -1 outside the SPM unit. ``family``
     is one number for people whom returns, ids and marriages link.
@@ -50,7 +51,7 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
     )
     # OAR 414-175-0015(2)(e): a minor parent may apply for her own child. A
     # young parent who isn't on an adult's return is taken to do so.
-    young_parent = child & (
+    young_parent = young & (
         person("is_parent", year) | (filer & person.tax_unit.any(child & ~filer))
     )
     applies_alone = young_parent & ((tax_head == rows) | (tax_head < 0))
@@ -153,7 +154,7 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
     # parent is too old to be one as well, or the count is higher than the number
     # of grown people at home who can be the person's children.
     parent = person("is_parent", year)
-    grown_fills = [fill & ~child[member] for member, fill in zip(members, fills)]
+    grown_fills = [fill & ~young[member] for member, fill in zip(members, fills)]
     # A minor there can be another dependent's child, such as a niece beside her
     # mother. Another dependent who has a child and is less than 15 years younger
     # than the person can be a sister or a partner. The minor then counts like a
@@ -181,7 +182,7 @@ def own_child_links(person, year, child, included, tax_head, partner, family):
     could_be_hers = age - other_age < PARENT_AGE_GAP
     of_dependent = [
         fill
-        & child[member]
+        & young[member]
         & on_return_with(member)
         & (
             named_parent(member)
@@ -216,6 +217,7 @@ def filing_group_links(person, period):
     unit = person.spm_unit
     entered = person("or_erdc_filing_group_override", period)
     child = person("or_erdc_filing_group_child", period)
+    young = person("or_erdc_under_child_age_limit", period)
     rows = np.arange(person.count)
     units = unit.reference_entity.members_entity_id
     first, second = co_resident_parent_indices(person, year)
@@ -253,7 +255,7 @@ def filing_group_links(person, period):
     # count entered isn't a parent, and stays outside the group.
     family = spread_lowest(rows, links)
     own_children, unclear = own_child_links(
-        person, year, child, entered != 0, tax_head, spouse, family
+        person, year, child, young, entered != 0, tax_head, spouse, family
     )
     join(own_children)
     # A child may be on the return of someone outside the unit, and an
@@ -284,7 +286,8 @@ class or_erdc_filing_group_id(Variable):
         "parent ids to separate families. A child is then grouped with "
         "the head of the return that lists the child, the parents whom "
         "parent_1_id and parent_2_id name, a parent known from "
-        "own_children_in_household, and these people's spouses. Any other "
+        "own_children_in_household, and these people's spouses. A married "
+        "person isn't a child here, whatever the age. Any other "
         "adult is not taken for a parent and stays outside the group, even "
         "one who might be the child's other parent, until own children or "
         "parent ids are entered. A young parent who heads the return that "
@@ -352,7 +355,8 @@ class or_erdc_filing_group_unclear(Variable):
         "shown at home, or a pregnancy has no spouse entered. The tax filers are "
         "the caretakers then, and care is paid by their work hours. If several "
         "of them live there and all have a disability, those hours are zero. "
-        "Care is then only paid when a child count or parent id is entered, "
+        "Care is then only paid when a child count, a parent id or is_parent is "
+        "entered, "
         "nobody gets cash assistance, each child in paid care is on the return "
         "of a filer who works, no other parent at home is free, and the income "
         "of everyone who could be a caretaker is below the limit for two. Enter "
