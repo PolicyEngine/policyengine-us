@@ -21,5 +21,7 @@ class ak_ccap_countable_income(Variable):
         # consistent (net zero effect on countable income).
         earned = spm_unit("ak_ccap_countable_earned_income", period)
         unearned = spm_unit("ak_ccap_countable_unearned_income", period)
-        child_support = add(spm_unit, period, ["child_support_expense"])
+        person = spm_unit.members
+        member = person("ak_ccap_family_member", period)
+        child_support = spm_unit.sum(person("child_support_expense", period) * member)
         return max_(0, earned + unearned - child_support)

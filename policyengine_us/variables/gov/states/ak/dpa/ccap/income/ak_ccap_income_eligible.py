@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
+    ccap_smi,
+)
 
 
 class ak_ccap_income_eligible(Variable):
@@ -14,10 +17,8 @@ class ak_ccap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         countable = spm_unit("ak_ccap_countable_income", period)
-        # Alaska CCAP "family" (Manual §4070-4 A.1) is parents + minor children — extended-family
-        # members co-residing are excluded. PolicyEngine uses spm_unit_size (via hhs_smi), which
-        # can include such adults, slightly overstating family size in those households. Accepted
-        # simplification.
-        smi = spm_unit("hhs_smi", period)
+        # Manual §4070-4 A.1 counts parents and minor children, excluding
+        # co-resident relatives when the parent links identify the family.
+        smi = ccap_smi(spm_unit, period, parameters)
         smi_rate = parameters(period).gov.states.ak.dpa.ccap.income.smi_rate
         return countable <= smi * smi_rate
