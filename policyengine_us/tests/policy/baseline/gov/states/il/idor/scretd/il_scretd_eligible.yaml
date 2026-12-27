@@ -1,6 +1,6 @@
 # Tests for il_scretd_eligible variable
-# Combined eligibility requires both age and income eligibility
-# Source: 320 ILCS 30/2
+# Combined modeled eligibility requires age, income and homeownership.
+# Source: 320 ILCS 30/2(a), (f)
 
 - name: Case 1, age and income eligible.
   period: 2024
@@ -16,6 +16,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_eligible: true
 
@@ -33,8 +34,33 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_eligible: false
+
+- name: Senior renting their residence cannot defer taxes on another property.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 5_000
+        home_equity: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+        tenure_type: RENTED
+  output:
+    il_scretd_age_eligible: true
+    il_scretd_income_eligible: true
+    # Section 2(f) restricts qualifying property to an owned homestead.
+    il_scretd_eligible: false
+    il_scretd_deferral_amount: 0
 
 - name: Case 3, income eligible but age not.
   period: 2024
@@ -50,6 +76,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_eligible: false
 
@@ -67,5 +94,6 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_eligible: false
