@@ -239,7 +239,8 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
   output:
-    # April 26, 2026 is a Sunday, 250 days before 2027. The last filing day is May 30.
+    # April 26, 2026 is a Sunday, 250 days before 2027. The last filing day in the usual four
+    # weeks is May 30.
     # 5,100 >= 8 x 623 = 4,984. The yearly maximum is 29,700 / 3 = 9,900. The 16
     # payable weeks reach it at the claim's own 623 and at 649.
     me_ui_meets_requalifying_test: true
