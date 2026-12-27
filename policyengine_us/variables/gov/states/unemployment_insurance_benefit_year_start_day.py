@@ -17,8 +17,8 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "annual period reads without it. A day after the end of the period "
         "reads its last day. A start before the earliest amounts a state "
         "model holds reads those earliest amounts. "
-        "Montana counts a negative day back from the period's first day for "
-        "the whole claim, so in 2027 a value of -208 is June 7, 2026. "
+        "Kansas and Montana count a negative day back from the period's first "
+        "day for the whole claim, so in 2027 a value of -208 is June 7, 2026. "
         "Alaska uses a negative day for some repeat claims, together with "
         "unemployment_insurance_benefits_already_paid (see ak_ui). For a repeat "
         "claim with no earlier weekly amount entered, a negative day means that "
@@ -49,7 +49,10 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "weeks_unemployed for the remaining weeks in this period, "
         "including the modeled waiting week where applicable. Weeks after the "
         "end of the benefit year don't count (in Alaska it can have 53 weeks). "
-        "Enter zero when benefits are exhausted. No balance carries over, so a last "
+        "Enter zero when benefits are exhausted. Kansas, Montana and, for some "
+        "repeat claims, Alaska take what the claim was paid before the period off "
+        "its maximum benefit, if the entries show it (see ks_ui, mt_ui and ak_ui). "
+        "In the other states no balance carries over, so a last "
         "payment that the yearly maximum cuts short is paid in full. A value "
         "set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
@@ -181,12 +184,13 @@ def with_blank_start_day(person, period, parameters, variables):
     return with_start_days(person, period, parameters, variables, blank)
 
 
-def with_start_days(person, period, parameters, variables, days):
+def with_start_days(person, period, parameters, variables, days, inputs=None):
     """Return ``variables`` as they would be if ``days`` were the start days.
 
     It is with_blank_start_day with a day for each person in place of a blank one.
+    ``inputs`` maps the names of other inputs to arrays that take their place too.
     """
-    results = {"unemployment_insurance_benefit_year_start_day": days}
+    results = {"unemployment_insurance_benefit_year_start_day": days, **(inputs or {})}
 
     def read(name, when):
         if when == period and name in results:

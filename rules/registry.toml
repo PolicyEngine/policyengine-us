@@ -1060,6 +1060,38 @@ reason = "It checks that the current-law copy holds the same SPM units before it
 until = "The function no longer compares the two populations, because core's current_law call does, or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/or/delc/erdc/or_erdc.py"
+function = "or_erdc.formula"
+finding = "application.calculate('or_erdc_group_benefit', period)"
+reason = "A home can hold several families that each apply by themselves. The formula works out each further family's benefit in a temporary copy in which that family is the filing group, and the call belongs to that copy."
+until = "The program has an entity of its own for a filing group, or core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_us/variables/gov/states/or/delc/erdc/or_erdc.py"
+function = "or_erdc.formula"
+finding = "spm_unit.simulation.temporary_branch('or_erdc_application')"
+reason = "A home can hold several families that each apply by themselves. The temporary copy lets the same formulas pay each further family without a second set of them."
+until = "The program has an entity of its own for a filing group, or core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_us/variables/gov/states/or/delc/erdc/or_erdc.py"
+function = "or_erdc.formula"
+finding = "application.set_input('or_erdc_filing_group_member', period, selected)"
+reason = "It says in the temporary copy who belongs to the family that is being paid. The simulation itself keeps its own members."
+until = "The program has an entity of its own for a filing group, or core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/hhs/basic_health_program/_income.py"
+function = "yearly"
+finding = "person.entity.get_variable(name, check_existence=True)"
+reason = "The function has to know which entries a listed total adds up, so that the same entries can be added again in cents. Only the variable's own list of parts says that."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/gov/simulation/behavioral_response_measurements.py"
 function = "_baseline_measurement_branch"
@@ -1162,27 +1194,19 @@ until = "Each place uses the variable's own value, or a variable defined for wha
 
 [[include.exception]]
 rule = "core.formulas.population-calls"
-path = "policyengine_us/variables/gov/states/or/delc/erdc/or_erdc.py"
-function = "or_erdc.formula"
-finding = "application.calculate('or_erdc_group_benefit', period)"
-reason = "A home can hold several families that each apply by themselves. The formula works out each further family's benefit in a temporary copy in which that family is the filing group, and the call belongs to that copy."
-until = "The program has an entity of its own for a filing group, or core gives a formula a call of its own for this, or this row says why the read must stay."
+path = "policyengine_us/variables/gov/ed/pell_grant/head/pell_grant_head_income_tax_paid.py"
+function = "pell_grant_head_income_tax_paid.formula.line_24"
+finding = "branch.calculate('income_tax_before_refundable_credits', year)"
+reason = "The credits have to come off the tax in the Tax Table instead of the tax at the rates. That needs a second calculation in which only this tax differs, and a formula's own calls can't read it."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
 
 [[include.exception]]
-rule = "core.formulas.branches"
-path = "policyengine_us/variables/gov/states/or/delc/erdc/or_erdc.py"
-function = "or_erdc.formula"
-finding = "spm_unit.simulation.temporary_branch('or_erdc_application')"
-reason = "A home can hold several families that each apply by themselves. The temporary copy lets the same formulas pay each further family without a second set of them."
-until = "The program has an entity of its own for a filing group, or core gives a formula a call of its own for this, or this row says why the read must stay."
-
-[[include.exception]]
-rule = "core.formulas.stores-values"
-path = "policyengine_us/variables/gov/states/or/delc/erdc/or_erdc.py"
-function = "or_erdc.formula"
-finding = "application.set_input('or_erdc_filing_group_member', period, selected)"
-reason = "It says in the temporary copy who belongs to the family that is being paid. The simulation itself keeps its own members."
-until = "The program has an entity of its own for a filing group, or core gives a formula a call of its own for this, or this row says why the read must stay."
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ed/pell_grant/_tax_year.py"
+function = "uses_earlier_year"
+finding = "system.get_parameters_at_instant(period.start)"
+reason = "The shared function reads one switch, whether the award uses the Student Aid Index. The formulas that call it through from_income_year don't hand on their parameters argument."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
 
 [[include.exception]]
 rule = "core.formulas.current-law"
@@ -1190,6 +1214,13 @@ path = "policyengine_us/tools/ltss_mn_inputs.py"
 finding = "policyengine_us.system.system"
 reason = "_is_reformed_in_tbs and _is_var_reformed ask whether the reform changed a variable's definition, for the long-term care formulas that call them."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/states/ia/hhs/cca/_minor_parent_application.py"
+function = "yearly_income.total"
+finding = "person.entity.get_variable(name)"
+reason = "It asks whether an income source is yearly, so that a yearly amount is read as entered and keeps its cents at the income limit."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"

@@ -87,3 +87,16 @@
     # Wages only. Payroll is 10,000 x 7.65% or zero.
     pell_grant_dependent_available_income: 0
     pell_grant_dependent_payroll_tax_allowance: 0
+
+- name: Each payroll line of a dependent is in whole dollars with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    is_tax_unit_dependent: {2022: [true, true], 2024: [true, true]}
+    employment_income: {2022: [9_120, 9_120], 2024: [9_120, 9_120]}
+    pell_grant_uses_second_preceding_tax_year: [true, false]
+  output:
+    # 9,120 x 1.45% = 132.24, so 132. 9,120 x 6.2% = 565.44, so 565.
+    # Without that year: 9,120 x 7.65%.
+    pell_grant_dependent_available_income: [9_120, 9_120]
+    pell_grant_dependent_payroll_tax_allowance: [697, 697.68]

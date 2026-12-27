@@ -2720,7 +2720,8 @@ candidates:
     section 320.1''s 101% to 150% band gives $1, under the state plan''s $3 cap. Read at face value, its 151% to 200% band
     gives $20, and the plan''s $3 caps it. Which reading applies is not settled. Below 101% the state plan waives the
     emergency copayment when the child is admitted to the hospital and section 320.1 doesn''t, so an admitted child owes
-    nothing; the model has no admission input and charges the emergency copayment on every visit.'
+    nothing; the model has no admission input and takes the emergency copayment once from the year''s emergency
+    expenses, unless the member''s total of copayments for the year is entered.'
 - id: us-co:chp-plus-mco-copays-below-rule-schedule
   program: chip
   years:
@@ -6662,6 +6663,35 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/infant/is_infant_for_medicaid_fc.py
     prs: []
   state: ruled
+- id: us-ia:cca-work-hours-with-special-needs-child
+  program: child-care-assistance
+  years:
+    from: 2027
+    type: calendar
+  question: How many hours must a parent work for a child in basic care if another child in the family has special needs?
+  sources:
+  - kind: statute
+    citation: Iowa Code 237A.13(1)"c", 2027 Code
+    url: https://www.legis.iowa.gov/docs/code/237A.13.pdf
+  - kind: regulation
+    citation: IAC 441-170.2(2)"d"(2), effective January 1, 2027, page 5
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=5
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, pages 27 and 33 (PDF pages 32 and 38), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=32
+  readings:
+    statute: The parent works "a minimum of thirty-two hours per week or an average of thirty-two hours per week during the month if the child requires basic care, or twenty-eight hours per week or an average of twenty-eight hours per week during the month if the child is a special needs child". So the hours depend on the child in care. Example 7 on page 27 of the manual reads it that way.
+    regulation: The parent is "employed an average of 32 or more hours per week (28 hours per week if the family includes a special needs child) during the month". So 28 hours are enough for every child in that family. Page 33 of the manual says the same.
+  example: In January 2027 a teen parent works 30 hours a week and earns $1,000 a month. Her baby is in basic care for $600 a month and her disabled child is at home. Under the statute she gets nothing. Under the regulation she gets $600.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_minor_parent_is_known.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_activity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13274
+  state: unreviewed
+  note: The adults' application follows the regulation. If the two sources differ for a minor parent's own application, the model keeps one application for the whole household, as it did before that application was added.
 - id: us-ia:alternate-tax-claimed-spouse
   program: income-tax
   years:
@@ -9663,6 +9693,35 @@ candidates:
   note: 'Ruled 2026-12-09: 21 through 2025 and 19 from January 2026. The adopted rule confirms 19, although the older approved
     plan still says 21. PE-US follows the rule: 21 until ARC 9763C replaced chapter 75 on January 1, 2026, then 19. Not checked:
     whether Iowa has submitted a state plan amendment to match the new rule.'
+- id: us-ia:cca-child-aged-18-family-member
+  program: child-care-assistance
+  years:
+    from: 2027
+    type: calendar
+    note: The wages of a full-time student aged 18 differ from January 1, 2027. The regulation's words on the family are older. The edition in force in July 2024 has them too. Earlier editions of the manual weren't opened.
+  question: Is a child of 18 or older who lives with the parents in the family, so that the child counts in its size and the child's wages count in its income?
+  sources:
+  - kind: regulation
+    citation: IAC 441-170.2(1)"c", "d"(13) and "e"(2), effective January 1, 2027, pages 3 and 4
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, pages 55 and 57 (PDF pages 60 and 62), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=60
+  readings:
+    regulation: The family includes the parents "and children who reside in the same household", without an age. Only the earnings of a minor are excluded, so an 18-year-old's wages count. The separate exclusion for full-time students through age 18 ended with ARC 0773D.
+    manual: The family includes "children under the age of 18, or under the age of 19 if the child has special needs", and only the income of people in the family size counts. So an 18-year-old's wages don't count, and the family is one person smaller.
+  example: In January 2027 a parent earns $1,700 a month, a full-time student aged 18 earns $1,500 and a four-year-old is in care. Under the regulation $3,200 counts for three people. Under the manual $1,700 counts for two people.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/_application_family.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_countable_income.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_family_size.py
+    - policyengine_us/parameters/gov/states/ia/hhs/cca/income/minor_student_age.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12913
+  state: unreviewed
+  note: The model follows the regulation. Through 2026 the regulation excluded a full-time student's earnings through age 18, so for an 18-year-old the two readings differed only in the family size and in the wages of one who was out of school. For a child of 19 or older both already differed.
 - id: us-ks:medicaid-medically-needy-child-age
   program: medicaid
   years:
@@ -10662,6 +10721,42 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's regulation and manual over the federal reports. The manual editions revised March 1, 2016, April 1, 2021 and June 30, 2026 all prorate, and none has a separate gross income test rule. Three reports in a row list the other method, so the state's system may apply it; no state text confirms that. MS 2920 C treats a member who is both an ineligible alien and an ineligible student as "an ineligible alien first, and an ineligible student second", so the income is prorated. PolicyEngine applies the student rule first in every state and counts none of it. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt, source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
+- id: us-ky:snap-ineligible-noncitizen-shelter-costs
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: When an eligible member pays the rent, does Kentucky count all of it for a SNAP household with a member who is ineligible because of immigration status, or all but the ineligible member's equal share?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(2)(iii)
+    url: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+  - kind: regulation
+    citation: 921 KAR 3:035, Section 5(4)(d) (last amended effective July 21, 2021)
+    url: https://apps.legislature.ky.gov/law/kar/titles/921/003/035/
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised June 30, 2026; archived December 9, 2026) #page 87"
+    url: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=87
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised April 1, 2021; archived July 13, 2023) #page 85"
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=85
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised August 1, 2010; archived July 1, 2018) #page 81"
+    url: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=81
+  readings:
+    federal-regulation: 'Only "That portion of the households'' allowable child support payment, shelter and dependent care expenses which are either paid by or billed to the ineligible members" is divided. Rent that an eligible member pays counts in full.'
+    state-manual: 'MS 2930 B: "Divide the household''s allowable shelter and dependent care expenses equally among the members, including the ineligible alien and any other excluded members. Count all but the prorated share of the excluded member as a deductible expense to the remaining household members." It doesn''t ask who pays.'
+    state-regulation: '921 KAR 3:035, Section 5(4)(d): "The ineligible member''s share of dependent care and shelter expenses shall not be counted." It doesn''t say how to find the share.'
+  example: In January 2026 a Kentucky household has an undocumented parent without income, a citizen parent who earns $1,950 a month and pays $1,080 in rent, and a citizen child. The federal words count $1,080 of the rent and SNAP is $261. The manual counts $720 and SNAP is $153.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_expense_counted_share.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. PolicyEngine follows the federal regulation, which 921 KAR 3:035, Section 5 names as the basis of its special rules. When the ineligible member pays the whole bill, both texts give the same amount. PolicyEngine splits a bill that names no payer, such as a mortgage or child care, evenly over the members and divides only the ineligible member's part, unless share_of_spm_unit_bills_paid says who pays it. Next to such a bill, it splits rent and property tax the same way. It counts all of such a bill if the only ineligible members are children without income. The manual editions revised August 1, 2010, April 1, 2021 and June 30, 2026 have the same rule as each other. Captures of the regulation and the 2026 edition are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt and source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -20927,6 +21022,37 @@ candidates:
   note: PE-US applies no resource test to winter heating or summer cooling (ok_liheap_eligible.py,
     ok_liheap_cooling_eligible.py), and the heating comment records that the September 15, 2026 amendment removed
     both provisions. Verify agency practice while the rules were in force.
+- id: us-ok:tanf-maximum-reserve-boundary
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Is a TANF case eligible when its countable reserve is exactly $2,250?
+  sources:
+  - kind: regulation
+    citation: OAC 340:10-3-2(c) (2022 rule packet, PDF page 18)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=18
+  - kind: plan
+    citation: Oklahoma TANF State Plan, Resources (printed page 7)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8
+  - kind: form
+    citation: Oklahoma TANF State Plan, Attachment A, Appendix C-1, Schedule IX.C (July 2023, printed page 5)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=27
+  - kind: form
+    citation: OKDHS Appendix C-1, Schedule IX.C (July 2026, page 5)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
+  readings:
+    statute: OAC 340:10-3-2(c) denies eligibility when resources exceed the maximum. Schedule IX.C allows exactly $2,250.
+    other: The state plan summary requires resources below $2,250, excluding equality.
+  example: A nine-person case with $2,250 in savings and no income qualifies for the $650 grant under Schedule IX.C.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ok/dhs/tanf/resources/limit.yaml
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_resources_eligible.py
+    prs: []
+  state: open
+  note: PolicyEngine applies the specific TANF reserve standard in Schedule IX.C from the July 2023 edition.
 - id: us-ok:snap-bbce-net-income-test
   program: snap
   years:
@@ -26720,13 +26846,16 @@ candidates:
   - kind: calculator
     citation: Wisconsin HE+ Benefit Calculator FFY2026, Computation!C29, C30 and C31
     url: https://liheapch.acf.gov/docs/2026/benefits-matricies/WI_BenefitMatrix_2026.xlsx
+  - kind: calculator
+    citation: Wisconsin HE+ Benefit Calculator FFY2027, Computation!C29, C30 and C31
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/WI_BenefitMatrix_2027.xlsx
   readings:
     statute: Section 16.27(6) bases the benefit schedule on energy costs and leaves the cost bounds to the department;
       manual 2.3.1 item 3 sets the heat proxy at 75% of the average cost and caps costs at two times the proxy, or 1.5
       times the table amount.
     other: Calculator cell C30 caps costs at 2 times and C31 floors them at 0.75 times the table amount.
-  example: A propane mobile home with two bedrooms and a $2,400 bill has a $861 table amount; the calculator caps its cost
-    at $1,722 and the manual reading at $1,291.50.
+  example: In FFY2026 a propane mobile home with two bedrooms and a $2,400 bill has a $861 table amount; the calculator
+    caps its cost at $1,722 and the manual reading at $1,291.50.
   pe_us:
     follows: gap-fill
     code: []
@@ -26734,9 +26863,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10434
     - https://github.com/PolicyEngine/policyengine-us/pull/12628
   state: ruled
-  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; no FFY2027
-    calculator found; US + core hub applied the FFY2026 ruling, 2026-12-17. Code not yet on main: wi_wheap_heating_cost,
-    gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
+  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; US + core
+    hub applied the FFY2026 ruling, 2026-12-17; the FFY2027 calculator, posted by ACF the same day, keeps C30 at 2 times
+    and C31 at 0.75 times the table amount.'
 - id: us-wi:married-couple-credit-self-employment-adjustments
   program: income-tax
   years:
@@ -34088,6 +34217,31 @@ candidates:
       - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first caller contract. Callers supply the couple's countable resources as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A) in medicaid_ltss_couple_countable_resources_at_first_institutionalization.
+- id: us-ia:cca-income-limit-table-rounding
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: state-fiscal
+    note: Effective July 1, 2026.
+  question: Is the monthly income limit the exact percentage of the federal poverty level or the rounded amount in the manual's table?
+  sources:
+  - kind: regulation
+    citation: IAC 441-170.2(1)"a", effective January 1, 2027, page 2
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=2
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, page 161 (PDF page 166), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=166
+  readings:
+    regulation: Income cannot exceed a percentage of the federal poverty level for the family size. The regulation has no rounding step.
+    manual: The table rounds the monthly poverty level up to the dollar and then rounds each percentage of it to the dollar.
+  example: For two people, 160 percent of $21,640 divided by 12 is $2,885.33. The table has $2,886.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_income_eligible.py
+    prs: []
+  state: unreviewed
+  note: The model applies the percentages without rounding. The difference is less than one dollar a month at the initial limit for basic care.
 - id: us-nv:medicaid-ltss-unindexed-home-equity-manual
   program: medicaid-ltss
   years:
@@ -34554,6 +34708,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a limit institutional couple-budgeting elections to spouses sharing the same room; separate-room spouses follow individual SPECIAL_INCOME budgeting in month seven and beyond over 441 IAC 75.82(2)(c) and 75.82(4)(d).
+- id: us-ia:ihhrc-child-participation-ssi-payment
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Does a child's own SSI payment count when Iowa works out what the child pays for in-home health-related care?
+  sources:
+  - kind: regulation
+    citation: 441 IAC 177.8(2)"a" and 177.2(1)"g"(2)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.177.pdf#page=2
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 6-B, Client Participation for Children (IHHRC)
+    url: https://hhs.iowa.gov/media/3987/download?inline=#page=49
+  readings:
+    regulation: The rule treats "all income remaining" after its listed disregards as client participation. Its list has the SSI standard, unmet medical needs and one-third of child support. The manual's text also counts "all income received by the child".
+    manual: The manual's example has a child with $1,500 of child support. It stops at $1,000 less $994, a participation of $6, and doesn't mention an SSI payment.
+  example: After the one-third exclusion, a child with $1,500 of child support gets $14 of SSI in January 2026. Participation is $20 with that payment and $6 without it, so Iowa pays $380 or $394 of care that costs $400.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/ssa/ia_ssa_care_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13097
+  state: unreviewed
+  note: The model counts the SSI payment, as the rule and the manual's text do. The manual's first example for adults, on its PDF page 43, counts a $471 SSI payment as income.
 - id: us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion
   program: medicaid-ltss
   years:
@@ -37943,6 +38122,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12969
   state: unreviewed
   note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Kansas sets them only in the eight-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work, and that self-employment can be. No section of the Kansas Employment Security Law, K.S.A. 44-701 to 44-777, states the work condition, and none says that the whole act must be read to conform to federal law. We could not open the claimant handbook. Under 44-703(d) such a claim may still be valid and start a benefit year; the law does not settle that. The example counts the commissions as earned when the work was done. If a commission is instead earned when its pay period ends, the $3,000 is lost, only one quarter is left, and the worker gets nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The sixth claimant of Case 37 of ks_ui_meets_requalifying_test.yaml has the wages in the example and an earlier year that paid nothing, and gets $3,825. The twelfth and the last have the same wages and a paid year, and get nothing. Case 47 adds paid claimants with work since, and Case 52 one without it who also loses some wages.'
+- id: us-ks:ui-weekly-limits-claims-filed-early-july
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Which minimum and maximum weekly benefit amounts apply to a Kansas unemployment claim filed on or after July 1 in a benefit year that began on the Sunday before July 1?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-704(c), (d) and (e), maximum and minimum weekly benefit amounts
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+  - kind: statute
+    citation: K.S.A. 44-703(d), benefit year
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Notice of Maximum and Minimum Weekly Benefit Amounts, Kansas Register, Vol. 43, Issue 22, May 30, 2024, Doc. No. 052162
+    url: https://sos.ks.gov/publications/Register/Volume-43/Issues/Issue-22/05-30-24-52162.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Notice of Maximum and Minimum Weekly Benefit Amounts, Kansas Register, Vol. 45, Issue 24, June 11, 2026, Doc. No. 054254
+    url: https://rules.ks.gov/api/policy-library-public/collections/29b1a920-facc-44b1-89b2-a5ef675bf1bc/policies/0df07f6b-2266-46bd-8990-972d1140fe24/document/67035ebc-7a09-4b84-8803-3654beabce65
+  readings:
+    statute: The amounts in force when the benefit year began, before July 1. The minimum is 25% of the maximum "effective as of the beginning of the individual's benefit year". Claims at the maximum are paid the maximum "in effect when the benefit year to which the claim relates was first established". A benefit year begins on "the Sunday of the first week for which such individual files a valid claim". But 44-704(c) also says that a new maximum applies "only to those claims filed in that period", the 12 months from July 1.
+    guidance: The new amounts. The notice gives $663 and $165 to "new claims filed on or after July 1, 2026 and before July 1, 2027". The 2024 notice has the same words for July 1, 2024, a Monday.
+  example: 'A claimant files a first claim on Wednesday, July 1, 2026. The benefit year began on Sunday, June 28. The base period, January to December 2025, holds $30,000 in three quarters, $20,000 of it in the highest. 4.25% of $20,000 is $850, above either maximum. The claimant is out of work for 10 weeks with no earnings, one of them the unpaid waiting week. On the benefit year''s maximum the claimant gets 9 × $637 = $5,733. On the notice''s maximum it is 9 × $663 = $5,967.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: unreviewed
+  note: 'The code reads both amounts on the day the benefit year began, which users enter. The question arises only for claims filed from July 1 to the Saturday after it. The words about the minimum settle it. For the maximum, two sentences of 44-704(c) point different ways, and 44-704(e) repeats the one about the benefit year.'
 - id: us-ca:sf-caap-eight-person-paes-grant
   program: ca_sf_caap
   years:
