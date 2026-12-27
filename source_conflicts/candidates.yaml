@@ -39424,7 +39424,7 @@ candidates:
     other: Deduct the flat exemption before calculating the earnings exemption, then deduct ordinary expenses.
   example: With $85 wages, $10 job expenses and no other income, a nonblind worker has $85 - ($20 + half of $60) - $25 - $10 = $0 countable under the regulation. The manual gives $85 - $25 - ($20 + half of $40) - $10 = $10.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/il/dhs/aabd/income/earned/il_aabd_earned_income_after_exemption_person.py
     - policyengine_us/variables/gov/states/il/hfs/hbwd/income/earned/il_hbwd_countable_earned_income.py
