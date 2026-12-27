@@ -2,6 +2,7 @@ description: Rhode Island subtracts taxable social security benefits for filers 
 
 metadata:
   propagate_metadata_to_children: true
+  # Project years after the latest published limits.
   uprating:
     parameter: gov.irs.uprating
     rounding:
@@ -15,6 +16,8 @@ metadata:
   breakdown_label:
   - Filing status
   reference:
+  - title: Rhode Island Division of Taxation ADV 2026-24
+    href: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=4
   - title: Rhode Island 2025 Modification for Taxable social security income worksheet
     href: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/Social%20Security%20Worksheet_b.pdf#page=1
   - title: 2025 RI-1040 Instructions page 18 (Social Security Worksheet)
@@ -28,8 +31,8 @@ metadata:
     href: https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-12/Social%20Security%20Worksheet_w.pdf#page=1
   - title: Rhode Island 2021 Modification for Taxable social security income worksheet
     href: https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-01/social-security-worksheet_b_0.pdf#page=1
-  - title: R.I. Gen. Laws § 44-30-12 (c), (8), (i)&(ii)
-    href: http://webserver.rilin.state.ri.us/Statutes/title44/44-30/44-30-12.HTM
+  - title: R.I. Gen. Laws § 44-30-12(c)(8)
+    href: https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm
 
 JOINT:
   values:
@@ -39,6 +42,7 @@ JOINT:
     2023-01-01: 126_250
     2024-01-01: 130_250
     2025-01-01: 133_750
+    2026-01-01: 138_100
 HEAD_OF_HOUSEHOLD:
   values:
     2016-01-01: 80_000
@@ -47,6 +51,7 @@ HEAD_OF_HOUSEHOLD:
     2023-01-01: 101_000
     2024-01-01: 104_200
     2025-01-01: 107_000
+    2026-01-01: 110_500
 SURVIVING_SPOUSE:
   values:
     2016-01-01: 100_000
@@ -55,6 +60,7 @@ SURVIVING_SPOUSE:
     2023-01-01: 126_250
     2024-01-01: 130_250
     2025-01-01: 133_750
+    2026-01-01: 138_100
 SINGLE:
   values:
     2016-01-01: 80_000
@@ -63,6 +69,7 @@ SINGLE:
     2023-01-01: 101_000
     2024-01-01: 104_200
     2025-01-01: 107_000
+    2026-01-01: 110_500
 SEPARATE:
   values:
     2016-01-01: 80_000
@@ -71,3 +78,4 @@ SEPARATE:
     2023-01-01: 101_025
     2024-01-01: 104_225
     2025-01-01: 107_000
+    2026-01-01: 110_500

@@ -1,0 +1,13 @@
+description: Missouri sets this number of years after entry as the waiting period for some immigrants under the Temporary Assistance for Needy Families program.
+
+values:
+  # IM-122 starts the current immigration rules on August 1, 2003.
+  2003-08-01: 5
+
+metadata:
+  unit: year
+  period: month
+  label: Missouri TANF immigrant waiting period
+  reference:
+    - title: Missouri DSS Manual 0205.040.05.15
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-040-05-15/

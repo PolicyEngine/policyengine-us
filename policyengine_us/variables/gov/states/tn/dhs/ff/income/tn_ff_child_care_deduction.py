@@ -14,7 +14,7 @@ class tn_ff_child_care_deduction(Variable):
         p = parameters(period).gov.states.tn.dhs.ff.income.deductions
         person = spm_unit.members
         dependent = person("is_tax_unit_dependent", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         childcare_expenses = spm_unit("childcare_expenses", period)
         childcare_deduction_person = p.child_care_deduction.calc(age) * dependent
         total_childcare_deduction = spm_unit.sum(childcare_deduction_person)

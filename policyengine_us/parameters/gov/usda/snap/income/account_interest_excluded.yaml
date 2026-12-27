@@ -1,0 +1,130 @@
+description: Whether the state excludes interest from savings and other financial accounts from household income under the Supplemental Nutrition Assistance Program.
+# 7 CFR 273.9(c)(19) lets a state agency exclude types of income that its TANF
+# or Medicaid programs exclude. Ohio excludes "any interest income from savings
+# or other financial accounts" (Ohio Adm. Code 5101:4-4-13(I)(7)). The
+# version of that rule effective July 17, 2005 already has the exclusion
+# (archived copy below); earlier versions were not checked. Florida's similar
+# option is tracked in issue 10080.
+
+AK:
+  2000-01-01: false
+AL:
+  2000-01-01: false
+AR:
+  2000-01-01: false
+AZ:
+  2000-01-01: false
+CA:
+  2000-01-01: false
+CO:
+  2000-01-01: false
+CT:
+  2000-01-01: false
+DC:
+  2000-01-01: false
+DE:
+  2000-01-01: false
+FL:
+  2000-01-01: false
+GA:
+  2000-01-01: false
+GU:
+  2000-01-01: false
+HI:
+  2000-01-01: false
+IA:
+  2000-01-01: false
+ID:
+  2000-01-01: false
+IL:
+  2000-01-01: false
+IN:
+  2000-01-01: false
+KS:
+  2000-01-01: false
+KY:
+  2000-01-01: false
+LA:
+  2000-01-01: false
+MA:
+  2000-01-01: false
+MD:
+  2000-01-01: false
+ME:
+  2000-01-01: false
+MI:
+  2000-01-01: false
+MN:
+  2000-01-01: false
+MO:
+  2000-01-01: false
+MS:
+  2000-01-01: false
+MT:
+  2000-01-01: false
+NC:
+  2000-01-01: false
+ND:
+  2000-01-01: false
+NE:
+  2000-01-01: false
+NH:
+  2000-01-01: false
+NJ:
+  2000-01-01: false
+NM:
+  2000-01-01: false
+NV:
+  2000-01-01: false
+NY:
+  2000-01-01: false
+OH:
+  2000-01-01: false
+  2005-07-17: true
+OK:
+  2000-01-01: false
+OR:
+  2000-01-01: false
+PA:
+  2000-01-01: false
+RI:
+  2000-01-01: false
+SC:
+  2000-01-01: false
+SD:
+  2000-01-01: false
+TN:
+  2000-01-01: false
+TX:
+  2000-01-01: false
+UT:
+  2000-01-01: false
+VA:
+  2000-01-01: false
+VI:
+  2000-01-01: false
+VT:
+  2000-01-01: false
+WA:
+  2000-01-01: false
+WI:
+  2000-01-01: false
+WV:
+  2000-01-01: false
+WY:
+  2000-01-01: false
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: bool
+  period: year
+  label: SNAP excludes interest from savings and other financial accounts
+  breakdown:
+  - state_code
+  reference:
+    - title: 7 CFR 273.9(c)(19) - Income excluded by TANF or Medicaid at state option
+      href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(19)
+    - title: Ohio Adm. Code 5101:4-4-13(I)(7) - Interest income
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5101:4-4-13
+    - title: Ohio Adm. Code 5101:4-4-13(J)(7), effective July 17, 2005 (archived June 14, 2008)
+      href: https://web.archive.org/web/20080614080636/http://codes.ohio.gov:80/oac/5101%3A4-4-13

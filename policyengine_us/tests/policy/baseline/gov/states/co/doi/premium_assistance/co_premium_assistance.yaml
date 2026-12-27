@@ -1168,3 +1168,91 @@
   output:
     aca_ptc: 5580
     co_premium_assistance: 420
+
+- name: Case 31, PY2027 fourth child with the federal credit but a $0 premium isn't counted.
+  # Three older children take the three premiums that a policy charges for
+  # children (45 CFR 147.102(c)(1)), and their status bars the federal credit.
+  # The youngest gets the credit, but has a $0 premium, so Section 5.B.2 pays
+  # nothing for that child. In the first family nobody else gets the credit:
+  # n = 0 -> 0. In the second the parent does: n = 1 -> 12*70 = 840.
+  # residual 9_000-4_000 = 5_000 in both.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent:
+        age: 47
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: false
+      a_child1:
+        age: 15
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: false
+      a_child2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: false
+      a_child3:
+        age: 9
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: false
+      a_child4:
+        age: 6
+        immigration_status: CITIZEN
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: true
+      b_parent:
+        age: 47
+        immigration_status: CITIZEN
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: true
+      b_child1:
+        age: 15
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: false
+      b_child2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: false
+      b_child3:
+        age: 9
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: false
+      b_child4:
+        age: 6
+        immigration_status: CITIZEN
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible_before_premium: true
+    tax_units:
+      a_tax_unit:
+        members: [a_parent, a_child1, a_child2, a_child3, a_child4]
+        aca_magi: 30_000
+        aca_fpg: 10_000
+        aca_ptc_slcsp: 9_000
+        aca_ptc: 4_000
+      b_tax_unit:
+        members: [b_parent, b_child1, b_child2, b_child3, b_child4]
+        aca_magi: 30_000
+        aca_fpg: 10_000
+        aca_ptc_slcsp: 9_000
+        aca_ptc: 4_000
+    households:
+      a_household:
+        members: [a_parent, a_child1, a_child2, a_child3, a_child4]
+        state_code: CO
+      b_household:
+        members: [b_parent, b_child1, b_child2, b_child3, b_child4]
+        state_code: CO
+  output:
+    pays_aca_premium:
+      [true, true, true, true, false, true, true, true, true, false]
+    is_aca_ptc_eligible:
+      [false, false, false, false, true, true, false, false, false, true]
+    co_premium_assistance: [0, 840]

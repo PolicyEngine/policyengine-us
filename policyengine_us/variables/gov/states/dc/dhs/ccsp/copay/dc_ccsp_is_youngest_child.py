@@ -11,6 +11,6 @@ class dc_ccsp_is_youngest_child(Variable):
     def formula(person, period, parameters):
         # the copay applies to the two youngest children
         eligible = person("dc_ccsp_eligible_child", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         spm_unit = person.spm_unit
         return person.get_rank(spm_unit, age, eligible) == 0

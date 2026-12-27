@@ -1,0 +1,12 @@
+description: Maine provides this weekly amount for each dependent under the Unemployment Insurance program.
+values:
+  2021-10-18: 25
+metadata:
+  unit: currency-USD
+  period: week
+  label: Maine UI weekly amount per dependent
+  reference:
+    - title: 26 MRSA §1191(6)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+    - title: Maine DOL Unemployment Claims FAQ
+      href: https://www.maine.gov/unemployment/claimsfaq/

@@ -17,7 +17,7 @@ class medicaid_ltss_countable_resources_cents(Variable):
         "$21,474,836.47 in int32). Default -1 falls back to "
         "medicaid_ltss_countable_resources."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/#c-2"
 
     def formula(person, period, parameters):
         # A formula stops a one-month override from carrying into later months.

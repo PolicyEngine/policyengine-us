@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member import (
+    in_ptc_coverage_family,
+)
 from policyengine_us.variables.gov.aca.ptc.monthly_selected_marketplace_plan_premium_proxy import (
     unconditional_monthly_selected_marketplace_plan_premium,
 )
@@ -42,7 +45,8 @@ def coverage_family_selected_plan_premium(
 
     person = tax_unit.members
     enrolled = person("is_aca_marketplace_enrollee", period)
-    member = person("is_aca_tax_family_member", period)
+    tax_family = person("is_aca_tax_family_member", period)
+    member = in_ptc_coverage_family(person, period)
     any_enrollee_covered = tax_unit.any(enrolled & member)
 
     if use_enrollment_gate:
@@ -82,7 +86,7 @@ def coverage_family_selected_plan_premium(
         sim, "is_aca_marketplace_enrollee", period
     )
     no_enrollee_found = (
-        premium_without_enrollment & ~tax_unit.any(enrolled) & tax_unit.any(member)
+        premium_without_enrollment & ~tax_unit.any(enrolled) & tax_unit.any(tax_family)
     )
     every_enrollee_covered = ~tax_unit.any(enrolled & ~member)
     if every_enrollee_covered.all():
@@ -108,7 +112,24 @@ def coverage_family_selected_plan_premium(
             out=np.full_like(annual_proxy, 1 / len(months)),
             where=annual_proxy > 0,
         )
-        coverage_family_benchmark = tax_unit("aca_ptc_slcsp", month)
+        # Both benchmarks price Marketplace enrollees, so they split the same
+        # policy; in Vermont aca_ptc_slcsp can count supplied premium payers
+        # instead, as slcsp does. A supplied aca_ptc_slcsp is the tax family's
+        # applicable benchmark. It is compared with the other enrollees'
+        # benchmark only if the age-zero price behind that one is supplied
+        # too. Otherwise the model's own prices give both sides, so that a
+        # supplied price is never set against a default one.
+        coverage_family_benchmark = benchmark_premium(
+            tax_unit, month, parameters, member, enrolled
+        )
+        if has_input_for_period(sim, "aca_ptc_slcsp", month):
+            supplied = tax_unit("aca_ptc_slcsp", month)
+            if has_input_for_period(sim, "slcsp_age_0", month):
+                coverage_family_benchmark = supplied
+            else:
+                coverage_family_benchmark = where(
+                    coverage_family_benchmark > 0, coverage_family_benchmark, supplied
+                )
         other_benchmark = benchmark_premium(
             tax_unit, month, parameters, ~member, enrolled
         )
@@ -137,11 +158,19 @@ class aca_ptc_coverage_family_premium(Variable):
     documentation = (
         "The enrollment premiums for the premium tax credit's lesser-of test "
         "(26 CFR 1.36B-3(d)(1)(i)). The model prices one policy per tax unit. "
-        "When it also covers enrollees outside the tax family, 26 CFR "
+        "When it also covers enrollees outside the coverage family (someone "
+        "outside the tax family, or a supplied payer whose immigration status "
+        "bars the credit, 26 U.S.C. 36B(e)(1)(A)), 26 CFR "
         "1.36B-3(h)(1) allocates the premium 'in proportion to the premiums "
-        "for each taxpayer's applicable benchmark plan': the coverage family's "
-        "benchmark (aca_ptc_slcsp) over that plus the benchmark of the other "
-        "enrollees, priced as one family of their own. The whole premium is "
+        "for each taxpayer's applicable benchmark plan': the benchmark of the "
+        "Marketplace enrollees in the tax family over that plus the benchmark "
+        "of the other enrollees, each priced as one family of its own. A "
+        "supplied aca_ptc_slcsp stands for the first if slcsp_age_0 is "
+        "supplied too. Otherwise the model's own prices give the split, which "
+        "is the same for any price level, and the first "
+        "equals aca_ptc_slcsp except in Vermont with supplied premium payers, "
+        "where aca_ptc_slcsp counts the payers as slcsp does; the split keeps "
+        "to enrollment on both sides. The whole premium is "
         "the coverage family's when every enrollee is in it, and none is when "
         "no enrollee is. Each month's share is applied to that month's "
         "premium before summing, including for bronze plans. A supplied annual "

@@ -1,5 +1,29 @@
 from policyengine_us.model_api import *
 
+INCOME_SOURCES = [
+    "adjusted_gross_income",
+    # (18)(A): the losses federal adjusted gross income deducted. Each
+    # head's and spouse's loss in each category (sole proprietorship,
+    # farm, rental, farm rental, partnership or S corporation, estate or
+    # trust, and sale of business property) is added back, because the
+    # statute lists each kind of loss. RCC-146 line 13 adds back a
+    # negative Schedule 1 line 3, 4, 5 or 6, after the items on that line
+    # net, so a loss offset by other income on the same line adds nothing
+    # there.
+    "limited_business_loss",
+    # (18)(A) "capital loss": each loss from a sale or exchange
+    # (26 U.S.C. 1222(2), (4)) that adjusted gross income deducted,
+    # including a loss netted against the same person's gains. RCC-146
+    # line 13 adds back only the net loss on Form 1040 line 7.
+    "vt_renter_credit_capital_loss_add_back",
+    # (18)(B); RCC-146 line 12.
+    "tax_exempt_interest_income",
+    # (18)(C); RCC-146 line 11.
+    "vt_renter_credit_countable_tax_exempt_ss",
+    # (18)(D).
+    "vt_renter_credit_deduction_add_back",
+]
+
 
 class vt_renter_credit_income(Variable):
     value_type = float
@@ -23,26 +47,11 @@ class vt_renter_credit_income(Variable):
     )
     defined_for = StateCode.VT
 
-    adds = [
-        "adjusted_gross_income",
-        # (18)(A): the losses federal adjusted gross income deducted. Each
-        # head's and spouse's loss in each category (sole proprietorship,
-        # farm, rental, farm rental, partnership or S corporation, estate or
-        # trust, and sale of business property) is added back, because the
-        # statute lists each kind of loss. RCC-146 line 13 adds back a
-        # negative Schedule 1 line 3, 4, 5 or 6, after the items on that line
-        # net, so a loss offset by other income on the same line adds nothing
-        # there.
-        "limited_business_loss",
-        # (18)(A) "capital loss": each loss from a sale or exchange
-        # (26 U.S.C. 1222(2), (4)) that adjusted gross income deducted,
-        # including a loss netted against the same person's gains. RCC-146
-        # line 13 adds back only the net loss on Form 1040 line 7.
-        "vt_renter_credit_capital_loss_add_back",
-        # (18)(B); RCC-146 line 12.
-        "tax_exempt_interest_income",
-        # (18)(C); RCC-146 line 11.
-        "vt_renter_credit_countable_tax_exempt_ss",
-        # (18)(D).
-        "vt_renter_credit_deduction_add_back",
-    ]
+    def formula(tax_unit, period, parameters):
+        # Adjusted gross income has no loss to add back when a reform repeals
+        # the loss deduction.
+        return add(
+            tax_unit,
+            period,
+            without_repealed_deductions(parameters, period, INCOME_SOURCES),
+        )

@@ -26,7 +26,16 @@ class nj_ccap_countable_income(Variable):
         # `age` is YEAR-defined; use period.this_year inside this
         # monthly formula to get the annual value instead of age/12.
         is_adult = person("age", period.this_year) >= 18
-        earned_per_person = add(person, period, p.earned_sources)
-        adult_earned_income = spm_unit.sum(earned_per_person * is_adult)
-        unearned_income = add(spm_unit, period, p.unearned_sources)
-        return adult_earned_income + unearned_income
+        # Add annual amounts before prorating. Dividing each earner's wages
+        # first can put a family at the limit one float32 step above it.
+        earned = np.zeros(person.count, dtype=np.float64)
+        for source in p.earned_sources:
+            earned += person(source, period.this_year)
+        annual = spm_unit.sum(earned * is_adult).astype(np.float64)
+        monthly = np.zeros(spm_unit.count, dtype=np.float64)
+        for source in p.unearned_sources:
+            if spm_unit.entity.get_variable(source).definition_period == YEAR:
+                annual += add(spm_unit, period.this_year, [source])
+            else:
+                monthly += add(spm_unit, period, [source])
+        return annual / MONTHS_IN_YEAR + monthly

@@ -8,7 +8,7 @@ class hud_ttp(Variable):
     unit = USD
     documentation = "Total Tenant Payment"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/5.628"
+    reference = "https://www.ecfr.gov/current/title-24/section-5.628"
 
     def formula(spm_unit, period, parameters):
         # Calculated as the maximum of four values.

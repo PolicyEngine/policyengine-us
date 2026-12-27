@@ -1,0 +1,148 @@
+# Minn. Stat. § 268.07, subd. 2a(a)-(b), and § 268.034.
+# The benefit is the higher of base-period wages / 104 or high-quarter
+# wages / 26, with separate caps and rounding down to whole dollars.
+
+# $3,899 is below the January $3,900 wage threshold, yielding zero.
+# At $3,900 with equal quarters, $3,900 / 104 = $975 / 26 = $37.50.
+# At the new $4,000 threshold with equal quarters, $4,000 / 104 =
+# $1,000 / 26 = $38.46. Rounded down, the minima are $37 and $38.
+- name: Monetary eligibility gate and both formula-derived 2026 minima
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ineligible:
+        mn_ui_base_period_wages: 3_899
+        mn_ui_high_quarter_wages: 2_000
+      earlier_minimum:
+        mn_ui_base_period_wages: 3_900
+        mn_ui_high_quarter_wages: 975
+      later_minimum:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 4_000
+        mn_ui_high_quarter_wages: 1_000
+    households:
+      household:
+        members: [ineligible, earlier_minimum, later_minimum]
+        state_code: MN
+  output:
+    people:
+      ineligible:
+        mn_ui_weekly_benefit_amount: 0
+      earlier_minimum:
+        mn_ui_weekly_benefit_amount: 37
+      later_minimum:
+        mn_ui_weekly_benefit_amount: 38
+
+# First claimant: high quarter $5,225 / 26 = $200.96 beats base period
+# $13,000 / 104 = $125. Round down to $200.
+# Second claimant: high quarter $20,800 / 26 = $800 caps at $611. Base
+# period $72,800 / 104 = $700 is higher after the high-quarter cap.
+- name: Either formula can win after applying its own cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      high_quarter:
+        mn_ui_base_period_wages: 13_000
+        mn_ui_high_quarter_wages: 5_225
+      base_period:
+        mn_ui_base_period_wages: 72_800
+        mn_ui_high_quarter_wages: 20_800
+    households:
+      household:
+        members: [high_quarter, base_period]
+        state_code: MN
+  output:
+    people:
+      high_quarter:
+        mn_ui_weekly_benefit_amount: 200
+      base_period:
+        mn_ui_weekly_benefit_amount: 700
+
+# For both claims, $20,000 / 26 = $769.23 and $52,000 / 104 = $500.
+# The high-quarter cap still exceeds $500, so it sets the benefit at
+# $611 for an Oct. 18 account and $634 for an Oct. 25 account.
+- name: The high-quarter cap changes on the last Sunday in October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earlier:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_base_period_wages: 52_000
+        mn_ui_high_quarter_wages: 20_000
+      later:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 52_000
+        mn_ui_high_quarter_wages: 20_000
+    households:
+      household:
+        members: [earlier, later]
+        state_code: MN
+  output:
+    people:
+      earlier:
+        mn_ui_weekly_benefit_amount: 611
+      later:
+        mn_ui_weekly_benefit_amount: 634
+
+# For both claims, $110,000 / 104 = $1,057.69 and $30,000 / 26 =
+# $1,153.85. Both caps bind. The higher cap is $948 on Oct. 18 and
+# $983 on Oct. 25. DEED handbook, PDF file page 10, confirms $983.
+# https://ui.mn.gov/assets/22c_tcm1068-193111.pdf#page=10
+- name: The overall weekly cap changes on the last Sunday in October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earlier:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_base_period_wages: 110_000
+        mn_ui_high_quarter_wages: 30_000
+      later:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 110_000
+        mn_ui_high_quarter_wages: 30_000
+    households:
+      household:
+        members: [earlier, later]
+        state_code: MN
+  output:
+    people:
+      earlier:
+        mn_ui_weekly_benefit_amount: 948
+      later:
+        mn_ui_weekly_benefit_amount: 983
+
+# A June 1, 2025 account still pays in 2026 and uses the caps in force from
+# Oct. 27, 2024: $589 (high quarter) and $914 (base period). The test sets
+# monetary eligibility directly, so it checks only the caps. First:
+# $52,000 / 104 = $500 and $20,000 / 26 = $769.23, capped at $589.
+# Second: $110,000 / 104 = $1,057.69, capped at $914, beats
+# $30,000 / 26 = $1,153.85, capped at $589.
+- name: An account effective before Oct. 26, 2025 uses the earlier caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      high_quarter_cap:
+        mn_ui_benefit_account_effective_date: 20250601
+        mn_ui_monetarily_eligible: true
+        mn_ui_base_period_wages: 52_000
+        mn_ui_high_quarter_wages: 20_000
+      overall_cap:
+        mn_ui_benefit_account_effective_date: 20250601
+        mn_ui_monetarily_eligible: true
+        mn_ui_base_period_wages: 110_000
+        mn_ui_high_quarter_wages: 30_000
+    households:
+      household:
+        members: [high_quarter_cap, overall_cap]
+        state_code: MN
+  output:
+    people:
+      high_quarter_cap:
+        mn_ui_weekly_benefit_amount: 589
+      overall_cap:
+        mn_ui_weekly_benefit_amount: 914

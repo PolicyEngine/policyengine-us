@@ -9,8 +9,8 @@ class medicaid_senior_or_disabled_unearned_income(Variable):
     definition_period = YEAR
     documentation = "A person's own unearned income from the SSI sources. A state whose rules count the interest and dividends that SSI excludes reads them here; every other state follows SSI."
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.121",
-        "https://www.law.cornell.edu/cfr/text/42/435.601",
+        "https://www.ecfr.gov/current/title-42/section-435.121",
+        "https://www.ecfr.gov/current/title-42/section-435.601",
         "https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(22)",
     )
 

@@ -19,7 +19,7 @@ class ctc_social_security_tax(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#d_2",
+        "https://uscode.house.gov/us/usc/t26/s24/#d-2",
         "https://www.irs.gov/pub/irs-prior/p972--2013.pdf#page=9",
         "https://www.irs.gov/pub/irs-prior/f1040s8--2024.pdf#page=2",
         "https://www.irs.gov/pub/irs-prior/i1040s8--2024.pdf#page=9",

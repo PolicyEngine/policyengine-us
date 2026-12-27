@@ -22,7 +22,7 @@ class medicaid_ltss_couple_countable_resources_at_first_institutionalization_cen
         "Default -1 each month falls back to "
         "medicaid_ltss_couple_countable_resources_at_first_institutionalization."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/#c-1"
 
     def formula(person, period, parameters):
         # A formula stops a one-month override from carrying into later months.

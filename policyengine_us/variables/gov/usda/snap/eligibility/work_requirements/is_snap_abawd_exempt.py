@@ -39,7 +39,7 @@ class is_snap_abawd_exempt(Variable):
         fra_age_threshold = parameters(
             fra_age_date
         ).gov.usda.snap.work_requirements.abawd.age_threshold
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # fra_exemptions_apply turns off at the October 1, 2030 sunset, so
         # the pre-HR1 branch returns to the pre-FRA age bracket then.
         pre_hr1_age_exempt = where(

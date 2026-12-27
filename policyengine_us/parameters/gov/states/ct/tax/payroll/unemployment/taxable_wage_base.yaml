@@ -4,6 +4,7 @@ values:
   2024-01-01: 25_000
   2025-01-01: 26_100
   2026-01-01: 27_000
+  2027-01-01: 27_900
 
 metadata:
   period: year
@@ -14,3 +15,5 @@ metadata:
       href: https://www.cga.ct.gov/current/PUB/chap_567.htm#sec_31-222
     - title: Connecticut Department of Labor, What are the Tax Rates and Taxable Wage Base? (annual taxable wage amounts and employer tax rates by year)
       href: https://portal.ct.gov/dol/knowledge-base/articles/unemployment-taxes/tax-rates-and-taxable-wage-base
+    - title: Connecticut Department of Labor, Important Information regarding Unemployment Insurance Tax and Benefits for 2027
+      href: https://portal.ct.gov/dol/divisions/unemployment-insurance-tax/important-information-regarding-unemployment-insurance-tax-and-benefits-for-2027

@@ -11,7 +11,7 @@ class ss_full_retirement_age_months(Variable):
     )
     reference = (
         "https://www.ssa.gov/OACT/ProgData/nra.html",
-        "https://www.law.cornell.edu/uscode/text/42/416#l",
+        "https://uscode.house.gov/us/usc/t42/s416/#l",
     )
 
     def formula(person, period, parameters):

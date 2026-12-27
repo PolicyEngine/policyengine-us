@@ -9,7 +9,7 @@ class savers_credit_credit_limit(Variable):
     unit = USD
     reference = (
         "https://www.irs.gov/pub/irs-pdf/f8880.pdf",
-        "https://www.law.cornell.edu/uscode/text/26/25B#c",
+        "https://uscode.house.gov/us/usc/t26/s25B/#c",
     )
 
     def formula(tax_unit, period, parameters):

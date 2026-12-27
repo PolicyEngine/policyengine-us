@@ -16,7 +16,7 @@ class dependent_unearned_income(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1#g_4",
+        "https://uscode.house.gov/us/usc/t26/s1/#g-4",
         "https://www.irs.gov/pub/irs-prior/i8615--2025.pdf#page=2",
     )
 

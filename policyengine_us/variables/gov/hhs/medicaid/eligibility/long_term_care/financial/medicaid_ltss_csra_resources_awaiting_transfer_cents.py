@@ -14,7 +14,7 @@ class medicaid_ltss_csra_resources_awaiting_transfer_cents(Variable):
         "float32 ceiling (exact up to $21,474,836.47 in int32). Default -1 "
         "falls back to medicaid_ltss_csra_resources_awaiting_transfer."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_1"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/#f-1"
 
     def formula(person, period, parameters):
         # A formula stops a one-month override from carrying into later months.

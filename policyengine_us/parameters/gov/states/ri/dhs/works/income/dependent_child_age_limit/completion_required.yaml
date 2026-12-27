@@ -1,0 +1,16 @@
+description: Rhode Island Works requires an 18-year-old secondary student to be expected to finish before age 19.
+
+values:
+  2008-07-01: true
+  2021-07-06: false
+
+metadata:
+  unit: bool
+  label: Rhode Island Works expected secondary school completion required
+  reference:
+    - title: P.L. 2008, ch. 100, art. 16, section 1
+      href: https://webserver.rilegislature.gov/PublicLaws/law08/law08100-16.htm
+    - title: P.L. 2021, ch. 162, art. 13, sections 6 and 9
+      href: https://webserver.rilegislature.gov/PublicLaws/law21/law21162-13.htm
+    - title: R.I. Gen. Laws § 40-5.2-8(7)
+      href: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-8.htm

@@ -2,7 +2,7 @@
   period: 2024
   input:
     state_code: IL
-    irs_gross_income: 25_000
+    il_liheap_countable_income: 25_000
     # smi and fpg computed automatically from household size
   output:
     il_liheap_income_eligible: true
@@ -11,7 +11,7 @@
   period: 2024
   input:
     state_code: IL
-    irs_gross_income: 28_000  
+    il_liheap_countable_income: 28_000  
     # Person below 200% FPG so should be eligible
   output:
     il_liheap_income_eligible: true
@@ -20,10 +20,8 @@
   period: 2024
   input:
     people:
-      parent1:
-        irs_gross_income: 30_000
-      parent2:
-        irs_gross_income: 15_000
+      parent1: {}
+      parent2: {}
       child1:
         age: 10
       child2:
@@ -31,6 +29,7 @@
     spm_units:
       spm_unit:
         members: [parent1, parent2, child1, child2]
+        il_liheap_countable_income: 45_000
     households:
       household:
         members: [parent1, parent2, child1, child2]
@@ -43,7 +42,7 @@
   period: 2024
   input:
     state_code: IL
-    irs_gross_income: 100_000
+    il_liheap_countable_income: 100_000
     # High income above both limits
   output:
     il_liheap_income_eligible: false
@@ -52,7 +51,7 @@
   period: 2024
   input:
     state_code: IL
-    irs_gross_income: 30_120  # Exactly 200% of FPG
+    il_liheap_countable_income: 30_120  # Exactly 200% of FPG
     # Exactly at 200% FPG limit
   output:
     il_liheap_income_eligible: true
@@ -66,7 +65,7 @@
     il_liheap_electricity_provider: [AMEREN_ILLINOIS, COMED, OTHER, OTHER, OTHER, OTHER, COMED]
     il_liheap_natural_gas_provider: [OTHER, OTHER, NICOR_GAS, NORTH_SHORE_GAS, PEOPLES_GAS, AMEREN_ILLINOIS,
       OTHER]
-    irs_gross_income: [47_880, 47_880, 47_880, 47_880, 47_880, 47_880, 47_881]
+    il_liheap_countable_income: [47_880, 47_880, 47_880, 47_880, 47_880, 47_880, 47_881]
   output:
     il_liheap_income_eligible: [true, true, true, true, true, true, false]
 
@@ -80,7 +79,7 @@
     spm_unit_size: [1, 1, 8, 8, 12, 12, 13, 13]
     il_liheap_electricity_provider: [OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER]
     il_liheap_natural_gas_provider: [OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER, OTHER]
-    irs_gross_income: [41_292, 41_293, 109_584, 109_585, 119_112, 119_113, 126_180, 126_181]
+    il_liheap_countable_income: [41_292, 41_293, 109_584, 109_585, 119_112, 119_113, 126_180, 126_181]
   output:
     il_liheap_income_eligible: [true, false, true, false, true, false, true, false]
 
@@ -97,7 +96,7 @@
     spm_unit_size: [1, 1, 1, 1, 1]
     il_liheap_electricity_provider: [UNSPECIFIED, UNSPECIFIED, OTHER, UNSPECIFIED, OTHER]
     il_liheap_natural_gas_provider: [UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, OTHER, OTHER]
-    irs_gross_income: [47_880, 47_881, 47_880, 47_880, 47_880]
+    il_liheap_countable_income: [47_880, 47_881, 47_880, 47_880, 47_880]
   output:
     il_liheap_income_eligible: [true, false, false, true, false]
 
@@ -111,7 +110,7 @@
     state_code: [IL, IL, IL]
     heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
     heat_expense_included_in_rent: [true, true, false]
-    irs_gross_income: [45_000, 41_292, 45_000]
+    il_liheap_countable_income: [45_000, 41_292, 45_000]
   output:
     il_liheap_income_eligible: [false, true, true]
 
@@ -127,6 +126,27 @@
     spm_unit_size: [1, 1]
     il_liheap_electricity_provider: [OTHER, UNSPECIFIED]
     il_liheap_natural_gas_provider: [OTHER, UNSPECIFIED]
-    irs_gross_income: [45_000, 45_000]
+    il_liheap_countable_income: [45_000, 45_000]
   output:
     il_liheap_income_eligible: [false, false]
+
+# DCEO PY2027 one-person limit for a Nicor Gas customer: 3,990 a month, or
+# 47,880 a year. Social Security of 4,000 a month is over that limit before
+# the Medicare premium and under it after: 4,000 - 202.90 = 3,797.10 a month,
+# or 45,565.20 a year.
+- name: Case 11, Social Security net of the Part B premium passes the PY2027 state-funded income limit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    ssi: 0
+    il_aabd: 0
+    il_liheap_electricity_provider: OTHER
+    il_liheap_natural_gas_provider: NICOR_GAS
+    social_security_retirement: 48_000
+    # 12 * 202.90, the standard premium when the PY2027 season opened.
+    medicare_part_b_premium: 2_434.80
+  output:
+    il_liheap_countable_income: 45_565.20
+    il_liheap_income_eligible: true

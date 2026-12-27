@@ -1,10 +1,23 @@
 - name: Case 1, is income exclusion child, not a countable earner.
   period: 2024-01
   input:
-    age: 17
-    is_in_k12_school: true
+    people:
+      parent:
+        age: 40
+      child:
+        age: 17
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
   output:
-    snap_countable_earner: false
+    snap_countable_earner: [true, false]
 
 - name: Case 2, not an income exclusion child due to age, is a countable earner.
   period: 2024-01

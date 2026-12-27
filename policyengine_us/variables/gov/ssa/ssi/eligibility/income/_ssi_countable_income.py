@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
+)
 
 
 def ssi_countable_income(
@@ -14,15 +17,12 @@ def ssi_countable_income(
     ``unearned_income`` replaces the person's own (or eligible couple's
     combined) unearned income for a program that counts sources SSI excludes.
     """
-    # Apply the student exclusion to the individual's earned income.
-    pre_reduction_earned_income = person("ssi_marital_earned_income", period)
-    blind_disabled_working_student_income = person(
-        "ssi_blind_or_disabled_working_student_exclusion", period
+    # SI 00820.510 E.2 applies one student exclusion to the same spouses
+    # whose wages enter the budget.
+    exclusion = _ssi_couple_income(
+        person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
     )
-    earned_income = max_(
-        pre_reduction_earned_income - blind_disabled_working_student_income,
-        0,
-    )
+    earned_income = max_(0, person("ssi_marital_earned_income", period) - exclusion)
 
     # SSI's marital income variables already combine eligible spouses' income.
     if unearned_income is None:

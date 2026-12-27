@@ -1,5 +1,5 @@
 """Regression checks for the opt-in Medicaid LTSS financial-threshold screen:
-batch 5 and batch 6 review rounds 8-28.
+batch 5 and batch 6 review rounds 8-31.
 
 Moved verbatim from test_medicaid_ltss_financial_invariants.py, which had grown
 to over an hour in one file, longer than a CI shard can safely run.
@@ -596,7 +596,7 @@ def test_batch6_round13_set_input_cents_invalidation():
     )
     sim_clear.set_input("medicaid_ltss_csra_cents", PERIOD, [-1])
     assert float(sim_clear.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
-        32_534.22, abs=0.01
+        32_532, abs=0.01
     )
     assert not bool(
         sim_clear.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]

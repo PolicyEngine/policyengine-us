@@ -367,3 +367,27 @@
     # Three bedrooms alone would give a floor of 400.50 and a benefit of 199.
     wi_wheap_heating_cost: 535.5
     wi_wheap: 267
+
+- name: Case 2027-2, regular heating benefit reaches the FFY2027 maximum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        wi_wheap_eligible: true
+        wi_wheap_categorically_eligible: false
+        wi_wheap_countable_income: 0
+        # Supply the cost directly to isolate the benefit maximum from the proxy cap.
+        wi_wheap_heating_cost: 4_000
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    # Zero income gives the 0.60 floor. (2.66667 - 0.60) / 2.94269 x 4,000
+    # = 2,809.23, capped at 2,784 by the FFY2027 LIHEAP plan, section 2.6.
+    wi_wheap: 2_784

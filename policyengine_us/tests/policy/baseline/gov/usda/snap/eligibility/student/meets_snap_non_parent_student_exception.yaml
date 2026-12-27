@@ -6,7 +6,8 @@
     is_disabled: false
     weekly_hours_worked_before_lsr: 0
   output:
-    meets_snap_non_parent_student_exception: false
+    meets_snap_non_parent_student_exception:
+      2024-01: false
 
 - name: Student under 18 meets the age exception
   period: 2024
@@ -16,7 +17,8 @@
     is_disabled: false
     weekly_hours_worked_before_lsr: 0
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student working 20 hours per week meets the work exception
   period: 2024
@@ -26,7 +28,8 @@
     is_disabled: false
     weekly_hours_worked_before_lsr: 20
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Disabled student meets the disability exception
   period: 2024
@@ -36,7 +39,8 @@
     is_disabled: true
     weekly_hours_worked_before_lsr: 0
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student receiving TANF meets the TANF exception
   period: 2024
@@ -47,7 +51,8 @@
     weekly_hours_worked_before_lsr: 0
     tanf_person: 500
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student receiving SSDI meets the disability exception without the generic disability flag
   period: 2024
@@ -58,7 +63,8 @@
     weekly_hours_worked_before_lsr: 0
     social_security_disability: 12_000
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student reported to receive SSI meets the disability exception without the generic disability flag
   period: 2024
@@ -69,4 +75,21 @@
     weekly_hours_worked_before_lsr: 0
     receives_ssi: true
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
+
+- name: A student who turns 50 meets the age exception from the month of the monthly age 50
+  period: 2024
+  input:
+    is_full_time_college_student: true
+    age: 49
+    monthly_age:
+      2024-11: 50
+    is_disabled: false
+    weekly_hours_worked_before_lsr: 0
+  output:
+    # The yearly age, 49, stands in October; the monthly age, 50, in November.
+    # 7 CFR 273.5(b)(1): a student "age 50 or older" is eligible.
+    meets_snap_non_parent_student_exception:
+      2024-10: false
+      2024-11: true

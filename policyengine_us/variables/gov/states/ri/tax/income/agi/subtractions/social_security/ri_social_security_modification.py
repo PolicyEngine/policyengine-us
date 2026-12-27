@@ -37,6 +37,11 @@ class ri_social_security_modification(Variable):
         aged_ss_as_a_percentage_of_total_ss[mask] = (
             aged_head_or_spouse_ss[mask] / head_or_spouse_ss[mask]
         )
+        # A spouse's net repayments can push the share outside 0 to 1; the
+        # subtraction can't exceed the couple's taxable benefits or go below 0.
+        aged_ss_as_a_percentage_of_total_ss = max_(
+            0, min_(1, aged_ss_as_a_percentage_of_total_ss)
+        )
 
         taxable_social_security = person("taxable_social_security", period)
         head_or_spouse_taxable_ss = tax_unit.sum(

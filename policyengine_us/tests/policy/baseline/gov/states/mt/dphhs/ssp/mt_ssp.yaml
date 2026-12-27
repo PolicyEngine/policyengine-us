@@ -227,3 +227,44 @@
           2026: MT
   output:
     mt_ssp: [96.5, 96.5, 94]
+
+- name: Case 18, section 1619(a) recipient earning above SGA gets SSI but no Montana supplement.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MT
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $21,600 / 12 = $1,800 per month, above the 2026 non-blind SGA amount of $1,690.
+    employment_income: 21_600
+    ssi_section_1619a_continuing_recipient: true
+    mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: $994 - $857.50 = $136.50.
+    ssi: 136.5
+    # SI DEN01415.010 B.1: Montana does not supplement 1619(a) benefits.
+    mt_ssp: 0
+
+- name: Case 19, section 1619(a) continuing recipient earning below SGA keeps the Montana supplement.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MT
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $12,000 / 12 = $1,000 per month, below the 2026 non-blind SGA amount of $1,690.
+    employment_income: 12_000
+    ssi_section_1619a_continuing_recipient: true
+    mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+  output:
+    is_ssi_disabled_only_under_section_1619a: false
+    # Countable earned income: ($1,000 - $20 - $65) / 2 = $457.50.
+    # SSI: $994 - $457.50 = $536.50.
+    ssi: 536.5
+    # Countable income stays below the federal benefit rate, so the full $94
+    # certified personal care rate applies.
+    mt_ssp: 94

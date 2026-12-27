@@ -1,0 +1,120 @@
+# Annual benefits (820 ILCS 405/403(I)(B) and /500(D)).
+
+# One claimed week minus the unpaid waiting week leaves zero weeks at $51.
+- name: The single waiting week is unpaid
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_payable: 51
+        il_ui_maximum_benefit_amount: 1_326
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui: 0
+
+# Two claimed weeks minus one waiting week leaves one week at $51.
+- name: The week after the waiting week is payable
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_payable: 51
+        il_ui_maximum_benefit_amount: 1_326
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui: 51
+
+# Section 403 caps dollars, not weeks. 30 - 1 = 29 paid weeks after the wait.
+# min($89 * 29, $2,860) = min($2,581, $2,860) = $2,581, where $2,860 is 26
+# times the full $110 benefit. A 26-week stop would have paid only $2,314.
+- name: Partial payments continue past 26 weeks while the dollar maximum remains
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_payable: 89
+        il_ui_maximum_benefit_amount: 2_860
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui: 2_581
+
+# 40 - 1 = 39 paid weeks. min($89 * 39, $2,860) = min($3,471, $2,860)
+# = $2,860, so the dollar maximum ends partial payments in the 33rd paid week.
+- name: Partial payments stop when the dollar maximum is exhausted
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_payable: 89
+        il_ui_maximum_benefit_amount: 2_860
+        weeks_unemployed: 40
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui: 2_860
+
+# Benefit years in 2029 use 24 times the weekly benefit: 24 * $110 = $2,640.
+# 28 - 1 = 27 paid weeks. min($89 * 27, $2,640) = min($2,403, $2,640)
+# = $2,403. A 24-week stop would have paid only $89 * 24 = $2,136.
+- name: Partial payments continue past 24 weeks in 2029
+  period: 2029
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_payable: 89
+        il_ui_maximum_benefit_amount: 2_640
+        weeks_unemployed: 28
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui: 2_403
+
+# (27 - 1) * $77 = $2,002, which is capped at $1,600 in base-period wages.
+- name: Annual payment cannot exceed the benefit-year maximum
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_payable: 77
+        il_ui_maximum_benefit_amount: 1_600
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui: 1_600

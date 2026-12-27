@@ -46,8 +46,9 @@
   output:
     ssi: 994
     ma_state_supplement: 128.82
+    # $994 + $128.82 = $1,122.82, which Massachusetts rounds to $1,123.
     # Without the supplement SNAP unearned income would be $994 and SNAP $218.
-    snap_unearned_income: 1_122.82
+    snap_unearned_income: 1_123
     snap: 160
 
 # SNAP counts the person-level California supplement, so the unit total is

@@ -100,3 +100,28 @@
         state_code: OH
   output:
     oh_employer_subsidized_health_plan_eligible: false
+
+# offered_esi records the employer's offer at any cost. Section
+# 5747.01(A)(10)(a) has no affordability test, so an offer that fails the
+# federal premium tax credit affordability line still counts.
+- name: An employer offer unaffordable for the premium tax credit still makes the return eligible
+  period: 2025
+  input:
+    state_code: OH
+    employment_income: 50_000
+    offered_esi: true
+    esi_self_only_required_contribution: 9_000
+  output:
+    # aca_magi = 50,000; 2025 line = 0.0902 x 50,000 = 4,510.
+    # 9,000 > 4,510, so the offer does not bar the premium tax credit.
+    offered_aca_disqualifying_esi: false
+    oh_employer_subsidized_health_plan_eligible: true
+
+- name: No employer offer leaves the return ineligible
+  period: 2025
+  input:
+    state_code: OH
+    employment_income: 50_000
+    offered_esi: false
+  output:
+    oh_employer_subsidized_health_plan_eligible: false

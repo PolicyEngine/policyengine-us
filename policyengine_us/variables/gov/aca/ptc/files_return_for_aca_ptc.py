@@ -18,7 +18,7 @@ class files_return_for_aca_ptc(Variable):
     """
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#a",
+        "https://uscode.house.gov/us/usc/t26/s36B/#a",
         "https://www.law.cornell.edu/cfr/text/26/1.6011-8#a",
         # Chart C, item 5: a return is required if advance payments of the
         # premium tax credit were made.

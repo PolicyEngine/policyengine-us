@@ -380,3 +380,20 @@
         ok_ssp_spouse_child_allocation: 0
       spouse:
         ok_ssp_spouse_child_allocation: 0
+
+- name: Oklahoma uses each month's student exclusion in the SSP budget
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {"2027": OK}
+    age: {"2027": 19}
+    meets_ssi_disability_criteria: {"2027": true}
+    is_full_time_college_student: {"2027": true}
+    employment_income: {"2027": 12_000}
+    ssi: {2027-01: 0, 2027-11: 0}
+  output:
+    # Schedule VIII.E, p. 4 excludes 1_000 each month through October.
+    # November has 10_080 - 10_000 = 80 left, so (1_000 - 80 - 85) / 2.
+    ok_ssp_own_countable_income:
+      2027-01: 0
+      2027-11: 417.50

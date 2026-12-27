@@ -22,5 +22,5 @@ class oh_medicaid_ltss_solely_owned_countable_resources(Variable):
     )
     reference = (
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#c-3",
     )

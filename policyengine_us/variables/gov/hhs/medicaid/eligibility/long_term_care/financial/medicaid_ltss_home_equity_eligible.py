@@ -113,7 +113,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "rounding."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#f",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#f",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3",
         "https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-26-2.pdf#page=465",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=17",

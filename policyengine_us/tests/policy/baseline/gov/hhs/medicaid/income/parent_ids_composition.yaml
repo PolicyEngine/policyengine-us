@@ -1275,16 +1275,17 @@
   output:
     # The parent claims the child and the child's spouse. The child's
     # household is the parent's tax household, which already holds the
-    # spouse: 3 people, not 4. The tax-household branch leaves out a claimed
-    # dependent's income when the dependent need not file, reading (d)(2)(ii)
-    # as reaching every household that is the taxpayer's; that is main's
-    # treatment, and a literal reading would count the spouse's $4,000 in the
-    # child's household. The spouse is not the parent's child, so (f)(2)(i)
+    # spouse: 3 people, not 4. The parent claims both members of the couple,
+    # so from 2026 each must file a return on any income (the sentence after
+    # 26 U.S.C. 6012(a)(1)(A)(iv)). (d)(2)(ii) leaves out only a dependent who
+    # need not file, so the spouse's $4,000 counts, once, in the parent's and
+    # the child's household. The spouse is not the parent's child, so (f)(2)(i)
     # gives the spouse the non-filer household of the spouse and the child.
     medicaid_claimed_by_parent_in_tax_unit: [false, true, false]
     medicaid_uses_non_filer_rules: [false, false, true]
     medicaid_household_size: [3, 3, 2]
-    medicaid_household_income: [0, 0, 4_000]
+    medicaid_person_is_required_to_file: [false, true, true]
+    medicaid_household_income: [4_000, 4_000, 4_000]
 
 - name: A married dependent claimed from another tax unit counts the spouse they live with.
   period: 2026

@@ -15,4 +15,4 @@ class medicaid_ltss_home_encumbrances_precision_residual(Variable):
         "home encumbrances preserve exact cent fidelity through PolicyEngine Core's "
         "float32 storage and dump/restore."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f"

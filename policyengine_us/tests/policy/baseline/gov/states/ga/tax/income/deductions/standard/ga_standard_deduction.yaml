@@ -57,3 +57,39 @@
     state_code: GA
   output:
     ga_standard_deduction: 12_000
+
+- name: 2025 qualifying surviving spouse uses the $12,000 deduction
+  period: 2025
+  input:
+    filing_status: SURVIVING_SPOUSE
+    state_code: GA
+  output:
+    # Georgia 2025 IT-511, Form 500 line 11.
+    ga_standard_deduction: 12_000
+
+- name: 2026 qualifying surviving spouse with one dependent uses the $15,000 deduction
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      household:
+        members: [filer, child]
+        state_code: GA
+  output:
+    # Georgia IT-511 groups qualifying surviving spouses with heads of household.
+    # HB 463 §§ 2-1 to 2-3 set the 4.99% rate, $5,000 dependent exemption,
+    # and $15,000 deduction. ($60,000 - $15,000 - $5,000) * 4.99% = $1,996.
+    ga_standard_deduction: 15_000
+    ga_taxable_income: 40_000
+    ga_income_tax_before_non_refundable_credits: 1_996

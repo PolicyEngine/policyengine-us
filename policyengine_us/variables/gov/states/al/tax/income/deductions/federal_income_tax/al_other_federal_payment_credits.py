@@ -10,8 +10,10 @@ class al_other_federal_payment_credits(Variable):
     default_value = 0
     defined_for = StateCode.AL
     documentation = (
-        "Actual federal payment credits not already included by the named "
-        "Alabama federal-tax-deduction credit variables. Excludes withholding, "
+        "Actual federal payment credits not already included by the variables "
+        "in gov.states.al.tax.income.deductions.federal_tax.credits. From 2022 "
+        "those include every credit in income_tax_refundable_credits, so do not "
+        "repeat one here. Excludes withholding, "
         "estimated tax payments, extension payments, and amounts excluded by "
         "Act 2021-1, section 2(b), including recovery rebate credits."
     )

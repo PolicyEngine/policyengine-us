@@ -1,0 +1,138 @@
+description: The region offers a SNAP standard utility allowance for heating or cooling.
+AK_C:
+  2010-01-01: true
+AK_N:
+  2010-01-01: true
+AK_NW:
+  2010-01-01: true
+AK_SC:
+  2010-01-01: true
+AK_SE:
+  2010-01-01: true
+AK_SW:
+  2010-01-01: true
+AL:
+  2010-01-01: true
+AR:
+  2010-01-01: true
+AZ:
+  2010-01-01: true
+CA:
+  2010-01-01: true
+CO:
+  2010-01-01: true
+CT:
+  2010-01-01: true
+DC:
+  2010-01-01: true
+DE:
+  2010-01-01: true
+FL:
+  2010-01-01: true
+GA:
+  2010-01-01: true
+GU:
+  2010-01-01: false
+HI:
+  2010-01-01: false
+IA:
+  2010-01-01: true
+ID:
+  2010-01-01: true
+IL:
+  2010-01-01: true
+IN:
+  2010-01-01: true
+KS:
+  2010-01-01: true
+KY:
+  2010-01-01: true
+LA:
+  2010-01-01: true
+MA:
+  2010-01-01: true
+MD:
+  2010-01-01: true
+ME:
+  2010-01-01: true
+MI:
+  2010-01-01: true
+MN:
+  2010-01-01: true
+MO:
+  2010-01-01: true
+MS:
+  2010-01-01: true
+MT:
+  2010-01-01: true
+NC:
+  2010-01-01: true
+ND:
+  2010-01-01: true
+NE:
+  2010-01-01: true
+NH:
+  2010-01-01: true
+NJ:
+  2010-01-01: true
+NM:
+  2010-01-01: true
+NV:
+  2010-01-01: true
+NY_NAS:
+  2010-01-01: true
+NY_NYC:
+  2010-01-01: true
+NY_ONY:
+  2010-01-01: true
+OH:
+  2010-01-01: true
+OK:
+  2010-01-01: true
+OR:
+  2010-01-01: true
+PA:
+  2010-01-01: true
+RI:
+  2010-01-01: true
+SC:
+  2010-01-01: true
+SD:
+  2010-01-01: true
+TN:
+  2010-01-01: true
+TX:
+  2010-01-01: true
+UT:
+  2010-01-01: true
+VA:
+  2010-01-01: true
+VI:
+  2010-01-01: false
+VT:
+  2010-01-01: true
+WA:
+  2010-01-01: true
+WI:
+  2010-01-01: true
+WV:
+  2010-01-01: true
+WY:
+  2010-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: SNAP heating and cooling allowance active
+  breakdown:
+    - snap_utility_region
+  reference:
+    - title: Hawaii Administrative Rules 17-676-73(a), (b), (i) and (l), pages 48-51
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=48
+    - title: Hawaii DHS 1240 (December 2024), question 30
+      href: https://humanservices.hawaii.gov/bessd/files/2025/03/DHS-1240-App-for-Financial-SNAP-Assistance-REV-12-2024-031325.pdf#page=10
+    - title: Guam FY 2025 SNAP, Medicaid and MIP tables, page 1
+      href: https://web.archive.org/web/20250903060647/https://dphss.guam.gov/wp-content/uploads/2024/12/FY-2025-SNAP-Medicaid-and-MIP-Table.pdf#page=1
+    - title: 89 FR 91225, footnotes 3 and 5
+      href: https://www.govinfo.gov/content/pkg/FR-2024-11-18/html/2024-26845.htm
+    - title: USDA Food and Nutrition Service, Standard Utility Allowances
+      href: https://www.fns.usda.gov/snap/eligibility/deduction/standard-utility-allowances

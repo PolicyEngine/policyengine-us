@@ -19,7 +19,7 @@ class or_medicaid_ltss_is_acute_care_only_determination(Variable):
         "the federal 42 USC 1396p(f) LTSS payment bar."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#f",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#f",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0220",
         "https://www.medicaid.gov/medicaid/spa/downloads/OR-23-0040.pdf#page=4",
     )

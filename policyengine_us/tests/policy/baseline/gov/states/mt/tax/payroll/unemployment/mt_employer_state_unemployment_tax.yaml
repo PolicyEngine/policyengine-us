@@ -123,3 +123,12 @@
     employment_income: 100_000
   output:
     mt_employer_state_unemployment_tax: 0
+
+- name: Montana 2027, taxable earnings stop at the $49,600 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MT
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 49_600

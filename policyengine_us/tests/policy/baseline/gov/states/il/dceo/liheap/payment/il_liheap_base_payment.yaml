@@ -5,11 +5,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 2_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
       household:
@@ -27,11 +27,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 10_000
         heating_expense_person: 1_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 10_000
         il_liheap_heating_type: ALL_ELECTRIC
     households:
       household:
@@ -49,7 +49,6 @@
     people:
       person1:
         age: 35
-        irs_gross_income: 40_000
         heating_expense_person: 500
       person2:
         age: 33
@@ -60,6 +59,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        il_liheap_countable_income: 40_000
         il_liheap_heating_type: PROPANE_FUEL_OIL
     households:
       household:
@@ -77,11 +77,11 @@
     people:
       person1:
         age: 40
-        irs_gross_income: 25_000
         rent: 8_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 25_000
         heat_expense_included_in_rent: true
     households:
       household:
@@ -100,11 +100,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 150
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: ALL_ELECTRIC
     households:
       household:
@@ -124,7 +124,6 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 5_000
         heating_expense_person: 2_000
       person2:
         age: 28
@@ -139,6 +138,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6]
+        il_liheap_countable_income: 5_000
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
       household:
@@ -158,10 +158,10 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: NAT_GAS_OTHER
         heating_cooling_expense: 2_000
     households:
@@ -180,10 +180,10 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: ALL_ELECTRIC
         heating_cooling_expense: 150
     households:
@@ -203,7 +203,6 @@
     people:
       person1:
         age: 35
-        irs_gross_income: 40_000
       person2:
         age: 33
       person3:
@@ -213,6 +212,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        il_liheap_countable_income: 40_000
         heating_type: PROPANE
         bottled_gas_expense: 500
     households:
@@ -235,11 +235,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 2_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         heating_type: NATURAL_GAS
     households:
       household:
@@ -260,10 +260,10 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         heating_type: NATURAL_GAS
         gas_expense: 2_000
     households:
@@ -282,10 +282,10 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 10_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 10_000
         heating_type: ELECTRICITY
         pre_subsidy_electricity_expense: 1_000
     households:
@@ -304,7 +304,6 @@
     people:
       person1:
         age: 35
-        irs_gross_income: 40_000
       person2:
         age: 33
       person3:
@@ -314,6 +313,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        il_liheap_countable_income: 40_000
         heating_type: KEROSENE
         fuel_oil_expense: 500
     households:
@@ -333,10 +333,10 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         heating_type: WOOD
         wood_expense: 300
     households:
@@ -356,10 +356,10 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         heating_type: NONE
         gas_expense: 2_000
     households:
@@ -378,11 +378,11 @@
     people:
       person1:
         age: 40
-        irs_gross_income: 25_000
         rent: 8_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 25_000
         heating_type: NONE
         heat_expense_included_in_rent: true
     households:
@@ -402,11 +402,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 300
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: NAT_GAS_OTHER
         heating_cooling_expense: 2_000
     households:
@@ -426,11 +426,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 0
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: ALL_ELECTRIC
         heating_cooling_expense: 150
     households:
@@ -448,7 +448,6 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 5_000
         heating_expense_person: 800
       person2:
         age: 28
@@ -464,6 +463,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6]
+        il_liheap_countable_income: 5_000
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
       household:
@@ -482,10 +482,10 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         heating_type: NATURAL_GAS
         il_liheap_heating_type: ALL_ELECTRIC
         gas_expense: 2_000
@@ -504,7 +504,7 @@
   input:
     state_code: IL
     age: 40
-    irs_gross_income: 0
+    il_liheap_countable_income: 0
     heating_expense_person: 2_000
   output:
     # All-electric, bracket 1, size 1: min(910, 2_000) = 910.
@@ -516,7 +516,7 @@
   input:
     state_code: [IL, NY, DC]
     age: [40, 40, 40]
-    irs_gross_income: [0, 0, 0]
+    il_liheap_countable_income: [0, 0, 0]
     heating_expense_person: [2_000, 2_000, 2_000]
   output:
     # Illinois receives min(910, 2_000) = 910; the state mask zeroes NY and DC.
@@ -528,7 +528,7 @@
   input:
     state_code: IL
     age: 40
-    irs_gross_income: 100_000
+    il_liheap_countable_income: 100_000
     heating_expense_person: 2_000
   output:
     # The base formula has no income eligibility mask: bracket 4, size 1
@@ -542,7 +542,7 @@
   input:
     state_code: [IL, NY]
     age: [40, 40]
-    irs_gross_income: [100_000, 0]
+    il_liheap_countable_income: [100_000, 0]
     heating_expense_person: [2_000, 2_000]
   output:
     # Illinois retains min(325, 2_000) = 325; NY receives zero.
@@ -841,11 +841,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 2_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         heating_type: ELECTRICITY
     households:
       household:
@@ -865,11 +865,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 300
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: ALL_ELECTRIC
         heating_cooling_expense: 2_000
     households:
@@ -889,7 +889,6 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 5_000
         heating_expense_person: 500
       person2:
         age: 28
@@ -905,6 +904,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6]
+        il_liheap_countable_income: 5_000
         il_liheap_heating_type: ALL_ELECTRIC
     households:
       household:

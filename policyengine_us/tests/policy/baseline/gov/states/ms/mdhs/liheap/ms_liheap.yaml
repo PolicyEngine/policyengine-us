@@ -590,3 +590,43 @@
     # in-rent payment fills the room left under the Electric column:
     # 600 + min(1,000, 700 - 600) = 700.
     ms_liheap: [1_200, 1_300, 1_300, 700]
+- name: Size-three FY2025 gas benefit at and above each income-band cutoff.
+  period: 2025
+  input:
+    state_code: [MS, MS, MS, MS, MS, MS, MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true, true, true, true, true, true, true]
+    ms_liheap_household_size: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+    ms_liheap_income: [6_445, 6_446, 12_910, 12_911, 19_365, 19_366, 25_820, 25_821, 32_275, 32_276]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900, 900, 900, 900, 900, 900, 900, 900, 900]
+  output:
+    # FY2025 benefit matrix, PDF page 1, size three: the gas column pays up to
+    # 700, 650, 600, 550, 500 and 450 in the six successive income bands.
+    ms_liheap: [700, 650, 650, 600, 600, 550, 550, 500, 500, 450]
+- name: Three-person household with 6,500 income in FY2025 gas band two.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6_500
+      child1:
+        age: 8
+      child2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MS
+  output:
+    ms_liheap_household_size: 3
+    ms_liheap_income: 6_500
+    ms_liheap_eligible: true
+    # FY2025 matrix, PDF page 1: 6,446-12,910 pays up to 650 for natural gas.
+    ms_liheap: 650

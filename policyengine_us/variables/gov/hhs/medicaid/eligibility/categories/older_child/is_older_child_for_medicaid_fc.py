@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    medicaid_child_income_limit,
     medicaid_income_eligible,
 )
 
@@ -22,6 +23,7 @@ class is_older_child_for_medicaid_fc(Variable):
         ma = parameters(period).gov.hhs.medicaid.eligibility.categories.older_child
         state = person.household("state_code_str", period)
         income_limit = ma.income_limit[state]
+        income_limit = medicaid_child_income_limit(person, period, ma, income_limit)
         return medicaid_income_eligible(
             person, period, parameters, income_limit, florida_category="older_child"
         )

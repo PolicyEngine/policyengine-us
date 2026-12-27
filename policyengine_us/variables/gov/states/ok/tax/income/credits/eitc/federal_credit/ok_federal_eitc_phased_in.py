@@ -38,7 +38,7 @@ class ok_federal_eitc_phased_in(Variable):
         phase_in_rate = tax_unit("ok_federal_eitc_phase_in_rate", period)
         # Form 511-EIC line 15: both spouses' earned income combined, with
         # a net self-employment loss subtracted (lines 12 and 13).
-        earnings = tax_unit("eitc_earned_income", period)
+        earnings = tax_unit("ok_federal_eitc_earned_income", period)
         # Calculate phased-in amount, capped at maximum
         phased_in_amount = earnings * phase_in_rate
         return min_(maximum, phased_in_amount)

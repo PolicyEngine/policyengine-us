@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_provider_type import (
     MDCCSProviderType,
 )
@@ -11,7 +12,12 @@ class md_ccs_payment_rate(Variable):
     label = "Maryland Child Care Scholarship (CCS) weekly payment rate"
     definition_period = MONTH
     defined_for = "md_ccs_eligible_child"
-    reference = "https://earlychildhood.marylandpublicschools.org/families/child-care-scholarship-program/child-care-scholarship-rates"
+    documentation = (
+        "COMAR 13A.14.06.11 B–D specifies how to prorate full-time rates. "
+        "The model uses the separate provider rate schedules in the payment "
+        "parameters, which differ from the dollar amounts printed in COMAR."
+    )
+    reference = "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.md.msde.ccs.payment
@@ -27,7 +33,7 @@ class md_ccs_payment_rate(Variable):
         center_rate = p.formal.licensed_center[region][age_group] * unit_share
         family_rate = p.formal.licensed_family[region][age_group] * unit_share
 
-        county = person.household("county_str", period)
+        county = md_county_str(person.household, period)
         in_md = person.household("state_code_str", period) == "MD"
         safe_county = where(in_md, county, "ALLEGANY_COUNTY_MD")
         informal_rate = p.informal.rates[safe_county][age_group] * unit_share

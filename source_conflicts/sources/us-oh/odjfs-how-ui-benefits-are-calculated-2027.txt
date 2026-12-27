@@ -1,0 +1,11 @@
+Source: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
+ODJFS, How UI Benefits are Calculated; two sections copied from the page text in a browser on 2026-12-21, one paragraph per line, table cells separated by " | ".
+Minimum wages earned?
+If you file your application during 2027, you must have an average weekly wage of at least $365 before taxes or other deductions. The average weekly wage is determined by dividing your total wages earned during the base period, from any employer who pays unemployment contributions, by the total number of weeks worked during the same base period for the same employer(s). For example, $32,000 total wages / 32 weeks = $1000 average weekly wage. If you worked for more than one employer during a calendar week, wages earned for all the employers will be used to determine your average weekly wage. This wage amount can change each year and applies to the year you file your application - not the year worked. (Wages are the amount earned for services performed.)
+Weekly benefit amount?
+The weekly benefit amount is the amount of benefits you may be entitled to receive for one week of total unemployment. Your weekly benefit amount is computed at one-half of your average weekly wage during your base period. However, in no case may the weekly benefit amount exceed the state’s annually established maximum levels (based on the number of allowable dependents claimed). The 2027 maximums for each dependency classification are given in the following table:
+Number of Qualifying Dependents | Maximum Weekly Benefit Amount | Minimum Average Weekly Wage
+0 | $648 | $1,296
+1-2 | $786 | $1,572
+3+ | $874 | $1,748
+Example: $1300 average weekly wage X ½ = $650

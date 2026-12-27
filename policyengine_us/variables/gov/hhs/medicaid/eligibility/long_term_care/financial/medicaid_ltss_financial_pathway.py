@@ -1565,7 +1565,7 @@ class medicaid_ltss_financial_pathway(Variable):
         # qualifying newborns individually.
         sd_unmodeled_entry_month_minor = (
             (state == states.SD)
-            & (person("monthly_age", period) < 21)
+            & (person("age_in_month", period) < 21)
             & (person.marital_unit.nb_persons() == 1)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("sd_medicaid_ltss_is_month_of_institutional_entry", period)
@@ -1981,7 +1981,17 @@ class medicaid_ltss_financial_pathway(Variable):
                     _ky_bn = getattr(_ky_sim, "branch_name", "default")
                     _ky_cm_v = _ky_cm_h.variable
                     _ky_cm_in = set(_ky_cm_h.get_input_periods(branch_name=_ky_bn))
-                    _ky_abol_node = getattr(parameters(period).gov, "abolitions", None)
+                    _ky_abol_period = (
+                        period
+                        if (
+                            period in _ky_cm_in
+                            or getattr(_ky_cm_v, "definition_period", None) != YEAR
+                        )
+                        else period.this_year
+                    )
+                    _ky_abol_node = getattr(
+                        parameters(_ky_abol_period).gov, "abolitions", None
+                    )
                     if _ky_abol_node is not None and bool(
                         getattr(
                             _ky_abol_node,
@@ -2929,13 +2939,22 @@ class medicaid_ltss_financial_pathway(Variable):
                 set(ri_qit_u_h.get_input_periods(branch_name=ri_bn_w))
                 & set(ri_qit_u_h.get_known_periods(branch_name=ri_bn_w))
             )
+            ri_qit_u_explicit = ri_qit_u_direct
+            if ri_qit_u_direct:
+                marker_name = (
+                    "medicaid_ltss_qit_adjusted_unearned_income_sparse_explicit_marker"
+                )
+                if marker_name in ri_sim_w.tax_benefit_system.variables:
+                    marker = person.get_holder(marker_name)
+                    if period in marker.get_input_periods(branch_name=ri_bn_w):
+                        ri_qit_u_explicit = person(marker_name, period)
             ri_rep_u_res = np.where(
                 ri_gu_ov_on,
                 person(
                     "medicaid_ltss_gross_unearned_income_precision_residual", period
                 ),
                 np.where(
-                    ri_gu_ref or ri_qit_u_ref or ri_qit_u_direct,
+                    ri_gu_ref,
                     0.0,
                     person(
                         "medicaid_ltss_reported_gross_unearned_income_precision_residual",
@@ -2943,6 +2962,7 @@ class medicaid_ltss_financial_pathway(Variable):
                     ),
                 ),
             )
+            ri_rep_u_res = np.where(ri_qit_u_ref | ri_qit_u_explicit, 0.0, ri_rep_u_res)
             ri_rep_e_res = np.where(
                 ri_ge_ov_on,
                 person("medicaid_ltss_gross_earned_income_precision_residual", period),

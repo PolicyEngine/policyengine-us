@@ -12,7 +12,7 @@ class in_eap_eligible(Variable):
         # Section 3.1 (page 23), Section 4.4 (page 29), Section 8.3 (pages 69-70) and
         # Section 8.8 (pages 73-75).
         "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=23",
-        "https://www.law.cornell.edu/uscode/text/42/8624",
+        "https://uscode.house.gov/us/usc/t42/s8624/",
     )
 
     def formula(spm_unit, period, parameters):
