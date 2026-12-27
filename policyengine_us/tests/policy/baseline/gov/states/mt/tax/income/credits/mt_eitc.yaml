@@ -199,3 +199,224 @@
     state_code: MT
   output:
     mt_refundable_credits_before_renter_credit: 50
+
+- name: 2025 Worksheet A example 3 with assumed federal earnings and example 4 under the statute.
+  # Example 3 assumes the federal calculation included the $10,000 dividend.
+  # $2,000 × 10% × ($25,000 − $10,000) / $25,000 = $120.
+  # Example 4: § 15-30-2318 applies the 10% match to $4,000, giving $400.
+  period: 2025
+  input:
+    people:
+      organization_member:
+        age: 40
+        employment_income: 15_000
+        non_qualified_dividend_income: 10_000
+        mt_eitc_section_501d_income: 10_000
+      servicemember:
+        age: 40
+        employment_income: 40_000
+        military_service_income: 40_000
+        mt_other_subtractions: 40_000
+      spouse:
+        age: 38
+        employment_income: 5_000
+    tax_units:
+      organization_unit:
+        members: [organization_member]
+        eitc_earned_income: 25_000
+        eitc: 2_000
+      military_unit:
+        members: [servicemember, spouse]
+        eitc: 4_000
+    marital_units:
+      single:
+        members: [organization_member]
+      couple:
+        members: [servicemember, spouse]
+    households:
+      organization_household:
+        members: [organization_member]
+        state_code: MT
+      military_household:
+        members: [servicemember, spouse]
+        state_code: MT
+  output:
+    mt_eitc: [120, 400, 0]
+
+- name: 2019 joint return assuming all federal EITC earnings are section 501(d) dividends.
+  # HB 391, sections 1 and 4: $1,000 × 3% × (1 − $10,000 / $10,000) = $0.
+  period: 2019
+  input:
+    people:
+      head:
+        age: 40
+      spouse:
+        age: 38
+        mt_eitc_section_501d_income: 10_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+        eitc_earned_income: 10_000
+        eitc: 1_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_eitc: [0, 0]
+
+- name: Ordinary section 501(d) dividends excluded from federal earned income.
+  # Only the $15,000 of wages is earned income. $2,000 × 10% = $200.
+  period: 2025
+  input:
+    state_code: MT
+    employment_income: 15_000
+    non_qualified_dividend_income: 10_000
+    eitc: 2_000
+  output:
+    eitc_earned_income: 15_000
+    mt_eitc: 200
+
+- name: 2021 conditional worksheet using 2019 earnings elected for the federal EITC.
+  # 2021 Form 2, p. 16: elected earnings = $15,000 wages + $10,000
+  # dividends assumed included in the supplied federal calculation.
+  # Schedule 8812 uses current wages: ($15,000 - $2,500) × 15% = $1,875.
+  # $2,000 × 3% × (1 − $10,000 / $25,000) = $36.
+  absolute_error_margin: 0.001
+  period: 2021
+  input:
+    state_code: MT
+    employment_income:
+      2019: 15_000
+      2021: 15_000
+    non_qualified_dividend_income: {2019: 10_000, 2021: 0}
+    mt_eitc_section_501d_income: 10_000
+    eitc: 2_000
+    mt_eitc_earned_income: 25_000
+  output:
+    eitc_earned_income: 15_000
+    ctc_phase_in_relevant_earnings: 1_875
+    mt_eitc: 36
+
+- name: 2024 statutory match with the Axiom companion household inputs.
+  # SB 121 sets a 10% match. $1,000 × 10% × (1 − $2,500 / $10,000) = $75.
+  period: 2024
+  input:
+    state_code: MT
+    eitc_earned_income: 10_000
+    mt_eitc_section_501d_income: 2_500
+    eitc: 1_000
+  output:
+    mt_eitc: 75
+
+- name: Exempt military pay leaves the statutory credit intact in 2019 and 2024.
+  # Statute: $2,000 × 3% = $60 in 2019 and $4,000 × 10% = $400 in 2024.
+  # Form 2: $60 × $5,000 / $30,000 = $10 in 2019 and
+  # $400 × $5,000 / $45,000 ≈ $44.44 in 2024 (the instructions print $45).
+  period: 2024
+  input:
+    people:
+      servicemember:
+        age: 40
+        employment_income: {2019: 25_000, 2024: 40_000}
+        military_service_income: {2019: 25_000, 2024: 40_000}
+        mt_other_subtractions: {2019: 25_000, 2024: 40_000}
+      spouse:
+        age: 38
+        employment_income: {2019: 5_000, 2024: 5_000}
+    tax_units:
+      joint:
+        members: [servicemember, spouse]
+        eitc: {2019: 2_000, 2024: 4_000}
+    marital_units:
+      couple:
+        members: [servicemember, spouse]
+    households:
+      home:
+        members: [servicemember, spouse]
+        state_code: {2019: MT, 2024: MT}
+  output:
+    mt_eitc:
+      2019: [60, 0]
+      2024: [400, 0]
+
+- name: Montana reduction at the limits of included dividends and earned income.
+  # MCA 15-30-2318(3), (5). Supply a $1,000 credit to isolate the guards.
+  # $100 match × (1 - tag / $100) leaves $100 less each positive tag,
+  # floored at zero. With a $0.01 tag, nonpositive earnings leave $100
+  # intact and $0.01 of earnings exhausts it.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      negative: {mt_eitc_section_501d_income: -0.01}
+      zero: {mt_eitc_section_501d_income: 0}
+      penny: {mt_eitc_section_501d_income: 0.01}
+      below: {mt_eitc_section_501d_income: 99.99}
+      equal: {mt_eitc_section_501d_income: 100}
+      above: {mt_eitc_section_501d_income: 100.01}
+      loss: {mt_eitc_section_501d_income: 0.01}
+      none_earned: {mt_eitc_section_501d_income: 0.01}
+      cent_earned: {mt_eitc_section_501d_income: 0.01}
+    tax_units:
+      t1: {members: [negative], eitc: 1_000, mt_eitc_earned_income: 100}
+      t2: {members: [zero], eitc: 1_000, mt_eitc_earned_income: 100}
+      t3: {members: [penny], eitc: 1_000, mt_eitc_earned_income: 100}
+      t4: {members: [below], eitc: 1_000, mt_eitc_earned_income: 100}
+      t5: {members: [equal], eitc: 1_000, mt_eitc_earned_income: 100}
+      t6: {members: [above], eitc: 1_000, mt_eitc_earned_income: 100}
+      t7: {members: [loss], eitc: 1_000, mt_eitc_earned_income: -0.01}
+      t8: {members: [none_earned], eitc: 1_000, mt_eitc_earned_income: 0}
+      t9: {members: [cent_earned], eitc: 1_000, mt_eitc_earned_income: 0.01}
+    households:
+      h1: {members: [negative], state_code: MT}
+      h2: {members: [zero], state_code: MT}
+      h3: {members: [penny], state_code: MT}
+      h4: {members: [below], state_code: MT}
+      h5: {members: [equal], state_code: MT}
+      h6: {members: [above], state_code: MT}
+      h7: {members: [loss], state_code: MT}
+      h8: {members: [none_earned], state_code: MT}
+      h9: {members: [cent_earned], state_code: MT}
+  output:
+    mt_eitc: [100, 100, 99.99, 0.01, 0, 0, 100, 100, 0]
+
+- name: Both filers and no dependents contribute to the 2026 reduction.
+  # HB 337 § 3. $1,000 × 20% × (1 - ($1,000 + $1,500) / $10,000) = $150.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        tax_unit_role_input: HEAD
+        mt_eitc_section_501d_income: 1_000
+      spouse:
+        age: 38
+        tax_unit_role_input: SPOUSE
+        mt_eitc_section_501d_income: 1_500
+      dependent:
+        age: 19
+        tax_unit_role_input: DEPENDENT
+        mt_eitc_section_501d_income: 5_000
+    tax_units:
+      joint:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+        eitc_earned_income: 10_000
+        eitc: 1_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+      dependent_unit:
+        members: [dependent]
+    households:
+      home:
+        members: [head, spouse, dependent]
+        state_code: MT
+  output:
+    mt_eitc: [150, 0, 0]
+    mt_refundable_credits_before_renter_credit: [150, 0, 0]
+    taxsim_state_eitc: 150
