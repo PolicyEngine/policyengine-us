@@ -17,7 +17,7 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "annual period reads without it. A day after the end of the period "
         "reads its last day. A start before the earliest amounts a state "
         "model holds reads those earliest amounts. "
-        "Alaska uses a negative day for some repeat claims, together with "
+        "Alaska uses the start day for first and repeat claims, together with "
         "unemployment_insurance_benefits_already_paid (see ak_ui). For a repeat "
         "claim with no earlier weekly amount entered, a negative day means that "
         "Idaho, Mississippi, Nevada and South Carolina pay nothing, and that "

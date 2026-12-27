@@ -1,6 +1,13 @@
 from policyengine_us.model_api import *
 
 
+def weekly_payment(weekly, allowance, earnings, p):
+    reduction = p.reduction_rate * max_(earnings - p.disregard, 0)
+    benefit = np.ceil(max_(weekly - reduction, 0))
+    below_limit = earnings < p.earnings_limit_multiplier * weekly + p.disregard
+    return where(below_limit & (benefit > 0), benefit + allowance, 0)
+
+
 class ak_ui_weekly_payable(Variable):
     value_type = float
     entity = Person
@@ -18,7 +25,4 @@ class ak_ui_weekly_payable(Variable):
         weekly = person("ak_ui_weekly_benefit_amount", period)
         allowance = person("ak_ui_dependent_allowance", period)
         earnings = person("ak_ui_gross_weekly_earnings", period)
-        reduction = p.reduction_rate * max_(earnings - p.disregard, 0)
-        benefit = np.ceil(max_(weekly - reduction, 0))
-        below_limit = earnings < p.earnings_limit_multiplier * weekly + p.disregard
-        return where(below_limit & (benefit > 0), benefit + allowance, 0)
+        return weekly_payment(weekly, allowance, earnings, p)

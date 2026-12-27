@@ -13,3 +13,376 @@
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3, ak_ui_gross_weekly_earnings: 170, weeks_unemployed: 30}
   output: {ak_ui: 754}
+
+# Alaska DOLWD notice, January 3, 2027. The wage ratio of 2.5 gives 22 weeks.
+# 9 x ($370 + 2 x $24) = $3,762.
+- name: December 27 claim with no payment entered
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -5
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [370, 0, 0]
+    ak_ui_dependent_allowance: [48, 0, 0]
+    ak_ui_weekly_payable: [418, 0, 0]
+    ak_ui_maximum_benefit_amount: [9196, 0, 0]
+    ak_ui: [3762, 0, 0]
+# 9 x $418 = $3,762 before the January 3 increase.
+- name: January 2 filing
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 2
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [370, 0, 0]
+    ak_ui_dependent_allowance: [48, 0, 0]
+    ak_ui_weekly_payable: [418, 0, 0]
+    ak_ui_maximum_benefit_amount: [9196, 0, 0]
+    ak_ui: [3762, 0, 0]
+# 9 x ($470 + 2 x $72) = $5,526.
+- name: January 3 filing
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 3
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [470, 0, 0]
+    ak_ui_dependent_allowance: [144, 0, 0]
+    ak_ui_weekly_payable: [614, 0, 0]
+    ak_ui_maximum_benefit_amount: [13508, 0, 0]
+    ak_ui: [5526, 0, 0]
+# The current schedule gives 9 x $614 = $5,526.
+- name: Undated claim
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui: [5526, 0, 0]
+# 22 x $418 - $2,508 leaves $6,688, enough for 10 x $418.
+- name: November claim with six weeks paid
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -54
+        unemployment_insurance_benefits_already_paid: 2508
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui: [4180, 0, 0]
+# min(9 x $614, 10 x $418, 22 x $418) = $4,180.
+- name: November claim with missing payments
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -54
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [470, 0, 0]
+    ak_ui_dependent_allowance: [144, 0, 0]
+    ak_ui_weekly_payable: [614, 0, 0]
+    ak_ui_maximum_benefit_amount: [13508, 0, 0]
+    ak_ui: [4180, 0, 0]
+# min($614, 2 x $418, $9,196) = $614.
+- name: Two weeks with missing payments
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -54
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui: [614, 0, 0]
+# 22 x $418 - $9,196 = $0.
+- name: March claim exhausted
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 8
+        unemployment_insurance_benefit_year_start_day: -306
+        unemployment_insurance_benefits_already_paid: 9196
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui: [0, 0, 0]
+# min(8 x $418, $9,196 - $8,360) = $836.
+- name: March claim with two weeks left
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 8
+        unemployment_insurance_benefit_year_start_day: -306
+        unemployment_insurance_benefits_already_paid: 8360
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui: [836, 0, 0]
+# $560 exceeds 4/3 x $370 + $50 = $543.33, so all ten weeks pay zero.
+- name: December claim above the earnings limit
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -5
+        ak_ui_gross_weekly_earnings: 560
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [370, 0, 0]
+    ak_ui_dependent_allowance: [48, 0, 0]
+    ak_ui_weekly_payable: [0, 0, 0]
+    ak_ui_maximum_benefit_amount: [9196, 0, 0]
+    ak_ui: [0, 0, 0]
+# $5,000 exceeds 8 x $370. After waiting, 9 x $418 = $3,762.
+- name: Repeat claim with prior amount entered
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui: [3762, 0, 0]
+# min(24 x $418, 22 x $418) = $9,196 even with the -1 default.
+- name: Missing amount cannot raise the maximum
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 25
+        unemployment_insurance_benefit_year_start_day: -5
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui: [9196, 0, 0]
+# min(24 x $614, 25 x $418, 22 x $418) = $9,196.
+- name: Original maximum with zero paid
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 25
+        unemployment_insurance_benefit_year_start_day: -7
+        unemployment_insurance_benefits_already_paid: 0
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [470, 0, 0]
+    ak_ui_dependent_allowance: [144, 0, 0]
+    ak_ui_weekly_payable: [614, 0, 0]
+    ak_ui_maximum_benefit_amount: [13508, 0, 0]
+    ak_ui: [9196, 0, 0]
+# $560 exceeds $543.33, so 10 x $0 caps the $2,088 estimate.
+- name: Original earnings limit with zero paid
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -7
+        unemployment_insurance_benefits_already_paid: 0
+        ak_ui_gross_weekly_earnings: 560
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [470, 0, 0]
+    ak_ui_dependent_allowance: [144, 0, 0]
+    ak_ui_weekly_payable: [232, 0, 0]
+    ak_ui_maximum_benefit_amount: [13508, 0, 0]
+    ak_ui: [0, 0, 0]
+# 9 x $418 = $3,762 for the dated claim and 9 x $614 = $5,526 for the other.
+- name: Two unrelated families with different start dates
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 36
+        ak_ui_base_period_wages: 52_000
+        ak_ui_high_quarter_wages: 20_800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -5
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      other: {age: 36, ak_ui_base_period_wages: 52_000, ak_ui_high_quarter_wages: 20_800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10}
+      child3: {age: 4, is_tax_unit_dependent: true}
+      child4: {age: 7, is_tax_unit_dependent: true}
+    families:
+      first: {members: [parent, child1, child2]}
+      second: {members: [other, child3, child4]}
+    tax_units:
+      unit: {members: [parent, child1, child2]}
+      unit2: {members: [other, child3, child4]}
+    households:
+      home: {members: [parent, child1, child2], state_code: AK}
+      home2: {members: [other, child3, child4], state_code: AK}
+  output:
+    ak_ui: [3762, 0, 0, 5526, 0, 0]
+# Both tables pay $116. The estimate of 9 x $116 = $1,044 is below 10 x $116.
+- name: Single adult with missing payment history
+  period: 2027
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 4_000
+    ak_ui_quarters_with_wages: 4
+    weeks_unemployed: 10
+    unemployment_insurance_benefit_year_start_day: -54
+  output:
+    ak_ui: 1_044
+# March 2, 2025 claims. After $680, 18 x $136 - $680 covers 8 x $136 = $1,088.
+# After $2,448, 18 x $136 - $2,448 = $0.
+- name: Prior payments on first claims continuing into 2026
+  period: 2026
+  input:
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [12_500, 12_500]
+    ak_ui_high_quarter_wages: [7_500, 7_500]
+    ak_ui_quarters_with_wages: [2, 2]
+    weeks_unemployed: [8, 8]
+    unemployment_insurance_benefit_year_start_day: [-305, -305]
+    unemployment_insurance_benefits_already_paid: [680, 2_448]
+  output:
+    ak_ui: [1_088, 0]
