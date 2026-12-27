@@ -319,3 +319,47 @@
   output:
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
     mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: 2025 a sibling's open care benefits don't move a household at the income limit
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 16_700, real_estate_taxes: 4_000}
+      # Nothing shows how much of this student's care benefits is taxable.
+      student_1: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 21_000.21, dependent_care_employer_benefits: 1_000, traditional_ira_contributions: 5_000.07, social_security_survivors: 3_299.86}
+      # Box 1 wages of $3,000 plus $1,000.01 in box 10.
+      student_2: {age: 21, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_000.01, dependent_care_employer_benefits: 1_000.01, taxable_dependent_care_benefits_reported: 1_000.01, traditional_ira_contributions: 4_000.01}
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, student_1, student_2, child], income_tax_refundable_credits: 0}
+    households:
+      household: {members: [claimant, student_1, student_2, child], state_name: MT}
+  output:
+    # 20,000.21 - 5,000.07 + 3,299.86, and 3,000 + 1,000.01 - 4,000.01.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [16_700, 18_300, 0, 0]
+    # The household has 35,000. Below that the whole credit is due, from it on 40%.
+    # 4,000 - 5% x (35,000 - 12,600) = 2,880, capped at 1,150.
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 0, 0]
+
+- name: 2020 a sibling's open care benefits don't move a household at the income limit
+  period: 2020
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 16_700, real_estate_taxes: 4_000}
+      # Nothing shows how much of this student's care benefits is taxable.
+      student_1: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 21_000.21, dependent_care_employer_benefits: 1_000, traditional_ira_contributions: 5_000.07, social_security_survivors: 3_299.86}
+      # Box 1 wages of $3,000 plus $1,000.01 in box 10.
+      student_2: {age: 21, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_000.01, dependent_care_employer_benefits: 1_000.01, taxable_dependent_care_benefits_reported: 1_000.01, traditional_ira_contributions: 4_000.01}
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, student_1, student_2, child], income_tax_refundable_credits: 0}
+    households:
+      household: {members: [claimant, student_1, student_2, child], state_name: MT}
+  output:
+    # 20,000.21 - 5,000.07 + 3,299.86, and 3,000 + 1,000.01 - 4,000.01.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [16_700, 18_300, 0, 0]
+    # The household has 35,000. Below that the whole credit is due, from it on 40%.
+    # 4,000 - 5% x (35,000 - 12,600) = 2,880, capped at 1,000.
+    mt_elderly_homeowner_or_renter_credit: [400, 0, 0, 0]

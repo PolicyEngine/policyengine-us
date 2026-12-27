@@ -3,7 +3,6 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
-    care_benefits_are_open,
     dependent_line_1e,
 )
 
@@ -168,14 +167,10 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
                 + lost_capital_gains
             )
 
-        # In the home of a dependent whose care_benefits_are_open, the income of
-        # everybody without line 1e is added in 32 bits, as in
-        # dependent_taxable_ss_magi.
-        home_is_open = person.household.any(
-            care_benefits_are_open(person, period, parameters)
-        )
+        # Line 1e is counted to the cent in double precision. The other amounts are
+        # stored in single precision, so that sum is rounded to the cent. The income of
+        # everybody without line 1e is added as before.
+        with_line_1e = np.round(household_income(dependent_gross_income + line_1e), 2)
         return where(
-            home_is_open & (line_1e == 0),
-            household_income(dependent_gross_income),
-            household_income(dependent_gross_income + line_1e),
+            line_1e == 0, household_income(dependent_gross_income), with_line_1e
         )
