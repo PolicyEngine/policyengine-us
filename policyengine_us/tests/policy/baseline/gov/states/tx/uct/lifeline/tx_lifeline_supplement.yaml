@@ -211,6 +211,83 @@
       2026: [false, false]
     tx_lifeline_supplement: [3.5, 0]
 
+# Each adult earns more than the 2026 limit of $23,940 for one person.
+- name: Texas Lifeline counts reported Medicaid when the model shows no enrollment
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+    receives_medicaid:
+      2026: true
+  output:
+    medicaid_enrolled:
+      2026: false
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: true
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline for the same adult without reported benefits
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+  output:
+    medicaid_enrolled:
+      2026: false
+    tx_ceap:
+      2026: 0
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+- name: Texas Lifeline counts a reported cent of LIHEAP when CEAP pays nothing
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+    liheap:
+      2026: 0.01
+  output:
+    tx_ceap:
+      2026: 0
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: true
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline does not count a zero LIHEAP payment
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+    liheap:
+      2026: 0
+  output:
+    tx_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
 # A migratory child has free school lunch at any family income (42 U.S.C.
 # 1758(b)(12)(A)(vi)). The income is 220% of the guideline.
 - name: Texas Lifeline supplement for a family with a child in the free lunch program

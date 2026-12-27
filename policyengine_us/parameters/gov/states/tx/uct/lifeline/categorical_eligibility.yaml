@@ -5,8 +5,9 @@ values:
     - tanf
     - receives_tanf # Reported TANF receipt, for households the model gives a $0 benefit.
     - tx_ceap # Low Income Home Energy Assistance Program (LIHEAP).
-    # The Texas rule also lists Medicaid, SNAP, SSI and federal public housing
-    # assistance. They come from gov.fcc.lifeline.categorical_eligibility.
+    - receives_medicaid # Reported coverage can differ from modeled enrollment.
+    # gov.fcc.lifeline.categorical_eligibility covers modeled Medicaid
+    # enrollment, SNAP, SSI and federal public housing assistance.
     # tx_lifeline_eligible tests the National School Lunch Program's Free Lunch
     # Program itself. free_school_meals cannot stand in for it: Texas pays the
     # charge for reduced-price meals, so the model gives those children the
