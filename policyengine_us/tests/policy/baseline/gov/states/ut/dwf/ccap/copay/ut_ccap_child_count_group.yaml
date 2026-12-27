@@ -131,3 +131,19 @@
     # Zero eligible children map to the one-child column so the copayment
     # lookup stays defined for units that never qualify.
     ut_ccap_child_count_group: ONE
+
+- name: H1, Table 4 counts only the child in care.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      attending: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+      sibling: {age: {2026: 8}, childcare_hours_per_week: {2026: 0}}
+    spm_units:
+      unit: {members: [parent, attending, sibling], ut_ccap_countable_income: 2500}
+    households:
+      household: {members: [parent, attending, sibling], state_code: {2026: UT}}
+  output:
+    # Size three, $2,500 in Table 4: one child costs $23, two cost $28.
+    ut_ccap_child_count_group: ONE
+    ut_ccap_copay: 23

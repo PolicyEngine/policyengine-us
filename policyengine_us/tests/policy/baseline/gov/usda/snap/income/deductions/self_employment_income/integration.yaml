@@ -39,3 +39,40 @@
   output:
     snap_self_employment_expense_deduction: 0
     snap_earned_income_deduction: 800
+
+- name: Oregon worker living alone with costs above half of self-employment income
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        self_employment_income_before_lsr: 24_000
+    spm_units:
+      unit:
+        members: [worker]
+        snap_self_employment_income_expense: 15_000
+    households:
+      home:
+        members: [worker]
+        state_code: OR
+  output:
+    # 50% of $24,000 leaves $12,000, or $1,000 a month.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000
+    # After the 20% earned income deduction, $800 remains each month.
+    snap:
+      # Jan-Sep: $298 - ceil(0.30 * ($800 - $209)) = $120.
+      2026-01: 120
+      2026-02: 120
+      2026-03: 120
+      2026-04: 120
+      2026-05: 120
+      2026-06: 120
+      2026-07: 120
+      2026-08: 120
+      2026-09: 120
+      # Oct-Dec: $306 - ceil(0.30 * ($800 - $217)) = $131.
+      2026-10: 131
+      2026-11: 131
+      2026-12: 131

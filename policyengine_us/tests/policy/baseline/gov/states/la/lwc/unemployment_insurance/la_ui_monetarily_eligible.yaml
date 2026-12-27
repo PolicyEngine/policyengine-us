@@ -261,3 +261,23 @@
         la_ui_monetarily_eligible: false
         la_ui_weekly_benefit_amount: 0
         la_ui: 0
+
+- name: Half a cent short below the storage limit
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 87_380.55
+    la_ui_base_period_wages: 131_070.82
+  output:
+    # 1.5 * $87,380.55 = $131,070.825.
+    la_ui_monetarily_eligible: false
+
+- name: Exact multiple above the storage limit
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 87_381.40
+    la_ui_base_period_wages: 131_072.10
+  output:
+    # 1.5 * $87,381.40 = $131,072.10, which reads back as $131,072.09.
+    la_ui_monetarily_eligible: true

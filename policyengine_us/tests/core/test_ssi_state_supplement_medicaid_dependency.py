@@ -175,7 +175,9 @@ def test_co_oap_medicaid_without_a_consistent_outcome():
     pass-through; with the spouse exempt, OAP is higher and the unit gets no
     SNAP. co_adult_financial_medicaid_enrolled decides enrollment on the SNAP received
     while the spouse's income is still deemed, so the spouse is exempt and
-    the client gets the full 1,032/month."""
+    the client gets the full 1,032/month. Colorado ends no coverage over the
+    community engagement requirement before July 2027. Both adults aged 40
+    have a July renewal, which makes the requirement count for them."""
     year = 2027
     people = {
         "client": {"age": {year: 62}},
@@ -183,11 +185,13 @@ def test_co_oap_medicaid_without_a_consistent_outcome():
             "age": {year: 40},
             "employment_income": {year: 5_000},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
         "adult": {
             "age": {year: 40},
             "pension_income": {year: 31_250},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
     }
     couple = {"members": ["client", "spouse"]}
@@ -219,7 +223,10 @@ def test_co_oap_medicaid_branch_keeps_reported_coverage():
     Spouse B, 40, earns $5,000/year as a SNAP workfare participant. With A's
     income exempt the unit gets no SNAP, so B has no route to Medicaid and
     B's earnings are deemed: (5,000 / 12 - 65) / 2 = 175.83/month, a grant
-    of 856.17 paid as 856 (3.581(E)), or 10,272/year."""
+    of 856.17 paid as 856 (3.581(E)), or 10,272/year. Colorado ends no
+    coverage over the community engagement requirement before July 2027. The
+    three adults aged 40 have a July renewal, which makes the requirement
+    count for them."""
     year = 2027
     people = {
         "client_a": {"age": {year: 62}},
@@ -229,17 +236,20 @@ def test_co_oap_medicaid_branch_keeps_reported_coverage():
             "is_snap_workfare_participant": {year: True},
             "receives_medicaid": {year: True},
             "takes_up_medicaid_if_eligible": {year: False},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
         "client_b": {"age": {year: 62}},
         "spouse_b": {
             "age": {year: 40},
             "employment_income": {year: 5_000},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
         "adult": {
             "age": {year: 40},
             "pension_income": {year: 14_000},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
     }
     units = {

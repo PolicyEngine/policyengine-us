@@ -238,3 +238,1110 @@
     filing_status: HEAD_OF_HOUSEHOLD
     standard_deduction: 21_900
     ny_exemptions: 1_000
+
+# IRC 129(a)(2)(B) puts dependent care benefits that aren't excluded in gross
+# income. Treas. Reg. 1.219-1(c)(1): compensation is "wages, salaries,
+# professional fees, or other amounts derived from or received for personal
+# service actually rendered", but not "amounts not includible in gross income".
+# So the benefits that count in the dependent's income also count here.
+- name: A dependent's own taxable dependent care benefits are IRA compensation, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # The student has no qualifying person, so all $2,000 is taxable.
+    # Compensation: 3,500 + 2,000 = 5,500, below the $7,000 limit.
+    ira_compensation: [65_000, 5_500]
+    dependent_traditional_ira_deduction: [0, 5_500]
+    # 3,500 + 2,000 - 5,500.
+    dependent_adjusted_gross_income: [0, 0]
+    income_driven_repayment_dependent_adjusted_gross_income: [0, 0]
+
+- name: A dependent's contribution below box 1 wages is deducted in full either way, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 3_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 3_000]
+    # 3,500 + 2,000 - 3,000.
+    dependent_adjusted_gross_income: [0, 2_500]
+
+- name: A dependent's IRA compensation counts the benefits received after a forfeiture, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 800
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # Compensation: 3,500 + (2,000 - 800) = 4,700.
+    dependent_traditional_ira_deduction: [0, 4_700]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: A dependent's reported line 26 is the amount in their IRA compensation, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_dependent_care_benefits_reported: 500
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # Compensation: 3,500 + 500 = 4,000.
+    dependent_traditional_ira_deduction: [0, 4_000]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: Taxable benefits supplied directly are a dependent's IRA compensation, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 3_500
+        taxable_dependent_care_benefits: 2_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 5_500]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: A covered dependent's IRA modified AGI includes their taxable dependent care benefits, 2025
+  # IRC 219(g)(3)(A)(ii) sets aside sections 85(c), 135, 137, 221 and 911, not
+  # section 129. Modified AGI is 3,500 + 2,000 = 5,500, 55% through the $0 to
+  # $10,000 separate range, so the $7,000 limit falls by $3,850 to $3,150.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+        ira_active_participant: true
+      students_spouse:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parents_unit:
+        members: [parent, student]
+      spouses_unit:
+        members: [students_spouse]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      couple:
+        members: [student, students_spouse]
+    households:
+      household:
+        members: [parent, student, students_spouse]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 3_150, 0]
+    # 5,500 - 3,150.
+    dependent_adjusted_gross_income: [0, 2_350, 0]
+
+- name: A covered dependent one cent below the end of the range keeps the $200 minimum, 2025
+  # Box 1 $8,000.37 + benefits $1,999.62 = $9,999.99, below $10,000.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_999.99
+        dependent_care_employer_benefits: 1_999.62
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+      students_spouse:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parents_unit:
+        members: [parent, student]
+      spouses_unit:
+        members: [students_spouse]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      couple:
+        members: [student, students_spouse]
+    households:
+      household:
+        members: [parent, student, students_spouse]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 200, 0]
+
+- name: A covered dependent at the end of the range deducts nothing, 2025
+  # Box 1 $8,000.37 + benefits $1,999.63 = $10,000.00.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 10_000
+        dependent_care_employer_benefits: 1_999.63
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+      students_spouse:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parents_unit:
+        members: [parent, student]
+      spouses_unit:
+        members: [students_spouse]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      couple:
+        members: [student, students_spouse]
+    households:
+      household:
+        members: [parent, student, students_spouse]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 0, 0]
+
+# IRC 21(b)(1)(B): a qualifying person can be "a dependent of the taxpayer (as
+# defined in section 152, determined without regard to subsections (b)(1),
+# (b)(2), and (d)(1)(B)) who is physically or mentally incapable of caring for
+# himself or herself". So the benefits of a dependent who cares for such a
+# person can be excluded. The model does not figure that exclusion. Until line
+# 26 is reported, line 1e does not reach the measures behind the deduction.
+- name: With a brother who can't care for himself, line 1e waits for a reported line 26, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_000
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    # The deduction stays at box 1 wages.
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+
+- name: With the same brother, line 1e also waits if the IRA contribution could take out all wages and benefits, 2025
+  # Benefits taxable: the deduction is 5,500. Benefits excluded: it is 3,500.
+  # AGI is 0 either way, but other rules read the deduction itself.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500, until line 26 is reported.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    income_driven_repayment_dependent_adjusted_gross_income: [0, 2_000, 0]
+
+- name: With the same brother, interest and Social Security, line 1e waits for a reported line 26, 2025
+  # 3,500 + 14,000 - 3,500 = 14,000. 14,000 + 24,000 / 2 - 25,000 = 1,000, and
+  # half of it is taxable. AGI: 14,000 + 500 + 2,000 of benefits.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+        taxable_interest_income: 14_000
+        social_security_survivors: 24_000
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    dependent_taxable_ss_magi: [0, 14_000, 0]
+    dependent_taxable_social_security: [0, 500, 0]
+    dependent_adjusted_gross_income: [0, 16_500, 0]
+    # The student must file, so 16,000 + 24,000 joins the parent's 65,000.
+    medicaid_magi: 105_000
+
+- name: With the same brother, a reported line 26 of $2,000 is IRA compensation, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_dependent_care_benefits_reported: 2_000
+        traditional_ira_contributions: 5_500
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    # Compensation: 3,500 + 2,000.
+    dependent_traditional_ira_deduction: [0, 5_500, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: With the same brother, a reported line 26 of $0 leaves only box 1 wages, 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_dependent_care_benefits_reported: 0
+        traditional_ira_contributions: 5_500
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 - 3,500.
+    dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: A covered dependent's wages, benefits and interest add up to $79,099.99, 2025
+  # Box 1 $58,000.74 + benefits $1,999.63 + interest $19,099.62 = $79,099.99. The
+  # single phaseout starts at $79,000. Reduction: 7,000 x 99.99 / 10,000 = 69.99, rounded down to 60.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 22
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 60_000.37
+        dependent_care_employer_benefits: 1_999.63
+        taxable_interest_income: 19_099.62
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 6_940]
+
+- name: A covered dependent's wages, benefits and interest add up to $79,100.00, 2025
+  # Box 1 $58,000.74 + benefits $1,999.63 + interest $19,099.63 = $79,100.00. The
+  # single phaseout starts at $79,000. Reduction: 7,000 x 100 / 10,000 = 70.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 22
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 60_000.37
+        dependent_care_employer_benefits: 1_999.63
+        taxable_interest_income: 19_099.63
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 6_930]
+
+- name: With a child under 13 at home and a workplace plan, line 1e waits for a reported line 26, 2025
+  # IRC 21(e)(5) and Treas. Reg. 1.21-1(b)(5) can make a dependent's own
+  # child under 13 their qualifying person. Modified AGI is far below the
+  # single phaseout, so the deduction is 5,500 if the benefits are taxable
+  # and 3,500 if they are excluded.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+        ira_active_participant: true
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, child]
+    households:
+      household:
+        members: [parent, student, child]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+
+- name: Benefits that are fully excluded leave the IRA deduction at box 1 wages, with or without a reported line 26, 2025
+  # Two families. Each student pays for the care of a brother who can't care
+  # for himself (IRC 21(b)(1)(B)). Only the second reports line 26.
+  period: 2025
+  input:
+    people:
+      parent_a:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student_a:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $4,000 plus $1,000 in box 10.
+        employment_income: 5_000
+        dependent_care_employer_benefits: 1_000
+        traditional_ira_contributions: 5_000
+      brother_a:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+      parent_b:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student_b:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_000
+        dependent_care_employer_benefits: 1_000
+        taxable_dependent_care_benefits_reported: 0
+        traditional_ira_contributions: 5_000
+      brother_b:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      unit_a:
+        members: [parent_a, student_a, brother_a]
+      unit_b:
+        members: [parent_b, student_b, brother_b]
+    households:
+      home_a:
+        members: [parent_a, student_a, brother_a]
+        state_code: TX
+      home_b:
+        members: [parent_b, student_b, brother_b]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 4_000, 0, 0, 4_000, 0]
+    # 4,000 + 1,000 - 4,000 without line 26, and 4,000 - 4,000 with it.
+    dependent_adjusted_gross_income: [0, 1_000, 0, 0, 0, 0]
+
+- name: Wages, a 401(k) deferral and interest add up to one cent below the end of the phaseout, 2025
+  # 90,000.02 - 1,000.08 + 0.05 = 88,999.99. Reduction: 7,000 x 9,999.99 /
+  # 10,000 = 6,999.993, rounded down to 6,990. The 10 left rises to the 200 of
+  # IRC 219(g)(2)(B), because the income is below 89,000.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.08
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 200]
+    dependent_adjusted_gross_income: [0, 88_799.99]
+
+- name: With one cent less in the 401(k), the income reaches the end of the phaseout, 2025
+  # 90,000.02 - 1,000.07 + 0.05 = 89,000.00.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.07
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 89_000]
+
+- name: An entered box 1 wage total counts as entered in the phaseout, 2025
+  # 88,999.95 + 0.05 = 89,000.00. The gross wage less the deferral would be one
+  # cent lower.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.08
+        irs_employment_income: 88_999.95
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 89_000]
+
+- name: A supplied taxable amount counts even with a sibling who can't care for herself, 2025
+  # The supplied taxable benefits settle what the benefits paid for. Wages and
+  # benefits are 3,000 + 1,000, and the 4,000 deduction takes out both.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 3_000
+        taxable_dependent_care_benefits: 1_000
+        traditional_ira_contributions: 4_000
+      sister:
+        age: 14
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, sister]
+    households:
+      household:
+        members: [parent, student, sister]
+        state_code: MD
+  output:
+    dependent_traditional_ira_deduction: [0, 4_000, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: Open care benefits keep the income as added in 32 bits, right at the end of the phaseout, 2025
+  # Two homes. In the first, the toddler is the student's own child. In the second,
+  # the one parent id names somebody elsewhere. Nobody reports line 26. If the
+  # benefits are taxable, modified AGI is 88,999.97 + 1,000 + 0.02 = 89,999.99 and
+  # the deduction is 0. If they are excluded, it is 88,999.99 and the deduction is
+  # 200. In 32 bits, the wages and the interest add up to 89,000.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant_a:
+        person_id: 1
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_a:
+        person_id: 2
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 91_000.02
+        dependent_care_employer_benefits: 1_000
+        traditional_401k_contributions: 1_000.05
+        taxable_interest_income: 0.02
+        traditional_ira_contributions_desired: 7_000
+        ira_active_participant: true
+      toddler_a:
+        person_id: 3
+        parent_1_id: 2
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+      claimant_b:
+        person_id: 11
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_b:
+        person_id: 12
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 91_000.02
+        dependent_care_employer_benefits: 1_000
+        traditional_401k_contributions: 1_000.05
+        taxable_interest_income: 0.02
+        traditional_ira_contributions_desired: 7_000
+        ira_active_participant: true
+      toddler_b:
+        person_id: 13
+        parent_1_id: 99
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit_a:
+        members: [claimant_a, student_a]
+      toddler_unit_a:
+        members: [toddler_a]
+      claimant_unit_b:
+        members: [claimant_b, student_b]
+      toddler_unit_b:
+        members: [toddler_b]
+    marital_units:
+      claimant_a:
+        members: [claimant_a]
+      student_a:
+        members: [student_a]
+      toddler_a:
+        members: [toddler_a]
+      claimant_b:
+        members: [claimant_b]
+      student_b:
+        members: [student_b]
+      toddler_b:
+        members: [toddler_b]
+    households:
+      home_a:
+        members: [claimant_a, student_a, toddler_a]
+        state_code: TX
+      home_b:
+        members: [claimant_b, student_b, toddler_b]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 0, 0, 0, 0, 0]
+    # 89,000 + 1,000.
+    dependent_adjusted_gross_income: [0, 90_000, 0, 0, 90_000, 0]
+
+- name: The same homes at the end of the phaseout, and line 26 says that the benefits are taxable, 2025
+  # 88,999.97 + 1,000 + 0.02 = 89,999.99, above the end of the phaseout.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant_a:
+        person_id: 1
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_a:
+        person_id: 2
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 91_000.02
+        dependent_care_employer_benefits: 1_000
+        traditional_401k_contributions: 1_000.05
+        taxable_interest_income: 0.02
+        traditional_ira_contributions_desired: 7_000
+        ira_active_participant: true
+        taxable_dependent_care_benefits_reported: 1_000
+      toddler_a:
+        person_id: 3
+        parent_1_id: 2
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+      claimant_b:
+        person_id: 11
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_b:
+        person_id: 12
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 91_000.02
+        dependent_care_employer_benefits: 1_000
+        traditional_401k_contributions: 1_000.05
+        taxable_interest_income: 0.02
+        traditional_ira_contributions_desired: 7_000
+        ira_active_participant: true
+        taxable_dependent_care_benefits_reported: 1_000
+      toddler_b:
+        person_id: 13
+        parent_1_id: 99
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit_a:
+        members: [claimant_a, student_a]
+      toddler_unit_a:
+        members: [toddler_a]
+      claimant_unit_b:
+        members: [claimant_b, student_b]
+      toddler_unit_b:
+        members: [toddler_b]
+    marital_units:
+      claimant_a:
+        members: [claimant_a]
+      student_a:
+        members: [student_a]
+      toddler_a:
+        members: [toddler_a]
+      claimant_b:
+        members: [claimant_b]
+      student_b:
+        members: [student_b]
+      toddler_b:
+        members: [toddler_b]
+    households:
+      home_a:
+        members: [claimant_a, student_a, toddler_a]
+        state_code: TX
+      home_b:
+        members: [claimant_b, student_b, toddler_b]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 0, 0, 0, 0, 0]
+    dependent_adjusted_gross_income: [0, 89_999.99, 0, 0, 89_999.99, 0]
+
+- name: The same homes at the end of the phaseout, and line 26 says that the benefits are excluded, 2025
+  # 88,999.97 + 0.02 = 88,999.99, one cent below the end. Reduction: 7,000 x
+  # 9,999.99 / 10,000 = 6,999.993, rounded down to 6,990. The 10 left rises to 200
+  # (IRC 219(g)(2)(B)).
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant_a:
+        person_id: 1
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_a:
+        person_id: 2
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 91_000.02
+        dependent_care_employer_benefits: 1_000
+        traditional_401k_contributions: 1_000.05
+        taxable_interest_income: 0.02
+        traditional_ira_contributions_desired: 7_000
+        ira_active_participant: true
+        taxable_dependent_care_benefits_reported: 0
+      toddler_a:
+        person_id: 3
+        parent_1_id: 2
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+      claimant_b:
+        person_id: 11
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_b:
+        person_id: 12
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 91_000.02
+        dependent_care_employer_benefits: 1_000
+        traditional_401k_contributions: 1_000.05
+        taxable_interest_income: 0.02
+        traditional_ira_contributions_desired: 7_000
+        ira_active_participant: true
+        taxable_dependent_care_benefits_reported: 0
+      toddler_b:
+        person_id: 13
+        parent_1_id: 99
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit_a:
+        members: [claimant_a, student_a]
+      toddler_unit_a:
+        members: [toddler_a]
+      claimant_unit_b:
+        members: [claimant_b, student_b]
+      toddler_unit_b:
+        members: [toddler_b]
+    marital_units:
+      claimant_a:
+        members: [claimant_a]
+      student_a:
+        members: [student_a]
+      toddler_a:
+        members: [toddler_a]
+      claimant_b:
+        members: [claimant_b]
+      student_b:
+        members: [student_b]
+      toddler_b:
+        members: [toddler_b]
+    households:
+      home_a:
+        members: [claimant_a, student_a, toddler_a]
+        state_code: TX
+      home_b:
+        members: [claimant_b, student_b, toddler_b]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 200, 0, 0, 200, 0]
+    dependent_adjusted_gross_income: [0, 88_799.99, 0, 0, 88_799.99, 0]
+
+- name: Taxable benefits entered for 2024 alone don't settle 2025, and the IRA deduction is asked for first
+  # Nothing entered for 2025 shows whether the benefits paid for the child, who
+  # could be the student's own. So the deduction stays at box 1 wages. The
+  # results are asked for in the order in which they stand here.
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        taxable_dependent_care_benefits: {2024: 2_000}
+      child:
+        age: {2024: 3, 2025: 3}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, student, child]
+    households:
+      household:
+        members: [claimant, student, child]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    taxable_dependent_care_benefits: [0, 2_000, 0]
+    adjusted_gross_income: 36_000
+
+- name: Taxable benefits entered for 2024 alone don't settle 2025, and the benefits are asked for first
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        taxable_dependent_care_benefits: {2024: 2_000}
+      child:
+        age: {2024: 3, 2025: 3}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, student, child]
+    households:
+      household:
+        members: [claimant, student, child]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    taxable_dependent_care_benefits: [0, 2_000, 0]
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    adjusted_gross_income: 36_000
+
+- name: Taxable benefits entered for 2024 alone don't settle 2025, and the claimant's income is asked for first
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        taxable_dependent_care_benefits: {2024: 2_000}
+      child:
+        age: {2024: 3, 2025: 3}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, student, child]
+    households:
+      household:
+        members: [claimant, student, child]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    adjusted_gross_income: 36_000
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    # 3,500 + 2,000 - 3,500.
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    taxable_dependent_care_benefits: [0, 2_000, 0]
+
+- name: A box 1 wage total entered for 2024 alone doesn't count in the phaseout for 2025
+  # 90,000.02 - 1,000.08 + 0.05 = 88,999.99, one cent below the end of the
+  # phaseout. So the 200 of IRC 219(g)(2)(B) is left.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.08
+        irs_employment_income: {2024: 88_999.95}
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 200]
+    dependent_adjusted_gross_income: [0, 88_799.99]

@@ -24,3 +24,58 @@
     employment_income: 20_000
   output:
     il_pfae_basic_eligible: false
+
+- name: Child experiencing homelessness qualifies above the income limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 86_561
+      child:
+        age: 4
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+        is_homeless: true
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    # $86,561 exceeds 4 × $21,640 = $86,560. Homelessness qualifies the child.
+    il_pfae_basic_eligible: [false, true]
+    il_pfae_eligible: [false, true]
+    il_pfae: [0, 8_500]
+
+- name: Adult sibling's wages do not count toward the income limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 10_000
+      child:
+        age: 4
+      sibling:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 100_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    # $10,000 < 4 × $27,320 = $109,280 < $10,000 + $100,000.
+    il_pfae_basic_eligible: [false, true, false]

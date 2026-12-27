@@ -81,10 +81,10 @@
   output:
     # 2023 PIT-RES instructions, line 13: "If you are unable to specifically
     # allocate deductions between spouses, prorate the deductions" by income.
-    # Here each deduction is specifically allocable: person 1 paid 6_000 of
-    # real estate tax and 10_000 of mortgage interest, person 2 paid 1_000 of
-    # real estate tax. Proration by income would give 60% / 40% of 17_000.
-    de_itemized_deductions_indv: [16_000, 1_000]
+    # PIT-RES p. 12 limits each column to 10_000 / 2 of property tax.
+    # Person 1 keeps 5_000 plus 10_000 interest. Person 2 gets their
+    # own 1_000 plus the 1_000 that exceeds person 1's limit.
+    de_itemized_deductions_indv: [15_000, 2_000]
 
 - name: Amounts a dependent paid cannot be allocated to a spouse and are prorated
   period: 2024
@@ -398,3 +398,53 @@
     # The head's 6,000 and the spouse's 2,000; the child's 8,000 is on the
     # child's own return.
     de_itemized_deductions_indv: [6_000, 2_000, 0]
+
+- name: Combined separate property tax transfers stay within each couple
+  period: 2024
+  input:
+    people:
+      reverse_head:
+        real_estate_taxes: 5_000
+      reverse_spouse:
+        real_estate_taxes: 7_500
+      sole_payer:
+        real_estate_taxes: 8_000
+      nonpayer: {}
+      under_head:
+        real_estate_taxes: 3_000
+      under_spouse:
+        real_estate_taxes: 4_000
+      high_income:
+        adjusted_gross_income_person: 90_000
+      low_income:
+        adjusted_gross_income_person: 10_000
+      dependent:
+        is_tax_unit_dependent: true
+        real_estate_taxes: 8_000
+    tax_units:
+      reverse:
+        members: [reverse_head, reverse_spouse]
+      sole:
+        members: [sole_payer, nonpayer]
+      under:
+        members: [under_head, under_spouse]
+      unknown:
+        members: [high_income, low_income, dependent]
+    households:
+      first:
+        members: [reverse_head, reverse_spouse]
+        state_code: DE
+      second:
+        members: [sole_payer, nonpayer]
+        state_code: DE
+      third:
+        members: [under_head, under_spouse]
+        state_code: DE
+      fourth:
+        members: [high_income, low_income, dependent]
+        state_code: DE
+  output:
+    # 2023 PIT-RES p. 12: each column is limited to 10,000 / 2.
+    # The sole payer transfers 3,000. The under-limit payments stay put.
+    # Income proration of 8,000 gives 7,200/800 before moving 2,200.
+    de_itemized_deductions_indv: [5_000, 5_000, 5_000, 3_000, 3_000, 4_000, 5_000, 3_000, 0]
