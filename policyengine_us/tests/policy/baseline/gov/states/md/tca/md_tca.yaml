@@ -354,3 +354,88 @@
     md_tca_countable_earned_income: 220.8
     md_tca_income_eligible: true
     md_tca: 431
+
+- name: Case 19, a recipient's entered countable income sets the payment.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        md_tca_countable_income: 603
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # No earnings are entered, so the payment uses the entered $603.
+    # $612 - $603 = $9, below the $10 minimum (COMAR 07.03.03.13 E(2)).
+    md_tca_payment_countable_income: 603
+    md_tca: 0
+
+- name: Case 20, an applicant's entered countable income sets the payment.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        md_tca_countable_income: 320
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # The entry doesn't say how much of the $320 is earned. $612 - $320 = $292.
+    md_tca_payment_countable_income: 320
+    md_tca: 292
+
+- name: Case 21, a recipient's entered countable earnings set the payment.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        md_tca_countable_earned_income: 240
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # A recipient's countable earnings already have the 40% disregard
+    # (TCA Manual 902.6). $612 - $240 = $372.
+    md_tca_countable_income: 240
+    md_tca_payment_countable_income: 240
+    md_tca: 372
+
+- name: Case 22, entered countable earnings and unearned income both reduce the payment.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        tanf_gross_unearned_income: 100
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        md_tca_countable_earned_income: 240
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $240 + $100 = $340. $612 - $340 = $272.
+    md_tca_payment_countable_income: 340
+    md_tca: 272
