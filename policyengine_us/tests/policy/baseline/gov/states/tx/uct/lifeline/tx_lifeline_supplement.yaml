@@ -438,3 +438,37 @@
     is_lifeline_eligible:
       2026: false
     tx_lifeline_supplement: 3.5
+
+# One adult with $50,000 of wages and no benefits. The model has the amount from
+# 2014, but the CHIP limit and other parts of the test only from 2015. So 2014
+# keeps the amount for every home: 12 x $3.50 = $42.
+- name: Texas Lifeline supplement in 2014, before the model can test eligibility
+  period: 2014
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 50_000
+  output:
+    tx_lifeline_supplement: 42
+
+# 150% of the 2015 guideline of $11,770 is $17,655.
+- name: Texas Lifeline supplement in 2015 for the same adult
+  period: 2015
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 50_000
+  output:
+    tx_lifeline_eligible: false
+    tx_lifeline_supplement: 0
+
+# 150% of the 2026 guideline of $15,960 is $23,940.
+- name: Texas Lifeline supplement in 2026 for the same adult
+  period: 2026
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 50_000
+  output:
+    tx_lifeline_eligible: false
+    tx_lifeline_supplement: 0
