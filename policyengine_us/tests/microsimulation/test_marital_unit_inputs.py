@@ -323,6 +323,26 @@ def test_supplied_tax_roles_decide_the_couple(roles, pairs):
     assert _fallback_pairs(people) == pairs
 
 
+@pytest.mark.parametrize(
+    "second, groups, marked",
+    [
+        ({"age": 20}, {}, True),
+        ({"age": 20, "is_tax_unit_spouse": True}, {}, False),
+        ({"age": 20}, {"filing_status": "JOINT"}, False),
+    ],
+)
+def test_only_a_couple_from_ages_alone_is_marked(second, groups, marked):
+    # A formula can't see whether an entry named the couple, so the helper says so.
+    people = {"first": {"age": 45}, "second": second, "child": {"age": 8}}
+    tax_units = {"tax_unit": {"members": list(people), **groups}}
+    situation = {"people": people, "tax_units": tax_units}
+    units = infer_missing_marital_units(situation, "2024", system)["marital_units"]
+    assert units["first"]["members"] == ["first", "second"]
+    expected = {"2024": True} if marked else None
+    assert units["first"].get("is_couple_inferred_from_ages") == expected
+    assert "is_couple_inferred_from_ages" not in units["child"]
+
+
 def test_fallback_stops_at_a_false_is_married_or_another_household():
     adults = {"first": {"age": 45}, "second": {"age": 40}}
     unmarried = {"family": {"members": list(adults), "is_married": False}}

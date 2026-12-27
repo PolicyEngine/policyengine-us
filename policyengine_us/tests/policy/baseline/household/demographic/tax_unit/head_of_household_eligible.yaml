@@ -1367,3 +1367,36 @@
     filing_status: [SINGLE, SINGLE]
     standard_deduction: [16_100, 16_100]
     ny_exemptions: [0, 0]
+
+- name: A mother whose taxable care benefits make more of her Social Security taxable fails the gross income test in 2025.
+  period: 2025
+  input:
+    people:
+      filer: {age: 47, is_tax_unit_head: true, employment_income: 65_000}
+      mother:
+        age: 66
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        # Box 1 wages of $3,600 plus $1,000 in box 10.
+        employment_income: 4_600
+        dependent_care_employer_benefits: 1_000
+        tax_exempt_interest_income: 10_000
+        social_security_retirement: 28_000
+    tax_units:
+      unit: {members: [filer, mother]}
+    households:
+      home:
+        members: [filer, mother]
+        state_code: TX
+  output:
+    # IRC 86(b): 3,600 + 1,000 + 10,000 + 28,000 / 2 = 28,600, which is 3,600
+    # above the base amount. Half of that is taxable.
+    dependent_taxable_social_security: [0, 1_800]
+    # IRC 152(d)(1)(B): her gross income is 3,600 + 1,000 + 1,800 = 6,400, not
+    # less than 5,200 (Rev. Proc. 2024-40 section 2.24). Even without the 1,000
+    # it is 5,400.
+    filing_status: SINGLE
+    standard_deduction: 15_750
+    # 65,000 - 15,750 = 49,250. Table 3: 5,578.50 + 22% x (49,250 - 48,475).
+    # As a head of household the filer had 4,625.
+    income_tax_before_credits: 5_749
