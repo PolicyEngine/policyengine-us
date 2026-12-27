@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -72,10 +73,7 @@ def family_ties(person, period, age):
         )
         parent_missing = (parent_1[other] == 0) | (parent_2[other] == 0)
         may_be_parent |= (
-            (other >= 0)
-            & (age - age[other] >= gap)
-            & parent_missing
-            & ~shares_parent
+            (other >= 0) & (age - age[other] >= gap) & parent_missing & ~shares_parent
         )
         is_older = (other >= 0) & (age[other] - age >= PARENT_AGE_GAP)
         counts_person = is_older & counts_all[other]
@@ -164,8 +162,12 @@ def unit_places(person, period, parameters):
     is_no_parent = ~unit.any(~is_adult & ~has_both_ids)
     # DSSM 3028.1: an unrelated adult isn't a second caretaker when
     # the child's own parent receives SSI and both parents are known.
-    unrelated = is_open & is_no_parent & has_child & ~is_married & unit.any(
-        receives_ssi & is_parent
+    unrelated = (
+        is_open
+        & is_no_parent
+        & has_child
+        & ~is_married
+        & unit.any(receives_ssi & is_parent)
     )
     left_out |= unrelated
     is_open &= ~unrelated
@@ -196,6 +198,16 @@ def calculated_member(person, period, parameters):
     everybody_counts = (unit.any(may_mislead) & unit.any(has_income)) | (
         unit.any(is_open) & unit.any(has_month)
     )
+    # DSSM 4004.2(4) uses care as paid. Charges before subsidies can't
+    # allocate a smaller family payment between members and nonmembers.
+    year = period.this_year
+    if has_input_for_period(person.simulation, "pre_subsidy_childcare_expenses", year):
+        charges = person("pre_subsidy_childcare_expenses", year)
+        shared = unit.any(left_out & (charges > 0)) & unit.any(
+            ~left_out & (charges > 0)
+        )
+        paid = unit("childcare_expenses", year)
+        everybody_counts |= shared & (paid > 0) & (paid < unit.sum(charges))
     return ~left_out | everybody_counts
 
 

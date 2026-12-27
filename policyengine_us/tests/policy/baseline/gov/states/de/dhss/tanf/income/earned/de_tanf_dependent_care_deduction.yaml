@@ -314,3 +314,20 @@
     # Fourth family: the care is for the grandparent. $410 is above $324 for two people.
     de_tanf_dependent_care_deduction: [0, 175, 175, 0]
     de_tanf: [0, 324, 0, 0]
+
+- name: Case 15, one payment for two children with equal charges before subsidies.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 6_360}
+      child: {age: 6, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_100}
+      sibling: {age: 10, is_tax_unit_dependent: true, receives_ssi: true, pre_subsidy_childcare_expenses: 2_100}
+    spm_units:
+      family: {members: [parent, child, sibling], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child, sibling], state_code: DE}
+  output:
+    # DSSM 4004.2(4). The bill doesn't identify which child cost $175.
+    # Keep the original family calculation. $530 - $90 - $175 = $265,
+    # below $338. Three people get 9 * $338 + 3 * $405.
+    de_tanf: 4_257
