@@ -34,6 +34,10 @@ class de_tanf_earned_income_disregard_month(Variable):
             return 0
         last_month = period.offset(-1, MONTH)
         previous = person("de_tanf_earned_income_disregard_month", last_month)
+        # Before the first modeled grant, keep advancing the entered month
+        # without looking up earnings before the child age limits begin.
+        if period.start < (2011, 10, 1):
+            return where(previous > 0, previous + 1, 0)
         # DSSM 4004.2: "When an earner's wages are so low ($90 or less in the
         # month)", that month does not count as one of the four, and the earner
         # is eligible for four additional months.
