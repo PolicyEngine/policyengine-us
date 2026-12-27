@@ -1,3 +1,122 @@
+## [2.285.2] - 2026-12-27
+
+### Fixed
+
+- Pay qualifying repeat unemployment claims in Alaska, Idaho, Utah, Mississippi, South Carolina and Nevada when wages suffice for every possible prior weekly benefit amount. Utah payments for years before 2026 do not change: the model has no payment maximum for those years and still uses 2026's $806. A repeat claim without the earlier weekly amount, whose start day says that it began the year before, also gets what it got until now: nothing in Alaska, Idaho, Mississippi, South Carolina and Nevada, and in Utah nothing unless pay reaches six times the new weekly amount. In Alaska you can enter the benefits it has already paid (`unemployment_insurance_benefits_already_paid`, new). It then gets what is left, without a second waiting week and, in 2027, at 2026's weekly amounts. If the waiting week was still to come on January 1, that is one week too much, up to $442 a year, for a claim of two weeks or more; a single week with nothing paid before still gets nothing. If an amount above zero is entered without the start day, the claim gets nothing, as until now. In all six states, if neither is entered, a repeat claim that was used up the year before can now get benefits where the law pays nothing. The most is $20,150 a year, in Utah.
+- Stop giving SNAP's standard utility allowance from April 2026 to working-age households in heat-and-eat states when their rent and bills in a data file show no heating or cooling cost of their own. April 2026 is an approximation, not a date in a law. A heating cost entered in `heating_expense_person`, `heating_expenses` or `co_ptc_rebate_heat_expenses` keeps the allowance, in every state. Some lose an allowance that they should have: those who pay for a fuel, or in Massachusetts and New York for water, when the file does not hold the bill, those who pay a flat charge for heating or cooling beside the rent (enter it with `has_cooling_expense` or `has_heating_expense`, or the allowance is too low: a California renter with $15,000 of wages gets $1,374 for 2026, where the law gives $3,186), and those who were on SNAP before the 2025 limit and keep the allowance until their next recertification, as in California. The largest loss is $2,037 of SNAP for 2026, for a Connecticut renter with $15,090 of wages, $4,680 of rent with utilities included, and firewood that the file does not show. The wood bill or `has_heating_expense` settles it. A Massachusetts renter with $15,000 of wages, $4,806 of rent with heat included and cooking gas that the file does not show gets $1,440, where the law gives $2,799. The gas bill together with `has_heating_expense: false` settles that. A Massachusetts renter with $14,400 of wages, $5,406 of rent with heat included and $300 of water or sewer cost that the file does not show gets $1,773, where the law gives $3,195. `water_expense` settles it from April on ($3,294). In Massachusetts and New York the most that a missing water or cooking gas bill alone takes away is $1,521 of SNAP for 2026.
+
+
+## [2.285.1] - 2026-12-27
+
+### Fixed
+
+- Ohio's HEAP pays its higher amount for a permanent and total disability, and uses general disability only when nobody in the simulation has the specific entry for the year or an earlier one. A child counts as five until the sixth birthday, also with a fractional age.
+
+
+## [2.285.0] - 2026-12-27
+
+### Added
+
+- Add source captures for two California Premium Subsidy source-conflict register entries: the band at exactly 150% FPL and the 2027 eligibility limit at exactly 200% FPL.
+- Added Arkansas's homestead property tax credit from assessment year 2025, with eligibility based on verified claim facts and separate balances for qualified taxes and the full county bill when the amounts are available.
+
+### Fixed
+
+- Corrected New Mexico's childless EITC upper-age check to use completed years and restored the federal filer SSN requirement before 2021.
+- Supported documented Massachusetts rent deduction allocations from 2011 and required verification of the other spouse’s allowable deduction. Rejected ordinary elections that conflict with a verified above-cap spouse claim.
+- Use the untruncated ratio of ACA household income to the poverty line for New Mexico Premium Assistance. The base income band includes 400% of the poverty line, and the Middle Income Household band starts above 400%. The PY2026 benchmark gross-up includes 200% of the poverty line. The income tests honor a supplied ratio and require a finite ratio. Derived ratios recover cent-denominated MAGI where float32 can distinguish adjacent cents. At $131,072 and above, adjacent cents can share a stored value, and reformed cutoffs use the stored MAGI at those incomes.
+- Correct program references and coverage on the model coverage page and remove listings for Summer EBT and Chapter 7 bankruptcy, which have no implementation.
+- Restore the Wyoming Medicaid manual references and four federal tax notes that YAML cut short in the source conflict backlog.
+- Fixed unemployment insurance in Hawaii, Louisiana, Connecticut, Maine and Rhode Island for a returning claimant whose claim began last year. If you enter the claim's start day, the test for a later benefit year uses the amounts in force when the claim began. Two kinds of claims keep the January 1 result: claims that can have been filed before or after a change in Louisiana's or Maine's maximum, where that decides the test, and some claims with weekly earnings. Those are claims for which this year's higher rate would pay more than twice the amount due and, in Rhode Island, claims with weekly earnings at or above their own weekly amount, the one at the maximum in force when the claim began. Weekly payments still use the modeled year's rates. No input holds what is left of the claim's yearly maximum (PolicyEngine/policyengine-us#12887). A claim whose last payment is cut short by that maximum can end up as much as $1,766 from the law, and further from it than before. Overpayments that still come nearer to the law can be larger, over $3,600 in Hawaii in 2023.
+- Reduced Montana's earned income tax credit by the share of federal EITC earned income from section 501(d) agricultural organization dividends.
+- Corrected Pennsylvania's State Supplementary Payment amounts for domiciliary and personal care homes before January 2023.
+
+
+## [2.284.9] - 2026-12-27
+
+### Fixed
+
+- Use the maximum weekly benefit in force when a Kentucky unemployment benefit year begins, $746 from July 5, 2026 and $720 before, for the benefit and for the test of wages in the last two quarters. In 2026, a claim from July 5 on whose start day (`unemployment_insurance_benefit_year_start_day`) isn't entered is still worked out with $720. Some claims whose base-period wages are exactly one and a half times the high quarter then get $11,520, where the law and version 2.276.19 give $0: for example $66,000.15 and $44,000.10, with $5,900 in the last two quarters, 16 weeks and no earnings. With the start day they get $0.
+
+
+## [2.284.8] - 2026-12-26
+
+### Changed
+
+- End the bounded reforms in the ACA contribution percentage tests on 2099-12-31, so the tests no longer depend on policyengine-core ending a reform on 2100-12-31, which means no end date from its next release.
+
+
+## [2.284.7] - 2026-12-26
+
+### Fixed
+
+- Use Ohio's FY2026 HEAP payment coefficients from 2026. They come from Ohio's matrix workbook at the federal LIHEAP Clearinghouse, marked DRAFT, dated October 22, 2025 and last saved February 20, 2026; no final matrix was found. Keep the same PIPP Plus reduction for every fuel, 75% of the central non-targeted payment. Table 2A and the main heating source guidance disagree for targeted oil, kerosene, coal and wood households. Apply Ohio's 2026-2027 income limits for households of eight or more and project limits from 2028 onward using same-year state median income. Use state median income for payment rows from nine people in 2026 and eight people from 2027. In 2028 an eight-person Franklin County gas household earning $98,000 without targeting or PIPP Plus receives $196 instead of $0.
+
+
+## [2.284.6] - 2026-12-26
+
+### Changed
+
+- Clarified that Ohio households should report PIPP Plus enrollment only for the utility that supplies their main heat. Enrollment for electricity alone does not reduce HEAP payments for a gas-heated home.
+
+
+## [2.284.5] - 2026-12-26
+
+### Fixed
+
+- Restored the check of Montana TANF's required work hours for January 2008 through June 2009, which stopped with an error unless the eligible children were entered.
+
+
+## [2.284.4] - 2026-12-26
+
+### Fixed
+
+- Corrected the Florida School Readiness parent copayment and subsidy for families whose income is at or within a few cents of 150% of the federal poverty guideline or the state median income limits, and for enrolled families just above 55% of state median income. The 2026-27 state median income now applies from July 1, 2026, when that year's fee schedule starts.
+
+
+## [2.284.3] - 2026-12-26
+
+### Fixed
+
+- Correct Kentucky and Louisiana unemployment insurance eligibility near base-period wage thresholds by comparing whole cents.
+
+
+## [2.284.2] - 2026-12-26
+
+### Fixed
+
+- Stop Alabama's 2021 federal income tax deduction from subtracting a recomputed earned income credit at or above the income where the IRS ends the credit.
+
+
+## [2.284.1] - 2026-12-26
+
+### Fixed
+
+- Exclude pay for work while incarcerated, including work release, from EITC earned income when reported.
+- Exclude reported nonpassive rental real estate income and losses from the EITC investment income test.
+
+
+## [2.284.0] - 2026-12-26
+
+### Added
+
+- Add South Dakota Child Care Assistance hourly rate ceilings for the schedules effective June 2016, June 2018, July 2020, and July 2022.
+
+
+## [2.283.3] - 2026-12-26
+
+### Fixed
+
+- From 2027, Colorado's Old Age Pension and state supplement no longer count a spouse or parent as on Medicaid in the months before a first application, unless current coverage or an earlier renewal is entered.
+
+
+## [2.283.2] - 2026-12-26
+
+### Fixed
+
+- Apply Rhode Island's published fiscal year 2027 Low Income Home Energy Assistance Program grants for delivered fuels ($683 to $895) from October 2026.
+
+
 ## [2.283.1] - 2026-12-26
 
 ### Fixed
