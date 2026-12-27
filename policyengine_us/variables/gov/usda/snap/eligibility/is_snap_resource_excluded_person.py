@@ -24,7 +24,8 @@ class is_snap_resource_excluded_person(Variable):
         # is the exception: its calculated grant counts only in the months that have
         # one, and somebody outside the TEA unit receives nothing. Entered TANF
         # counts for everybody in a month without a qualifying child, because
-        # nothing shows whom it covers. So does TEA in a home with two families.
+        # nothing shows whom it covers. So does TEA in a home with two families, and
+        # where two grandparents would choose the other one as the caretaker.
         spm_unit = person.spm_unit
         unit_receives_tanf = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
@@ -32,5 +33,8 @@ class is_snap_resource_excluded_person(Variable):
         unit_is_known = tea_unit_is_known(spm_unit, period)
         if not unit_is_known.any():
             return receives_ssi | unit_receives_tanf
-        in_tanf_unit = ~unit_is_known | person("ar_tea_unit_member", period)
+        everybody = ~unit_is_known | spm_unit(
+            "ar_tea_other_caretaker_would_join", period
+        )
+        in_tanf_unit = everybody | person("ar_tea_unit_member", period)
         return receives_ssi | (unit_receives_tanf & in_tanf_unit)

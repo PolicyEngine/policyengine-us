@@ -13,8 +13,9 @@ class ar_tea_family_is_unclear(Variable):
     entity = SPMUnit
     label = "The entries fit another Arkansas TEA family too"
     documentation = (
-        "An adult outside the assistance unit may be a child's parent, an adult counted "
-        "as a parent may be a grown sibling, or child support is entered on an adult "
+        "An adult outside the assistance unit may be a child's parent, somebody under 18 "
+        "outside it may be a child of the family, an adult counted as a parent may be a "
+        "grown sibling, or child support is entered on an adult "
         "whose own income doesn't count and decides whether there is a grant. TEA can be "
         "another amount for such a family, so SNAP doesn't follow the grant by month. "
         "Parent ids, and support entered on each child, settle it. The same goes for a "
@@ -46,6 +47,7 @@ class ar_tea_family_is_unclear(Variable):
                 & person("ar_tea_unit_member", period)
             )
         )
+        may_be_child = person("ar_tea_may_be_unshown_child", period)
         minor = under_age_limit(person, period, p.eligibility.child_age_limit)
         disregarded = ~minor & (
             receives_ssi(person, period)
@@ -67,7 +69,7 @@ class ar_tea_family_is_unclear(Variable):
                 & (np.round(income + uncounted, 2) > limit)
             )
         return (
-            spm_unit.any(unclear_adult)
+            spm_unit.any(unclear_adult | may_be_child)
             | (support_decides & ~waits)
             | spm_unit("ar_tea_has_other_family", period.this_year)
         )

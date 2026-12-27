@@ -4,13 +4,27 @@ from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
 )
 
 
+def savings_by_person(person, period, parameters):
+    """The savings that SNAP counts for each person, without the ones of SSI recipients."""
+    sources = parameters(period).gov.usda.snap.asset_test.sources
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    savings = add(person, period.this_year, sources).astype(float)
+    return where(receives_ssi, 0, max_(savings, 0))
+
+
+def snap_savings_limit(spm_unit, period, parameters):
+    limit = parameters(period).gov.usda.snap.asset_test.limit
+    aged_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)
+    return where(aged_or_disabled, limit.elderly_disabled, limit.standard)
+
+
 def grant_is_known_by_month(spm_unit, period, parameters):
     """Whether TANF cash is Arkansas's calculated grant, which goes by month.
 
-    Where the entries fit another TEA family too, the grant can be wrong in some months,
-    so its yearly amount and status count. They would carry the grant of somebody who
-    qualifies only from March, under a new federal law, back to January. So the months
-    count then, except in a home with two families.
+    Where the entries fit another TEA family too, or another caretaker would join, the
+    grant can be wrong in some months, so its yearly amount and status count. They would
+    carry the grant of somebody who qualifies only from March, under a new federal law,
+    back to January. So the months count then, except in a home with two families.
     """
     arkansas = spm_unit.household("state_code_str", period) == "AR"
     if not arkansas.any():
@@ -18,7 +32,9 @@ def grant_is_known_by_month(spm_unit, period, parameters):
     yearly_entries = {"tanf", "tanf_if_takes_up", "is_tanf_recipient_paid_or_withheld"}
     if _payment_decides(spm_unit, period.this_year, yearly_entries, parameters):
         return np.zeros_like(arkansas)
-    unclear = spm_unit("ar_tea_family_is_unclear", period)
+    unclear = spm_unit("ar_tea_family_is_unclear", period) | spm_unit(
+        "ar_tea_other_caretaker_would_join", period
+    )
     if unclear.any():
         year = period.this_year
         months = year.get_subperiods(MONTH)

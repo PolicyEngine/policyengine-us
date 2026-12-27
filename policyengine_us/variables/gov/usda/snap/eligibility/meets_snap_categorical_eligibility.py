@@ -1,5 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
+    keeps_tea_grant,
+)
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    savings_by_person,
+    snap_savings_limit,
     tanf_cash_this_month,
     tanf_income_this_month,
     tea_unit_is_known,
@@ -7,6 +12,9 @@ from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month i
 from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
     exceeds_snap_gross_limit,
     snap_monthly_income_standard,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    household_member_indices,
 )
 
 
@@ -67,6 +75,52 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     return within_income & within_savings
 
 
+def passes_if_child(spm_unit, period, parameters, outside):
+    """Whether an Arkansas household can get SNAP if an unshown child belongs to the unit.
+
+    TEA leaves out a child's wages, so only the child's savings and other income can end
+    the grant. While there is a grant, SNAP leaves out the savings of everybody in the
+    unit. If nobody else is outside, the household is categorically eligible, and wages
+    don't matter either. Otherwise it has to pass the ordinary tests, with this month's
+    grant as income. An unshown parent may join together with the child.
+    """
+    p = parameters(period).gov.usda.snap.income.limit
+    person = spm_unit.members
+    row = np.arange(person.count)
+    may_be_child = person("ar_tea_may_be_unshown_child", period)
+    may_be_parent = person("ar_tea_may_be_unshown_parent", period)
+    savings = savings_by_person(person, period, parameters)
+    in_unit = person("ar_tea_unit_member", period)
+    counted = person("ar_tea_income_and_resources_count", period)
+    of_unit = spm_unit.sum(where(counted, savings, 0))
+    total = spm_unit.sum(savings)
+    savings_limit = snap_savings_limit(spm_unit, period, parameters)
+    aged_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)
+    twelfth = tanf_income_this_month(spm_unit, period, parameters)
+    without_tea = spm_unit("snap_gross_test_income", period) - twelfth
+    income_limit = snap_monthly_income_standard(spm_unit, period, parameters, p.gross)
+    # Nobody joins, all join, all join with the parent, or only one joins.
+    choices = [np.zeros(person.count, dtype=bool)]
+    choices += [may_be_child, may_be_child | may_be_parent]
+    for member in household_member_indices(person):
+        choices.append(may_be_child & (member == row))
+    passes = np.zeros(spm_unit.count, dtype=bool)
+    for joins in choices:
+        joined = spm_unit.sum(where(joins, savings, 0))
+        has_grant = keeps_tea_grant(
+            spm_unit, period, parameters, of_unit + joined, joins
+        )
+        income = without_tea + where(has_grant, spm_unit("ar_tea", period), 0)
+        within_income = aged_or_disabled | ~exceeds_snap_gross_limit(
+            spm_unit, period, parameters, income, income_limit
+        )
+        left_out = spm_unit.sum(where(in_unit | joins, 0, savings))
+        counts = np.round(where(has_grant, left_out, total), 2)
+        everybody = has_grant & ~spm_unit.any(outside & ~joins)
+        passes = passes | everybody | (within_income & (counts <= savings_limit))
+    return passes
+
+
 class meets_snap_categorical_eligibility(Variable):
     value_type = bool
     entity = SPMUnit
@@ -101,25 +155,32 @@ class meets_snap_categorical_eligibility(Variable):
                 & ~person("is_snap_excluded_member", period)
             )
             without_cash = unit_is_known & spm_unit.any(outside)
-        # Somebody whom the child's ids don't show may be the other parent, who
-        # belongs to the TEA unit. Then the household counts as before, unless it
-        # fails SNAP's tests with that parent in the unit too.
+        # Somebody whom the child's ids don't show may be the other parent, and the
+        # parent may be responsible for somebody under 18 without the entries showing
+        # it. They would belong to the TEA unit. Then the household counts as before,
+        # unless it fails SNAP's tests with them in the unit too.
         if without_cash.any():
             # Children who all qualify only later in the year, under a new law, had no
-            # grant before. The doubt about a parent doesn't give such a household SNAP.
+            # grant before. The doubt doesn't give such a household SNAP.
             january = person(
                 "ar_tea_immigration_status_eligible", period.this_year.first_month
             )
-            may_have_parent = (
-                without_cash
-                & spm_unit.any(outside & person("ar_tea_may_be_unshown_parent", period))
-                & spm_unit.any(person("ar_tea_qualifying_child", period) & january)
+            had_child = spm_unit.any(
+                person("ar_tea_qualifying_child", period) & january
             )
-            if may_have_parent.any():
-                without_cash = without_cash & ~(
-                    may_have_parent
-                    & passes_if_parent(spm_unit, period, parameters, outside)
+            for may_belong, passes in (
+                ("ar_tea_may_be_unshown_parent", passes_if_parent),
+                ("ar_tea_may_be_unshown_child", passes_if_child),
+            ):
+                in_doubt = (
+                    without_cash
+                    & had_child
+                    & spm_unit.any(outside & person(may_belong, period))
                 )
+                if in_doubt.any():
+                    without_cash = without_cash & ~(
+                        in_doubt & passes(spm_unit, period, parameters, outside)
+                    )
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )

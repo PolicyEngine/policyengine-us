@@ -693,6 +693,25 @@ def may_be_unshown_parent(person, period, p):
     return may_be & outside
 
 
+def may_be_unshown_child(person, period, p):
+    """People under 18 outside the case who may belong to it as a child.
+
+    They could join the case, but nothing shows who is responsible for them. Mostly they
+    file alone. 20 CAR § 502-402(b)(3) puts a brother or sister in the case "for whom the
+    parent or other adult caretaker has responsibility", and (f)(3)(B) every child in the
+    home for whom the caretaker relative has it. A cousin for whom nobody in the home is
+    responsible has the same entries, even if both ids name parents who live elsewhere.
+    """
+    return (
+        person.spm_unit.any(person("ar_tea_qualifying_child", period))
+        & under_age_limit(person, period, p.child_age_limit)
+        & ~person("ar_tea_income_and_resources_count", period)
+        & person("ar_tea_immigration_status_eligible", period)
+        & ~receives_ssi(person, period)
+        & ~outside_minor_parent_application(person, period)
+    )
+
+
 def waits_for_support(person, period):
     """People who would join as the other parent if unclear support didn't decide."""
     return (
@@ -866,14 +885,67 @@ def support_through_ssi_parent(person, period, support, p):
     return parts
 
 
-def caretaker_relative(person, period, age_limit, can_join):
-    """The one nonparent relative who can join: the head, or else the spouse."""
+def caretaker_candidates(person, period, age_limit, can_join):
+    """The filers of a return with a child in care, who aren't the child's parents."""
     child = person("ar_tea_qualifying_child", period)
     in_care = child & parents_live_elsewhere(person, period)
-    candidate = (
+    return (
         can_join
         & adult_filer(person, period, age_limit)
         & (count_in_shared_units(person, in_care) > 0)
     )
+
+
+def caretaker_relative(person, period, age_limit, can_join):
+    """The one nonparent relative who can join: the head, or else the spouse."""
+    candidate = caretaker_candidates(person, period, age_limit, can_join)
     head = candidate & person("is_tax_unit_head", period.this_year)
     return head | (candidate & (count_in_shared_units(person, head) == 0))
+
+
+def other_caretaker(person, period, p):
+    """The caretaker in the case, and the other filer who could join instead.
+
+    Only one of them may join, and they choose (20 CAR § 502-402(b)(4)). Somebody who is
+    in the case as a parent or stepparent of another child has no such choice.
+    """
+    can_join = ~receives_ssi(person, period) & meets_status_test(person, period)
+    candidate = (
+        caretaker_candidates(person, period, p.child_age_limit, can_join)
+        & ~parent_or_stepparent(person, period, p)
+        & ~outside_minor_parent_application(person, period)
+    )
+    joins = candidate & person("ar_tea_unit_member", period)
+    return joins, candidate & ~joins & (count_in_shared_units(person, joins) > 0)
+
+
+def income_in_case(person, period, p):
+    """What each person's income would add to the countable income as a member.
+
+    A child's wages don't count (20 CAR § 502-510(a)(4)). A child's other income does.
+    """
+    work = p.income.work_deduction
+    enrolled = person.spm_unit("is_tanf_enrolled", period)
+    kept = (1 - work.expense_rate) * np.where(enrolled, 1 - work.incentive_rate, 1)
+    earned = person("tanf_gross_earned_income", period).astype(float) * kept
+    unearned = person("tanf_gross_unearned_income", period).astype(float)
+    protected = person("ar_tea_has_protected_ssi_medicaid", period)
+    minor = under_age_limit(person, period, p.eligibility.child_age_limit)
+    return np.where(minor, 0, earned) + np.where(protected, 0, np.maximum(unearned, 0))
+
+
+def keeps_tea_grant(spm_unit, period, parameters, savings, change):
+    """Whether TEA's limits hold if the unit has these savings and its income changes.
+
+    ``change`` is 1 for a person who joins and -1 for one who leaves. The lists of wages
+    and other income start in July 2010. Before that only the savings count.
+    """
+    p = parameters(period).gov.states.ar.dhs.tea
+    vehicles = np.maximum(spm_unit("ar_tea_countable_vehicle_value", period), 0)
+    keeps = np.round(savings + vehicles.astype(float), 2) <= p.resources.limit
+    if period.start < (2010, 7, 1):
+        return keeps
+    income = spm_unit("ar_tea_countable_income", period).astype(float) + spm_unit.sum(
+        change * income_in_case(spm_unit.members, period, p)
+    )
+    return keeps & (np.round(income, 2) <= p.income.income_limit)
