@@ -172,3 +172,34 @@
     # measure about 150; the wider rise puts more filers in the window, each
     # with a smaller spike.
     marginal_tax_rate_on_capital_gains: 6.345
+
+- name: A loss entered as a total leaves another household's long-term gains in the rate calculation.
+  period: 2026
+  absolute_error_margin: 0.00025
+  input:
+    people:
+      total:
+        age: 40
+        employment_income: 40_000
+        capital_gains: -10_000
+      parts:
+        age: 40
+        employment_income: 250_000
+        long_term_capital_gains: 50_000
+    tax_units:
+      first:
+        members: [total]
+      second:
+        members: [parts]
+    households:
+      first:
+        members: [total]
+        state_code: TX
+      second:
+        members: [parts]
+        state_code: TX
+  output:
+    people:
+      parts:
+        # IRC 1(h) and 1411: ($150 + $38) / $1,000 = 0.188.
+        marginal_tax_rate_on_capital_gains: 0.188

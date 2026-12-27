@@ -1,0 +1,32 @@
+description: The Affordable Care Act excludes these immigration statuses from buying a Marketplace plan, even at full price.
+values:
+  2014-01-01:
+    - DACA
+    - UNDOCUMENTED
+
+  # 89 FR 39392 expanded eligibility. The separate court-ordered restriction
+  # is recorded in daca_ineligible_states.
+  2024-11-01:
+    - UNDOCUMENTED
+
+  # Public Law 119-21, section 71301, narrows the premium tax credit from
+  # 2027 but not the right to buy a plan, so nothing changes here in 2027.
+  2025-08-25:
+    - DACA
+    - UNDOCUMENTED
+
+metadata:
+  label: ACA Marketplace plan ineligible immigration statuses
+  period: year
+  unit: list
+  reference:
+    - title: 45 CFR § 155.20 - Lawfully present definition
+      href: https://www.law.cornell.edu/cfr/text/45/155.20
+    - title: 45 CFR § 155.305(a)(1) - Eligibility for enrollment in a QHP
+      href: https://www.law.cornell.edu/cfr/text/45/155.305#a_1
+    - title: 89 FR 39392 - DACA Recipients Eligibility Final Rule (2024-11-01)
+      href: https://www.federalregister.gov/documents/2024/05/08/2024-09661/clarifying-the-eligibility-of-deferred-action-for-childhood-arrivals-daca-recipients-and-certain
+    - title: 90 FR 27220 - Marketplace Integrity and Affordability Final Rule (2025-08-25)
+      href: https://www.federalregister.gov/documents/2025/06/25/2025-11606/patient-protection-and-affordable-care-act-marketplace-integrity-and-affordability
+    - title: CMS guidance on noncitizen eligibility for plan year 2027, answer A1
+      href: https://www.cms.gov/files/document/guidance-noncitizen-eligibility-aptc-csr-plan-year-2027.pdf#page=2

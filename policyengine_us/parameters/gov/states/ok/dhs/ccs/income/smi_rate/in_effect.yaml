@@ -1,0 +1,17 @@
+description: Oklahoma sets Child Care Subsidy Program income limits by state median income shares, not Appendix C-4 dollar limits, if this is true.
+# The state's notice gives shares of the state median income (SMI) and no
+# dollar limits. PolicyEngine calculates the dollar limits: the share of the
+# monthly SMI for the family size, rounded to the nearest dollar. At 85% the
+# same method gives every October 2026 limit in Appendix C-4. When the state
+# prints an Appendix C-4 for February 2027, its dollar limits replace these.
+values:
+  2025-10-01: false
+  2027-02-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Oklahoma Child Care Subsidy state median income limits in effect
+  reference:
+    - title: Oklahoma Human Services notice, September 25, 2026
+      href: https://oklahoma.gov/okdhs/newsroom/2026/september/comm252026.html

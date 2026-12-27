@@ -1,4 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    weeks_without_other_filer,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
+    allowance_passes_to_spouse,
+    child_allowance,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
+    claim_rate,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_payable import (
+    weekly_with_allowance,
+)
 
 
 class me_ui(Variable):
@@ -7,6 +20,14 @@ class me_ui(Variable):
 
     The maximum benefit amount caps regular benefits only; dependents'
     benefits are paid on top for each week a regular benefit is paid.
+
+    The head claims shared children first. The spouse claims them in paid
+    weeks in which the head isn't paid. The model works those weeks out from
+    both filers' unemployment_insurance_benefit_year_start_day. If either is
+    blank, it takes both claims to start together. If the filing day of either
+    claim keeps the result of January 1 (me_ui_weekly_benefit_amount), nothing
+    passes to the spouse. Nothing passes either for a claim under the terms
+    before October 18, 2021 (me_ui_dependent_allowance).
 
     Later benefit years. "[A]n individual may not receive benefits in a
     benefit year unless, subsequent to the beginning of the next preceding
@@ -140,8 +161,8 @@ class me_ui(Variable):
       so enter it even if it has not changed. The result still will not match a
       continuing claim: in each calendar year the model charges a new waiting
       week and gives a new maximum benefit, whatever the claim has already
-      used, and it applies the new year's base-period minimums and maximum
-      weekly benefit amount.
+      used, and it applies the new year's base-period minimums and, without a
+      start day, its maximum weekly benefit amount.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
@@ -152,29 +173,45 @@ class me_ui(Variable):
       history inputs to false and zero only if no earlier year paid benefits
       under Maine's law.
 
+    Enter unemployment_insurance_benefit_year_start_day for the later
+    benefit year, counting back from January 1 for a continuing claim.
+    The maximum weekly benefit amount and the requalification test use that
+    date. The children's allowance uses it for the weeks in which only one
+    filer is paid and for the terms in 2021 (see me_ui_dependent_allowance).
+    Zero or a blank keeps January 1. Enter only the remaining weeks in
+    weeks_unemployed, including any modeled waiting week. Enter zero if the
+    claim is exhausted.
+    If the filing day of either filer's claim keeps the result of January 1, both
+    are paid at January 1's maximum. A continuing partial claim then keeps a
+    January 1 refusal if opening it at that maximum would more than double the
+    regular weekly benefit due after the earnings deduction.
+
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
     new amounts start each June 1 (§§ 1191(2) and 1192-A(2)(F)). The model
-    uses the amounts in effect on January 1 for the whole calendar year, so it
-    applies the previous June's amounts to a claim filed on or after June 1.
-    In 2026 it uses $7,193.04, $2,397.68 and $623, where a claim filed from
-    June 1, 2026 has $7,494.72, $2,498.24 and $649. For a claimant at the
-    maximum it asks for 8 x $623 = $4,984 of pay since the earlier year began,
-    where the law asks for up to 8 x $649 = $5,192. A claim filed January 1 to
-    May 31 that continues into the next calendar year moves to the new
-    amounts, though the law keeps the old ones: a claim filed at the $623
-    maximum in early 2026 is tested at up to $5,192 in 2027.
+    uses January 1 amounts for base-period tests all year, and for the maximum
+    of a claim without a start day. Such a claim filed on or after June 1
+    therefore uses the previous June's amounts. In 2026 it uses $7,193.04,
+    $2,397.68 and $623, where a claim filed from June 1, 2026 has $7,494.72,
+    $2,498.24 and $649. With a start day from June 1, 2026 it gets the $649.
+    For requalification, a March 2026 start entered in 2027 still requires
+    at most 8 x $623 = $4,984. A June 1, 2026 start entered in 2026 can
+    require 8 x $649 = $5,192. The benefit year begins on the Sunday of the
+    week of filing, or of the week before for some mailed claims (see "Pay to
+    count" above). A claim for partial unemployment on an employer's form can
+    be filed within 4 weeks from the week it covers (§ 2(D) of the same rule).
+    So a claim with a start on a Sunday from May 3 to May 31, 2026 can have
+    been filed before June 1 or from then on. The inputs don't show which, and
+    where it matters the claim keeps the January 1 result. So do the claims
+    with weekly earnings described above.
 
     Not modeled: alternate and extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based
     on school wages between terms; offsets; prorating for days available; the
-    dependents' allowance for incapacitated adult children; the rule's limit
-    of the allowance to the claimant's natural-born, adopted and step-children
-    (tax-unit dependents stand in for them, and the model has no
-    relationship-to-claimant input); which parent filed first when both
-    parents claim; the week-by-week shift of the allowance to the other parent
-    when spells of unequal length overlap (the head keeps it for the year if
-    claiming at all, otherwise a claiming spouse gets it); Extended Benefits,
+    dependents' allowance for incapacitated adult children; a dependent who
+    is not the claimant's natural-born, adopted or stepchild, unless the parent
+    ids show it (me_ui_dependent_allowance); which parent filed first when both
+    parents claim; Extended Benefits,
     training extensions, and work sharing.
 
     Microsimulation limitation: the quarterly/base-period wage, weekly
@@ -226,10 +263,21 @@ class me_ui(Variable):
         regular = person("me_ui_weekly_regular_payable", period)
         dependents_paid = payable - regular
         mba = person("me_ui_maximum_benefit_amount", period)
-        weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
-        # Dependents' benefits stop once regular benefits reach the maximum
-        # benefit amount, which takes ceil(MBA / weekly regular) payments.
-        has_regular = regular > 0
-        weeks_to_exhaust = np.ceil(mba / where(has_regular, regular, 1))
-        paid_weeks = where(has_regular, min_(weeks, weeks_to_exhaust), 0)
-        return min_(regular * weeks, mba) + dependents_paid * paid_weeks
+        paid_weeks = person("me_ui_paid_weeks", period)
+        spouse = person("is_tax_unit_spouse", period)
+        _, keeps_january = claim_rate(person, period, parameters)
+        later_weeks = where(
+            spouse
+            & allowance_passes_to_spouse(person, period, parameters)
+            & ~keeps_january,
+            weeks_without_other_filer(person, period, paid_weeks, p.waiting_weeks),
+            0,
+        )
+        # Round the spouse's reduced benefit together with the allowance.
+        allowance = child_allowance(person, period, parameters)
+        later_payable = weekly_with_allowance(person, period, p.partial, allowance)
+        return (
+            min_(regular * paid_weeks, mba)
+            + dependents_paid * paid_weeks
+            + (later_payable - payable) * later_weeks
+        )
