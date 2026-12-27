@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_or_carry_over
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -29,6 +30,10 @@ class oh_liheap(Variable):
         # Sections E-1, E-2, E-2.10 and E-4: income, disability and heating facts.
         # PDF pages 5-6, 10-12
         "https://irp.cdn-website.com/aa88b0b1/files/uploaded/2022-24%20ATTACHMENT%202022-2023%20EAP%20Guidelines%20%281%29.pdf#page=5",
+        # 2026-2027 Guidelines, E-2.10: a member "classified as permanently
+        # and totally disabled"; page 47 defines it.
+        "https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=12",
+        "https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=47",
     )
 
     def formula(spm_unit, period, parameters):
@@ -59,7 +64,6 @@ class oh_liheap(Variable):
         # decreasing at 150%. The 2024-2025 coefficients are estimates from the
         # draft covers. The 2026 coefficients are from the full FY2026 matrix
         # and carry into 2027 as an estimate assuming unchanged funding.
-        # Annual income approximates the favorable 30-day/12-month comparison.
         # Guidelines still follow the requested year and state lag.
         base = max_(
             payment.formula.intercept - payment.formula.slope * income_percentage,
@@ -96,12 +100,19 @@ class oh_liheap(Variable):
         )
         targeting = payment.targeted
         age = spm_unit.members("age", period)
-        # is_disabled approximates verified permanent and total disability.
-        targeted_member = (age >= targeting.elderly_age) | spm_unit.members(
-            "is_disabled", period
-        )
+        # Use general disability as a proxy only when nobody in the
+        # simulation supplied permanent and total disability for this year.
+        flag = "is_permanently_and_totally_disabled"
+        disabled = spm_unit.members(flag, period)
+        if not has_input_or_carry_over(spm_unit.simulation, flag, period):
+            disabled = spm_unit.members("is_disabled", period)
+        targeted_member = (age >= targeting.elderly_age) | disabled
         if targeting.young_child_in_effect:
-            targeted_member = targeted_member | (age <= targeting.young_child_age)
+            # A child is five until the sixth birthday, also with a fractional age.
+            completed_years = np.floor(age)
+            targeted_member = targeted_member | (
+                completed_years <= targeting.young_child_age
+            )
         targeted = spm_unit.any(targeted_member)
         multiplier = where(targeted, targeting.multiplier, 1)
         central_award = base * fuel_ratio
