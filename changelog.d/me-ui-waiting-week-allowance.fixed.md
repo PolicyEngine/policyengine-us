@@ -1,0 +1,1 @@
+Maine's unemployment pay now places a claim's paid weeks after its unpaid waiting week when it works out the weeks in which only one spouse is paid. A couple in which one spouse has a claim from the year before and the other a new claim can get one more week of the children's allowance, up to $25 a year for each child.

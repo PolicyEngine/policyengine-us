@@ -22,13 +22,16 @@ def both_start_days_entered(person, period):
     return person.tax_unit.sum(filers(person, period) & blank) == 0
 
 
-def weeks_without_other_filer(person, period, paid_weeks):
+def weeks_without_other_filer(person, period, paid_weeks, waiting_weeks=0):
     """Return each filer's paid weeks in which the other filer isn't paid.
 
     If both filers entered a start day, their paid weeks run from those days. A
     claim from last year begins with the week that is open on January 1.
     Otherwise both claims are taken to start together, which gives the fewest
     such weeks.
+
+    ``waiting_weeks`` is the number of unpaid weeks at the start of a claim. Its
+    paid weeks begin after the waiting weeks that aren't over on January 1.
     """
     tax_unit = person.tax_unit
     filer = filers(person, period)
@@ -39,7 +42,9 @@ def weeks_without_other_filer(person, period, paid_weeks):
     # A claim from last year keeps its own weeks. The first one paid this year is the
     # week that is open on January 1, which can have begun up to six days before.
     open_days = where(days < 0, -days % 7, 0)
-    begins = where(filer & dated, (elapsed.astype(int) - open_days) / 7, 0)
+    # Weeks of a claim that were over by January 1 count towards its waiting weeks.
+    waiting = max_(waiting_weeks - max_(-days, 0) // 7, 0)
+    begins = where(filer & dated, (elapsed.astype(int) - open_days) / 7 + waiting, 0)
     ends = begins + paid_weeks
     other_begins = tax_unit.sum(begins) - begins
     other_ends = tax_unit.sum(ends) - ends
