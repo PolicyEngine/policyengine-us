@@ -1,11 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.gross.snap_gross_income_helpers import (
-    recounted_gross_income,
-)
-from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
-    ROUND_TO_CENTS,
-    keep_cents,
-    snap_rounding,
+    gross_test_income,
+    gross_test_share,
 )
 
 
@@ -27,24 +23,5 @@ class snap_gross_test_income(Variable):
     unit = USD
 
     def formula(spm_unit, period, parameters):
-        # Certain states count the full income of certain ineligible aliens
-        # under the gross income test while prorating it under the net
-        # income test. Their child support payments count in full as well.
-        person = spm_unit.members
-        full_count = person("is_snap_gross_test_full_income_count_alien", period)
-        share = where(full_count, 1, person("snap_income_counted_share", period))
-        rounding = snap_rounding(spm_unit, period, parameters)
-
-        def tested(rounding):
-            return recounted_gross_income(
-                spm_unit, period, parameters, share, rounding
-            ).total
-
-        # 7 USC 2014(c) bars a household whose income exceeds the limit. One
-        # whose actual income is at the limit doesn't, though rounding two of
-        # its amounts up can add a dollar. Where amounts round to the nearest
-        # cent, actual income counts: two that round down can hide a cent.
-        actual = tested(keep_cents(rounding))
-        return where(
-            rounding.amount == ROUND_TO_CENTS, actual, min_(tested(rounding), actual)
-        )
+        share = gross_test_share(spm_unit.members, period)
+        return gross_test_income(spm_unit, period, parameters, share)

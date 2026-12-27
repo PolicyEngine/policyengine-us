@@ -1,6 +1,9 @@
 from typing import NamedTuple
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.non_cash.tanf_non_cash_fpg import (
+    tanf_non_cash_fpg_amounts,
+)
 from policyengine_us.variables.gov.usda.snap.income.deductions.snap_countable_child_support_expense import (
     counted_child_support_expense,
 )
@@ -8,7 +11,9 @@ from policyengine_us.variables.gov.usda.snap.income.snap_earned_income import (
     counted_earned_income,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    ROUND_TO_CENTS,
     is_calculated,
+    keep_cents,
     snap_rounding,
     unless_entered,
 )
@@ -73,25 +78,48 @@ def recounted_gross_income(spm_unit, period, parameters, share, rounding):
     return SnapGrossIncome(earned, child_support, excluded, total)
 
 
-def yearly_gross_test_income(spm_unit, period, parameters):
-    """Gross income for the gross income test for a year, with every cent.
+def gross_test_share(person, period):
+    """The part of each member's income that counts in the gross income test."""
+    # Certain states count the full income of certain ineligible aliens
+    # under the gross income test while prorating it under the net
+    # income test. Their child support payments count in full as well.
+    full_count = person("is_snap_gross_test_full_income_count_alien", period)
+    return where(full_count, 1, person("snap_income_counted_share", period))
 
-    A yearly amount divided by 12 and stored in 32 bits can gain or lose a cent of the
-    year. So this adds each person's yearly amount of each source, to the nearest
-    cent, in 64 bits.
+
+def gross_test_income(spm_unit, period, parameters, share):
+    """Gross income for a gross income test, with each member's income at `share`."""
+    rounding = snap_rounding(spm_unit, period, parameters)
+
+    def tested(rounding):
+        return recounted_gross_income(
+            spm_unit, period, parameters, share, rounding
+        ).total
+
+    # 7 USC 2014(c) bars a household whose income exceeds the limit. One
+    # whose actual income is at the limit doesn't, though rounding two of
+    # its amounts up can add a dollar. Where amounts round to the nearest
+    # cent, actual income counts: two that round down can hide a cent.
+    actual = tested(keep_cents(rounding))
+    return where(
+        rounding.amount == ROUND_TO_CENTS, actual, min_(tested(rounding), actual)
+    )
+
+
+def yearly_gross_test_income(spm_unit, period, parameters, share):
+    """Gross income for a gross income test for a year, with every cent.
+
+    A sum of monthly amounts stored in 32 bits can gain or lose a cent of the year. So
+    this rounds each person's amount of each source to the nearest cent of the year,
+    and adds them in 64 bits. One amount above $65,536 a year can still be a cent off.
     """
     person = spm_unit.members
     p = parameters(period).gov.usda.snap.income
 
     def yearly(population, name):
-        by_month = population.entity.get_variable(name).definition_period == MONTH
-        amount = population(name, period if by_month else period.this_year)
-        times = MONTHS_IN_YEAR if by_month else 1
-        return np.round(amount.astype(np.float64) * times, 2)
+        amount = population(name, period).astype(np.float64)
+        return np.round(amount * MONTHS_IN_YEAR, 2)
 
-    # As in snap_gross_test_income.
-    full_count = person("is_snap_gross_test_full_income_count_alien", period)
-    share = where(full_count, 1, person("snap_income_counted_share", period))
     earner = person("snap_countable_earner", period)
     earned = sum(yearly(person, source) for source in p.sources.earned) * earner
     self_employment = person("snap_gross_self_employment_income_person", period)
@@ -119,24 +147,39 @@ def yearly_gross_test_income(spm_unit, period, parameters):
     return np.round(total, 2)
 
 
-def is_below_gross_limit(spm_unit, period, parameters, income, limit):
+def is_below_gross_limit(spm_unit, period, parameters, income, limit, share):
     """Whether gross income is less than a limit that a state prints in whole dollars.
 
-    `income` is snap_gross_test_income: actual income, or income as the state rounds
-    it, or an entered amount. The last two are whole cents a month. The comparison is
-    to the cent of a year.
+    `income` is gross_test_income with each member's income at `share`: actual
+    income, or income as the state rounds it, or an entered amount. The last two are
+    whole cents a month. The comparison is to the cent of a year.
     """
-    actual = yearly_gross_test_income(spm_unit, period, parameters)
+    actual = yearly_gross_test_income(spm_unit, period, parameters, share)
     by_month = np.round(income.astype(np.float64), 2) * MONTHS_IN_YEAR
     yearly_income = where(
         is_calculated(income, actual / MONTHS_IN_YEAR), actual, np.round(by_month, 2)
     )
     p = parameters(period).gov.hhs.tanf.non_cash.income_limit
     state = spm_unit.household("state_code_str", period)
-    cents = np.round(limit.astype(np.float64), 2)
-    printed_limit = where(
-        np.isin(state, p.gross_limit_to_nearest_dollar_states),
-        np.floor(cents + 0.5),
-        np.ceil(cents),
-    )
+
+    def printed(amount):
+        cents = np.round(amount.astype(np.float64), 2)
+        return where(
+            np.isin(state, p.gross_limit_to_nearest_dollar_states),
+            np.floor(cents + 0.5),
+            np.ceil(cents),
+        )
+
+    # The table ends at eight people and prints one amount for each more.
+    threshold = parameters(
+        period
+    ).gov.usda.snap.income.limit.increment_household_size_threshold
+    additional_people = max_(spm_unit("tanf_non_cash_unit_size", period) - threshold, 0)
+    _, additional_fpg = tanf_non_cash_fpg_amounts(spm_unit, period, parameters)
+    fpg = spm_unit("tanf_non_cash_fpg", period)
+    rate = limit / where(fpg > 0, fpg, 1)
+    increment = rate * additional_fpg / MONTHS_IN_YEAR
+    printed_limit = printed(
+        limit - additional_people * increment
+    ) + additional_people * printed(increment)
     return yearly_income < printed_limit * MONTHS_IN_YEAR
