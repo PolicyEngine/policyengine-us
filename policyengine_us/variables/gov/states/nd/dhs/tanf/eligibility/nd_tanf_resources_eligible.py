@@ -1,9 +1,6 @@
 from policyengine_us.model_api import *
 
 
-# The unit's total is stored in single precision. One that the model adds up can differ
-# from the sum of its members' assets by a few storage steps.
-MAX_STORAGE_STEPS = 4
 CENT = 0.01
 
 
@@ -50,21 +47,22 @@ class nd_tanf_resources_eligible(Variable):
             to_the_cent(bank_accounts) + to_the_cent(stocks) + to_the_cent(bonds)
         )
         total = spm_unit("spm_unit_cash_assets", year)
-        unit_only = to_the_cent(total) - spm_unit.sum(own_assets)
+        cash_assets = spm_unit.sum(where(outside, 0, own_assets))
+        # Without an entry the total only adds up the members' assets.
         if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
+            unit_only = to_the_cent(total) - spm_unit.sum(own_assets)
             lost = lost_in_storage(bank_accounts) + lost_in_storage(stocks)
             lost = spm_unit.sum(lost + lost_in_storage(bonds))
             storage_error = lost + lost_in_storage(total) + CENT / 2
-        else:
-            storage_error = MAX_STORAGE_STEPS * np.spacing(np.abs(total))
-        unit_only = where(np.abs(unit_only) <= storage_error, 0, unit_only)
-        # A total below the members' own assets contradicts them. Then it decides
-        # alone, with everybody's assets in it.
-        cash_assets = where(
-            unit_only < 0,
-            to_the_cent(total),
-            spm_unit.sum(where(outside, 0, own_assets)) + unit_only,
-        )
+            unit_only = where(np.abs(unit_only) <= storage_error, 0, unit_only)
+            # A total below the members' own assets contradicts them. Then it decides,
+            # and only the assets of SSI recipients come off it.
+            ssi_assets = where(person("nd_tanf_receives_ssi", period), own_assets, 0)
+            cash_assets = where(
+                unit_only < 0,
+                to_the_cent(total) - spm_unit.sum(ssi_assets),
+                cash_assets + unit_only,
+            )
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
         # Compare in cents to remove floating-point error at the inclusive limit.
         resources = np.round(cash_assets + real_estate_equity, 2)

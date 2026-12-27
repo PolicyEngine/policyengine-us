@@ -597,3 +597,42 @@
     # other, and the total of $35,000 decides.
     nd_tanf_resources_eligible: [false, true, false, false]
     nd_tanf: [0, 739, 0, 0]
+
+- name: A total below the members' own assets decides without an SSI child's assets.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, bank_account_assets: {2026: 14_000.40}}
+      child_on_ssi: {age: {2026: 10}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.30}}
+      child: {age: {2026: 6}}
+    spm_units:
+      spm_unit: {members: [parent, child_on_ssi, child], spm_unit_cash_assets: {2026: 15_900}}
+    tax_units:
+      tax_unit: {members: [parent, child_on_ssi, child]}
+    households:
+      household: {members: [parent, child_on_ssi, child], state_code: {2026: ND}}
+  output:
+    # The total is entered in whole dollars, 70 cents below the members' own assets.
+    # $15,900 - $1,900.30 = $13,999.70, under the limit of $15,000 for two.
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
+
+- name: Assets with parts of a cent count without a partner who is left out.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 7_000.006}, stock_assets: {2026: 7_999.986}}
+      partner: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 10_000.006}}
+      child: *child_with_two_ids
+    spm_units:
+      spm_unit: {members: [mother, partner, child]}
+    tax_units:
+      return_1: {members: [mother, child]}
+      return_2: {members: [partner]}
+    households:
+      home: {members: [mother, partner, child], state_code: {2026: ND}}
+  output:
+    # $7,000.01 + $7,999.99 = $15,000. To the cent the three amounts add up to a cent
+    # more than their sum of $24,999.998.
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
