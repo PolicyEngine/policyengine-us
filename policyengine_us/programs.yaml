@@ -1776,8 +1776,8 @@ programs:
         full_name: Wisconsin Home Energy Assistance Program
         variable: wi_wheap
         parameter_prefix: gov.states.wi.doa.wheap
-        verified_years: "2026"
-        notes: FFY2026 regular heating benefit from the HE+ formula with the published heat proxy table. Wisconsin has no regular cooling payment, and cooling help comes only through summer crisis and weatherization; the non-heating electric benefit, crisis and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FFY2026-FFY2027 regular heating benefit from the HE+ formula with each year's published heat proxy table. Wisconsin has no regular cooling payment, and cooling help comes only through summer crisis and weatherization; the non-heating electric benefit, crisis and weatherization are out of scope.
       - state: WV
         status: partial
         name: West Virginia LIEAP
@@ -1792,8 +1792,8 @@ programs:
         full_name: Wyoming Low Income Energy Assistance Program
         variable: wy_lieap
         parameter_prefix: gov.states.wy.dfs.lieap
-        verified_years: "2026"
-        notes: FY2026 regular heating from the published fuel cost standards. Wyoming has no regular cooling payment, and cooling help comes only through crisis cooling-system repair and weatherization; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating from the published fuel cost standards; kerosene, solar and other fuels, which have no published standard, use the heating oil, electricity and wood standards. Strike pay counts as income from FY2027, including gifts unless tax_exempt_strike_benefits identifies them. Identified gifts of up to $360 a year are exempt, and $330 of a larger amount. Wyoming has no regular cooling payment, and cooling help comes only through crisis cooling-system repair and weatherization; crisis, weatherization and equipment assistance are out of scope.
       - state: ID
         status: partial
         name: Idaho LIHEAP
@@ -2095,8 +2095,8 @@ programs:
         full_name: Oklahoma State Supplemental Payment
         variable: ok_ssp
         parameter_prefix: gov.states.ok.dhs.ssp
-        verified_years: '2026'
-        notes: Models the 2026 community supplement for individuals, couples and individuals with
+        verified_years: '2026-2027'
+        notes: Models the 2026-2027 community supplement for individuals, couples and individuals with
           an ineligible spouse. Essential spouses, persons in a TANF case and grandfathered
           institutional payments are not modeled.
       - state: OH
@@ -2821,7 +2821,7 @@ programs:
     coverage: NJ
     variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
-    verified_years: "2026"
+    verified_years: "2024-2026"
     notes: >-
       Wage and base-week inputs describe the base year that applies to the
       claim, regular or alternative; the user works out which. Not modeled: base

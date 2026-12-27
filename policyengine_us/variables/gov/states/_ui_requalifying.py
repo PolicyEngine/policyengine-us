@@ -1,4 +1,4 @@
-"""Claim-date parameter readings for later benefit years."""
+"""Parameter readings on the day a claim's benefit year began."""
 
 import numpy as np
 
@@ -6,6 +6,32 @@ from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_st
     benefit_year_start_dates,
     read_at_dates,
 )
+
+
+def claim_start_dates(days, period):
+    """Return the day each claim's benefit year began.
+
+    Negative days count back from day one, with no day zero in the count.
+    """
+    first = np.datetime64(period.start.date)
+    dates = benefit_year_start_dates(days, period)
+    return np.where(days < 0, first + days.astype("timedelta64[D]"), dates)
+
+
+def read_at_claim_start(person, period, parameters, earliest, read):
+    """Return ``read`` of the parameters on the day each claim's benefit year began.
+
+    An undated claim reads the period's first day.
+    """
+    days = person("unemployment_insurance_benefit_year_start_day", period)
+    if np.ndim(days) != 1:
+        raise ValueError("Expected one benefit year start day per person.")
+    days = np.asarray(days)
+    if not days.any():
+        return read(parameters(period))
+    dates = np.maximum(claim_start_dates(days, period), np.datetime64(earliest))
+    dates = np.where(days == 0, np.datetime64(period.start.date), dates)
+    return read_at_dates(dates, parameters, read)
 
 
 def meets_at_start(
@@ -24,14 +50,10 @@ def meets_at_start(
     days = person("unemployment_insurance_benefit_year_start_day", period)
     if np.ndim(days) != 1:
         raise ValueError("Expected one benefit year start day per person.")
-    dates = benefit_year_start_dates(days, period)
     days = np.asarray(days)
     if not days.any():
         return test(parameters(period), True)
-
-    # Negative days count back from day one, with no day zero in the count.
-    first = np.datetime64(period.start.date)
-    dates = np.where(days < 0, first + days.astype("timedelta64[D]"), dates)
+    dates = claim_start_dates(days, period)
 
     def meets_on(dates):
         dates = np.maximum(dates, np.datetime64(earliest))

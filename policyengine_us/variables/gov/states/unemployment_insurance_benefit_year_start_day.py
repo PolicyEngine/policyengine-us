@@ -16,25 +16,43 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "Zero, the default, reads the period's first day, the same amounts an "
         "annual period reads without it. A day after the end of the period "
         "reads its last day. A start before the earliest amounts a state "
-        "model holds reads those earliest amounts. For requalification in "
+        "model holds reads those earliest amounts. "
+        "Kansas and Montana count a negative day back from the period's first "
+        "day for the whole claim, so in 2027 a value of -208 is June 7, 2026. "
+        "Alaska uses a negative day for some repeat claims, together with "
+        "unemployment_insurance_benefits_already_paid (see ak_ui). For a repeat "
+        "claim with no earlier weekly amount entered, a negative day means that "
+        "Idaho, Mississippi, Nevada and South Carolina pay nothing, and that "
+        "Utah tests pay against the new weekly amount alone. "
+        "For requalification in "
         "Hawaii, Louisiana, Connecticut, Maine and Rhode Island, count a "
         "negative day back from the first day. In 2027, -292 means January "
-        "1, 2027 less 292 days, or March 15, 2026. Other uses still treat "
-        "negative days as zero. In these five states only the requalification "
-        "test uses this date. Payments still use the modeled year's rates. "
+        "1, 2027 less 292 days, or March 15, 2026. Uses that this text doesn't "
+        "name read a negative day as the first day. In Hawaii, Louisiana and Rhode Island "
+        "payments still use the modeled year's rates. Connecticut and Maine pay "
+        "the rate of the claim's own benefit year. If the head and the spouse both "
+        "enter a day, Connecticut and Maine work out from the two days the "
+        "weeks in which only one of them is paid, for the allowances for "
+        "dependents. For 2021 Maine also reads from it whether a claim came "
+        "before the allowance rose on October 18. "
         "Louisiana and Maine set the maximum by the day of filing, which can "
         "be up to 20 days after the start in Louisiana and 34 in Maine. If it "
         "changes within those days and that decides the test, the claim keeps "
         "the January 1 result. "
-        "In Hawaii, Connecticut, Louisiana and Maine a continuing partial claim "
+        "In Maine a claim that starts up to 34 days before a new maximum also "
+        "keeps January 1's maximum. "
+        "In Hawaii, Louisiana and Maine a continuing partial claim "
         "keeps a January 1 refusal if paying at the annual rate could more "
         "than double the regular weekly benefit. In Rhode Island a claim keeps "
         "the January 1 result if weekly earnings are at or above its own weekly "
         "benefit amount, the one at the start day's maximum. Enter "
         "weeks_unemployed for the remaining weeks in this period, "
         "including the modeled waiting week where applicable. Weeks after the "
-        "end of the benefit year don't count. Enter zero "
-        "when benefits are exhausted. No balance carries over, so a last "
+        "end of the benefit year don't count (in Alaska it can have 53 weeks). "
+        "Enter zero when benefits are exhausted. Kansas, Montana and, for some "
+        "repeat claims, Alaska take what the claim was paid before the period off "
+        "its maximum benefit, if the entries show it (see ks_ui, mt_ui and ak_ui). "
+        "In the other states no balance carries over, so a last "
         "payment that the yearly maximum cuts short is paid in full. A value "
         "set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
@@ -146,3 +164,46 @@ def read_at_benefit_year_start(person, period, parameters, read):
         return read(parameters(period))
     dates = benefit_year_start_dates(days, period)
     return read_at_dates(dates, parameters, read)
+
+
+def with_blank_start_day(person, period, parameters, variables):
+    """Return ``variables`` as they would be if every start day were blank.
+
+    A blank day reads the period's first day. A state model can fall back on that
+    result for a claim that its inputs don't describe well enough.
+
+    ``variables`` names the state's own yearly variables that depend on the start
+    day, each after the ones it reads. Their formulas run again with a blank day,
+    and read everything else as entered. One that is entered for the period keeps
+    its entered values. The result maps each name to an array. A ``defined_for``
+    applies if it is one of the names; the caller covers others.
+    """
+    blank = np.zeros_like(
+        person("unemployment_insurance_benefit_year_start_day", period)
+    )
+    return with_start_days(person, period, parameters, variables, blank)
+
+
+def with_start_days(person, period, parameters, variables, days, inputs=None):
+    """Return ``variables`` as they would be if ``days`` were the start days.
+
+    It is with_blank_start_day with a day for each person in place of a blank one.
+    ``inputs`` maps the names of other inputs to arrays that take their place too.
+    """
+    results = {"unemployment_insurance_benefit_year_start_day": days, **(inputs or {})}
+
+    def read(name, when):
+        if when == period and name in results:
+            return results[name]
+        return person(name, when)
+
+    for name in variables:
+        if has_input_for_period(person.simulation, name, period):
+            results[name] = person(name, period)
+            continue
+        variable = person.simulation.tax_benefit_system.get_variable(name)
+        result = variable.get_formula(period)(read, period, parameters)
+        if variable.defined_for in results:
+            result = where(results[variable.defined_for], result, 0)
+        results[name] = result
+    return results

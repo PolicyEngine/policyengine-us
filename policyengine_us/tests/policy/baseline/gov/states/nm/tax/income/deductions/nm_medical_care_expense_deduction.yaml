@@ -504,8 +504,9 @@
 # instructions, line 16: "For purposes of the medical care expense deduction,
 # you may claim only unreimbursed and uncompensated medical expenses not
 # included in your itemized deduction amount on federal Schedule A." The
-# federal deduction takes expenses above 7.5% of AGI (10% through 2016), so a
-# federal itemizer keeps the expenses up to that floor.
+# federal deduction takes expenses above 7.5% of AGI (through 2016, 10% when
+# neither the filer nor the spouse was 65 or older), so a federal itemizer
+# keeps the expenses up to that floor.
 - name: A federal itemizer keeps only the expenses under the federal floor
   period: 2023
   absolute_error_margin: 0.01
@@ -805,7 +806,7 @@
     # 2,250 * 25%, 2,250.075 * 15%, 5,250 * 15%, 5,250.075 * 10%.
     nm_medical_care_expense_deduction: [562.50, 337.51, 787.50, 525.01]
 
-- name: The federal floor was 10% of AGI through 2016
+- name: The federal floor was 10% in 2016 when neither spouse was 65 or older
   # The model reads the federal floor for the year.
   period: 2016
   absolute_error_margin: 0.01
@@ -863,3 +864,721 @@
   output:
     # max(0, 0 - 20,000) = 0, not 15% of -20,000.
     nm_medical_care_expense_deduction: 0
+
+# The model marks a spouse under 18, and a parent under 18, as dependents, and
+# the federal medical expenses leave a dependent's premiums out. New Mexico's
+# deduction is for expenses paid "for you, your spouse, or a dependent" (2024
+# PIT packet, PDF page 33), so the premiums that these filers pay count.
+
+- name: 2024 premiums paid by a spouse of 17 on a joint return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 55_000
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 5_000
+        medical_expense_health_insurance_premiums: 12_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 15% x 12,000.
+    nm_medical_care_expense_deduction: 1_800
+    # 60,000 - 29,200 - 2,000 for the gains - 1,800 = 27,000.
+    # 136 + 256 + 376 + 4.9% x 3,000.
+    nm_income_tax: 915
+
+- name: 2024 premiums of 20,000 paid by a spouse of 17, no gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 60_000
+      younger_spouse:
+        age: 17
+        medical_expense_health_insurance_premiums: 20_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 15% x 20,000.
+    nm_medical_care_expense_deduction: 3_000
+    # 60,000 - 29,200 - 3,000 = 27,800. 768 + 4.9% x 3,800.
+    nm_income_tax: 954.20
+
+- name: 2024 premiums of a spouse of 17 above $70,000 of adjusted gross income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 62_000
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 10_000
+        medical_expense_health_insurance_premiums: 3_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 72_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 10% x 3,000.
+    nm_medical_care_expense_deduction: 300
+    # 72,000 - 29,200 - 4,000 for the gains - 300 = 38,500.
+    # 768 + 4.9% x 14,500.
+    nm_income_tax: 1_478.50
+
+- name: 2024 premiums paid by a parent of 17 with a baby
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 80_000
+        medical_expense_health_insurance_premiums: 12_000
+      baby:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 80_000
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # 10% x 12,000.
+    nm_medical_care_expense_deduction: 1_200
+    # 80,000 - 21,900 - 1,200 = 56,900.
+    # 768 + 4.9% x 32,900 = 2,380.10, less the credit of 103 for the baby.
+    nm_income_tax: 2_277.10
+
+- name: 2025 the deduction has ended, also for a spouse of 17
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 60_000
+      younger_spouse:
+        age: 17
+        medical_expense_health_insurance_premiums: 12_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    nm_medical_care_expense_deduction: 0
+    # 60,000 - 31,500 = 28,500. 120 + 544 + 4.3% x 3,500.
+    nm_income_tax: 814.50
+
+- name: 2024 premiums that would make a couple of 19 and 17 itemize keep the roles of the model
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 60_000
+      younger_spouse:
+        age: 17
+        medical_expense_health_insurance_premiums: 40_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 40,000 - 7.5% x 60,000 = 35,500 is more than the standard deduction of
+    # 29,200. The federal itemized deductions leave these premiums out, so
+    # the younger spouse keeps the role that the model gives them.
+    nm_medical_care_expense_deduction: 0
+    nm_ctc_qualifying_children: 1
+
+- name: 2024 supplied federal medical expenses are used as given for a couple of 19 and 17
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 55_000
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 5_000
+        medical_expense_health_insurance_premiums: 12_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+        itemized_medical_expenses: 12_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 15% x 12,000, not 15% x 24,000.
+    nm_medical_care_expense_deduction: 1_800
+
+- name: 2024 premiums that a self-employed spouse of 17 already deducted do not count again
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 40_000
+      younger_spouse:
+        age: 17
+        self_employment_income: 30_000
+        is_self_employed: true
+        health_insurance_premiums: 6_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 62_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # IRC 162(l)(3).
+    nm_medical_care_expense_deduction: 0
+
+- name: 2024 premiums paid by a child of 17 on the return of a parent whose spouse died in the year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 60_000
+      child:
+        age: 17
+        medical_expense_health_insurance_premiums: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # A dependent's own payments aren't the filers' expenses.
+    nm_medical_care_expense_deduction: 0
+
+# An AGI of zero or less. NMSA 1978, 7-2-37(B): "Not over $15,000 ... 25 percent"
+# (not over $30,000 on a joint return, $20,000 for a head of household). Zero
+# and a loss are not over these limits. 7-2-37(C)(4)(d) counts insurance only
+# "if the insurance or other amount is paid from income included in the
+# taxpayer's adjusted gross income for the taxable year". PDF pages 252-253 of:
+# https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=252
+- name: A single filer with no income gets the first rate, and the neighbors do not move
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_income:
+        age: 45
+        other_medical_expenses: 1_000
+      only_premiums:
+        age: 45
+        health_insurance_premiums: 2_000
+      large_bills:
+        age: 45
+        other_medical_expenses: 30_000
+      low_wages:
+        age: 45
+        employment_income: 10_000
+        other_medical_expenses: 1_000
+      higher_wages:
+        age: 45
+        employment_income: 20_000
+        other_medical_expenses: 1_000
+    tax_units:
+      no_income_unit:
+        members: [no_income]
+      only_premiums_unit:
+        members: [only_premiums]
+      large_bills_unit:
+        members: [large_bills]
+      low_wages_unit:
+        members: [low_wages]
+      higher_wages_unit:
+        members: [higher_wages]
+    households:
+      no_income_household:
+        members: [no_income]
+        state_code: NM
+      only_premiums_household:
+        members: [only_premiums]
+        state_code: NM
+      large_bills_household:
+        members: [large_bills]
+        state_code: NM
+      low_wages_household:
+        members: [low_wages]
+        state_code: NM
+      higher_wages_household:
+        members: [higher_wages]
+        state_code: NM
+  output:
+    adjusted_gross_income: [0, 0, 0, 10_000, 20_000]
+    # Itemizing deducts all 30,000, more than the 13,850 standard deduction.
+    tax_unit_itemizes: [false, false, true, false, false]
+    # 25% of 1,000. Nothing for premiums without income in AGI, and nothing is
+    # left after Schedule A. 25% of 1,000 at 10,000 and 15% at 20,000.
+    nm_medical_care_expense_deduction: [250, 0, 0, 250, 150]
+
+- name: A business loss larger than the wages gets the first rate
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 50
+        self_employment_income: -5_000
+        other_medical_expenses: 4_000
+      head:
+        age: 50
+        employment_income: 20_000
+        other_medical_expenses: 2_000
+      spouse:
+        age: 48
+        self_employment_income: -30_000
+        other_medical_expenses: 1_000
+      worker:
+        age: 50
+        employment_income: 40_000
+        other_medical_expenses: 3_000
+    tax_units:
+      owner_unit:
+        members: [owner]
+      couple_unit:
+        members: [head, spouse]
+      worker_unit:
+        members: [worker]
+    marital_units:
+      owner_marital:
+        members: [owner]
+      couple_marital:
+        members: [head, spouse]
+      worker_marital:
+        members: [worker]
+    households:
+      owner_household:
+        members: [owner]
+        state_code: NM
+      couple_household:
+        members: [head, spouse]
+        state_code: NM
+      worker_household:
+        members: [worker]
+        state_code: NM
+  output:
+    adjusted_gross_income: [-5_000, -10_000, 40_000]
+    # 25% of 4,000, 25% of 2,000 + 1,000, and 10% of 3,000 over 35,000.
+    nm_medical_care_expense_deduction: [1_000, 750, 300]
+
+- name: A couple living on Social Security gets the first rate on care, not on Medicare premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 72
+        social_security_retirement: 18_000
+        other_medical_expenses: 2_000
+      b:
+        age: 70
+        social_security_retirement: 12_000
+        other_medical_expenses: 1_000
+      c:
+        age: 72
+        medicare_enrolled: false
+        employment_income: 40_000
+        other_medical_expenses: 2_000
+      d:
+        age: 70
+        medicare_enrolled: false
+        other_medical_expenses: 1_000
+    tax_units:
+      retired_unit:
+        members: [a, b]
+      working_unit:
+        members: [c, d]
+    marital_units:
+      retired_marital:
+        members: [a, b]
+      working_marital:
+        members: [c, d]
+    households:
+      retired_household:
+        members: [a, b]
+        state_code: NM
+      working_household:
+        members: [c, d]
+        state_code: NM
+  output:
+    # Social Security is not in AGI: half of 30,000 is under 32,000.
+    adjusted_gross_income: [0, 40_000]
+    # 25% of 3,000, without the Medicare premiums. 15% of 3,000 at 40,000.
+    nm_medical_care_expense_deduction: [750, 450]
+
+# The input does not say who paid for a dependent's care, so without income the
+# child's 600 stays out, as it did before.
+- name: Without income a parent's own care counts, not the premiums or the child's care
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: 35
+        other_medical_expenses: 800
+        health_insurance_premiums: 1_200
+      child_a:
+        age: 8
+        other_medical_expenses: 600
+      parent_b:
+        age: 35
+        employment_income: 12_000
+        other_medical_expenses: 800
+        health_insurance_premiums: 1_200
+      child_b:
+        age: 8
+        other_medical_expenses: 600
+    tax_units:
+      a_unit:
+        members: [parent_a, child_a]
+      b_unit:
+        members: [parent_b, child_b]
+    marital_units:
+      a_marital:
+        members: [parent_a]
+      a_child_marital:
+        members: [child_a]
+      b_marital:
+        members: [parent_b]
+      b_child_marital:
+        members: [child_b]
+    households:
+      a_household:
+        members: [parent_a, child_a]
+        state_code: NM
+      b_household:
+        members: [parent_b, child_b]
+        state_code: NM
+  output:
+    # 25% of 800. 25% of 800 + 1,200 + 600 at 12,000.
+    nm_medical_care_expense_deduction: [200, 650]
+
+- name: The deduction lowers New Mexico tax when state additions exceed a zero AGI
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 50
+        other_medical_expenses: 4_000
+      b:
+        age: 50
+    tax_units:
+      a_unit:
+        members: [a]
+        nm_other_additions: 30_000
+      b_unit:
+        members: [b]
+        nm_other_additions: 30_000
+    households:
+      a_household:
+        members: [a]
+        state_code: NM
+      b_household:
+        members: [b]
+        state_code: NM
+  output:
+    nm_medical_care_expense_deduction: [1_000, 0]
+    # 30,000 of additions (other states' bond interest) - 13,850 standard
+    # deduction - 2,500 low- and middle-income exemption = 13,650, less 1,000.
+    nm_taxable_income: [12_650, 13_650]
+    # 1.7% x 5,500 + 3.2% x 5,500 + 4.7% x 1,650 and 2,650.
+    nm_income_tax_before_non_refundable_credits: [347.05, 394.05]
+
+- name: Home visits at zero income without state additions leave both filers owing no tax
+  period: 2021
+  input:
+    people:
+      nm_doctor_patient:
+        age: 40
+        other_medical_expenses: 4_800
+      out_of_state_only_doctor_patient:
+        age: 40
+        other_medical_expenses: 4_800
+    tax_units:
+      first:
+        members: [nm_doctor_patient]
+      second:
+        members: [out_of_state_only_doctor_patient]
+    households:
+      first_home:
+        members: [nm_doctor_patient]
+        state_code: NM
+      second_home:
+        members: [out_of_state_only_doctor_patient]
+        state_code: NM
+  output:
+    # Only the first filer qualifies, but both report the same $4,800.
+    nm_medical_care_expense_deduction: [1_200, 1_200]
+    nm_income_tax_before_non_refundable_credits: [0, 0]
+
+- name: Home visits by a doctor with a New Mexico license at zero AGI
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 40
+    other_medical_expenses: 4_800
+    nm_other_additions: 30_000
+  output:
+    # Section 7-2-37 allows 25% of $4,800 for this physician.
+    nm_medical_care_expense_deduction: 1_200
+    # $30,000 - $12,550 standard deduction - $2,500 exemption - $1,200.
+    nm_taxable_income: 13_750
+    # 1.7% of $5,500 + 3.2% of $5,500 + 4.7% of $2,750.
+    nm_income_tax_before_non_refundable_credits: 398.75
+
+- name: Home visits by a doctor with a license only outside New Mexico at zero AGI
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 40
+    other_medical_expenses: 4_800
+    nm_other_additions: 30_000
+  output:
+    # No license input distinguishes this case. By law the deduction is
+    # $0 and tax is $455.15. The model counts 25% of $4,800 here too.
+    nm_medical_care_expense_deduction: 1_200
+    # $30,000 - $12,550 standard deduction - $2,500 exemption - $1,200.
+    nm_taxable_income: 13_750
+    # 1.7% of $5,500 + 3.2% of $5,500 + 4.7% of $2,750.
+    nm_income_tax_before_non_refundable_credits: 398.75
+
+- name: A medical subtotal alone does not establish personal care at zero AGI
+  period: 2023
+  input:
+    state_code: NM
+    age: 40
+    itemized_medical_expenses: 1_200
+  output:
+    # The subtotal could be premiums or a child's care.
+    nm_medical_care_expense_deduction: 0
+
+- name: Personal care identified within a supplied subtotal counts at zero AGI
+  period: 2023
+  input:
+    state_code: NM
+    age: 40
+    itemized_medical_expenses: 1_200
+    other_medical_expenses: 1_200
+  output:
+    # 25% of $1,200.
+    nm_medical_care_expense_deduction: 300
+
+- name: Unrelated filers at zero AGI each deduct a quarter of their own care
+  period: 2023
+  input:
+    people:
+      a:
+        age: 40
+        other_medical_expenses: 1_200
+      b:
+        age: 40
+        other_medical_expenses: 2_000
+    tax_units:
+      first:
+        members: [a]
+      second:
+        members: [b]
+    households:
+      first_home:
+        members: [a]
+        state_code: NM
+      second_home:
+        members: [b]
+        state_code: NM
+  output:
+    nm_medical_care_expense_deduction: [300, 500]
+
+# The model marks a filer under 18 as a dependent. Their own care counts at an
+# AGI of zero or less too, but not where the model's AGI leaves out their income.
+- name: 2024 filers under 18 without income get the first rate on their own care
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_income:
+        age: 17
+        other_medical_expenses: 2_000
+        medical_expense_health_insurance_premiums: 1_000
+      loss:
+        age: 17
+        self_employment_income: -3_000
+        other_medical_expenses: 1_200
+      older_spouse:
+        age: 19
+        other_medical_expenses: 800
+      younger_spouse:
+        age: 17
+        other_medical_expenses: 1_200
+      parent:
+        age: 45
+        other_medical_expenses: 500
+      child:
+        age: 17
+        other_medical_expenses: 600
+      wages:
+        age: 17
+        employment_income: 40_000
+        other_medical_expenses: 2_000
+    tax_units:
+      no_income_unit:
+        members: [no_income]
+      loss_unit:
+        members: [loss]
+      couple_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+      parent_unit:
+        members: [parent, child]
+      wages_unit:
+        members: [wages]
+    marital_units:
+      no_income_marital:
+        members: [no_income]
+      loss_marital:
+        members: [loss]
+      couple_marital:
+        members: [older_spouse, younger_spouse]
+      parent_marital:
+        members: [parent]
+      child_marital:
+        members: [child]
+      wages_marital:
+        members: [wages]
+    households:
+      no_income_household:
+        members: [no_income]
+        state_code: NM
+      loss_household:
+        members: [loss]
+        state_code: NM
+      couple_household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+      parent_household:
+        members: [parent, child]
+        state_code: NM
+      wages_household:
+        members: [wages]
+        state_code: NM
+  output:
+    # 25% of 2,000 without the premiums, 25% of 1,200, 25% of 800 + 1,200, and
+    # 25% of the parent's 500. By law the last filer gets 10% of 2,000 at an
+    # AGI of 40,000, but the model's AGI leaves these wages out: $0 as before.
+    nm_medical_care_expense_deduction: [500, 300, 500, 125, 0]
+
+- name: 2024 the entered adjusted gross income of a filer of 17 sets the rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss:
+        age: 17
+        employment_income: 4_000
+        self_employment_income: -6_000
+        other_medical_expenses: 1_200
+      wages:
+        age: 17
+        employment_income: 40_000
+        other_medical_expenses: 2_000
+    tax_units:
+      loss_unit:
+        members: [loss]
+        filing_status: SINGLE
+        adjusted_gross_income: -2_000
+      wages_unit:
+        members: [wages]
+        filing_status: SINGLE
+        adjusted_gross_income: 40_000
+    households:
+      loss_household:
+        members: [loss]
+        state_code: NM
+      wages_household:
+        members: [wages]
+        state_code: NM
+  output:
+    # 25% of 1,200 and 10% of 2,000.
+    nm_medical_care_expense_deduction: [300, 200]
