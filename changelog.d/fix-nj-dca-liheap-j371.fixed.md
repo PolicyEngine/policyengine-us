@@ -1,1 +1,1 @@
-Exclude New Jersey LIHEAP heating and cooling payments for households whose members all live in a medical treatment facility all year.
+Apply New Jersey's LIHEAP medical facility exclusion to heating and cooling only when every household member lives in a facility each month from October through June.

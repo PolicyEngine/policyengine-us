@@ -169,7 +169,7 @@
 # FY2026 handbook 2.3.B.4 (PDF page 7) and 3.4.A.3.III (page 14)
 # exclude licensed medical facility residents regardless of income:
 # https://www.nj.gov/dca/dhcr/offices/docs/FY2026%20LIHEAP%20Handbook%20.pdf#page=7
-# N.J.A.C. 5:49-2.3(b)4 and 5:49-3.3(a)3.iii agree.
+# N.J.A.C. 5:49-2.3(b)4 also excludes these residents from heating aid.
 - name: Case 10, skilled nursing facility residence bars heating and cooling.
   period: 2026
   input:
@@ -180,6 +180,9 @@
         ssi: 0
         has_medical_need_for_cooling: true
         ssi_lives_in_medical_treatment_facility:
+          2025-10: true
+          2025-11: true
+          2025-12: true
           2026-01: true
           2026-02: true
           2026-03: true
@@ -264,6 +267,9 @@
         employment_income: 0
         ssi: 0
         ssi_lives_in_medical_treatment_facility:
+          2025-10: true
+          2025-11: true
+          2025-12: true
           2026-01: true
           2026-02: true
           2026-03: true
@@ -296,6 +302,123 @@
   output:
     nj_liheap_eligible: true
     # FY2026 matrix, gas, region 1, up to four people, $0-$1,000 a month.
+    nj_liheap: 334
+    nj_liheap_cooling_eligible: true
+    nj_liheap_cooling: 300
+
+# Handbook 4.1.A allows an application from home in December 2025.
+# The January entry carries forward through December 2026.
+- name: Case 13, a December application keeps both benefits for model year 2026.
+  period: 2026
+  input:
+    state_code: NJ
+    county: HUDSON_COUNTY_NJ
+    age: 70
+    nj_liheap_countable_income: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+    has_cooling_expense: true
+    has_medical_need_for_cooling: true
+    ssi_lives_in_medical_treatment_facility:
+      2025-10: false
+      2025-11: false
+      2025-12: false
+      2026-01: true
+  output:
+    nj_liheap_eligible: true
+    nj_liheap: 334
+    nj_liheap_cooling_eligible: true
+    nj_liheap_cooling: 300
+    liheap_eligible: true
+    liheap: 634
+
+- name: Case 14, the same December application qualifies for the October start.
+  period: "year:2025-10:1"
+  input:
+    state_code: NJ
+    county: HUDSON_COUNTY_NJ
+    age: 70
+    nj_liheap_countable_income: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+    has_cooling_expense: true
+    has_medical_need_for_cooling: true
+    ssi_lives_in_medical_treatment_facility:
+      2025-10: false
+      2025-11: false
+      2025-12: false
+      2026-01: true
+  output:
+    nj_liheap_eligible: true
+    nj_liheap: 334
+    nj_liheap_cooling_eligible: true
+    nj_liheap_cooling: 300
+
+- name: Case 15, a January entry leaves the previous October through December unknown.
+  period: 2026
+  input:
+    state_code: NJ
+    county: HUDSON_COUNTY_NJ
+    age: 70
+    nj_liheap_countable_income: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+    has_cooling_expense: true
+    has_medical_need_for_cooling: true
+    ssi_lives_in_medical_treatment_facility:
+      2026-01: true
+  output:
+    nj_liheap_eligible: true
+    nj_liheap: 334
+    nj_liheap_cooling_eligible: true
+    nj_liheap_cooling: 300
+
+# Applications close on June 30. The next October starts a new season.
+- name: Case 16, time at home only from July through September is too late.
+  period: 2026
+  input:
+    state_code: NJ
+    county: HUDSON_COUNTY_NJ
+    age: 70
+    nj_liheap_countable_income: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+    has_cooling_expense: true
+    has_medical_need_for_cooling: true
+    ssi_lives_in_medical_treatment_facility:
+      2025-10: true
+      2025-11: true
+      2025-12: true
+      2026-07: false
+      2026-10: true
+  output:
+    nj_liheap_eligible: false
+    nj_liheap: 0
+    nj_liheap_cooling_eligible: false
+    nj_liheap_cooling: 0
+    liheap_eligible: false
+    liheap: 0
+
+- name: Case 17, returning home in June leaves one month to apply.
+  period: 2026
+  input:
+    state_code: NJ
+    county: HUDSON_COUNTY_NJ
+    age: 70
+    nj_liheap_countable_income: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+    has_cooling_expense: true
+    has_medical_need_for_cooling: true
+    ssi_lives_in_medical_treatment_facility:
+      2025-10: true
+      2025-11: true
+      2025-12: true
+      2026-06: false
+      2026-07: false
+      2026-10: true
+  output:
+    nj_liheap_eligible: true
     nj_liheap: 334
     nj_liheap_cooling_eligible: true
     nj_liheap_cooling: 300
