@@ -18,7 +18,8 @@ def family_ties(person, period, age):
     """What the entries and the ages show about each person's place in the family.
 
     The first result is whether somebody in the family could be the person's
-    own child. True when somebody is at least 15 years younger, unless the
+    own child. True when somebody is at least 15 years younger (12 when
+    nobody is 15 years older than the potential parent), unless the
     entries show that the two are siblings or name both parents of the younger
     one. Two people are siblings when they share a parent id, or when somebody
     at least 12 years older than both has an own_children_in_household that
@@ -46,6 +47,13 @@ def family_ties(person, period, age):
     is_partner = person("is_unmarried_partner_of_household_head", year)
     may_be_claimed = ~is_head & ~is_partner
     members = list(group_member_indices(person.spm_unit))
+    # If neither generation is 15 years apart, the age gaps alone
+    # can't distinguish a young parent from an older sibling.
+    gap = where(
+        person.spm_unit.max(age) - age < OWN_CHILD_AGE_GAP,
+        PARENT_AGE_GAP,
+        OWN_CHILD_AGE_GAP,
+    )
     younger = sum(
         (other >= 0) & (age - age[other] >= PARENT_AGE_GAP) for other in members
     )
@@ -65,7 +73,7 @@ def family_ties(person, period, age):
         parent_missing = (parent_1[other] == 0) | (parent_2[other] == 0)
         may_be_parent |= (
             (other >= 0)
-            & (age - age[other] >= OWN_CHILD_AGE_GAP)
+            & (age - age[other] >= gap)
             & parent_missing
             & ~shares_parent
         )

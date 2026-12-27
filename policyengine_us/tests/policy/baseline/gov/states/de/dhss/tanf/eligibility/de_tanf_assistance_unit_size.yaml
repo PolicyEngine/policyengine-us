@@ -1001,3 +1001,24 @@
     # The other parent's $430 - $90 exceeds both $270 and $324 for two.
     de_tanf_assistance_unit_size: {2026-10: [1, 2]}
     de_tanf: [2_532, 0]
+
+- name: Case 27, an 18-year-old could be the parent or a sibling.
+  period: 2026
+  input:
+    people:
+      adult_a: {age: 31}
+      father: {age: 18, employment_income_before_lsr: 12_600}
+      child_a: {age: 4}
+      adult_b: {age: 31, own_children_in_household: 2}
+      sibling: {age: 18, employment_income_before_lsr: 12_600}
+      child_b: {age: 4}
+    spm_units:
+      a: {members: [adult_a, father, child_a]}
+      b: {members: [adult_b, sibling, child_b]}
+    households:
+      a: {members: [adult_a, father, child_a], state_code: DE}
+      b: {members: [adult_b, sibling, child_b], state_code: DE}
+  output:
+    # DSSM 3028.1. A parent's $1,050 - $90 exceeds $405.
+    # Excluding a sibling gives 9 * $270 + 3 * $324.
+    de_tanf: [0, 3_402]
