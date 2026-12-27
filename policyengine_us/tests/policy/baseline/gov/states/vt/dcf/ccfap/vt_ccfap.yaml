@@ -1590,3 +1590,31 @@
     # The model doesn't read the after-school bill as a cap, so the part-time
     # rate stands: 151 x 52 / 12 = 654.33.
     vt_ccfap: 654.33
+
+- name: Licensed center care entered by weekly hours for one sibling and by days for another
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      preschooler:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 35}
+        vt_ccfap_provider_type: LICENSED_CENTER
+      school_ager:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 7}
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, preschooler, school_ager]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      home: {members: [parent, preschooler, school_ager], state_code: {2026: VT}}
+  output:
+    # Both attend 35 hours (5 x 7). Full-time center rates with no share:
+    # ($439 + $371) x 52 / 12 = $3,510 per month.
+    vt_ccfap: 3_510

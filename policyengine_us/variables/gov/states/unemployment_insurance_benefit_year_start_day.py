@@ -16,10 +16,39 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "Zero, the default, reads the period's first day, the same amounts an "
         "annual period reads without it. A day after the end of the period "
         "reads its last day. A start before the earliest amounts a state "
-        "model holds reads those earliest amounts. The input does not model a "
-        "benefit year that began in an earlier period, which also needs the "
-        "earlier amounts and the benefits already paid; negative days are "
-        "reserved for that and read the period's first day for now. A value "
+        "model holds reads those earliest amounts. "
+        "Alaska uses a negative day for some repeat claims, together with "
+        "unemployment_insurance_benefits_already_paid (see ak_ui). For a repeat "
+        "claim with no earlier weekly amount entered, a negative day means that "
+        "Idaho, Mississippi, Nevada and South Carolina pay nothing, and that "
+        "Utah tests pay against the new weekly amount alone. "
+        "For requalification in "
+        "Hawaii, Louisiana, Connecticut, Maine and Rhode Island, count a "
+        "negative day back from the first day. In 2027, -292 means January "
+        "1, 2027 less 292 days, or March 15, 2026. Uses that this text doesn't "
+        "name read a negative day as the first day. In Hawaii, Louisiana and Rhode Island "
+        "payments still use the modeled year's rates. Connecticut and Maine pay "
+        "the rate of the claim's own benefit year. If the head and the spouse both "
+        "enter a day, Connecticut and Maine work out from the two days the "
+        "weeks in which only one of them is paid, for the allowances for "
+        "dependents. For 2021 Maine also reads from it whether a claim came "
+        "before the allowance rose on October 18. "
+        "Louisiana and Maine set the maximum by the day of filing, which can "
+        "be up to 20 days after the start in Louisiana and 34 in Maine. If it "
+        "changes within those days and that decides the test, the claim keeps "
+        "the January 1 result. "
+        "In Maine a claim that starts up to 34 days before a new maximum also "
+        "keeps January 1's maximum. "
+        "In Hawaii, Louisiana and Maine a continuing partial claim "
+        "keeps a January 1 refusal if paying at the annual rate could more "
+        "than double the regular weekly benefit. In Rhode Island a claim keeps "
+        "the January 1 result if weekly earnings are at or above its own weekly "
+        "benefit amount, the one at the start day's maximum. Enter "
+        "weeks_unemployed for the remaining weeks in this period, "
+        "including the modeled waiting week where applicable. Weeks after the "
+        "end of the benefit year don't count (in Alaska it can have 53 weeks). "
+        "Enter zero when benefits are exhausted. No balance carries over, so a last "
+        "payment that the yearly maximum cuts short is paid in full. A value "
         "set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
         "a rule the law keys to one of those days needs its own input."
@@ -39,8 +68,8 @@ def benefit_year_start_dates(days, period):
     """Return the calendar date of each day-of-period number in a period.
 
     Day 1 is the period's first day, and so is day 0, the default. Negative
-    days also give the first day for now; they are reserved for benefit years
-    that began in an earlier period. Days past the end give the last day. It
+    days give the first day here. The five requalification tests handle them
+    separately. Days past the end give the last day. It
     serves any day-of-period input, such as a benefit-year start or a filing
     day. It reads a single day or a one-dimensional array of integer days, an
     ndarray subclass included, as plain integers. An array with more than one

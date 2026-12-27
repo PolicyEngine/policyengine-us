@@ -11,6 +11,7 @@ values:
     - sstb_self_employment_income
     - farm_income
     - social_security_retirement
+    - railroad_benefits_excluding_lump_sums
     - social_security_disability
     - social_security_survivors
     # Use gross benefits once, including any tax-exempt portion.
