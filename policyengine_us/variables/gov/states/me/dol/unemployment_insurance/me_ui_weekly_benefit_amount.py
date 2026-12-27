@@ -20,7 +20,8 @@ class me_ui_weekly_benefit_amount(Variable):
     In the last two cases a couple keeps the whole result of January 1. The other
     filer's claim takes that maximum too, every dependent below the age limits
     counts, and me_ui passes no allowance to the spouse, unless the inputs show that a
-    claim from last year runs out of money this year.
+    claim from last year runs out of money this year. me_ui says which children count
+    then.
     """
 
     value_type = float

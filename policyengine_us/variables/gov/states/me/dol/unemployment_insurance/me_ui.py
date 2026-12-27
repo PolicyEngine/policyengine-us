@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_be
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
     allowance_passes_to_spouse,
     child_allowance,
+    claims_weeks,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
     claim_rate,
@@ -34,7 +35,9 @@ class me_ui(Variable):
     in these cases:
     - The filing day of either claim keeps the result of January 1
       (me_ui_weekly_benefit_amount), and the inputs don't show that a claim from
-      last year runs out of money this year.
+      last year runs out of money this year. If they show it and the allowance
+      passes, a child who the parent ids show to be somebody else's counts for
+      neither of them.
     - The claim is under the terms before October 18, 2021
       (me_ui_dependent_allowance).
     - Nothing shows what a claim from last year was paid before January 1, its
@@ -281,7 +284,6 @@ class me_ui(Variable):
         p = parameters(period).gov.states.me.dol.unemployment_insurance
         payable = person("me_ui_weekly_payable", period)
         regular = person("me_ui_weekly_regular_payable", period)
-        dependents_paid = payable - regular
         # § 1191(4): the maximum is for the whole benefit year, so what the claim was
         # paid before this year comes off it.
         left = benefits_left(person, period)
@@ -298,12 +300,24 @@ class me_ui(Variable):
             0,
         )
         # Round the spouse's reduced benefit together with the allowance.
-        allowance = child_allowance(person, period, parameters)
-        later_payable = weekly_with_allowance(person, period, p.partial, allowance)
-        later_allowance = (later_payable - payable) * later_weeks
+        allowance = child_allowance(person, period, parameters, january_count=False)
+        own_payable = weekly_with_allowance(person, period, p.partial, allowance)
+        # January's result counts every dependent. If the allowance passes from the head
+        # to the spouse all the same, somebody else's child counts for neither of them.
+        head = person("is_tax_unit_head", period)
+        passes_on = (
+            keeps_january
+            & person.tax_unit.any(later_weeks > 0)
+            & person.tax_unit.any(head & claims_weeks(person, period, parameters))
+        )
+        payable = where(passes_on, min_(payable, own_payable), payable)
+        dependents_paid = payable - regular
+        later_allowance = max_(own_payable - payable, 0) * later_weeks
         # Nothing shows whether these cuts fall in this year. If the allowance is at
         # least twice their sum, the couple isn't further from the law with it than
-        # without it, either way.
+        # without it, whether the claim runs out this year or not. It can be if the
+        # money ran out before January 1 and weeks are still entered. Only the amount
+        # paid shows that.
         cuts = where(filer, possible_cut(person, period, parameters), 0)
         passes = later_allowance >= 2 * person.tax_unit.sum(cuts)
         return (

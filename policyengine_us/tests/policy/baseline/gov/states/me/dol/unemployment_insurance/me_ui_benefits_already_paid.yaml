@@ -617,6 +617,276 @@
     # The couple keeps the whole result of January 1, without the allowance for the spouse.
     me_ui: [425, 1_246, 0]
 
+- name: An open filing day and an own child if the head's claim runs out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      spouse:
+        person_id: 2
+        age: 58
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 21
+        unemployment_insurance_benefit_year_start_day: 144
+      child1:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The spouse's claim began on May 24, 2026, so its filing day is open. It pays 623 for 20 weeks.
+    # The child counts for the head's last week and passes to the spouse: 300 + 25 and 20 x (623 + 25).
+    # If the claim was filed from June 1 on, the law gives 649 instead of 623. No entry shows that.
+    me_ui: [325, 12_960, 0]
+
+- name: The same couple with a grandchild whose parent ids name others
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      spouse:
+        person_id: 2
+        age: 58
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 21
+        unemployment_insurance_benefit_year_start_day: 144
+      grandchild:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+    tax_units:
+      tax_unit:
+        members: [head, spouse, grandchild]
+    households:
+      household:
+        members: [head, spouse, grandchild]
+        state_code: ME
+  output:
+    # The allowance is for an "unemancipated child of the individual" (§ 1191(6)). The grandchild
+    # brings neither of them an allowance: 300 and 20 x 623 = 12,460. From June 1 on it's 20 x 649.
+    me_ui: [300, 12_460, 0]
+
+- name: The same couple with four grandchildren whose parent ids name others
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      spouse:
+        person_id: 2
+        age: 58
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 21
+        unemployment_insurance_benefit_year_start_day: 144
+      grandchild1:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+      grandchild2:
+        person_id: 4
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+      grandchild3:
+        person_id: 5
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+      grandchild4:
+        person_id: 6
+        age: 9
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+    tax_units:
+      tax_unit:
+        members: [head, spouse, grandchild1, grandchild2, grandchild3, grandchild4]
+    households:
+      household:
+        members: [head, spouse, grandchild1, grandchild2, grandchild3, grandchild4]
+        state_code: ME
+  output:
+    # None of the four counts: 300 and 20 x 623 = 12,460.
+    me_ui: [300, 12_460, 0, 0, 0, 0]
+
+- name: The same couple with a grandchild if the head's money ran out last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_300
+      spouse:
+        person_id: 2
+        age: 58
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 21
+        unemployment_insurance_benefit_year_start_day: 144
+      grandchild:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+    tax_units:
+      tax_unit:
+        members: [head, spouse, grandchild]
+    households:
+      household:
+        members: [head, spouse, grandchild]
+        state_code: ME
+  output:
+    # Weeks are still entered for the head, but nothing is left to pay. The grandchild brings the
+    # spouse no allowance: 20 x 623 = 12,460.
+    me_ui: [0, 12_460, 0]
+
+- name: The same couple with a grandchild if no weeks are entered for the head
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 0
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_300
+      spouse:
+        person_id: 2
+        age: 58
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 21
+        unemployment_insurance_benefit_year_start_day: 144
+      grandchild:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+    tax_units:
+      tax_unit:
+        members: [head, spouse, grandchild]
+    households:
+      household:
+        members: [head, spouse, grandchild]
+        state_code: ME
+  output:
+    # Only the spouse claims, so no allowance passes. The claim keeps the whole result of January 1,
+    # in which every dependent counts: 20 x (623 + 25) = 12,960.
+    me_ui: [0, 12_960, 0]
+
+- name: The same couple with a grandchild if the spouse's claim runs out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 21
+        unemployment_insurance_benefit_year_start_day: 144
+      spouse:
+        person_id: 2
+        age: 58
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      grandchild:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+    tax_units:
+      tax_unit:
+        members: [head, spouse, grandchild]
+    households:
+      household:
+        members: [head, spouse, grandchild]
+        state_code: ME
+  output:
+    # Now the head's claim has the open filing day. The spouse is paid alone for the last week. The
+    # grandchild counts for neither of them: 20 x 623 = 12,460 and 300.
+    me_ui: [12_460, 300, 0]
+
 - name: The spouse receives one more payment, and nothing shows what the head was paid
   period: 2027
   input:

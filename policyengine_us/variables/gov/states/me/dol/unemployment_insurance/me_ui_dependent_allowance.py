@@ -30,7 +30,9 @@ class me_ui_dependent_allowance(Variable):
     counts a child in the claimant's custody while a petition to adopt the
     child is pending: give that child the claimant's id as a parent. If the
     filing day of a filer's claim keeps the result of January 1 (see
-    me_ui_weekly_benefit_amount), every dependent below the age limits counts.
+    me_ui_weekly_benefit_amount), every dependent below the age limits counts
+    here. If the allowance then passes from the head to the spouse, me_ui leaves out
+    a child who is shown to be somebody else's.
 
     The allowance rose from $10 to $25 a child, and its cap from 50 to 75
     percent of the weekly benefit amount, on October 18, 2021 (P.L. 2021,
@@ -97,6 +99,13 @@ def claims_benefits(person, period, parameters):
     The test reads inputs, not me_ui_weekly_payable, which depends on the
     allowance.
     """
+    return claims_weeks(person, period, parameters) & (
+        benefits_left(person, period) > 0
+    )
+
+
+def claims_weeks(person, period, parameters):
+    """Whether each person would be paid for at least one week if a balance is left."""
     p = parameters(period).gov.states.me.dol.unemployment_insurance
     wba = person("me_ui_weekly_benefit_amount", period)
     eligible = person("me_ui_monetarily_eligible", period)
@@ -106,7 +115,6 @@ def claims_benefits(person, period, parameters):
         eligible
         & (weeks > p.waiting_weeks)
         & (earnings < wba + p.partial.excess_earnings_cap)
-        & (benefits_left(person, period) > 0)
     )
 
 
@@ -160,7 +168,12 @@ def allowance_passes_to_spouse(person, period, parameters):
     return ~required & ~unsettled
 
 
-def child_allowance(person, period, parameters):
+def child_allowance(person, period, parameters, january_count=True):
+    """Return the weekly allowance for the children who count.
+
+    If the filing day of a filer's claim keeps the result of January 1, every
+    dependent below the age limits counts, unless ``january_count`` is false.
+    """
     tax_unit = person.tax_unit
     wba = person("me_ui_weekly_benefit_amount", period)
     age = person("age", period)
@@ -172,7 +185,7 @@ def child_allowance(person, period, parameters):
     _, keeps_january = claim_rate(person, period, parameters)
     counts = dependent & age_eligible
     count = where(
-        keeps_january,
+        keeps_january & january_count,
         tax_unit.sum(counts),
         tax_unit.sum(counts & ~names_others),
     )
