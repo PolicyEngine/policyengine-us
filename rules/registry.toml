@@ -1043,6 +1043,22 @@ reason = "It asks whether the reform changed a variable's definition, and reads 
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_us/variables/gov/states/unemployment_insurance_benefit_year_start_day.py"
+function = "with_start_days"
+finding = "variable.get_formula(period)(read, period, parameters)"
+reason = "The function asks what a claim would be paid if it had begun on another day. Only the start day differs, person by person. A formula's own calls give the result for the entered day alone."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/states/unemployment_insurance_benefit_year_start_day.py"
+function = "with_start_days"
+finding = "person.simulation.tax_benefit_system.get_variable(name)"
+reason = "The function works a few named variables out again for another start day, so it needs their formulas and who they are defined for."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_mait_invalid.py"
 finding = "policyengine_us.system.system"
@@ -1133,4 +1149,20 @@ path = "policyengine_us/variables/gov/states/_ui_requalifying.py"
 function = "meets_at_start"
 finding = "tree.get_child(maximum).values_list"
 reason = "It reads only the dates on which the state's maximum changes. The amounts themselves come from the formula's own parameters argument."
+until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui_dependent_allowance.py"
+function = "allowance_change_date"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "Maine's allowance for a child rose during a year, for weeks from that day on. The function finds the day of the change. A formula's own parameters argument gives the values of one day, not the dates of a change."
+until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui_dependent_allowance.py"
+function = "allowance_change_date"
+finding = "amount.values_list"
+reason = "It reads only the date on which Maine's allowance for a child changes. The amounts themselves come from the formula's own parameters argument."
 until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
