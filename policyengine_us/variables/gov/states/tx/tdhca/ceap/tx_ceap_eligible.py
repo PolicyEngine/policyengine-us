@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 
 
 class tx_ceap_eligible(Variable):
@@ -61,7 +64,16 @@ class tx_ceap_eligible(Variable):
             # A yearly report covers all twelve months. Ignore carried values.
             report_period = month if month in reports else period
             if report_period in reports:
-                received = received | spm_unit("receives_snap", report_period)
+                report = spm_unit("receives_snap", report_period)
+                # If anyone in the run has a yearly entry, Core stores another
+                # household's January entry for the later months too. Read each
+                # household's own entry for the month, or else for the year.
+                entries = entered_values(spm_unit, "receives_snap", month)
+                if entries is not None and any(e is not None for e in entries):
+                    report = np.array(
+                        [str(e).lower() in ("true", "1", "1.0") for e in entries]
+                    )
+                received = received | report
             monthly_snap.append(received)
 
         # For partial years, keep an entered December decision. Otherwise

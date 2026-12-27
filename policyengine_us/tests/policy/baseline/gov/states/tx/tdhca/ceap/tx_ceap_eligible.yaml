@@ -548,3 +548,115 @@
   output:
     tx_ceap_eligible: [false, true, true, false]
     tx_ceap: [0, 720, 360, 0]
+
+# A January report covers January alone, whatever else the run holds. $57,600 is
+# over 150% of the 2025 guideline ($39,975) and over the SNAP limits, so SNAP in
+# one month gives $0. The other family reports the whole year: min($1,200, $720).
+- name: Texas CEAP keeps a January SNAP report apart from another family's yearly report
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      yearly_parent: {age: 35, employment_income: 57_600}
+      yearly_child1: {age: 4}
+      yearly_child2: {age: 11}
+      january_parent: {age: 35, employment_income: 57_600}
+      january_child1: {age: 4}
+      january_child2: {age: 11}
+    spm_units:
+      yearly:
+        members: [yearly_parent, yearly_child1, yearly_child2]
+        electricity_expense: 720
+        receives_snap: {2025: true}
+      january:
+        members: [january_parent, january_child1, january_child2]
+        electricity_expense: 720
+        receives_snap: {2025-01: true}
+    tax_units:
+      yearly: {members: [yearly_parent, yearly_child1, yearly_child2]}
+      january: {members: [january_parent, january_child1, january_child2]}
+    households:
+      yearly: {members: [yearly_parent, yearly_child1, yearly_child2], state_code: TX}
+      january: {members: [january_parent, january_child1, january_child2], state_code: TX}
+  output:
+    tx_ceap_eligible: [true, false]
+    tx_ceap: [720, 0]
+
+- name: Texas CEAP counts January alone when a family enters no for the year and yes for January
+  period: 2025
+  input:
+    people: *ceap_wage_family
+    households: *ceap_receipt_households
+    tax_units: *ceap_wage_tax_units
+    spm_units:
+      unit:
+        <<: *ceap_wage_unit
+        receives_snap: {2025: false, 2025-01: true}
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0
+
+# The website enters a yearly "no" for a unit that leaves the question blank.
+# The first unit still has SNAP in January alone. The second has no income and
+# qualifies by income.
+- name: Texas CEAP keeps a January SNAP report apart from a yearly no of a second unit in the home
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 57_600}
+      child1: {age: 4}
+      child2: {age: 11}
+      grandparent: {age: 60, employment_income: 0}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        electricity_expense: 720
+        receives_snap: {2025-01: true}
+      grandparent:
+        members: [grandparent]
+        receives_snap: {2025: false}
+    tax_units:
+      family: {members: [parent, child1, child2]}
+      grandparent: {members: [grandparent]}
+    households:
+      household: {members: [parent, child1, child2, grandparent], state_code: TX}
+  output:
+    tx_ceap_eligible: [false, true]
+
+# "Yes" for the year and "no" for January is SNAP from February through December.
+# In some months only, December's SNAP eligibility decides. $43,500 / 12 = $3,625
+# is within Texas's gross limit, 165% x $26,650 / 12 = $3,664.38, so all $720
+# counts.
+- name: Texas CEAP keeps a yearly SNAP report with a no for January
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *ceap_wage_family
+      adult: {age: 35, employment_income: 43_500, weekly_hours_worked_before_lsr: 40}
+    households: *ceap_receipt_households
+    tax_units: *ceap_wage_tax_units
+    spm_units:
+      unit:
+        <<: *ceap_wage_unit
+        receives_snap: {2025: true, 2025-01: false}
+  output:
+    is_snap_eligible_before_allotment_requirement: {2025-12: true}
+    tx_ceap_eligible: true
+    tx_ceap: 720
+
+# At $57,600 ($4,800 a month) December's SNAP eligibility fails.
+- name: Texas CEAP with SNAP from February doesn't qualify a family over the SNAP limits
+  period: 2025
+  input:
+    people: *ceap_wage_family
+    households: *ceap_receipt_households
+    tax_units: *ceap_wage_tax_units
+    spm_units:
+      unit:
+        <<: *ceap_wage_unit
+        receives_snap: {2025: true, 2025-01: false}
+  output:
+    is_snap_eligible_before_allotment_requirement: {2025-12: false}
+    tx_ceap_eligible: false
+    tx_ceap: 0
