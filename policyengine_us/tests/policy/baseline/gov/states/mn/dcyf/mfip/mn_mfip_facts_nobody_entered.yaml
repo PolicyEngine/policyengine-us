@@ -1,0 +1,99 @@
+# Two pairs of families that look the same until an entry shows the difference. All
+# amounts are for 2026: 9 x $661 + 3 x $679 = $7,986 of cash, 9 x $453 + 3 x $466 =
+# $5,475 of food and 9 x $117 + 3 x $120 = $1,413 of housing assistance grant for two
+# people without income.
+
+# First pair: a federal rent subsidy. This family has none, so $7,986 + $5,475 + $1,413
+# = $14,874 is the lawful amount. A family that has one, and doesn't enter it, gets the
+# same $14,874. That is $2,013 too much, unless it is exempt from the $50 rule. The
+# entries that settle it are receives_housing_assistance (or is_in_public_housing) and
+# mn_mfip_reported_rent_subsidy_exemption.
+- name: Case 1, a parent and a child without a rent subsidy, nothing entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    tanf: 9_399
+    snap: {2026-01: 453, 2026-09: 453, 2026-10: 466, 2026-12: 466}
+
+# The other family of the pair, with the entries. $50 a month counts against the cash,
+# and there is no housing assistance grant: $7,986 - $600 + $5,475 = $12,861.
+- name: Case 2, a parent and a child with a rent subsidy, entered as not exempt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    tanf: 7_386
+    snap: {2026-01: 453, 2026-09: 453, 2026-10: 466, 2026-12: 466}
+
+# Second pair: a relative outside the grant. a: nothing entered. b: the child's parent
+# ids name the adult. For a parent $14,874 is the lawful amount. A relative who stays
+# out of the grant (142G.17, subd. 4) and enters nothing gets the same, although the
+# grant then covers the child alone. The entries that show the relative are the parent
+# ids of every child, or is_grandparent_raising_grandchild.
+- name: Case 3, one adult and a child, and no entry shows a relative.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 50, person_id: 1}
+      a2: {age: 7, person_id: 2}
+      b1: {age: 50, person_id: 11}
+      b2: {age: 7, person_id: 12, parent_1_id: 11}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+  output:
+    tanf: [9_399, 9_399]
+    snap: {2026-01: [453, 453], 2026-09: [453, 453], 2026-10: [466, 466], 2026-12: [466, 466]}
+
+# The other family of the pair, with the entries. No entry says whether the relative is
+# in the grant, so the family keeps the whole cash and ordinary SNAP, without the
+# housing assistance grant. $665.50 average cash - $209 = $457, 30% is $138, $546 - $138
+# = $408. From October $665.50 - $217 = $449, 30% is $135, $562 - $135 = $427. The year:
+# $7,986 + 9 x $408 + 3 x $427 = $12,939.
+- name: Case 4, a relative and a child, and entries show the relative.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 50, person_id: 1}
+      a2: {age: 7, person_id: 2, parent_1_id: 901}
+      b1: {age: 50, is_grandparent_raising_grandchild: true, person_id: 11}
+      b2: {age: 7, person_id: 12}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+  output:
+    tanf: [7_986, 7_986]
+    snap: {2026-01: [408, 408], 2026-09: [408, 408], 2026-10: [427, 427], 2026-12: [427, 427]}

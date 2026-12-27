@@ -1,0 +1,335 @@
+# Minn. Stat. 142G.32, subd. 1. The grant is $110 a month from July 2015, $114
+# from October 2024, $117 from October 2025 and $120 from October 2026.
+
+# January 2025 standards for four people: $861 cash and $814 food. With the $114
+# grant the family gets $1,789. SNAP doesn't come on top of MFIP food. The year's
+# tanf amount is 9 x ($861 + $114) + 3 x ($886 + $117) = $11,784.
+- name: Case 1, a renter family of four gets cash, food and the housing assistance grant.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, rent: 9_840}
+      child1: {age: 5}
+      child2: {age: 7}
+      child3: {age: 9}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2, child3]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2, child3]}
+    households:
+      household: {members: [parent, child1, child2, child3], state_code: MN}
+  output:
+    mn_mfip: {2025-01: 861}
+    snap: {2025-01: 814}
+    mn_mfip_housing_assistance_grant: {2025-01: 114, 2025-09: 114, 2025-10: 117}
+    tanf: 11_784
+
+- name: Case 2, the grant starts in July 2015.
+  period: 2015
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    mn_mfip_housing_assistance_grant: {2015-06: 0, 2015-07: 110}
+
+- name: Case 3, the first inflation adjustment is in October 2024.
+  period: 2024
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    mn_mfip_housing_assistance_grant: {2024-09: 110, 2024-10: 114}
+
+# A federal rent subsidy bars the grant (a voucher, public housing), unless the
+# $50 subsidy rule of 142G.31, subd. 6 exempts the family: a participant aged 60
+# or older, or a caregiver who is ill or incapacitated. a, b and d are entered as
+# not exempt. c: a parent aged 60. e: a parent incapable of self-care. A disabled
+# child (f) or a disabled parent (g) may or may not mean an
+# exemption, so these families keep $679 of cash and regular SNAP: $665.50 average
+# cash - $217 = $448.50, 30% is $135, $562 - $135 = $427. Where the rule applies, the
+# cash is $50 less.
+- name: Case 4, families with a federal rent subsidy.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 5}
+      b1: {age: 35}
+      b2: {age: 5}
+      c1: {age: 60}
+      c2: {age: 5}
+      d1: {age: 59}
+      d2: {age: 5}
+      e1: {age: 35, is_disabled: true, is_incapable_of_self_care: true}
+      e2: {age: 5}
+      f1: {age: 35}
+      f2: {age: 5, is_disabled: true}
+      g1: {age: 35, is_disabled: true}
+      g2: {age: 5}
+    spm_units:
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2], mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      c: {members: [c1, c2], receives_housing_assistance: true}
+      d: {members: [d1, d2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      e: {members: [e1, e2], receives_housing_assistance: true}
+      f: {members: [f1, f2], receives_housing_assistance: true}
+      g: {members: [g1, g2], receives_housing_assistance: true}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN, is_in_public_housing: true}
+      hc: {members: [c1, c2], state_code: MN}
+      hd: {members: [d1, d2], state_code: MN}
+      he: {members: [e1, e2], state_code: MN}
+      hf: {members: [f1, f2], state_code: MN}
+      hg: {members: [g1, g2], state_code: MN}
+  output:
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0, 120, 0, 120, 0, 0]}
+    mn_mfip: {2026-10: [629, 629, 679, 629, 679, 679, 679]}
+    snap: {2026-10: [466, 466, 466, 466, 466, 427, 427]}
+
+# A child-only case gets no grant (142G.01, subd. 8). SSI and Minnesota
+# Supplemental Aid recipients and undocumented members aren't in the unit.
+# a: the only parent gets SSI. c: the only parent is undocumented. e: the only
+# parent gets Minnesota Supplemental Aid. In b one of two parents gets SSI, and in f
+# the child does. By law these two units get the grant. But the model sizes their
+# MFIP cash by everybody, so they get no grant on top of it. d: the parent has
+# temporary protected status, which MFIP covers. g: a parent aged 17.
+- name: Case 5, only a unit with a caregiver gets the grant.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, is_disabled: true, meets_ssi_disability_criteria: true}
+      a2: {age: 5}
+      b1: {age: 35, is_disabled: true, meets_ssi_disability_criteria: true}
+      b2: {age: 36}
+      b3: {age: 5}
+      c1: {age: 35, immigration_status: UNDOCUMENTED}
+      c2: {age: 5}
+      d1: {age: 35, immigration_status: TPS}
+      d2: {age: 5}
+      e1:
+        age: 35
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        social_security_disability: 12_600
+      e2: {age: 3}
+      e3: {age: 4}
+      f1: {age: 35}
+      f2: {age: 8, is_disabled: true, meets_ssi_disability_criteria: true}
+      g1: {age: 17, own_children_in_household: 1}
+      g2: {age: 1}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+      e: {members: [e1, e2, e3]}
+      f: {members: [f1, f2]}
+      g: {members: [g1, g2]}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+      hc: {members: [c1, c2], state_code: MN}
+      hd: {members: [d1, d2], state_code: MN}
+      he: {members: [e1, e2, e3], state_code: MN}
+      hf: {members: [f1, f2], state_code: MN}
+      hg: {members: [g1, g2], state_code: MN}
+  output:
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0, 0, 120, 0, 0, 120]}
+
+# Wages of $6,010 a year count as ($6,010 - $780) x 50% = $2,615. With a pension
+# of $6,907 the grant is ($1,259.50 x 12 - $2,615 - $6,907) / 12 = $466, all of it
+# food. The other pensions are a cent more, a cent less, 12 cents less and $12
+# less, which leaves a cent and $1 a month of cash. Food only still comes with the
+# housing assistance grant: $466 + $120 = $586 is more than $562 of SNAP.
+- name: Case 6, a family at the end of MFIP cash gets food and the housing assistance grant.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a1: {age: 35, employment_income: 6_010, pension_income: 6_907, rent: 18_000}
+      a2: {age: 5}
+      b1: {age: 35, employment_income: 6_010, pension_income: 6_907.01, rent: 18_000}
+      b2: {age: 5}
+      c1: {age: 35, employment_income: 6_010, pension_income: 6_906.99, rent: 18_000}
+      c2: {age: 5}
+      d1: {age: 35, employment_income: 6_010, pension_income: 6_906.88, rent: 18_000}
+      d2: {age: 5}
+      e1: {age: 35, employment_income: 6_010, pension_income: 6_895, rent: 18_000}
+      e2: {age: 5}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+      tc: {members: [c1, c2]}
+      td: {members: [d1, d2]}
+      te: {members: [e1, e2]}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+      e: {members: [e1, e2]}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+      hc: {members: [c1, c2], state_code: MN}
+      hd: {members: [d1, d2], state_code: MN}
+      he: {members: [e1, e2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: [0, 0, 0, 0.01, 1]}
+    mn_mfip_housing_assistance_grant: {2026-10: [120, 120, 120, 120, 120]}
+    snap: {2026-10: [466, 465.9992, 466, 466, 466]}
+
+# The same families with a voucher, entered as not exempt, and $600 less of pension a
+# year. They don't get the grant, and $50 a month of the voucher counts against their
+# cash. Without cash they get SNAP, $562, because it is more than $466 of MFIP food.
+# Less than a cent isn't cash.
+- name: Case 7, less than a cent a month isn't MFIP cash.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a1: {age: 35, employment_income: 6_010, pension_income: 6_307, rent: 18_000}
+      a2: {age: 5}
+      b1: {age: 35, employment_income: 6_010, pension_income: 6_307.01, rent: 18_000}
+      b2: {age: 5}
+      c1: {age: 35, employment_income: 6_010, pension_income: 6_306.99, rent: 18_000}
+      c2: {age: 5}
+      d1: {age: 35, employment_income: 6_010, pension_income: 6_306.88, rent: 18_000}
+      d2: {age: 5}
+      e1: {age: 35, employment_income: 6_010, pension_income: 6_295, rent: 18_000}
+      e2: {age: 5}
+    tax_units:
+      ta: {members: [a1, a2]}
+      tb: {members: [b1, b2]}
+      tc: {members: [c1, c2]}
+      td: {members: [d1, d2]}
+      te: {members: [e1, e2]}
+    spm_units:
+      a: {members: [a1, a2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      c: {members: [c1, c2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      d: {members: [d1, d2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      e: {members: [e1, e2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+    households:
+      ha: {members: [a1, a2], state_code: MN}
+      hb: {members: [b1, b2], state_code: MN}
+      hc: {members: [c1, c2], state_code: MN}
+      hd: {members: [d1, d2], state_code: MN}
+      he: {members: [e1, e2], state_code: MN}
+  output:
+    mn_mfip: {2026-10: [0, 0, 0, 0.01, 1]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0, 0, 0, 0]}
+    snap: {2026-10: [562, 562, 562, 466, 466]}
+
+# Three people, no rent. a: unemployment benefits of $1,010 a month. Until
+# September 2026 MFIP leaves $420 of food and the $117 grant, $537 together. SNAP
+# alone is $785 - 30% x ($1,010 - $209) = $544, so the family takes it, and the
+# grant of later months doesn't lower it. From October MFIP is more: $460 + $120
+# = $580 against $808 - 30% x ($1,010 - $217) = $570. b: benefits of $1,300 a
+# month leave $170 of food, and SNAP alone is $483 all along from October. c: with
+# benefits of $1,469.50 a month the grant would be $0.50. That is less than the
+# smallest grant, $1, so the family isn't on MFIP. SNAP: $808 - $376 = $432.
+- name: Case 8, a family takes SNAP alone where that is more than food and the housing assistance grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 30, unemployment_compensation: 12_120}
+      a2: {age: 3}
+      a3: {age: 4}
+      b1: {age: 30, unemployment_compensation: 15_600}
+      b2: {age: 3}
+      b3: {age: 4}
+      c1: {age: 30, unemployment_compensation: 17_634}
+      c2: {age: 3}
+      c3: {age: 4}
+    tax_units:
+      ta: {members: [a1, a2, a3]}
+      tb: {members: [b1, b2, b3]}
+      tc: {members: [c1, c2, c3]}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+    households:
+      ha: {members: [a1, a2, a3], state_code: MN}
+      hb: {members: [b1, b2, b3], state_code: MN}
+      hc: {members: [c1, c2, c3], state_code: MN}
+  output:
+    mn_mfip_takes_snap_instead: {2026-09: [true, true, false], 2026-10: [false, true, false]}
+    mn_mfip_housing_assistance_grant: {2026-09: [0, 0, 0], 2026-10: [120, 0, 0]}
+    snap: {2026-09: [544, 457, 406], 2026-10: [460, 483, 432]}
+
+# An entered tanf amount already holds the grant, so nothing is added to it.
+- name: Case 9, an entered TANF amount stays as entered.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5}
+    spm_units:
+      spm_unit: {members: [parent, child], tanf: 9_336}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    mn_mfip_housing_assistance_grant: {2026-10: 0}
+    tanf: 9_336
+
+# The model gives housing assistance to a renter it finds eligible, unless the
+# family is entered as not taking it up. A family that takes it up and is entered as
+# not exempt gets no grant, and $50 of the aid counts against its $679 of cash.
+- name: Case 10, housing assistance that the model calculates also bars the grant.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, pre_subsidy_rent: 12_000}
+      a2: {age: 5}
+      b1: {age: 35, pre_subsidy_rent: 12_000}
+      b2: {age: 5}
+    spm_units:
+      a: {members: [a1, a2], takes_up_housing_assistance_if_eligible: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+      b: {members: [b1, b2], takes_up_housing_assistance_if_eligible: false}
+    households:
+      ha: {members: [a1, a2], state_code: MN, ami: 130_000, pha_payment_standard: 18_000}
+      hb: {members: [b1, b2], state_code: MN, ami: 130_000, pha_payment_standard: 18_000}
+  output:
+    mn_mfip_has_rent_subsidy: [true, false]
+    mn_mfip: {2026-10: [629, 679]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 120]}
+
+# Nothing is entered about a rent subsidy here, and the model gives family a housing
+# assistance only because take-up defaults to true. That doesn't show a subsidy, so a
+# keeps its whole cash and regular SNAP, without the grant. b is the same family
+# entered with a voucher and as not exempt.
+- name: Case 11, housing assistance that only the model assumes changes nothing.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, pre_subsidy_rent: 12_000}
+      a2: {age: 5}
+      b1: {age: 35, pre_subsidy_rent: 12_000}
+      b2: {age: 5}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2], receives_housing_assistance: true, mn_mfip_reported_rent_subsidy_exemption: NOT_EXEMPT}
+    households:
+      ha: {members: [a1, a2], state_code: MN, ami: 130_000, pha_payment_standard: 18_000}
+      hb: {members: [b1, b2], state_code: MN, ami: 130_000, pha_payment_standard: 18_000}
+  output:
+    mn_mfip_has_rent_subsidy: [true, true]
+    mn_mfip_rent_subsidy_unclear: [true, false]
+    mn_mfip: {2026-10: [679, 629]}
+    mn_mfip_housing_assistance_grant: {2026-10: [0, 0]}
+    mn_mfip_food_assistance: {2026-10: [0, 466]}

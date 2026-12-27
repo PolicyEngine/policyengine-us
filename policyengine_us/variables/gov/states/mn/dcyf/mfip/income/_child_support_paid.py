@@ -12,21 +12,32 @@ def deduct_child_support_paid(
     """
     person = spm_unit.members
     p = parameters(period).gov.states.mn.dcyf.mfip.income.earned_income_disregard
-    paid = max_(person("mn_mfip_child_support_expense", period), 0)
-
-    # The unit's amount can be lower than the payer's because of dependent care
-    # or another member's loss.
     after_flat = person("mn_mfip_earned_income_after_flat_disregard", period)
-    own_earned = min_(
-        max_(after_flat, 0) * (1 - p.rate), spm_unit.project(countable_earned)
-    )
     # Child support that somebody receives belongs to the child.
-    own_unearned = max_(
+    own_unearned = (
         person("mn_mfip_gross_unearned_income", period)
         - person("child_support_received", period)
-        - person("mn_mfip_rsdi_income_exclusion", period),
-        0,
+        - person("mn_mfip_rsdi_income_exclusion", period)
     )
+    return deduct_from_payers(
+        spm_unit,
+        person("mn_mfip_child_support_expense", period),
+        max_(after_flat, 0) * (1 - p.rate),
+        own_unearned,
+        countable_earned,
+        countable_unearned,
+    )
+
+
+def deduct_from_payers(
+    spm_unit, paid, own_earned, own_unearned, countable_earned, countable_unearned
+):
+    """The deduction for given amounts, all monthly or all yearly."""
+    paid = max_(paid, 0)
+    # The unit's amount can be lower than the payer's because of dependent care
+    # or another member's loss.
+    own_earned = min_(own_earned, spm_unit.project(countable_earned))
+    own_unearned = max_(own_unearned, 0)
     # Several payers can't take off more than the unit's earned income together.
     # Each one's rest then comes off their own unearned income.
     from_earned = min_(paid, own_earned)

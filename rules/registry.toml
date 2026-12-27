@@ -1126,6 +1126,20 @@ reason = "It asks whether the reform changed a variable's definition."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/mn/dcyf/mfip/housing_assistance_grant/mn_mfip_snap_without_housing_grant.py"
+function = "mn_mfip_snap_without_housing_grant.formula"
+finding = "branch.calculate('snap_normal_allotment', period)"
+reason = "SNAP counts tanf, tanf holds the housing assistance grant, and the grant depends on this amount. So the formula reads SNAP in a temporary branch in which tanf is the year's MFIP cash alone."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/mn/dcyf/mfip/rent_subsidy/mn_mfip_calculated_rent_subsidy.py"
+function = "mn_mfip_calculated_rent_subsidy.formula"
+finding = "branch.calculate('housing_assistance', period)"
+reason = "Housing assistance counts tanf, and the cash in tanf depends on this amount. So the formula reads housing assistance in a temporary branch in which tanf is the year's MFIP cash before a rent subsidy counts."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py"
 finding = "policyengine_us.system.system"

@@ -1,0 +1,50 @@
+# Keep the TANF parameter reform in its own process to bound memory.
+
+# Without TANF there is no MFIP, so both families get ordinary SNAP. Wages of
+# $2,600 a month: $2,600 - $520 - $229 = $1,851, 30% is $556, $1,023 - $556 =
+# $467. With TANF this family gets $671.80 of MFIP food. No income: $1,023.
+- name: Abolishing TANF ends MFIP food for families with and without MFIP cash.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hhs.tanf.abolish_tanf: true
+    people:
+      working_parent:
+        age: 30
+        employment_income: 31_200
+        rent: 6_000
+      child1:
+        age: 3
+      child2:
+        age: 4
+      child3:
+        age: 5
+      other_parent:
+        age: 30
+        rent: 6_000
+      child4:
+        age: 3
+      child5:
+        age: 4
+      child6:
+        age: 5
+    tax_units:
+      working_tax_unit:
+        members: [working_parent, child1, child2, child3]
+      other_tax_unit:
+        members: [other_parent, child4, child5, child6]
+    spm_units:
+      working_spm_unit:
+        members: [working_parent, child1, child2, child3]
+      other_spm_unit:
+        members: [other_parent, child4, child5, child6]
+    households:
+      working_household:
+        members: [working_parent, child1, child2, child3]
+        state_code: MN
+      other_household:
+        members: [other_parent, child4, child5, child6]
+        state_code: MN
+  output:
+    mn_mfip_food_assistance: {2026-10: [0, 0]}
+    snap: {2026-10: [467, 1_023]}
