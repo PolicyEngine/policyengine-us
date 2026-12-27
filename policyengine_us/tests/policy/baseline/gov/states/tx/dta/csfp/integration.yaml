@@ -211,3 +211,35 @@
   output:
     commodity_supplemental_food_program_eligible: [true, false]
     commodity_supplemental_food_program: [651, 0]
+
+- name: Annual CSFP uses December participation even if SSI started that month
+  period: 2026
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    snap: 0
+    ssi: 0
+    receives_ssi:
+      2026-11: false
+      2026-12: true
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+- name: SSI ending in November does not qualify for annual CSFP
+  period: 2026
+  input:
+    state_code: TX
+    age: 61
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    snap: 0
+    ssi: 0
+    receives_ssi:
+      2026-11: true
+      2026-12: false
+  output:
+    commodity_supplemental_food_program_eligible: false
+    commodity_supplemental_food_program: 0

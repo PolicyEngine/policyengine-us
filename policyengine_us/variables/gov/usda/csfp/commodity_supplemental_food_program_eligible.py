@@ -23,8 +23,9 @@ class commodity_supplemental_food_program_eligible(Variable):
         in_il = state_code == StateCode.IL
         income_eligible = where(in_tx, tx_income_eligible, federal_income_eligible)
         # Texas also uses December participation for annual income eligibility.
+        december = period.first_month.offset(11)
         income_eligible = income_eligible | person(
-            "tx_dta_csfp_categorically_eligible", period
+            "tx_dta_csfp_categorically_eligible", december
         )
         # Kansas CSFP State Plan (effective 2025-04-11), page 4, under the
         # 7 CFR 247.9(b)(1) state option: participation in a listed program
