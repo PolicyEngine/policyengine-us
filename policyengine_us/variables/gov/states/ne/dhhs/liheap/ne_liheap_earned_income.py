@@ -17,7 +17,15 @@ class ne_liheap_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         countable = person("snap_countable_earner", period.first_month)
-        share = person("ne_liheap_income_share", period)
+        included = person("is_snap_immigration_status_eligible", period.first_month)
+        size = spm_unit("ne_liheap_household_size", period)
+        # 475 NAC 3-002.06(A)-(B), incorporated by 476 NAC 2-002.01:
+        # prorate excluded members' countable income across all members and
+        # retain the eligible members' shares. Eligible members count in full.
+        # The share stays in this formula: a stored one loses a fraction of a
+        # cent and moves households that are exactly at the income limit.
+        fraction = size / max_(spm_unit("spm_unit_size", period), 1)
+        share = where(included, 1, spm_unit.project(fraction))
         # 475 NAC 3-002.04(B)(i), in the text in effect for FY2026 (the current
         # text renumbers it), counts each source of self-employment, so the
         # existing net business and farm inputs are read, each floored at zero,

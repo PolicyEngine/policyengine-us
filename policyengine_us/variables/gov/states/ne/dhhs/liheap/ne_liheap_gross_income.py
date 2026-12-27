@@ -33,8 +33,11 @@ class ne_liheap_gross_income(Variable):
         for source in ne.additional_unearned_income_sources:
             if source not in p.unearned:
                 unearned = unearned + max_(person(source, period), 0)
+        included = person("is_snap_immigration_status_eligible", period.first_month)
+        size = spm_unit("ne_liheap_household_size", period)
         # The same 475 NAC 3-002.06(A)-(B) proration applies to unearned income.
-        share = person("ne_liheap_income_share", period)
+        fraction = size / max_(spm_unit("spm_unit_size", period), 1)
+        share = where(included, 1, spm_unit.project(fraction))
         unit_unearned = add(spm_unit, period, p.unearned_spm_unit)
         earned = spm_unit("ne_liheap_earned_income", period)
         # Annual inputs approximate the agency's anticipated income at the
