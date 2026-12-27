@@ -157,6 +157,13 @@ def unit_places(person, period, parameters):
         person("parent_2_id", year) != 0
     )
     is_no_parent = ~unit.any(~is_adult & ~has_both_ids)
+    # DSSM 3028.1: an unrelated adult isn't a second caretaker when
+    # the child's own parent receives SSI and both parents are known.
+    unrelated = is_open & is_no_parent & has_child & ~is_married & unit.any(
+        receives_ssi & is_parent
+    )
+    left_out |= unrelated
+    is_open &= ~unrelated
     may_mislead = is_open & (
         ~has_child | ((could_be_grown_child | is_no_parent) & beside_grown_child)
     )
@@ -237,8 +244,9 @@ class de_tanf_is_assistance_unit_member(Variable):
         "own_children_in_household of the parent that counts both. A parent who "
         "is less than 15 years older than the child needs an entry: the child's "
         "parent id, or an own_children_in_household of the parent. Everybody "
-        "else in the family counts as a member, for example a partner, a "
-        "grandparent or an aunt. Enter is_unmarried_partner_of_household_head "
+        "else counts except an unmarried nonparent beside a parent on SSI "
+        "when both parents of every child are identified. Otherwise a partner, a "
+        "grandparent or an aunt counts. Enter is_unmarried_partner_of_household_head "
         "for a partner on the same tax return. When the entries leave a place in "
         "the unit open (see de_tanf_unit_is_unsettled), everybody in the family "
         "can count, also a person on SSI and a grown child."

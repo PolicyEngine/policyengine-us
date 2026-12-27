@@ -972,3 +972,32 @@
     de_tanf_unit_is_unsettled: true
     de_tanf_assistance_unit_size: 4
     de_tanf: 16
+
+- name: Case 26, a parent on SSI and either a partner or the child's other parent.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, person_id: 1, receives_ssi: true}
+      partner: {age: 38, person_id: 2, employment_income_before_lsr: 5_160}
+      child_a: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      parent_b: {age: 40, person_id: 4, receives_ssi: true}
+      other_parent: {age: 38, person_id: 5, employment_income_before_lsr: 5_160}
+      child_b: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    marital_units:
+      a: {members: [parent_a]}
+      b: {members: [partner]}
+      c: {members: [child_a]}
+      d: {members: [parent_b]}
+      e: {members: [other_parent]}
+      f: {members: [child_b]}
+    spm_units:
+      a: {members: [parent_a, partner, child_a]}
+      b: {members: [parent_b, other_parent, child_b]}
+    households:
+      a: {members: [parent_a, partner, child_a], state_code: DE}
+      b: {members: [parent_b, other_parent, child_b], state_code: DE}
+  output:
+    # DSSM 3028.1 and 4006(4). Child alone gets 9 * $201 + 3 * $241.
+    # The other parent's $430 - $90 exceeds both $270 and $324 for two.
+    de_tanf_assistance_unit_size: {2026-10: [1, 2]}
+    de_tanf: [2_532, 0]
