@@ -46,7 +46,13 @@ class fl_tca_payment_standard(Variable):
         )
         purchased_shelter = max_(tenant_rent, 0) + mortgage
         tenure = spm_unit.household("tenure_type", year)
-        has_mortgage = tenure == tenure.possible_values.OWNED_WITH_MORTGAGE
+        unit_tenure = spm_unit("spm_unit_tenure_type", year)
+        balance = spm_unit.members.tax_unit("first_home_mortgage_balance", year)
+        has_mortgage = (
+            (tenure == tenure.possible_values.OWNED_WITH_MORTGAGE)
+            | (unit_tenure == unit_tenure.possible_values.OWNER_WITH_MORTGAGE)
+            | spm_unit.any(balance > 0)
+        )
 
         # Credits cannot cancel another cost or another member's taxes.
         taxes = cents(spm_unit.members("real_estate_taxes", year))

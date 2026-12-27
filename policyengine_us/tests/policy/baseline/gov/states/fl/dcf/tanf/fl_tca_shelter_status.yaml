@@ -1,0 +1,39 @@
+# Florida Statutes 414.095(10), DCF 2420.0340 and Appendix A-5.
+- name: SPM tenure establishes a mortgage but outright ownership does not.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, real_estate_taxes: 1_200}
+      ac: {age: 8}
+      b: {age: 35, real_estate_taxes: 1_200}
+      bc: {age: 8}
+    spm_units:
+      paying: {members: [a, ac], spm_unit_tenure_type: OWNER_WITH_MORTGAGE}
+      paid: {members: [b, bc], spm_unit_tenure_type: OWNER_WITHOUT_MORTGAGE}
+    households:
+      first: {members: [a, ac], state_code: FL}
+      second: {members: [b, bc], state_code: FL}
+  output:
+    # $100 monthly tax counts only with the mortgage.
+    fl_tca_payment_standard: {2026-01: [241, 158]}
+
+- name: A positive first mortgage balance establishes an obligation without adding principal to costs.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, real_estate_taxes: 600}
+      ac: {age: 8}
+      b: {age: 35, real_estate_taxes: 600}
+      bc: {age: 8}
+    tax_units:
+      first: {members: [a, ac], first_home_mortgage_balance: 1}
+      second: {members: [b, bc], first_home_mortgage_balance: 0}
+    spm_units:
+      paying: {members: [a, ac]}
+      paid: {members: [b, bc]}
+    households:
+      first: {members: [a, ac], state_code: FL}
+      second: {members: [b, bc], state_code: FL}
+  output:
+    # Exactly $50 monthly in the first group, zero in the second.
+    fl_tca_payment_standard: {2026-01: [205, 158]}
