@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_inherited_pension_income import (
+    infer_inherited_pension,
+)
 
 
 class ny_pension_exclusion(Variable):
@@ -16,6 +19,8 @@ class ny_pension_exclusion(Variable):
         # 2025 Form IT-201-I, line 29 and "Married taxpayers"
         "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=9",
         "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=10",
+        # Own and deceased spouse's pensions share one $20,000 limit
+        "https://www.tax.ny.gov/pit/file/information_for_seniors.htm",
     )
 
     def formula(person, period, parameters):
@@ -51,13 +56,35 @@ class ny_pension_exclusion(Variable):
         early_payments = max_(
             person("ny_pension_income_before_exclusion_age", period), 0
         )
-        transition_year = person("age", period) < p.min_age + 1
+        age = person("age", period)
+        transition_year = age < p.min_age + 1
         ineligible = nonqualifying + transition_year * early_payments
         pension_income = pension_income - min_(ineligible, max_(pension_income, 0))
-        age = person("age", period)
-        meets_age_test = age >= p.min_age
+        # Without a share we do not know the remaining allowance or which
+        # payments followed the decedent's qualifying birthday. Keep the
+        # ordinary age test on all income for that person.
+        share = person("ny_pension_exclusion_beneficiary_share", period).astype(
+            np.float64
+        )
+        pension_income = pension_income.astype(np.float64)
+        inherited = person("ny_inherited_pension_income", period)
+        # An explicit amount in another family replaces the formula for the
+        # whole array. Restore inference only for people missing an amount.
+        if np.any(inherited < 0):
+            inherited = where(
+                inherited < 0,
+                infer_inherited_pension(person, period),
+                inherited,
+            )
+        inherited_income = where(
+            share >= 0, min_(inherited, max_(pension_income, 0)), 0
+        )
+        of_age = age >= p.min_age
+        exclusion = of_age * (pension_income - inherited_income) + min_(
+            inherited_income, max_(share, 0) * p.cap
+        )
         # The exclusion applies only to pensions included in federal AGI.
         # Dependents' pensions are not; they report them on their own return.
         non_dependent = ~person("is_tax_unit_dependent", period)
 
-        return non_dependent * meets_age_test * min_(pension_income, p.cap)
+        return non_dependent * min_(exclusion, p.cap)

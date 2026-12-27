@@ -1,0 +1,133 @@
+- name: A parent on SSI is out of the case, and so are the parent's wages.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, is_disabled: true, ssi: 700, employment_income_before_lsr: 1_512}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    ms_tanf_is_assistance_unit_member: [false, true]
+    ms_tanf_countable_income: 0
+    # Child only: min(floor(0.60 * $339), $200) = $200.
+    ms_tanf: 200
+
+- name: SSI that the model works out leaves the parent out, too.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, meets_ssi_disability_criteria: true}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    ms_tanf_receives_ssi: [true, false]
+    ms_tanf: 200
+
+- name: A disabled parent without SSI stays in the case.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        meets_ssi_disability_criteria: true
+        takes_up_ssi_if_eligible: false
+        employment_income_before_lsr: 1_512
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # $1,512 / 12 - $90 = $36, and min(floor(0.60 * ($460 - $36)), $236) = $236.
+    ms_tanf_countable_income: 36
+    ms_tanf: 236
+
+- name: An only child on SSI qualifies the parent, who is paid alone.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 2_100}
+      child: {age: 6, is_tax_unit_dependent: true, is_disabled: true, ssi: 700}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    ms_tanf_assistance_unit_size: 1
+    # $2,100 / 12 - $90 = $85, and floor(0.60 * ($339 - $85)) = $152.
+    ms_tanf: 152
+
+- name: A child on SSI entered as outside the case still qualifies the parent.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, ms_tanf_is_assistance_unit_member: true, employment_income_before_lsr: 2_100}
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        ms_tanf_is_assistance_unit_member: false
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    ms_tanf: 152
+
+- name: The working parent and the child are paid when the other parent is on SSI.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 34, employment_income_before_lsr: 3_600}
+      disabled_parent: {age: 32, is_disabled: true, receives_ssi: true}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, disabled_parent, child]}
+    spm_units:
+      unit: {members: [parent, disabled_parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, disabled_parent, child], state_code: MS}
+  output:
+    # $3,600 / 12 - $90 = $210, and floor(0.60 * ($460 - $210)) = $150.
+    ms_tanf: 150
+
+- name: A student of 16 with a baby isn't the payee when her mother is on SSI.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45, person_id: 1, is_disabled: true, receives_ssi: true}
+      student:
+        age: 16
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income_before_lsr: 6_000
+      baby: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandmother, student, baby]}
+    spm_units:
+      unit: {members: [grandmother, student, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, student, baby], state_code: MS}
+  output:
+    ms_tanf_is_payee: [false, false, false]
+    # The student's $500 a month doesn't count: min(floor(0.60 * $460), $236).
+    ms_tanf_countable_income: 0
+    ms_tanf: 236
