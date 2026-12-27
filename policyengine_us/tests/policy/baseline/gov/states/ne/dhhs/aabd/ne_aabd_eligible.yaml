@@ -164,11 +164,13 @@
       first:
         age: {2026: 75}
         ssi: 0
+        ne_aabd_ssi_application_pending: true
         bank_account_assets: {2026: 1065.30}
         stock_assets: {2026: 1683.84}
       second:
         age: {2026: 75}
         ssi: 0
+        ne_aabd_ssi_application_pending: true
         bond_assets: {2026: 250.86}
     marital_units:
       marriage: {members: [first, second]}
@@ -186,7 +188,6 @@
 - name: Assisted living resident who declines payable SSI
   period: 2026-01
   input: &declines_ssi
-    ne_aabd_refuses_ssi: true
     age: {2026: 75}
     state_code: {2026: NE}
     takes_up_ssi_if_eligible: {2026: false}
@@ -220,7 +221,7 @@
   period: 2026-01
   input:
     <<: *declines_ssi
-    ne_aabd_refuses_ssi: false
+    ne_aabd_ssi_application_pending: true
   output: {ssi: 0, ne_aabd: 1447}
 
 - name: Available second residence equity exceeds the individual limit
@@ -229,6 +230,7 @@
     age: 75
     state_code: NE
     ssi: 0
+    ne_aabd_ssi_application_pending: true
     second_residence_value: {2026: 2001}
   output: {ne_aabd_eligible: false, ne_aabd: 0}
 
@@ -237,7 +239,7 @@
   input:
     people:
       parent: {age: {2026: 35}, person_id: {2026: 1}, bank_account_assets: {2026: 4001}}
-      child: {age: {2026: 12}, parent_1_id: {2026: 1}, is_blind: {2026: true}, ssi: 0}
+      child: {age: {2026: 12}, parent_1_id: {2026: 1}, ne_aabd_monthly_unearned_income: 0, is_blind: {2026: true}, ssi: 0, ne_aabd_ssi_application_pending: true}
     marital_units:
       a: {members: [parent]}
       b: {members: [child]}
@@ -253,8 +255,8 @@
   period: 2026-01
   input:
     people:
-      inmate: {age: 75, is_incarcerated: true, ssi: 0}
-      resident: {age: 74, ssi_lives_in_medical_treatment_facility: true, ssi: 0, pension_income: {2026: 600}}
+      inmate: {age: 75, is_incarcerated: true, ssi: 0, ne_aabd_ssi_application_pending: true}
+      resident: {age: 74, ssi_lives_in_medical_treatment_facility: true, ssi: 0, ne_aabd_ssi_application_pending: true, pension_income: {2026: 600}}
     marital_units:
       a: {members: [inmate]}
       b: {members: [resident]}
@@ -297,6 +299,7 @@
     state_code: {2026: NE}
     ne_aabd_separate_assistance_budget: {2026-01: RECIPIENT, 2026-02: PAYEE_ONLY}
     ssi: {2026-01: 0, 2026-02: 0}
+    ne_aabd_ssi_application_pending: {2026-01: true, 2026-02: true}
   output:
     ne_aabd: {2026-01: 0, 2026-02: 564}
 
@@ -308,10 +311,12 @@
         age: {2026: 65}
         bank_account_assets: {2026: 1245.39}
         ssi: {2026-01: 0, 2026-02: 0}
+        ne_aabd_ssi_application_pending: {2026-01: true, 2026-02: true}
       second:
         age: {2026: 66}
         ne_aabd_monthly_resources: {2026-01: 1754.60, 2026-02: 1754.62}
         ssi: {2026-01: 0, 2026-02: 0}
+        ne_aabd_ssi_application_pending: {2026-01: true, 2026-02: true}
     marital_units:
       pair: {members: [first, second]}
     tax_units:
@@ -334,12 +339,14 @@
         is_full_time_student: {2026: true}
         ne_aabd_monthly_unearned_income: 120
         ssi: 0
+        ne_aabd_ssi_application_pending: true
       nonstudent:
         age: {2026: 20}
         is_blind: {2026: true}
         is_full_time_student: {2026: false}
         ne_aabd_monthly_unearned_income: 120
         ssi: 0
+        ne_aabd_ssi_application_pending: true
     marital_units:
       a: {members: [student]}
       b: {members: [nonstudent]}
@@ -354,3 +361,197 @@
       b: {members: [nonstudent], state_code: {2026: NE}}
   output:
     ne_aabd: [464, 464]
+
+- name: Board charges at exact need and one annual cent below
+  period: 2026-01
+  absolute_error_margin: 0.00000001
+  input:
+    people:
+      resident0:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.01
+        social_security_retirement: {2026: 12300.12}
+      resident1:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.02
+        social_security_retirement: {2026: 12300.24}
+      resident2:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.03
+        social_security_retirement: {2026: 12300.36}
+      resident3:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.04
+        social_security_retirement: {2026: 12300.48}
+      resident4:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.05
+        social_security_retirement: {2026: 12300.60}
+      resident5:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.06
+        social_security_retirement: {2026: 12300.72}
+      resident6:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.07
+        social_security_retirement: {2026: 12300.84}
+      resident7:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.08
+        social_security_retirement: {2026: 12300.96}
+      resident8:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.09
+        social_security_retirement: {2026: 12301.08}
+      resident9:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.10
+        social_security_retirement: {2026: 12301.20}
+      resident10:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.01
+        social_security_retirement: {2026: 12300.11}
+      resident11:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.02
+        social_security_retirement: {2026: 12300.23}
+      resident12:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.03
+        social_security_retirement: {2026: 12300.35}
+      resident13:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.04
+        social_security_retirement: {2026: 12300.47}
+      resident14:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.05
+        social_security_retirement: {2026: 12300.59}
+      resident15:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.06
+        social_security_retirement: {2026: 12300.71}
+      resident16:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.07
+        social_security_retirement: {2026: 12300.83}
+      resident17:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.08
+        social_security_retirement: {2026: 12300.95}
+      resident18:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.09
+        social_security_retirement: {2026: 12301.07}
+      resident19:
+        age: {2026: 71}
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 930.10
+        social_security_retirement: {2026: 12301.19}
+    marital_units:
+      home0: {members: [resident0]}
+      home1: {members: [resident1]}
+      home2: {members: [resident2]}
+      home3: {members: [resident3]}
+      home4: {members: [resident4]}
+      home5: {members: [resident5]}
+      home6: {members: [resident6]}
+      home7: {members: [resident7]}
+      home8: {members: [resident8]}
+      home9: {members: [resident9]}
+      home10: {members: [resident10]}
+      home11: {members: [resident11]}
+      home12: {members: [resident12]}
+      home13: {members: [resident13]}
+      home14: {members: [resident14]}
+      home15: {members: [resident15]}
+      home16: {members: [resident16]}
+      home17: {members: [resident17]}
+      home18: {members: [resident18]}
+      home19: {members: [resident19]}
+    tax_units:
+      home0: {members: [resident0]}
+      home1: {members: [resident1]}
+      home2: {members: [resident2]}
+      home3: {members: [resident3]}
+      home4: {members: [resident4]}
+      home5: {members: [resident5]}
+      home6: {members: [resident6]}
+      home7: {members: [resident7]}
+      home8: {members: [resident8]}
+      home9: {members: [resident9]}
+      home10: {members: [resident10]}
+      home11: {members: [resident11]}
+      home12: {members: [resident12]}
+      home13: {members: [resident13]}
+      home14: {members: [resident14]}
+      home15: {members: [resident15]}
+      home16: {members: [resident16]}
+      home17: {members: [resident17]}
+      home18: {members: [resident18]}
+      home19: {members: [resident19]}
+    spm_units:
+      home0: {members: [resident0]}
+      home1: {members: [resident1]}
+      home2: {members: [resident2]}
+      home3: {members: [resident3]}
+      home4: {members: [resident4]}
+      home5: {members: [resident5]}
+      home6: {members: [resident6]}
+      home7: {members: [resident7]}
+      home8: {members: [resident8]}
+      home9: {members: [resident9]}
+      home10: {members: [resident10]}
+      home11: {members: [resident11]}
+      home12: {members: [resident12]}
+      home13: {members: [resident13]}
+      home14: {members: [resident14]}
+      home15: {members: [resident15]}
+      home16: {members: [resident16]}
+      home17: {members: [resident17]}
+      home18: {members: [resident18]}
+      home19: {members: [resident19]}
+    households:
+      home0: {members: [resident0], state_code: NE}
+      home1: {members: [resident1], state_code: NE}
+      home2: {members: [resident2], state_code: NE}
+      home3: {members: [resident3], state_code: NE}
+      home4: {members: [resident4], state_code: NE}
+      home5: {members: [resident5], state_code: NE}
+      home6: {members: [resident6], state_code: NE}
+      home7: {members: [resident7], state_code: NE}
+      home8: {members: [resident8], state_code: NE}
+      home9: {members: [resident9], state_code: NE}
+      home10: {members: [resident10], state_code: NE}
+      home11: {members: [resident11], state_code: NE}
+      home12: {members: [resident12], state_code: NE}
+      home13: {members: [resident13], state_code: NE}
+      home14: {members: [resident14], state_code: NE}
+      home15: {members: [resident15], state_code: NE}
+      home16: {members: [resident16], state_code: NE}
+      home17: {members: [resident17], state_code: NE}
+      home18: {members: [resident18], state_code: NE}
+      home19: {members: [resident19], state_code: NE}
+  output:
+    # Annual cutoff = 12 times (charge + $75 allowance + $20 disregard).
+    ne_aabd_eligible: [false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true]
+    ne_aabd: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333]

@@ -11,7 +11,7 @@ from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_countable_income 
     annual_countable_cents,
 )
 from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_standard_of_need import (
-    gross_need,
+    annual_need_cents,
 )
 
 
@@ -40,15 +40,19 @@ class ne_aabd(Variable):
         return max_(0, standard_of_need - federal_ssi)
 
     def formula_2021_01_01(person, period, parameters):
-        need = gross_need(person, period, parameters)
+        need = annual_need_cents(person, period, parameters)
         federal = person("ssi_amount_if_eligible", period)
         available = spouse_offset(person, period) + extra_income(
             person, period, parameters
         )
         supplement = legacy_payment(
-            person, period, parameters, need - available - federal, federal
+            person,
+            period,
+            parameters,
+            need / (100 * MONTHS_IN_YEAR) - available - federal,
+            federal,
         )
-        state = need - annual_countable_cents(person, period, parameters) / (
+        state = (need - annual_countable_cents(person, period, parameters)) / (
             100 * MONTHS_IN_YEAR
         )
         return max_(0, where(ssi_budget(person, period, parameters), supplement, state))

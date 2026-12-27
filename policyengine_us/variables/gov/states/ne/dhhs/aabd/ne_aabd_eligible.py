@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
+    _ssi_couple_total,
 )
 from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_living_arrangement import (
     NEAABDLivingArrangement,
@@ -17,7 +18,7 @@ from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_countable_income 
     earnings,
 )
 from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_standard_of_need import (
-    gross_need,
+    annual_need_cents,
 )
 
 
@@ -54,15 +55,9 @@ def ssi_budget(person, period, parameters):
 
 def _ne_aabd_meets_non_ssi_conditions(person, period):
     year = period.this_year
-    # 469 NAC 2-010.01(B)(vi)(3) requires an SSI application. An explicit
-    # decision to forgo payable SSI cannot qualify for the state-only budget.
-    declines_payable_ssi = person("ne_aabd_refuses_ssi", period) & (
-        person("ssi_if_takes_up", period) > 0
-    )
     return (
         person("is_ssi_aged_blind_disabled", year)
         & person("is_citizen_or_legal_immigrant", year)
-        & ~declines_payable_ssi
         & (~person("is_incarcerated", period) | person("ne_aabd_hospitalized", period))
         & ~separate_budget(person, period)
         & (
@@ -70,6 +65,36 @@ def _ne_aabd_meets_non_ssi_conditions(person, period):
             | (earnings(person, period) == 0)
         )
     )
+
+
+def _state_entries_complete(person, period, spouse, spouse_row):
+    # 469 NAC ch. 2, pp. 38-39. A pending claim satisfies the filing rule.
+    year = period.this_year
+    filed = (person("ssi_if_takes_up", period) <= 0) | person(
+        "ne_aabd_ssi_application_pending", period
+    )
+    joint = person("ne_aabd_couple_rate_applies", period)
+    status = person("immigration_status", year)
+    needs_amount = (person("age", year) < 18) | (
+        status == status.possible_values.LEGAL_PERMANENT_RESIDENT
+    )
+    outside = (spouse >= 0) & ~joint
+    if np.any(outside):
+        # The unavailable spouse disregard schedule prevents inferring the
+        # countable share from gross wages or other non-SSI income.
+        income = (
+            (person("ssi_unearned_income", year) != 0)
+            | (person("market_income", year) != 0)
+            | (person("employment_income", year) != 0)
+            | (person("ssi_earned_income", year) != 0)
+            | (earnings(person, period) != 0)
+            | (person("ne_aabd_monthly_unearned_income", period) > 0)
+        )
+        needs_amount |= outside & income[spouse_row]
+    complete = filed & (
+        ~needs_amount | (person("ne_aabd_monthly_unearned_income", period) >= 0)
+    )
+    return where(joint, _ssi_couple_total(person, year, complete) == 2, complete)
 
 
 class ne_aabd_eligible(Variable):
@@ -111,11 +136,13 @@ class ne_aabd_eligible(Variable):
         limit = where(size > 1, p.couple, p.individual) + max_(0, size - 2) * increment
         meets_resource_test = available <= np.floor(limit * 100)
 
-        candidate = _ne_aabd_meets_non_ssi_conditions(person, period)
-        need = gross_need(person, period, parameters)
+        candidate = _ne_aabd_meets_non_ssi_conditions(
+            person, period
+        ) & _state_entries_complete(person, period, spouse, spouse_row)
+        need = annual_need_cents(person, period, parameters)
         income = annual_countable_cents(person, period, parameters)
         # Half-counted earnings and a couple split can leave quarter cents.
-        below_need = income * 4 < np.ceil(need * MONTHS_IN_YEAR * 400)
+        below_need = income < need
         return meets_resource_test & (
             ssi_budget(person, period, parameters) | (candidate & below_need)
         )

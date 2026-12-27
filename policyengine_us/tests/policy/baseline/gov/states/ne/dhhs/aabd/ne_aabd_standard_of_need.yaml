@@ -619,3 +619,79 @@
       # Prior Title 469 pp. 125-126, solo standard 845 less FBR 841.
       2022-06: [4, 0]
       2022-07: [0, 0]
+
+- name: Single recipient with an ineligible spouse retains the historical shelter cap
+  period: 2015
+  input:
+    people:
+      applicant:
+        age: {2015: 68, 2016: 68, 2017: 68, 2018: 68, 2019: 68, 2020: 68}
+        rent: {2015: 4500, 2016: 4500, 2017: 4500, 2018: 4500, 2019: 4500, 2020: 4500}
+        bank_account_assets: {2015: 100, 2016: 100, 2017: 100, 2018: 100, 2019: 100, 2020: 100}
+      spouse:
+        age: {2015: 61, 2016: 61, 2017: 61, 2018: 61, 2019: 61, 2020: 61}
+        social_security_retirement: {2015: 940, 2016: 940, 2017: 940, 2018: 940, 2019: 940, 2020: 940}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: {2015: NE, 2016: NE, 2017: NE, 2018: NE, 2019: NE, 2020: NE}
+  output:
+    # $491 (then $505) plus $281, less the individual federal rate.
+    ne_aabd:
+      2015: [468, 0]
+      2016: [468, 0]
+      2017: [612, 0]
+      2018: [432, 0]
+      2019: [180, 0]
+      2020: [36, 0]
+
+- name: Only the applicant's rent or verified share enters a shared state budget
+  period: 2026-01
+  input:
+    people:
+      client:
+        age: {2026: 75}
+        rent: {2026: 1200}
+        takes_up_ssi_if_eligible: {2026: false}
+        ne_aabd_ssi_application_pending: {2026-01: true, 2026-02: true}
+        ne_aabd_verified_shelter: {2026-02: 150.01}
+      host:
+        age: {2026: 43}
+        rent: {2026: 12000}
+    marital_units:
+      a: {members: [client]}
+      b: {members: [host]}
+    spm_units:
+      shared: {members: [client, host], mortgage_payments: {2026: 9000}}
+    households:
+      home: {members: [client, host], state_code: {2026: NE}}
+  output:
+    ne_aabd: {2026-01: [664, 0], 2026-02: [714.01, 0]}
+  absolute_error_margin: 0.0001
+
+- name: July 2022 increases the married cap only for a spouse without earnings
+  period: 2022-06
+  input:
+    people:
+      applicant: &married_client {age: {2022: 68}, rent: {2022: 4500}}
+      spouse: {age: {2022: 61}}
+      other: *married_client
+      earner: {age: {2022: 61}, employment_income: {2022: 3600}}
+    marital_units:
+      a: {members: [applicant, spouse]}
+      b: {members: [other, earner]}
+    tax_units:
+      a: {members: [applicant, spouse]}
+      b: {members: [other, earner]}
+    spm_units:
+      a: {members: [applicant, spouse]}
+      b: {members: [other, earner]}
+    households:
+      a: {members: [applicant, spouse], state_code: {2022: NE}}
+      b: {members: [other, earner], state_code: {2022: NE}}
+  output:
+    ne_aabd_standard_of_need:
+      2022-06: [845, 0, 845, 0]
+      2022-07: [913, 0, 845, 0]

@@ -1162,3 +1162,672 @@
     ssi_unearned_income_deemed_from_ineligible_spouse_monthly: [150, 0, 0]
     ssi: [994, 0, 0]
     ne_aabd: [303, 0, 0]
+
+# In assisted living subtract $994 for SSI, or subtract countable income
+# from $1,447. Retirement excludes $20, wages exclude $85 then count half.
+# An approved second member raises independent need to $887 + $349.
+
+- name: Payable SSI not claimed
+  period: 2026-01
+  input:
+    people:
+      p0a: &p0a {age: {2026: 75}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, takes_up_ssi_if_eligible: {2026: false}}
+    marital_units:
+      p0a: {members: [p0a]}
+    tax_units:
+      p0a: {members: [p0a]}
+    spm_units:
+      p0a: {members: [p0a]}
+    households:
+      p0a: {members: [p0a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0]
+
+- name: Waiting for an SSI decision
+  period: 2026-01
+  input:
+    people:
+      p1a: &p1a {age: {2026: 75}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, takes_up_ssi_if_eligible: {2026: false}, ne_aabd_ssi_application_pending: true}
+    marital_units:
+      p1a: {members: [p1a]}
+    tax_units:
+      p1a: {members: [p1a]}
+    spm_units:
+      p1a: {members: [p1a]}
+    households:
+      p1a: {members: [p1a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [1447]
+
+- name: Approved essential person with SSI take-up false
+  period: 2026-01
+  input:
+    people:
+      p2a: &p2a {age: {2026: 72}, person_id: {2026: 1}, rent: {2026: 4188}, takes_up_ssi_if_eligible: {2026: false}}
+      p2b: &p2b {age: {2026: 44}, ne_aabd_essential_person_client_id: 1}
+    marital_units:
+      p2a: {members: [p2a]}
+      p2b: {members: [p2b]}
+    tax_units:
+      p2a: {members: [p2a, p2b]}
+    spm_units:
+      p2a: {members: [p2a, p2b]}
+    households:
+      p2a: {members: [p2a, p2b], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0, 0]
+
+- name: Approved essential person with SSI take-up true
+  period: 2026-01
+  input:
+    people:
+      p3a: &p3a {age: {2026: 72}, person_id: {2026: 1}, rent: {2026: 4188}, takes_up_ssi_if_eligible: {2026: true}}
+      p3b: &p3b {age: {2026: 44}, ne_aabd_essential_person_client_id: 1}
+    marital_units:
+      p3a: {members: [p3a]}
+      p3b: {members: [p3b]}
+    tax_units:
+      p3a: {members: [p3a, p3b]}
+    spm_units:
+      p3a: {members: [p3a, p3b]}
+    households:
+      p3a: {members: [p3a, p3b], state_code: {2026: NE}}
+  output:
+    ne_aabd: [242, 0]
+
+- name: Spouse with no income and available total unspecified
+  period: 2026-01
+  input:
+    people:
+      p4a: &p4a {age: {2026: 71}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 15600}}
+      p4b: &p4b {age: {2026: 62}}
+    marital_units:
+      p4a: {members: [p4a, p4b]}
+    tax_units:
+      p4a: {members: [p4a, p4b]}
+    spm_units:
+      p4a: {members: [p4a, p4b]}
+    households:
+      p4a: {members: [p4a, p4b], state_code: {2026: NE}}
+  output:
+    ne_aabd: [167, 0]
+
+- name: Spouse with social_security_retirement and available total unspecified
+  period: 2026-01
+  input:
+    people:
+      p5a: &p5a {age: {2026: 71}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 15600}}
+      p5b: &p5b {age: {2026: 62}, social_security_retirement: {2026: 3600}}
+    marital_units:
+      p5a: {members: [p5a, p5b]}
+    tax_units:
+      p5a: {members: [p5a, p5b]}
+    spm_units:
+      p5a: {members: [p5a, p5b]}
+    households:
+      p5a: {members: [p5a, p5b], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0, 0]
+
+- name: Spouse with employment_income and available total unspecified
+  period: 2026-01
+  input:
+    people:
+      p6a: &p6a {age: {2026: 71}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 15600}}
+      p6b: &p6b {age: {2026: 62}, employment_income: {2026: 3600}}
+    marital_units:
+      p6a: {members: [p6a, p6b]}
+    tax_units:
+      p6a: {members: [p6a, p6b]}
+    spm_units:
+      p6a: {members: [p6a, p6b]}
+    households:
+      p6a: {members: [p6a, p6b], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0, 0]
+
+- name: Spouse with social_security_retirement and available total 1600
+  period: 2026-01
+  input:
+    people:
+      p7a: &p7a {age: {2026: 71}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 15600}, ne_aabd_monthly_unearned_income: 1600}
+      p7b: &p7b {age: {2026: 62}, social_security_retirement: {2026: 3600}}
+    marital_units:
+      p7a: {members: [p7a, p7b]}
+    tax_units:
+      p7a: {members: [p7a, p7b]}
+    spm_units:
+      p7a: {members: [p7a, p7b]}
+    households:
+      p7a: {members: [p7a, p7b], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0, 0]
+
+- name: Spouse with social_security_retirement and available total 1350
+  period: 2026-01
+  input:
+    people:
+      p8a: &p8a {age: {2026: 71}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 15600}, ne_aabd_monthly_unearned_income: 1350}
+      p8b: &p8b {age: {2026: 62}, social_security_retirement: {2026: 3600}}
+    marital_units:
+      p8a: {members: [p8a, p8b]}
+    tax_units:
+      p8a: {members: [p8a, p8b]}
+    spm_units:
+      p8a: {members: [p8a, p8b]}
+    households:
+      p8a: {members: [p8a, p8b], state_code: {2026: NE}}
+  output:
+    ne_aabd: [117, 0]
+
+- name: Blind child with high parental wages and no allocation
+  period: 2026-01
+  input:
+    people:
+      p9a: &p9a {age: {2026: 42}, person_id: {2026: 8}, rent: {2026: 12000}, employment_income: {2026: 100000}}
+      p9b: &p9b {age: {2026: 43}}
+      p9c: &p9c {age: {2026: 10}, parent_1_id: {2026: 8}, is_blind: {2026: true}}
+    marital_units:
+      p9a: {members: [p9a, p9b]}
+      p9c: {members: [p9c]}
+    tax_units:
+      p9a: {members: [p9a, p9b, p9c]}
+    spm_units:
+      p9a: {members: [p9a, p9b, p9c]}
+    households:
+      p9a: {members: [p9a, p9b, p9c], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0, 0, 0]
+
+- name: Resident without work quarters, sponsor allocation unknown
+  period: 2026-01
+  input:
+    people:
+      p10a: &p10a {age: {2026: 75}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}, ssi_qualifying_quarters_earnings: {2026: 0}}
+    marital_units:
+      p10a: {members: [p10a]}
+    tax_units:
+      p10a: {members: [p10a]}
+    spm_units:
+      p10a: {members: [p10a]}
+    households:
+      p10a: {members: [p10a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0]
+
+- name: Resident without work quarters, sponsor allocation zero
+  period: 2026-01
+  input:
+    people:
+      p11a: &p11a {age: {2026: 75}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}, ssi_qualifying_quarters_earnings: {2026: 0}, ne_aabd_monthly_unearned_income: 0}
+    marital_units:
+      p11a: {members: [p11a]}
+    tax_units:
+      p11a: {members: [p11a]}
+    spm_units:
+      p11a: {members: [p11a]}
+    households:
+      p11a: {members: [p11a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [1447]
+
+- name: Assisted living with 0 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p12a: &p12a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 0}}
+    marital_units:
+      p12a: {members: [p12a]}
+    tax_units:
+      p12a: {members: [p12a]}
+    spm_units:
+      p12a: {members: [p12a]}
+    households:
+      p12a: {members: [p12a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [453]
+
+- name: Assisted living with 12000 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p13a: &p13a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 12000}}
+    marital_units:
+      p13a: {members: [p13a]}
+    tax_units:
+      p13a: {members: [p13a]}
+    spm_units:
+      p13a: {members: [p13a]}
+    households:
+      p13a: {members: [p13a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [453]
+
+- name: Assisted living with 12600 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p14a: &p14a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 12600}}
+    marital_units:
+      p14a: {members: [p14a]}
+    tax_units:
+      p14a: {members: [p14a]}
+    spm_units:
+      p14a: {members: [p14a]}
+    households:
+      p14a: {members: [p14a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [417]
+
+- name: Assisted living with 13200 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p15a: &p15a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 13200}}
+    marital_units:
+      p15a: {members: [p15a]}
+    tax_units:
+      p15a: {members: [p15a]}
+    spm_units:
+      p15a: {members: [p15a]}
+    households:
+      p15a: {members: [p15a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [367]
+
+- name: Assisted living with 13800 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p16a: &p16a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 13800}}
+    marital_units:
+      p16a: {members: [p16a]}
+    tax_units:
+      p16a: {members: [p16a]}
+    spm_units:
+      p16a: {members: [p16a]}
+    households:
+      p16a: {members: [p16a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [317]
+
+- name: Assisted living with 14400 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p17a: &p17a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 14400}}
+    marital_units:
+      p17a: {members: [p17a]}
+    tax_units:
+      p17a: {members: [p17a]}
+    spm_units:
+      p17a: {members: [p17a]}
+    households:
+      p17a: {members: [p17a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [267]
+
+- name: Assisted living with 15000 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p18a: &p18a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 15000}}
+    marital_units:
+      p18a: {members: [p18a]}
+    tax_units:
+      p18a: {members: [p18a]}
+    spm_units:
+      p18a: {members: [p18a]}
+    households:
+      p18a: {members: [p18a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [217]
+
+- name: Assisted living with 15600 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p19a: &p19a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 15600}}
+    marital_units:
+      p19a: {members: [p19a]}
+    tax_units:
+      p19a: {members: [p19a]}
+    spm_units:
+      p19a: {members: [p19a]}
+    households:
+      p19a: {members: [p19a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [167]
+
+- name: Assisted living with 18000 annual social security retirement
+  period: 2026-01
+  input:
+    people:
+      p20a: &p20a {age: {2026: 70}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, social_security_retirement: {2026: 18000}}
+    marital_units:
+      p20a: {members: [p20a]}
+    tax_units:
+      p20a: {members: [p20a]}
+    spm_units:
+      p20a: {members: [p20a]}
+    households:
+      p20a: {members: [p20a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0]
+
+- name: Assisted living with 24000 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p21a: &p21a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 24000}}
+    marital_units:
+      p21a: {members: [p21a]}
+    tax_units:
+      p21a: {members: [p21a]}
+    spm_units:
+      p21a: {members: [p21a]}
+    households:
+      p21a: {members: [p21a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [453]
+
+- name: Assisted living with 25200 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p22a: &p22a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 25200}}
+    marital_units:
+      p22a: {members: [p22a]}
+    tax_units:
+      p22a: {members: [p22a]}
+    spm_units:
+      p22a: {members: [p22a]}
+    households:
+      p22a: {members: [p22a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [439.5]
+
+- name: Assisted living with 26400 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p23a: &p23a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 26400}}
+    marital_units:
+      p23a: {members: [p23a]}
+    tax_units:
+      p23a: {members: [p23a]}
+    spm_units:
+      p23a: {members: [p23a]}
+    households:
+      p23a: {members: [p23a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [389.5]
+
+- name: Assisted living with 27600 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p24a: &p24a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 27600}}
+    marital_units:
+      p24a: {members: [p24a]}
+    tax_units:
+      p24a: {members: [p24a]}
+    spm_units:
+      p24a: {members: [p24a]}
+    households:
+      p24a: {members: [p24a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [339.5]
+
+- name: Assisted living with 28800 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p25a: &p25a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 28800}}
+    marital_units:
+      p25a: {members: [p25a]}
+    tax_units:
+      p25a: {members: [p25a]}
+    spm_units:
+      p25a: {members: [p25a]}
+    households:
+      p25a: {members: [p25a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [289.5]
+
+- name: Assisted living with 30000 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p26a: &p26a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 30000}}
+    marital_units:
+      p26a: {members: [p26a]}
+    tax_units:
+      p26a: {members: [p26a]}
+    spm_units:
+      p26a: {members: [p26a]}
+    households:
+      p26a: {members: [p26a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [239.5]
+
+- name: Assisted living with 31200 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p27a: &p27a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 31200}}
+    marital_units:
+      p27a: {members: [p27a]}
+    tax_units:
+      p27a: {members: [p27a]}
+    spm_units:
+      p27a: {members: [p27a]}
+    households:
+      p27a: {members: [p27a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [189.5]
+
+- name: Assisted living with 36000 annual employment income
+  period: 2026-01
+  input:
+    people:
+      p28a: &p28a {age: {2026: 67}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, employment_income: {2026: 36000}}
+    marital_units:
+      p28a: {members: [p28a]}
+    tax_units:
+      p28a: {members: [p28a]}
+    spm_units:
+      p28a: {members: [p28a]}
+    households:
+      p28a: {members: [p28a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0]
+
+- name: Assisted living with reported SSI at the asset limit
+  period: 2026-01
+  input:
+    people:
+      p29a: &p29a {age: {2026: 71}, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY, receives_ssi: true, bank_account_assets: {2026: 2000}}
+    marital_units:
+      p29a: {members: [p29a]}
+    tax_units:
+      p29a: {members: [p29a]}
+    spm_units:
+      p29a: {members: [p29a]}
+    households:
+      p29a: {members: [p29a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [453]
+
+- name: Same grants in unrelated households with different monthly entries
+  period: 2026-01
+  input:
+    people:
+      p0a: *p0a
+      p1a: *p1a
+      p2a: *p2a
+      p2b: *p2b
+      p3a: *p3a
+      p3b: *p3b
+      p4a: *p4a
+      p4b: *p4b
+      p5a: *p5a
+      p5b: *p5b
+      p6a: *p6a
+      p6b: *p6b
+      p7a: *p7a
+      p7b: *p7b
+      p8a: *p8a
+      p8b: *p8b
+      p9a: *p9a
+      p9b: *p9b
+      p9c: *p9c
+      p10a: *p10a
+      p11a: *p11a
+      p12a: *p12a
+      p13a: *p13a
+      p14a: *p14a
+      p15a: *p15a
+      p16a: *p16a
+      p17a: *p17a
+      p18a: *p18a
+      p19a: *p19a
+      p20a: *p20a
+      p21a: *p21a
+      p22a: *p22a
+      p23a: *p23a
+      p24a: *p24a
+      p25a: *p25a
+      p26a: *p26a
+      p27a: *p27a
+      p28a: *p28a
+      p29a: *p29a
+    marital_units:
+      p0a: {members: [p0a]}
+      p1a: {members: [p1a]}
+      p2a: {members: [p2a]}
+      p2b: {members: [p2b]}
+      p3a: {members: [p3a]}
+      p3b: {members: [p3b]}
+      p4a: {members: [p4a, p4b]}
+      p5a: {members: [p5a, p5b]}
+      p6a: {members: [p6a, p6b]}
+      p7a: {members: [p7a, p7b]}
+      p8a: {members: [p8a, p8b]}
+      p9a: {members: [p9a, p9b]}
+      p9c: {members: [p9c]}
+      p10a: {members: [p10a]}
+      p11a: {members: [p11a]}
+      p12a: {members: [p12a]}
+      p13a: {members: [p13a]}
+      p14a: {members: [p14a]}
+      p15a: {members: [p15a]}
+      p16a: {members: [p16a]}
+      p17a: {members: [p17a]}
+      p18a: {members: [p18a]}
+      p19a: {members: [p19a]}
+      p20a: {members: [p20a]}
+      p21a: {members: [p21a]}
+      p22a: {members: [p22a]}
+      p23a: {members: [p23a]}
+      p24a: {members: [p24a]}
+      p25a: {members: [p25a]}
+      p26a: {members: [p26a]}
+      p27a: {members: [p27a]}
+      p28a: {members: [p28a]}
+      p29a: {members: [p29a]}
+    tax_units:
+      p0a: {members: [p0a]}
+      p1a: {members: [p1a]}
+      p2a: {members: [p2a, p2b]}
+      p3a: {members: [p3a, p3b]}
+      p4a: {members: [p4a, p4b]}
+      p5a: {members: [p5a, p5b]}
+      p6a: {members: [p6a, p6b]}
+      p7a: {members: [p7a, p7b]}
+      p8a: {members: [p8a, p8b]}
+      p9a: {members: [p9a, p9b, p9c]}
+      p10a: {members: [p10a]}
+      p11a: {members: [p11a]}
+      p12a: {members: [p12a]}
+      p13a: {members: [p13a]}
+      p14a: {members: [p14a]}
+      p15a: {members: [p15a]}
+      p16a: {members: [p16a]}
+      p17a: {members: [p17a]}
+      p18a: {members: [p18a]}
+      p19a: {members: [p19a]}
+      p20a: {members: [p20a]}
+      p21a: {members: [p21a]}
+      p22a: {members: [p22a]}
+      p23a: {members: [p23a]}
+      p24a: {members: [p24a]}
+      p25a: {members: [p25a]}
+      p26a: {members: [p26a]}
+      p27a: {members: [p27a]}
+      p28a: {members: [p28a]}
+      p29a: {members: [p29a]}
+    spm_units:
+      p0a: {members: [p0a]}
+      p1a: {members: [p1a]}
+      p2a: {members: [p2a, p2b]}
+      p3a: {members: [p3a, p3b]}
+      p4a: {members: [p4a, p4b]}
+      p5a: {members: [p5a, p5b]}
+      p6a: {members: [p6a, p6b]}
+      p7a: {members: [p7a, p7b]}
+      p8a: {members: [p8a, p8b]}
+      p9a: {members: [p9a, p9b, p9c]}
+      p10a: {members: [p10a]}
+      p11a: {members: [p11a]}
+      p12a: {members: [p12a]}
+      p13a: {members: [p13a]}
+      p14a: {members: [p14a]}
+      p15a: {members: [p15a]}
+      p16a: {members: [p16a]}
+      p17a: {members: [p17a]}
+      p18a: {members: [p18a]}
+      p19a: {members: [p19a]}
+      p20a: {members: [p20a]}
+      p21a: {members: [p21a]}
+      p22a: {members: [p22a]}
+      p23a: {members: [p23a]}
+      p24a: {members: [p24a]}
+      p25a: {members: [p25a]}
+      p26a: {members: [p26a]}
+      p27a: {members: [p27a]}
+      p28a: {members: [p28a]}
+      p29a: {members: [p29a]}
+    households:
+      p0a: {members: [p0a], state_code: {2026: NE}}
+      p1a: {members: [p1a], state_code: {2026: NE}}
+      p2a: {members: [p2a, p2b], state_code: {2026: NE}}
+      p3a: {members: [p3a, p3b], state_code: {2026: NE}}
+      p4a: {members: [p4a, p4b], state_code: {2026: NE}}
+      p5a: {members: [p5a, p5b], state_code: {2026: NE}}
+      p6a: {members: [p6a, p6b], state_code: {2026: NE}}
+      p7a: {members: [p7a, p7b], state_code: {2026: NE}}
+      p8a: {members: [p8a, p8b], state_code: {2026: NE}}
+      p9a: {members: [p9a, p9b, p9c], state_code: {2026: NE}}
+      p10a: {members: [p10a], state_code: {2026: NE}}
+      p11a: {members: [p11a], state_code: {2026: NE}}
+      p12a: {members: [p12a], state_code: {2026: NE}}
+      p13a: {members: [p13a], state_code: {2026: NE}}
+      p14a: {members: [p14a], state_code: {2026: NE}}
+      p15a: {members: [p15a], state_code: {2026: NE}}
+      p16a: {members: [p16a], state_code: {2026: NE}}
+      p17a: {members: [p17a], state_code: {2026: NE}}
+      p18a: {members: [p18a], state_code: {2026: NE}}
+      p19a: {members: [p19a], state_code: {2026: NE}}
+      p20a: {members: [p20a], state_code: {2026: NE}}
+      p21a: {members: [p21a], state_code: {2026: NE}}
+      p22a: {members: [p22a], state_code: {2026: NE}}
+      p23a: {members: [p23a], state_code: {2026: NE}}
+      p24a: {members: [p24a], state_code: {2026: NE}}
+      p25a: {members: [p25a], state_code: {2026: NE}}
+      p26a: {members: [p26a], state_code: {2026: NE}}
+      p27a: {members: [p27a], state_code: {2026: NE}}
+      p28a: {members: [p28a], state_code: {2026: NE}}
+      p29a: {members: [p29a], state_code: {2026: NE}}
+  output:
+    ne_aabd: [0, 1447, 0, 0, 242, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]

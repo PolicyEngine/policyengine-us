@@ -5,10 +5,12 @@
       citizen:
         age: {2026: 75}
         ssi: 0
+        ne_aabd_ssi_application_pending: true
         social_security_retirement: {2026: 7200}
       resident:
         age: {2026: 75}
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        ne_aabd_monthly_unearned_income: 0
         ssi_qualifying_quarters_earnings: {2026: 0}
     marital_units:
       marriage: {members: [citizen, resident]}
@@ -25,3 +27,23 @@
     ne_aabd_eligible: [true, true]
     # ($887 - ($7,200 / 12 - $20)) / 2 = $153.50 each.
     ne_aabd: [153.5, 153.5]
+
+- name: A missing filing or sponsor entry blocks both joint shares
+  period: 2026-01
+  input:
+    people:
+      citizen:
+        age: {2026: 75}
+        takes_up_ssi_if_eligible: {2026: false}
+        ne_aabd_ssi_application_pending: {2026-02: true, 2026-03: true}
+      resident:
+        age: {2026: 75}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        ssi_qualifying_quarters_earnings: {2026: 0}
+        ne_aabd_monthly_unearned_income: {2026-01: 0, 2026-03: 0}
+    marital_units:
+      marriage: {members: [citizen, resident]}
+    households:
+      home: {members: [citizen, resident], state_code: {2026: NE}}
+  output:
+    ne_aabd: {2026-01: [0, 0], 2026-02: [0, 0], 2026-03: [443.5, 443.5]}

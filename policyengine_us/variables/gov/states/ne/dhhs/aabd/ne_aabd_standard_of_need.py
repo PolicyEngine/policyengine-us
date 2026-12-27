@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.states.ne.dhhs.aabd._essential import (
     independent_need,
 )
+from policyengine_us.variables.gov.states.ne.dhhs.aabd._budget import cents
 
 
 class ne_aabd_standard_of_need(Variable):
@@ -24,10 +25,10 @@ class ne_aabd_standard_of_need(Variable):
     )
 
     def formula(person, period, parameters):
-        return gross_need(person, period, parameters)
+        return annual_need_cents(person, period, parameters) / (100 * MONTHS_IN_YEAR)
 
 
-def gross_need(person, period, parameters):
+def annual_need_cents(person, period, parameters):
     """Before the income test, so eligibility and payment use the same need."""
     p = parameters(period).gov.states.ne.dhhs.aabd
     living_arrangement = person("ne_aabd_living_arrangement", period)
@@ -43,11 +44,11 @@ def gross_need(person, period, parameters):
     )
     # The board and room standard is a maximum that includes personal needs.
     # Use it in full unless the person reports what they pay.
-    standard = p.alternate_living_standard[living_arrangement]
+    standard = p.alternate_living_standard[living_arrangement] * 100
     charge = person("ne_aabd_board_and_room_charge", period)
     alternate_amount = where(
         (living_arrangement == LA.BOARD_AND_ROOM) & (charge > 0),
-        min_(charge + p.board_and_room_personal_needs, standard),
+        min_(cents(charge) + p.board_and_room_personal_needs * 100, standard),
         standard,
     )
     alternate_amount = where(
@@ -55,4 +56,4 @@ def gross_need(person, period, parameters):
         _ssi_couple_total(person, period.this_year, alternate_amount) / 2,
         alternate_amount,
     )
-    return where(is_independent, independent_amount, alternate_amount)
+    return where(is_independent, independent_amount, alternate_amount * MONTHS_IN_YEAR)
