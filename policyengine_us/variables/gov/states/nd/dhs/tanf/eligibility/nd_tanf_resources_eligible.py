@@ -48,24 +48,15 @@ class nd_tanf_resources_eligible(Variable):
         )
         total = spm_unit("spm_unit_cash_assets", year)
         cash_assets = spm_unit.sum(where(outside, 0, own_assets))
-        # Without an entry the total only adds up the members' assets.
+        # Without an entry for any unit the total only adds up the members' assets.
         if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
             unit_only = to_the_cent(total) - spm_unit.sum(own_assets)
             lost = lost_in_storage(bank_accounts) + lost_in_storage(stocks)
             lost = spm_unit.sum(lost + lost_in_storage(bonds))
             storage_error = lost + lost_in_storage(total) + CENT / 2
-            unit_only = where(np.abs(unit_only) <= storage_error, 0, unit_only)
-            # A total below the members' own assets contradicts them. Then it decides,
-            # and only the assets of SSI recipients come off it. Everybody else's are
-            # in it, so everybody else counts for the limit too.
-            receives_ssi = person("nd_tanf_receives_ssi", period)
-            ssi_assets = where(receives_ssi, own_assets, 0)
-            cash_assets = where(
-                unit_only < 0,
-                to_the_cent(total) - spm_unit.sum(ssi_assets),
-                cash_assets + unit_only,
-            )
-            outside = where(spm_unit.project(unit_only < 0), receives_ssi, outside)
+            # By its definition the total is the sum of the members' assets. If less is
+            # entered, their own amounts decide.
+            cash_assets += where(unit_only <= storage_error, 0, unit_only)
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
         # Compare in cents to remove floating-point error at the inclusive limit.
         resources = np.round(cash_assets + real_estate_equity, 2)

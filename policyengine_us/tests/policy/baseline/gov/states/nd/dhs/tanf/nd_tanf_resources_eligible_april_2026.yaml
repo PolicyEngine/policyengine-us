@@ -593,12 +593,12 @@
     # 1: $86,000.05 - $70,000.02 - $1,000.02 = $15,000.01, a cent over the limit.
     # 2: $86,000.02 - $70,000.01 - $1,000.01 = $15,000.
     # 3: the unit has one cent more than its members, so $15,000.01 is left.
-    # 4: the total is a cent below the members' $35,000.01. The entries contradict each
-    # other, and the total of $35,000 decides.
+    # 4: the total is a cent below the members' $35,000.01. Their own amounts decide, and
+    # the mother has $15,000.01.
     nd_tanf_resources_eligible: [false, true, false, false]
     nd_tanf: [0, 739, 0, 0]
 
-- name: A total below the members' own assets decides without an SSI child's assets.
+- name: The members' own assets decide beside a lower total, without an SSI child's.
   period: 2026-04
   input:
     people:
@@ -613,7 +613,7 @@
       household: {members: [parent, child_on_ssi, child], state_code: {2026: ND}}
   output:
     # The total is entered in whole dollars, 70 cents below the members' own assets.
-    # $15,900 - $1,900.30 = $13,999.70, under the limit of $15,000 for two.
+    # The parent has $14,000.40, under the limit of $15,000 for two.
     nd_tanf_resources_eligible: true
     nd_tanf: 739
 
@@ -637,7 +637,7 @@
     nd_tanf_resources_eligible: true
     nd_tanf: 739
 
-- name: A total below the members' own assets keeps the limit for everybody at home.
+- name: The members' own assets decide beside a lower total, without a partner's.
   period: 2026-04
   input:
     people:
@@ -660,7 +660,34 @@
       home_2: {members: [mother2, partner2, child_on_ssi], state_code: {2026: ND}}
   output:
     # Both totals are in whole dollars, below the members' own assets.
-    # 1: $15,490 is under $15,500 for three. The mother and child have $9,000.40.
-    # 2: $12,501 - $500.30 = $12,000.70, under $15,000 for two. The mother has $5,000.40.
+    # 1: the mother has $9,000.40, under $15,000 for two.
+    # 2: the mother has $5,000.40, under $9,000 for one.
     nd_tanf_resources_eligible: [true, true]
     nd_tanf: [739, 523]
+
+- name: A total below the members' own assets never lowers what counts.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 0}}
+      partner1: {age: {2026: 32}, person_id: {2026: 2}, employment_income: {2026: 48_000}, bank_account_assets: {2026: 0}}
+      child1: *child_with_two_ids
+      child_on_ssi: {<<: *child_with_two_ids, person_id: {2026: 4}, ssi: {2026: 6_000}, bank_account_assets: {2026: 1_900.30}}
+      mother2: {age: {2026: 30}, bank_account_assets: {2026: 16_000}}
+      child2: {age: {2026: 8}}
+    spm_units:
+      with_real_estate: {members: [mother1, partner1, child1, child_on_ssi], spm_unit_cash_assets: {2026: 1_900}, nd_tanf_reported_real_estate_equity: {2026: 15_000.25}}
+      far_below: {members: [mother2, child2], spm_unit_cash_assets: {2026: 10_000}}
+    tax_units:
+      return_1: {members: [mother1, child1, child_on_ssi]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child2]}
+    households:
+      home_1: {members: [mother1, partner1, child1, child_on_ssi], state_code: {2026: ND}}
+      home_2: {members: [mother2, child2], state_code: {2026: ND}}
+  output:
+    # 1: $1,900 entered less the child's $1,900.30 isn't -$0.30 in cash. The mother's
+    # $15,000.25 of real estate is over $15,000 for two.
+    # 2: the mother has $16,000.
+    nd_tanf_resources_eligible: [false, false]
+    nd_tanf: [0, 0]
