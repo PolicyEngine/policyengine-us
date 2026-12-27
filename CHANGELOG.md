@@ -1,3 +1,11 @@
+## [2.286.14] - 2026-12-27
+
+### Fixed
+
+- Pay each month's CalWORKs grant from that month's maximum aid payment, so an October increase counts and can lift a grant to the $10 minimum, count each month's own CalWORKs grant in California SNAP, round CalWORKs income down from exact cents, keep a maximum aid payment or income total that someone entered or that a reform changed, and count families with a withheld grant for school meals, the CARE energy discount and the SNAP student rule. Families whose CalWORKs unit counts an adult who isn't a child's parent or that parent's spouse, or may count one because only the ages suggest a couple and the two are at least 15 years apart, keep January's maximum aid payment all year.
+- In SNAP households with an ineligible member, count all of the rent and property tax that an eligible member pays, only the eligible members' shares of what a prorated member pays and none of what an ineligible student pays, let the new input `share_of_spm_unit_bills_paid` say who pays a mortgage, child care or another bill without a named payer (without it all of the household's bills stay evenly split if there is such a bill, unless the only ineligible members are children without income), and in Texas count every housing and child care bill as paid by the prorated member if no other household member has income.
+
+
 ## [2.286.13] - 2026-12-27
 
 ### Fixed
