@@ -120,3 +120,14 @@
   output:
     # Ages 14 and 15 are exempt. At age 16, 1.1% * 10,000 = 110.
     ri_employee_temporary_disability_insurance_contribution: [0, 0, 110]
+
+- name: Rhode Island TDI contribution reads zero in 2014, before the model starts.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    state_code: RI
+  output:
+    ri_employee_temporary_disability_insurance_contribution: 0
+    ri_employee_state_payroll_tax: 0
+    employee_state_payroll_tax: 0

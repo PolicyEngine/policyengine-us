@@ -1,7 +1,10 @@
 description: Employee-side Rhode Island TDI contribution rate.
 values:
+  # The model starts in 2015. Earlier years read zero.
+  0000-01-01: 0
   # Rhode Island TDI contributions existed before 2018. The model does not encode
-  # earlier years, so it carries the 2018 value back to 2015, its first year.
+  # the rates of those years, so 2015 to 2017 read the 2018 value.
+  2015-01-01: 0.011
   2018-01-01: 0.011
   2019-01-01: 0.011
   2020-01-01: 0.013

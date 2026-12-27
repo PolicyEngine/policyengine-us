@@ -1,7 +1,10 @@
 description: Taxable wage base for Rhode Island TDI employee contributions.
 values:
+  # The model starts in 2015. Earlier years read zero.
+  0000-01-01: 0
   # The Rhode Island TDI wage base existed before 2018. The model does not encode
-  # earlier years, so it carries the 2018 value back to 2015, its first year.
+  # the bases of those years, so 2015 to 2017 read the 2018 value.
+  2015-01-01: 69_300
   2018-01-01: 69_300
   2019-01-01: 71_000
   2020-01-01: 72_300

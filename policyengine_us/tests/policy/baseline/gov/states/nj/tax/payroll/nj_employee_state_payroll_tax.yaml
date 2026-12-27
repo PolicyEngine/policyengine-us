@@ -335,3 +335,15 @@
     # 0.24% * 50,000 = 120.
     nj_employee_temporary_disability_insurance_contribution: 120
     nj_employee_family_leave_insurance_contribution: 120
+
+- name: New Jersey worker TDI and FLI contributions read zero in 2014, before the model starts.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    state_code: NJ
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 0
+    nj_employee_family_leave_insurance_contribution: 0
+    nj_employee_state_payroll_tax: 0
+    employee_state_payroll_tax: 0

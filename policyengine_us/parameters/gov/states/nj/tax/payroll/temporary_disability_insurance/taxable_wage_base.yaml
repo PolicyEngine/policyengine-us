@@ -1,9 +1,12 @@
 description: Taxable wage base for New Jersey TDI and FLI employee contributions.
 values:
+  # The model starts in 2015. Earlier years read zero.
+  0000-01-01: 0
   # The worker TDI and FLI wage base existed before 2018. The model does not encode
-  # earlier years, so it carries the 2018 value back to 2015, its first year.
+  # the bases of those years, so 2015 to 2017 read the 2018 value.
   # NJDOL lists one wage base for UI, TDI and FLI through 2019. From 2020 the
   # worker TDI and FLI base is separate.
+  2015-01-01: 33_700
   2018-01-01: 33_700
   2019-01-01: 34_400
   2020-01-01: 134_900
