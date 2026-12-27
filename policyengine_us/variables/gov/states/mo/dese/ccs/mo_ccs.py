@@ -71,15 +71,8 @@ class mo_ccs(Variable):
         # order has no effect.
         adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
         monthly_fpg = spm_unit("spm_unit_fpg", period)
-        scale = p.transitional.funding_rate
-        funding_rate = scale.amounts[0]
-        # Each cutoff belongs to the lower-income bracket. Compare dollars
-        # at the precision of the income input, with no ratio rounding.
-        for multiple, share in zip(scale.thresholds[1:], scale.amounts[1:]):
-            limit = (monthly_fpg.astype(float) * multiple).astype(adjusted_income.dtype)
-            funding_rate = where(
-                (monthly_fpg > 0) & (adjusted_income > limit), share, funding_rate
-            )
+        fpl_ratio = where(monthly_fpg > 0, adjusted_income / monthly_fpg, 0)
+        funding_rate = p.transitional.funding_rate.calc(fpl_ratio)
         return protective_reimbursement + funding_rate * max_(
             ordinary_reimbursement - copay, 0
         )

@@ -1,3 +1,1 @@
-Missouri Child Care Subsidy now keeps the higher September 2025 base rate for children whose provider is marked as participating continuously since then, before applying any special-needs enhancement.
-
-Missouri now reduces transitional child care funding as soon as income exceeds 150%, 185% or 215% of the poverty guideline.
+Missouri Child Care Subsidy now keeps a September 2025 rate that is higher than the new one for children whose provider is marked as participating continuously since then. This covers the base rate, before any special-needs enhancement, and the protective-services rate.

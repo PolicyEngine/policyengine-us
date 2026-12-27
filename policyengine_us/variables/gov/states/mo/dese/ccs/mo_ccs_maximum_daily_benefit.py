@@ -56,14 +56,14 @@ class mo_ccs_maximum_daily_benefit(Variable):
                 provider_types,
                 [s.base[region][age_group][time_category] for s in schedules],
             )
-            # Compare the same care under both schedules before enhancing it.
+            # Continuing providers keep a September 2025 rate that is higher.
+            # Compare the same care under both schedules: the base rate before
+            # any enhancement, and the published protective-services rate.
             continuing = person("mo_ccs_continuing_provider", period)
             september = parameters("2025-09-01").gov.states.mo.dese.ccs.rates.msa
             msa = person.household("mo_ccs_msa", period.this_year)
-            prior_base = (
-                september.base[provider_type][msa][age_group]
-                * september.time_share[time_category]
-            )
+            time_share = september.time_share[time_category]
+            prior_base = september.base[provider_type][msa][age_group] * time_share
             base = where(continuing, max_(prior_base, base), base)
             protective_services_rate = select(
                 provider_types,
@@ -71,6 +71,15 @@ class mo_ccs_maximum_daily_benefit(Variable):
                     s.protective_services[region][age_group][time_category]
                     for s in schedules
                 ],
+            )
+            prior_protective_services_rate = (
+                september.protective_services[provider_type][msa][age_group]
+                * time_share
+            )
+            protective_services_rate = where(
+                continuing,
+                max_(prior_protective_services_rate, protective_services_rate),
+                protective_services_rate,
             )
 
         # The workbooks' "PS" columns are for children in protective services.
