@@ -16,7 +16,7 @@ recompute each rate by the rule, apart from the model's formulas:
    band and quality tier, on the date in force. One test checks every cell on
    every date a table or county plan changed a rate. The rate doesn't depend
    on which of the children report a monthly age.
-2. Each care unit pays the full-time rate times the unit, rounded half up to
+2. Each regular care unit pays the full-time rate times the unit, rounded half up to
    the cent, as the county rate plans print it: a part-time day pays 55% of a
    full-time day, and two full-time units pay twice a full-time day.
 3. Each eligible child's reimbursement is the lesser of the child's charges
@@ -229,6 +229,21 @@ def care_unit(hours, after_school_care_only=False):
     return Decimal("2")
 
 
+def part_time_rate(child, county, instant, full_time):
+    # Adams County Rate Plan, October 2025, Center, After School.
+    if (
+        instant >= date(2025, 10, 1)
+        and county == "ADAMS_COUNTY_CO"
+        and child["provider"] == CENTER
+        and child["rating"] <= 2
+        and FIRST_GRADE_MONTHS <= child["age_months"] < 18 * MONTHS_IN_YEAR
+        and child["after_school"] > 0
+        and child["charge"] == 0
+    ):
+        return Decimal("22.95")
+    return daily_rate(full_time, Decimal("0.55"))
+
+
 def daily_rate(full_time, unit):
     return (full_time * unit).quantize(CENT, rounding=ROUND_HALF_UP)
 
@@ -246,7 +261,11 @@ def county_rate(child, county, instant):
         county, child["provider"], child["age_months"], child["rating"], instant
     )
     unit = care_unit(care_hours(child), after_school_only(child))
-    daily = daily_rate(full_time, unit)
+    daily = (
+        part_time_rate(child, county, instant, full_time)
+        if unit == Decimal("0.55")
+        else daily_rate(full_time, unit)
+    )
     days = days_of_care(child["days_per_week"], child["attending_days"], instant)
     return float(daily) * days
 
@@ -487,7 +506,8 @@ def test_each_care_unit_pays_its_share_of_the_full_time_rate(month, unit):
         assert full_time[4 * k] == pytest.approx(float(expected), abs=TOLERANCE / 10)
         assert full == pytest.approx(float(expected), abs=TOLERANCE / 10)
         assert part == pytest.approx(
-            float(daily_rate(expected, Decimal("0.55"))), abs=TOLERANCE / 10
+            float(part_time_rate(kid, unit["county"], instant, expected)),
+            abs=TOLERANCE / 10,
         )
         assert full_and_part == pytest.approx(
             float(daily_rate(expected, Decimal("1.55"))), abs=TOLERANCE / 10
