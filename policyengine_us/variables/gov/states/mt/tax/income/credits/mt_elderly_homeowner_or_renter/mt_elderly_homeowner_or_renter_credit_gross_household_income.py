@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    care_benefits_are_open,
     dependent_line_1e,
 )
 
@@ -66,11 +67,8 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # dependent_gross_income leaves out the dependent's own taxable care
         # benefits (Form 1040 line 1e). Their federal AGI holds them, and
         # their IRA deduction can come out of them.
-        dependent_income = is_dependent * (
-            person("dependent_gross_income", period)
-            + dependent_line_1e(person, period, parameters)
-            - own_deductions
-        )
+        dependent_gross_income = person("dependent_gross_income", period)
+        line_1e = is_dependent * dependent_line_1e(person, period, parameters)
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
         # who are not dependents), a dependent's in their own gross income
@@ -159,11 +157,25 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         )
         counted_by_a_path = ~(is_dependent & head_or_spouse)
         lost_capital_gains = counted_by_a_path * (gains_without_losses - counted_gains)
-        return (
-            sources
-            + dependent_income
-            + untaxed_social_security
-            + losses
-            + excluded_foreign_income
-            + lost_capital_gains
+
+        def household_income(own_gross_income):
+            return (
+                sources
+                + is_dependent * (own_gross_income - own_deductions)
+                + untaxed_social_security
+                + losses
+                + excluded_foreign_income
+                + lost_capital_gains
+            )
+
+        # In the home of a dependent whose care_benefits_are_open, the income of
+        # everybody without line 1e is added in 32 bits, as in
+        # dependent_taxable_ss_magi.
+        home_is_open = person.household.any(
+            care_benefits_are_open(person, period, parameters)
+        )
+        return where(
+            home_is_open & (line_1e == 0),
+            household_income(dependent_gross_income),
+            household_income(dependent_gross_income + line_1e),
         )

@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     dependent_taxable_social_security_amount,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    care_benefits_are_open,
     dependent_line_1e,
 )
 from policyengine_us.variables.household.expense.retirement.ira_compensation import (
@@ -60,26 +61,35 @@ class dependent_traditional_ira_deduction(Variable):
         # IRC 219(g)(3)(A): modified AGI is figured without this deduction and
         # after IRC 86, so it includes the taxable Social Security figured
         # before the IRA deduction (Pub. 590-A, Appendix B, Worksheet 1).
-        # Whole cents, because the phaseout moves in $10 steps.
-        income, deductions = dependent_income_and_deductions(
-            person, period, parameters, whole_cents=True
-        )
-        other_deductions = [
-            d for d in deductions if d != "dependent_traditional_ira_deduction"
-        ]
-        # Line 1e counts, because 219(g)(3)(A)(ii) does not set IRC 129 aside.
-        agi_before_ira = (
-            income
-            + dependent_line_1e(person, period, parameters)
-            - np.round(np.float64(add(person, period, other_deductions)), 2)
-        )
-        taxable_social_security = dependent_taxable_social_security_amount(
-            person,
-            period,
-            parameters,
-            agi_before_ira + person("tax_exempt_interest_income", period),
-        )
-        magi = np.round(agi_before_ira + taxable_social_security, 2)
+
+        def modified_agi(with_line_1e):
+            # Whole cents, because the phaseout moves in $10 steps.
+            income, deductions = dependent_income_and_deductions(
+                person, period, parameters, whole_cents=with_line_1e
+            )
+            other_deductions = [
+                d for d in deductions if d != "dependent_traditional_ira_deduction"
+            ]
+            deducted = add(person, period, other_deductions)
+            if with_line_1e:
+                # Line 1e counts, because 219(g)(3)(A)(ii) does not set IRC 129
+                # aside.
+                income = income + dependent_line_1e(person, period, parameters)
+                deducted = np.round(np.float64(deducted), 2)
+            agi_before_ira = income - deducted
+            taxable_social_security = dependent_taxable_social_security_amount(
+                person,
+                period,
+                parameters,
+                agi_before_ira + person("tax_exempt_interest_income", period),
+            )
+            magi = np.float64(agi_before_ira + taxable_social_security)
+            return np.round(magi, 2) if with_line_1e else magi
+
+        magi = modified_agi(with_line_1e=True)
+        is_open = care_benefits_are_open(person, period, parameters)
+        if is_open.any():
+            magi = where(is_open, modified_agi(with_line_1e=False), magi)
         fraction = clip((magi - start) / width, 0, 1)
         # Section 219(g)(2)(C) rounds the reduction down to a multiple of $10.
         reduction = (

@@ -8,7 +8,7 @@ from policyengine_us.variables.household.income.person.dependent_care_employer_b
     form_2441_part_iii_line_15,
 )
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
-    _is_supplied,
+    supplied_amount,
 )
 
 
@@ -42,6 +42,32 @@ def may_have_own_qualifying_person(person, period, parameters):
     return others | (linked_child_count(person, period, child) > 0)
 
 
+def care_benefits_are_open(person, period, parameters):
+    """Whether a tax unit dependent received care benefits that may be excluded.
+
+    If someone in the home could be the dependent's own qualifying person, the
+    benefits may be excluded, and the model does not figure that exclusion. The
+    question stays open until line 26 of Form 2441 is reported or the taxable
+    amount is supplied. Until then the dependent's IRA deduction, taxable
+    Social Security and 2020 unemployment compensation exclusion leave line 1e
+    out, and add the income in 32 bits. Added in whole cents without the
+    benefits, it could fall just below a limit that the income with the
+    benefits is above.
+    """
+    waits = (
+        person("is_tax_unit_dependent", period)
+        & (form_2441_line_15(person, period) > 0)
+        & (person("taxable_dependent_care_benefits_reported", period) < 0)
+    )
+    if (
+        not waits.any()
+        or supplied_amount(person, "taxable_dependent_care_benefits", period)
+        is not None
+    ):
+        return person.filled_array(False)
+    return waits & may_have_own_qualifying_person(person, period, parameters)
+
+
 def dependent_line_1e(person, period, parameters):
     """A tax unit dependent's own Form 1040 line 1e, in whole cents.
 
@@ -51,28 +77,22 @@ def dependent_line_1e(person, period, parameters):
     the filing status. The filing status in turn depends on the measures that
     read the amount here.
 
-    One group differs. If someone in the home could be the dependent's own
-    qualifying person, the benefits may be excluded, and the model does not
-    figure that exclusion. Until line 26 is reported or the taxable amount is
-    supplied, the amount here is zero for such a dependent, even if their IRA
-    deduction could take out all their compensation. Their adjusted gross
-    income would then be the same either way, but the deduction itself
-    wouldn't, and Oklahoma's sales tax credit reads it.
+    One group differs. The amount here is zero for a dependent whose
+    care_benefits_are_open, even if their IRA deduction could take out all
+    their compensation. Their adjusted gross income would then be the same
+    either way, but the deduction itself wouldn't, and Oklahoma's sales tax
+    credit reads it.
     """
     name = "taxable_dependent_care_benefits"
     if name not in parameters(period).gov.irs.gross_income.sources:
         return person.filled_array(0.0)
-    amount = None
-    if _is_supplied(person.simulation, name, period):
-        amount = person.simulation.get_array(name, period)
+    amount = supplied_amount(person, name, period)
     if amount is None:
-        received = form_2441_line_15(person, period)
-        unsettled = person.filled_array(False)
-        if np.any(received > 0):
-            unsettled = (received > 0) & may_have_own_qualifying_person(
-                person, period, parameters
-            )
-        computed = where(unsettled, 0, received)
+        computed = where(
+            care_benefits_are_open(person, period, parameters),
+            0,
+            form_2441_line_15(person, period),
+        )
         reported = person("taxable_dependent_care_benefits_reported", period)
         amount = where(reported >= 0, reported, computed)
     return np.round(np.float64(max_(amount, 0)), 2)

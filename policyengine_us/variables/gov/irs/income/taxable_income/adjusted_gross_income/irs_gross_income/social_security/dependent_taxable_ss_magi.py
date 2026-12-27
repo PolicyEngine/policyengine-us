@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    care_benefits_are_open,
     dependent_line_1e,
 )
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
@@ -39,6 +40,51 @@ PERSON_ABOVE_THE_LINE_DEDUCTIONS = {
     "charitable_contributions_ald": "dependent_charitable_contributions_ald",
 }
 
+# Income amounts that the model adds up from other amounts, with their parts.
+# amount_in_whole_cents adds the parts again, and has irs_employment_income and
+# pre_tax_contributions itself. An amount that isn't here stays as it is.
+AMOUNTS_WITH_PARTS = {
+    "employment_income": [
+        "employment_income_before_lsr",
+        "employment_income_behavioral_response",
+        "employer_payroll_tax_fixed_employer_cost_change",
+    ],
+    "self_employment_income": [
+        "self_employment_income_before_lsr",
+        "self_employment_income_behavioral_response",
+    ],
+    "sstb_self_employment_income": [
+        "sstb_self_employment_income_before_lsr",
+        "sstb_self_employment_income_behavioral_response",
+    ],
+    "partnership_s_corp_income": ["partnership_income", "s_corp_income"],
+    "capital_gains": ["short_term_capital_gains", "long_term_capital_gains"],
+    "long_term_capital_gains": [
+        "long_term_capital_gains_before_response",
+        "capital_gains_behavioral_response",
+    ],
+    "dividend_income": ["ordinary_dividend_income"],
+    "ordinary_dividend_income": [
+        "qualified_dividend_income",
+        "non_qualified_dividend_income",
+    ],
+    "taxable_pension_income": [
+        "taxable_public_pension_income",
+        "taxable_private_pension_income",
+    ],
+    "taxable_retirement_distributions": [
+        "taxable_ira_distributions",
+        "taxable_401k_distributions",
+        "taxable_sep_distributions",
+        "taxable_403b_distributions",
+        "keogh_distributions",
+    ],
+    "military_retirement_income": [
+        "military_retirement_pay",
+        "military_retirement_pay_survivors",
+    ],
+}
+
 
 def amount_in_whole_cents(person, period, parameters, name):
     """A person's amount in whole cents, in 64 bits.
@@ -63,11 +109,10 @@ def amount_in_whole_cents(person, period, parameters, name):
         parts = max_(0, wages) + total(["md_famli_employer_pickup"])
     elif name == "pre_tax_contributions":
         parts = total(parameters(period).gov.irs.gross_income.pre_tax_contributions)
+    elif name in AMOUNTS_WITH_PARTS:
+        parts = total(AMOUNTS_WITH_PARTS[name])
     else:
-        adds = person.simulation.tax_benefit_system.get_variable(name).adds
-        if not isinstance(adds, (list, tuple)):
-            return amount
-        parts = total(adds)
+        return amount
     return where(np.abs(parts - amount) < 0.05, np.round(parts, 2), amount)
 
 
@@ -194,9 +239,16 @@ class dependent_taxable_ss_magi(Variable):
 
     def formula(person, period, parameters):
         income, deductions = dependent_income_and_deductions(person, period, parameters)
+
+        def modified_agi(income):
+            adjusted_gross_income = income - add(person, period, deductions)
+            # IRC 86(b)(2)(B): tax-exempt interest is added back.
+            return adjusted_gross_income + person("tax_exempt_interest_income", period)
+
         # IRC 129(a)(2)(B) puts taxable dependent care benefits in gross
         # income, and IRC 86(b)(2)(A) does not set them aside.
-        income = income + dependent_line_1e(person, period, parameters)
-        adjusted_gross_income = income - add(person, period, deductions)
-        # IRC 86(b)(2)(B): tax-exempt interest is added back.
-        return adjusted_gross_income + person("tax_exempt_interest_income", period)
+        return where(
+            care_benefits_are_open(person, period, parameters),
+            modified_agi(income),
+            modified_agi(income + dependent_line_1e(person, period, parameters)),
+        )

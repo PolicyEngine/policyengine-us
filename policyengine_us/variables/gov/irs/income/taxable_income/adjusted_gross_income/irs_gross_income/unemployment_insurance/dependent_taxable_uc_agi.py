@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     dependent_income_and_deductions,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    care_benefits_are_open,
     dependent_line_1e,
 )
 
@@ -39,15 +40,24 @@ class dependent_taxable_uc_agi(Variable):
         # exclusions for the filer (gov.irs.ald.filer_amounts_recorded_on_
         # dependents), and IRC 221(c) denies a dependent the student loan
         # interest deduction.
-        income, deductions = dependent_income_and_deductions(
-            person, period, parameters, whole_cents=True
-        )
-        # The dependent's own taxable dependent care benefits are part of it.
-        income = income + dependent_line_1e(person, period, parameters)
-        # IRC 85(c)(2)(B): without regard to section 85, so without the
-        # compensation (worksheet line 2 leaves out Schedule 1, line 7).
-        income -= max_(0, person("total_unemployment_compensation", period))
-        # IRC 85(c)(2)(A): after section 86 (worksheet line 1 includes Form
-        # 1040, line 6b).
-        income += person("dependent_taxable_social_security", period)
-        return income - add(person, period, deductions)
+        def exclusion_agi(with_line_1e):
+            income, deductions = dependent_income_and_deductions(
+                person, period, parameters, whole_cents=with_line_1e
+            )
+            if with_line_1e:
+                # The dependent's own taxable dependent care benefits are part
+                # of it.
+                income = income + dependent_line_1e(person, period, parameters)
+            # IRC 85(c)(2)(B): without regard to section 85, so without the
+            # compensation (worksheet line 2 leaves out Schedule 1, line 7).
+            income -= max_(0, person("total_unemployment_compensation", period))
+            # IRC 85(c)(2)(A): after section 86 (worksheet line 1 includes Form
+            # 1040, line 6b).
+            income += person("dependent_taxable_social_security", period)
+            return income - add(person, period, deductions)
+
+        agi = exclusion_agi(with_line_1e=True)
+        is_open = care_benefits_are_open(person, period, parameters)
+        if is_open.any():
+            agi = where(is_open, exclusion_agi(with_line_1e=False), agi)
+        return agi
