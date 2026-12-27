@@ -14,9 +14,9 @@ class vt_ccfap_payment_above_bill(Variable):
     label = "Vermont CCFAP payment above the bill for the child's care"
     documentation = (
         "The part of the state's yearly payment to the child's provider that "
-        "exceeds the child's bill for child care. An after-school bill is "
-        "separate from it. The model has no input for which children share a "
-        "provider, so it treats each child as having a separate one. When the "
+        "exceeds the bill for regular care. From 2026, itemized charges and "
+        "payments are combined for children marked vt_ccfap_shares_upk_program "
+        "in the same SPM unit. Other children keep separate balances. When the "
         "household enters one bill for the SPM unit, only a child in reported "
         "free care has a payment above the bill, since one bill doesn't say what "
         "each other provider charged. Once the household enters a positive "
@@ -33,9 +33,27 @@ class vt_ccfap_payment_above_bill(Variable):
     )
 
     def formula(person, period, parameters):
-        payment = add(person, period, ["vt_ccfap_child_payment"])
-        bill = max_(add(person, period, ["vt_ccfap_child_bill"]), 0)
-        knows_bill = itemizes_childcare_charges(
-            person.spm_unit, period
-        ) | reports_childcare_charge(person, period)
-        return knows_bill * max_(payment - bill, 0)
+        return max_(payment_less_bill(person, period), 0)
+
+    def formula_2026(person, period, parameters):
+        balance = payment_less_bill(person, period)
+        excess = max_(balance, 0)
+        unit = person.spm_unit
+        shared = person("vt_ccfap_shares_upk_program", period) & unit.project(
+            itemizes_childcare_charges(unit, period)
+        )
+        # Page 2 pools tuition at one program. Scale down only the children's
+        # positive balances so each can still cover its own after-school bill.
+        program_excess = max_(unit.sum(shared * balance), 0)
+        separate_excess = unit.sum(shared * excess)
+        fraction = program_excess / where(separate_excess > 0, separate_excess, 1)
+        return where(shared, excess * unit.project(fraction), excess)
+
+
+def payment_less_bill(person, period):
+    payment = add(person, period, ["vt_ccfap_child_payment"])
+    bill = max_(add(person, period, ["vt_ccfap_child_bill"]), 0)
+    knows_bill = itemizes_childcare_charges(
+        person.spm_unit, period
+    ) | reports_childcare_charge(person, period)
+    return knows_bill * (payment - bill)
