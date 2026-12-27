@@ -218,25 +218,40 @@ def _receives_ssi_ssp(person, period):
     return add(person, period, ["ssi", "ca_state_supplement_person"]) > 0
 
 
-def _less_support(person, month, allocations, total, support, is_child, best_reading):
+def _less_support(
+    person,
+    month,
+    allocations,
+    total,
+    support,
+    is_child,
+    best_reading,
+    of_parents=False,
+):
     """Take the support that the children get off the sum of their allocations.
 
     MC 338, section II, lines 3 and 4. The entry of an adult who receives it
     doesn't say for which child. At best it is for the other child with the
     smallest allocation, or for one whose allocation isn't in the sum. At worst
     it lowers the allocations of all.
+
+    The children of a couple are those on their returns. The parents of a worker
+    under 18 can be unmarried, so there it can be for any other child at home.
     """
     limit = total
     if best_reading:
+        group = person.household if of_parents else person.tax_unit
         has_none = is_child & (allocations <= 0)
-        smallest = person.tax_unit.min(where(allocations > 0, allocations, np.inf))
-        others = _total_on_spouses_other_return(person, month, is_child)
-        others_allocations = _total_on_spouses_other_return(person, month, allocations)
-        can_be_for_another = (
-            (person.tax_unit.sum(has_none) - has_none > 0)
-            | ((others > 0) & (person.tax_unit.sum(is_child) + others > 1))
-            | (person.tax_unit.sum(allocations) + others_allocations > total + 0.01)
-        )
+        smallest = group.min(where(allocations > 0, allocations, np.inf))
+        in_group = group.sum(allocations)
+        can_be_for_another = group.sum(has_none) - has_none > 0
+        if not of_parents:
+            others = _total_on_spouses_other_return(person, month, is_child)
+            can_be_for_another |= (others > 0) & (group.sum(is_child) + others > 1)
+            in_group = in_group + _total_on_spouses_other_return(
+                person, month, allocations
+            )
+        can_be_for_another |= in_group > total + 0.01
         limit = where(can_be_for_another, 0, min_(total, smallest))
     return total - min_(support, limit)
 
@@ -310,10 +325,10 @@ def _ineligible_spouse_income(
 
 
 def _parents_at_home(person, period, child):
-    """Return the parents of each worker under 18, one row for each worker.
+    """Return the parents of each of these children, one row for each child.
 
     They are those who live with the child, and their spouses, whatever tax
-    units they file in. The last item is the number of workers under 18 who
+    units they file in. The last item is the number of these children who
     share the parents: "If more than one child is applying, the allocation is
     prorated between the children" (MC 338 B, line 17).
     """
@@ -355,7 +370,7 @@ def _income_from_parents(
     are repeated here.
 
     Child support that a parent receives is the child's own income. If there
-    are other children at home, at best it is for one of them.
+    are other children at home, on any tax return, at best it is for one of them.
     """
     own, safe_parents, counts, children = parents_at_home
 
@@ -377,11 +392,12 @@ def _income_from_parents(
             parents_support / MONTHS_IN_YEAR,
             is_child,
             best_reading,
+            of_parents=True,
         )
     allocations = np.round(allocations, 2)[own]
     if best_reading:
         parents_support = where(
-            person.tax_unit.sum(is_child) - is_child > 0, 0, parents_support
+            person.household.sum(is_child) - is_child > 0, 0, parents_support
         )
     parents_unearned = total(unearned)
     countable_income = _apply_ssi_exclusions(
@@ -433,11 +449,19 @@ def _property_is_open(person, period, parameters, child, parents_at_home):
     return person("ca_wdp_asset_eligible", period) & (counted > limit)
 
 
-def _is_anyone_in_family(person, period, condition):
-    """Whether it holds for anyone in the tax unit, or in the spouse's."""
-    return person.tax_unit.any(condition) | (
+def _is_anyone_in_family(person, period, condition, is_child):
+    """Whether it holds for anyone in the tax unit, or in the spouse's.
+
+    A child at home joins the tax units of both parents, married or not.
+    """
+    holds = person.tax_unit.any(condition) | (
         _total_on_spouses_other_return(person, period, condition) > 0
     )
+    own, parents, counts, _ = _parents_at_home(person, period, is_child)
+    family = np.column_stack((own, where(counts, parents, own[:, None])))
+    in_family = np.zeros(person.count, dtype=bool)
+    in_family[family[holds[family].any(axis=1)]] = True
+    return holds | person.tax_unit.any(in_family)
 
 
 def _spousal_deeming_applies(person, period, parameters, spouse_income):
@@ -717,11 +741,12 @@ def ca_wdp_income_tests(person, period, parameters):
     Some entries leave open whose income an amount is, whose child someone is,
     whether a worker under 18 is in school or whether a benefit is for a
     disability. Then the tests run with the reading that is best for the worker
-    and with the one that is worst. If the two disagree, the earlier results
-    stand. They also stand if the property is above the limit of worksheet
-    MC 338 C and within this model's limit. If one applicant's answer is open,
-    the earlier results stand for the whole family. Otherwise, a family could
-    lose a member's earlier result without getting the lawful one of another.
+    and with the one that is worst. If the two disagree, or if a reading in
+    between can have another answer, the earlier results stand. They also stand
+    if the property is above the limit of worksheet MC 338 C and within this
+    model's limit. If one applicant's answer is open, the earlier results stand
+    for the whole family. Otherwise, a family could lose a member's earlier
+    result without getting the lawful one of another.
     """
     p = parameters(period).gov
     sources = p.ssa.ssi.income.sources
@@ -836,10 +861,12 @@ def ca_wdp_income_tests(person, period, parameters):
             person, period, parameters, child, parents_at_home
         )
 
-    def income_tests(best_reading, from_parents):
+    def income_tests(best_reading, from_parents, own_benefits_count):
         """Test the worker's own application and the couple's.
 
-        Also return whether the spouse's income counts in the worker's own.
+        own_benefits_count says whether the benefits that may be for a
+        disability count as the income of the people who apply. Also return
+        whether the spouse's income counts in the worker's own application.
         """
         spouse_unearned, spouse_earned = _ineligible_spouse_income(
             person,
@@ -860,7 +887,7 @@ def ca_wdp_income_tests(person, period, parameters):
             max_(0, earned - np.round(excluded, 2)) - impairment_expenses
         )
         own = own_unearned + from_parents
-        if best_reading:
+        if not own_benefits_count:
             own = max_(0, own - possible_disability_income)
 
         def is_income_below(own_earned, limits, in_whole_dollars=False):
@@ -901,10 +928,15 @@ def ca_wdp_income_tests(person, period, parameters):
 
         Also return who passes for sure and who may pass.
         """
-        *worst, counts_at_worst = income_tests(False, from_parents_at_worst)
-        *best, counts_at_best = income_tests(True, from_parents_at_best)
+        *worst, counts_at_worst = income_tests(False, from_parents_at_worst, True)
+        *best, counts_at_best = income_tests(True, from_parents_at_best, False)
         passes_at_worst, passes_at_best = worst[0] & worst[1], best[0] & best[1]
         passes_at_both = passes_at_worst & passes_at_best
+        # If the spouse's income counts at worst only, so does the limit for two.
+        # Then own benefits also have to pass with the limit for one.
+        if (counts_at_worst != counts_at_best).any():
+            *between, _ = income_tests(True, from_parents_at_best, True)
+            passes_at_both &= between[0] & between[1]
         # If the spouse's income counts at worst only, a number of children in
         # between can bring the limit for two with less of that income.
         may_pass = (
@@ -913,7 +945,7 @@ def ca_wdp_income_tests(person, period, parameters):
         is_open = (may_pass & ~passes_at_both) | property_is_open
         results = worst
         if is_open.any():
-            is_open |= _is_anyone_in_family(person, period, applies & is_open)
+            is_open |= _is_anyone_in_family(person, period, applies & is_open, is_child)
             earlier = _earlier_income_tests(person, period, parameters)
             results = [where(is_open, was, now) for was, now in zip(earlier, worst)]
         return (

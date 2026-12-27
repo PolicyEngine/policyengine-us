@@ -28,7 +28,8 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
         "person's own income instead. The same holds if the property is above "
         "the limit of worksheet MC 338 C for one person or two and within the "
         "limit of ca_wdp_asset_eligible. An open answer of one applicant counts "
-        "for the whole tax unit, and for a spouse in another one."
+        "for the whole tax unit, and for a spouse or a child's parent in another "
+        "one."
     )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
