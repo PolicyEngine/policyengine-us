@@ -435,3 +435,108 @@
     # Only the part due to the employer's payments is gross income
     # (IRC 105(a)): 6,000 - 1,500 = 4,500.
     dependent_gross_income: [0, 4_500]
+
+- name: Dependent parent's qualified Medicaid waiver payments are not gross income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      parent:
+        age: 70
+        is_disabled: true
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 6_000
+        qualified_medicaid_waiver_payments: 6_000
+    tax_units:
+      tax_unit:
+        members: [head, parent]
+    households:
+      household:
+        members: [head, parent]
+        state_code: NY
+  output:
+    # All of the parent's wages are excluded (IRS Notice 2014-7), so the
+    # parent meets the IRC 152(d)(1)(B) gross income test.
+    dependent_gross_income: [0, 0]
+    is_qualifying_relative_dependent: [false, true]
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_exemptions: 1_000
+
+- name: Only the Medicaid waiver part of a dependent's wages is left out of gross income.
+  period: 2024
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      dependent:
+        age: 30
+        is_tax_unit_dependent: true
+        employment_income: 8_000
+        qualified_medicaid_waiver_payments: 5_000
+        taxable_interest_income: 500
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+    households:
+      household:
+        members: [head, dependent]
+  output:
+    # 8,000 wages - 5,000 excluded + 500 interest = 3,500.
+    dependent_gross_income: [0, 3_500]
+
+- name: Medicaid waiver payments above a dependent's wages do not reduce other income.
+  period: 2024
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      dependent:
+        age: 30
+        is_tax_unit_dependent: true
+        employment_income: 2_000
+        qualified_medicaid_waiver_payments: 5_000
+        taxable_interest_income: 500
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+    households:
+      household:
+        members: [head, dependent]
+  output:
+    # The exclusion is limited to the 2,000 of wages, leaving 500 interest.
+    dependent_gross_income: [0, 500]
+
+- name: Medicaid waiver payments do not make a dependent's Social Security taxable.
+  period: 2024
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        social_security_retirement: 24_000
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+    tax_units:
+      tax_unit:
+        members: [head, parent]
+    households:
+      household:
+        members: [head, parent]
+  output:
+    # Modified AGI is 0 once the waiver pay is excluded, so provisional
+    # income = 0.5 * 24,000 = 12,000, below the 25,000 base amount.
+    dependent_taxable_ss_magi: [0, 0]
+    dependent_gross_income: [0, 0]

@@ -12,13 +12,11 @@ def dependent_magi_taxable_social_security(person, period, parameters):
 
     # The qualifying-relative calculation cannot read taxable care benefits
     # because their exclusion depends on filing status. For Form 8962 we
-    # can include line 1e and exclude Schedule 1 line 8s before applying
-    # Pub. 915 Worksheet 1 to the dependent's own income.
+    # can include line 1e before applying Pub. 915 Worksheet 1 to the
+    # dependent's own income.
     adjustment = person.filled_array(0.0)
     if "taxable_dependent_care_benefits" in sources:
         adjustment += person("taxable_dependent_care_benefits", period)
-    if "irs_employment_income" in sources:
-        adjustment -= person("excluded_medicaid_waiver_payments", period)
     taxable = person("dependent_taxable_social_security", period)
     if adjustment.any():
         modified_agi = person("dependent_taxable_ss_magi", period) + adjustment

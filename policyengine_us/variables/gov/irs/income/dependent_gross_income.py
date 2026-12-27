@@ -46,6 +46,11 @@ def dependent_positive_income(person, period, parameters):
 
     if "capital_gains" in sources:
         gross_income += gross_capital_gains(person, period)
+    # Live-in Medicaid waiver pay stays in employment income but is excluded
+    # as difficulty of care payments (IRS Notice 2014-7, IRC 131). The
+    # exclusion is already limited to the wages counted above.
+    if "irs_employment_income" in sources:
+        gross_income -= person("excluded_medicaid_waiver_payments", period)
     return gross_income
 
 
@@ -58,13 +63,16 @@ class dependent_gross_income(Variable):
     The dependent's gross income for the qualifying relative income test
     under IRC 152(d)(1)(B). Both this test and the Medicaid filing test
     count capital gains before losses and only the Social Security taxable
-    under IRC 86 on the dependent's own return.
+    under IRC 86 on the dependent's own return. Qualified Medicaid waiver
+    payments are excluded from gross income (IRS Notice 2014-7).
     """
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/61",
         "https://www.law.cornell.edu/uscode/text/26/86",
+        "https://www.law.cornell.edu/uscode/text/26/131",
         "https://www.law.cornell.edu/uscode/text/26/152#d_1_B",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         # Treas. Reg. 1.61-6(a): gain realized on the sale or exchange of
         # property is included in gross income.
         "https://www.law.cornell.edu/cfr/text/26/1.61-6",
