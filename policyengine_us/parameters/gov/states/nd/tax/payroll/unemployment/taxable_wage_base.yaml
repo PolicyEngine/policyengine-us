@@ -15,6 +15,7 @@ values:
   2024-01-01: 43_800
   2025-01-01: 45_100
   2026-01-01: 46_600
+  2027-01-01: 47_800
 
 metadata:
   period: year
@@ -43,3 +44,5 @@ metadata:
       href: https://www.jobsnd.com/sites/www/files/documents/jsnd-documents/uitaxrateschedules2025.pdf
     - title: Job Service North Dakota, 2026 UI Tax Rate Schedules
       href: https://www.jobsnd.com/sites/www/files/documents/jsnd-documents/uitaxrateschedules2026.pdf
+    - title: Job Service North Dakota, 2027 Unemployment Insurance Tax Rate Schedules
+      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/UI/V3A_2027%20Experience%20Rate%20Schedule.pdf#page=1

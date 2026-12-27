@@ -43,6 +43,7 @@ from policyengine_us.variables.gov.simulation.labor_supply_response.substitution
 
 class FakePopulation:
     def __init__(self, net_income, mtr, capital_gains_mtr):
+        self._holders = {}
         self.net_income = net_income
         self.mtr = mtr
         self.capital_gains_mtr = capital_gains_mtr
@@ -70,6 +71,9 @@ class FakeTaxBenefitSystem:
 
 
 class FakeBranch:
+    # Read when the branch is emptied.
+    _open_frames = None
+
     def __init__(self, population=None, child_branches=None):
         self.tax_benefit_system = FakeTaxBenefitSystem()
         self.populations = {"person": population} if population is not None else {}
@@ -179,6 +183,9 @@ def test_behavioral_response_measurements_use_one_neutralized_pass(monkeypatch):
             capital_gains_mtr=np.array([0.15, 0.2]),
         )
     )
+    # Emptying the branches drops their references to these.
+    reform_system = reform_measurement.tax_benefit_system
+    baseline_system = baseline_measurement.tax_benefit_system
     simulation = FakeSimulation(reform_measurement, baseline_measurement)
     person = FakePerson(simulation)
     # The baseline branch's construction needs a real simulation; it is
@@ -207,17 +214,17 @@ def test_behavioral_response_measurements_use_one_neutralized_pass(monkeypatch):
         (BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, False),
     ]
     assert built_from == [simulation]
-    for branch in (reform_measurement, baseline_measurement):
-        assert branch.tax_benefit_system.neutralized_variables == list(
+    for branch, system in (
+        (reform_measurement, reform_system),
+        (baseline_measurement, baseline_system),
+    ):
+        assert system.neutralized_variables == list(
             NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES
         )
         assert [call[0] for call in branch.input_calls] == list(
             BEHAVIORAL_RESPONSE_INPUT_VARIABLES
         )
-    assert (
-        baseline_measurement.tax_benefit_system.parameters.simulation
-        is reform_measurement.tax_benefit_system.parameters.simulation
-    )
+    assert baseline_system.parameters.simulation is reform_system.parameters.simulation
 
     assert simulation.macro_cache_read is False
     assert simulation.macro_cache_write is False

@@ -102,16 +102,15 @@ class nm_liheap(Variable):
         # once. A member receiving disability-based income (Social Security
         # disability benefits, employment disability benefits, or SSI paid on
         # the basis of blindness or disability, not age) qualifies, and
-        # is_disabled stands in for a doctor's statement. SSI is
-        # MONTH-defined, so add() sums it over the year.
+        # is_disabled stands in for a doctor's statement. Applications are open
+        # all year and the application month is not an input, so SSI in any month
+        # counts.
         person = spm_unit.members
         age = person("age", period)
         counted = person("is_citizen_or_legal_immigrant", period)
         young_child = spm_unit.any(counted & (age < p.payment.young_child_max_age + 1))
         elderly = spm_unit.any(counted & (age >= p.payment.elderly_age))
-        ssi_recipient = (add(person, period, ["ssi"]) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
-        )
+        ssi_recipient = any_month(person, period, ["ssi", "receives_ssi"])
         ssi_disability = ssi_recipient & (
             person("is_blind", period) | person("is_ssi_disabled", period)
         )

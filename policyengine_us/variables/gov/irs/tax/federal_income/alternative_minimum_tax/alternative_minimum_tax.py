@@ -8,6 +8,10 @@ class alternative_minimum_tax(Variable):
     label = "Alternative Minimum Tax"
     unit = USD
     documentation = "Alternative Minimum Tax (AMT) liability"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/55#c_1",
+        "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf#page=1",
+    )
 
     def formula(tax_unit, period, parameters):
         # Line 7 consists of 3 parts:
@@ -53,13 +57,20 @@ class alternative_minimum_tax(Variable):
         foreign_tax_credit = tax_unit("foreign_tax_credit_potential", period)
         # Line 9
         reduced_tax = total_amt_tax - foreign_tax_credit
-        # Line 10: Form 1040 line 16 less any tax from Form 4972, less the
-        # foreign tax credit. Line 16 is the regular tax including the
-        # capital gains tax, the same amount income_tax_before_credits adds.
+        # Line 10: Form 1040 line 16 less any tax from Form 4972, plus the
+        # repayment of excess advance premium tax credit, less the foreign
+        # tax credit. Line 16 is the regular tax including the capital gains
+        # tax, the same amount income_tax_before_credits adds. The repayment
+        # is part of the regular tax liability in 26 U.S.C. 26(b), which
+        # 26 U.S.C. 55(c)(1) compares with the tentative minimum tax.
         regular_tax_before_credits = tax_unit("regular_tax_before_credits", period)
+        ptc_repayment = tax_unit("excess_advance_ptc_repayment", period)
         lump_sum_distributions = tax_unit("form_4972_lumpsum_distributions", period)
         reduced_tax_before_credits = max_(
             0,
-            regular_tax_before_credits - foreign_tax_credit - lump_sum_distributions,
+            regular_tax_before_credits
+            + ptc_repayment
+            - foreign_tax_credit
+            - lump_sum_distributions,
         )
         return max_(0, reduced_tax - reduced_tax_before_credits)

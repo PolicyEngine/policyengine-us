@@ -308,3 +308,19 @@
   output:
     # The FY26 matrix has no Prince George's County table. Gas, Level 1: $550.
     md_meap: 550
+
+# When one household supplies county_str, Core gives the others a blank name. A
+# household with a FIPS code keeps its own county, as it does alone.
+- name: Case 18, counties from a name, a FIPS code and nothing in one run.
+  period: 2027
+  input:
+    state_code: [MD, MD, MD, MD]
+    county_str: [MONTGOMERY_COUNTY_MD, "", "", ""]
+    county_fips: ["", "24023", "24033", ""]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    md_meap_eligible: [true, true, true, true]
+    md_meap_level: [2, 2, 2, 2]
+  output:
+    # FY27 matrix, Gas row, Level 2: $665. Garrett (24023): 665 x 1.1 = 731.50,
+    # rounded half up to $732. Prince George's (24033): 665 + 72 = $737.
+    md_meap: [665, 732, 737, 665]

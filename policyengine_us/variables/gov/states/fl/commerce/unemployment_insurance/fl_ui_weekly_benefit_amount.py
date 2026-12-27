@@ -7,7 +7,13 @@ class fl_ui_weekly_benefit_amount(Variable):
     label = "Florida UI weekly benefit amount"
     unit = USD
     definition_period = YEAR
-    defined_for = "fl_ui_monetarily_eligible"
+    documentation = """
+    One twenty-sixth of high-quarter wages, rounded down to a whole dollar and
+    kept within statutory limits, for a claimant who meets the base-period
+    wage tests. It stays positive for one who fails only the § 443.091(2)
+    requalifying test, which multiplies it; fl_ui is then zero.
+    """
+    defined_for = "fl_ui_meets_base_period_test"
     reference = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.111.html"
 
     def formula_2026_01_01(person, period, parameters):

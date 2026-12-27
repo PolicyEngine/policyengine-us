@@ -59,3 +59,21 @@
     tax_unit_is_required_to_file: false
     eligible_for_refundable_credits: false
     tax_unit_is_filer: true
+
+- name: Low self-employment income - required to file under section 6017
+  period: 2025
+  input:
+    people:
+      person:
+        age: 40
+        self_employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+  output:
+    # Net earnings: $5,000 x 0.9235 = $4,617.50, over $400 (26 U.S.C. 6017).
+    # Gross income of $5,000 is under the $15,750 standard deduction.
+    tax_unit_is_required_to_file: true
+    tax_unit_is_filer: true

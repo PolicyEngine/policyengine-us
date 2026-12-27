@@ -80,13 +80,15 @@
     household_benefits: 3_234.8
 
 - name: Case 5, flag on includes forced Maryland Premium Assistance value.
-  # md_premium_assistance is registered in the household_health_benefits list
+  # assigned_md_premium_assistance is in the household_health_benefits list
   # (the second registration that feeds net income when the flag is on), so a
   # forced $850 subsidy flows through to the household total. Other health
-  # components are zeroed so the total equals the MD subsidy.
+  # components are zeroed so the total equals the MD subsidy. The assigned
+  # amount is defined for Maryland, and take-up defaults to true.
   period: 2026
   absolute_error_margin: 0.01
   input:
+    state_code: MD
     gov.simulation.include_health_benefits_in_net_income: true
     medicaid_cost: 0
     msp_cost: 0
@@ -317,7 +319,7 @@
     household_benefits: 0
 
 - name: Case 13, Covered Connecticut flows into household health benefits.
-  # ct_covered_connecticut is registered in the household_health_benefits list,
+  # assigned_ct_covered_connecticut is registered in the household_health_benefits list,
   # so with the flag on a forced $6,000 residual-premium payment aggregates into
   # household_health_benefits / household_benefits / net income. Every other
   # health component is zeroed so the total equals the Connecticut subsidy.
@@ -335,7 +337,7 @@
     household_benefits: 6_000
 
 - name: Case 14, ConnectorCare flows into household health benefits.
-  # ma_connector_care is registered in the household_health_benefits list, so a
+  # assigned_ma_connector_care is registered in the household_health_benefits list, so a
   # forced $4,200 subsidy aggregates into household_health_benefits and thus
   # household_benefits / net income.
   period: 2026
@@ -352,7 +354,7 @@
     household_benefits: 4_200
 
 - name: Case 15, NJ Health Plan Savings flows into household health benefits.
-  # nj_njhps is registered in the household_health_benefits list, so a forced
+  # assigned_nj_njhps is registered in the household_health_benefits list, so a forced
   # $1,200 per-member-per-month subsidy total aggregates into
   # household_health_benefits and thus household_benefits / net income.
   period: 2026
@@ -369,7 +371,7 @@
     household_benefits: 1_200
 
 - name: Case 16, Vermont Premium Assistance flows into household health benefits.
-  # vt_premium_assistance is registered in the household_health_benefits list,
+  # assigned_vt_premium_assistance is registered in the household_health_benefits list,
   # so a forced $700 subsidy aggregates into household_health_benefits and thus
   # household_benefits / net income.
   period: 2026
@@ -386,7 +388,7 @@
     household_benefits: 700
 
 - name: Case 17, Cascade Care Savings flows into household health benefits.
-  # wa_cascade_care_savings is registered in the household_health_benefits list,
+  # assigned_wa_cascade_care_savings is registered in the household_health_benefits list,
   # so a forced $660 subsidy (12 x $55 for one Group 1 member) aggregates into
   # household_health_benefits and thus household_benefits / net income.
   period: 2026
@@ -515,5 +517,101 @@
     snap: 0
   output:
     assigned_ri_rimap: 0
+    household_health_benefits: 0
+    household_benefits: 0
+
+- name: Case 22, take-up false keeps Covered Connecticut out of net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    gov.simulation.include_health_benefits_in_net_income: true
+    assigned_aca_ptc: 0
+    medicaid_cost: 0
+    ct_covered_connecticut: 6_000
+    takes_up_aca_if_eligible: false
+    snap: 0
+  output:
+    assigned_ct_covered_connecticut: 0
+    household_health_benefits: 0
+    household_benefits: 0
+
+- name: Case 23, take-up false keeps ConnectorCare out of net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    gov.simulation.include_health_benefits_in_net_income: true
+    assigned_aca_ptc: 0
+    medicaid_cost: 0
+    ma_connector_care: 4_200
+    takes_up_aca_if_eligible: false
+    snap: 0
+  output:
+    assigned_ma_connector_care: 0
+    household_health_benefits: 0
+    household_benefits: 0
+
+- name: Case 24, take-up false keeps Maryland Premium Assistance out of net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    gov.simulation.include_health_benefits_in_net_income: true
+    assigned_aca_ptc: 0
+    medicaid_cost: 0
+    md_premium_assistance: 850
+    takes_up_aca_if_eligible: false
+    snap: 0
+  output:
+    assigned_md_premium_assistance: 0
+    household_health_benefits: 0
+    household_benefits: 0
+
+- name: Case 25, take-up false keeps NJ Health Plan Savings out of net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    gov.simulation.include_health_benefits_in_net_income: true
+    assigned_aca_ptc: 0
+    medicaid_cost: 0
+    nj_njhps: 1_200
+    takes_up_aca_if_eligible: false
+    snap: 0
+  output:
+    assigned_nj_njhps: 0
+    household_health_benefits: 0
+    household_benefits: 0
+
+- name: Case 26, take-up false keeps Vermont Premium Assistance out of net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    gov.simulation.include_health_benefits_in_net_income: true
+    assigned_aca_ptc: 0
+    medicaid_cost: 0
+    vt_premium_assistance: 700
+    takes_up_aca_if_eligible: false
+    snap: 0
+  output:
+    assigned_vt_premium_assistance: 0
+    household_health_benefits: 0
+    household_benefits: 0
+
+- name: Case 27, take-up false keeps Cascade Care Savings out of net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    gov.simulation.include_health_benefits_in_net_income: true
+    assigned_aca_ptc: 0
+    medicaid_cost: 0
+    wa_cascade_care_savings: 660
+    takes_up_aca_if_eligible: false
+    snap: 0
+  output:
+    assigned_wa_cascade_care_savings: 0
     household_health_benefits: 0
     household_benefits: 0

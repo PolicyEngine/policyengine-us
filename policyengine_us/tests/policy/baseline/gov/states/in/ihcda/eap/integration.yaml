@@ -293,3 +293,72 @@
     in_eap_income: [22_880, 22_880, 22_880, 22_880]
     in_eap_eligible: [true, true, true, true]
     in_eap: [100, 100, 0, 0]
+
+# The PY2027 Intake and Operations Program Manual drops the PY2026 text that counted
+# an unborn child in household size (Section 3.2) and as a vulnerable member (Section
+# 3.4). Section 11.4 of the FY2027 state plan confirms the removal:
+# https://liheapch.acf.gov/docs/2027/state-plans/IN_Plan_2027.pdf#page=28
+- name: Case 10, PY2027 pregnancy adds neither a household member nor vulnerability points.
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    ssi: 0
+    social_security: 0
+    receives_ssi: false
+    receives_medicaid: false
+    rent: 0
+    current_pregnancies: 1
+    employment_income: 0
+    heating_type: PROPANE
+    bottled_gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_household_size: 1
+    # 9 income points + 3 single-family + 6 bulk fuel = 18 points x $25 = $450,
+    # plus the $125 electric payment = $575. PY2026 pays the same household $625
+    # (Case 1).
+    in_eap: 575
+- name: Case 11, PY2026 pregnant applicant qualifies under the two-person income limit.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    ssi: 0
+    social_security: 0
+    receives_ssi: false
+    receives_medicaid: false
+    rent: 0
+    current_pregnancies: 1
+    employment_income: 36_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_household_size: 2
+    # The 60% SMI limits are $33,556 for one person and $43,882 for two.
+    in_eap_eligible: true
+    # $36,000 is above 45% of SMI for two people ($32,911): 2 income points + 3
+    # single-family + 1 natural gas + 2 vulnerable = 8 points x $25 = $200, plus
+    # the $50 electric payment = $250.
+    in_eap: 250
+- name: Case 12, PY2027 pregnant applicant is held to the one-person income limit.
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    ssi: 0
+    social_security: 0
+    receives_ssi: false
+    receives_medicaid: false
+    rent: 0
+    current_pregnancies: 1
+    employment_income: 36_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_household_size: 1
+    # The 60% SMI limits are $34,635 for one person and $45,292 for two.
+    in_eap_eligible: false
+    in_eap: 0

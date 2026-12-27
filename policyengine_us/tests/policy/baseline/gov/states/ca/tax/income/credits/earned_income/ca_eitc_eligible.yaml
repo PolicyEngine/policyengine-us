@@ -450,3 +450,254 @@
         state_code: CA
   output:
     ca_eitc_eligible: true
+
+# Through 2019, CalEITC follows the federal rule that a filer needs a social
+# security number valid for the EITC: "Do you, and your spouse/RDP if filing a
+# joint return, have a social security number (SSN) that allows you to work and
+# is valid for EITC purposes?" (2019 FTB 3514 instructions, Step 1). R&TC
+# 17052(p) accepts an ITIN from 2020. The young child tax credit follows CalEITC.
+- name: 2019 filer with only an ITIN gets no CalEITC for a child with a green card
+  absolute_error_margin: 0.01
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      child:
+        age: 4
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+
+- name: 2019 green card holder gets CalEITC for a child with a green card
+  absolute_error_margin: 0.01
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 4
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: true
+    # R&TC 17052(a)(2) and (b)(1): $2,000 x 34% for one child x 85% = $578.
+    ca_eitc: 578
+    # R&TC 17052.1: $1,000 for a filer with CalEITC and a child under 6.
+    ca_yctc: 1_000
+
+- name: 2020 filer with only an ITIN gets CalEITC for a child with a green card
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      child:
+        age: 4
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: true
+    # $2,000 x 34% x 85% = $578.
+    ca_eitc: 578
+    ca_yctc: 1_000
+
+- name: 2020 filer with neither a social security number nor an ITIN gets no CalEITC
+  # R&TC 17052(p) takes an ITIN or a social security number from 2020. A filer
+  # still needs one of them.
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_tin: false
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+
+- name: 2020 filer with no social security number but an ITIN gets CalEITC
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: true
+    # $2,000 x 34% x 85% = $578.
+    ca_eitc: 578
+    ca_yctc: 1_000
+
+- name: 2020 joint filers get no CalEITC when one spouse has neither number
+  # The federal rule that R&TC 17052(p) changes asks both spouses for a number.
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        is_tax_unit_head: true
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+        ssn_card_type: NONE
+        has_tin: false
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+
+- name: 2020 joint filers get CalEITC when one spouse has only an ITIN
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        is_tax_unit_head: true
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: true
+    # $2,000 x 34% x 85% = $578.
+    ca_eitc: 578
+    ca_yctc: 1_000
+
+- name: 2020 filer entered with has_itin false gets no CalEITC when the child is entered with has_tin
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_itin: false
+      child:
+        age: 4
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+
+- name: 2020 child entered with has_itin false doesn't count when the parent is entered with has_tin
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+        has_itin: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 0
+    ca_yctc: 0

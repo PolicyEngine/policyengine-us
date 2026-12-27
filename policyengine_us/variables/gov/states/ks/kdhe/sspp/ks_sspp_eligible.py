@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
+    supplement_medicaid_enrolled,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -24,14 +27,11 @@ class ks_sspp_eligible(Variable):
         in_medical_facility = (
             federal_la == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )
-        on_medicaid = person(
-            "medicaid_enrolled_for_ssi_state_supplement", period.this_year
-        )
         age = person("age", period.this_year)
-        return (
+        candidate = (
             receives_ssi
             & in_medical_facility
-            & on_medicaid
             & (age >= p.states.ks.kdhe.sspp.eligibility.age_threshold)
             & (ssi <= p.ssa.ssi.amount.medical_facility)
         )
+        return supplement_medicaid_enrolled(person, period, candidate, "KS")

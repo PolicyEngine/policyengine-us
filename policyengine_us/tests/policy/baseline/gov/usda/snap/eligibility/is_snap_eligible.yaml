@@ -854,8 +854,8 @@
 
 - name: Case 25, Arkansas family of three with 4_000 in assets is eligible through BBCE.
   # Arkansas BBCE raises the resource limit to $5,500 (SNAP Certification
-  # Manual 1919 and Appendix AA, effective April 4, 2025) and keeps the
-  # income tests.
+  # Manual 1919 and Appendix AA, from April 2025) and confers categorical
+  # eligibility at 130% of the poverty level gross.
   period: 2026-01
   absolute_error_margin: 0.1
   input:

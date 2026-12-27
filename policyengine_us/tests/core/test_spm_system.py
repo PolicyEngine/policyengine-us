@@ -224,9 +224,9 @@ def test_ordinary_simulation_shares_default_policy_state():
         for name, variable in policy.variables.items()
         if variable is not system.variables[name]
     }
-    # Only the structural reform re-applied at this simulation's start instant
-    # rebinds a name, and it rebinds in the private registry.
-    assert len(rebound) < 10, sorted(rebound)
+    # An ordinary baseline simulation applies no structural reform and rebinds
+    # no variables in its private registry.
+    assert not rebound, sorted(rebound)
 
     # Nothing reached the shared instance.
     assert {name: id(value) for name, value in system.variables.items()} == (

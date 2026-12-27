@@ -16,7 +16,9 @@ class irs_gross_income(Variable):
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.irs.gross_income.sources
-        total = 0
+        # Add in 64 bits. Each addition in 32 bits can round by a fraction of a
+        # cent, and gross income is compared with filing levels to the cent.
+        total = np.zeros(person.count, dtype=np.float64)
         not_dependent = ~person("is_tax_unit_dependent", period)
         for source in sources:
             # Add positive values only - losses are deducted later.

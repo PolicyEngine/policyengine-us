@@ -1,19 +1,41 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
+    listed_amounts,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_childcare_bill,
 )
 
+# What subsidy programs take off a family's child care bills: their payments,
+# and the charges their rules bar providers from collecting, which never reach
+# the family.
+SUBSIDIES_AND_WRITE_OFFS = (
+    "child_care_subsidies",
+    "child_care_charges_providers_absorb",
+)
+
+# The part of each program's payment that covers after-school care. Colorado's
+# is the only state program that adds after_school_expenses to the charges it
+# pays. Vermont's reads them only to see which children share a bill.
+AFTER_SCHOOL_SUBSIDIES = {"co_child_care_subsidies": "co_ccap_after_school_subsidy"}
+
 
 def reported_childcare_expenses(spm_unit, period):
-    """Adjust reported payments by the reform's change in subsidies."""
+    """Adjust reported payments by the reform's change in what subsidy
+    programs take off the bill. A lower county rate can cut a payment
+    without raising the family's share, because the provider absorbs the
+    difference."""
     reported = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
     simulation = spm_unit.simulation
     if not simulation.compares_with_current_law:
         return reported
-    # A supplied value was checked against this simulation's IDs when it was
-    # supplied; otherwise current law's value comes from the current-law copy.
-    if simulation.supplied_current_law_value("child_care_subsidies", period) is None:
+    # Supplied values were checked against this simulation's IDs when they were
+    # supplied; otherwise current law's values come from the current-law copy.
+    if any(
+        simulation.supplied_current_law_value(name, period) is None
+        for name in SUBSIDIES_AND_WRITE_OFFS
+    ):
         current_law_spm_unit = simulation.current_law_simulation().populations[
             "spm_unit"
         ]
@@ -27,10 +49,10 @@ def reported_childcare_expenses(spm_unit, period):
             raise ValueError(
                 "The reform and baseline SPM-unit populations do not match."
             )
-    subsidy_change = spm_unit("child_care_subsidies", period) - spm_unit.current_law(
-        "child_care_subsidies", period
-    )
-    return reported - subsidy_change
+    change = 0
+    for name in SUBSIDIES_AND_WRITE_OFFS:
+        change += spm_unit(name, period) - spm_unit.current_law(name, period)
+    return reported - change
 
 
 class childcare_expenses(Variable):
@@ -38,15 +60,31 @@ class childcare_expenses(Variable):
     entity = SPMUnit
     label = "Child care expenses"
     definition_period = YEAR
+    documentation = (
+        "What the family pays for child care after subsidies, as deductions in "
+        "other programs read it. It leaves out an SPM unit's bill that goes to "
+        "18-year-olds because no one in the unit is under 18, except in Texas, "
+        "where it includes the whole bill."
+    )
     unit = USD
 
     def formula(spm_unit, period, parameters):
         # On its sample invoices in a January 13, 2026 memo on prekindergarten
         # and CCFAP tuition (PDF pages 1 and 6), Vermont's Child Development
         # Division takes the state's payment off tuition.
-        bill = get_childcare_bill(spm_unit, period)
+        bill = get_childcare_bill(spm_unit, period, minors_only=True)
         subsidies = spm_unit("child_care_subsidies", period)
-        return max_(bill - subsidies, 0)
+        # What one provider collects above its bill pays none of another's.
+        above_bills = spm_unit("child_care_subsidies_above_provider_bills", period)
+        paid = subsidies - above_bills
+        # The bill leaves out after-school care, so neither a payment for that
+        # care nor the after-school charges a provider absorbs come off it.
+        after_school = listed_amounts(
+            spm_unit, period, parameters, AFTER_SCHOOL_SUBSIDIES
+        )
+        paid = paid - min_(after_school, max_(paid, 0))
+        absorbed = spm_unit("regular_child_care_charges_providers_absorb", period)
+        return max_(bill - paid - absorbed, 0)
 
     def formula_2024(spm_unit, period, parameters):
         if holds_dataset_inputs(spm_unit.simulation):

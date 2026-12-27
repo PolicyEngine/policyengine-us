@@ -2,13 +2,14 @@ from policyengine_us.model_api import *
 
 
 class il_ui_meets_wage_tests(Variable):
-    """Meets the regular base-period wage tests in 820 ILCS 405/500(E).
+    documentation = """
+    Meets the regular base-period wage tests in 820 ILCS 405/500(E).
 
     These are the statutory tests alone. Section 401(I)(C) counts a spouse as
     a nonworking spouse only when the spouse is ineligible by reason of
     Section 500(E), so the dependent allowance reads this variable rather
     than il_ui_monetarily_eligible, which also applies the wage-record
-    consistency check.
+    consistency check and the § 607(B) test for a later benefit year.
     """
 
     value_type = bool
@@ -19,6 +20,7 @@ class il_ui_meets_wage_tests(Variable):
     reference = (
         "https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K500.html",
         "https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html",
+        "https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K607.html",
         "https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=1",
     )
 

@@ -2,8 +2,9 @@
 # End-to-end households checking ms_ui with its intermediate variables.
 # Miss. Code Ann. §§ 71-5-503 (WBA = floor(HQW / 26), $30 minimum, $235
 # maximum), 71-5-505(1) ($40 earnings disregard, one-week waiting period),
-# 71-5-507 (MBA = floor(min(26 x WBA, BPW / 3))), 71-5-511(d)-(e) (waiting
-# week; BPW >= 40 x WBA, wages in 2 quarters, HQW >= $780).
+# 71-5-507 (MBA = floor(min(26 x WBA, BPW / 3))), 71-5-511(d)-(f) (waiting
+# week; BPW >= 40 x WBA, wages in 2 quarters, HQW >= $780; and, for a claimant
+# paid in an earlier benefit year, 8 x its weekly benefit amount in new wages).
 
 - name: Case 1, single adult at the maximum weekly benefit amount exhausts benefits.
   period: 2026
@@ -179,3 +180,65 @@
         # interstate claim against Mississippi.
         ms_ui_monetarily_eligible: false
         ms_ui: 0
+
+- name: Case 6, a couple each paid in an earlier benefit year, one short of the requalifying wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 41
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 235
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+      person2:
+        age: 39
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 235
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_880
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+  output:
+    # Both earlier benefit years began June 1, 2025, and both new claims begin
+    # June 7, 2026. The base period is 2025: $2,600 in January-March and $1,400
+    # in April-May, before the earlier years began. The wages since then were
+    # earned in January-May 2026. Both need 8 x $235 = $1,880.
+    people:
+      person1:
+        # WBA = floor($2,600 / 26) = $100.
+        ms_ui_weekly_benefit_amount: 100
+        # $1,500 < $1,880.
+        ms_ui_meets_requalifying_test: false
+        ms_ui_monetarily_eligible: false
+        ms_ui_maximum_benefit_amount: 0
+        ms_ui_weekly_payable: 0
+        ms_ui: 0
+      person2:
+        ms_ui_weekly_benefit_amount: 100
+        # $1,880 >= $1,880.
+        ms_ui_meets_requalifying_test: true
+        # BPW $4,000 >= 40 x $100 = $4,000; HQW >= $780; 2 quarters -> eligible.
+        ms_ui_monetarily_eligible: true
+        # MBA = floor(min(26 x $100 = $2,600, $4,000 / 3 = $1,333.33)) = $1,333.
+        ms_ui_maximum_benefit_amount: 1_333
+        ms_ui_weekly_payable: 100
+        # Paid weeks = 10 - 1 = 9; min($100 x 9 = $900, $1,333) = $900.
+        ms_ui: 900

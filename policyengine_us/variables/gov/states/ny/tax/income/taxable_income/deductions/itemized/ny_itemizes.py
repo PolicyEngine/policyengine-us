@@ -1,3 +1,5 @@
+from contextlib import ExitStack
+
 from policyengine_us.model_api import *
 
 # The State and City tax the election can move. Tax before refundable
@@ -24,14 +26,14 @@ CREDITS_THE_ELECTION_MOVES = [
 EITCS_THE_ELECTION_MOVES = ["ny_eitc", "ny_supplemental_eitc"]
 
 
-def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
+def ny_itemization_branch(tax_unit, period, itemizes: bool):
     """
-    The branch of ``tax_unit``'s simulation that fixes ``ny_itemizes``.
+    A temporary branch of ``tax_unit``'s simulation that fixes ``ny_itemizes``.
 
     With the election an input, the branch calculates New York taxes without
     calling the ``ny_itemizes`` formula that asks for them.
     """
-    return get_override_branch(
+    return temporary_override_branch(
         tax_unit.simulation,
         "ny_itemizing" if itemizes else "ny_not_itemizing",
         period,
@@ -98,19 +100,17 @@ class ny_itemizes(Variable):
         standard = tax_unit("ny_standard_deduction", period)
         itemized = tax_unit("ny_itemized_deductions", period)
         tuition = tax_unit("ny_allowable_college_tuition_expenses", period)
-        simulation = tax_unit.simulation
-        sentinel = object()
-        previous_itemizing = simulation.branches.get("ny_itemizing", sentinel)
-        previous_not_itemizing = simulation.branches.get("ny_not_itemizing", sentinel)
         itemizing = None
-        not_itemizing = None
-        try:
+        # Each branch is removed and emptied when this block ends.
+        with ExitStack() as branches:
             if p.federal_itemization_required:
                 # Before 2018, N.Y. Tax Law 615(a) lets only a filer who itemized
                 # federally elect the New York itemized deduction. The federal
                 # choice is the one made when New York itemizes, as it is taken
                 # from the branch where New York itemizes.
-                itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
+                itemizing = branches.enter_context(
+                    ny_itemization_branch(tax_unit, period, itemizes=True)
+                )
                 may_itemize = itemizing.calculate("tax_unit_itemizes", period)
                 if not may_itemize.any():
                     return may_itemize
@@ -123,8 +123,13 @@ class ny_itemizes(Variable):
             trades_credit = may_itemize & larger & (tuition > 0)
             if not trades_credit.any():
                 return may_itemize & larger
-            itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
-            not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
+            if itemizing is None:
+                itemizing = branches.enter_context(
+                    ny_itemization_branch(tax_unit, period, itemizes=True)
+                )
+            not_itemizing = branches.enter_context(
+                ny_itemization_branch(tax_unit, period, itemizes=False)
+            )
             # The election moves New York taxable income, which New York City
             # taxable income adds, and it decides the college tuition credit, so
             # the choices are compared on the State plus City tax they move. The
@@ -144,27 +149,6 @@ class ny_itemizes(Variable):
             tax_if_not_itemizing = tax_the_election_moves(
                 not_itemizing, period, credits
             )
-        finally:
-            if previous_itemizing is sentinel:
-                if itemizing is None:
-                    simulation.branches.pop("ny_itemizing", None)
-                elif (
-                    itemizing is not simulation
-                    and simulation.branches.get("ny_itemizing") is itemizing
-                ):
-                    del simulation.branches["ny_itemizing"]
-            else:
-                simulation.branches["ny_itemizing"] = previous_itemizing
-            if previous_not_itemizing is sentinel:
-                if not_itemizing is None:
-                    simulation.branches.pop("ny_not_itemizing", None)
-                elif (
-                    not_itemizing is not simulation
-                    and simulation.branches.get("ny_not_itemizing") is not_itemizing
-                ):
-                    del simulation.branches["ny_not_itemizing"]
-            else:
-                simulation.branches["ny_not_itemizing"] = previous_not_itemizing
         # Itemize only when it saves more than a rounding error: a tie takes
         # the standard deduction, which keeps the college tuition credit.
         TOLERANCE = 0.01

@@ -190,3 +190,39 @@
         oh_ui_maximum_benefit_amount: 8_000
         oh_ui_weekly_payable: 280
         oh_ui: 1_120
+
+# 2027, ODJFS How UI Benefits are Calculated: a $1,300 average weekly wage with
+# no dependents gives the $648 maximum, because half of $1,300 is $650.
+# $41,600 / 32 weeks = $1,300 >= $365.75. Duration = min(32, 26) = 26;
+# MBA = 26 * $648 = $16,848. 10 - 1 = 9 paid weeks; 9 * $648 = $5,832.
+- name: Ohio UI 2027 agency example with no dependents
+  period: 2027
+  input:
+    people:
+      claimant:
+        age: 35
+        oh_ui_base_period_wages: 41_600
+        oh_ui_qualifying_weeks: 32
+        oh_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_average_weekly_wage: 1_300
+        oh_ui_monetarily_eligible: true
+        oh_ui_dependents_count: 0
+        oh_ui_weekly_benefit_amount: 648
+        oh_ui_max_weeks: 26
+        oh_ui_maximum_benefit_amount: 16_848
+        oh_ui_weekly_payable: 648
+        oh_ui: 5_832

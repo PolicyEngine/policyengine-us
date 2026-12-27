@@ -24,9 +24,3 @@ class co_ccap_childcare_charges(Variable):
         count = spm_unit("co_ccap_eligible_children", period)
         eligible = person("co_ccap_child_eligible", period)
         return where(attributed, total / max_(count, 1) * eligible, childcare)
-
-
-def co_ccap_eligible_charges(person, period, childcare):
-    after_school = person("after_school_expenses", period, options=[DIVIDE])
-    eligible = person("co_ccap_child_eligible", period)
-    return (childcare + after_school) * eligible

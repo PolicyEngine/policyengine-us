@@ -169,12 +169,12 @@
     # B / H = 8 allows 26 weeks. min(26 - 1, 26) x $356 = $8,900.
     ak_ui: 8_900
 
-- name: Base-period wages one cent above the eight-quarter maximum
+- name: Base-period wages two cents above the eight-quarter maximum
   period: 2026
   input:
     people:
       person1:
-        ak_ui_base_period_wages: 40_000.01
+        ak_ui_base_period_wages: 40_000.02
         ak_ui_high_quarter_wages: 5_000
         ak_ui_quarters_with_wages: 8
         weeks_unemployed: 26
@@ -183,7 +183,7 @@
         members: [person1]
         state_code: AK
   output:
-    # Both wage totals are $40,000.01 >= $2,500 and 8 >= 2, but B exceeds 8 x H by $0.01.
+    # Both wage totals are $40,000.02 >= $2,500 and 8 >= 2, but B exceeds 8 x H by $0.02.
     ak_ui_monetarily_eligible: false
     # The eligibility gate zeros the $56 + 150 x $2 = $356 weekly rate.
     ak_ui_weekly_benefit_amount: 0
@@ -281,8 +281,9 @@
         members: [person1]
         state_code: AK
   output:
-    # B = 4 x $41,666.67 = $166,666.68. Stored B is $166,666.6875, which
-    # reads as $166,666.69. The allowed one-cent error preserves eligibility.
+    # B = 4 x $41,666.67 = $166,666.68. To the nearest cent the stored B is
+    # $166,666.69, a cent too much. The stored amounts, $166,666.6875 and
+    # $41,666.671875, are exactly 4 to 1.
     ak_ui_monetarily_eligible: true
     # $56 + floor(($166,666.68 - $2,500) / $250) x $2 = $1,368, capped at $370.
     ak_ui_weekly_benefit_amount: 370

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class ma_tafdc_dependent_care_deduction_person(Variable):
@@ -33,7 +36,7 @@ class ma_tafdc_dependent_care_deduction_person(Variable):
         )
         care_recipient = dependent | incapacitated_adult
         total_amount = amount * care_recipient
-        care_expenses = person("pre_subsidy_childcare_expenses", period) + person(
+        care_expenses = get_minors_childcare_charge(person, period) + person(
             "care_expenses", period
         )
         return min_(total_amount, care_expenses)

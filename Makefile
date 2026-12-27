@@ -52,7 +52,7 @@ REST_SPM_TESTS := $(TESTS)/core/test_spm_policy_family.py \
 # from its dry run and spreads their files over parallel runners by recent
 # CI times, splitting a long group into chunks. A process still runs files
 # of one group only, in this order, so none holds more than its group here.
-REST_PYTHON_GROUPS := cached-arrays heavy-a heavy-b core-heavy ss-calculator-engine ss-calculator-differential ss-history-engine ss-history-differential social-security-inputs ltss-batch4-a ltss-batch4-b ltss-batch6-a ltss-batch6-b ltss-batch7 ltss-batch8-a ltss-batch8-b ltss-batches per-capita-uprating core policy-parameters policy reform-benefit-lists remaining-heavy remaining
+REST_PYTHON_GROUPS := cached-arrays heavy-a heavy-b core-heavy ss-calculator-engine ss-calculator-differential ss-history-engine ss-history-differential social-security-inputs ltss-batch4-a ltss-batch4-b ltss-batch6-a ltss-batch6-b ltss-batch7 ltss-batch8-a ltss-batch8-b ltss-batches per-capita-uprating repealed-deductions core policy-parameters policy reform-benefit-lists refundable-credits-denied remaining-heavy state-eitc-itin remaining
 REST_CACHED_ARRAY_TESTS := $(TESTS)/test_formulas_do_not_write_into_cached_arrays.py
 REST_HEAVY_A_TESTS := $(TESTS)/test_md_poverty_line_credit_invariants.py \
 	$(TESTS)/core/test_ald_determinism.py \
@@ -102,6 +102,11 @@ REST_POLICY_PARAMETER_TESTS := $(TESTS)/policy/baseline/parameters
 # with 5.7 GiB peak RSS. Its own process keeps that heap apart from the systems
 # remaining-heavy retains (10.5 GiB peak RSS in release run 42082143005).
 REST_REFORM_BENEFIT_LIST_TESTS := $(TESTS)/test_reform_benefit_lists.py
+# test_refundable_credits_denied_in_reforms.py builds a full system for each
+# reform that rewrites the refundable total. Alone it takes 134 s and peaks at
+# 2.7 GB on a GitHub runner. In CI run 51313245730 one of those builds took four
+# minutes partway through a remaining chunk, and the next lost the runner, twice.
+REST_REFUNDABLE_CREDITS_DENIED_TESTS := $(TESTS)/test_refundable_credits_denied_in_reforms.py
 # The first five files retain four independent full systems (the two CTC
 # files share one). The last two use transient TX simulations and balance
 # elapsed time without warming the NY/AL pinned-system cache.
@@ -112,6 +117,16 @@ REST_REMAINING_HEAVY_TESTS := $(TESTS)/test_niit_section_911_magi.py \
 	$(TESTS)/test_spm_child_care_subsidy_invariants.py \
 	$(TESTS)/test_capital_gain_distributions_loss_limit.py \
 	$(TESTS)/test_schedule_d_filer_net_capital_gain.py
+# The Maryland and Maine 32(m) waiver tests simulate under eight reforms (six
+# EITC reforms, labor-supply responses and the education-credit SSN rule).
+# Local macOS/Python 3.14, four numeric threads, each file in its own
+# process: test_state_eitc_itin.py peaks at 7.6 GiB RSS (1.6 of it from the
+# labor-supply test) in 347 s, test_state_eitc_itin_property.py at 4.9 GiB in
+# 190 s. test_state_eitc_itin_inputs.py shares their households and runs current
+# law only, at 1.1 GiB in 22 s (Python 3.13).
+REST_STATE_EITC_ITIN_TESTS := $(TESTS)/test_state_eitc_itin.py \
+	$(TESTS)/test_state_eitc_itin_inputs.py \
+	$(TESTS)/test_state_eitc_itin_property.py
 # Isolate per-batch Medicaid LTSS invariant suites in their own processes so
 # their reformed systems do not stack onto core-1's heap or runtime budget.
 # Batches 4, 6 and 7 moved out of test_medicaid_ltss_financial_invariants.py
@@ -130,6 +145,10 @@ REST_LTSS_BATCH_TESTS := $(TESTS)/core/test_medicaid_ltss_batch9_invariants.py
 # core chunk held it lost its runner after 86 minutes against a 26-minute
 # plan. Its own process keeps that heap apart from the other core files'.
 REST_PER_CAPITA_UPRATING_TESTS := $(TESTS)/core/test_per_capita_uprating.py
+# test_repealed_above_the_line_deductions.py builds a reformed system in a module
+# fixture. Alone it takes 24 s on a GitHub runner. In CI run 51311713846 that
+# build ran for 14 minutes partway through a core chunk and lost the runner, twice.
+REST_REPEALED_DEDUCTIONS_TESTS := $(TESTS)/core/test_repealed_above_the_line_deductions.py
 REST_LISTED_TESTS := $(REST_CACHED_ARRAY_TESTS) $(REST_HEAVY_A_TESTS) $(REST_HEAVY_B_TESTS) \
 	$(REST_CORE_HEAVY_TESTS) $(REST_SS_CALCULATOR_ENGINE_TESTS) $(REST_SS_CALCULATOR_DIFFERENTIAL_TESTS) \
 	$(REST_SS_HISTORY_ENGINE_TESTS) $(REST_SS_HISTORY_DIFFERENTIAL_TESTS) \
@@ -137,8 +156,10 @@ REST_LISTED_TESTS := $(REST_CACHED_ARRAY_TESTS) $(REST_HEAVY_A_TESTS) $(REST_HEA
 	$(REST_LTSS_BATCH4_A_TESTS) $(REST_LTSS_BATCH4_B_TESTS) $(REST_LTSS_BATCH6_A_TESTS) \
 	$(REST_LTSS_BATCH6_B_TESTS) $(REST_LTSS_BATCH7_TESTS) \
 	$(REST_LTSS_BATCH8_A_TESTS) $(REST_LTSS_BATCH8_B_TESTS) $(REST_LTSS_BATCH_TESTS) \
-	$(REST_PER_CAPITA_UPRATING_TESTS) \
-	$(REST_POLICY_PARAMETER_TESTS) $(REST_REFORM_BENEFIT_LIST_TESTS) $(REST_REMAINING_HEAVY_TESTS)
+	$(REST_PER_CAPITA_UPRATING_TESTS) $(REST_REPEALED_DEDUCTIONS_TESTS) \
+	$(REST_POLICY_PARAMETER_TESTS) $(REST_REFORM_BENEFIT_LIST_TESTS) \
+	$(REST_REFUNDABLE_CREDITS_DENIED_TESTS) $(REST_REMAINING_HEAVY_TESTS) \
+	$(REST_STATE_EITC_ITIN_TESTS)
 REST_IGNORES := $(addprefix --ignore=,$(TESTS)/policy/contrib $(TESTS)/microsimulation $(REST_SPM_TESTS))
 # $(call rest_pytest,<group>,<paths>,<more paths to ignore>) is the pytest
 # command for one group. With REST_REPORT_DIR set, each group writes its own
@@ -400,6 +421,8 @@ test-other-python-rest-ltss-batches:
 	$(call rest_pytest,ltss-batches,$(REST_LTSS_BATCH_TESTS))
 test-other-python-rest-per-capita-uprating:
 	$(call rest_pytest,per-capita-uprating,$(REST_PER_CAPITA_UPRATING_TESTS))
+test-other-python-rest-repealed-deductions:
+	$(call rest_pytest,repealed-deductions,$(REST_REPEALED_DEDUCTIONS_TESTS))
 test-other-python-rest-core:
 	$(call rest_pytest,core,$(TESTS)/core,$(REST_LISTED_TESTS))
 test-other-python-rest-policy-parameters:
@@ -408,8 +431,12 @@ test-other-python-rest-policy:
 	$(call rest_pytest,policy,$(TESTS)/policy,$(REST_LISTED_TESTS))
 test-other-python-rest-reform-benefit-lists:
 	$(call rest_pytest,reform-benefit-lists,$(REST_REFORM_BENEFIT_LIST_TESTS))
+test-other-python-rest-refundable-credits-denied:
+	$(call rest_pytest,refundable-credits-denied,$(REST_REFUNDABLE_CREDITS_DENIED_TESTS))
 test-other-python-rest-remaining-heavy:
 	$(call rest_pytest,remaining-heavy,$(REST_REMAINING_HEAVY_TESTS))
+test-other-python-rest-state-eitc-itin:
+	$(call rest_pytest,state-eitc-itin,$(REST_STATE_EITC_ITIN_TESTS))
 test-other-python-rest-remaining:
 	$(call rest_pytest,remaining,$(TESTS)/,$(REST_LISTED_TESTS) $(TESTS)/core $(TESTS)/policy)
 MICROSIMULATION_GROUPS := base social-security-current-law

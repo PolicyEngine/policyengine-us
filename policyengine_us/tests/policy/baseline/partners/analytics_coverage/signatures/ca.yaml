@@ -197,7 +197,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -207,7 +207,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -399,7 +399,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -409,7 +409,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -593,7 +593,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -603,7 +603,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -761,7 +761,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -771,7 +771,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -781,7 +781,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -791,7 +791,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -971,7 +971,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -981,7 +981,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -1135,7 +1135,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -1145,7 +1145,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -1155,7 +1155,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1165,7 +1165,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -1354,7 +1354,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1364,7 +1364,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -1548,7 +1548,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1558,7 +1558,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -1717,7 +1717,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -1727,7 +1727,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -1737,7 +1737,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1747,7 +1747,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -1941,7 +1941,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1951,7 +1951,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -2106,7 +2106,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -2116,7 +2116,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -2126,7 +2126,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2136,7 +2136,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -2331,7 +2331,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2341,7 +2341,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -2502,7 +2502,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -2512,7 +2512,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -2522,7 +2522,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2532,7 +2532,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -2717,7 +2717,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2727,7 +2727,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -2920,7 +2920,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2930,7 +2930,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -3088,7 +3088,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -3098,7 +3098,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -3108,7 +3108,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3118,7 +3118,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -3306,7 +3306,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3316,7 +3316,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -3474,7 +3474,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -3484,7 +3484,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -3494,7 +3494,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3504,7 +3504,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -3664,7 +3664,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -3674,7 +3674,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -3684,7 +3684,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3694,7 +3694,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -3882,7 +3882,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3892,7 +3892,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -4076,7 +4076,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4086,7 +4086,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -4248,7 +4248,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -4258,7 +4258,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -4268,7 +4268,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4278,7 +4278,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -4439,7 +4439,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -4449,7 +4449,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -4459,7 +4459,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4469,7 +4469,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -4649,7 +4649,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4659,7 +4659,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -4848,7 +4848,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4858,7 +4858,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -5048,7 +5048,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5058,7 +5058,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -5218,7 +5218,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -5228,7 +5228,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -5238,7 +5238,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5248,7 +5248,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -5408,7 +5408,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -5418,7 +5418,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -5428,7 +5428,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5438,7 +5438,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:
@@ -5593,7 +5593,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -5603,7 +5603,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7124.16
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -5613,7 +5613,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5623,7 +5623,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 4395.45
+        medicaid: 5657.88
         ssi: 0.0
         wic: 728.91
     households:

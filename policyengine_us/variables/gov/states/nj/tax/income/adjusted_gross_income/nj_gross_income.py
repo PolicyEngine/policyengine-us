@@ -27,7 +27,12 @@ class nj_gross_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.gross_income
-        total = add(person, period, p.non_negative_sources)
+        # Add in 64 bits. Each addition in 32 bits can round by a fraction of a
+        # cent, and this total is compared with the filing threshold to the
+        # cent.
+        total = np.zeros(person.count, dtype=np.float64)
+        for source in p.non_negative_sources:
+            total += add(person, period, [source])
         # Loss-eligible categories per N.J.S. 54A:5-1: each is
         # summed within the category then clamped to $0 (N.J.S.A. 54A:5-2).
         # On a joint return the category line nets both spouses before the

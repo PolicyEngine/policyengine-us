@@ -112,3 +112,22 @@
     # 3% of AGI over the threshold, so the share kept is 0.2.
     # (45,000 + 10,000) x 0.2 x 5% = 550.
     wi_itemized_deduction_credit_potential: 550
+
+- name: Wisconsin section 68 counts other limited expenses above the 2% floor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 439_850
+    charitable_cash_donations: 10_000
+    other_limited_miscellaneous_deductions: 13_797
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # Miscellaneous deductions: 13,797 - 2% x 439,850 = 5,000.
+    # Deductions subject to the limit: 10,000 + 5,000 = 15,000.
+    # 3% x (439,850 - 339,850) = 3,000, so the share kept is 0.8.
+    # The credit counts the gift only: 10,000 x (1 - 0.8) = 2,000 is lost.
+    wi_itemized_deduction_credit_section_68_reduction: 2_000
+    # (10,000 - 2,000) x 5% = 400.
+    wi_itemized_deduction_credit_potential: 400

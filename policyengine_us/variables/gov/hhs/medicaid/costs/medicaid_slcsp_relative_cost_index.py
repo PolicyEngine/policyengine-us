@@ -74,8 +74,14 @@ class medicaid_slcsp_relative_cost_index(Variable):
     documentation = (
         "Within-(state, valuation cell) relative SLCSP cost index used by "
         "medicaid_cost_if_enrolled to allocate each state-by-cell MACPAC/MedPAC "
-        "per-enrollee anchor across ages and rating areas. In dataset baseline "
-        "mode, equals raw medicaid_slcsp_cost_index divided by the baseline "
+        "per-enrollee anchor across ages and rating areas. Equals 1.0 for "
+        "everyone in the DISABLED valuation cell (medicaid_cost_group DISABLED "
+        "without Medicare) on the baseline: Marketplace "
+        "premiums rise with age in most states and follow family tiers in New "
+        "York and Vermont, and nothing in the sources for that cell's anchor "
+        "says its enrollees' costs follow either pattern. For every other "
+        "cell in dataset baseline mode, equals raw medicaid_slcsp_cost_index "
+        "divided by the baseline "
         "enrollment-weighted mean of positive-index enrollees in the same "
         "(state, valuation cell), with 1.0 assigned whenever a person's raw "
         "medicaid_slcsp_cost_index is zero or the baseline cell has no "
@@ -88,10 +94,18 @@ class medicaid_slcsp_relative_cost_index(Variable):
         "including subsampled branches aligned by person_id), returns the "
         "frozen baseline array so neither enrollment-sensitive family-tier "
         "numerators (NY/VT) nor cell-mean denominators drift under eligibility "
-        "reforms. Storing this single variable on a dataset makes "
+        "reforms. Someone who leaves the DISABLED cell under a reform keeps "
+        "their baseline value: 1.0, unless an older index was supplied. "
+        "Someone who enters it keeps their baseline value here, but "
+        "medicaid_cost_if_enrolled prices everyone in that cell at 1.0. "
+        "Storing this single variable on a dataset makes "
         "medicaid_cost_if_enrolled strictly household-local and linear in "
-        "weights (#8669). Outside dataset mode, returns 1.0 for every person, "
-        "preserving household isolation (#10835)."
+        "weights (#8669). For the same reason an older stored index can't "
+        "reprice the DISABLED cell. An index stored before "
+        "that cell became flat (#12744) must still be recomputed on the full "
+        "dataset and stored again, because the other cells' members and means "
+        "changed too. Outside dataset mode, "
+        "returns 1.0 for every person, preserving household isolation (#10835)."
     )
 
     def formula(person, period, parameters):
@@ -172,5 +186,5 @@ class medicaid_slcsp_relative_cost_index(Variable):
             cost_index,
             cell_average,
             out=np.ones_like(cost_index, dtype=float),
-            where=(cell_average > 0) & positive,
+            where=(cell_average > 0) & positive & (cell != "DISABLED"),
         )

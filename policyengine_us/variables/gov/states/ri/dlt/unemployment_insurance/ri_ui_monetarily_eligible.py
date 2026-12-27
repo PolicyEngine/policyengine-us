@@ -5,7 +5,11 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 
 
 class ri_ui_monetarily_eligible(Variable):
-    """Rhode Island UI monetary eligibility.
+    documentation = """
+    Rhode Island UI monetary eligibility: the base-period wage tests of R.I.
+    Gen. Laws § 28-44-11(b)(1) and, for a claimant paid in an earlier benefit
+    year, the § 28-44-11(b)(2) test of wages earned since that year began
+    (ri_ui_meets_requalifying_test).
 
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period, high-quarter and second-highest quarter wages
@@ -42,4 +46,8 @@ class ri_ui_monetarily_eligible(Variable):
             high_quarter,
             second_high_quarter_wages=person("ri_ui_second_high_quarter_wages", period),
         )
-        return wage_record_fits & (regular_test | alternate_test)
+        return (
+            wage_record_fits
+            & (regular_test | alternate_test)
+            & person("ri_ui_meets_requalifying_test", period)
+        )

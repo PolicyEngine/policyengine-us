@@ -2,9 +2,11 @@ from policyengine_us.model_api import *
 
 
 class ga_ui_claim_filing_month(Variable):
-    """Calendar month (1–12) the initial claim was filed.
-
-    The default of zero uses the rate in force during the first half-year.
+    documentation = """
+    Calendar month (1–12) the initial claim was filed. For a later claim, use
+    the month that claim was filed, not the earlier one's. The default of zero
+    uses the rate in force during the first half-year. A later year without its
+    own value keeps the last number entered.
 
     This is a direct input PolicyEngine cannot derive from annual data.
     """

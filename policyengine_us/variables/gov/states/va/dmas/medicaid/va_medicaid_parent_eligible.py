@@ -37,13 +37,10 @@ class va_medicaid_parent_eligible(Variable):
         # into whether that child's parent is eligible.
         simulation = person.simulation
         name = f"{simulation.branch_name}_va_medicaid_parent_coverage_{period}"
-        try:
-            branch = get_override_branch(
-                simulation,
-                name,
-                period,
-                {"va_medicaid_parent_eligible": np.ones_like(parents)},
-            )
+        with temporary_override_branch(
+            simulation,
+            name,
+            period,
+            {"va_medicaid_parent_eligible": np.ones_like(parents)},
+        ) as branch:
             return parents & branch.calculate("is_medicaid_eligible", period)
-        finally:
-            simulation.branches.pop(name, None)

@@ -187,9 +187,8 @@ def test_parameter_reform_detaches_the_shared_tree_and_its_warm_caches():
 def test_variable_only_reform_keeps_sharing_the_parameter_tree():
     """Detaching rebuilds 130,000 parameter nodes, so it must stay lazy.
 
-    Every simulation re-applies the structural reform at its own start instant,
-    and that reform only rebinds variables. Detaching for it would put a full
-    tree clone on every household API request.
+    Variable-only reforms (including active structural reforms) only rebind
+    variables. Detaching for them would needlessly trigger a full tree clone.
     """
     simulation = Simulation(situation=earner_situation())
     policy = simulation.tax_benefit_system

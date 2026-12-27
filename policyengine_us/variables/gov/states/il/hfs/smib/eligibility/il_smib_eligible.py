@@ -47,24 +47,21 @@ def _smib_msp_eligible(person, period, parameters):
     # across the 100% FPL QMB/SLIB boundary.
     simulation = person.simulation
     name = f"{simulation.branch_name}_il_smib_{period}"
-    try:
-        branch = get_override_branch(
-            simulation,
-            name,
-            period,
-            {
-                "ssi_unearned_income": (
-                    year,
-                    max_(person("ssi_unearned_income", year) - cola, 0),
-                ),
-                "uncapped_ssi": person("uncapped_ssi", period),
-                "is_medicaid_eligible": (year, person("is_medicaid_eligible", year)),
-                "is_qmb_eligible": person("is_qmb_eligible", period),
-            },
-        )
+    with temporary_override_branch(
+        simulation,
+        name,
+        period,
+        {
+            "ssi_unearned_income": (
+                year,
+                max_(person("ssi_unearned_income", year) - cola, 0),
+            ),
+            "uncapped_ssi": person("uncapped_ssi", period),
+            "is_medicaid_eligible": (year, person("is_medicaid_eligible", year)),
+            "is_qmb_eligible": person("is_qmb_eligible", period),
+        },
+    ) as branch:
         return base_msp | branch.calculate("msp_eligible", period)
-    finally:
-        simulation.branches.pop(name, None)
 
 
 class il_smib_eligible(Variable):

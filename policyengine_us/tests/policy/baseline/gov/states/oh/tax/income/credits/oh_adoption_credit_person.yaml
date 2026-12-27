@@ -1,17 +1,18 @@
 - name: In 2023, taxpayer adopted 1 children, age < 18, the eligible adoption-related expenses were 1_000 , the ohio adoption credit was 0
   period: 2023
   input:
-    qualified_adoption_assistance_expense: 1_000
+    unreimbursed_adoption_expenses: 1_000
     age: 10
     state_code: OH
     adopted_this_year: true
   output: 
-    oh_adoption_credit_person: 1_000
+    # H.B. 45 (134th G.A.) repealed the credit for adoptions from 2023 on.
+    oh_adoption_credit_person: 0
 
 - name: In 2021, taxpayer adopted 1 children, age >= 18, the eligible adoption-related expenses were 1_000 , the ohio adoption credit was 0
   period: 2021
   input:
-    qualified_adoption_assistance_expense: 1_000
+    unreimbursed_adoption_expenses: 1_000
     age: 18
     state_code: OH
     adopted_this_year: true
@@ -21,7 +22,7 @@
 - name: In 2021, taxpayer adopted 1 children, age < 18, the eligible adoption-related expenses were 1_000 , the ohio adoption credit was 1_500
   period: 2021
   input:
-    qualified_adoption_assistance_expense: 1_000
+    unreimbursed_adoption_expenses: 1_000
     age: 10
     state_code: OH
     adopted_this_year: true
@@ -31,7 +32,7 @@
 - name: In 2021, taxpayer adopted 1 children, age < 18, the eligible adoption-related expenses were 1_500 , the ohio adoption credit was 1_500
   period: 2021
   input:
-    qualified_adoption_assistance_expense: 1_500
+    unreimbursed_adoption_expenses: 1_500
     age: 10
     state_code: OH
     adopted_this_year: true
@@ -41,7 +42,7 @@
 - name: In 2021, taxpayer adopted 1 children, age < 18, the eligible adoption-related expenses were 3_000 , the ohio adoption credit was 3_000
   period: 2021
   input:
-    qualified_adoption_assistance_expense: 3_000
+    unreimbursed_adoption_expenses: 3_000
     age: 10
     state_code: OH
     adopted_this_year: true
@@ -51,7 +52,7 @@
 - name: In 2021, taxpayer adopted 1 children, age < 18, the eligible adoption-related expenses were 10_000 , the ohio adoption credit was 10_000
   period: 2021
   input:
-    qualified_adoption_assistance_expense: 10_000
+    unreimbursed_adoption_expenses: 10_000
     adopted_this_year: true
     age: 10
     state_code: OH
@@ -61,7 +62,7 @@
 - name: In 2021, taxpayer adopted 1 children, age < 18, the eligible adoption-related expenses were 15_000 , the ohio adoption credit was 10_000
   period: 2021
   input:
-    qualified_adoption_assistance_expense: 15_000
+    unreimbursed_adoption_expenses: 15_000
     age: 10
     state_code: OH
     adopted_this_year: true
@@ -73,11 +74,11 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 1_000
+        unreimbursed_adoption_expenses: 1_000
         age: 10
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 1_200
+        unreimbursed_adoption_expenses: 1_200
         age: 5
         adopted_this_year: true
     households:
@@ -92,11 +93,11 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 1_000
+        unreimbursed_adoption_expenses: 1_000
         age: 10
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 5_000
+        unreimbursed_adoption_expenses: 5_000
         age: 2
         adopted_this_year: true
     households:
@@ -111,11 +112,11 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 8_000
+        unreimbursed_adoption_expenses: 8_000
         age: 10
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 5_000
+        unreimbursed_adoption_expenses: 5_000
         age: 6
         adopted_this_year: true
     households:
@@ -130,11 +131,11 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 8_000
+        unreimbursed_adoption_expenses: 8_000
         age: 7
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 15_000
+        unreimbursed_adoption_expenses: 15_000
         age: 4
         adopted_this_year: true
     households:
@@ -149,11 +150,11 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 15_000
+        unreimbursed_adoption_expenses: 15_000
         age: 10
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 20_000
+        unreimbursed_adoption_expenses: 20_000
         age: 8
         adopted_this_year: true
     households:
@@ -168,11 +169,11 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 15_000
+        unreimbursed_adoption_expenses: 15_000
         age: 10
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 20_000
+        unreimbursed_adoption_expenses: 20_000
         age: 18
         adopted_this_year: true
     households:
@@ -187,19 +188,19 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 1_000
+        unreimbursed_adoption_expenses: 1_000
         age: 10
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 1_500
+        unreimbursed_adoption_expenses: 1_500
         age: 15
         adopted_this_year: true
       child3: 
-        qualified_adoption_assistance_expense: 10_000
+        unreimbursed_adoption_expenses: 10_000
         age: 7
         adopted_this_year: true
       child4:
-        qualified_adoption_assistance_expense: 15_000      
+        unreimbursed_adoption_expenses: 15_000      
         age: 2
         adopted_this_year: true
     households:
@@ -214,19 +215,19 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 1_000
+        unreimbursed_adoption_expenses: 1_000
         age: 10
         adopted_this_year: false
       child2:
-        qualified_adoption_assistance_expense: 1_500
+        unreimbursed_adoption_expenses: 1_500
         age: 15
         adopted_this_year: false
       child3: 
-        qualified_adoption_assistance_expense: 10_000
+        unreimbursed_adoption_expenses: 10_000
         age: 7
         adopted_this_year: false
       child4:
-        qualified_adoption_assistance_expense: 15_000      
+        unreimbursed_adoption_expenses: 15_000      
         age: 2
         adopted_this_year: false
     households:
@@ -242,19 +243,19 @@
   input:
     people:
       child1: 
-        qualified_adoption_assistance_expense: 1_000
+        unreimbursed_adoption_expenses: 1_000
         age: 10
         adopted_this_year: true
       child2:
-        qualified_adoption_assistance_expense: 1_500
+        unreimbursed_adoption_expenses: 1_500
         age: 15
         adopted_this_year: false
       child3: 
-        qualified_adoption_assistance_expense: 10_000
+        unreimbursed_adoption_expenses: 10_000
         age: 7
         adopted_this_year: false
       child4:
-        qualified_adoption_assistance_expense: 15_000      
+        unreimbursed_adoption_expenses: 15_000      
         age: 2
         adopted_this_year: false
     households:
@@ -263,3 +264,78 @@
         state_code: OH
   output: 
     oh_adoption_credit_person: [1_500, 0, 0, 0]
+
+- name: In 2022, a couple that paid the costs itself gets the $10,000 maximum
+  period: 2022
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 90_000
+      parent2:
+        age: 40
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: OH
+  output:
+    # Former R.C. 5747.37(B): the greater of $1,500 and min($12,000, $10,000).
+    oh_adoption_credit_person: [0, 0, 10_000]
+
+- name: In 2022, costs an employer paid do not raise the credit above $1,500
+  period: 2022
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 90_000
+      parent2:
+        age: 40
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        qualified_adoption_assistance_expense: 8_000
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: OH
+  output:
+    # The couple incurred no costs of its own, so the $1,500 minimum applies.
+    oh_adoption_credit_person: [0, 0, 1_500]
+
+- name: In 2024, there is no Ohio adoption credit
+  period: 2024
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 90_000
+      parent2:
+        age: 40
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: OH
+  output:
+    # H.B. 45 (134th G.A.), sections 105.10 and 107.10.
+    oh_adoption_credit_person: [0, 0, 0]

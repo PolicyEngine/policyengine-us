@@ -67,3 +67,32 @@
   output:
     assigned_aca_ptc: 7_981
     household_refundable_tax_credits: 7_981
+
+- name: Case 5, advance payments that the return takes back count as received.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    used_aca_ptc: 1_000
+    excess_advance_ptc_repayment: 300
+    income_tax_refundable_credits_in_force: 0
+    household_refundable_state_tax_credits: 0
+    household_refundable_local_tax_credits: 0
+  output:
+    # Advance payments were 1,300: the 1,000 credit allowed and 300 above it.
+    premium_tax_credit_in_force: 1_000
+    repaid_advance_ptc_in_force: 300
+    household_refundable_tax_credits: 1_300
+
+- name: Case 6, with the federal income tax abolished neither the credit nor the repayment counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.flat_tax.abolish_federal_income_tax: true
+    used_aca_ptc: 1_000
+    excess_advance_ptc_repayment: 300
+    income_tax_refundable_credits_in_force: 0
+    household_refundable_state_tax_credits: 0
+    household_refundable_local_tax_credits: 0
+  output:
+    repaid_advance_ptc_in_force: 0
+    household_refundable_tax_credits: 0

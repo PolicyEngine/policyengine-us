@@ -637,3 +637,354 @@
   output:
     # max(40% x 2,000, min(2,000, 1,000)) = max(800, 1,000) = 1,000.
     nm_net_capital_gains_deduction: 1_000
+
+# Dependents: NMSA 7-2-34(A) (2019 HB6, section 14(A), p.40; 2024 HB252,
+# section 8(A), pp.29-30) gives the deduction on the taxpayer's net capital
+# gain income, so only the head's and spouse's gains and losses count. A
+# dependent's belong on the dependent's own return.
+
+- name: 2025 head's gain below the cap, a child's gain does not raise the deduction
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 300_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: NM
+  output:
+    # Net capital gains = 2,000 (the child's 300,000 is left out).
+    # min(2,000, 2,500) = 2,000 (counting the child: 2,500).
+    nm_net_capital_gains_deduction: 2_000
+
+- name: 2024 a child's gain does not enter the 40% element
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 10_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 300_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: NM
+  output:
+    # max(40% x 10,000, min(10,000, 1,000)) = 4,000
+    # (counting the child: 40% x 310,000 = 124,000).
+    nm_net_capital_gains_deduction: 4_000
+
+- name: Only the child has gains, so the parent has no deduction
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: NM
+  output:
+    # The parent's net capital gains are 0 (counting the child: 2,000).
+    nm_net_capital_gains_deduction: 0
+
+- name: Joint couple with a child's capital gain distributions, both spouses' gains count
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 3_000
+      spouse:
+        age: 40
+        non_sch_d_capital_gains: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        non_sch_d_capital_gains: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NM
+  output:
+    # Net capital gains = 3,000 + 2,000 = 5,000.
+    # max(40% x 5,000, min(5,000, 1,000)) = 2,000
+    # (counting the child: 40% x 55,000 = 22,000).
+    nm_net_capital_gains_deduction: 2_000
+
+- name: A child's short-term loss does not reduce the parent's gain
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 10_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -6_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: NM
+  output:
+    # Net capital gains = 10,000; 40% = 4,000
+    # (counting the child: 40% x (10,000 - 6,000) = 1,600).
+    nm_net_capital_gains_deduction: 4_000
+
+- name: A child's short-term gain does not absorb the parent's short-term loss
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 10_000
+        short_term_capital_gains: -4_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: 4_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: NM
+  output:
+    # Net capital gains = 10,000 - 4,000 = 6,000; 40% = 2,400
+    # (counting the child: no short-term loss, 40% x 10,000 = 4,000).
+    nm_net_capital_gains_deduction: 2_400
+
+- name: 2025 a child's loss does not limit the parent's business-sale gain
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 100_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -50_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        nm_business_sale_net_capital_gain: 100_000
+    households:
+      household:
+        members: [head, child]
+        state_code: NM
+  output:
+    # max(40% x min(100,000, 100,000), min(100,000, 2,500)) = 40,000
+    # (counting the child: 40% x 50,000 = 20,000).
+    nm_net_capital_gains_deduction: 40_000
+
+- name: Separate couple, a child with gains in the first spouse's unit
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        long_term_capital_gains: 6_000
+      person2:
+        age: 40
+        long_term_capital_gains: 4_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 100_000
+    tax_units:
+      tax_unit1:
+        members: [person1, child]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [child]
+    households:
+      household:
+        members: [person1, person2, child]
+        state_code: NM
+  output:
+    # Combined net capital gains = 6,000 + 4,000 = 10,000.
+    # Joint deduction = 40% x 10,000 = 4,000. Each spouse: 0.5 x 4,000 = 2,000
+    # (counting the child: 0.5 x 40% x 110,000 = 22,000 each).
+    nm_net_capital_gains_deduction: [2_000, 2_000]
+
+- name: Separate couple, a child with gains in the second spouse's unit
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        long_term_capital_gains: 6_000
+      person2:
+        age: 40
+        long_term_capital_gains: 4_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 100_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [person2, child]
+        filing_status: SEPARATE
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [child]
+    households:
+      household:
+        members: [person1, person2, child]
+        state_code: NM
+  output:
+    # As above: moving the child to the other unit changes nothing.
+    nm_net_capital_gains_deduction: [2_000, 2_000]
+
+- name: Several households in one run, each counts only its own filers' gains
+  period: 2024
+  input:
+    people:
+      a_head:
+        age: 40
+        long_term_capital_gains: 10_000
+      a_child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 300_000
+      b_head:
+        age: 40
+        long_term_capital_gains: 20_000
+      b_spouse:
+        age: 40
+        short_term_capital_gains: -5_000
+      b_child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -8_000
+      c_person1:
+        age: 40
+        long_term_capital_gains: 6_000
+      c_person2:
+        age: 40
+        long_term_capital_gains: 4_000
+      c_child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 100_000
+      d_head:
+        age: 40
+        long_term_capital_gains: 2_000
+      e_head:
+        age: 40
+        long_term_capital_gains: 10_000
+      e_child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 300_000
+    tax_units:
+      a_unit:
+        members: [a_head, a_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+      b_unit:
+        members: [b_head, b_spouse, b_child]
+        filing_status: JOINT
+      c_unit1:
+        members: [c_person1, c_child]
+        filing_status: SEPARATE
+      c_unit2:
+        members: [c_person2]
+        filing_status: SEPARATE
+      d_unit:
+        members: [d_head]
+        filing_status: SINGLE
+      e_unit:
+        members: [e_head, e_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    marital_units:
+      a_marital_unit1:
+        members: [a_head]
+      a_marital_unit2:
+        members: [a_child]
+      b_marital_unit1:
+        members: [b_head, b_spouse]
+      b_marital_unit2:
+        members: [b_child]
+      c_marital_unit1:
+        members: [c_person1, c_person2]
+      c_marital_unit2:
+        members: [c_child]
+      d_marital_unit:
+        members: [d_head]
+      e_marital_unit1:
+        members: [e_head]
+      e_marital_unit2:
+        members: [e_child]
+    households:
+      a_household:
+        members: [a_head, a_child]
+        state_code: NM
+      b_household:
+        members: [b_head, b_spouse, b_child]
+        state_code: NM
+      c_household:
+        members: [c_person1, c_person2, c_child]
+        state_code: NM
+      d_household:
+        members: [d_head]
+        state_code: NM
+      e_household:
+        members: [e_head, e_child]
+        state_code: AZ
+  output:
+    # a: 40% x 10,000 = 4,000 (counting the child: 124,000).
+    # b: 40% x (20,000 - 5,000) = 6,000 (counting the child:
+    #    40% x (20,000 - 13,000) = 2,800).
+    # c: 0.5 x 40% x (6,000 + 4,000) = 2,000 each (counting the child: 22,000).
+    # d: no dependent; max(40% x 2,000, min(2,000, 1,000)) = 1,000 either way.
+    # e: outside New Mexico, 0 either way.
+    nm_net_capital_gains_deduction: [4_000, 6_000, 2_000, 2_000, 1_000, 0]

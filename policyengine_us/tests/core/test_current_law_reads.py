@@ -1,8 +1,8 @@
 """Formulas that compare with current law read it through core's declared calls.
 
 medicaid_slcsp_state_denominator, medicaid_slcsp_relative_cost_index,
-fica_pre_tax_contributions and child_care_subsidies declare
-``current_law_read = True``. Core's ``export_current_law_values`` saves them
+fica_pre_tax_contributions, child_care_subsidies and
+child_care_charges_providers_absorb declare ``current_law_read = True``. Core's ``export_current_law_values`` saves them
 from a simulation without a reform, and a reform simulation given those values
 (``current_law_values=``) uses them where its formulas read current law,
 instead of calculating them in its current-law copy. The results are the same
@@ -210,9 +210,13 @@ def test_supplied_values_over_a_dataset_give_the_same_results():
             err_msg=variable,
         )
 
-    # The supplied values were used: the copy calculated neither.
+    # The supplied values were used: the copy calculated none of them.
     copy = supplied.current_law_simulation()
-    for variable in ("medicaid_slcsp_relative_cost_index", "child_care_subsidies"):
+    for variable in (
+        "medicaid_slcsp_relative_cost_index",
+        "child_care_subsidies",
+        "child_care_charges_providers_absorb",
+    ):
         assert copy.get_array(variable, YEAR) is None, (
             f"the current-law copy calculated {variable}, which was supplied"
         )

@@ -13,6 +13,8 @@ class fcc_fpg_ratio(Variable):
     unit = "/1"
 
     def formula(spm_unit, period, parameters):
-        income = add(spm_unit, period, ["irs_gross_income"])
+        # Rounded to the cent: a stored total can be a fraction of a cent off,
+        # which would move a ratio that is exactly at the income limit.
+        income = np.round(add(spm_unit, period, ["irs_gross_income"]), 2)
         fpg = spm_unit("spm_unit_fpg", period)
         return income / fpg

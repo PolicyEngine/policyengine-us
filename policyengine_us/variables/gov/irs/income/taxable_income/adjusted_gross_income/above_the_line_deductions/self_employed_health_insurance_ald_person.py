@@ -1,6 +1,24 @@
 from policyengine_us.model_api import *
 
 
+def form_7206_line_14(person, period):
+    """The smaller of a person's premiums and earned income from the business."""
+    # Line 3: health insurance premiums (line 1) plus eligible long-term
+    # care premiums (line 2).
+    premiums = add(
+        person,
+        period,
+        [
+            "self_employed_health_insurance_premiums",
+            "self_employed_long_term_care_premiums",
+        ],
+    )
+    earned_income_limit = person(
+        "self_employed_health_insurance_earned_income_limit", period
+    )
+    return min_(premiums, earned_income_limit)
+
+
 class self_employed_health_insurance_ald_person(Variable):
     value_type = float
     entity = Person
@@ -22,17 +40,8 @@ class self_employed_health_insurance_ald_person(Variable):
     )
 
     def formula(person, period, parameters):
-        # Line 3: health insurance premiums (line 1) plus eligible long-term
-        # care premiums (line 2).
-        premiums = add(
-            person,
-            period,
-            [
-                "self_employed_health_insurance_premiums",
-                "self_employed_long_term_care_premiums",
-            ],
-        )
-        earned_income_limit = person(
-            "self_employed_health_insurance_earned_income_limit", period
-        )
-        return min_(premiums, earned_income_limit)
+        if not above_the_line(
+            parameters, period, ["self_employed_health_insurance_ald"]
+        ):
+            return 0
+        return form_7206_line_14(person, period)

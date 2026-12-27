@@ -1,0 +1,76 @@
+- name: Pennsylvania personal care home resident qualifies with SSP alone in January.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    taxable_private_pension_income:
+      2026: 19_680
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # Countable income is 19,680 / 12 - 20 = 1,620.
+    # The federal rate is 994. The PA payment is 994 + 639.30 - 1,620 = 13.30.
+    ssi: 0
+    pa_ssp: 13.30
+    is_pa_ssp_only_for_medicaid:
+      2026: true
+    medicaid_category:
+      2026: SSI_RECIPIENT
+    is_medicaid_eligible:
+      2026: true
+
+- name: Pennsylvania personal care home resident qualifies with SSP alone for the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    taxable_private_pension_income: 19_680
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # Countable income is 19,680 / 12 - 20 = 1,620 each month.
+    # Federal SSI is 0. The PA payment is (994 + 639.30 - 1,620) * 12 = 159.60.
+    ssi: 0
+    pa_ssp: 159.60
+    is_pa_ssp_only_for_medicaid: true
+    medicaid_category: SSI_RECIPIENT
+    is_medicaid_eligible: true
+
+- name: PA caller reports only a one-cent December payment
+  period: 2026
+  input:
+    state_code: PA
+    age: 65
+    ssi: 0
+    # The pension exhausts the independent supplement in every month.
+    # 12,600 / 12 - 20 = 1,030 > 1,016.10.
+    taxable_private_pension_income: 12_600
+    pa_ssp: {2026-12: 0.01}
+  output:
+    # One payable month out of twelve is sufficient for the annual flag.
+    is_pa_ssp_only_for_medicaid: true
+
+- name: PA reported SSI in January excludes the SSP-only group
+  period: 2026
+  input:
+    state_code: PA
+    age: 65
+    ssi: 0
+    receives_ssi: {2026-01: true, 2026-02: false}
+    pa_ssp: {2026-01: 0.01, 2026-02: 0}
+  output:
+    # One reported SSI month makes this an SSI year despite the penny of SSP.
+    is_pa_ssp_only_for_medicaid: false
+
+- name: PA reported SSI throughout the year keeps the mandatory group
+  period: 2026
+  input:
+    state_code: PA
+    age: 65
+    ssi: 0
+    receives_ssi: true
+    pa_ssp: 12
+  output:
+    # A dollar of SSP each month accompanies reported federal SSI.
+    is_pa_ssp_only_for_medicaid: false
+    is_ssi_recipient_for_medicaid: true

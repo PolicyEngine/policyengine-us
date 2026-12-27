@@ -9,7 +9,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     ssi_budget_spousal_deeming_applies,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_established_spouse_indices,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
@@ -18,7 +18,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parent_supple
     _ssi_parent_supplement_level,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
     is_parent_of_any,
 )
 
@@ -83,8 +82,7 @@ def _ssi_ineligible_parent(person, period, parameters, deeming_child):
     )
     resources = person("ssi_countable_resources", period)
     limit = p.eligibility.resources.limit
-    first, second = co_resident_parent_indices(person, period)
-    spouse = _ssi_established_spouse_indices(person, period, first, second)
+    spouse = _ssi_spouse_index(person, period)
     # 20 CFR 416.1205(a) tests a married person against the couple limit,
     # including the resources of an ineligible spouse.
     meets_resource_test = where(

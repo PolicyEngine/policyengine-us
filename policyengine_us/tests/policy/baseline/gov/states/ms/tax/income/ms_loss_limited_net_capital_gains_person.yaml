@@ -1,0 +1,140 @@
+- name: A net loss is limited to $3,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 60_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: MS
+  output:
+    ms_loss_limited_net_capital_gains_person: -3_000
+    ms_agi: 57_000
+
+- name: A federal limit of $0 does not change the Mississippi amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 60_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: MS
+  output:
+    ms_loss_limited_net_capital_gains_person: -3_000
+    ms_agi: 57_000
+    ms_income_tax: 1_548
+
+- name: A federal limit of $10,000 does not change the Mississippi amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 10_000
+    people:
+      person:
+        age: 40
+        employment_income: 60_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: MS
+  output:
+    ms_loss_limited_net_capital_gains_person: -3_000
+    ms_agi: 57_000
+    ms_income_tax: 1_548
+
+- name: A separate return is limited to $1,500
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 60_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person]
+        state_code: MS
+  output:
+    ms_loss_limited_net_capital_gains_person: -1_500
+    ms_agi: 58_500
+
+- name: Spouses share a limited net loss in proportion, and a dependent has none
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: -9_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        short_term_capital_gains: -4_000
+        non_sch_d_capital_gains: 1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: -7_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MS
+  output:
+    # Net loss 9,000 + 3,000, limited to 3,000 and split 9 to 3.
+    ms_loss_limited_net_capital_gains_person: [-2_250, -750, 0]
+
+- name: A net gain is not limited
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 9_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        short_term_capital_gains: -4_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MS
+  output:
+    ms_loss_limited_net_capital_gains_person: [9_000, -4_000]

@@ -59,7 +59,10 @@ class self_employed_health_insurance_plan_business(Variable):
         "with the largest earned income; name the business when a partnership "
         "or S corporation with the largest earned income does not pay or "
         "reimburse the premiums, or when the plan is established under a "
-        "business other than the one with the largest earned income."
+        "business other than the one with the largest earned income. The "
+        "deduction also reduces that business's qualified business income. "
+        "Two unnamed businesses with equal earned income go in the order "
+        "above."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/162#l_2_A",

@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_established_spouse_indices,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -66,7 +66,7 @@ def _ssi_parental_resource_pool(person, period, resources):
     than tax units, including when linked and unlinked children share a set.
     """
     first, second = co_resident_parent_indices(person, period)
-    spouse = _ssi_established_spouse_indices(person, period, first, second)
+    spouse = _ssi_spouse_index(person, period)
     total, count, keys = _ssi_unlinked_parental_resource_pool(
         person, resources, unlinked_parent(person, period), spouse
     )

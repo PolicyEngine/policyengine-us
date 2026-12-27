@@ -414,3 +414,19 @@
     pa_tax_forgiveness_amount: 0
     # 3,000 x 3.07% = 92.10
     pa_income_tax_after_forgiveness: 92.10
+
+- name: Other miscellaneous deductions are not employee expenses, so Pennsylvania does not subtract them.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: PA
+    age: 45
+    employment_income: 40_000
+    unreimbursed_business_employee_expenses: 500
+    other_limited_miscellaneous_deductions: 1_000
+  output:
+    pa_unreimbursed_employee_business_expenses: 500
+    # 40,000 - 500
+    pa_total_taxable_income: 39_500
+    # 39,500 x 3.07%
+    pa_income_tax_before_forgiveness: 1_212.65

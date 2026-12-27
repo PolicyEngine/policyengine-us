@@ -8,8 +8,9 @@ metadata:
   # page 31) and Exhibit 28 (CY 2022, file page 63 / printed page 55), sha256
   # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388.
   # Neither MACPAC Exhibit 22 nor the MedPAC-MACPAC Data Book publishes state
-  # per-enrollee spending separately for the small (~3%) age-65+ Medicaid
-  # cohort without Medicare coverage. As a state-varying proxy, community
+  # per-enrollee spending separately for the small age-65+ Medicaid cohort
+  # without Medicare coverage (3% in FY 2023 and 5% in FY 2024, MACStats
+  # Exhibit 14). As a state-varying proxy, community
   # non-LTSS aged enrollees without Medicare use each state's Exhibit 22 Aged
   # (full-benefit) FYE spending multiplied by the non-institutional spending
   # share from Exhibit 17 (full-benefit FFS beneficiaries ages 65 and older:
@@ -19,11 +20,12 @@ metadata:
   # premiums) and strips the institutional service share while retaining the
   # full beneficiary denominator (exact under equal per-capita non-LTSS
   # spending). Applied nationally to Exhibit 22 Aged ($26,484.00 x 0.52 =
-  # $13,771.68 in FY 2023 / $16,373.01 in 2026), it aligns closely with
-  # primary-payer senior acute spending benchmarks (CMS NHE Table 17 Medicare
-  # per-enrollee cost of $15,919 in 2023 / $18,521 in 2026, reflecting lower
-  # Medicaid fee schedules plus community wraparound; cross-checked against
-  # Exhibit 28 comprehensive managed-care 65+ non-institutional share of 0.64).
+  # $13,771.68 in FY 2023; $29,193.94 x 0.52 = $15,180.85 in FY 2024 /
+  # $17,005.63 in 2026), it aligns closely with primary-payer senior acute
+  # spending benchmarks (CMS NHE Table 17 Medicare per-enrollee cost of $15,915
+  # in 2023 / $16,779 in 2024 / $18,983 in 2026, reflecting lower Medicaid fee
+  # schedules plus community wraparound; cross-checked against Exhibit 28
+  # comprehensive managed-care 65+ non-institutional share of 0.64).
   # Retaining community HCBS (28% of FFS spending in Exhibit 17) is deliberate
   # for the civilian non-institutionalized CPS frame, which includes community
   # HCBS recipients without a survey HCBS flag; explicit HCBS_LTSS pricing

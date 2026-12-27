@@ -6,7 +6,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 class ct_ui_dependent_allowance(Variable):
-    """Connecticut UI weekly dependency allowance under Conn. Gen. Stat.
+    documentation = """
+    Connecticut UI weekly dependency allowance under Conn. Gen. Stat.
     § 31-234: $15 a week for a nonworking spouse living in the same household
     and for each of the claimant's children or stepchildren wholly or mainly
     supported by the claimant who is under 18, under 21 and in full-time
@@ -15,8 +16,8 @@ class ct_ui_dependent_allowance(Variable):
     Allowances are paid for at most five dependents and may not exceed the
     whole dollars in 100% of the total unemployment benefit rate.
 
-    Children. Vaccarella v. Fusari, 365 F. Supp. 1164, 1170 (D. Conn. 1973)
-    (three-judge court), declared that the word "children" in § 31-234
+    Children. A three-judge federal court (365 F. Supp. 1164, 1170, D. Conn.
+    1973) declared that the word "children" in § 31-234
     "includes those to whom the statute's eligible individual stand in loco
     parentis", and CT DOL's benefits guide tells a claimant who acts "as a
     legal guardian for a child, or act in the place of a mother or father"
@@ -70,6 +71,14 @@ class ct_ui_dependent_allowance(Variable):
     eligible but claims no benefits can still be the claimant's nonworking
     spouse.
 
+    A claimant who fails the § 31-236(a)(8) test for a later benefit year
+    (ct_ui_meets_requalifying_test) is not monetarily eligible here, so
+    receives no benefits and no allowance. The other spouse, if receiving
+    benefits, then counts the couple's children, and counts the claimant who
+    failed as a nonworking spouse if the test above is met. But a child whose
+    ct_ui_in_loco_parentis_claimant_id names the claimant who failed is counted
+    by no one, which is the model's choice.
+
     Approximations: tax-unit membership stands in for the claimant's support,
     so a child counts only for the head or spouse of the tax unit that claims
     it, and a claimant who supports a child but is a dependent in someone
@@ -94,6 +103,7 @@ class ct_ui_dependent_allowance(Variable):
     defined_for = "ct_ui_monetarily_eligible"
     reference = (
         "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234",
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-236",
         "https://web.archive.org/web/20241110022841/https://law.justia.com/cases/federal/district-courts/FSupp/365/1164/1414386/",
         "https://eregulations.ct.gov/eRegsPortal/Browse/getDocument?guid=%7B99EC8E8A-0D2B-4A9D-80F1-D6A758B50077%7D#page=1",
         "https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut",

@@ -19,7 +19,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
     ssi_earned_in_month,
-    ssi_student_earnings,
     ssi_student_exclusion,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
@@ -110,11 +109,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person,
             period,
             parameters,
-            lambda month: parent_total(
-                ssi_student_earnings(
-                    person, month, parameters, ssi_earned_in_month(person, month)
-                )
-            ),
+            lambda month: parent_total(person("ssi_student_earned_income", month)),
             family_budget=True,
             deemor=True,
             pool_any=pool_any,
@@ -183,10 +178,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
                 period,
                 parameters,
                 lambda month: va_parent_total(
-                    rows,
-                    ssi_student_earnings(
-                        person, month, parameters, ssi_earned_in_month(person, month)
-                    ),
+                    rows, person("ssi_student_earned_income", month)
                 ),
                 family_budget=True,
                 deemor=True,

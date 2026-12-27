@@ -54,7 +54,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             tax_exempt_int = add(tax_unit, period, ["tax_exempt_interest_income"])
             sum_income = adj_income + oasdi_amount + tax_exempt_int
             us_ald = tax_unit("above_the_line_deductions", period)
-            student_loan_int = add(tax_unit, period, ["student_loan_interest"])
+            student_loan_int = add(tax_unit, period, ["student_loan_interest_ald"])
             mn_ald = max_(0, us_ald - student_loan_int)
             income = max_(0, sum_income - mn_ald)
             net_income = max_(0, income - income_amount)
@@ -118,6 +118,9 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         unit = USD
         definition_period = YEAR
         reference = (
+            # Subdivisions 2(c)(1) and 5(3)
+            "https://www.revisor.mn.gov/statutes/2022/cite/290.0122",
+            "https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/64/#laws.1.18.0",
             "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_21_0.pdf",
             "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf",
             "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_22.pdf",
@@ -132,7 +135,13 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             #   pay less Minnesota income tax if you take the larger of your
             #   itemized or standard deduction.
             # ... calculate pre-limitation itemized deductions
+            # Subd. 5(3) excludes federally deducted mortgage insurance.
+            p = parameters(period).gov.states.mn.tax.income.deductions.itemized
             itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
+            if p.disallowed_interest_components:
+                itm_deds_less_salt = itm_deds_less_salt - add(
+                    tax_unit, period, p.disallowed_interest_components
+                )
             # The Legislature amended only subdivision 2 of section 290.0122
             # in House File 1938 (Laws 2023, chapter 64). Keep Minnesota's
             # property tax cap (subd. 3) and charitable amount (subd. 4)
@@ -149,17 +158,23 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             # repeal, as in the baseline.
             federal_medical = tax_unit("medical_expense_deduction", period)
             mn_medical = tax_unit("mn_medical_expense_deduction", period)
+            # Subd. 9 (no educator expenses) also stands under the repeal, as
+            # in the baseline.
+            federal_educator_expenses = tax_unit(
+                "itemized_educator_expense_deduction", period
+            )
             mn_itm_deds = (
                 itm_deds_less_salt
                 - federal_casualty_loss
                 + mn_casualty_loss
                 - federal_medical
                 + mn_medical
+                - federal_educator_expenses
                 + property_taxes
                 + charity_adjustment
             )
             # ... calculate itemized deductions offset
-            p = parameters(period).gov.states.mn.tax.income.deductions.itemized
+            # Subd. 2(c)(1) (2022), now (d)(1), exempts investment interest.
             # As in the baseline: Minn. Stat. 290.0122, subd. 2(d)(3) leaves
             # the subd. 8 losses, including wagering losses, out of the
             # limitation.
@@ -168,6 +183,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
                 period,
                 [
                     "mn_medical_expense_deduction",
+                    "investment_interest_expense",
                     "mn_casualty_loss_deduction",
                     "wagering_losses_deduction",
                 ],

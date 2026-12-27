@@ -1,0 +1,12 @@
+description: Indiana applies the $30-only earned income disregard for this many calendar months after the one-third disregard expires under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-10-01: 8
+
+metadata:
+  unit: month
+  period: month
+  label: Indiana TANF eligibility flat-only disregard months
+  reference:
+    - title: Indiana FSSA Division of Family Resources Policy Manual, Chapter 3400, Section 3450.25.25
+      href: https://www.in.gov/fssa/dfr/files/3400.pdf#page=40
