@@ -85,6 +85,161 @@
     il_fpp_income_eligible: [false, true]
     il_fpp_eligible: [false, true]
 
+# IRS Publication 915: benefits count for "the person who has the legal right to
+# receive the benefits". 2026 guideline for two: $21,640; limit 2.13.
+- name: A spouse's Social Security isn't the applicant's income.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 42_000
+      spouse:
+        age: 66
+        is_tax_unit_spouse: true
+        social_security_retirement: 24_000
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: IL
+  output:
+    # Of the $24,000, $14,500 is taxable and $9,500 isn't. All of it is the
+    # spouse's. $42,000 / $21,640 and $24,000 / $21,640.
+    il_fpp_income_level: [1.940850, 1.109057]
+    il_fpp_income_eligible: [true, true]
+
+- name: All of a married applicant's own Social Security counts.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 66
+        is_tax_unit_head: true
+        employment_income: 26_000
+        social_security_retirement: 24_000
+      spouse:
+        age: 60
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: IL
+  output:
+    # ($26,000 + $24,000) / $21,640.
+    il_fpp_income_level: [2.310536, 0]
+    il_fpp_income_eligible: [false, true]
+
+- name: A child's survivor benefits aren't the parent's income.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 38_000
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        social_security_survivors: 15_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+  output:
+    # $38,000 / $21,640 and $15,000 / $21,640.
+    il_fpp_income_level: [1.756007, 0.693161]
+    il_fpp_income_eligible: [true, true]
+
+- name: A dependent student who applies has their own wages counted.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      student:
+        age: 20
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_full_time_student: true
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: IL
+  output:
+    # Only the applicant's $20,000 counts: $20,000 / $21,640. The parent's
+    # $50,000 / $21,640 is over the limit.
+    il_fpp_income_level: [2.310536, 0.924214]
+    il_fpp_income_eligible: [false, true]
+
+- name: A single applicant's excluded foreign earnings count.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [applicant]
+        foreign_earned_income_exclusion: 20_000
+    households:
+      household:
+        members: [applicant]
+        state_code: IL
+  output:
+    # 26 USC 36B(d)(2)(B)(i): ($30,000 + $20,000) / $21,640.
+    il_fpp_income_level: 2.310536
+    il_fpp_income_eligible: false
+
+- name: A couple's excluded foreign earnings are left out.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 42_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+        foreign_earned_income_exclusion: 40_000
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: IL
+  output:
+    # The entry is for the return and doesn't say who earned the $40,000. If the
+    # spouse did, $42,000 / $21,640 is right for the applicant.
+    il_fpp_income_level: [1.940850, 0]
+    il_fpp_income_eligible: [true, true]
+
 # This component exercises the shared FPG helper's scalar-size call through
 # an existing consumer. It does not assert that IL FPP operated in 2016.
 # HHS 81 FR 4036: the contiguous two-person guideline is $16,020.

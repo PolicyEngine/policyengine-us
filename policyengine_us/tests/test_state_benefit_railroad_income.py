@@ -514,6 +514,12 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
     _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
+    _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
+        "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
+        "only the Social Security-equivalent share of tier 1, which has no input "
+        "on main. The formula divides medicaid_magi_person's Social Security "
+        "between spouses, so it has that variable's gap in FEDERAL_GAPS."
+    ),
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
     _STATES + "me/dhhs/tanf/income/sources/unearned.yaml": ME_TANF,
@@ -814,7 +820,7 @@ FEDERAL_GAPS = {
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
-    "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
+    "adjusted_gross_income_person": "Person AGI: IL BAP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     # Under IRC 36B(d)(2)(B)(iii), taxpayers add their untaxed Social Security
@@ -823,6 +829,9 @@ FEDERAL_GAPS = {
     # PolicyEngine/policyengine-us#10696 adds the taxable amounts to AGI and the
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
+    "medicaid_magi_person": "Person MAGI: IL FPP",
+    # IL FPP reads the list to see which additions medicaid_magi_person divides.
+    "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
     # CA CCHIP and RI postpartum coverage also reach medicaid_income_level
     # through medicaid_income_eligible, a helper in its module.
