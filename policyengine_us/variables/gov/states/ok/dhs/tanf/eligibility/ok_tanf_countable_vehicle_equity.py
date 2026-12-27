@@ -1,6 +1,15 @@
 from policyengine_us.model_api import *
 
 
+def _whole_household_equity(spm_unit, period, parameters):
+    # Household equity can belong to the case only if it is the whole household.
+    p = parameters(period).gov.states.ok.dhs.tanf.resources
+    equity = spm_unit.household("household_vehicles_equity", period.this_year)
+    countable = max_(equity - p.vehicle_equity_exclusion, 0)
+    whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
+    return where(whole_household, countable, 0)
+
+
 class ok_tanf_countable_vehicle_equity(Variable):
     value_type = float
     entity = SPMUnit
@@ -25,10 +34,14 @@ class ok_tanf_countable_vehicle_equity(Variable):
     defined_for = StateCode.OK
 
     def formula_1997_09_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ok.dhs.tanf.resources
-        equity = spm_unit.household("household_vehicles_equity", period.this_year)
-        countable = max_(equity - p.vehicle_equity_exclusion, 0)
-        whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
+        # Nobody is calculated to be outside the case before October 2015, so
+        # these months need neither the owner nor the age limits, which start
+        # in July 2010.
+        member = spm_unit.members("ok_tanf_is_assistance_unit_member", period)
+        equity = _whole_household_equity(spm_unit, period, parameters)
+        return where(spm_unit.any(~member), 0, equity)
+
+    def formula_2010_07_01(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("ok_tanf_is_assistance_unit_member", period)
         owner = person("ok_tanf_owns_household_vehicle", period)
@@ -43,4 +56,5 @@ class ok_tanf_countable_vehicle_equity(Variable):
         use_equity = ~spm_unit.any(~member) | (
             ~spm_unit.any(~member & adult) & member_owns_car
         )
-        return where(whole_household & use_equity, countable, 0)
+        equity = _whole_household_equity(spm_unit, period, parameters)
+        return where(use_equity, equity, 0)

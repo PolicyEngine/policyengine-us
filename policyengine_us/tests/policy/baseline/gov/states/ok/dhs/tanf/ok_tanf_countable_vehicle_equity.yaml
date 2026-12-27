@@ -145,3 +145,66 @@
   output:
     # An excluded adult still requires a direct case equity amount.
     ok_tanf_countable_vehicle_equity: 0
+
+- name: June 2010, before the age limits start, without a car and with a $9,000 car
+  period: 2010-06
+  input:
+    people: &two_homes_people
+      parent_a: &parent_2010 {age: {2010: 32}}
+      child_a: &child_2010 {age: {2010: 6}}
+      parent_b: *parent_2010
+      child_b: *child_2010
+    spm_units: &two_homes_cases
+      case_a: {members: [parent_a, child_a]}
+      case_b: {members: [parent_b, child_b]}
+    households: &two_homes
+      no_car: {members: [parent_a, child_a], state_code: {2010: OK}}
+      car:
+        members: [parent_b, child_b]
+        state_code: {2010: OK}
+        household_vehicles_equity: {2010: 9_000}
+  output: &two_homes_equity
+    # No car counts $0. $9,000 - $5,000 = $4,000 exceeds the $1,000 limit.
+    ok_tanf_countable_vehicle_equity: [0, 4_000]
+    ok_tanf_resources_eligible: [true, false]
+
+- name: July 2010, the first month with the age limits, counts the same equity
+  period: 2010-07
+  input:
+    people: *two_homes_people
+    spm_units: *two_homes_cases
+    households: *two_homes
+  output: *two_homes_equity
+
+- name: Both entries stored as false for the year change nothing
+  period: 2026-07
+  input:
+    people:
+      parent_a: &blank_parent
+        age: {2026: 32}
+        ok_tanf_adult_outside_case: {2026: false}
+        ok_tanf_owns_household_vehicle: {2026: false}
+      child_a: &blank_child {<<: *blank_parent, age: {2026: 6}}
+      partner_a: {<<: *blank_parent, age: {2026: 34}}
+      parent_b: *blank_parent
+      child_b: *blank_child
+      sibling_b: {<<: *blank_parent, age: {2026: 8}, receives_ssi: true}
+    spm_units:
+      case_a: {members: [parent_a, child_a, partner_a]}
+      case_b: {members: [parent_b, child_b, sibling_b]}
+    households:
+      home_a:
+        members: [parent_a, child_a, partner_a]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 9_000}
+      home_b:
+        members: [parent_b, child_b, sibling_b]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 9_000}
+  output:
+    # The same results as in the cases above without an entry. All three people
+    # in the first home belong: $9,000 - $5,000 = $4,000 exceeds $2,250. In the
+    # second home nobody says who owns the car: $0, and $225 for two people.
+    ok_tanf_countable_vehicle_equity: [4_000, 0]
+    ok_tanf_payment_standard: [292, 225]
+    ok_tanf: [0, 225]
