@@ -18963,13 +18963,13 @@ candidates:
     statute: No statute supplied; the regulation's relatives presumption counts the SSI child's size and vulnerability.
     other: The manual excludes Code C SSI children from household membership.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_household_size.py
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_is_excluded_person.py
     prs: []
-  state: unreviewed
-  note: PE-US follows the manual; resolve the regulation-manual hierarchy without assuming a statute ruling.
+  state: ruled
+  note: PE-US follows 18 NYCRR 393.4(b) over the manual because the regulation counts relatives and lists no SSI exception.
 - id: us-ny:heap-income-limits-for-large-households
   program: liheap
   years:
