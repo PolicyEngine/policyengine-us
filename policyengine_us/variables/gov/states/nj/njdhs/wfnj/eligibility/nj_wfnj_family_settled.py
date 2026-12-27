@@ -46,7 +46,8 @@ class nj_wfnj_family_settled(Variable):
       these entries, one adult or a couple with children is enough if neither
       gets SSI and the rules can only raise the grant. Each child also has to be on
       a tax return of one of these adults, or an id or count has to show their
-      parent, because a stranger can have the other entries. A child who is or can be a
+      parent. An unrelated child or a child whose ids only name absent parents
+      cannot rely on a shared return alone. A child who is or can be a
       parent leaves the family open if they get SSI, because the model doesn't
       count their income for their own child, or if no adult here can be their
       parent. Parent ids for every child show whose child each one is.
@@ -138,7 +139,10 @@ class nj_wfnj_family_settled(Variable):
         first_return = person.spm_unit.max(where(child, -1, tax_unit))
         last_return = person.spm_unit.min(where(child, np.inf, tax_unit))
         on_adults_return = (tax_unit == first_return) | (tax_unit == last_return)
-        may_be_strangers = spm_unit.any(child & (parents == 0) & ~on_adults_return)
+        related = person("is_related_to_head_or_spouse", year)
+        may_be_strangers = spm_unit.any(
+            child & (parents == 0) & (~on_adults_return | with_ids | ~related)
+        )
         may_raise = (
             one_home
             & ~may_be_strangers

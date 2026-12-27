@@ -3272,3 +3272,31 @@
     # Without hours, 12 x 420 - 155. With hours, July alone reduces the grant
     # by 5 + 310 - 100 or 5 + 155 - 100. Zero pay leaves no income after support.
     nj_wfnj: [4_885, 4_885, 5_040, 5_100]
+
+- name: An unrelated adult and pupil on the same return keep the previous grant
+  period: 2026
+  input:
+    people:
+      a: {age: 39}
+      a1: {age: 16, is_related_to_head_or_spouse: false, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+      b: {age: 39}
+      b1: {age: 16, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # Without a relative the law gives zero. The previous grant is 12 x 425
+    # less 50% of 600. Without the entry a relative and a stranger look alike,
+    # and the pupil exemption gives the relative the full 12 x 425.
+    nj_wfnj: [4_800, 5_100]
