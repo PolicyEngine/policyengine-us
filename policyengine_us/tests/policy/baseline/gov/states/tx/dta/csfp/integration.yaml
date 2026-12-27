@@ -212,7 +212,9 @@
     commodity_supplemental_food_program_eligible: [true, false]
     commodity_supplemental_food_program: [651, 0]
 
-- name: Annual CSFP uses December participation even if SSI started that month
+# SSI starts in December: 1 package x $651 / 12 = $54.25.
+- name: SSI that starts in December gives one monthly package
+  absolute_error_margin: 0.01
   period: 2026
   input:
     state_code: TX
@@ -226,7 +228,7 @@
       2026-12: true
   output:
     commodity_supplemental_food_program_eligible: true
-    commodity_supplemental_food_program: 651
+    commodity_supplemental_food_program: 54.25
 
 - name: SSI ending in November does not qualify for annual CSFP
   period: 2026
@@ -243,3 +245,136 @@
   output:
     commodity_supplemental_food_program_eligible: false
     commodity_supplemental_food_program: 0
+
+# Texas CSFP Handbook, Section 3, page 17: the certification period begins the
+# first month the participant receives benefits. One monthly package in 2026 is
+# $651 / 12 = $54.25.
+
+# SNAP's gross limit in Texas is 165% of the poverty guideline. Wages are
+# $26,157 / 12 = $2,179.75 a month. Through September the limit is
+# 1.65 x $15,650 / 12 = $2,151.88, from October 1.65 x $15,960 / 12 = $2,194.50.
+# So SNAP starts in October: 3 packages x $54.25 = $162.75.
+- name: Calculated SNAP that starts in October gives three monthly packages
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: TX
+    age: 73
+    employment_income_before_lsr: 26_157
+    takes_up_csfp_if_eligible: true
+    takes_up_snap_if_eligible: true
+  output:
+    tx_dta_csfp_income_eligible: false
+    tx_dta_csfp_categorically_eligible:
+      2026-09: false
+      2026-10: true
+      2026-12: true
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 162.75
+
+# Extra Help starts in July: 6 packages x $54.25 = $325.50.
+- name: Extra Help that starts in July gives six monthly packages
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: TX
+    age: 67
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    snap: 0
+    ssi: 0
+    receives_medicare_part_d_low_income_subsidy:
+      2026-06: false
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 325.50
+
+# Income of $33,290 is above the limit for two, 1.30 x $21,640 = $28,132.
+# SSI all year: 12 x $54.25 = $651. SNAP from October: 3 x $54.25 = $162.75.
+- name: Each spouse's packages start with that spouse's own help
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      ssi_all_year:
+        age: 68
+        ssi: 0
+        receives_ssi: true
+        takes_up_csfp_if_eligible: true
+      snap_from_october:
+        age: 66
+        employment_income_before_lsr: 33_290
+        ssi: 0
+        takes_up_csfp_if_eligible: true
+    spm_units:
+      couple:
+        members: [ssi_all_year, snap_from_october]
+        snap: 0
+        receives_snap:
+          2026-09: false
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [ssi_all_year, snap_from_october]
+        state_code: TX
+  output:
+    tx_dta_csfp_income_eligible: [false, false]
+    commodity_supplemental_food_program_eligible: [true, true]
+    commodity_supplemental_food_program: [651, 162.75]
+
+# Certified in January, for up to three years. A month without SNAP in between
+# does not end the certification: 12 packages x $54.25 = $651.
+- name: A month without SNAP does not end the certification
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: TX
+    age: 67
+    employment_income_before_lsr: 30_000
+    takes_up_csfp_if_eligible: true
+    snap: 0
+    ssi: 0
+    receives_snap:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: false
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
+
+# Income of $20,000 is within 1.30 x $15,960 = $20,748, so the income test
+# alone gives the packages of the whole year.
+- name: A senior within the income limit gets the whole year although SNAP starts in December
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: TX
+    age: 67
+    employment_income_before_lsr: 20_000
+    takes_up_csfp_if_eligible: true
+    snap: 0
+    ssi: 0
+    receives_snap:
+      2026-11: false
+      2026-12: true
+  output:
+    tx_dta_csfp_income_eligible: true
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651

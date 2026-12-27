@@ -1,1 +1,1 @@
-Starting April 10, 2026, Texas seniors who receive SNAP, SSI or Medicare Part D Extra Help can receive the CSFP food package ($651 in 2026) regardless of their direct income.
+Starting April 10, 2026, Texas seniors who receive SNAP, SSI or Medicare Part D Extra Help can receive the CSFP food package regardless of their direct income, from the month in which that help starts ($651 for all of 2026, $54.25 a month).
