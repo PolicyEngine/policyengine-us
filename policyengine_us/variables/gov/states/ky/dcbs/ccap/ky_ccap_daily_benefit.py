@@ -101,9 +101,7 @@ class ky_ccap_daily_benefit(Variable):
             & ((age < 18) | inferred)
         )
         sharers = where(entered, shares, attending_child) & ~free_care
-        uncovered_child_in_care = spm_unit.any(
-            sharers & has_care_days & ~covered_child
-        )
+        uncovered_child_in_care = spm_unit.any(sharers & has_care_days & ~covered_child)
         # Keep the usual split for care outside the program. When someone
         # enters a flag, Core skips that split even for other families.
         keep_charges = uncovered_child_in_care
@@ -116,8 +114,7 @@ class ky_ccap_daily_benefit(Variable):
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         share = bill / max_(spm_unit.sum(sharers), 1)
         pre_subsidy = (
-            where((bill > 0) & splits_bill, share * sharers, charges)
-            / MONTHS_IN_YEAR
+            where((bill > 0) & splits_bill, share * sharers, charges) / MONTHS_IN_YEAR
         )
 
         daily_charge = np.divide(

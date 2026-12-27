@@ -52,6 +52,8 @@ class ct_covered_connecticut_eligible_person(Variable):
             & person("is_medicaid_immigration_status_eligible", period)
             & ~person("aca_advance_ptc_paid_on_eligible_estimate", period)
         )
-        return has_credit & (adult | caretaker | dependent) & (
-            outside_medicaid | income_unclear
+        return (
+            has_credit
+            & (adult | caretaker | dependent)
+            & (outside_medicaid | income_unclear)
         )
