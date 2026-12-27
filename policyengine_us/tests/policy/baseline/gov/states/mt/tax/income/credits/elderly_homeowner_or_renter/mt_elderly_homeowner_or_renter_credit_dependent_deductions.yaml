@@ -347,7 +347,7 @@
   absolute_error_margin: 0.004
   input:
     people:
-      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 16_700, real_estate_taxes: 4_000}
+      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 13_800, real_estate_taxes: 4_000}
       # Nothing shows how much of this student's care benefits is taxable.
       student_1: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 21_000.21, dependent_care_employer_benefits: 1_000, traditional_ira_contributions: 5_000.07, social_security_survivors: 3_299.86}
       # Box 1 wages of $3,000 plus $1,000.01 in box 10.
@@ -358,6 +358,7 @@
     households:
       household: {members: [claimant, student_1, student_2, child], state_name: MT}
   output:
+    # The claimant's 13,800 and 2,900 of recovery rebates (1,200 + 500, and 600 + 600).
     # 20,000.21 - 5,000.07 + 3,299.86, and 3,000 + 1,000.01 - 4,000.01.
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [16_700, 18_300, 0, 0]
     # The household has 35,000. Below that the whole credit is due, from it on 40%.
