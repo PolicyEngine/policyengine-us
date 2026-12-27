@@ -163,3 +163,16 @@
       2023-11: false
   output:
     acp: 360
+
+- name: Entered Lifeline no longer qualifies if a reform takes Lifeline off the ACP list
+  period: 2024
+  input:
+    # 47 USC 1752(a)(6)(A) is the Lifeline route. The other routes stay on the list.
+    gov.fcc.acp.categorical_eligibility: [is_approved_for_free_or_reduced_price_school_meals, pell_grant, wic, receives_wic]
+    state_code: OH
+    age: 39
+    employment_income: 48_000
+    broadband_cost: 720
+    lifeline: 1
+  output:
+    acp: 0
