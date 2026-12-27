@@ -54,7 +54,7 @@ class il_bap_eligible(Variable):
         household_income = household_income + separate * (
             couple.sum(adult_income) - adult_income
         )
-        capped_size = min_(size, 3)
+        capped_size = min_(size, 3).astype(int)
         income_limit = p.income_limit[capped_size]
         # 320 ILCS 25/4(a-5) requires income strictly below the limit.
         income_eligible = household_income < income_limit
