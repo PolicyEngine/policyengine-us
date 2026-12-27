@@ -1130,6 +1130,14 @@ reason = "It asks whether the reform changed a variable's definition."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_us/variables/gov/states/in/fssa/ssp/in_ssp_rcap_eligible.py"
+function = "in_ssp_rcap_eligible.formula_2014_06_01"
+finding = "in_ssp_rcap_eligible.formula(person, period, parameters)"
+reason = "The formula from June 2014 adds the income and resource limits to the earlier formula's tests of age, disability, residence and SSI or Medicaid. It calls the earlier formula, so those tests are written once."
+until = "The tests that both formulas share move into a function of their own."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py"
 finding = "policyengine_us.system.system"
