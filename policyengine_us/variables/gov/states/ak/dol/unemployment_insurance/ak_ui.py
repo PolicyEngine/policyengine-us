@@ -263,7 +263,7 @@ class ak_ui(Variable):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.mba
         weekly = person("ak_ui_weekly_payable", period)
         continued = continued_repeat_claim(person, period)
-        # Day 0 is December 31. A waiting week that ended by then is not taken off
+        # Day -1 is December 31. A waiting week that ended by then is not taken off
         # again.
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
         first_week_over = continued & (start_day + 7 <= 0)

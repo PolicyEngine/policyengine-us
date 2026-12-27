@@ -76,7 +76,8 @@ OH:
 OK:
   2015-10-01: false
 OR:
-  2015-10-01: true
+  # A business with any costs excludes 50% of its gross income, whatever its costs.
+  1999-04-01: false
 PA:
   2015-10-01: true
 RI:
@@ -119,3 +120,9 @@ metadata:
       href: https://fns-prod.azureedge.us/sites/default/files/snap/13-State_Options-revised.pdf
     - title: USDA FNS SNAP State Options Report, 16th Edition (June 2024) - Treatment of Self-Employment Income
       href: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=10
+    - title: Oregon OAR 461-145-0930 - versions from April 1, 1999 to January 1, 2010
+      href: https://web.archive.org/web/20101105235753/http://apps.state.or.us:80/caf/arm/OldRules/461-145-0930.htm
+    - title: Oregon OAR 461-145-0930 - earlier versions, January 1, 2014 to February 18, 2022
+      href: https://ch461rules.odhs.oregon.gov/historical/461-145-0930_history.pdf
+    - title: Oregon OAR 461-145-0930(4) - SNAP self-employment costs (July 1, 2023)
+      href: https://ch461rules.odhs.oregon.gov/rules/461-145-0930.pdf
