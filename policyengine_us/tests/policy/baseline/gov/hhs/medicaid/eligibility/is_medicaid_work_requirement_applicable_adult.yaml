@@ -46,3 +46,36 @@
     medicaid_category: SENIOR_OR_DISABLED
   output:
     is_medicaid_work_requirement_applicable_adult: false
+
+- name: Case 8, NY DACA adult is outside the federal work rule.
+  period: 2027
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    medicaid_category: ADULT
+  output:
+    # ADULT and not (NY state route and no federal route) = true and not true.
+    is_medicaid_work_requirement_applicable_adult: false
+
+- name: Case 9, NY CITIZEN adult remains subject to the federal work rule.
+  period: 2027
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: CITIZEN
+    medicaid_category: ADULT
+  output:
+    # ADULT and not (NY state route and no federal route) = true and not false.
+    is_medicaid_work_requirement_applicable_adult: true
+
+- name: Case 10, CA DACA adult remains subject to the federal work rule.
+  period: 2027
+  input:
+    state_code: CA
+    age: 30
+    immigration_status: DACA
+    medicaid_category: ADULT
+  output:
+    # ADULT and not (NY state route and no federal route) = true and not false.
+    is_medicaid_work_requirement_applicable_adult: true

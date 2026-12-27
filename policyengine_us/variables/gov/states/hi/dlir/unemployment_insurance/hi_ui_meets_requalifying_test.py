@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
+from policyengine_us.variables.gov.states.hi.dlir.unemployment_insurance.hi_ui_weekly_benefit_amount import (
+    weekly_amount,
+)
 
 
 class hi_ui_meets_requalifying_test(Variable):
@@ -34,18 +42,38 @@ class hi_ui_meets_requalifying_test(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.hi.dlir.unemployment_insurance.eligibility
         # A claimant paid in a benefit year had one, so either input is enough.
         has_prior_benefit_year = person(
             "unemployment_insurance_has_prior_benefit_year", period
         ) | person("unemployment_insurance_received_in_prior_benefit_year", period)
-        new_wba = person("hi_ui_weekly_benefit_amount", period)
-        wages = person(
-            "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+        wages = whole_cents(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            )
         )
-        # Multiply before rounding, so that no rounding error is multiplied.
-        threshold = p.requalifying_wba_multiple * new_wba.astype(np.float64)
-        threshold_cents = np.round(threshold * 100).astype(int)
-        wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
-        has_requalified = (threshold_cents > 0) & (wage_cents >= threshold_cents)
-        return ~has_prior_benefit_year | has_requalified
+
+        earnings = whole_cents(max_(person("hi_ui_gross_weekly_earnings", period), 0))
+        annual = whole_cents(person("hi_ui_weekly_benefit_amount", period))
+        partial = parameters(period).gov.states.hi.dlir.unemployment_insurance.partial
+        excess_earnings = max_(earnings - whole_cents(partial.disregard), 0)
+
+        def payable(cents):
+            # As in hi_ui_weekly_payable, in cents.
+            benefit = np.ceil((cents - excess_earnings) / 100) * 100
+            return where(earnings < cents, benefit, 0)
+
+        def meets_requirement(tree, undated):
+            ui = tree.gov.states.hi.dlir.unemployment_insurance
+            p = ui.eligibility
+            cents = annual
+            if not undated:
+                claim = whole_cents(weekly_amount(person, period, ui.wba))
+                # Keep an annual denial if opening the claim would more
+                # than double the partial benefit.
+                cents = where(payable(annual) > 2 * payable(claim), annual, claim)
+            meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
+            return (cents > 0) & meets_multiple
+
+        return ~has_prior_benefit_year | meets_at_start(
+            person, period, parameters, "2020-01-01", meets_requirement
+        )

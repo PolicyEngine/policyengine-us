@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
 
 
 class pell_grant_head_income_tax_paid(Variable):
@@ -22,5 +23,12 @@ class pell_grant_head_income_tax_paid(Variable):
         p = parameters(period).gov.ed.pell_grant.sai.allowances
         # Form 1040 line 24 cannot be negative.
         return max_(
-            0, tax_unit_non_dep_add(tax_unit, period, p.income_tax_paid_sources)
+            0,
+            from_income_year(
+                tax_unit,
+                period,
+                lambda year: tax_unit_non_dep_add(
+                    tax_unit, year, p.income_tax_paid_sources
+                ),
+            ),
         )
