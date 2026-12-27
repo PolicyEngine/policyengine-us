@@ -10,7 +10,17 @@ metadata:
       href: https://www.medicaid.gov/CHIP/Downloads/IN-23-0016.pdf#page=121
     - title: Indiana Medicaid Hoosier Healthwise Package C Premium Information
       href: https://www.in.gov/medicaid/members/member-programs/hhw-package-c-medworks-premium/
+    - title: "Indiana Navigator Training Resource Manual, Version 3.0 (January 2017), Table 41 #page 128"
+      href: https://www.in.gov/idoi/files/NavManV3.0.pdf#page=128
+    - title: IHCP Bulletin BT202033 (April 2, 2020), CHIP premiums waived from March 2020
+      href: https://secure.in.gov/medicaid/providers/files/bulletins/BT202033.pdf#page=1
+    - title: IHCP Bulletin BT2023101 (August 17, 2023), cost sharing still suspended
+      href: https://secure.in.gov/medicaid/providers/files/bulletins/BT2023101.pdf#page=1
+    - title: IHCP Bulletin BT202461 (May 16, 2024), premiums resume with August 2024 benefits
+      href: https://www.in.gov/medicaid/providers/files/bulletins/BT202461.pdf#page=1
 # The CHIP state plan specifies exclusive lower bounds for the premium tiers.
+# The zeros from March 2020 are the state's pause of premiums. It ended with
+# "invoices sent in July for August benefits" in 2024.
 brackets:
   - threshold:
       2021-01-01: -.inf
@@ -19,16 +29,24 @@ brackets:
   - threshold:
       2021-01-01: 1.5
     amount:
-      2021-01-01: 22
+      2017-01-01: 22
+      2020-03-01: 0
+      2024-08-01: 22
   - threshold:
       2021-01-01: 1.75
     amount:
-      2021-01-01: 33
+      2017-01-01: 33
+      2020-03-01: 0
+      2024-08-01: 33
   - threshold:
       2021-01-01: 2
     amount:
-      2021-01-01: 42
+      2017-01-01: 42
+      2020-03-01: 0
+      2024-08-01: 42
   - threshold:
       2021-01-01: 2.25
     amount:
-      2021-01-01: 53
+      2017-01-01: 53
+      2020-03-01: 0
+      2024-08-01: 53
