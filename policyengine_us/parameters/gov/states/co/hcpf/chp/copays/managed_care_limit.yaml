@@ -1,7 +1,9 @@
 description: Colorado Child Health Plan Plus medical plans limit copayments for covered services to these amounts, according to the member's plan and copay level.
 
 # The statewide schedule is the ceiling and the default for .inf limits.
-# Denver Health waives copays from 2023. Rocky Mountain's tiers start in 2024.
+# Denver Health waives copays. Its handbooks of September 2015 and October 2021
+# list none, so the years before 2023, which read its first value, read zero too.
+# Rocky Mountain's tiers start in 2024.
 # Kaiser's waiver starts July 1, 2024. Annual calculations read January 1,
 # so 2024 keeps the statewide schedule and 2025 is the first year at zero.
 # For Rocky Mountain's no-copay ER visits, the handbook's $0 takes precedence
@@ -200,6 +202,8 @@ metadata:
       href: https://www.uhcprovider.com/content/dam/provider/docs/public/admin-guides/comm-plan/CO-RMHP-Care-Provider-Manual.pdf#page=66
     - title: "Colorado Access CHP+ Member Handbook, What You Pay for Services #page 21-22"
       href: https://www.coaccess.com/wp-content/uploads/securepdfs/50-11-101-1025Z_CHP-Member-Handbook-2026.pdf#page=21
+    - title: "Denver Health CHP+ Member Handbook, September 2015, Covered Services #page 23-31,35"
+      href: https://web.archive.org/web/20150919132810id_/http://www.denverhealthmedicalplan.org/sites/default/files/attachments/CHP_HB_All_ENG_09022015_final.pdf#page=23
     - title: Denver Health CHP+ Member Handbook, October 2021, Spanish
       href: https://web.archive.org/web/20240627021414id_/https://www.denverhealthmedicalplan.org/sites/default/files/2021-10/CHP%2B%20Member%20Handbook_2021_SPA_v2_508_10-29-21.pdf
     - title: Denver Health CHP+ Member Handbook, February 2024, Covered Services
