@@ -550,6 +550,10 @@ NO_RAILROAD_INCOME = {
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
     # Supplemental Security Income".
     _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,
+    # POMS SI 02005.010 B.2 counts a rise at once in January and February for
+    # Title II benefits. The payment counts railroad benefits by month, through
+    # SSI's list of unearned income.
+    _STATE_CODE + "hi/dhs/oss/_hi_oss_budget_month.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
     # 89 Ill. Adm. Code 120.73(d) leaves "the annual Retirement Survivors
     # Disability Insurance (RSDI) Cost of Living Adjustment (COLA)" out of SLIB

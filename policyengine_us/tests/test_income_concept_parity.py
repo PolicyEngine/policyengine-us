@@ -425,6 +425,7 @@ FORMULA_READS = {
     ),
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
+    "hi_oss": f"{OFFSET} and {RECEIPT}",
     "ia_ssa_federal": INCOME_TEST,
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
@@ -509,6 +510,15 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    # January and February compare last year's amounts with this year's, count a
+    # rise in the claimant's own Social Security at once and need a payment in
+    # November and December (_hi_oss_budget_month.py).
+    "hi_oss": {
+        "self_employment_income",
+        "social_security",
+        "ssi",
+        "sstb_self_employment_income",
+    },
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     "in_ssp_rcap": {"ssi"},
@@ -551,7 +561,10 @@ RULED_READS = {
 # or a helper's: capital_gains_behavioral_response reads the response
 # parameter its form names and copies and neutralizes variables named in
 # constant lists. ia_ssa and sd_ssp_independent loop over SSI's earned and
-# unearned income sources to test for other income. The school meal formulas
+# unearned income sources to test for other income. hi_oss loops over them to
+# compare the years and to take a twelfth of a year's cents, and builds the
+# names of SSI's totals and deemed amounts from the kind of income. It subtracts
+# them from its payment standard and adds none of them. The school meal formulas
 # read school_meal_{meal}_tier and school_meal_child_{meal}_tier for breakfast
 # and lunch to allocate the subsidy by meal and tier. The four Social Security
 # benefits read social_security_{type}_base, _source, _joint_cola_factor,
@@ -569,6 +582,7 @@ READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
+    "hi_oss",
     "ia_ssa",
     "reduced_price_school_meals",
     "sd_ssp_independent",

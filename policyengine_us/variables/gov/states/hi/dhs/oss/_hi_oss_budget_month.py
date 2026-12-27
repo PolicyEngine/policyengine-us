@@ -175,7 +175,7 @@ def _income_stopped(person, period, parameters):
 
 
 def _income_changed(person, period, parameters):
-    """Whether income that counts month by month differs from last year's.
+    """Whether income that counts by month, or a status behind it, changed.
 
     416.1111(a) counts wages in the month of receipt, and 416.1123(a) counts
     unearned income by month. With the same yearly entries, November's amount
@@ -211,6 +211,15 @@ def _income_changed(person, period, parameters):
     # 416.1161(a)(10): support that the ineligible spouse pays comes off.
     for expense in ("child_support_expense", "alimony_expense"):
         changed_for_deeming |= difference(expense) != 0
+    # A yearly status does not tell the month either. The student exclusion ends
+    # with school (SI 01320.185 B.1, SI 00820.510 B.5).
+    p = parameters(period).gov.ssa.ssi.income.exclusions
+    age_limit = p.blind_or_disabled_working_student.age_limit
+    student_before, student = (
+        person("is_full_time_student", y) & (person("age", y) < age_limit)
+        for y in (year.offset(-1, "year"), year)
+    )
+    changed |= student != student_before
     changed_for_deeming |= changed
 
     joint = person("ssi_couple_computation_applies", period)
@@ -219,10 +228,15 @@ def _income_changed(person, period, parameters):
         _ssi_couple_total(person, year, changed_for_deeming.astype(int))
         > changed_for_deeming
     )
-    # 416.1163(b)(2): an ineligible child's own income lowers the allocation.
-    child = person("is_ssi_ineligible_child", period)
+    # 416.1163(b): an ineligible child has an allocation, less the child's own
+    # income, but not a child on public assistance or a grown child out of school.
+    child_before, child = (
+        person("is_ssi_ineligible_child", month)
+        & ~person("ssi_receives_public_income_maintenance", month.this_year)
+        for month in (period.offset(-2, "month"), period)
+    )
     of_child = (_ssi_spouse_index(person, year) >= 0) & person.household.any(
-        child & changed_for_deeming
+        (child != child_before) | (child & changed_for_deeming)
     )
     return where(joint, of_couple, changed | of_spouse | of_child)
 
