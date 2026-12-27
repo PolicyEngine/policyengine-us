@@ -4,6 +4,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_left_out_for_ssi,
+    get_wa_on_ssi,
     get_wa_parent_on_ssi_is_open,
     get_wa_payment_standard,
     get_wa_ssi_income_deduction,
@@ -134,7 +135,48 @@ def _support_comes_off(spm_unit, period, parameters):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     losses = sum(_monthly_exact_f64(person, source, period) < 0 for source in sources)
     left_open = on_ssi | ~has_status | (losses > 0)
-    return unit_is_clear & ~spm_unit.any(left_open)
+    return (
+        unit_is_clear
+        & ~spm_unit.any(left_open)
+        & ~get_wa_loss_keeps_grant(spm_unit, period, parameters)
+    )
+
+
+def get_wa_loss_keeps_grant(spm_unit, period, parameters):
+    """Whether a family with a business loss keeps the grant for everybody.
+
+    A loss doesn't lower a person's other earnings (WAC 388-450-0085(4)). The wages
+    of a student of 19 or 20 don't count, and a child on SSI is outside the unit. The
+    model still has other errors, and a loss that counts can make up for one of them.
+    If some of this changes and the rest doesn't, the grant can move far away from
+    the rules. So next to a child or another dependent on SSI, and next to a student
+    of 19 or 20 with wages, all of it stays: the standard for everybody, less
+    everybody's income after the loss. This holds in every month, and for students in
+    secondary school full time or part time.
+    """
+    person = spm_unit.members
+    # The lists of income sources start in July 2010. An entered total of somebody's
+    # earnings doesn't show a loss.
+    if period.start < instant("2010-07-01") or _earnings_are_entered(person, period):
+        return spm_unit.any(np.zeros(person.count, dtype=bool))
+    after_losses, without_losses = _earnings_by_source_f64(person, period, parameters)
+    # A loss on its own lowers nothing: a person's earnings count at zero or more.
+    has_loss = spm_unit.any(max_(after_losses, 0) < without_losses)
+    if not np.any(has_loss):
+        return has_loss
+    year = period.this_year
+    p = parameters(period).gov.states.wa.dshs.sfa.student_pathway
+    age = person("age", year)
+    dependent = person("is_tax_unit_dependent", year) | (
+        age < p.age_eligible.thresholds[-1]
+    )
+    working_student = (
+        p.age_eligible.calc(age)
+        & person("is_in_secondary_school", year)
+        & (without_losses > 0)
+    )
+    next_to_loss = (get_wa_on_ssi(person, period) & dependent) | working_student
+    return has_loss & spm_unit.any(next_to_loss & ~_is_unit_caretaker(person, period))
 
 
 def _keeps_losses(spm_unit, period, parameters):
@@ -143,7 +185,8 @@ def _keeps_losses(spm_unit, period, parameters):
     The loss can stand for a deduction that the model doesn't take off: for
     support paid or care costs, or before August 2024 for somebody on SSI. Without
     the loss, a right grant could become too low. The loss also stays where the
-    whole grant waits for an entry, and where a student's wages go on counting.
+    whole grant waits for an entry, where a student's wages go on counting, and next
+    to a child on SSI or a student with wages.
     """
     support, care = _support_and_care_costs(spm_unit, period)
     pays = (support > 0) | (care > 0)
@@ -154,6 +197,7 @@ def _keeps_losses(spm_unit, period, parameters):
         | _next_to_ssi_under_the_older_rule(spm_unit, period, parameters)
         | get_wa_parent_on_ssi_is_open(spm_unit, period, parameters)
         | get_wa_student_makes_up_for_status(spm_unit, period, parameters)
+        | get_wa_loss_keeps_grant(spm_unit, period, parameters)
     )
 
 
@@ -271,24 +315,17 @@ def get_wa_support_and_care_deduction(spm_unit, period, parameters):
     return support_off + care_off
 
 
-def _person_gross_earned_f64(person, period, parameters, keep_losses=None):
-    # Read tanf_gross_earned_income unconditionally so Core records the
-    # dependency for branch invalidation and honors reforms/abolitions.
-    monthly_gross = person("tanf_gross_earned_income", period)
-    has_input = has_input_for_period(
+def _earnings_are_entered(person, period):
+    """Whether the total of each person's earnings is entered or reformed."""
+    return has_input_for_period(
         person.simulation, "tanf_gross_earned_income", period
-    )
-    if has_input or reform_changed_variable(
+    ) or reform_changed_variable(
         person.simulation.tax_benefit_system, "tanf_gross_earned_income", period
-    ):
-        counts = (
-            _input_month_match_counts(
-                person.simulation, "tanf_gross_earned_income", period, monthly_gross
-            )
-            if has_input
-            else None
-        )
-        return _recover_monthly_f64(monthly_gross, counts)
+    )
+
+
+def _earnings_by_source_f64(person, period, parameters):
+    """Each person's earnings after business losses, and without the losses."""
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     total = np.zeros(person.count, dtype=np.float64)
     without_losses = np.zeros(person.count, dtype=np.float64)
@@ -296,6 +333,25 @@ def _person_gross_earned_f64(person, period, parameters, keep_losses=None):
         amount = _monthly_exact_f64(person, source, period)
         total = total + amount
         without_losses = without_losses + max_(amount, 0)
+    return total, without_losses
+
+
+def _person_gross_earned_f64(person, period, parameters, keep_losses=None):
+    # Read tanf_gross_earned_income unconditionally so Core records the
+    # dependency for branch invalidation and honors reforms/abolitions.
+    monthly_gross = person("tanf_gross_earned_income", period)
+    if _earnings_are_entered(person, period):
+        counts = (
+            _input_month_match_counts(
+                person.simulation, "tanf_gross_earned_income", period, monthly_gross
+            )
+            if has_input_for_period(
+                person.simulation, "tanf_gross_earned_income", period
+            )
+            else None
+        )
+        return _recover_monthly_f64(monthly_gross, counts)
+    total, without_losses = _earnings_by_source_f64(person, period, parameters)
     # A business loss reduces neither the person's wages nor the income from
     # another business (WAC 388-450-0085(4)). _keeps_losses names the exceptions.
     if not np.any(total < without_losses):
@@ -355,7 +411,8 @@ def get_wa_student_makes_up_for_status(spm_unit, period, parameters):
     the difference. The wages of a student of 19 or 20 don't count by the rules.
     Where they count, they make up for this and can bring out the right grant. So
     they go on counting as long as somebody without a status counts in the unit.
-    From the difference on, the grant is right without them.
+    From the difference on, this error is gone, and the wages no longer count. With a
+    business loss in the family they always count (get_wa_loss_keeps_grant).
     """
     person = spm_unit.members
     student = person("wa_sfa_student_pathway_eligible", period)

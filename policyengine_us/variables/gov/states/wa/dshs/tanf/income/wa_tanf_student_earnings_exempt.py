@@ -65,21 +65,24 @@ def _is_unit_caretaker(person, period):
 def _another_error_is_left(person, period, parameters):
     """Whether the student's wages make up for an error that is still there.
 
-    One is a dependent on SSI who could be a parent, the other somebody without a
-    status for TANF or SFA who counts in the unit.
+    One is a dependent on SSI who could be a parent, the second somebody without a
+    status for TANF or SFA who counts in the unit, and the third a business loss.
     """
     # These two files import this one.
     from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
         get_wa_parent_on_ssi_is_open,
     )
     from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+        get_wa_loss_keeps_grant,
         get_wa_student_makes_up_for_status,
     )
 
     spm_unit = person.spm_unit
-    return get_wa_parent_on_ssi_is_open(
-        spm_unit, period, parameters
-    ) | get_wa_student_makes_up_for_status(spm_unit, period, parameters)
+    return (
+        get_wa_parent_on_ssi_is_open(spm_unit, period, parameters)
+        | get_wa_student_makes_up_for_status(spm_unit, period, parameters)
+        | get_wa_loss_keeps_grant(spm_unit, period, parameters)
+    )
 
 
 def _support_next_to_ssi_is_open(person, period, parameters):
@@ -122,7 +125,8 @@ class wa_tanf_student_earnings_exempt(Variable):
         "support is entered for a child and wa_tanf_is_new_applicant is true. And "
         "they count next to somebody without a status for TANF or SFA, as long as "
         "the adults' income is below the difference between the payment standards "
-        "with and without that person."
+        "with and without that person. Last, they count in a family in which a "
+        "business loss lowers somebody's earnings."
     )
     definition_period = MONTH
     reference = (

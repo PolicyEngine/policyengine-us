@@ -9,7 +9,9 @@ class wa_tanf_demographic_eligible(Variable):
         "An 18-year-old counts as a child while in secondary school full time. "
         "The model assumes full-time attendance. Enter "
         "wa_tanf_attends_school_part_time for a student who attends less. The month "
-        "of the 18th birthday still counts. Enter monthly_age to show it."
+        "of the 18th birthday still counts. To show it, enter monthly_age for that "
+        "month and for the month before. For a birthday in January that is December "
+        "of the year before."
     )
     definition_period = MONTH
     defined_for = StateCode.WA

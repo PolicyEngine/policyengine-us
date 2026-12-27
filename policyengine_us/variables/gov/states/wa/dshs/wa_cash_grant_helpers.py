@@ -2,15 +2,23 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_ssi_income_deduction,
     get_wa_ssi_income_left_out,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+    _after_earned_income_disregards,
     _monthly_exact_f64,
+    _person_gross_earned_f64,
+    _person_unearned_f64,
+    get_wa_loss_keeps_grant,
     get_wa_missing_deduction,
     get_wa_support_and_care_deduction,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_countable_earned_income import (
     get_wa_countable_earned_income,
+)
+from policyengine_us.variables.gov.states.wa.dshs.tanf.wa_tanf_countable_resources import (
+    get_wa_savings_left_out_for_ssi,
 )
 
 
@@ -69,6 +77,44 @@ def get_wa_issued_grant(spm_unit, period, parameters, countable_income):
     return where(whole_dollars >= minimum_payment, whole_dollars, 0)
 
 
+def _get_grant_for_everybody(spm_unit, period, parameters):
+    """The grant if everybody, all income and all savings count.
+
+    It is what the family had before the wages of students of 19 and 20, and the
+    income and savings of people on SSI, were left out.
+    """
+    person = spm_unit.members
+    exempt = person("wa_tanf_student_earnings_exempt", period) & ~person(
+        "wa_sfa_student_pathway_eligible", period
+    )
+    earnings = _person_gross_earned_f64(person, period, parameters, keep_losses=True)
+    gross_earned = spm_unit.sum(where(exempt, 0, max_(earnings, 0)))
+    income = _after_earned_income_disregards(
+        gross_earned, period, parameters
+    ) + spm_unit.sum(_person_unearned_f64(person, period, parameters))
+    # The standard for the unit and what comes off for SSI make up the standard for
+    # everybody.
+    payment_standard = spm_unit("wa_tanf_payment_standard", period).astype(np.float64)
+    payment_standard = payment_standard + get_wa_ssi_income_deduction(
+        spm_unit, period, parameters
+    )
+    grant = max_(payment_standard - income, 0)
+    year = period.this_year
+    # The gross limits start in January 2015.
+    if period.start >= instant("2015-01-01"):
+        p = parameters(period).gov.states.wa.dshs.tanf
+        size = min_(spm_unit("spm_unit_size", year), p.maximum_family_size)
+        grant = where(gross_earned < p.income.limit[size], grant, 0)
+    savings = get_wa_savings_left_out_for_ssi(spm_unit, period, parameters)
+    if np.any(savings > 0):
+        all_savings = spm_unit("wa_tanf_countable_resources", period) + min_(
+            savings, spm_unit("spm_unit_cash_assets", year)
+        )
+        limit = parameters(year).gov.states.wa.dshs.tanf.resource_limit
+        grant = where(all_savings <= limit, grant, 0)
+    return grant
+
+
 def get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income):
     """The issued grant, or the exact one while a deduction is missing.
 
@@ -78,7 +124,11 @@ def get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income):
     A grant below $10 is nothing if even the whole missing deduction can't bring
     it to $10. If it can, the entries leave open whether the deduction is due:
     care costs come off only before approval. Then the family keeps the grant
-    that it had before support paid came off.
+    that it had before support paid came off. It doesn't get more than it had when
+    a student's wages and the income of somebody on SSI still counted. If it had
+    nothing then, it still gets nothing.
+
+    A family that keeps its earlier grant next to a business loss keeps cents too.
     """
     grant = get_wa_unrounded_grant(spm_unit, period, countable_income)
     issued = get_wa_issued_grant(spm_unit, period, parameters, countable_income)
@@ -87,4 +137,16 @@ def get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income):
     )
     most = get_wa_issued_grant(spm_unit, period, parameters, countable_income - missing)
     below_minimum = where(most > 0, max_(grant - from_support, 0), 0)
-    return where(is_missing, where(issued > 0, grant, below_minimum), issued)
+    # The lists of income sources start in July 2010. Before that everything counts.
+    if period.start >= instant("2010-07-01") and np.any(
+        is_missing & (issued == 0) & (below_minimum > 0)
+    ):
+        below_minimum = min_(
+            below_minimum, _get_grant_for_everybody(spm_unit, period, parameters)
+        )
+    keeps_grant = get_wa_loss_keeps_grant(spm_unit, period, parameters)
+    return select(
+        [keeps_grant, ~is_missing, issued > 0],
+        [grant, issued, grant],
+        default=below_minimum,
+    )

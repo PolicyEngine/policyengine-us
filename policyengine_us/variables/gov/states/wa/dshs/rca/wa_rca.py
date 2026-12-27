@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
     get_wa_ssi_income_deduction,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+    get_wa_loss_keeps_grant,
     get_wa_support_and_care_deduction,
 )
 from policyengine_us.variables.gov.states.wa.dshs.wa_cash_grant_helpers import (
@@ -57,6 +58,9 @@ def get_wa_rca_deduction_for_others(spm_unit, period, parameters):
     difference = (
         standard[clip(size, 1, largest)] - standard[clip(recipients, 1, largest)]
     )
+    # Next to a business loss some families keep the grant for everybody.
+    keeps_grant = get_wa_loss_keeps_grant(spm_unit, period, parameters)
+    difference = where(keeps_grant, 0, difference)
     couple = _spouse_didnt_apply(spm_unit, period, parameters)
     if not np.any(couple):
         return difference, difference
