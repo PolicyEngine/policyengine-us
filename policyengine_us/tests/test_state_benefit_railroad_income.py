@@ -543,6 +543,10 @@ NO_RAILROAD_INCOME = {
     _STATES + "wy/dfs/power/income/sources/unearned.yaml": SSI_RECEIPT,
     "variables/gov/local/ca/cc/ga/eligibility/"
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
+    # Section 5.2 of the county's Standards of Aid: people with a condition that
+    # keeps them from working are work-exempt.
+    "variables/gov/local/ca/marin/general_relief/eligibility/"
+    "ca_marin_general_relief_work_exempt.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
     _STATE_CODE + "dc/dhs/ccsp/eligibility/qualified_activity_or_need/"

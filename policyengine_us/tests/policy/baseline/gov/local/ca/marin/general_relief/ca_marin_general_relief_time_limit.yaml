@@ -1,0 +1,469 @@
+# People who can work get six months of aid in a 12-month period. Months in which
+# a person is work-exempt don't count (Marin Standards of Aid, Section 1.5).
+# Employable means under 65 and able to work 25 hours a week (Section 5.1). The
+# grant is $387 a month for one person and $636 for a couple (Section 1.3).
+- name: A couple who can work gets six months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: {age: 31, immigration_status: DACA}
+      wife: {age: 37, immigration_status: CITIZEN}
+    households:
+      home: {members: [husband, wife], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [husband, wife]}
+    marital_units:
+      unit_1: {members: [husband, wife]}
+    families:
+      unit_1: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife]}
+  output:
+    # 6 x 636 = 3,816.
+    ca_marin_general_relief: 3_816
+
+- name: A couple with every blank entry filled with its default gets six months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband:
+        age: 31
+        immigration_status: DACA
+        is_disabled: false
+        is_blind: false
+        is_incapable_of_self_care: false
+        meets_ssi_disability_criteria: false
+        social_security_disability: 0
+      wife:
+        age: 37
+        immigration_status: CITIZEN
+        is_disabled: false
+        is_blind: false
+        is_incapable_of_self_care: false
+        meets_ssi_disability_criteria: false
+        social_security_disability: 0
+    households:
+      home: {members: [husband, wife], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [husband, wife]}
+    marital_units:
+      unit_1: {members: [husband, wife]}
+    families:
+      unit_1: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife]}
+  output:
+    # As above: 6 x 636 = 3,816.
+    ca_marin_general_relief: 3_816
+
+- name: A single adult who can work gets January to June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # 387 in June, the sixth month, and 0 from July. Year: 6 x 387 = 2,322.
+    ca_marin_general_relief:
+      2026-01: 387
+      2026-06: 387
+      2026-07: 0
+      2026-12: 0
+      2026: 2_322
+    # CalFresh counts the relief in the months in which it is paid.
+    snap_unearned_income:
+      2026-06: 387
+      2026-07: 0
+
+- name: A disabled adult gets twelve months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 50, immigration_status: CITIZEN, is_disabled: true}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # Work-exempt (Section 5.2): 12 x 387 = 4,644.
+    ca_marin_general_relief: 4_644
+
+- name: A disabled adult gets relief until SSI starts in September
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 50
+        immigration_status: CITIZEN
+        is_disabled: true
+        ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # Work-exempt while waiting for SSI (Section 5.2). A person on SSI can't get
+    # relief (Section 4.9.3): 8 x 387 = 3,096.
+    ca_marin_general_relief:
+      2026-08: 387
+      2026-09: 0
+      2026: 3_096
+
+- name: An adult of 67 gets relief until CAPI starts in September
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 67
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 0
+        ca_capi_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94, 2026-12: 1_233.94}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # Not employable at 65 or older (Section 5.1). CAPI counts in the month it is
+    # received (Section 4.8.2), and 1,233.94 is above 387: 8 x 387 = 3,096.
+    ca_capi: 4_935.76
+    ca_marin_general_relief:
+      2026-08: 387
+      2026-09: 0
+      2026: 3_096
+
+- name: A couple with one disabled spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 45, immigration_status: CITIZEN}
+      disabled: {age: 50, immigration_status: CITIZEN, is_disabled: true}
+    households:
+      home: {members: [worker, disabled], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [worker, disabled]}
+    marital_units:
+      unit_1: {members: [worker, disabled]}
+    families:
+      unit_1: {members: [worker, disabled]}
+    spm_units:
+      unit: {members: [worker, disabled]}
+  output:
+    # January to June both get aid: 6 x 636 = 3,816. From July only the disabled
+    # spouse has aid left, at the single grant: 6 x 387 = 2,322. Together 6,138.
+    ca_marin_general_relief:
+      2026-06: 636
+      2026-07: 387
+      2026: 6_138
+
+- name: A couple with one disabled spouse and an income between the two grants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 45, immigration_status: CITIZEN, veterans_benefits: 6_000}
+      disabled: {age: 50, immigration_status: CITIZEN, is_disabled: true}
+    households:
+      home: {members: [worker, disabled], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [worker, disabled]}
+    marital_units:
+      unit_1: {members: [worker, disabled]}
+    families:
+      unit_1: {members: [worker, disabled]}
+    spm_units:
+      unit: {members: [worker, disabled]}
+  output:
+    # 6,000 / 12 = 500 a month. January to June: 6 x (636 - 500) = 816. From July
+    # the income of both spouses (Section 4.6.1) is above the single grant of 387.
+    ca_marin_general_relief: 816
+
+- name: A couple of whom one gets CAPI from September
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 35, immigration_status: CITIZEN}
+      recipient:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 0
+        ca_capi_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94, 2026-12: 1_233.94}
+    households:
+      home: {members: [citizen, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [citizen, recipient]}
+    marital_units:
+      unit_1: {members: [citizen, recipient]}
+    families:
+      unit_1: {members: [citizen, recipient]}
+    spm_units:
+      unit: {members: [citizen, recipient]}
+  output:
+    # January to June: 6 x 636 = 3,816. July and August for the spouse of 68:
+    # 2 x 387 = 774. From September CAPI is above the grant. Together 4,590.
+    ca_marin_general_relief: 4_590
+
+- name: Aid that begins in October is paid from October to December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        immigration_status: CITIZEN
+        ca_marin_general_relief_eligible_person: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # 3 x 387 = 1,161. The other three months fall into the next year.
+    ca_marin_general_relief:
+      2026-09: 0
+      2026-10: 387
+      2026-12: 387
+      2026: 1_161
+
+- name: Months of aid don't need to be consecutive
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        immigration_status: CITIZEN
+        ca_marin_general_relief_eligible_person: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # January to March and July to September: 6 x 387 = 2,322.
+    ca_marin_general_relief:
+      2026-03: 387
+      2026-04: 0
+      2026-09: 387
+      2026-10: 0
+      2026: 2_322
+
+- name: December on its own knows the months paid before
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, immigration_status: CITIZEN}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # January to June were paid, so December is the twelfth month and pays 0.
+    ca_marin_general_relief: 0
+
+- name: The next calendar year has six months of aid too
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, immigration_status: CITIZEN}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # Aid since January 2026: January to June 2027. Aid since October 2026:
+    # January to March and October to December 2027. Both are 6 x 387 = 2,322.
+    ca_marin_general_relief: 2_322
+
+- name: An adult who turns 65 in October gets aid again
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 64
+        immigration_status: CITIZEN
+        monthly_age: {2026-01: 64, 2026-02: 64, 2026-03: 64, 2026-04: 64, 2026-05: 64, 2026-06: 64, 2026-07: 64, 2026-08: 64, 2026-09: 64, 2026-10: 65, 2026-11: 65, 2026-12: 65}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [adult]}
+    marital_units:
+      unit_1: {members: [adult]}
+    families:
+      unit_1: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # January to June as an employable adult, and October to December at 65,
+    # while waiting for SSI: 9 x 387 = 3,483.
+    ca_marin_general_relief:
+      2026-07: 0
+      2026-10: 387
+      2026: 3_483
+
+- name: A housemate on CAPI doesn't take over the aid after six months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 43, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [applicant]}
+      unit_2: {members: [recipient]}
+    marital_units:
+      unit_1: {members: [applicant]}
+      unit_2: {members: [recipient]}
+    families:
+      unit_1: {members: [applicant]}
+      unit_2: {members: [recipient]}
+    spm_units:
+      unit: {members: [applicant, recipient]}
+  output:
+    # The applicant's own case (Section 4.6.3): 6 x 387 = 2,322. The recipient's
+    # CAPI of 1,233.94 a month is above 387, so the other case pays nothing.
+    ca_marin_general_relief:
+      2026-06: 387
+      2026-07: 0
+      2026: 2_322
+
+- name: A single adult beside a couple on CAPI gets six months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 35, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+      single: {age: 25, immigration_status: CITIZEN}
+    households:
+      home: {members: [citizen, recipient, single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit_1: {members: [citizen, recipient]}
+      unit_2: {members: [single]}
+    marital_units:
+      unit_1: {members: [citizen, recipient]}
+      unit_2: {members: [single]}
+    families:
+      unit_1: {members: [citizen, recipient]}
+      unit_2: {members: [single]}
+    spm_units:
+      unit: {members: [citizen, recipient, single]}
+  output:
+    # The single adult's case: 6 x 387 = 2,322. The couple's case pays nothing.
+    ca_marin_general_relief: 2_322
+
+- name: Homes with different limits are independent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 30, immigration_status: CITIZEN}
+      disabled: {age: 50, immigration_status: CITIZEN, is_disabled: true}
+      husband: {age: 31, immigration_status: CITIZEN}
+      wife: {age: 37, immigration_status: CITIZEN}
+    households:
+      first: {members: [single], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      second: {members: [disabled], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      third: {members: [husband, wife], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [disabled]}
+      third: {members: [husband, wife]}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [disabled]}
+      third: {members: [husband, wife]}
+    families:
+      first: {members: [single]}
+      second: {members: [disabled]}
+      third: {members: [husband, wife]}
+    spm_units:
+      first: {members: [single]}
+      second: {members: [disabled]}
+      third: {members: [husband, wife]}
+  output:
+    # 6 x 387 = 2,322; 12 x 387 = 4,644; 6 x 636 = 3,816.
+    ca_marin_general_relief: [2_322, 4_644, 3_816]
+
+- name: Who is work-exempt
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 30}
+      older_adult: {age: 64}
+      senior: {age: 65}
+      disabled: {age: 40, is_disabled: true}
+      blind: {age: 40, is_blind: true}
+      incapable: {age: 40, is_incapable_of_self_care: true}
+      ssi_applicant: {age: 40, meets_ssi_disability_criteria: true}
+      ssdi_recipient: {age: 40, social_security_disability: 1_200}
+      student: {age: 20, is_full_time_student: true}
+    households:
+      home:
+        members: [adult, older_adult, senior, disabled, blind, incapable, ssi_applicant, ssdi_recipient, student]
+        in_marin: true
+  output:
+    # Section 5.1: under 65 and able to work. Section 4.10: a student is an
+    # employable person.
+    ca_marin_general_relief_work_exempt: [false, false, true, true, true, true, true, true, false]

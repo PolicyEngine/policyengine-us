@@ -10,7 +10,7 @@ class ca_marin_general_relief_max_grant(Variable):
     defined_for = "in_marin"
     reference = (
         "https://marin.granicus.com/DocumentViewer.php?file=marin_ce4ed1aaf509aaf7176c360d26f8f1c6.pdf#page=17",
-        # PDF pages 10 and 20-21 (Sections 1.3, 4.6.1 and 4.6.3).
+        # PDF pages 10 and 20-21 (Sections 1.3, 1.5, 4.6.1 and 4.6.3).
         "https://marin.granicus.com/MetaViewer.php?clip_id=12591&meta_id=1377147&view_id=33#page=20",
     )
 
@@ -25,8 +25,9 @@ class ca_marin_general_relief_max_grant(Variable):
         # single adult who lives with a married couple is aided at the single
         # rate ($387). The Standards do not address mixed-eligibility couples,
         # so we assume the single rate (the barred spouse's income is still
-        # counted via SPM-unit pooling per Section II.N).
-        applicant = person("ca_marin_general_relief_eligible_person", period)
+        # counted via SPM-unit pooling per Section II.N). The same holds for a
+        # couple of whom only one spouse has months of aid left (Section 1.5).
+        applicant = person("ca_marin_general_relief_payable_person", period)
         head = person("is_tax_unit_head", year)
         spouse = person("is_tax_unit_spouse", year)
         spm_unit_id = person.spm_unit.reference_entity.members_entity_id
@@ -34,19 +35,4 @@ class ca_marin_general_relief_max_grant(Variable):
             where(applicant & head, spm_unit_id, -1)
         )
         couple = applicant & spouse & (head_applicant_unit == spm_unit_id)
-        # The unit's CAPI is left out when somebody without CAPI in their own
-        # case applies. The grant is then for that case, so a couple with CAPI
-        # of its own does not raise it.
-        capi = person("ca_capi_person", year)
-        couple_receives_capi = person.tax_unit.sum(capi * (head | spouse)) > 0
-        capi_left_out = (spm_unit("ca_capi", year) > 0) & (
-            spm_unit("ca_marin_general_relief_countable_capi", year) == 0
-        )
-        applying_couple = couple & ~(
-            couple_receives_capi & spm_unit.project(capi_left_out)
-        )
-        return where(
-            spm_unit.any(applying_couple),
-            p.amount.married,
-            p.amount.single,
-        )
+        return where(spm_unit.any(couple), p.amount.married, p.amount.single)

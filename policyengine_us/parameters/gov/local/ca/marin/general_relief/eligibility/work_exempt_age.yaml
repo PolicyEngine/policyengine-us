@@ -1,0 +1,11 @@
+description: Marin County excludes people of this age or older from its definition of employable under the General Relief program.
+values:
+  2025-07-01: 65
+
+metadata:
+  unit: year
+  period: year
+  label: Marin County General Relief work-exempt age
+  reference:
+    - title: Marin County General Relief Standards of Aid and Regulations, Section 5.1 Employable
+      href: https://marin.granicus.com/MetaViewer.php?clip_id=12591&meta_id=1377147&view_id=33#page=26

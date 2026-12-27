@@ -1,5 +1,6 @@
-# The single grant is 12 × $387. CAPI of 12 × $1,233.94 exceeds either grant
-# when it belongs to the applicant or spouse (Marin Standards §§1.3, 4.6.1).
+# An applicant who can work gets 6 × $387 = $2,322 a year (Marin Standards
+# §§1.3, 1.5). CAPI of 12 × $1,233.94 exceeds either grant when it belongs to
+# the applicant or spouse (§4.6.1).
 - name: Unmarried partners have separate cases
   period: 2026
   absolute_error_margin: 0.01
@@ -20,7 +21,7 @@
   output:
     ca_capi: 14_807.28
     ca_marin_general_relief_countable_capi: 0
-    ca_marin_general_relief: 4_644
+    ca_marin_general_relief: 2_322
 
 - name: Applicant earns $1,200 and unmarried partner receives CAPI
   period: 2026
@@ -42,8 +43,9 @@
   output:
     ca_capi: 14_807.28
     ca_marin_general_relief_countable_capi: 0
-    # 12 × 387 - 1,200 × (1 - 0.0765 - 0.013) = 3,551.40.
-    ca_marin_general_relief: 3_551.40
+    # 1,200 / 12 × (1 - 0.0765 - 0.013) = 91.05 a month.
+    # 6 × (387 - 91.05) = 1,775.70.
+    ca_marin_general_relief: 1_775.70
 
 - name: Spouses share a tax unit without an explicit marital unit
   period: 2026
@@ -106,7 +108,7 @@
   output:
     ca_capi: 14_807.28
     ca_marin_general_relief_countable_capi: 0
-    ca_marin_general_relief: 4_644
+    ca_marin_general_relief: 2_322
 
 - name: A permanent resident receives CAPI in their own case
   period: 2026
@@ -166,8 +168,8 @@
   output:
     ca_capi: 744
     ca_marin_general_relief_countable_capi: 744
-    # 12 × (387 - 744 / 12) = 3,900.
-    ca_marin_general_relief: 3900
+    # 6 × (387 - 744 / 12) = 1,950.
+    ca_marin_general_relief: 1_950
 
 - name: Separate cases and a single recipient are independent across households
   period: 2026
@@ -194,7 +196,7 @@
   output:
     ca_capi: [14_807.28, 14_807.28]
     ca_marin_general_relief_countable_capi: [0, 14_807.28]
-    ca_marin_general_relief: [4_644, 0]
+    ca_marin_general_relief: [2_322, 0]
 
 - name: An applicant eligible only in January still has a separate case
   period: 2026
