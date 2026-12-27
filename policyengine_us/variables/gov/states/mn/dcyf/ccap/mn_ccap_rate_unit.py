@@ -39,13 +39,19 @@ class mn_ccap_rate_unit(Variable):
         # hours per day; hourly otherwise.
         quality_rating = person("mn_ccap_quality_rating", period)
         age = person("age", period.this_year)
+        # Only fractional January ages identify a birthday during the year.
+        age_at_authorization = where(
+            age == np.floor(age),
+            age,
+            age + (period.start.month - 1) / MONTHS_IN_YEAR,
+        )
         in_school = person("mn_ccap_has_started_kindergarten", period)
         qualifying_hours = person("mn_ccap_qualifying_hours_per_week", period)
         expedited = person.spm_unit("mn_ccap_expedited_homeless_eligible", period)
         new_weekly_authorization = (
             (quality_rating != MNCCAPQualityRating.NONE)
-            & (age >= 0)
-            & (age < p.quality_weekly_age_limit)
+            & (age_at_authorization >= 0)
+            & (age_at_authorization < p.quality_weekly_age_limit)
             & ((qualifying_hours >= p.quality_weekly_hours_threshold) | expedited)
         )
         # An existing authorization can survive a birthday or loss of rating.
