@@ -443,3 +443,77 @@
     # $47,000 / $21,640 and $24,000 / $21,640.
     il_fpp_income_level: [2.171904, 1.109057]
     il_fpp_income_eligible: [false, true]
+
+# An entered AGI contains the taxed part of the benefits (26 USC 86). Without
+# the other income, the entries don't say how large that part is. At most 85% of
+# the benefits are taxed, so only the other 15% is sure to come on top.
+- name: Entered AGI and own Social Security of $12,000 stay under the limit.
+  period: 2026
+  input:
+    state_code: IL
+    age: 66
+    adjusted_gross_income_person: 35_000
+    social_security_retirement: 12_000
+  output:
+    # By law: $29,351.35 of other income and $5,648.65 of taxed benefits make the
+    # $35,000. 85% x ($29,351.35 + $6,000 - $34,000) + $4,500 = $5,648.65.
+    # $29,351.35 + $12,000 = $41,351.35, under $46,093.20. Adding all of the
+    # benefits to the AGI would give $47,000.
+    il_fpp_income_eligible: true
+
+- name: Entered AGI and own Social Security of $24,000 stay under the limit.
+  period: 2026
+  input:
+    state_code: IL
+    age: 66
+    adjusted_gross_income_person: 25_000
+    social_security_retirement: 24_000
+  output:
+    # By law: $21,000 of other income and $4,000 of taxed benefits make the
+    # $25,000. 50% x ($21,000 + $12,000 - $25,000) = $4,000.
+    # $21,000 + $24,000 = $45,000, under $46,093.20.
+    il_fpp_income_eligible: true
+
+- name: Entered AGI explained by wages adds exactly the untaxed Social Security.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    age: 66
+    employment_income: 21_000
+    adjusted_gross_income_person: 25_000
+    social_security_retirement: 24_000
+  output:
+    # $25,000 contains $4,000 of the benefits. $25,000 + $20,000 = $45,000.
+    # $45,000 / $21,640.
+    il_fpp_income_level: 2.079482
+    il_fpp_income_eligible: true
+
+- name: Entered AGI with wages and own Social Security goes over the limit.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    age: 66
+    employment_income: 26_000
+    adjusted_gross_income_person: 33_900
+    social_security_retirement: 24_000
+  output:
+    # Taxed: 85% x ($26,000 + $12,000 - $34,000) + $4,500 = $7,900, so AGI is
+    # $33,900. $26,000 + $24,000 = $50,000. $50,000 / $21,640.
+    il_fpp_income_level: 2.310536
+    il_fpp_income_eligible: false
+
+- name: Entered AGI just under the limit goes over it with the untaxed 15% of benefits.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    age: 66
+    adjusted_gross_income_person: 46_000
+    social_security_retirement: 2_000
+  output:
+    # By law: 85% x $2,000 = $1,700 is taxed and $300 isn't. $46,300 is over
+    # $46,093.20.
+    il_fpp_income_level: 2.139556
+    il_fpp_income_eligible: false

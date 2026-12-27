@@ -28,7 +28,11 @@ class il_fpp_income_level(Variable):
     documentation = (
         "The applicant's own Medicaid MAGI as a share of the federal poverty "
         "guideline for two people. A married applicant's untaxed Social "
-        "Security counts in full and a spouse's doesn't count. Income "
+        "Security counts in full and a spouse's doesn't count. An entered "
+        "medicaid_magi_person counts as entered. An entered AGI already "
+        "contains the taxed part of the applicant's Social Security. If the "
+        "other entries don't explain all of that AGI, the rest counts as "
+        "taxed benefits, up to 85% of them. Income "
         "excluded under section 911 is entered for the whole return, so it "
         "counts for a person who files alone and is left out for a couple, "
         "whose entry doesn't say which spouse earned it."
@@ -70,17 +74,25 @@ class il_fpp_income_level(Variable):
         agi, has_agi = reported_amount(person, "adjusted_gross_income_person", period)
         use_agi = ~has_magi & (has_agi | has_magi.any())
         if use_agi.any():
-            base = where(
-                has_agi, agi, person("medicaid_adjusted_gross_income_person", period)
-            )
+            calculated_agi = person("medicaid_adjusted_gross_income_person", period)
+            base = where(has_agi, agi, calculated_agi)
             if "tax_exempt_interest_income" in additions:
                 base += person("tax_exempt_interest_income", period)
             if "tax_exempt_social_security" in additions:
-                base += where(
+                untaxed = where(
                     dependent,
                     person("dependent_tax_exempt_social_security", period),
                     untaxed,
                 )
+                # An entered AGI already contains the taxed benefits. If it is
+                # higher than the other entries explain, the rest can be taxed
+                # benefits too. At most 85% of them are ever taxed (26 USC
+                # 86(a)(2)(B)), so the other 15% always counts on top.
+                unexplained = where(has_agi, max_(agi - calculated_agi, 0), 0)
+                p_taxable = parameters(period).gov.irs.social_security.taxability
+                never_taxed = 1 - p_taxable.rate.additional.benefit_cap
+                benefits = max_(person("social_security", period), 0)
+                base += max_(untaxed - unexplained, never_taxed * benefits)
             if "section_911_excluded_income" in additions:
                 base += where(filers == 1, excluded * equal_share, 0)
             income = where(use_agi, np.round(base, 2), income)
