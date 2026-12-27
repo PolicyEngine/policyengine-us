@@ -37,3 +37,24 @@
   output:
     # Exactly $50 monthly in the first group, zero in the second.
     fl_tca_payment_standard: {2026-01: [205, 158]}
+
+- name: A January shelter report expires while another family stays homeless all year.
+  period: 2026
+  input:
+    people:
+      a: {age: 35}
+      ac: {age: 8}
+      b: {age: 35}
+      bc: {age: 8}
+    spm_units:
+      first:
+        members: [a, ac]
+        fl_tca_shelter_status: {2026-01: HOMELESS_OR_IN_SHELTER}
+      second: {members: [b, bc]}
+    households:
+      first: {members: [a, ac], state_code: FL}
+      second: {members: [b, bc], state_code: FL, is_homeless: true}
+  output:
+    # One month at $241 plus eleven at $158, versus twelve at $241.
+    fl_tca_payment_standard: {2026-01: [241, 241], 2026-02: [158, 241]}
+    fl_tca: [1_979, 2_892]

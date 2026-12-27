@@ -73,13 +73,15 @@ class fl_tca_payment_standard(Variable):
 
         # Determine payment standard based on shelter tier
         threshold = np.floor(p.shelter_cost_threshold * MONTHS_IN_YEAR * 100)
-        shelter_status = spm_unit("fl_tca_shelter_status", period)
-        statuses = shelter_status.possible_values
-        housed = where(
-            shelter_status == statuses.UNSPECIFIED,
-            ~spm_unit.household("is_homeless", year),
-            shelter_status == statuses.HOUSED,
-        )
+        housed = ~spm_unit.household("is_homeless", year)
+        if has_input_for_period(simulation, "fl_tca_shelter_status", period):
+            shelter_status = spm_unit("fl_tca_shelter_status", period)
+            statuses = shelter_status.possible_values
+            housed = where(
+                shelter_status == statuses.UNSPECIFIED,
+                housed,
+                shelter_status == statuses.HOUSED,
+            )
         zero_shelter = housed & (annual_shelter == 0)
         low_shelter = housed & (annual_shelter > 0) & (annual_shelter <= threshold)
 
