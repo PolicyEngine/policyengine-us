@@ -1,0 +1,51 @@
+description: The IRS lists these tipped occupations in the four groups where the model assumes an eligible employer when a worker also has specified service profit.
+values:
+  2025-01-01:
+    # Beverage and food service
+    - 101
+    - 102
+    - 103
+    - 104
+    - 105
+    - 106
+    - 107
+    - 108
+    - 109
+    - 110
+    # Hospitality and guest services
+    - 301
+    - 302
+    - 303
+    - 304
+    # Home services
+    - 401
+    - 402
+    - 403
+    - 404
+    - 405
+    - 406
+    - 407
+    - 408
+    - 409
+    # Transportation and delivery
+    - 801
+    - 802
+    - 803
+    - 804
+    - 805
+    - 806
+    - 807
+    - 808
+    - 809
+
+metadata:
+  label: Tip deduction occupations presumed to have an eligible employer
+  unit: list
+  period: year
+  reference:
+    - title: Treasury tipped occupation codes, Table 1 of proposed section 1.224-1(f)
+      href: https://www.irs.gov/irb/2025-42_IRB
+    - title: Treasury detailed list of tipped occupations
+      href: https://home.treasury.gov/system/files/136/Tipped-Occupations-Detailed-8-27-2025.pdf
+    - title: 26 U.S.C. 224(d)(2)(B)
+      href: https://uscode.house.gov/us/usc/t26/s224/

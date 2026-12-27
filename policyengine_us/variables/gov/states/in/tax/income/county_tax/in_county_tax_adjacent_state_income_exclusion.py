@@ -40,7 +40,7 @@ class in_county_tax_adjacent_state_income_exclusion(Variable):
         excluded_overtime_deduction = 0
         if "in_tip_income_deduction" in deductions:
             qualified_tips = tax_unit.sum(
-                federal_qualified_tips(person, period) * head_or_spouse
+                federal_qualified_tips(person, period, parameters) * head_or_spouse
             )
             excluded_tips = tax_unit(
                 "in_adjacent_state_locally_taxed_qualified_tips", period

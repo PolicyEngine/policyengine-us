@@ -29607,6 +29607,33 @@ candidates:
     parent ID names the filer and for whom parent_provides_over_half_of_support is true. It applies the ordinary
     dependent rules to anyone else in the tax unit. The 2017 proposal to conform the regulation isn't final.
 
+- id: us:qualified-tips-employer
+  program: federal-income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Do tips from a specified service employer count in a listed occupation?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 224(d)(2)(B)
+    url: https://uscode.house.gov/us/usc/t26/s224/
+  - kind: guidance
+    citation: IRS Notice 2025-69, pages 15 and 16
+    url: https://www.irs.gov/pub/irs-drop/n-25-69.pdf
+  readings:
+    statute: Tips received in a specified service trade or business are excluded.
+    other: During transition relief the IRS accepts tips from listed occupations without the employer test.
+  example: In 2025 a waiter for a specified service employer receives $2,100. The statute allows $0 and relief allows $2,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/tip_income/tip_income_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13235
+  state: open
+  note: The employer is unknown. For workers with specified service profit the model estimates eligibility from
+    the occupation group. Enter false for an excluded employer or true to use the relief.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:

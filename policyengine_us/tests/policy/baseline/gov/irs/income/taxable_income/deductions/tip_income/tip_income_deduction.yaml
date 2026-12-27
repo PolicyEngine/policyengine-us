@@ -2280,7 +2280,7 @@
     # and 0 if consulting did.
     tip_income_deduction: 0
 
-- name: Tips from a job count, whatever the employer's business, while the IRS relief lasts.
+- name: A waiter's employer is presumed eligible when its business is unknown.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -2293,9 +2293,8 @@
     self_employment_tip_income: 0
     state_code: TX
   output:
-    # These entries fit a restaurant and an employer that is itself a specified
-    # service business. In listed occupations, the IRS treats both as another kind of
-    # business for now (Notice 2025-69, pages 15 and 16).
+    # A restaurant and a specified service employer have identical inputs.
+    # The food service assumption counts 2,100. The latter employer needs false.
     tip_income_deduction: 2_100
     # AGI 69,100 - 77.71 = 69,022.29, less 15,750, 2,100 of tips and 20% × 1,022.29
     # = 50,967.83. Tax: 1,192.50 + 12% × 36,550 + 22% × 2,492.83 = 6,126.92.
@@ -2315,8 +2314,7 @@
     self_employment_tip_income: 0
     state_code: TX
   output:
-    # 26 U.S.C. 224(d)(2)(B) leaves out all 2,100. The entry applies that once the
-    # relief ends.
+    # 26 U.S.C. 224(d)(2)(B) leaves out all 2,100.
     tip_income_deduction: 0
     # 2,100 × 22% = 462 more: 6,588.92.
     income_tax: 6_588.92
@@ -2463,7 +2461,7 @@
     # Without the entry, the partnership's 6,000 cover all 3,000.
     tip_income_deduction: 0
 
-- name: Tips from two employers count while the IRS relief lasts.
+- name: Gross tips from two employers cannot distinguish the excluded employer.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -2476,8 +2474,8 @@
     self_employment_tip_income: 0
     state_code: TX
   output:
-    # 1,000 from a restaurant and 24,000 from a specified service business. In listed
-    # occupations, the IRS counts both for now (Notice 2025-69, pages 15 and 16).
+    # Code 102 counts both employers. Section 224 excludes the second
+    # employer's 24,000. Enter only the restaurant's 1,000 below.
     tip_income_deduction: 25_000
     # AGI 86,200 - 84.78 = 86,115.22, less 15,750, 25,000 of tips and 20% × 1,115.22
     # = 45,142.18. Tax: 1,192.50 + 12% × 33,217.18 = 5,178.56.
@@ -2496,7 +2494,7 @@
     self_employment_tip_income: 0
     state_code: TX
   output:
-    # Once the relief ends, 26 U.S.C. 224(d)(2)(B) allows only the restaurant's 1,000.
+    # 26 U.S.C. 224(d)(2)(B) allows only the restaurant's 1,000.
     tip_income_deduction: 1_000
     # 69,142.18 of taxable income: 5,578.50 + 22% × 20,667.18 = 10,125.28.
     income_tax: 10_125.28
@@ -2550,3 +2548,110 @@
     # All of the tips: under the $25,000 limit of 224(b)(1), with income below
     # the $150,000 phase-out of 224(b)(2).
     tip_income_deduction: [10_000, 10_000, 0, 0]
+
+- name: An entertainer and a hotel clerk in separate households have different employer assumptions.
+  period: 2026
+  input:
+    people:
+      singer:
+        age: 39
+        treasury_tipped_occupation_code: 206
+        employment_income: 68_000
+        sstb_self_employment_income: 1_100
+        tip_income: 2_100
+        self_employment_tip_income: 0
+      clerk:
+        age: 39
+        treasury_tipped_occupation_code: 303
+        employment_income: 68_000
+        sstb_self_employment_income: 1_100
+        tip_income: 2_100
+        self_employment_tip_income: 0
+    tax_units:
+      first:
+        members: [singer]
+      second:
+        members: [clerk]
+    households:
+      first_home:
+        members: [singer]
+        state_code: TX
+      second_home:
+        members: [clerk]
+        state_code: TX
+  output:
+    # Performing arts is excluded. The hotel job accounts for all 2,100.
+    tip_income_deduction: [0, 2_100]
+
+- name: A singer elects Notice 2025-69 relief for a performing arts employer.
+  period: 2025
+  input:
+    age: 39
+    treasury_tipped_occupation_code: 206
+    tip_income_deduction_occupation_requirement_met: true
+    employment_income: 68_000
+    sstb_self_employment_income: 1_100
+    tip_income: 2_100
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # Under the notice the listed occupation qualifies all 2,100.
+    tip_income_deduction: 2_100
+
+- name: A waiter's deduction puts all long-term gains in the zero rate band.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 64_020
+    sstb_self_employment_income: 100
+    tip_income: 25_000
+    self_employment_tip_income: 0
+    long_term_capital_gains: 25_000
+    state_code: TX
+  output:
+    # 89,120 - 15,750 - 20 - 25,000 = 48,350 including gains.
+    # Tax on ordinary income is 1,192.50 + 12% × (23,350 - 11,925).
+    tip_income_deduction: 25_000
+    taxable_income: 48_350
+    income_tax: 2_563.50
+
+- name: A specified service employer leaves the same waiter's gains taxable at 15 percent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    tip_income_deduction_occupation_requirement_met: false
+    employment_income: 64_020
+    sstb_self_employment_income: 100
+    tip_income: 25_000
+    self_employment_tip_income: 0
+    long_term_capital_gains: 25_000
+    state_code: TX
+  output:
+    # Section 224(d)(2)(B) excludes all tips. Add 25,000 × (12% + 15%).
+    tip_income_deduction: 0
+    taxable_income: 73_350
+    income_tax: 9_313.50
+
+- name: Without a split zero reported tips leave farm profit available to a losing business.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 69
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 0
+    self_employment_income: -500
+    farm_operations_income: 5_000
+    tip_income: 10_634
+    reported_qualified_business_tips: 0
+    state_code: LA
+  output:
+    # Section 224(c) allows zero for the losing business and no farm tips.
+    # Without a split, the shared limit is 5,000 - 4,500 × 92.35% × 15.3% / 2.
+    tip_income_deduction: 4_682.09
