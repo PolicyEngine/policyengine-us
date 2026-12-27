@@ -350,3 +350,121 @@
   output:
     # Only the adult's $3,600 counts, divided by 12.
     fl_sr_countable_income: 300
+
+- name: Case 13, a working parent receives a railroad annuity.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {"2026": 62}
+        weekly_hours_worked_before_lsr: {"2026": 20}
+        employment_income: {"2026": 15_000}
+        railroad_benefits: {"2026": 15_000}
+      child:
+        age: {"2026": 4}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": FL}
+        county_str: {"2026": MIAMI_DADE_COUNTY_FL}
+  output:
+    # ($15,000 wages + $15,000 annuity) / 12. Below both the entry
+    # and fee waiver limits, the full 20 days x $28 is payable.
+    fl_sr_countable_income: 2_500
+    fl_sr: 560
+
+- name: Case 14, railroad back pay is excluded from recurring income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 62}
+        railroad_benefits: {"2026": 15_000}
+        railroad_benefits_retroactive_lump_sum: {"2026": 10_000}
+      child:
+        age: {"2026": 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": FL}
+  output:
+    # ($15,000 - $10,000) / 12.
+    fl_sr_countable_income: 416.67
+
+- name: Case 15, disability benefits affect only the family receiving them.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: {"2025": 35}
+        employment_income: {"2025": 43_888.42}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+        disability_benefits: {"2025": 3_600}
+      spouse_a:
+        age: {"2025": 32}
+        employment_income: {"2025": 12_796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
+      preschooler_a:
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
+      child_a:
+        age: {"2025": 8}
+      parent_b:
+        age: {"2025": 35}
+        employment_income: {"2025": 43_888.42}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+      spouse_b:
+        age: {"2025": 32}
+        employment_income: {"2025": 12_796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
+      preschooler_b:
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
+      child_b:
+        age: {"2025": 8}
+    tax_units:
+      a:
+        members: [parent_a, spouse_a, preschooler_a, child_a]
+      b:
+        members: [parent_b, spouse_b, preschooler_b, child_b]
+    spm_units:
+      a:
+        members: [parent_a, spouse_a, preschooler_a, child_a]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12_000}
+      b:
+        members: [parent_b, spouse_b, preschooler_b, child_b]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12_000}
+    households:
+      a:
+        members: [parent_a, spouse_a, preschooler_a, child_a]
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
+      b:
+        members: [parent_b, spouse_b, preschooler_b, child_b]
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
+  output:
+    # A exceeds $56,684.65. B gets 20 x $28 less 4% of $56,684.65 / 12.
+    fl_sr: [0, 371.05]
