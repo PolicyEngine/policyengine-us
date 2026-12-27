@@ -15,7 +15,8 @@ class ok_tanf_is_assistance_unit_member(Variable):
         "Excludes SSI recipients beginning in October 2015, the first full "
         "month after the documented September 2015 revision. Excludes SSP "
         "recipients beginning in January 2026, when Oklahoma SSP amounts "
-        "are modeled."
+        "are modeled. Excludes adults entered with ok_tanf_adult_outside_case "
+        "beginning in October 2015."
     )
     reference = (
         # PDF pages 25-26, 42
