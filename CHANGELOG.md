@@ -1,3 +1,10 @@
+## [2.286.27] - 2026-12-27
+
+### Fixed
+
+- Use the authorized half-day and full-time partial-day units for Washington Working Connections Child Care reimbursement. Use summer units from June through August for centers and in July and August for family homes. Apply school-age rates using monthly attendance or, by default, annual K–12 attendance.
+
+
 ## [2.286.26] - 2026-12-27
 
 ### Fixed
