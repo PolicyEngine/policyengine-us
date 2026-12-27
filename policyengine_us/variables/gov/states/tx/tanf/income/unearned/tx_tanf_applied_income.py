@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
-from policyengine_us.variables.gov.states._spouses import state_is_married
 from policyengine_us.variables.gov.states.tx.tanf.assistance_unit.tx_tanf_immigration_disqualified_parent import (
     has_unknown_parent,
 )
@@ -31,8 +30,8 @@ def income_before_needs(person, period, parameters):
 def unmarried_minor(person, period, parameters):
     """Someone whom the parents have to support, also with an own return."""
     minor_age = parameters(period).gov.states.tx.tanf.age_threshold.minor_child
-    return (person("age_in_month", period) < minor_age) & ~state_is_married(
-        person, period.this_year
+    return (person("age_in_month", period) < minor_age) & ~person(
+        "tx_tanf_is_married", period.this_year
     )
 
 

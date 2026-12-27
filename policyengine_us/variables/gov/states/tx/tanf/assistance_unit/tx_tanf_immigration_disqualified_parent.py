@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._spouses import state_is_married
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -72,7 +71,7 @@ def unmarried_minor_parent(person, period, parameters):
         shown_parent(person, period)
         & in_group
         & (person("age_in_month", period) < minor_age)
-        & ~state_is_married(person, period.this_year)
+        & ~person("tx_tanf_is_married", period.this_year)
     )
 
 
