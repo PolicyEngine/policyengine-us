@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tx.tanf.assistance_unit.tx_tanf_immigration_disqualified_parent import (
-    certifiable_child,
+    child_in_group,
     has_unknown_parent,
     lives_with_named_parent,
     parent_or_stepparent,
@@ -21,11 +21,11 @@ class tx_tanf_immigration_disqualified_non_parent(Variable):
     )
     documentation = (
         "A tax filer whose status disqualifies them and who is not a parent or "
-        "stepparent of any child in the SPM unit: the ids name two other parents "
-        "for every child, or show that the filer is a grandparent. Texas does not "
-        "count this person's income. The parent of an unmarried parent under 18 is "
-        "different: that income counts, and this is false. Without such ids this is "
-        "false too."
+        "stepparent of any child in the certified group: the ids name two other "
+        "parents for every child, or show that the filer is a grandparent. Texas does "
+        "not count this person's income. The parent of an unmarried parent under 18 "
+        "is different: that income counts, and this is false. Without such ids, those "
+        "of a parent under 18 included, this is false too."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-403",
@@ -38,13 +38,12 @@ class tx_tanf_immigration_disqualified_non_parent(Variable):
         year = period.this_year
         files = person("is_tax_unit_head_or_spouse", period)
         eligible_status = person("is_citizen_or_legal_immigrant", year)
-        # Also in a home with two families.
         minor_parent = unmarried_minor_parent(person, period, parameters)
         is_parent = parent_or_stepparent(person, period) | (
             linked_child_count(person, year, minor_parent) > 0
         )
 
-        child = certifiable_child(person, period)
+        child = child_in_group(person, period)
         unknown = child & has_unknown_parent(person, period)
         # A child whose ids name nobody in the home could be anyone's.
         unlinked = unknown & ~lives_with_named_parent(person, year)
@@ -53,10 +52,13 @@ class tx_tanf_immigration_disqualified_non_parent(Variable):
         ruled_out = ~person.spm_unit.any(unknown) | (
             is_grandparent & ~person.spm_unit.any(unlinked)
         )
+        # A parent under 18 whose own ids leave a parent out may be this person's child.
+        open_minor_parent = minor_parent & has_unknown_parent(person, period)
         return (
             files
             & ~eligible_status
             & ~is_parent
             & person.spm_unit.any(child)
             & ruled_out
+            & ~person.spm_unit.any(open_minor_parent)
         )

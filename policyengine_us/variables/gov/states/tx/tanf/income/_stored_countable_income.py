@@ -1,0 +1,35 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_earned_income_after_disregard_person import (
+    income_after_disregard,
+)
+
+
+def stored_countable_income(spm_unit, period, parameters):
+    """Countable income from monthly amounts in 32-bit, with the ordinary deductions.
+
+    A twelfth of a yearly amount loses a fraction of a cent in 32-bit, which decides
+    whether income of exactly a limit is below it. tx_tanf_countable_income doesn't lose
+    it. A home with tx_tanf_has_unsettled_income keeps its result at the limit from
+    these amounts, because the entries don't show whether it is over the limit by law.
+    """
+    person = spm_unit.members
+    p = parameters(period).gov.states.tx.tanf.income
+    earned = add(person, period, p.sources.earned).astype(np.float32)
+    if period.start.date >= date(2026, 10, 1):
+        # From October 2026, a recipient's wages were read to the cent.
+        yearly = np.round(earned.astype(np.float64) * MONTHS_IN_YEAR, 2)
+        to_the_cent = yearly.astype(np.float32) / MONTHS_IN_YEAR == earned
+        is_recipient = person.spm_unit("tx_tanf_is_continuing_recipient", period)
+        earned = where(is_recipient & to_the_cent, yearly / MONTHS_IN_YEAR, earned)
+    after_disregard = income_after_disregard(person, period, parameters, earned)
+    care = spm_unit("tx_tanf_dependent_care_deduction", period)
+    costs = spm_unit("childcare_expenses", period)
+    costs = costs + add(spm_unit, period, ["care_expenses"])
+    care = where(np.abs(costs - care) < 0.001, costs, care).astype(np.float32)
+    earned = max_(spm_unit.sum(after_disregard.astype(np.float32)) - care, 0)
+
+    unearned = add(person, period, p.sources.unearned).astype(np.float32)
+    support = add(spm_unit, period, ["child_support_received"])
+    support_deduction = min_(support, p.deductions.child_support).astype(np.float32)
+    unearned = max_(spm_unit.sum(unearned) - support_deduction, 0)
+    return earned.astype(np.float32) + unearned.astype(np.float32)

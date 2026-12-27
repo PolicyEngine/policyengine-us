@@ -114,6 +114,7 @@ def situation(cases):
                 "is_tax_unit_head_or_spouse": {YEAR: True},
                 "employment_income": {YEAR: wages[j] / 100},
                 "receives_ssi": {MONTH: parents == 0},
+                "person_id": {YEAR: j + 1},
             }
         # A child on SSI when the parents fill the whole certified group.
         certified_children = size - parents
@@ -122,6 +123,9 @@ def situation(cases):
                 "age": {YEAR: 3 + j % 10},
                 "is_tax_unit_dependent": {YEAR: True},
                 "receives_ssi": {MONTH: certified_children == 0},
+                "person_id": {YEAR: 11 + j},
+                "parent_1_id": {YEAR: 1},
+                "parent_2_id": {YEAR: 2 if parents == 2 else 0},
             }
             for j in range(max(certified_children, 1))
         }

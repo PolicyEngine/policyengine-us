@@ -6,9 +6,9 @@
   period: 2026-10
   input:
     people:
-      a_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 6_600}}
-      a_child: &child {age: {2026: 3}}
-      b_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 6_600}}
+      a_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 6_600}, person_id: {2026: 1}}
+      a_child: &child {age: {2026: 3}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      b_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 6_600}, person_id: {2026: 1}}
       b_child: *child
     tax_units:
       a: {members: [a_parent, a_child]}
@@ -29,8 +29,8 @@
   period: 2026-10
   input:
     people:
-      a_parent: &immigrant_parent {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 5_400}}
-      a_child: &child_of_three {age: {2026: 3}}
+      a_parent: &immigrant_parent {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 5_400}, person_id: {2026: 1}}
+      a_child: &child_of_three {age: {2026: 3}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
       b_parent: {<<: *immigrant_parent, tx_tanf_disregard_unavailable: true}
       b_child: *child_of_three
       c_parent: *immigrant_parent
@@ -76,8 +76,8 @@
       a_child: *child_of_three
       a_ssi_child: {age: {2026: 5}, receives_ssi: true}
       b_parent: {<<: *immigrant_parent, employment_income: {2026: 5_760}}
-      b_second_parent: {<<: *immigrant_parent, employment_income: {2026: 0}}
-      b_child: *child_of_three
+      b_second_parent: {<<: *immigrant_parent, employment_income: {2026: 0}, person_id: {2026: 3}}
+      b_child: {<<: *child_of_three, parent_2_id: {2026: 3}}
     tax_units:
       a: {members: &with_ssi_child [a_parent, a_child, a_ssi_child]}
       b: {members: &two_immigrant_parents [b_parent, b_second_parent, b_child]}
@@ -98,8 +98,8 @@
   period: 2026-10
   input:
     people:
-      a_parent: {<<: *immigrant_parent, child_support_received: {2026: 1_200}}
-      a_child: *child_of_three
+      a_parent: *immigrant_parent
+      a_child: {<<: *child_of_three, child_support_received: {2026: 1_200}}
       b_parent: {<<: *immigrant_parent, employment_income: {2026: 6_000}, child_support_expense: {2026: 600}}
       b_child: *child_of_three
     tax_units:
@@ -121,9 +121,9 @@
   period: 2026-10
   input:
     people:
-      citizen: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_640}}
+      citizen: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_640}, person_id: {2026: 3}}
       immigrant: *immigrant_parent
-      child: *child_of_three
+      child: {<<: *child_of_three, parent_2_id: {2026: 3}}
     tax_units:
       unit: {members: &mixed_couple [citizen, immigrant, child]}
     spm_units:
@@ -237,9 +237,9 @@
   period: 2026-10
   input:
     people:
-      mother: *citizen_mother
-      child: *citizen_child
-      husband: *immigrant_father
+      mother: {<<: *citizen_mother, person_id: {2026: 1}}
+      child: {<<: *citizen_child, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      husband: {<<: *immigrant_father, person_id: {2026: 3}}
     tax_units:
       mother: {members: [mother, child]}
       husband: {members: [husband]}
@@ -251,7 +251,8 @@
     households:
       all: {members: [mother, child, husband], state_code: {2026: TX}}
   output:
-    # The marital unit shows the marriage: 500 - 120 - 313 = 67 and 336 - 67 = 269.
+    # The id shows the mother, and the marital unit shows the marriage:
+    # 500 - 120 - 313 = 67 and 336 - 67 = 269.
     tx_tanf_applied_income: [0, 0, 67]
     tx_regular_tanf: 269
 
@@ -538,15 +539,15 @@
   period: 2026-10
   input:
     people:
-      # A married couple without parent ids. The wife claims both children.
+      # A married couple. An id names the wife, who claims both children.
       a_husband: {<<: *immigrant_father, employment_income: {2026: 10_080}}
-      a_wife: *citizen_mother
-      a_child: *citizen_child
+      a_wife: {<<: *citizen_mother, person_id: {2026: 1}}
+      a_child: {<<: *citizen_child, parent_1_id: {2026: 1}}
       a_ssi_child: {<<: *citizen_child, receives_ssi: true}
       # The wife receives SSI.
       b_husband: {<<: *immigrant_father, employment_income: {2026: 7_800}}
-      b_wife: {<<: *citizen_mother, receives_ssi: true}
-      b_child: *citizen_child
+      b_wife: {<<: *citizen_mother, receives_ssi: true, person_id: {2026: 1}}
+      b_child: {<<: *citizen_child, parent_1_id: {2026: 1}}
       # Unmarried parents of both children.
       c_father: {<<: *immigrant_father, person_id: {2026: 181}, employment_income: {2026: 10_080}}
       c_mother: {<<: *citizen_mother, person_id: {2026: 182}}

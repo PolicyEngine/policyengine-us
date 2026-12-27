@@ -1,9 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 from policyengine_us.variables.gov.states.tx.tanf.assistance_unit.tx_tanf_immigration_disqualified_parent import (
     certifiable_child,
+    child_in_group,
     has_unknown_parent,
-    lives_with_another_adult,
+    lives_with_named_parent,
     parent_or_stepparent,
+    shown_parent,
+)
+from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_gross_earned_income import (
+    monthly_income,
 )
 from policyengine_us.variables.gov.states.tx.tanf.income.unearned.tx_tanf_applied_income import (
     income_before_needs,
@@ -17,49 +25,110 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def may_have_two_families(person, period, is_only_adult):
+    """Whether the children in the certified group may have no parent in common.
+
+    § 372.104 puts a child, the parents, and the brothers and sisters in one group. The
+    model has one group for each home. The only adult in a home counts as the parent of
+    each child, unless the ids name two others.
+    """
+    year = period.this_year
+    child = child_in_group(person, period)
+    # A child with a child is in the group as a parent.
+    child = child & (linked_child_count(person, year, child) == 0)
+    children = person.spm_unit.sum(child)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    one_child = person.spm_unit.max(where(child, np.arange(person.count), 0))
+    one_child = one_child.astype(int)
+
+    def is_parent_of_all(parent_id):
+        has_parent = child & ((first == parent_id) | (second == parent_id))
+        return (parent_id != 0) & (person.spm_unit.sum(has_parent) == children)
+
+    may_be_the_adults = child & (
+        lives_with_named_parent(person, year) | has_unknown_parent(person, period)
+    )
+    return ~(
+        (children <= 1)
+        | is_parent_of_all(first[one_child])
+        | is_parent_of_all(second[one_child])
+        | (is_only_adult & (person.spm_unit.sum(may_be_the_adults) == children))
+    )
+
+
 class tx_tanf_has_unsettled_income(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Texas TANF income depends on a fact that the entries leave open"
     definition_period = MONTH
     documentation = (
-        "The home has an adult who may be a child's parent or another relative, or a "
-        "second family, or a person outside the certified group, such as a child on "
-        "SSI, who may or may not be the child of a parent disqualified by immigration "
-        "status. Parent ids settle this. Or child support is entered on an adult who "
-        "may have a child on SSI. Support entered on each child settles that. The rules "
-        "give these homes different grants. Until then, everyone's income counts with "
-        "the ordinary deductions, income at the recognizable needs amount fails where "
-        "the chart doesn't apply, and the grant keeps its cents. This is false if the "
-        "open relation makes no difference."
+        "By law, the grant depends on who is a child's parent, and on whose income an "
+        "entry is. This is true if the entries don't show it: an adult without a "
+        "parent id lives with a child, a certified husband or wife may be a "
+        "stepparent, the children may belong to two families, a child on SSI may or "
+        "may not be the child of a parent disqualified by immigration status, or "
+        "child support is entered on an adult for whom it may be arrears, or who may "
+        "have a child on SSI. It is also true if the ids show a stepparent or a second "
+        "family in the model's one certified group, or if an adult dependent outside "
+        "it has income next to a disqualified parent. In these homes everyone's "
+        "income counts with the ordinary deductions, and the grant keeps its cents. "
+        "This is false if the open fact makes no difference."
     )
     reference = (
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-104",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-403",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409",
+        # A-221, items 4 and 5.
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-220-tanf",
     )
     defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        needs = parameters(period).gov.states.tx.tanf.needs_standard
+        year = period.this_year
+        p = parameters(period).gov.states.tx.tanf
+        needs = p.needs_standard
         parent = person("tx_tanf_immigration_disqualified_parent", period)
         non_parent = person("tx_tanf_immigration_disqualified_non_parent", period)
-        eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
+        in_group = person("tx_tanf_eligible_parent", period)
+        eligible_status = person("is_citizen_or_legal_immigrant", year)
+        files = person("is_tax_unit_head_or_spouse", period)
         child = person("tx_tanf_age_eligible_child", period)
+        group_child = certifiable_child(person, period)
+        on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        adults = person.spm_unit.sum(files | ~child)
 
-        # Income up to one person's needs counts for nothing if the adult is a parent,
-        # and none counts if the adult is another relative.
+        # Without an id, an adult may be a parent or another relative. Income up to one
+        # person's needs counts for nothing if the adult is a parent, and none counts
+        # if the adult is another relative.
         income = income_before_needs(person, period, parameters)
         own_needs = needs.budgetary_needs.caretaker_without_second_parent.calc(1)
         open_adult = (
             ~eligible_status & ~child & ~parent & ~non_parent & (income > own_needs)
         )
-        # The certified group takes in every other adult who files a return.
+
+        # The certified group takes in every other adult who files a return. A-221: a
+        # stepparent is in it only if the parent has a disability. A husband or wife
+        # of someone on SSI is in it as a parent and as a stepparent.
+        spouse = _ssi_spouse_index(person, year)
+        spouse_on_ssi = (spouse >= 0) & on_ssi[spouse]
+        parent_or_their_spouse = parent_or_stepparent(person, period) | (adults == 2)
         open_filer = (
-            person("tx_tanf_eligible_parent", period)
-            & ~parent_or_stepparent(person, period)
-            & lives_with_another_adult(person, period)
+            in_group
+            & ~shown_parent(person, period)
+            & (adults > 1)
+            & ~(spouse_on_ssi & parent_or_their_spouse)
         )
+        two_families = may_have_two_families(person, period, adults == 1)
+
+        # The model also counts the income of an adult dependent outside the group.
+        earned = monthly_income(person, period, p.income.sources.earned)
+        unearned = monthly_income(person, period, p.income.sources.unearned)
+        counted_outsider = (eligible_status & ~child & ~on_ssi & ~in_group) & (
+            (earned > p.income.deductions.work_expense) | (unearned > 0)
+        )
+        open_outsider = spm_unit.any(parent) & spm_unit.any(counted_outsider)
 
         # A disqualified parent's income with and without the needs of a person who may
         # be the parent's child. Above the limit, there is no grant either way. The
@@ -72,22 +141,23 @@ class tx_tanf_has_unsettled_income(Variable):
         open_needs = (spm_unit.sum(parent * without) > lowest) & (lowest <= limit)
 
         # A-1326.2: support is the income of the children it is for, and arrears are the
-        # caretaker's own. A child on SSI may be the adult's if an id is missing.
-        year = period.this_year
-        group_child = certifiable_child(person, period)
-        on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        # caretaker's own, from which the needs of a disqualified parent come off. A
+        # child on SSI may be the adult's if an id is missing.
         child_on_ssi = group_child & on_ssi
         may_be_for_child_on_ssi = (
-            linked_child_count(person, year, child_on_ssi) > 0
-        ) | person.spm_unit.any(child_on_ssi & has_unknown_parent(person, period))
+            (linked_child_count(person, year, child_on_ssi) > 0)
+            | person.spm_unit.any(child_on_ssi & has_unknown_parent(person, period))
+        ) & (
+            # Support that a person on SSI collects for a child on SSI never counts.
+            ~on_ssi | person.spm_unit.any(group_child & ~on_ssi)
+        )
         open_support = (
             (person("child_support_received", year) > 0)
             & collects_for_others(person, period)
-            & may_be_for_child_on_ssi
-            # Support that a person on SSI collects for a child on SSI never counts.
-            & (~on_ssi | person.spm_unit.any(group_child & ~on_ssi))
+            & (may_be_for_child_on_ssi | ~eligible_status)
         )
 
+        open_person = open_adult | open_filer | two_families | open_support
         return spm_unit.any(group_child) & (
-            spm_unit.any(open_adult | open_filer | open_support) | open_needs
+            spm_unit.any(open_person) | open_outsider | open_needs
         )

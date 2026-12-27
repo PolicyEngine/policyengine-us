@@ -23620,9 +23620,9 @@ candidates:
     of the budgetary needs to applicants and to earlier months. The cases "Recipient income may equal the recognizable
     needs amount but not exceed it by a cent" and "Income may equal a quarter of the budgetary needs, for recipients and
     applicants" in tx_tanf_recognizable_needs_test.yaml pin the reading. Where the entries leave open whose income
-    counts (tx_tanf_has_unsettled_income), income of a quarter of the budgetary needs does not pass. Chapter 31 of the
-    Human Resources Code was not read for this entry, because its page did not load as text. The sources'' text is not
-    captured under source_conflicts/sources yet.'
+    counts (tx_tanf_has_unsettled_income), a home keeps the result that it had at a quarter of the budgetary needs before.
+    Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load as text. The
+    sources'' text is not captured under source_conflicts/sources yet.'
 - id: us-tx:tanf-applied-income-noncitizen-dependents
   program: tanf
   years:

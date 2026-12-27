@@ -57,11 +57,11 @@
       b_sister: {<<: *sister_on_ssi, child_support_received: {2026: 1_800}}
       c_parent: *parent_of_two
       c_child: {<<: *sister_on_ssi, child_support_received: {2026: 1_200}}
-      # The ids show that the child on SSI is the mother's and the other one is not.
+      # The ids show that both are parents of one child, and the mother of the one on SSI.
       d_mother: {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 41}}
       d_husband: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 42}}
       d_child: {<<: *sister_on_ssi, person_id: {2026: 43}, parent_1_id: {2026: 41}, child_support_received: {2026: 3_600}}
-      d_stepchild: {<<: *child, person_id: {2026: 44}, parent_1_id: {2026: 42}}
+      d_stepchild: {<<: *child, person_id: {2026: 44}, parent_1_id: {2026: 42}, parent_2_id: {2026: 41}}
     tax_units:
       a: {members: &with_sister_a [a_parent, a_child, a_sister]}
       b: {members: &with_sister_b [b_parent, b_child, b_sister]}

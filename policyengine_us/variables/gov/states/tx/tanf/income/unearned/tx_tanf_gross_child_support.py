@@ -25,8 +25,9 @@ class tx_tanf_gross_child_support(Variable):
         "child who receives SSI. Support entered on an adult counts in full, also if "
         "the adult receives SSI, while a child is in the certified group. If a child on "
         "SSI may be the adult's, that entry does not show whether part of it is for "
-        "that child, and the home has tx_tanf_has_unsettled_income. Enter each child's "
-        "part on that child instead."
+        "that child, and the home has tx_tanf_has_unsettled_income. The same goes for "
+        "an adult disqualified by immigration status, for whom it may be arrears. Enter "
+        "each child's part on that child instead."
     )
     unit = USD
     definition_period = MONTH

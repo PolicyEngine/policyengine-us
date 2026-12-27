@@ -22,6 +22,26 @@ def counted_income(person, period, sources):
     return where(receives_ssi, 0, monthly_income(person, period, sources))
 
 
+def income_not_counted(person, period, parameters):
+    """Adults disqualified by immigration status, in a home without unsettled income.
+
+    The income of a parent is in tx_tanf_applied_income, and § 372.403 does not list
+    other relatives. An adult who may be either has at most one person's budgetary
+    needs, so nothing would be left of a parent's income either.
+    """
+    minor_age = parameters(period).gov.states.tx.tanf.age_threshold.minor_child
+    other_adult = (
+        ~person("is_citizen_or_legal_immigrant", period.this_year)
+        & ~person("tx_tanf_age_eligible_child", period)
+        & (person("age_in_month", period) >= minor_age)
+    )
+    return (
+        person("tx_tanf_immigration_disqualified_parent", period)
+        | person("tx_tanf_immigration_disqualified_non_parent", period)
+        | other_adult
+    )
+
+
 class tx_tanf_gross_earned_income(Variable):
     value_type = float
     entity = Person
@@ -29,9 +49,8 @@ class tx_tanf_gross_earned_income(Variable):
     documentation = (
         "Earnings before deductions. Zero for a person who receives SSI, for a "
         "parent disqualified by immigration status, whose earnings are in "
-        "tx_tanf_applied_income, and for an adult with such a status whom parent "
-        "ids rule out as a parent. In a home with tx_tanf_has_unsettled_income, "
-        "everyone's earnings."
+        "tx_tanf_applied_income, and for any other adult with such a status. In a "
+        "home with tx_tanf_has_unsettled_income, everyone's earnings."
     )
     unit = USD
     definition_period = MONTH
@@ -50,12 +69,9 @@ class tx_tanf_gross_earned_income(Variable):
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.states.tx.tanf.income.sources.earned
-        # tx_tanf_applied_income counts a disqualified parent's earnings.
-        applied = person("tx_tanf_immigration_disqualified_parent", period)
-        # § 372.403 does not list other adults outside the certified group.
-        not_counted = person("tx_tanf_immigration_disqualified_non_parent", period)
+        not_counted = income_not_counted(person, period, parameters)
         return where(
             person.spm_unit("tx_tanf_has_unsettled_income", period),
             monthly_income(person, period, sources),
-            where(applied | not_counted, 0, counted_income(person, period, sources)),
+            where(not_counted, 0, counted_income(person, period, sources)),
         )

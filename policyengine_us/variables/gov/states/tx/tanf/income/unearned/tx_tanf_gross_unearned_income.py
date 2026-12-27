@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_gross_earned_income import (
     counted_income,
+    income_not_counted,
     monthly_income,
 )
 
@@ -12,9 +13,9 @@ class tx_tanf_gross_unearned_income(Variable):
     documentation = (
         "Unearned income before deductions. Only child support for a person who "
         "receives SSI, for a parent disqualified by immigration status, whose other "
-        "income is in tx_tanf_applied_income, and for an adult with such a status "
-        "whom parent ids rule out as a parent. In a home with "
-        "tx_tanf_has_unsettled_income, everyone's unearned income."
+        "income is in tx_tanf_applied_income, and for any other adult with such a "
+        "status. In a home with tx_tanf_has_unsettled_income, everyone's unearned "
+        "income."
     )
     unit = USD
     definition_period = MONTH
@@ -36,16 +37,11 @@ class tx_tanf_gross_unearned_income(Variable):
     def formula(person, period, parameters):
         sources = parameters(period).gov.states.tx.tanf.income.sources.unearned
         other_sources = [s for s in sources if s != "child_support_received"]
-        # tx_tanf_applied_income counts a disqualified parent's income, and § 372.403
-        # does not list other adults outside the certified group.
-        applied = person("tx_tanf_immigration_disqualified_parent", period)
-        not_counted = person("tx_tanf_immigration_disqualified_non_parent", period)
+        not_counted = income_not_counted(person, period, parameters)
         other_income = where(
             person.spm_unit("tx_tanf_has_unsettled_income", period),
             monthly_income(person, period, other_sources),
-            where(
-                applied | not_counted, 0, counted_income(person, period, other_sources)
-            ),
+            where(not_counted, 0, counted_income(person, period, other_sources)),
         )
         if "child_support_received" not in sources:
             return other_income

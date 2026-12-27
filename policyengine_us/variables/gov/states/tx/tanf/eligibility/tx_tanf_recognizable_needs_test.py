@@ -1,18 +1,34 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.tanf.income._stored_countable_income import (
+    stored_countable_income,
+)
 
 
-def passes_quarter_of_needs(spm_unit, period, countable_income, recognizable_needs):
+def passes(spm_unit, period, parameters, recognizable_needs, passed_before):
     """§ 372.402 and § 372.408(a)(2), in force since September 1, 2009: countable income
     of recipients and applicants may equal the recognizable needs amount.
 
-    It does not pass at the amount in a home where the entries leave a family relation
-    open, because the income may count differently by law.
+    At the amount, a home with tx_tanf_has_unsettled_income keeps its earlier result.
+    `passed_before` gives that from the 32-bit income and needs.
     """
+    countable_income = spm_unit("tx_tanf_countable_income", period)
+    at_amount = np.abs(countable_income - recognizable_needs) < 0.001
+    stored_income = stored_countable_income(spm_unit, period, parameters)
+    earlier_result = passed_before(stored_income, recognizable_needs.astype(np.float32))
     return where(
-        spm_unit("tx_tanf_has_unsettled_income", period),
-        countable_income < recognizable_needs,
+        at_amount & spm_unit("tx_tanf_has_unsettled_income", period),
+        earlier_result,
         countable_income <= recognizable_needs,
     )
+
+
+def below(income, needs):
+    return income < needs
+
+
+def up_to_storage_error(income, needs):
+    # Adding stored amounts can put income of the amount up to two steps over it.
+    return income <= needs.astype(np.float64) + 2 * np.spacing(needs)
 
 
 class tx_tanf_recognizable_needs_test(Variable):
@@ -31,20 +47,16 @@ class tx_tanf_recognizable_needs_test(Variable):
 
     def formula(spm_unit, period, parameters):
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
-        countable_income = spm_unit("tx_tanf_countable_income", period)
         p = parameters(period).gov.states.tx.tanf.needs_standard
 
         recognizable_needs = budgetary_needs * p.recognizable_needs.rate
 
-        return passes_quarter_of_needs(
-            spm_unit, period, countable_income, recognizable_needs
-        )
+        return passes(spm_unit, period, parameters, recognizable_needs, below)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.tanf.needs_standard.recognizable_needs
         size = spm_unit("tx_tanf_assistance_unit_size", period)
         caretaker_type = spm_unit("tx_tanf_caretaker_type", period)
-        countable_income = spm_unit("tx_tanf_countable_income", period)
         is_continuing_recipient = spm_unit("tx_tanf_is_continuing_recipient", period)
 
         chart = p.chart
@@ -57,10 +69,12 @@ class tx_tanf_recognizable_needs_test(Variable):
         # § 372.408(a)(2): countable income may equal the recognizable needs
         # amount, a whole number of dollars. Income keeps its fractions of a cent,
         # so any fraction above the amount fails.
-        recipient_passes = countable_income <= recognizable_needs
+        recipient_passes = passes(
+            spm_unit, period, parameters, recognizable_needs, up_to_storage_error
+        )
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
-        applicant_passes = passes_quarter_of_needs(
-            spm_unit, period, countable_income, budgetary_needs * p.rate
+        applicant_passes = passes(
+            spm_unit, period, parameters, budgetary_needs * p.rate, below
         )
         return where(is_continuing_recipient, recipient_passes, applicant_passes)

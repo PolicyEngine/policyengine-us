@@ -52,9 +52,9 @@ def supported_members(person, period, parameters, members):
     dependent = person("is_tax_unit_dependent", period)
     minor = unmarried_minor(person, period, parameters)
     on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
-    may_be_child = has_unknown_parent(person, period) & (
-        minor | person("is_irs_qualifying_child", year) | (dependent & on_ssi)
-    )
+    # Someone whom both parents can claim or have to support, whoever does.
+    of_both = minor | person("is_irs_qualifying_child", year) | (dependent & on_ssi)
+    may_be_child = has_unknown_parent(person, period) & of_both
     spouse = _ssi_spouse_index(person, year)
     first, second = co_resident_parent_indices(person, year)
 
@@ -68,7 +68,7 @@ def supported_members(person, period, parameters, members):
     for member in household_member_indices(person):
         elsewhere = (member >= 0) & members[member] & (tax_unit[member] != tax_unit)
         with_spouse = (spouse >= 0) & (tax_unit[member] == tax_unit[spouse])
-        own_child = (dependent | minor)[member] & is_child(member)
+        own_child = of_both[member] & is_child(member)
         grandchild = is_child(first[member]) | is_child(second[member])
         shown = shown + (elsewhere & (own_child | with_spouse))
         unsettled = unsettled + (

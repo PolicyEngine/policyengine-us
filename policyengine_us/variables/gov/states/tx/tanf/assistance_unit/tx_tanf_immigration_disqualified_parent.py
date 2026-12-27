@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
 from policyengine_us.variables.gov.states._spouses import state_is_married
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -13,6 +10,16 @@ def certifiable_child(person, period):
     """Children in the certified group, or kept out of it only because of SSI."""
     eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
     return person("tx_tanf_age_eligible_child", period) & eligible_status
+
+
+def child_in_group(person, period):
+    """§ 372.403(2) counts the income of the parents of "a child in the certified
+    group". A child on SSI is not in it, so that child stands in only if the home has
+    no other."""
+    in_group = person("tx_tanf_eligible_child", period)
+    return where(
+        person.spm_unit.any(in_group), in_group, certifiable_child(person, period)
+    )
 
 
 def has_unknown_parent(person, period):
@@ -27,68 +34,13 @@ def lives_with_named_parent(person, period):
     return (first >= 0) | (second >= 0)
 
 
-def spouse_files_elsewhere(person, period):
-    """Whether someone lives with a spouse who is on another tax return."""
-    spouse = _ssi_spouse_index(person, period)
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
-    return (spouse >= 0) & (tax_unit[spouse] != tax_unit)
-
-
-def lives_with_another_adult(person, period):
-    """Whether an adult in the home neither files on the person's return nor is
-    married to someone who does."""
-    files = person("is_tax_unit_head_or_spouse", period)
-    adult = files | ~person("tx_tanf_age_eligible_child", period)
-    spouse_elsewhere = files & spouse_files_elsewhere(person, period.this_year)
-    filers_and_spouses = person.tax_unit.sum(files) + person.tax_unit.sum(
-        spouse_elsewhere
-    )
-    return person.spm_unit.sum(adult) > filers_and_spouses
-
-
-def lives_with_another_family(person, period):
-    """Whether the home has a child of another family on another return.
-
-    A spouse, or a parent and child, on two returns tie these returns together. A child
-    on a return without such a tie is in another family.
-    """
-    year = period.this_year
-    files = person("is_tax_unit_head_or_spouse", period)
-    child = certifiable_child(person, period)
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
-    first, second = co_resident_parent_indices(person, year)
-    parent_elsewhere = child & (
-        ((first >= 0) & (tax_unit[first] != tax_unit))
-        | ((second >= 0) & (tax_unit[second] != tax_unit))
-    )
-    tied = person.tax_unit.any(
-        parent_elsewhere
-        | (linked_child_count(person, year, parent_elsewhere) > 0)
-        | (files & spouse_files_elsewhere(person, year))
-    )
-    elsewhere = person.spm_unit.sum(child) > person.tax_unit.sum(child)
-    return where(tied, person.spm_unit.any(child & ~tied), elsewhere)
-
-
 def shown_parent(person, period):
-    """Whether a parent id or a child's return shows someone to be a parent.
+    """Whether a parent id shows someone to be the parent of a child in the group.
 
-    The return shows it only if no id names a parent in the home and no other adult
-    lives there. Otherwise the filer may be a grandparent of the child, and the other
-    adult the parent.
+    A return does not show it, because the filer may be another relative.
     """
-    year = period.this_year
-    child = certifiable_child(person, period)
-    presumed = (
-        person("is_tax_unit_head_or_spouse", period)
-        & person.tax_unit.any(
-            child
-            & has_unknown_parent(person, period)
-            & ~lives_with_named_parent(person, year)
-        )
-        & ~lives_with_another_adult(person, period)
-    )
-    return (linked_child_count(person, year, child) > 0) | presumed
+    child = child_in_group(person, period)
+    return linked_child_count(person, period.this_year, child) > 0
 
 
 def parent_or_stepparent(person, period):
@@ -133,14 +85,11 @@ class tx_tanf_immigration_disqualified_parent(Variable):
         "status"
     )
     documentation = (
-        "A tax filer whose status disqualifies them and whom parent ids show to be "
-        "a child's parent, or who is married to a parent. If the ids name no parent "
-        "in the home, the filers on the child's return count as the parents, unless "
-        "another adult lives there. Then the filer may be a parent or another "
-        "relative, so this is false. It is also false if the home has a second "
-        "family with a child, because the model has one certified group per home. In "
-        "a home without one, it is true for a filer whom an id shows to be the parent "
-        "of an unmarried parent under 18 in the certified group."
+        "A tax filer whose status disqualifies them and whom a parent id shows to be "
+        "a child's parent, or who is married to such a parent. It is also true for a "
+        "filer whom an id shows to be the parent of an unmarried parent under 18 in "
+        "the certified group. Without such an id the filer may be another relative, "
+        "so this is false."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-201",
@@ -154,16 +103,11 @@ class tx_tanf_immigration_disqualified_parent(Variable):
         year = period.this_year
         files = person("is_tax_unit_head_or_spouse", period)
         eligible_status = person("is_citizen_or_legal_immigrant", year)
-        is_parent = parent_or_stepparent(person, period) & ~lives_with_another_family(
-            person, period
-        )
-
-        # § 372.403(5): "parents living with an unmarried minor parent recipient",
-        # unless the home has a child on a third return.
+        # § 372.403(5): "parents living with an unmarried minor parent recipient".
         minor_parent = unmarried_minor_parent(person, period, parameters)
-        others = certifiable_child(person, period) & ~person.tax_unit.any(minor_parent)
-        second_family = person.spm_unit.sum(others) > person.tax_unit.sum(others)
         has_minor_parent = linked_child_count(person, year, minor_parent) > 0
         return (
-            files & ~eligible_status & (is_parent | (has_minor_parent & ~second_family))
+            files
+            & ~eligible_status
+            & (parent_or_stepparent(person, period) | has_minor_parent)
         )
