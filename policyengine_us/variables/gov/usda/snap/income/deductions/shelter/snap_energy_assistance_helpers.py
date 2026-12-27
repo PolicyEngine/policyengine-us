@@ -20,14 +20,36 @@ def energy_assistance_could_count(spm_unit, period, p):
     return could_count
 
 
-def energy_assistance_is_open(spm_unit, period, p):
-    """Whether assistance could count, but no entry says if it does in this month.
+def has_complete_utility_inputs(spm_unit, period):
+    """Use the Kentucky rules only for households with a full calendar year."""
+    year = period.this_year
+    complete = np.ones(spm_unit.count, dtype=bool)
+    for month in year.get_subperiods(MONTH):
+        entry = spm_unit("has_snap_qualifying_energy_assistance", month)
+        complete &= (entry == 0) | (entry == 1)
+        if not complete.any():
+            return complete
 
-    With assistance, the household is due the standard allowance, whatever its bills.
-    So while this is open, water and sewage still count as two utilities, and actual
-    bills count only up to that allowance.
-    """
-    is_entered = has_input_for_period(
-        spm_unit.simulation, "has_snap_qualifying_energy_assistance", period
+    # Electricity and gas may pay for heating or air conditioning. Neither a
+    # fuel type nor a calculated false answers both questions.
+    fuel = (spm_unit("pre_subsidy_electricity_expense", period) > 0) | (
+        spm_unit("gas_expense", period) > 0
     )
-    return energy_assistance_could_count(spm_unit, period, p) & (not is_entered)
+    if not (fuel & complete).any():
+        return complete
+    simulation = spm_unit.simulation
+    units = (getattr(simulation, "situation_input", None) or {}).get("spm_units")
+    for name in ("has_heating_expense", "has_cooling_expense"):
+        if not has_input_for_period(simulation, name, year):
+            return complete & ~fuel
+        # A supplied array covers every row. In an entity situation Core
+        # fills omitted flags with false, so check the original unit as well.
+        if units:
+            entered = []
+            for unit_id in spm_unit.ids:
+                value = units.get(unit_id, {}).get(name)
+                if isinstance(value, dict):
+                    value = value.get(str(year), value.get(year.start.year))
+                entered.append(value is not None)
+            complete &= ~fuel | np.asarray(entered)
+    return complete

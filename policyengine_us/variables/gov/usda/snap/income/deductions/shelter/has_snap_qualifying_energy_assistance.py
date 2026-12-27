@@ -2,13 +2,14 @@ from policyengine_us.model_api import *
 
 
 class has_snap_qualifying_energy_assistance(Variable):
-    value_type = bool
+    # Core fills omitted households in an input array with the default.
+    value_type = int
+    default_value = -1
     entity = SPMUnit
     label = "Has energy assistance that counts for the SNAP heating allowance"
     documentation = (
         "Whether the household has more than $20 a year of energy assistance (LIHEAP) "
-        "that counts in this month for the SNAP standard utility allowance. An entry "
-        "for a month decides that month and doesn't carry over to later months. A "
+        "that counts in this month for the SNAP standard utility allowance. A "
         "yearly amount of assistance, entered or calculated, doesn't show in which "
         "months it counts, so it isn't read. Kentucky starts the allowance in the "
         "month after the approval and keeps it through the certification period. For "
@@ -17,13 +18,9 @@ class has_snap_qualifying_energy_assistance(Variable):
         "in which it still counts. From August 2025 to June 2026, an entry of true for "
         "a household without an elderly or disabled member is only for one that was "
         "certified before July 4, 2025. Enter false from its next recertification. "
-        "Without an entry, no assistance counts. But where it could give the "
-        "allowance, water and sewage bills then still count as two utilities, and "
-        "other actual bills only up to that allowance. Whoever enters this for one "
-        "household has to enter it for every household in the run, for all of them by "
-        "month or for all of them by year: once one has an entry, the others read as "
-        "false, and one with assistance can then get less than without any entry "
-        "(policyengine-core issue 810). Only the states that are true in "
+        "Enter true (1) or false (0) for all twelve months. A yearly entry sets "
+        "all twelve. If any month is missing (-1), the household keeps the previous "
+        "utility calculation for the whole year. Only the states that are true in "
         "standard_with_energy_assistance read this, and where the law asks for an "
         "elderly or disabled member, an entry doesn't replace that condition."
     )
@@ -37,4 +34,4 @@ class has_snap_qualifying_energy_assistance(Variable):
 
     def formula(spm_unit, period, parameters):
         # Without a formula, an entry would carry over to the months after it.
-        return False
+        return -1

@@ -1,9 +1,8 @@
 # Energy assistance (LIHEAP) of more than $20 a year counts in the month of a payment and
 # in the 12 months after it (7 U.S.C. 2014(e)(6)(C)(iv)(I)). Kentucky starts the heating
 # allowance in the month after the approval (MS 5500(B)(3)). The model has yearly amounts,
-# which don't show the months. So only an entry for a month brings the heating allowance.
-# Without one, water and sewage bills still bring the basic allowance to a household that
-# the assistance could give the heating allowance.
+# which don't show the months. A missing month (-1) keeps the previous calculation
+# for this household in all twelve months. False (0) means assistance does not count.
 #
 # One renter of 70 in 2026: Social Security of 1,250 a month. Rent is 650.50 and includes
 # heat. The maximum allotment is 298, then 306 from October.
@@ -96,8 +95,8 @@
     ky_liheap_cooling: [0, 0, 0]
   output:
     has_snap_qualifying_energy_assistance:
-      2026-01: [false, false, false]
-      2026-12: [false, false, false]
+      2026-01: [-1, -1, -1]
+      2026-12: [-1, -1, -1]
     snap:
       2026-01: [24, 24, 24]
       2026-12: [36, 36, 36]
@@ -193,8 +192,8 @@
   output:
     ky_liheap: [117, 117]
     has_snap_qualifying_energy_assistance:
-      2026-01: [false, false]
-      2026-12: [false, false]
+      2026-01: [-1, -1]
+      2026-12: [-1, -1]
     snap:
       2026-01: [124, 24]
       2026-12: [139, 36]
@@ -298,17 +297,18 @@
       2026-01: true
       2026-02: true
   output:
+    # Incomplete year, so no utility deduction. 9 x 41 + 3 x 52 = 525.
+    has_snap_qualifying_energy_assistance:
+      2026-03: -1
     snap:
-      2026-01: 157
-      2026-02: 157
+      2026-01: 41
+      2026-02: 41
       2026-03: 41
       2026-12: 52
-      2026: 757
+      2026: 525
 
-# Core keeps one entry for all households in a run, so a neighbor without one reads as
-# false (https://github.com/PolicyEngine/policyengine-core/issues/810). With assistance,
-# that neighbor is due 1,737 for the year, and with no entry in the run it would keep 1,533.
-- name: An entry for one renter is an entry of false for a neighbor in the same run
+# A missing entry keeps the basic allowance, 9 x 124 + 3 x 139 = 1,533.
+- name: One renter's entry does not change the neighbor's allowance
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -337,9 +337,9 @@
       household2: {members: [renter2], state_code: KY}
   output:
     has_snap_qualifying_energy_assistance:
-      2026-01: [true, false]
+      2026-01: [1, -1]
     snap:
-      2026: [1_737, 561]
+      2026: [1_737, 1_533]
 
 - name: An entry of true for the neighbor too gives both renters the heating allowance
   period: 2026
@@ -382,6 +382,6 @@
     state_code: {2026: [KY, KY, OH]}
     heating_type: {2026: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]}
     heat_expense_included_in_rent: {2026: [true, true, true]}
-    has_snap_qualifying_energy_assistance: [true, true, true]
+    has_snap_qualifying_energy_assistance: {2026: [true, true, true]}
   output:
     snap_utility_allowance_type: [SUA, NONE, NONE]

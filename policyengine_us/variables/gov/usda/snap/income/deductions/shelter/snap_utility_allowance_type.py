@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     energy_assistance_could_count,
-    energy_assistance_is_open,
+    has_complete_utility_inputs,
 )
 
 
@@ -75,8 +75,11 @@ class snap_utility_allowance_type(Variable):
             deemed_sua = always_sua & elderly_disabled
         # Some states also give the standard allowance to a household with more than
         # $20 a year of energy assistance.
-        assisted_sua = energy_assistance_could_count(spm_unit, period, p) & spm_unit(
-            "has_snap_qualifying_energy_assistance", period
+        complete = has_complete_utility_inputs(spm_unit, period)
+        assisted_sua = (
+            complete
+            & energy_assistance_could_count(spm_unit, period, p)
+            & (spm_unit("has_snap_qualifying_energy_assistance", period) == 1)
         )
         sua_is_defined = p.standard.active[region].astype(bool)
         lua_is_defined = lua.active[region].astype(bool)
@@ -85,14 +88,11 @@ class snap_utility_allowance_type(Variable):
         # not count toward the two-utility LUA qualification.
         lua_includes_phone = lua.includes_phone[region].astype(bool)
         has_phone = spm_unit("has_phone_expense", period)
-        # Some regions list water and sewage as one item among the utilities. They
-        # still count as two while it is open whether the household has energy
-        # assistance, which would give it the standard allowance.
+        # Without a complete year, keep the previous count in every month.
         has_water_and_sewage = (spm_unit("water_expense", period) > 0) & (
             spm_unit("sewage_expense", period) > 0
         )
-        is_open = energy_assistance_is_open(spm_unit, period, p)
-        counts_them_once = is_in(region, lua.water_and_sewage_count_once) & ~is_open
+        counts_them_once = is_in(region, lua.water_and_sewage_count_once) & complete
         lua_qualifying_bills = (
             distinct_utility_bills
             - (has_phone & ~lua_includes_phone)
