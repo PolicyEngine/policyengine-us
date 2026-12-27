@@ -399,11 +399,11 @@
       d_sister: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
       d_aunt: {age: {2026: 31}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 4}}
       # A mother of 17 on her own mother's return.
-      e_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 6_000}}
+      e_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 5_160}}
       e_mother: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
       e_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
       # The same with her father, a citizen.
-      f_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 6_000}}
+      f_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 5_160}}
       f_grandfather: {age: {2026: 47}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 4}}
       f_mother: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 4}}
       f_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
@@ -454,10 +454,10 @@
     # 450 - 120 - 313 = 17. a: 388 - 17 = 371. b: 191 - 17 = 174.
     # c: the niece is a family of her own: (450 - 120) * 0.1 = 33 and 191 - 33 = 158.
     # d: 158 as in c, because the children may belong to two families.
-    # e: 500 - 120 - 313 = 67 and 191 - 67 = 124 for the mother of 17 and her baby.
-    # f: 388 - 67 = 321 for the grandfather and the two.
+    # e: 430 - 120 is below 313, so all of the 191 for the mother of 17 and her baby.
+    # f: all of the 388 for the grandfather and the two.
     tx_tanf_has_unsettled_income: [false, false, true, true, false, false]
-    tx_regular_tanf: [371, 174, 158, 158, 124, 321]
+    tx_regular_tanf: [371, 174, 158, 158, 191, 388]
 
 - name: A home keeps its amounts if a citizen dependent outside the certified group has income.
   period: 2026-10
@@ -699,6 +699,78 @@
     # a: no id, so (933 - 120) * 0.1 = 81.30 comes off as before.
     tx_tanf_has_unsettled_income: [true, false, false]
     tx_regular_tanf: [254.70, 173, 0]
+
+- name: A mother of 17 on the return of a mother without status keeps the home's amounts if income is left.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 6_720}}
+      a_mother: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      a_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 8}}
+      b_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 7_200}}
+      b_mother: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      b_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 8}}
+      b_brother: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      c_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 5_196}}
+      c_mother: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}}
+      c_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 8}}
+      d_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 7_200}}
+      d_mother: {age: {2026: 18}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, is_full_time_student: {2026: true}}
+      d_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 8}}
+    tax_units:
+      a: {members: [a_grandmother, a_mother, a_baby]}
+      b: {members: [b_grandmother, b_mother, b_baby, b_brother]}
+      c: {members: [c_grandmother, c_mother, c_baby]}
+      d: {members: [d_grandmother, d_mother, d_baby]}
+    spm_units:
+      a_spm_unit: {members: [a_grandmother, a_mother, a_baby], is_tanf_enrolled: true}
+      b_spm_unit: {members: [b_grandmother, b_mother, b_baby, b_brother], is_tanf_enrolled: true}
+      c_spm_unit: {members: [c_grandmother, c_mother, c_baby], is_tanf_enrolled: true}
+      d_spm_unit: {members: [d_grandmother, d_mother, d_baby], is_tanf_enrolled: true}
+    households:
+      a_household: {members: [a_grandmother, a_mother, a_baby], state_code: {2026: TX}}
+      b_household: {members: [b_grandmother, b_mother, b_baby, b_brother], state_code: {2026: TX}}
+      c_household: {members: [c_grandmother, c_mother, c_baby], state_code: {2026: TX}}
+      d_household: {members: [d_grandmother, d_mother, d_baby], state_code: {2026: TX}}
+  output:
+    # a: 560 - 120 - 313 = 127 is over the limit of 92 for two children. A-1365: "If the household
+    # is ineligible", only the mother of 17 and her baby are certified, with a limit of 163. By
+    # law that is 336 - 127 = 209. The model has no such second test, so the home keeps its
+    # amount: (560 - 120) * 0.1 = 44 and 191 - 44 = 147.
+    # b: the needs of the grandmother and the brother are 650, so by law 336. 267 - 48 = 219.
+    # c: 433 - 120 - 313 = 0, so nothing is left. d: the mother is 18 and at school. 191 - 48.
+    tx_tanf_has_unsettled_income: [true, true, false, true]
+    tx_regular_tanf: [147, 219, 191, 143]
+
+- name: A mother of 17 without status on her mother's return keeps the home's amounts above one person's needs.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 12_000}}
+      a_mother: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 7_200}}
+      a_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 8}}
+      b_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 1}, employment_income: {2026: 12_000}}
+      b_mother: {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 9}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 5_196}}
+      b_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 8}}
+    tax_units:
+      a: {members: [a_grandmother, a_mother, a_baby]}
+      b: {members: [b_grandmother, b_mother, b_baby]}
+    spm_units:
+      a_spm_unit: {members: [a_grandmother, a_mother, a_baby], is_tanf_enrolled: true}
+      b_spm_unit: {members: [b_grandmother, b_mother, b_baby], is_tanf_enrolled: true}
+    households:
+      a_household: {members: [a_grandmother, a_mother, a_baby], state_code: {2026: TX}}
+      b_household: {members: [b_grandmother, b_mother, b_baby], state_code: {2026: TX}}
+  output:
+    # § 372.409(b): 600 - 120 - 313 = 167 of the young mother's wages is over the limit of 64.
+    # The model gives a parent on somebody else's return the ordinary deductions.
+    # a: (600 - 120) * 0.1 + (1,000 - 120) * 0.1 = 136 is over the limit as before.
+    # b: 433 - 120 is her own needs, so by law 132. The ids rule the grandmother out, and
+    # (433 - 120) * 0.1 = 31.30 of the young mother's wages counts, as before.
+    tx_tanf_has_unsettled_income: [true, false]
+    tx_regular_tanf: [0, 101]
 
 - name: A home without a child has nothing to settle.
   period: 2026-10

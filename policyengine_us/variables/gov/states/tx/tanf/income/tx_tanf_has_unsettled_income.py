@@ -70,8 +70,9 @@ class tx_tanf_has_unsettled_income(Variable):
         "may not be the child of a parent disqualified by immigration status, or "
         "child support is entered on an adult for whom it may be arrears, or who may "
         "have a child on SSI. It is also true if the ids show a stepparent or a second "
-        "family in the model's one certified group, or if an adult dependent outside "
-        "it has income next to a disqualified parent. In these homes everyone's "
+        "family in the model's one certified group, if an adult dependent outside it "
+        "has income next to a disqualified parent, or if a mother under 18 is on the "
+        "return of a disqualified parent with income left. In these homes everyone's "
         "income counts with the ordinary deductions, and the grant keeps its cents. "
         "This is false if the open fact makes no difference."
     )
@@ -101,11 +102,17 @@ class tx_tanf_has_unsettled_income(Variable):
 
         # Without an id, an adult may be a parent or another relative. Income up to one
         # person's needs counts for nothing if the adult is a parent, and none counts
-        # if the adult is another relative.
+        # if the adult is another relative. A parent on somebody else's return keeps the
+        # ordinary deductions, also under 18.
+        shown = shown_parent(person, period)
         income = income_before_needs(person, period, parameters)
         own_needs = needs.budgetary_needs.caretaker_without_second_parent.calc(1)
         open_adult = (
-            ~eligible_status & ~child & ~parent & ~non_parent & (income > own_needs)
+            ~eligible_status
+            & (~child | shown)
+            & ~parent
+            & ~non_parent
+            & (income > own_needs)
         )
 
         # The certified group takes in every other adult who files a return. A-221: a
@@ -115,10 +122,7 @@ class tx_tanf_has_unsettled_income(Variable):
         spouse_on_ssi = (spouse >= 0) & on_ssi[spouse]
         parent_or_their_spouse = parent_or_stepparent(person, period) | (adults == 2)
         open_filer = (
-            in_group
-            & ~shown_parent(person, period)
-            & (adults > 1)
-            & ~(spouse_on_ssi & parent_or_their_spouse)
+            in_group & ~shown & (adults > 1) & ~(spouse_on_ssi & parent_or_their_spouse)
         )
         two_families = may_have_two_families(person, period, adults == 1)
 
@@ -140,6 +144,12 @@ class tx_tanf_has_unsettled_income(Variable):
         )
         open_needs = (spm_unit.sum(parent * without) > lowest) & (lowest <= limit)
 
+        # The model certifies a mother under 18 on her parent's return as a child. By
+        # A-1365, a family that is ineligible that way is tested again with only her and
+        # her own child, with other limits and with the needs of the parent's children.
+        claimed_parent = person("tx_tanf_eligible_child", period) & shown
+        open_claimed_parent = spm_unit.any(claimed_parent) & (lowest > 0)
+
         # A-1326.2: support is the income of the children it is for, and arrears are the
         # caretaker's own, from which the needs of a disqualified parent come off. A
         # child on SSI may be the adult's if an id is missing.
@@ -159,5 +169,5 @@ class tx_tanf_has_unsettled_income(Variable):
 
         open_person = open_adult | open_filer | two_families | open_support
         return spm_unit.any(group_child) & (
-            spm_unit.any(open_person) | open_outsider | open_needs
+            spm_unit.any(open_person) | open_outsider | open_needs | open_claimed_parent
         )
