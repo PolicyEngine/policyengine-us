@@ -438,6 +438,55 @@
     # $778.67 - ($700 - $20) = $98.67.
     mn_msa: [81, 0, 98.67]
 
+- name: Only SSI of one's own makes a homeless person count as living alone
+  # Each home has a spouse in a Medicaid facility, whose $30 of SSI comes with
+  # Federal Living Arrangement D, a homeless spouse and another adult.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      away_1: &away {age: 78, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      # $1,049, $1,050 and $1,075 a month of Social Security, too much for SSI.
+      home_1: {age: 73, social_security_retirement: 12_588}
+      other_1: &other {age: 35}
+      away_2: *away
+      home_2: {age: 73, social_security_retirement: 12_600}
+      other_2: *other
+      away_3: *away
+      home_3: {age: 73, social_security_retirement: 12_900}
+      other_3: *other
+      # $1,048 a month leaves the last $1 of SSI.
+      away_4: *away
+      home_4: {age: 73, social_security_retirement: 12_576}
+      other_4: *other
+    marital_units: &homeless_spouses
+      couple_1: {members: [away_1, home_1]}
+      other_1: {members: [other_1]}
+      couple_2: {members: [away_2, home_2]}
+      other_2: {members: [other_2]}
+      couple_3: {members: [away_3, home_3]}
+      other_3: {members: [other_3]}
+      couple_4: {members: [away_4, home_4]}
+      other_4: {members: [other_4]}
+    tax_units: *homeless_spouses
+    spm_units:
+      first: {members: [away_1, home_1, other_1]}
+      second: {members: [away_2, home_2, other_2]}
+      third: {members: [away_3, home_3, other_3]}
+      fourth: {members: [away_4, home_4, other_4]}
+    households:
+      first: {members: [away_1, home_1, other_1], state_code: MN, is_homeless: true}
+      second: {members: [away_2, home_2, other_2], state_code: MN, is_homeless: true}
+      third: {members: [away_3, home_3, other_3], state_code: MN, is_homeless: true}
+      fourth: {members: [away_4, home_4, other_4], state_code: MN, is_homeless: true}
+  output:
+    ssi: [30, 0, 0, 30, 0, 0, 30, 0, 0, 30, 1, 0]
+    # In the facility: $137 - $30 = $107.
+    # At home without SSI: $1,029, $1,030 and $1,055 are above $778.67.
+    # At home with $1 of SSI: $1,090 - ($1,029 - $20) = $81.
+    mn_msa_person: [107, 0, 0, 107, 0, 0, 107, 0, 0, 107, 81, 0]
+    mn_msa: [107, 107, 107, 188]
+
 - name: People without an entry keep the earlier amounts when somebody else has one
   # An entry turns the formula for the arrangement off for everyone, so the
   # model can't read theirs from the household. The next case enters them.
@@ -505,3 +554,100 @@
     # Alone: $1,090 - $580 = $510. Parent: $778.67 - $580 = $198.67.
     # Facility: $137 - $30 = $107.
     mn_msa: [862, 111, 510, 198.67, 107]
+
+- name: Without an entry a couple from before 1994 in another person's household gets the ordinary shared standard
+  # The entries are the same for a couple on the program without a break since
+  # before 1994 and for a couple who joined later. The next case settles it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $404.50 a month of Social Security each. The hosts are not in the simulation.
+      a: &reduced_rate {age: 76, social_security_retirement: 4_854, ssi_lives_in_another_persons_household: true, ssi_receives_shelter_from_others_in_household: true, ssi_others_pay_all_meals: true}
+      b: *reduced_rate
+    marital_units: &one_couple
+      couple: {members: [a, b]}
+    tax_units: *one_couple
+    spm_units: *one_couple
+    households:
+      couple: {members: [a, b], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+    # $1,058 - ($1,491 x 2/3 - $20) = $84.
+    mn_msa: 84
+
+- name: An entry gives the couple from before 1994 the higher shared standard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      before_a: &before_1994 {<<: *reduced_rate, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994}
+      before_b: *before_1994
+      later_a: &later {<<: *reduced_rate, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      later_b: *later
+    marital_units: &before_and_later
+      before: {members: [before_a, before_b]}
+      later: {members: [later_a, later_b]}
+    tax_units: *before_and_later
+    spm_units: *before_and_later
+    households:
+      before: {members: [before_a, before_b], state_code: MN}
+      later: {members: [later_a, later_b], state_code: MN}
+  output:
+    # $1,321 - $974 = $347 and $1,058 - $974 = $84.
+    mn_msa: [347, 84]
+
+- name: Without an entry people displaced by a disaster count as living with others
+  # Combined Manual 0020.21 also gives the standard for living alone to somebody
+  # who gets SSI with Federal Living Arrangement A "due to a presidential
+  # disaster declaration". The model has no entry for a disaster, so they look
+  # like anybody else who lives with others. The next case settles it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guest: &displaced {age: {2026: 73, 2027: 73}, mn_msa_uses_representative_payee: {2026-01: true, 2027-01: true}}
+      host_1: &host {age: {2026: 35, 2027: 35}}
+      # $274 a month of Social Security each in 2026 and $245.50 in 2027.
+      guest_a: &displaced_spouse {<<: *displaced, social_security_retirement: {2026: 3_288, 2027: 2_946}}
+      guest_b: *displaced_spouse
+      host_2: *host
+    marital_units: &guests_and_hosts
+      guest: {members: [guest]}
+      host_1: {members: [host_1]}
+      couple: {members: [guest_a, guest_b]}
+      host_2: {members: [host_2]}
+    tax_units: *guests_and_hosts
+    spm_units: &shared_homes
+      first: {members: [guest, host_1]}
+      second: {members: [guest_a, guest_b, host_2]}
+    households: &homes_with_guests
+      first: {members: [guest, host_1], state_code: {2026: MN, 2027: MN}}
+      second: {members: [guest_a, guest_b, host_2], state_code: {2026: MN, 2027: MN}}
+  output:
+    # One person: $755.33 + $57 is below $974, and $778.67 + $59 below $1,009.
+    # Couple: $1,058 + $114 is below $1,471, and $1,093.33 + $118 below $1,524.
+    mn_msa:
+      2026-01: [0, 0]
+      2027-01: [0, 0]
+
+- name: Entered as living alone, people displaced by a disaster get the whole supplement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guest: {<<: *displaced, mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_ALONE}}
+      host_1: &entered_host {<<: *host, mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      guest_a: &entered_spouse {<<: *displaced_spouse, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_ALONE}}
+      guest_b: *entered_spouse
+      host_2: *entered_host
+    marital_units: *guests_and_hosts
+    tax_units: *guests_and_hosts
+    spm_units: *shared_homes
+    households: *homes_with_guests
+  output:
+    # One person: $1,055 + $57 - $974 = $138, and $1,090 + $59 - $1,009 = $140.
+    # Couple: $1,582 + $114 - $1,471 = $225, and $1,635 + $118 - $1,524 = $229.
+    mn_msa:
+      2026-01: [138, 225]
+      2027-01: [140, 229]

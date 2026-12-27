@@ -166,8 +166,8 @@ COUPLE_LIVING_ALONE_PRE_1994:
 COUPLE_LIVING_WITH_OTHERS_PRE_1994:
   2011-01-01: null
   2024-01-01: 1_270
-  # The 2025 shared rate is unverified. Do not carry the 2024 rate forward.
-  2025-01-01: null
+  # As DHS lists it (Combined Manual 0020.21, 01/2025).
+  2025-01-01: 1_293.67
   2026-01-01: 1_321
   # $1,321 + $53 x 2/3 ($35 1/3).
   2027-01-01: 1_356.33

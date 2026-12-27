@@ -468,6 +468,32 @@
       2025-12: [1556, 1556]
       2026-01: [1597, 1597]
 
+- name: A couple from before 1994 in another person's household gets the state's shared standard for 2025
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $4,694 a year of Social Security each. The hosts are not in the simulation.
+      a: &guest_since_1993
+        age: 75
+        social_security_retirement: 4_694
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      b: *guest_since_1993
+    marital_units: &guests_since_1993
+      couple: {members: [a, b]}
+    tax_units: *guests_since_1993
+    spm_units: *guests_since_1993
+    households:
+      couple: {members: [a, b], state_code: MN}
+  output:
+    # The state's list for 2025, Combined Manual 0020.21 of 01/2025.
+    mn_msa_assistance_standard: [1_293.67, 1_293.67]
+    # $1,293.67 - ($1,450 x 2/3 - $20) = $347.
+    mn_msa: 347
+
 - name: Federal arrangement B pays both shared couples at their respective rates
   period: 2026-02
   absolute_error_margin: 0.01

@@ -88,8 +88,9 @@ class mn_msa_living_arrangement(Variable):
         "with others if anybody except the spouse shares the household, their "
         "own minor children included, or if the federal SSI living "
         "arrangement is another person's household. Somebody in a Medicaid "
-        "facility does not count as sharing the household. From 2019, SSI "
-        "recipients count as living alone while is_homeless is true. "
+        "facility does not count as sharing the household. From 2019, people "
+        "with SSI of their own, at the rate for their own household, count as "
+        "living alone while is_homeless is true. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
         "subject to an individual written lease or rental agreement', "
@@ -162,11 +163,19 @@ class mn_msa_living_arrangement(Variable):
         shares_home = person.household.sum(at_home) > self_and_spouse
         if period.start.year >= 2019:
             # Combined Manual 0020.21, since the issue of March 2019 at the
-            # latest: somebody who receives SSI's full rate "due to a
-            # presidential disaster declaration and/or being homeless" gets the
-            # standard for living alone. The model has no entry for a disaster.
-            receives_ssi = (
-                _ssi_couple_total(person, period.this_year, person("ssi", period)) > 0
+            # latest: somebody who "receives SSI with Federal Living Arrangement
+            # A due to a presidential disaster declaration and/or being homeless"
+            # gets the standard for living alone. A spouse's SSI counts only for
+            # a couple in the community, so the $30 of a spouse in a Medicaid
+            # facility (arrangement D) doesn't. The model has no entry for a
+            # disaster.
+            own_ssi = (person("ssi", period) > 0) & (
+                federal_arrangement == federal_arrangement.possible_values.OWN_HOUSEHOLD
+            )
+            receives_ssi = where(
+                both_qualify,
+                _ssi_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
+                own_ssi,
             )
             homeless = person.household("is_homeless", period.this_year)
             shares_home = shares_home & ~(homeless & receives_ssi)
