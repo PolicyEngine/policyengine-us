@@ -190,11 +190,12 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     Only married people file separately (26 USC 1(d)), so two people who
     each file the only separate returns in their household (``filing_status``
     input SEPARATE) are then paired, unless either is separated, a family
-    says they aren't married, or either is already in a couple. A return's
-    explicit cohabitation flag applies to its own year. If either return
-    says they lived apart, infer a pair only when another year establishes
-    that they lived together. Keep the years spent apart on the marital
-    unit. Filers in different households stay apart.
+    says they aren't married, or either is already in a couple. False is the
+    default of ``cohabitating_spouses``, and some callers enter every default,
+    so a false input alone doesn't separate them. Beside a true input on
+    either return, it says that they lived apart in its own year, unless one
+    of the returns says true for that year. The marital unit keeps those
+    years. Filers in different households stay apart.
 
     Everyone else receives their own unit, without claiming that their
     marital status is known. Inputs that can't settle one static couple
@@ -550,12 +551,13 @@ def _separate_filer_pairs(
                 default_period,
             )
         ]
-        apart_years = {year for year, together in cohabitation if not together}
-        together_years = {
-            year for year, together in cohabitation if together and year is not None
-        }
-        if None in apart_years or (apart_years and not together_years - apart_years):
-            continue
+        together_years = {year for year, together in cohabitation if together}
+        # False is also the default, so it counts only beside a true input.
+        apart_years = {
+            year
+            for year, together in cohabitation
+            if together_years and not together and year is not None
+        } - together_years
         pairs.append((pair, apart_years))
     return pairs
 

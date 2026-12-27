@@ -320,10 +320,15 @@
   period: 2026
   # The claimant counts $50,000, below $50,080. The $2,000 in taxes
   # covers the $380 rebate. The roommate counts $2,000 and has no expense.
+  # Their marital units say that they aren't a couple. The false flags are
+  # also the defaults and can't say so.
   input:
     people:
       claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
       roommate: {age: 64, employment_income_before_lsr: 2_000}
+    marital_units:
+      claimant: {members: [claimant]}
+      roommate: {members: [roommate]}
     tax_units:
       claimant_return: {members: [claimant], filing_status: SEPARATE, cohabitating_spouses: false}
       roommate_return: {members: [roommate], filing_status: SEPARATE, cohabitating_spouses: false}
@@ -650,28 +655,29 @@
     pa_property_tax_or_rent_rebate: [380, 0]
     state_property_tax_refunds: [380, 0]
 
-- name: One apart flag on either return prevents roommate inference
+- name: A false cohabitation flag alone leaves two separate filers paired
   period: 2026
-  # Each homeowner counts $50,000 and receives $380. Each roommate's
-  # separate $2,000 is below the limit but they have no eligible expense.
+  # Only married people file separately (26 U.S.C. 1(d)), and the flag's
+  # default is false. Each return counts $50,000 + $2,000 = $52,000, above
+  # the $50,080 limit.
   input:
     people:
       left: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
-      left_roommate: {age: 64, employment_income_before_lsr: 2_000}
+      left_spouse: {age: 64, employment_income_before_lsr: 2_000}
       right: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
-      right_roommate: {age: 64, employment_income_before_lsr: 2_000}
+      right_spouse: {age: 64, employment_income_before_lsr: 2_000}
     tax_units:
       a: {members: [left], filing_status: SEPARATE, cohabitating_spouses: false}
-      b: {members: [left_roommate], filing_status: SEPARATE}
+      b: {members: [left_spouse], filing_status: SEPARATE}
       c: {members: [right], filing_status: SEPARATE}
-      d: {members: [right_roommate], filing_status: SEPARATE, cohabitating_spouses: false}
+      d: {members: [right_spouse], filing_status: SEPARATE, cohabitating_spouses: false}
     households:
-      a: {members: [left, left_roommate], state_code: PA}
-      b: {members: [right, right_roommate], state_code: PA}
+      a: {members: [left, left_spouse], state_code: PA}
+      b: {members: [right, right_spouse], state_code: PA}
   output:
-    pa_property_tax_or_rent_rebate_income: [50_000, 2_000, 50_000, 2_000]
-    pa_property_tax_or_rent_rebate_eligible: [true, false, true, false]
-    pa_property_tax_or_rent_rebate: [380, 0, 380, 0]
+    pa_property_tax_or_rent_rebate_income: [52_000, 52_000, 52_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false, false, false]
+    pa_property_tax_or_rent_rebate: [0, 0, 0, 0]
 
 - name: Explicit singleton marital units prevent roommate inference
   period: 2026
@@ -748,3 +754,57 @@
     pa_property_tax_or_rent_rebate_income: 49_000
     pa_property_tax_or_rent_rebate_eligible: false
     pa_property_tax_or_rent_rebate: 0
+
+- name: Entering every default gives the same rebate as leaving it out
+  period: 2026
+  # Each return counts $15,000 + $3,000 = $18,000, in the $16,701 to $20,030
+  # band, so the renter gets $460. The first couple enters nothing, the second
+  # enters each input's default, and in the third one return says that they
+  # live together while the other holds the default.
+  input:
+    people:
+      plain_claimant: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      plain_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 3_000}
+      filled_claimant:
+        age: 70
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 15_000
+        rent: 10_000
+        is_separated: false
+        life_insurance_benefits: 0
+        pa_property_tax_or_rent_rebate_income_while_apart: 0
+        pa_property_tax_or_rent_rebate_business_income_while_apart: 0
+        pa_property_tax_or_rent_rebate_death_benefits: -1
+        pa_property_tax_or_rent_rebate_death_benefits_overlap: -1
+        pa_property_tax_or_rent_rebate_death_benefits_while_apart: 0
+      filled_spouse:
+        age: 66
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 3_000
+        rent: 0
+        is_separated: false
+        life_insurance_benefits: 0
+        pa_property_tax_or_rent_rebate_income_while_apart: 0
+        pa_property_tax_or_rent_rebate_business_income_while_apart: 0
+        pa_property_tax_or_rent_rebate_death_benefits: -1
+        pa_property_tax_or_rent_rebate_death_benefits_overlap: -1
+        pa_property_tax_or_rent_rebate_death_benefits_while_apart: 0
+      mixed_claimant: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      mixed_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 3_000}
+    tax_units:
+      a: {members: [plain_claimant], filing_status: SEPARATE}
+      b: {members: [plain_spouse], filing_status: SEPARATE}
+      c: {members: [filled_claimant], filing_status: SEPARATE, cohabitating_spouses: false}
+      d: {members: [filled_spouse], filing_status: SEPARATE, cohabitating_spouses: false}
+      e: {members: [mixed_claimant], filing_status: SEPARATE, cohabitating_spouses: true}
+      f: {members: [mixed_spouse], filing_status: SEPARATE, cohabitating_spouses: false}
+    households:
+      plain_home: {members: [plain_claimant, plain_spouse], state_code: PA}
+      filled_home: {members: [filled_claimant, filled_spouse], state_code: PA}
+      mixed_home: {members: [mixed_claimant, mixed_spouse], state_code: PA}
+  output:
+    marital_unit_lived_apart: [false, false, false]
+    pa_property_tax_or_rent_rebate_income: [18_000, 18_000, 18_000, 18_000, 18_000, 18_000]
+    pa_property_tax_or_rent_rebate: [460, 0, 460, 0, 460, 0]
