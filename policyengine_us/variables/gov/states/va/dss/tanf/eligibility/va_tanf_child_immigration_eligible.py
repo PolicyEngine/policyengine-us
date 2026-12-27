@@ -34,9 +34,13 @@ class va_tanf_child_immigration_eligible(Variable):
         "12 years younger. That claim doesn't count when someone else at "
         "home, except the filer's spouse, is at least 12 years older than "
         "the child, when someone else on the return or at home is a mother "
-        "or father, when the return indicates grandparent care, or when the "
-        "child is in foster care. Enter both parent links to distinguish "
-        "relatives. "
+        "or father, when anyone in the home has the entry for grandparent "
+        "care, on the same return or another one, or when the child is in "
+        "foster care. Nor does it count when is_parent is false for the filer "
+        "in a calculation that enters it for anyone, or when the filer has "
+        "zero or no own_children_in_household and someone at home has a "
+        "positive count. Zeros for everyone at home change nothing. Enter "
+        "both parent links to distinguish relatives. "
         "Supply monthly overrides for everyone for known determinations."
     )
     # PDF pages 28-30
@@ -203,7 +207,7 @@ def _open_link_parent_served(person, period, served):
         & ~head_or_spouse
         & (age < 18)
         & person("is_related_to_head_or_spouse", year)
-        & ~person.tax_unit.any(person("is_grandparent_raising_grandchild", year))
+        & ~person.household.any(person("is_grandparent_raising_grandchild", year))
         & ~person("is_in_foster_care", period)
     )
     filer = served & head_or_spouse & ~person("is_tax_unit_dependent", year)
@@ -220,8 +224,8 @@ def _open_link_parent_served(person, period, served):
     own_index = np.arange(person.count)
     # Survey counts for people who served: without another adult at home who
     # can be the parent, the child is the filer's own nine times in ten or more.
-    # With one, it's as often someone else's. The filer's spouse isn't another
-    # adult here.
+    # With one, it's as often someone else's, except beside an unmarried partner
+    # (4.9 to one the filer's own). The filer's spouse isn't another adult here.
     old_enough = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
         old_enough += (member >= 0) & (age[member] - age >= _MIN_PARENT_AGE_GAP)

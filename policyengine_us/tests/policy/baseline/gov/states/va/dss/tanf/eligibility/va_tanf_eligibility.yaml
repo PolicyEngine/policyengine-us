@@ -3371,6 +3371,101 @@
     # 5 - 2 = 3 years, $489 - $0 = $489.
     va_tanf: [0, 0, 489]
 
+- name: Grandparent care entered for someone at home keeps a veteran's claim from counting, on the same return or another one
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 58, is_grandparent_raising_grandchild: true}
+      veteran_husband: {age: 60, is_veteran: true}
+      grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_grandmother: {age: 58, is_grandparent_raising_grandchild: true}
+      second_husband: {age: 60, is_veteran: true}
+      second_grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      third_grandmother: {age: 58, is_grandparent_raising_grandchild: true}
+      third_husband: {age: 60, is_veteran: true}
+      third_grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child_of_3: {age: 3, immigration_status: UNDOCUMENTED}
+      child_of_4: {age: 4, immigration_status: UNDOCUMENTED}
+      child_of_5: {age: 5, immigration_status: UNDOCUMENTED}
+    tax_units:
+      home_1_grandmother: {members: [grandmother]}
+      home_1_husband: {members: [veteran_husband, grandchild]}
+      home_2: {members: [second_grandmother, second_husband, second_grandchild]}
+      home_3_grandmother: {members: [third_grandmother]}
+      home_3_husband: {members: [third_husband, third_grandchild, child_of_3, child_of_4, child_of_5]}
+    families: &homes_with_grandparent_care
+      home_1: {members: [grandmother, veteran_husband, grandchild]}
+      home_2: {members: [second_grandmother, second_husband, second_grandchild]}
+      home_3: {members: [third_grandmother, third_husband, third_grandchild, child_of_3, child_of_4, child_of_5]}
+    spm_units: *homes_with_grandparent_care
+    marital_units:
+      couple_1: {members: [grandmother, veteran_husband]}
+      couple_2: {members: [second_grandmother, second_husband]}
+      couple_3: {members: [third_grandmother, third_husband]}
+      person_1: {members: [grandchild]}
+      person_2: {members: [second_grandchild]}
+      person_3: {members: [third_grandchild]}
+      person_4: {members: [child_of_3]}
+      person_5: {members: [child_of_4]}
+      person_6: {members: [child_of_5]}
+    households:
+      home_1: {members: [grandmother, veteran_husband, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_grandmother, second_husband, second_grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [third_grandmother, third_husband, third_grandchild, child_of_3, child_of_4, child_of_5], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Homes 1 and 3 file two returns, and the husband claims the child. The entry
+    # shows that he isn't the parent: 2 < 5 pays $0 in all three homes.
+    va_tanf: [0, 0, 0]
+
+- name: A wife entered as a mother on her own return keeps her veteran husband's claim from counting
+  period: 2026-01
+  input:
+    people:
+      wife: {age: 38, is_mother: true}
+      veteran_husband: {age: 40, is_veteran: true}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      wife: {members: [wife]}
+      husband: {members: [veteran_husband, child]}
+    families:
+      home: {members: [wife, veteran_husband, child]}
+    spm_units:
+      home: {members: [wife, veteran_husband, child]}
+    marital_units:
+      couple: {members: [wife, veteran_husband]}
+      person: {members: [child]}
+    households:
+      home: {members: [wife, veteran_husband, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The mother did not serve: 2 < 5 pays $0. By law the family gets $587 a
+    # month if he is the father and $489 if he is a stepfather. The child's link
+    # to him, or his own count of children, settles it.
+    va_tanf: 0
+
+- name: A spouse who lives in another home isn't subtracted from the adults at home
+  period: 2026-01
+  input:
+    people:
+      veteran_father: {age: 45, is_veteran: true}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      wife: {age: 43}
+    tax_units:
+      joint_return: {members: [veteran_father, wife, child]}
+    families: &a_couple_in_two_homes
+      home: {members: [veteran_father, child]}
+      away: {members: [wife]}
+    spm_units: *a_couple_in_two_homes
+    marital_units:
+      couple: {members: [veteran_father, wife]}
+      person: {members: [child]}
+    households:
+      home: {members: [veteran_father, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away: {members: [wife], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # He is the only adult at home: service waives the remaining 5 - 2 = 3 years,
+    # $489 - $0 = $489.
+    va_tanf: [489, 0]
+
 - name: A veteran entered as nobody's parent is not taken for the parent of the child she claims
   period: 2026-01
   input:
