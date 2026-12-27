@@ -186,3 +186,14 @@
     # (PolicyEngine/policyengine-us#12887), so the model pays a full week.
     la_ui_meets_requalifying_test: true
     la_ui: 282
+
+- name: Base wages exactly one and a half times the high quarter
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 800.38
+    la_ui_base_period_wages: 1_200.57
+    weeks_unemployed: 10
+  output:
+    # The waiting week leaves 9 weeks at the $35 minimum.
+    la_ui: 315

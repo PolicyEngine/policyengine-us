@@ -5,6 +5,43 @@ from policyengine_us.tools.pinned_tbs import (
     IRC_2020_RECOMPUTED_VARIABLES,
     get_2020_irc_tbs,
 )
+from policyengine_us.variables.gov.irs.credits.earned_income.eitc_earned_income import (
+    earned_income_before_medicaid_waiver_exclusion,
+)
+
+
+def income_for_eitc_limit(tax_unit, period, parameters):
+    """
+    Adjusted gross income or, if greater, earned income, to the cent.
+
+    The two finished amounts are rounded to 32 bits at several steps, which can
+    move them across a limit. Add the stored yearly amounts again in 64 bits.
+    Each is within one part in 16 million of its entry, so a total of up to
+    $80,000 is off by less than half a cent, and rounding it to the nearest cent
+    gives the exact total.
+    """
+    person = tax_unit.members
+    is_filer = ~person("is_tax_unit_dependent", period)
+    earned_income = earned_income_before_medicaid_waiver_exclusion(
+        tax_unit, period
+    ) - tax_unit_non_dep_sum("eitc_excluded_medicaid_waiver_payments", tax_unit, period)
+    # As in irs_gross_income and adjusted_gross_income.
+    gross_income = sum(
+        tax_unit.sum(is_filer * max_(0, add(person, period, [source])))
+        for source in parameters(period).gov.irs.gross_income.sources
+    ) - tax_unit_non_dep_sum("excluded_medicaid_waiver_payments", tax_unit, period)
+    agi = gross_income - tax_unit("above_the_line_deductions", period)
+
+    def to_the_cent(total, name):
+        finished = tax_unit(name, period).astype(np.float64)
+        total = np.round(total, 2)
+        # Keep the finished amount if it is another one, such as a supplied AGI.
+        return where(np.abs(total - finished) < 0.01, total, finished)
+
+    return max_(
+        to_the_cent(earned_income, "eitc_earned_income"),
+        to_the_cent(agi, "adjusted_gross_income"),
+    )
 
 
 class al_federal_income_tax_deduction(Variable):
@@ -24,6 +61,8 @@ class al_federal_income_tax_deduction(Variable):
         "https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40abk.pdf#page=20",
         # Act 2022-37 (HB 231), section 1.
         "https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2022RS/PrintFiles/HB231-Enr.pdf#page=2",
+        # Rev. Proc. 2020-45, section 3.07(1), completed phaseout amounts
+        "https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10",
         "https://www.revenue.alabama.gov/ultraviewer/viewer/basic_viewer/index.html?form=2023/01/22f40abk.pdf#page=20",
     )
     defined_for = StateCode.AL
@@ -100,7 +139,20 @@ class al_federal_income_tax_deduction(Variable):
         # branch's `cdcc` is the recomputed non-refundable amount (line 4).
         recomputed_non_refundable_ctc = recomputed_ctc - recomputed_refundable_ctc
         recomputed_cdcc = branch.tax_unit("cdcc", period)
-        recomputed_eitc = branch.tax_unit("eitc", period)
+        # Rev. Proc. 2020-45 section 3.07(1) allows no credit at or above the
+        # completed phaseout amount. The IRS gives that income and the maximum
+        # credit in whole dollars. So for families with children the credit's
+        # formula ends a little later, which would leave up to $0.60 of credit.
+        child_count = branch.tax_unit("eitc_child_count", period)
+        income_limit = where(
+            tax_unit("tax_unit_is_joint", period),
+            p.recomputed_eitc_income_limit.joint.calc(child_count),
+            p.recomputed_eitc_income_limit.other.calc(child_count),
+        )
+        income = income_for_eitc_limit(branch.tax_unit, period, parameters)
+        recomputed_eitc = where(
+            income < income_limit, branch.tax_unit("eitc", period), 0
+        )
 
         # Only EITC and refundable CTC are replaced with 2020-rule amounts.
         # All other payment credits, including refundable AOC, remain actual
