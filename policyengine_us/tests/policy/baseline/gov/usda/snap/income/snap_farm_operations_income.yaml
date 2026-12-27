@@ -116,7 +116,7 @@
     # $12,000 / 12 = $1,000.
     snap_farm_operations_income: 1_000
 
-- name: Farm losses are floored at zero pending the loss offset.
+- name: A farm loss is zero farm profit.
   period: 2026-01
   input:
     farm_operations_income: -6_000
@@ -162,8 +162,9 @@
     snap_gross_test_income: 2_000
     snap_earned_income: 1_333.33
 
-- name: One farmer's loss does not yet offset another's profit.
+- name: One farmer's loss offsets part of another's profit.
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
       farmer:
@@ -173,19 +174,239 @@
       partner:
         age: 44
         weekly_hours_worked_before_lsr: 40
-        farm_operations_income: -6_000
+        farm_operations_income: -3_000
     spm_units:
       unit:
         members: [farmer, partner]
+        housing_cost: 0
     households:
       household:
         members: [farmer, partner]
         state_code: KS
   output:
-    # $12,000 / 12 + max(-$6,000 / 12, 0) = $1,000. The offset in #9673
-    # would leave $500.
+    # ($12,000 - $3,000) / 12 = $750. $750 - $150 - $209 = $391 of net income.
+    # 30% of $391 is $117.30, rounded up to $118; $546 - $118 = $428.
     snap_earned_income_person: [1_000, 0]
+    snap_earned_income: 750
+    snap: 428
+
+- name: One farmer's loss larger than another's profit leaves no farm income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -15_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # max($12,000 - $15,000, 0) = $0, so the couple gets the $546 maximum.
+    snap_earned_income: 0
+    snap: 546
+
+- name: A farm loss equal to the farm profit leaves only the wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+        employment_income: 6_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -12_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # $6,000 / 12 of wages = $500. $500 - $100 - $209 = $191 of net income.
+    # 30% of $191 is $57.30, rounded up to $58; $546 - $58 = $488.
+    snap_earned_income: 500
+    snap: 488
+
+- name: A farm loss beyond the farm profit does not yet offset wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+        employment_income: 6_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -15_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # The $3,000 left after the farm profit would offset the wages under
+    # 7 CFR 273.11(a)(2)(ii)(B), which #9673 will add. $546 - $58 = $488.
+    snap_earned_income: 500
+    snap: 488
+
+- name: Texas prorates the profit of an ineligible noncitizen before the loss offsets it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+        immigration_status: UNDOCUMENTED
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -3_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: TX
+  output:
+    # One of two members is eligible, so the farmer's $1,000 counts as $500. The
+    # eligible partner's loss of $250 counts in full. $500 - $250 = $250.
+    snap_income_counted_share: [0.5, 1]
+    snap_earned_income: 250
+
+- name: Ohio drops the cents of wages and of the farm profit left after a loss.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_007.20
+        employment_income: 6_007.20
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -3_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: OH
+  output:
+    # $6,007.20 / 12 = $500.60 of wages and ($12,007.20 - $3,000) / 12 = $750.60
+    # of farm profit drop to $500 + $750 = $1,250. Together they are $1,251.20.
+    snap_earned_income: 1_250
+
+- name: An entered total that isn't the sum of its sources keeps its amount beside a loss.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+        snap_earned_income_person: 800
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -3_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # The $800 entered stands. It isn't the $1,000 of farm profit.
+    snap_earned_income: 800
+
+- name: A pupil's farm loss offsets nothing.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 42
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      pupil:
+        age: 16
+        is_in_k12_school: true
+        farm_operations_income: -6_000
+    tax_units:
+      unit:
+        members: [parent, pupil]
+    spm_units:
+      unit:
+        members: [parent, pupil]
+    households:
+      household:
+        members: [parent, pupil]
+        state_code: KS
+  output:
+    # The pupil's farm income is excluded, so the parent's $1,000 stays.
     snap_earned_income: 1_000
+
+- name: A farmer enters SNAP farm profit below Schedule F profit after principal payments.
+  period: 2026-01
+  input:
+    state_code: KS
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    farm_operations_income: 12_000
+    # $12,000 less $12,000 of principal payments, 7 CFR 273.11(b)(1).
+    snap_farm_operations_income: 0
+    housing_cost: 0
+  output:
+    snap_earned_income: 0
+    snap: 298
+
+- name: A farmer enters SNAP farm profit above Schedule F profit after depreciation.
+  period: 2026-01
+  input:
+    state_code: KS
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    farm_operations_income: 12_000
+    # $12,000 plus $12,000 of depreciation, 7 CFR 273.11(b)(2)(iii), over 12.
+    snap_farm_operations_income: 2_000
+    housing_cost: 0
+  output:
+    # $2,000 is above the $1,696 gross income limit for one person.
+    snap_earned_income: 2_000
+    snap: 0
 
 - name: A Kansas farmer who earns the 30-hour equivalent is exempt from the time limit.
   period: 2026-01

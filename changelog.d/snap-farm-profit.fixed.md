@@ -1,1 +1,1 @@
-Count positive net farm operations income as earned income for SNAP and toward the earnings that exempt a person from SNAP work registration and the time limit.
+Count farm profit, less the household's farm losses, as earned income for SNAP. Count each person's farm profit toward the earnings that exempt them from SNAP work registration and the time limit.

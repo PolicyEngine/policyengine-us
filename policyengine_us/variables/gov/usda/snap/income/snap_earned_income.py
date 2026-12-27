@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_earned_income_person import (
+    FARM_PROFIT,
     counted_earned_sources,
+)
+from policyengine_us.variables.gov.usda.snap.income.snap_farm_operations_income import (
+    counted_farm_loss,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
@@ -14,7 +18,32 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     """Monthly earned income at each member's counted `share`."""
     person = spm_unit.members
     person_total = person("snap_earned_income_person", period)
-    by_person = person_total * share
+    sources = counted_earned_sources(person, period, parameters)
+    calculated_total = sum(sources.values())
+    counted = {source: amount * share for source, amount in sources.items()}
+    # Farm losses are offset first against other self-employment income
+    # (7 CFR 273.11(a)(2)(ii)(A)). The household's losses reduce each member's farm
+    # profit in proportion. Losses beyond the farm profit, and the offset against
+    # other income, aren't modeled yet (#9673).
+    farm_by_person = counted.get(FARM_PROFIT, np.zeros_like(person_total))
+    farm_profit = spm_unit.sum(farm_by_person)
+    farm_loss = spm_unit.sum(counted_farm_loss(person, period) * share)
+    profit_left = max_(farm_profit - farm_loss, 0) / where(
+        farm_profit > 0, farm_profit, 1
+    )
+    has_offset = (farm_profit > 0) & (farm_loss > 0)
+    counted[FARM_PROFIT] = where(
+        spm_unit.project(has_offset),
+        farm_by_person * spm_unit.project(profit_left),
+        farm_by_person,
+    )
+    # A total that was entered directly and isn't the sum of the sources stays as
+    # entered.
+    by_person = where(
+        spm_unit.project(has_offset) & is_calculated(person_total, calculated_total),
+        sum(counted.values()),
+        person_total * share,
+    )
     # Self-employment income net of the expense deduction is computed
     # at the SPM unit level; attribute it to members in proportion to
     # their gross self-employment income. Gross amounts are floored at
@@ -49,12 +78,9 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
         # is within half a cent of the sum of the sources, has each source
         # rounded by itself, and the rounded amounts add up. Any other total,
         # from one source or entered directly, rounds once, as one amount.
-        counted = counted_earned_sources(person, period, parameters)
-        calculated_total = sum(counted.values())
         rounded_sources = 0
         sources_with_income = 0
         for amount in counted.values():
-            amount = amount * share
             rounded_sources = rounded_sources + round_snap_amount(
                 amount, person_each_income
             )
@@ -79,6 +105,7 @@ class snap_earned_income(Variable):
     documentation = "Earned income for calculating the SNAP earned income deduction"
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)",
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)",
     )
