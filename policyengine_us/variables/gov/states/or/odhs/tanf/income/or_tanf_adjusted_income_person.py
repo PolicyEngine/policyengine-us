@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.or_tanf_standards import or_tanf_support_transfer
 
 
 class or_tanf_adjusted_income_person(Variable):
@@ -17,7 +18,9 @@ class or_tanf_adjusted_income_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf.income
         earned = person("tanf_gross_earned_income", period)
-        unearned = person("tanf_gross_unearned_income", period)
+        unearned = person(
+            "tanf_gross_unearned_income", period
+        ) + or_tanf_support_transfer(person, period, parameters)
         disregard = person("or_tanf_child_support_disregard_person", period)
         adjusted_earned = earned * (1 - p.earned_income_disregard_rate)
         adjusted_income = max_(adjusted_earned + unearned - disregard, 0)

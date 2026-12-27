@@ -271,9 +271,9 @@
   output:
     or_tanf_child_support_disregard: 0
 
-- name: An SSI child still counts for the disregard of support recorded for the parent
-  # One child: 1 x $50 = $50. The need group is the parent alone:
-  # $339 - ($100 - $50) = $289.
+- name: The only child receives SSI so the support leaves with the child
+  # OAR 461-110-0530 and 461-145-0080 leave no support to disregard.
+  # The parent gets $339 - $0 = $339.
   period: 2026-01
   input:
     people:
@@ -284,12 +284,12 @@
     households:
       home: {members: [parent, child], state_code: OR}
   output:
-    or_tanf_child_support_disregard: 50
-    or_tanf: 289
+    or_tanf_child_support_disregard: 0
+    or_tanf: 339
 
-- name: An SSI child and another child both count for the disregard
-  # Two children: 2 x $50 = $100. The need group is the parent and one child:
-  # $432 - ($100 - $100) = $432.
+- name: Adult support for children in different groups keeps the whole unit
+  # No entry identifies the child. Keep all three people and both disregards.
+  # $506 - ($100 - 2 x $50) = $506.
   period: 2026-01
   input:
     people:
@@ -302,7 +302,7 @@
       home: {members: [parent, ssi_child, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: 100
-    or_tanf: 432
+    or_tanf: 506
 
 - name: Support recorded for an SSI child is not counted or disregarded
   # The child's $100 leaves with the child, so $0 is left to disregard.
@@ -319,3 +319,135 @@
   output:
     or_tanf_child_support_disregard: 0
     or_tanf: 339
+
+- name: A parent on SSI collecting $300 gets the same grant as with a child entry
+  # $228 - ($300 - $50) is below zero.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 32, ssi: 600, is_disabled: true, child_support_received: 3600}
+      child_a: {age: 8, immigration_status: CITIZEN}
+      adult_b: {age: 32, ssi: 600, is_disabled: true}
+      child_b: {age: 8, immigration_status: CITIZEN, child_support_received: 3600}
+    spm_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: OR}
+      home_b: {members: [adult_b, child_b], state_code: OR}
+  output:
+    or_tanf: [0, 0]
+
+- name: A parent on SSI collecting $500 gets the same grant as with a child entry
+  # $228 - ($500 - $50) is below zero.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 32, ssi: 600, is_disabled: true, child_support_received: 6000}
+      child_a: {age: 8, immigration_status: CITIZEN}
+      adult_b: {age: 32, ssi: 600, is_disabled: true}
+      child_b: {age: 8, immigration_status: CITIZEN, child_support_received: 6000}
+    spm_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: OR}
+      home_b: {members: [adult_b, child_b], state_code: OR}
+  output:
+    or_tanf: [0, 0]
+
+- name: A excluded grandmother collecting $300 gets the same grant as with a child entry
+  # $228 - ($300 - $50) is below zero.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 68, or_tanf_excluded_caretaker: true, child_support_received: 3600}
+      child_a: {age: 8, immigration_status: CITIZEN}
+      adult_b: {age: 68, or_tanf_excluded_caretaker: true}
+      child_b: {age: 8, immigration_status: CITIZEN, child_support_received: 3600}
+    spm_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: OR}
+      home_b: {members: [adult_b, child_b], state_code: OR}
+  output:
+    or_tanf: [0, 0]
+
+- name: A undocumented parent collecting $300 gets the same grant as with a child entry
+  # $228 - ($300 - $50) is below zero.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 32, immigration_status: UNDOCUMENTED, child_support_received: 3600}
+      child_a: {age: 8, immigration_status: CITIZEN}
+      adult_b: {age: 32, immigration_status: UNDOCUMENTED}
+      child_b: {age: 8, immigration_status: CITIZEN, child_support_received: 3600}
+    spm_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: OR}
+      home_b: {members: [adult_b, child_b], state_code: OR}
+  output:
+    or_tanf: [0, 0]
+
+- name: A parent of an undocumented child collecting $300 gets the same grant as with a child entry
+  # $339 - ($300 - $50) / 2 = $214.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 32, immigration_status: CITIZEN, child_support_received: 3600}
+      child_a: {age: 8, immigration_status: UNDOCUMENTED}
+      adult_b: {age: 32, immigration_status: CITIZEN}
+      child_b: {age: 8, immigration_status: UNDOCUMENTED, child_support_received: 3600}
+    spm_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: OR}
+      home_b: {members: [adult_b, child_b], state_code: OR}
+  output:
+    or_tanf: [214, 214]
+
+- name: A parent of a child on SSI collecting $143 gets the same grant as with a child entry
+  # $339 less no counted support = $339.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 32, immigration_status: CITIZEN, child_support_received: 1716}
+      child_a: {age: 8, ssi: 600}
+      adult_b: {age: 32, immigration_status: CITIZEN}
+      child_b: {age: 8, ssi: 600, child_support_received: 1716}
+    spm_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: OR}
+      home_b: {members: [adult_b, child_b], state_code: OR}
+  output:
+    or_tanf: [339, 339]
+
+- name: Only the family with unidentified support keeps the whole group for the year
+  # January SSI splits the children. The adult entry keeps $506 - $20.
+  # The older child's entry gives $432 - $20 in January and $506 - $20 in February.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 32, child_support_received: 1440}
+      older_a: {age: 8}
+      younger_a: {age: 5, ssi: {2026-01: 600, 2026-02: 0}}
+      parent_b: {age: 32}
+      older_b: {age: 8, child_support_received: 1440}
+      younger_b: {age: 5, ssi: {2026-01: 600, 2026-02: 0}}
+    spm_units:
+      a: {members: [parent_a, older_a, younger_a]}
+      b: {members: [parent_b, older_b, younger_b]}
+    households:
+      home_a: {members: [parent_a, older_a, younger_a], state_code: OR}
+      home_b: {members: [parent_b, older_b, younger_b], state_code: OR}
+  output:
+    or_tanf_child_support_unsettled: [true, false]
+    or_tanf:
+      2026-01: [486, 412]
+      2026-02: [486, 486]

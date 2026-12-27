@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.or_tanf_standards import (
+    or_tanf_support_transfer,
+    or_tanf_support_child,
+)
 
 
 class or_tanf_child_support_disregard_person(Variable):
@@ -20,8 +24,17 @@ class or_tanf_child_support_disregard_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
         counts = person("or_tanf_need_group_member", period)
-        support = person("child_support_received", period) * counts
+        support = (
+            person("child_support_received", period)
+            + or_tanf_support_transfer(person, period, parameters)
+        ) * counts
         is_child = person("age", period.this_year) < p.age_threshold.minor_child
+        if period.start.date >= date(2017, 4, 1):
+            is_child = where(
+                person.spm_unit("or_tanf_child_support_unsettled", period.this_year),
+                is_child,
+                or_tanf_support_child(person, period, parameters),
+            )
         unit_disregard = person.spm_unit("or_tanf_child_support_disregard", period)
 
         def share_out(total, weights):

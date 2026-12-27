@@ -21,7 +21,9 @@ class or_tanf_dependent_child(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age_limit = where(person("is_in_secondary_school", year), p.student, p.non_student)
+        age_limit = where(
+            person("is_in_secondary_school", year), p.student, p.non_student
+        )
         meets_age_test = person("age_in_month", period) < age_limit
         # The marital unit is the marriage as entered. Tax roles don't matter:
         # a married minor can still be somebody's tax dependent.

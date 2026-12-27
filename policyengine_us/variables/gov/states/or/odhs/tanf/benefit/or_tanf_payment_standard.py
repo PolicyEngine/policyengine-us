@@ -31,6 +31,7 @@ class or_tanf_payment_standard(Variable):
             person("or_tanf_benefit_group_member", period)
             & person("is_adult", period.this_year)
         )
+        has_adult |= spm_unit("or_tanf_child_support_unsettled", period.this_year)
         return or_tanf_standard(
             spm_unit("or_tanf_benefit_group_size", period),
             spm_unit.household("household_size", period.this_year),
