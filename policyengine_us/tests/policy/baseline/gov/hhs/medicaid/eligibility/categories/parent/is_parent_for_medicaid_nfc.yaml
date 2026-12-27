@@ -1352,3 +1352,370 @@
     medicaid_category: [NONE, OLDER_CHILD, PARENT, OLDER_CHILD]
     is_medicaid_eligible: [false, false, true, true]
     medicaid_enrolled: [false, false, true, false]
+
+# Unmarried parents who live together, each with one child on their return.
+# Montana's rule asks for "an individual under age 19 who is eligible for
+# Medicaid" in their care (ARM 37.82.701(1)(k)), and 42 CFR 435.4 says a
+# caretaker may, but doesn't have to, claim the child. The 6-year-old is
+# undocumented and not eligible. The 9-year-old is the child of both, so
+# parent A keeps the group although parent B claims the child.
+# Parent A: $3,600 / $21,640 (2026 poverty guideline for two) = 16.6%.
+# Parent B: $2,200 / $21,640 = 10.2%. Both are below Montana's 29%.
+- name: Case 31, a Montana parent qualifies through an eligible child on the other parent's return.
+  period: 2026
+  input:
+    people:
+      parent_a:
+        person_id: 1
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6:
+        person_id: 2
+        age: 6
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_b:
+        person_id: 4
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      a:
+        members: [parent_a, child_6]
+      b:
+        members: [parent_b, child_9]
+    households:
+      household:
+        members: [parent_a, child_6, parent_b, child_9]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD]
+    medicaid_enrolled: [true, false, true, true]
+
+# The same home without parent ids. Nothing says whether the 9-year-old is
+# parent A's child too, so parent A keeps the group.
+- name: Case 32, without parent ids a Montana parent keeps the group beside an eligible child on another return.
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6:
+        age: 6
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_b:
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      a:
+        members: [parent_a, child_6]
+      b:
+        members: [parent_b, child_9]
+    households:
+      household:
+        members: [parent_a, child_6, parent_b, child_9]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD]
+    medicaid_enrolled: [true, false, true, true]
+
+# Case 32 with the default value entered for everybody, as the website's API
+# does. A parent id of 0 means unknown, so nothing changes.
+- name: Case 33, entered default values give the same result as Case 32.
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_separated: false
+        is_in_foster_care: false
+        takes_up_medicaid_if_eligible: true
+      child_6:
+        age: 6
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_separated: false
+        is_in_foster_care: false
+        takes_up_medicaid_if_eligible: true
+        employment_income: 0
+      parent_b:
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_separated: false
+        is_in_foster_care: false
+        takes_up_medicaid_if_eligible: true
+      child_9:
+        age: 9
+        is_tax_unit_dependent: true
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_separated: false
+        is_in_foster_care: false
+        takes_up_medicaid_if_eligible: true
+        employment_income: 0
+    tax_units:
+      a:
+        members: [parent_a, child_6]
+        cohabitating_spouses: false
+      b:
+        members: [parent_b, child_9]
+        cohabitating_spouses: false
+    households:
+      household:
+        members: [parent_a, child_6, parent_b, child_9]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD]
+    medicaid_enrolled: [true, false, true, true]
+
+# The home of Case 31 with two sisters. Each child's id names its own mother,
+# so parent A cares for no eligible child and leaves the group. The adult
+# group is closed to her too, because the 6-year-old has no coverage
+# (42 CFR 435.119(c)).
+- name: Case 34, an eligible child whose id names only the other adult does not count in Montana.
+  period: 2026
+  input:
+    people:
+      parent_a:
+        person_id: 1
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6:
+        person_id: 2
+        age: 6
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_b:
+        person_id: 4
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9:
+        person_id: 3
+        age: 9
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      a:
+        members: [parent_a, child_6]
+      b:
+        members: [parent_b, child_9]
+    households:
+      household:
+        members: [parent_a, child_6, parent_b, child_9]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+    medicaid_category: [NONE, OLDER_CHILD, PARENT, OLDER_CHILD]
+    medicaid_enrolled: [false, false, true, true]
+
+# Hawaii required "a child residing in their household" who is "enrolled in
+# Medicaid" (HAR 17-1717-10(a)(1), effective September 30, 2013). The
+# 6-year-old declines Medicaid and the 9-year-old of both parents has it.
+# Parent A: $3,600 / $18,430 (2016 Hawaii guideline for two) = 19.5%, below
+# Hawaii's 110%.
+- name: Case 35, a Hawaii parent qualifies in 2016 through an enrolled child on the other parent's return.
+  period: 2016
+  input:
+    people:
+      parent_a:
+        person_id: 1
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6:
+        person_id: 2
+        age: 6
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+      parent_b:
+        person_id: 4
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      a:
+        members: [parent_a, child_6]
+      b:
+        members: [parent_b, child_9]
+    households:
+      household:
+        members: [parent_a, child_6, parent_b, child_9]
+        state_code: HI
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD]
+    medicaid_enrolled: [true, false, true, true]
+
+# The same Hawaii home when the 9-year-old declines Medicaid too. No child is
+# enrolled, so neither parent is in the group.
+- name: Case 36, no enrolled child on either return in Hawaii in 2016.
+  period: 2016
+  input:
+    people:
+      parent_a:
+        person_id: 1
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6:
+        person_id: 2
+        age: 6
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+      parent_b:
+        person_id: 4
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 4
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      a:
+        members: [parent_a, child_6]
+      b:
+        members: [parent_b, child_9]
+    households:
+      household:
+        members: [parent_a, child_6, parent_b, child_9]
+        state_code: HI
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
+    medicaid_category: [NONE, OLDER_CHILD, NONE, OLDER_CHILD]
+    medicaid_enrolled: [false, false, false, false]
+
+# An 18-year-old who files a return is still under 19 and in the parent's
+# home. The 12-year-old is undocumented. Parent: $5,642 / $21,640 = 26.1%,
+# below 29%. The 18-year-old: $3,000 / $15,960 (guideline for one) = 18.8%,
+# below Montana's 148% for older children.
+- name: Case 37, a Montana parent qualifies through an eligible 18-year-old who files their own return.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 5_642
+      child_12:
+        person_id: 2
+        age: 12
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      child_18:
+        person_id: 3
+        age: 18
+        parent_1_id: 1
+        is_tax_unit_head: true
+        employment_income: 3_000
+    tax_units:
+      parent:
+        members: [parent, child_12]
+      child:
+        members: [child_18]
+    households:
+      household:
+        members: [parent, child_12, child_18]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false]
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD]
+    medicaid_enrolled: [true, false, true]
+
+# Spouses who file separately, each claiming a child of their own. "The spouse
+# of such parent" is a caretaker relative (42 CFR 435.4, paragraph (2)), so
+# parent A counts as a caretaker of parent B's eligible 9-year-old. Their
+# $5,800 together is 17.6% of $33,000 (guideline for four), and $3,600 alone
+# is 16.6% of $21,640. Both are below 29%.
+- name: Case 38, a Montana stepparent who files separately qualifies through the spouse's eligible child.
+  period: 2026
+  input:
+    people:
+      parent_a:
+        person_id: 1
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 3_600
+      child_6:
+        person_id: 2
+        age: 6
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_b:
+        person_id: 4
+        age: 38
+        is_tax_unit_head: true
+        employment_income: 2_200
+      child_9:
+        person_id: 3
+        age: 9
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      a:
+        members: [parent_a, child_6]
+      b:
+        members: [parent_b, child_9]
+    marital_units:
+      couple:
+        members: [parent_a, parent_b]
+      child_6:
+        members: [child_6]
+      child_9:
+        members: [child_9]
+    households:
+      household:
+        members: [parent_a, child_6, parent_b, child_9]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD]
+    medicaid_enrolled: [true, false, true, true]
