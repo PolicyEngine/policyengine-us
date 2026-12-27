@@ -148,7 +148,7 @@
     sc_ui: [2_100, 2_100]
 
 # The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
-# 2025, day -304 of 2026. That claim was used up by July 26, 2025, so the law pays
+# 2025, day -305 of 2026. That claim was used up by July 26, 2025, so the law pays
 # nothing in 2026. Person 1 leaves out the earlier weekly amount and gets nothing.
 # Person 2 enters it: 8 x $300 = $2,400 <= $5,000. The model gives each year a new
 # maximum (issue #12887), so person 2 gets $2,100. Person 3 claims from January 4, 2026,
@@ -164,7 +164,7 @@
     unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
     unemployment_insurance_prior_weekly_benefit_amount: [0, 300, 0]
     unemployment_insurance_insured_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
-    unemployment_insurance_benefit_year_start_day: [-304, -304, 4]
+    unemployment_insurance_benefit_year_start_day: [-305, -305, 4]
   output:
     sc_ui_meets_requalifying_test: [false, true, true]
     sc_ui_weekly_benefit_amount: [300, 300, 300]

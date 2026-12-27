@@ -240,7 +240,7 @@
     nv_ui: [3_200, 3_200]
 
 # The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
-# 2025, day -304 of 2026. That claim was used up by August 30, 2025, so the law pays
+# 2025, day -305 of 2026. That claim was used up by August 30, 2025, so the law pays
 # nothing in 2026. Person 1 leaves out the earlier weekly amount and gets nothing.
 # Person 2 enters it: 3 x $400 = $1,200 <= $5,000. The model gives each year a new
 # maximum (issue #12887), so person 2 gets $3,200. Person 3 claims from January 4, 2026,
@@ -257,7 +257,7 @@
     unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
     unemployment_insurance_prior_weekly_benefit_amount: [0, 400, 0]
     unemployment_insurance_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
-    unemployment_insurance_benefit_year_start_day: [-304, -304, 4]
+    unemployment_insurance_benefit_year_start_day: [-305, -305, 4]
   output:
     nv_ui_meets_requalifying_test: [false, true, true]
     nv_ui_weekly_benefit_amount: [0, 400, 400]

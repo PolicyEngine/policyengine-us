@@ -157,8 +157,8 @@ class ak_ui(Variable):
 
     Repeat claims from last year. A negative
     unemployment_insurance_benefit_year_start_day says that the claim began
-    last year. January 1 is day 1, so in a run for 2027, Sunday, December 27,
-    2026 is day -4. If such a repeat claim has no earlier weekly benefit amount
+    last year. A negative day counts back from January 1, so in a run for 2027,
+    Sunday, December 27, 2026 is day -5. If such a repeat claim has no earlier weekly benefit amount
     entered, the model pays nothing until
     unemployment_insurance_benefits_already_paid is entered, because the claim
     may have used up its benefits. Neither entry carries over to a later year.
@@ -172,12 +172,14 @@ class ak_ui(Variable):
       The model does not check this. The benefit year has 53 weeks if a new claim
       would otherwise share a quarter with this claim's base period.
     - A claim has one waiting week in its benefit year (AS 23.20.375(b) and AS
-      23.20.520(22)). If the start day is -6 or earlier, that week was over
-      before January 1, so the model takes off none. For 2027, the last such
-      claim began on Sunday, December 20, 2026 (day -11). The waiting week of a
+      23.20.520(22)). If the start day is -7 or earlier, that week was over
+      before January 1, so the model takes off none, unless only one week is
+      entered and nothing was paid before January 1. For 2027, the last such
+      claim began on Sunday, December 20, 2026 (day -12). The waiting week of a
       claim from December 27, 2026 ended on January 2, 2027, so it counts in
       2027. If the claimant's first week of unemployment came only after January
-      1, the model pays one week too much, because no input says so.
+      1, the model pays one week too much on two weeks or more, because no input
+      says so. On one week with nothing paid before, it pays nothing.
 
     Amounts for 2027. A claim filed before January 3, 2027 keeps the amounts
     set when it was made. The model gives 2026's amounts in 2027 only to the
@@ -262,11 +264,16 @@ class ak_ui(Variable):
         # Day 0 is December 31. A waiting week that ended by then is not taken off
         # again.
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
-        served = continued & (start_day + 6 <= 0)
-        waiting_weeks = where(served, 0, p.waiting_weeks)
-        weeks = max_(person("weeks_unemployed", period) - waiting_weeks, 0)
+        first_week_over = continued & (start_day + 7 <= 0)
         # What the claim has paid before this year is no longer available.
         already_paid = person("unemployment_insurance_benefits_already_paid", period)
+        # No entry says whether the claimant was out of work in that first week. If
+        # not, the waiting week is still to come. Paying a single week in full would
+        # then end further from the law than paying nothing.
+        claimed_weeks = person("weeks_unemployed", period)
+        served = first_week_over & ((already_paid > 0) | (claimed_weeks >= 2))
+        waiting_weeks = where(served, 0, p.waiting_weeks)
+        weeks = max_(claimed_weeks - waiting_weeks, 0)
         maximum = person("ak_ui_maximum_benefit_amount", period)
         left = max_(maximum - where(continued, already_paid, 0), 0)
         return min_(weekly * weeks, left)

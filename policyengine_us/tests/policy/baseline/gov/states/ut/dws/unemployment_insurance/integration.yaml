@@ -416,7 +416,7 @@
     ut_ui: [5_642, 5_642]
 
 # The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
-# 2025, day -304 of 2026. That claim was used up by May 31, 2025, so the law pays
+# 2025, day -305 of 2026. That claim was used up by May 31, 2025, so the law pays
 # nothing in 2026. Person 1 leaves out the earlier weekly amount. The claim may be used
 # up, so the test takes the new amount: 6 x $806 = $4,836 > $4,700, and nothing is paid.
 # Person 2 enters $777: 6 x $777 = $4,662 <= $4,700. The model gives each year a new
@@ -435,7 +435,7 @@
     unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true]
     unemployment_insurance_prior_weekly_benefit_amount: [0, 777, 0, 0]
     unemployment_insurance_insured_wages_since_prior_benefit_year: [4_700, 4_700, 4_700, 4_836]
-    unemployment_insurance_benefit_year_start_day: [-304, -304, 4, -304]
+    unemployment_insurance_benefit_year_start_day: [-305, -305, 4, -305]
   output:
     ut_ui_meets_requalifying_test: [false, true, true, true]
     ut_ui_weekly_benefit_amount: [806, 806, 806, 806]
