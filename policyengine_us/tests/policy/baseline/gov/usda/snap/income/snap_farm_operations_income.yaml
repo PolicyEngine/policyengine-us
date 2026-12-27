@@ -507,7 +507,7 @@
     # $1,200.60 entered, not the $1,001.20 the sources add to, drops to $1,200.
     snap_earned_income: 1_200
 
-- name: Ohio adds rounded sources when an entered total is within half a cent of them.
+- name: Ohio rounds an entered total once when its sources add to a fraction of a cent more.
   period: 2026-01
   input:
     age: 30
@@ -517,7 +517,7 @@
     snap_earned_income_person: 1_000
     state_code: OH
   output:
-    # $500 of wages and $500.0033 of farm profit drop to $500 each, so $1,000.
+    # The sources add to $1,000.0033, but the entered $1,000 stays $1,000.
     snap_earned_income: 1_000
     # $1,000 - $200 earned income deduction - $209 standard deduction = $591.
     # 30% of $591 is $177.30, rounded up to $178; $298 - $178 = $120.
@@ -725,3 +725,28 @@
   output:
     # 12,000 / 12 - 1,200 / 12 = 900.
     snap_earned_income: 900
+
+- name: Ohio keeps an entered total when its sources add to a fraction of a cent less.
+  period: 2026-01
+  input:
+    age: 30
+    employment_income: 6_000
+    farm_operations_income: 5_999.95
+    weekly_hours_worked_before_lsr: 40
+    snap_earned_income_person: 1_000
+    state_code: OH
+  output:
+    # The sources would drop to $500 + $499 = $999, but the entered $1,000 stays.
+    snap_earned_income: 1_000
+
+- name: Ohio drops the cents of each source when no total is entered.
+  period: 2026-01
+  input:
+    age: 30
+    employment_income: 6_000
+    farm_operations_income: 5_999.95
+    weekly_hours_worked_before_lsr: 40
+    state_code: OH
+  output:
+    # $6,000 / 12 = $500, and $5,999.95 / 12 = $499.9958 drops to $499.
+    snap_earned_income: 999

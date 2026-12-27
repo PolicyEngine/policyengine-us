@@ -8,7 +8,6 @@ from policyengine_us.variables.gov.usda.snap.income.snap_earned_income_person im
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
-    is_calculated,
     round_snap_amount,
     snap_rounding,
 )
@@ -19,7 +18,10 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     person = spm_unit.members
     person_total = person("snap_earned_income_person", period)
     sources = counted_earned_sources(person, period, parameters)
-    calculated_total = sum(sources.values())
+    # A total that was entered directly keeps its amount, so only an exact match
+    # with the sum of the sources is the model's own calculation. To the cent, an
+    # entered $1,000 would match sources of $500 and $499.996, which drop to $999.
+    total_is_calculated = person_total == sum(sources.values()).astype(np.float32)
     counted = {source: amount * share for source, amount in sources.items()}
     # Qualifying farm losses are offset first against other self-employment income
     # (7 CFR 273.11(a)(2)(ii)(A)). The household's losses reduce each member's farm
@@ -40,7 +42,7 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     # A total that was entered directly and isn't the sum of the sources stays as
     # entered.
     by_person = where(
-        spm_unit.project(has_offset) & is_calculated(person_total, calculated_total),
+        spm_unit.project(has_offset) & total_is_calculated,
         sum(counted.values()),
         person_total * share,
     )
@@ -74,10 +76,9 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
         spm_unit.sum(round_snap_amount(counted_by_person, person_each_income)),
     )
     if np.any(each_income != KEEP_CENTS):
-        # A person with income from more than one earned source, whose total
-        # is within half a cent of the sum of the sources, has each source
-        # rounded by itself, and the rounded amounts add up. Any other total,
-        # from one source or entered directly, rounds once, as one amount.
+        # A person with income from more than one earned source has each source
+        # rounded by itself, and the rounded amounts add up. A total from one
+        # source, or one entered directly, rounds once, as one amount.
         rounded_sources = 0
         sources_with_income = 0
         for amount in counted.values():
@@ -87,7 +88,7 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
             sources_with_income = sources_with_income + (amount != 0)
         rounds_each = (
             (person_each_income != KEEP_CENTS)
-            & is_calculated(person_total, calculated_total)
+            & total_is_calculated
             & (sources_with_income > 1)
         )
         by_person = round_snap_amount(
