@@ -28330,6 +28330,36 @@ candidates:
     education credits (is_barred_from_education_credits_by_dependency.py). Ruled October 2026; the statute-first
     rule now requires changing the whole-return bar; verify the education-credit page anchor because the supplied
     URL is for student loan interest.'
+- id: us:eitc-2021-specified-student-longer-academic-period
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Is five calendar months of enrollment enough to make a specified student under the 2021 childless EITC age rule
+    when the program's academic period is longer than five months?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 32(n)(1)(C), added by P.L. 117-2 section 9621(a)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150
+  - kind: instructions
+    citation: 2021 Publication 596, Rule 11, "Specified student", page 17
+    url: https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=17
+  readings:
+    statute: A specified student is an eligible student "during at least 5 calendar months during the taxable year".
+    other: The publication asks for at least half the normal workload "during at least 5 calendar months of the year or
+      an academic period, if longer".
+  example: A single filer aged 20 with $10,000 of wages attends college half time for six months of a nine-month academic
+    period in 2021. Under the statute the filer is a specified student below age 24 and gets $0. Under the publication the
+    filer is not one and gets $1,502.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/is_eitc_specified_student.py
+    - policyengine_us/parameters/gov/irs/credits/eitc/eligibility/specified_student_months.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13134
+  state: unreviewed
 - id: us:eitc-qualifying-child-identification-bar
   program: income-tax
   years:
@@ -38754,7 +38784,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: ruled
-  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
 - id: us-mt:ui-requalifying-start-date
   program: unemployment-insurance
   years:
@@ -38785,7 +38815,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: unreviewed
-  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
+  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:
@@ -39901,3 +39931,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-ia:snap-self-employment-cost-condition
+  program: snap
+  years:
+    from: 2012
+    type: calendar
+  question: Must an Iowa household report an allowable business expense to deduct 40% of gross self-employment income for SNAP?
+  sources:
+  - kind: regulation
+    citation: 441 IAC 65.29(1), rulemaking ARC 0148C
+    url: https://www.legis.iowa.gov/docs/aco/arc/0148C.pdf
+  - kind: regulation
+    citation: ARC 9310C, rescinding and replacing 441 IAC chapter 65, effective August 1, 2025
+    url: https://www.legis.iowa.gov/docs/aco/arc/9310C.pdf
+  - kind: manual
+    citation: Iowa Employees' Manual 7-I, page 59, July 27, 2012
+    url: https://web.archive.org/web/20150907190625/http://dhs.iowa.gov/sites/default/files/7-I.pdf#page=62
+  - kind: manual
+    citation: Iowa Employees' Manual 7-I, page 68, October 9, 2026
+    url: https://hhs.iowa.gov/media/4001/download#page=72
+  readings:
+    statute: From August 1, 2012 through July 31, 2025, 441 IAC 65.29(1) provided a 40% deduction without addressing households with no business expenses. The chapter that replaced it on August 1, 2025 has no self-employment deduction rule.
+    other: The manual requires the client to state that there are allowable business expenses.
+  example: With $24,000 in gross income and no costs, the manual allows $0 instead of $9,600.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/self_employment/standard_deduction_requires_cost.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012. Since August 1, 2025, only the manual states the 40% deduction and its condition.
