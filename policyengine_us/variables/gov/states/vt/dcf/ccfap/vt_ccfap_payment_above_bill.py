@@ -33,27 +33,25 @@ class vt_ccfap_payment_above_bill(Variable):
     )
 
     def formula(person, period, parameters):
-        return max_(payment_less_bill(person, period), 0)
+        itemizes = itemizes_childcare_charges(person.spm_unit, period)
+        return max_(payment_less_bill(person, period, itemizes), 0)
 
     def formula_2026(person, period, parameters):
-        balance = payment_less_bill(person, period)
-        excess = max_(balance, 0)
         unit = person.spm_unit
-        shared = person("vt_ccfap_shares_upk_program", period) & unit.project(
-            itemizes_childcare_charges(unit, period)
-        )
+        itemizes = itemizes_childcare_charges(unit, period)
+        balance = payment_less_bill(person, period, itemizes)
+        excess = max_(balance, 0)
+        shared = person("vt_ccfap_shares_upk_program", period) & itemizes
         # Page 2 pools tuition at one program. Scale down only the children's
         # positive balances so each can still cover its own after-school bill.
         program_excess = max_(unit.sum(shared * balance), 0)
         separate_excess = unit.sum(shared * excess)
         fraction = program_excess / where(separate_excess > 0, separate_excess, 1)
-        return where(shared, excess * unit.project(fraction), excess)
+        return where(shared, excess * fraction, excess)
 
 
-def payment_less_bill(person, period):
+def payment_less_bill(person, period, itemizes):
     payment = add(person, period, ["vt_ccfap_child_payment"])
     bill = max_(add(person, period, ["vt_ccfap_child_bill"]), 0)
-    knows_bill = itemizes_childcare_charges(
-        person.spm_unit, period
-    ) | reports_childcare_charge(person, period)
+    knows_bill = itemizes | reports_childcare_charge(person, period)
     return knows_bill * (payment - bill)
