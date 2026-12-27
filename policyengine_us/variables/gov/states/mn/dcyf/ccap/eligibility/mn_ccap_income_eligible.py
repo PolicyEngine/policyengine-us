@@ -17,6 +17,10 @@ def _smi_rate(spm_unit, period, parameters):
     # program was repealed on March 1, 2026.
     on_mfip_or_dwp = spm_unit("is_tanf_enrolled", period)
     entrance_rate = where(on_mfip_or_dwp, p.entrance_mfip, p.entrance_other)
+    # Before 2026 the annual median still uses the preceding schedule
+    # at December renewal. Keep the continuing limit for enrolled families.
+    if period.start.year < 2026:
+        return where(enrolled, p.exit_during_period, entrance_rate)
     renewing = spm_unit("mn_ccap_at_redetermination", period)
     enrolled_rate = where(renewing, p.entrance_mfip, p.exit_during_period)
     return where(enrolled, enrolled_rate, entrance_rate)
