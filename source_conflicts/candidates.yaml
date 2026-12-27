@@ -30420,8 +30420,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13235
   state: open
-  note: The employer is unknown. For workers with specified service profit the model estimates eligibility from
-    the occupation group. Enter false for an excluded employer or true to use the relief.
+  note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
+    only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
+    true is entered. Enter false for an excluded employer or true to use the relief.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:

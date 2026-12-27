@@ -2,9 +2,11 @@ description: The IRS lists these tipped occupations, in which the model assumes 
 values:
   2025-01-01:
     # A code is here if at least five in six of its employees work in industries
-    # outside the fields that 26 U.S.C. 199A(d)(2) excludes. The shares are from
-    # O*NET (US Department of Labor), read on December 27, 2026. O*NET names an
-    # industry from 10% on. All smaller shares count here as excluded.
+    # outside the fields that 26 U.S.C. 199A(d)(2) excludes, by a margin that the
+    # rounding of the shares can't undo. Code 106 has 83.4%, too close to five in
+    # six (83.3%), so it isn't here. The shares are from O*NET (US Department of
+    # Labor), read on December 27, 2026. O*NET names an industry from 10% on. All
+    # smaller shares count here as excluded.
     # Beverage and food service
     - 102 # 92% (SOC 35-3031)
     # 105 covers five SOC codes, weighted here by employment.
