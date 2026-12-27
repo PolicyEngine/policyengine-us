@@ -14,7 +14,8 @@ class household_child_care_subsidies(Variable):
         "care and after-school care. A payment above a provider's bill goes "
         "to that provider, not the family, and pays none of another "
         "provider's bill. With no bill recorded, the whole subsidy counts. "
-        "With a charge of zero entered in Vermont, none of it does."
+        "In Vermont, the payment for a child whose charge is entered as zero "
+        "doesn't."
     )
     unit = USD
     reference = (
