@@ -40271,12 +40271,13 @@ candidates:
     other: Rule 2242 floors the difference and withholds ordinary grants below $10 while preserving eligibility.
   example: With a $620 standard and $611 countable income including earnings, the difference is $9 and the ordinary payment under the rule is $0.
   pe_us:
-    follows: conflicting-source
+    follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/vt/dcf/reach_up/vt_reach_up.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11615
-  state: unreviewed
+  state: ruled
+  note: The statute sets the grant as a difference and says nothing on fractions of a dollar or on very small grants. Rule 2242 fills that gap, so the model rounds down and withholds ordinary grants below $10.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
