@@ -37,6 +37,40 @@
   output:
     lifeline: (9.25 + 25) * 12
 
+- name: Eligible non-rural Tribal land resident receives the federal Tribal supplement
+  period: 2026
+  input:
+    is_lifeline_eligible: true
+    broadband_cost: 480
+    state_code_str: MA
+    is_rural: false
+    is_on_tribal_land: true
+  output:
+    # 47 CFR 54.403(a)(1) and (3): $9.25 plus $25 per month.
+    lifeline: 411
+
+- name: Eligible non-rural Tribal land resident with costs below the enhanced cap
+  period: 2025
+  input:
+    is_lifeline_eligible: true
+    broadband_cost: 240
+    state_code_str: MA
+    is_rural: false
+    is_on_tribal_land: true
+  output:
+    lifeline: 240
+
+- name: Eligible rural resident outside Tribal lands receives only the standard federal amount
+  period: 2026
+  input:
+    is_lifeline_eligible: true
+    broadband_cost: 480
+    state_code_str: MA
+    is_rural: true
+    is_on_tribal_land: false
+  output:
+    lifeline: 111
+
 - name: 2024 CA household on rural Tribal land gets a larger amount.
   period: 2024
   input:
