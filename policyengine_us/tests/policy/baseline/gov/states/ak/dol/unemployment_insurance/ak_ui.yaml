@@ -361,15 +361,20 @@
   output:
     ak_ui: [3762, 0, 0, 5526, 0, 0]
 # Both tables pay $116. The estimate of 9 x $116 = $1,044 is below 10 x $116.
+# test_state_ui_invariants.py takes its Alaska claim from the flat cases first and lifts
+# the maximum. This claim also has 2026's maximum, so the case isn't flat.
 - name: Single adult with missing payment history
   period: 2027
   input:
-    state_code: AK
-    ak_ui_base_period_wages: 10_000
-    ak_ui_high_quarter_wages: 4_000
-    ak_ui_quarters_with_wages: 4
-    weeks_unemployed: 10
-    unemployment_insurance_benefit_year_start_day: -54
+    people:
+      person:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -54
+    households:
+      household: {members: [person], state_code: AK}
   output:
     ak_ui: 1_044
 # March 2, 2025 claims. After $680, 18 x $136 - $680 covers 8 x $136 = $1,088.
