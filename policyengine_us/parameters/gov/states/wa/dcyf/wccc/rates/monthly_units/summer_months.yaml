@@ -1,0 +1,10 @@
+description: Washington applies summer school-age authorizations for centers in these months under Working Connections Child Care.
+values:
+  2023-07-01: [6, 7, 8]
+
+metadata:
+  unit: list
+  label: Washington WCCC center summer months
+  reference:
+    - title: WAC 110-15-0190(3)(d), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190
