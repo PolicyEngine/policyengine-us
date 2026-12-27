@@ -17,7 +17,13 @@ class me_529_plan_subtraction_agi_eligible(Variable):
 
     def formula_2015(tax_unit, period, parameters):
         p = parameters(period).gov.states.me.tax.income.agi.subtractions.plan_529
-        limit = p.agi_limit[tax_unit("filing_status", period)]
+        status = tax_unit("filing_status", period)
+        limit = p.agi_limit[status]
+        if period.year == 2015:
+            # The 2015 text does not identify surviving spouses. Allow only
+            # income that qualifies under either possible limit.
+            surviving = status == status.possible_values.SURVIVING_SPOUSE
+            limit = where(surviving, p.agi_limit.SINGLE, limit)
         supplied = _is_supplied(tax_unit.simulation, "adjusted_gross_income", period)
         agi = tax_unit("adjusted_gross_income", period).astype(np.float64)
         if supplied:

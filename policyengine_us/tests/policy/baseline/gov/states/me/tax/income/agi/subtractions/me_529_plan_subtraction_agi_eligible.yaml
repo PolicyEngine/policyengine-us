@@ -59,3 +59,23 @@
       h2: {members: [p2], state_code: ME}
   output:
     me_529_plan_subtraction_agi_eligible: [false, true]
+
+- name: Maine 2015 surviving spouse qualifies only below or at both possible limits
+  # $100,000 qualifies either way. Above it, keep the prior zero until
+  # the treatment of a qualifying surviving spouse is established.
+  period: 2015
+  input:
+    people:
+      p1: {is_tax_unit_head: true}
+      p2: {is_tax_unit_head: true}
+      p3: {is_tax_unit_head: true}
+    tax_units:
+      t1: {members: [p1], filing_status: SURVIVING_SPOUSE, adjusted_gross_income: 100_000}
+      t2: {members: [p2], filing_status: SURVIVING_SPOUSE, adjusted_gross_income: 199_999.99}
+      t3: {members: [p3], filing_status: SURVIVING_SPOUSE, adjusted_gross_income: 200_000}
+    households:
+      h1: {members: [p1], state_code: ME}
+      h2: {members: [p2], state_code: ME}
+      h3: {members: [p3], state_code: ME}
+  output:
+    me_529_plan_subtraction_agi_eligible: [true, false, false]
