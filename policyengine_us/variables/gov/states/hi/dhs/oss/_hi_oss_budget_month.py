@@ -23,9 +23,16 @@ MILL_GUARD = 1e-9
 # 416.1111(b) divides a year's self-employment income equally among its months.
 SPREAD_OVER_THE_YEAR = ("self_employment_income", "sstb_self_employment_income")
 
-DEEMED_FROM_SPOUSE = tuple(
-    f"ssi_{kind}_income_deemed_from_ineligible_spouse"
-    for kind in ("earned", "unearned")
+DEEMED_FROM_SPOUSE = (
+    "ssi_earned_income_deemed_from_ineligible_spouse",
+    "ssi_unearned_income_deemed_from_ineligible_spouse",
+    "is_ssi_spousal_deeming_applies",
+)
+
+# Statuses that the model works out from age, disability, school and marriage.
+CALCULATED_STATUSES = (
+    "is_ssi_ineligible_spouse",
+    "is_ssi_blind_or_disabled_working_student_exclusion_eligible",
 )
 
 
@@ -174,6 +181,39 @@ def _income_stopped(person, period, parameters):
     return _ssi_couple_total(person, year, stopped.astype(int)) > 0
 
 
+def _status_entered_apart(person, period):
+    """Whether a calculated status is entered for one year only, or changes.
+
+    A yearly status entered that way does not tell the month of the change.
+    """
+    year = period.this_year
+    years = (year.offset(-1, "year"), year)
+    for name in CALCULATED_STATUSES:
+        entered = [has_input_for_period(person.simulation, name, y) for y in years]
+        if not any(entered):
+            continue
+        before, now = (person(name, y) for y in years)
+        if not all(entered) or np.any(before != now):
+            return True
+    return False
+
+
+def _shelter_total_changed(person, period):
+    """Whether shelter support changed and last year's is known only as a total.
+
+    A yearly entry gives each month the same share, so it does not tell
+    November's amount. Entries for single months do.
+    """
+    name = "ssi_shelter_support_value"
+    months = period.this_year.offset(-1, "year").get_subperiods(MONTH)
+    entered = [has_input_for_period(person.simulation, name, month) for month in months]
+    if any(entered) and not all(entered):
+        return np.zeros(person.count, dtype=bool)
+    amounts = np.stack([person(name, month) for month in months])
+    same_share = np.all(amounts == amounts[0], axis=0)
+    return same_share & (amounts[0] != person(name, period))
+
+
 def _income_changed(person, period, parameters):
     """Whether income that counts by month, or a status behind it, changed.
 
@@ -211,15 +251,19 @@ def _income_changed(person, period, parameters):
     # 416.1161(a)(10): support that the ineligible spouse pays comes off.
     for expense in ("child_support_expense", "alimony_expense"):
         changed_for_deeming |= difference(expense) != 0
+    changed |= _shelter_total_changed(person, period)
     # A yearly status does not tell the month either. The student exclusion ends
-    # with school (SI 01320.185 B.1, SI 00820.510 B.5).
+    # with school (SI 01320.185 B.1, SI 00820.510 B.5). It is for earnings only.
     p = parameters(period).gov.ssa.ssi.income.exclusions
     age_limit = p.blind_or_disabled_working_student.age_limit
     student_before, student = (
         person("is_full_time_student", y) & (person("age", y) < age_limit)
         for y in (year.offset(-1, "year"), year)
     )
-    changed |= student != student_before
+    earns = (person("ssi_earned_income", year) > 0) | (
+        person("ssi_earned_income", year.offset(-1, "year")) > 0
+    )
+    changed |= earns & (student != student_before)
     changed_for_deeming |= changed
 
     joint = person("ssi_couple_computation_applies", period)
@@ -249,6 +293,9 @@ def _last_years_income_applies(person, period, parameters, earlier_rise):
     and December has a budget month in last year either way.
     """
     joint = person("ssi_couple_computation_applies", period)
+    # A spouse in a facility has a separate budget, so the couple computation
+    # does not show that the spouse became, or stopped being, eligible.
+    claim = person("ssi_claim_is_joint", period.this_year)
     federal_la = person("ssi_federal_living_arrangement", period)
     shelter = person("ssi_pmv_applies", period)
     settled = ~_income_changed(person, period, parameters)
@@ -260,6 +307,7 @@ def _last_years_income_applies(person, period, parameters, earlier_rise):
             settled
             & (_paid if last_year else _still_eligible)(person, month)
             & (joint == person("ssi_couple_computation_applies", month))
+            & (claim == person("ssi_claim_is_joint", month.this_year))
             & (federal_la == person("ssi_federal_living_arrangement", month))
             & (shelter == person("ssi_pmv_applies", month))
         )
@@ -304,7 +352,8 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     current month's income stands in for it. ``payment`` stays where the
     entries do not settle the budget, and where the countable income of the
     month or its budget month is entered: a yearly average must not replace it.
-    A deemed amount entered for the year, or for the month alone, stands too.
+    A deemed amount or a deeming flag entered for the year, or for the month
+    alone, stands too, and so does a status entered for one of the two years.
     """
     budget_month = period.offset(-2, "month")
 
@@ -328,7 +377,7 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
             and not entered(f"{name}_monthly", budget_month)
         )
         for name in DEEMED_FROM_SPOUSE
-    ):
+    ) or _status_entered_apart(person, period):
         return payment
 
     # SI 02005.010 B.2 to B.4: count a rise in the claimant's own Social
