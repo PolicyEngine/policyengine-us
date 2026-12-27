@@ -105,9 +105,16 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # The same goes for child support above the disregard, if some of it is
         # from a person on SSI who may be no parent of the children at home.
         p = parameters(period).gov.states.dc.dhs.tanf.income.deductions
-        support = add(person, period, ["child_support_received"])
-        support_unknown = home.any(unknown & receives_ssi & (support > 0)) & (
-            home.sum(support) > p.child_support
+        support = person("child_support_received", period.this_year).astype(np.float64)
+        above_disregard = np.round(home.sum(support) / 12, 2) > p.child_support
+        # An adult's entry doesn't identify the beneficiary when only some
+        # children receive SSI. Entries on the children settle their shares.
+        mixed = home.any(related_child & receives_ssi) & home.any(
+            related_child & ~receives_ssi
+        )
+        support_unknown = above_disregard & (
+            home.any(unknown & receives_ssi & (support > 0))
+            | (mixed & home.any(~child & (support > 0)))
         )
         # And for savings, if an adult who may be no parent has some of them and only
         # the age or disability of a person on SSI keeps the total under the limit.

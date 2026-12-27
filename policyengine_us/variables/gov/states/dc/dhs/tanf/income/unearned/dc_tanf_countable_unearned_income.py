@@ -24,27 +24,32 @@ class dc_tanf_countable_unearned_income(Variable):
         unearned_income = person("dc_tanf_gross_unearned_income", period)
         child_support = add(person, period, ["child_support_received"])
 
-        # A parent on SSI isn't a member, and the parent's own income doesn't
-        # count. Child support that the parent receives is for the children, so
-        # it still counts. If some of the children get SSI too, the entry
-        # doesn't say whose support it is, so give each child an equal share.
+        # Support received by either parent belongs to the children. When
+        # only some children receive SSI, membership already preserves the
+        # full unit if an unallocated payment exceeds the disregard.
         child = person("dc_pap_eligible_child", period) & ~gac_child
-        children = spm_unit.sum(child)
-        member_children = spm_unit.sum(child & member)
-        member_share = where(children > 0, member_children / max_(children, 1), 1)
-        parent = person("is_tax_unit_head_or_spouse", period) | person(
-            "is_parent", period
+        count_support = ~spm_unit.any(child) | spm_unit.any(child & member)
+        parent = (
+            ~gac_child
+            & ~child
+            & (
+                person("is_tax_unit_head_or_spouse", period)
+                | person("is_parent", period)
+            )
         )
-        outside_parent = parent & ~member & ~gac_child
-        parent_support = spm_unit.sum(child_support * outside_parent) * member_share
+        parent_support = spm_unit.sum(child_support * parent) * count_support
+        own_support = child_support * (parent & member)
 
         # dc_tanf_countable_income removes a GAC child's gross unearned income,
         # child support included, so it is in this total, and only the TANF
         # unit's child support is disregarded here.
         total_unearned_income = (
-            spm_unit.sum(unearned_income * (member | gac_child)) + parent_support
+            spm_unit.sum(unearned_income * (member | gac_child) - own_support)
+            + parent_support
         )
-        unit_support = spm_unit.sum(child_support * member) + parent_support
+        unit_support = (
+            spm_unit.sum(child_support * member - own_support) + parent_support
+        )
         child_support_deduction = min_(unit_support, p.deductions.child_support)
 
         return max_(0, total_unearned_income - child_support_deduction)

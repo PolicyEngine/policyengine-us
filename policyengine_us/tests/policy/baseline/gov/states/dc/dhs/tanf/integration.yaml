@@ -288,7 +288,7 @@
   output:
     dc_tanf: [6_048, 6_048]  # 504 * 12
 
-- name: Case 12, support of a parent on SSI is split when one of two children gets SSI.
+- name: Case 12, support of a parent on SSI is unallocated when one of two children gets SSI.
   period: 2025-09
   input:
     people:
@@ -308,10 +308,10 @@
       home: {members: [parent, child, child_on_ssi], state_code: {2025: DC}}
       home_2: {members: [parent_2, child_2, child_3], state_code: {2025: DC}}
   output:
-    # Half of $500 is the share of the child in the unit: $250 - $150 = $100.
+    # No beneficiary is named, so retain all three members and count $500 - $150.
     # Without a child on SSI all of it counts: $500 - $150 = $350.
-    dc_tanf_countable_unearned_income: [100, 350]
-    dc_tanf: [390, 262]  # 490 - 100 and 612 - 350
+    dc_tanf_countable_unearned_income: [350, 350]
+    dc_tanf: [431, 262]  # 781 - 350 and 612 - 350
 
 - name: Case 13, the wages and benefits of a parent on SSI do not count, and a child on SSI qualifies the caretaker.
   period: 2026-10
@@ -1107,3 +1107,130 @@
     # $803. The model's work rule for applicants exempts both parents of an infant if each
     # files an own return.
     dc_tanf: [803, 803]
+
+- name: Case 34, only the child on SSI receives support.
+  period: 2025-09
+  input:
+    people:
+      parent_1: {age: {2025: 65}, child_support_received: {2025: 1799.88}}
+      child_1: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_2: {age: {2025: 65}, child_support_received: {2025: 1800}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_3: {age: {2025: 65}, child_support_received: {2025: 1800.12}}
+      child_3: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_4: {age: {2025: 65}, child_support_received: {2025: 3600}}
+      child_4: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_5: {age: {2025: 65}, child_support_received: {2025: 7200}}
+      child_5: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_6: {age: {2025: 65}}
+      child_6: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}, child_support_received: {2025: 7200}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2]}
+      unit_3: {members: [parent_3, child_3]}
+      unit_4: {members: [parent_4, child_4]}
+      unit_5: {members: [parent_5, child_5]}
+      unit_6: {members: [parent_6, child_6]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_parent_3: {members: [parent_3, child_3]}
+      tax_parent_4: {members: [parent_4, child_4]}
+      tax_parent_5: {members: [parent_5, child_5]}
+      tax_parent_6: {members: [parent_6, child_6]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2], state_code: {2025: DC}}
+      home_3: {members: [parent_3, child_3], state_code: {2025: DC}}
+      home_4: {members: [parent_4, child_4], state_code: {2025: DC}}
+      home_5: {members: [parent_5, child_5], state_code: {2025: DC}}
+      home_6: {members: [parent_6, child_6], state_code: {2025: DC}}
+  output:
+    # The child's support is outside the unit even above $150. The parent gets $490.
+    dc_tanf: [490, 490, 490, 490, 490, 490]
+
+- name: Case 35, support on the parent or on the children.
+  period: 2024-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1: {age: {2024: 65}, child_support_received: {2024: 3120}}
+      child_1: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_2: {age: {2024: 65}, ssi: {2024: 9600}, child_support_received: {2024: 11400}}
+      child_2: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_2: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_3: {age: {2024: 65}, ssi: {2024: 9600}}
+      child_3: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}, child_support_received: {2024: 11400}}
+      second_3: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_4: {age: {2024: 65}, ssi: {2024: 9600}}
+      child_4: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_4: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}, child_support_received: {2024: 11400}}
+      parent_5: {age: {2024: 65}, ssi: {2024: 9600}, child_support_received: {2024: 1800}}
+      child_5: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_5: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_6: {age: {2024: 65}, ssi: {2024: 9600}, child_support_received: {2024: 1800.12}}
+      child_6: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_6: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2, second_2]}
+      unit_3: {members: [parent_3, child_3, second_3]}
+      unit_4: {members: [parent_4, child_4, second_4]}
+      unit_5: {members: [parent_5, child_5, second_5]}
+      unit_6: {members: [parent_6, child_6, second_6]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2, second_2]}
+      tax_parent_3: {members: [parent_3, child_3, second_3]}
+      tax_parent_4: {members: [parent_4, child_4, second_4]}
+      tax_parent_5: {members: [parent_5, child_5, second_5]}
+      tax_parent_6: {members: [parent_6, child_6, second_6]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2024: DC}}
+      home_2: {members: [parent_2, child_2, second_2], state_code: {2024: DC}}
+      home_3: {members: [parent_3, child_3, second_3], state_code: {2024: DC}}
+      home_4: {members: [parent_4, child_4, second_4], state_code: {2024: DC}}
+      home_5: {members: [parent_5, child_5, second_5], state_code: {2024: DC}}
+      home_6: {members: [parent_6, child_6, second_6], state_code: {2024: DC}}
+  output:
+    # The only child's $260 is excluded. Unallocated $950 leaves $800 after
+    # the disregard, more than $712. Assigned to the eligible child it exceeds
+    # $450 too. Assigned to the child on SSI it leaves $450. At $150 nothing
+    # counts. A cent above it keeps the three-person grant less that cent.
+    dc_tanf: [450, 0, 0, 450, 450, 711.99]
+
+- name: Case 36, the children share $600 only when each share is entered.
+  period: 2025-09
+  input:
+    people:
+      parent_1: {age: {2025: 65}, child_support_received: {2025: 7200}}
+      child_1: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      second_1: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_2: {age: {2025: 65}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, child_support_received: {2025: 3600}}
+      second_2: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}, child_support_received: {2025: 3600}}
+      parent_3: {age: {2025: 65}}
+      child_3: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, child_support_received: {2025: 7200}}
+      second_3: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_4: {age: {2025: 65}}
+      child_4: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      second_4: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}, child_support_received: {2025: 7200}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, second_1]}
+      unit_2: {members: [parent_2, child_2, second_2]}
+      unit_3: {members: [parent_3, child_3, second_3]}
+      unit_4: {members: [parent_4, child_4, second_4]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1, second_1]}
+      tax_parent_2: {members: [parent_2, child_2, second_2]}
+      tax_parent_3: {members: [parent_3, child_3, second_3]}
+      tax_parent_4: {members: [parent_4, child_4, second_4]}
+    households:
+      home_1: {members: [parent_1, child_1, second_1], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2, second_2], state_code: {2025: DC}}
+      home_3: {members: [parent_3, child_3, second_3], state_code: {2025: DC}}
+      home_4: {members: [parent_4, child_4, second_4], state_code: {2025: DC}}
+  output:
+    # Unallocated support leaves $781 - $450. With shares entered, deduct
+    # only support for the child in the unit above $150 from $612.
+    dc_tanf: [331, 462, 162, 612]
