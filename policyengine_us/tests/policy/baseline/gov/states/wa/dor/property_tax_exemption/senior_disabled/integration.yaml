@@ -490,3 +490,34 @@
         county: KING_COUNTY_WA
   output:
     wa_pte_tax_exempt_social_security: 3_000
+
+# The home of case 17 with an assessed value. Income is 59,000 + 3,000 = 62,000,
+# between the King County limits of 60,000 and 72,000. Of the 6,000 tax, 30% or
+# 1,800 is fully exempt. The rest is 4,200 / 700,000 = 0.006 of the value, on
+# 70,000 of it: 420. Together 2,220.
+- name: Case 18, an entered untaxed total counts toward the second income limit.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 6_000
+        assessed_property_value: 700_000
+        medicare_part_b_premium: 0
+      grandchild:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [owner, grandchild]
+        adjusted_gross_income: 59_000
+        tax_exempt_social_security: 3_000
+    households:
+      household:
+        members: [owner, grandchild]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    wa_pte_combined_disposable_income: 62_000
+    wa_senior_disabled_property_tax_exemption: 2_220
