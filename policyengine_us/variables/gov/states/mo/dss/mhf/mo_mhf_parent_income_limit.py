@@ -15,15 +15,12 @@ class mo_mhf_parent_income_limit(Variable):
     )
     documentation = (
         "April income limit as a share of the calendar year's federal poverty "
-        "guideline. Missouri changes its table every April 1, so April's figure "
-        "holds for most months of each year through 2020. In 2021, April's figure "
-        "keeps the five-percent disregard, which moved to the adult expansion "
-        "group in July. Use mo_mhf_parent_income_limit_monthly for the limit in a "
-        "specific month."
+        "guideline. The yearly model keeps April's limit even when the monthly "
+        "limit changes in July. In 2021, April's figure keeps the five-percent "
+        "disregard, which moved to the adult expansion group in July. Use "
+        "mo_mhf_parent_income_limit_monthly for the limit in a specific month."
     )
 
     def formula(person, period, parameters):
-        # Missouri changes its table every April 1, so April's limit holds for
-        # most months of each year through 2020 ($393 for three people in 2021).
         april = period.first_month.offset(3, "month")
         return person("mo_mhf_parent_income_limit_monthly", april)

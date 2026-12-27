@@ -1,10 +1,14 @@
-description: Missouri limits MHF parent and caretaker income to this monthly dollar amount.
+description: >-
+  The model calculates Missouri's monthly MHF income limit for parents and
+  caretakers from the frozen schedule. Before July 2021, it adds 5% of the
+  monthly federal poverty guideline. It rounds the sum to cents, then up to
+  a whole dollar.
 metadata:
   propagate_metadata_to_children: true
   economy: false
   household: false
 amount:
-  description: Missouri limits MHF parent and caretaker income to this monthly dollar amount by household size.
+  description: Missouri sets this frozen monthly MHF amount for parents and caretakers by household size.
   metadata:
     unit: currency-USD
     period: month
@@ -126,10 +130,7 @@ disregard_fpg_year_lag:
     # 2020 and $392 from April 2020). The page's oldest table was revised in
     # May 2015, so January through March of 2014 and 2015 keep the calendar
     # year's guideline.
-    # Two of the page's tables differ from this rule. The table for July 2017
-    # through March 2018 is $1 lower at some household sizes ($386 instead of
-    # $387 for three). The table for April through June 2016 carries the
-    # figures of 2018.
+    # The table for April through June 2016 carries the figures of 2018.
     2014-01-01: 0
     2016-01-01: 1
     2016-04-01: 0
@@ -143,3 +144,19 @@ disregard_fpg_year_lag:
     2020-04-01: 0
     2021-01-01: 1
     2021-04-01: 0
+three_person_table_limit:
+  description: >-
+    From July 2017 through March 2018, Missouri's table is $1 lower than
+    the calculated limit for some household sizes. For three people it
+    lists $386 instead of $387. Zero means to use the calculated limit.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Missouri MHF adult table limit for three people
+    reference:
+      - title: Missouri DSS MAGI Appendix A (July 2017 through March 2018), MHF Adult row
+        href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
+  values:
+    2014-01-01: 0
+    2017-07-01: 386
+    2018-04-01: 0
