@@ -12,6 +12,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_earnings_exempt import (
     _is_unit_caretaker,
+    get_wa_pupil_wages_left_out,
 )
 
 
@@ -149,11 +150,14 @@ def get_wa_loss_keeps_grant(spm_unit, period, parameters):
     SSI is outside the unit, and so are most grown children and their wages. The
     model still has other errors, and a loss that counts can make up for one of them.
     If some of this changes and the rest doesn't, the grant can move far away from
-    the rules. So all of it stays in two homes: where anybody gets SSI, and where
-    somebody too old for a child in TANF has income and is neither the head nor the
-    head's spouse. That is somebody of 19 or older, or of 18 without full-time school.
-    The grant is then the standard for everybody, less everybody's income after the
-    loss. This holds in every month, for TANF, SFA and RCA. SFA still leaves out the
+    the rules. So all of it stays in two homes: where anybody gets SSI, and where the
+    income counts of somebody who is neither the head nor the head's spouse, and who
+    may be outside the unit or in school. That is anybody of 18 or older with income,
+    but not a student of 18 who is entered as full-time in secondary school and has no
+    child. It is also somebody under 18 with wages and no entry for school. A pupil's
+    wages don't count (WAC 388-450-0070(2)(a)), but here they do until school is
+    entered. The grant is then the standard for everybody, less everybody's income after
+    the loss. This holds in every month, for TANF, SFA and RCA. SFA still leaves out the
     wages of a student of 19 or 20.
     """
     person = spm_unit.members
@@ -169,12 +173,14 @@ def get_wa_loss_keeps_grant(spm_unit, period, parameters):
     has_income = (without_losses > 0) | (
         person("tanf_gross_unearned_income", period) > 0
     )
-    another_adult = (
-        ~_has_age_of_child(person, period, parameters)
-        & has_income
-        & ~_is_head_or_spouse(person, period)
+    is_minor = person("is_child", period.this_year)
+    pupil = get_wa_pupil_wages_left_out(person, period, parameters)
+    minor_with_wages = is_minor & (without_losses > 0) & ~pupil
+    is_child = is_minor | (pupil & _has_age_of_child(person, period, parameters))
+    somebody_else = (minor_with_wages | (~is_child & has_income)) & ~_is_head_or_spouse(
+        person, period
     )
-    return has_loss & spm_unit.any(get_wa_on_ssi(person, period) | another_adult)
+    return has_loss & spm_unit.any(get_wa_on_ssi(person, period) | somebody_else)
 
 
 def _is_head_or_spouse(person, period):
@@ -200,7 +206,7 @@ def _keeps_losses(spm_unit, period, parameters):
     support paid or care costs, or before August 2024 for somebody on SSI. Without
     the loss, a right grant could become too low. The loss also stays where the
     whole grant waits for an entry, where a student's wages go on counting, and next
-    to anybody on SSI or another adult with income.
+    to anybody on SSI or somebody else whose income counts.
     """
     support, care = _support_and_care_costs(spm_unit, period)
     pays = (support > 0) | (care > 0)

@@ -62,6 +62,54 @@ def _is_unit_caretaker(person, period):
     return is_hh_head | is_spouse | is_adult_parent | implied_head
 
 
+def get_wa_pupil_wages_left_out(person, period, parameters):
+    """Whether somebody's wages stay out because of school, up to the age of 18.
+
+    Under 18 any entry for school is enough. At 18 it takes secondary school and
+    is_full_time_student. The wages of a head, a spouse and a parent of 18 or older
+    count.
+    """
+    p = parameters(period).gov.states.wa.dshs.tanf.income
+    year = period.this_year
+    age = person("age", year)
+    is_minor = person("is_child", year)
+    full_time_student = person("is_full_time_student", year)
+    # Read is_in_k12_school unconditionally for dependency tracking, but
+    # only treat it as an independent enrollment signal when explicitly
+    # supplied or reformed (so its age 5-17 default does not override an
+    # explicit is_full_time_student=False non-enrollment input).
+    k12_school = person("is_in_k12_school", year)
+    explicit_k12 = where(
+        has_input_for_period(person.simulation, "is_in_k12_school", year)
+        | reform_changed_variable(
+            person.simulation.tax_benefit_system, "is_in_k12_school", year
+        ),
+        k12_school,
+        False,
+    )
+    # DSHS EA-Z Manual (Income - Special Types, item 3; Jan 2018 rev #990):
+    # exclude earnings of any enrolled dependent child through age 17
+    # regardless of full/part-time status or weekly hours worked.
+    enrolled_minor = is_minor & (
+        full_time_student
+        | explicit_k12
+        | person("is_in_k12_nonpublic_school", year)
+        | person("is_in_secondary_school", year)
+        | person("is_part_time_college_student", year)
+        | person("technical_institution_student", year)
+    )
+    # WAC 388-450-0070(2)(a) & WAC 388-404-0005(1)(b): full-time secondary
+    # dependent students under age 19 also qualify for TANF child disregard.
+    secondary_student_under_max_age = (
+        (age < p.student_secondary_max_age)
+        & person("is_in_secondary_school", year)
+        & full_time_student
+    )
+    return (enrolled_minor | secondary_student_under_max_age) & ~_is_unit_caretaker(
+        person, period
+    )
+
+
 def _another_error_is_left(person, period, parameters):
     """Whether the student's wages make up for an error that is still there.
 
@@ -140,42 +188,6 @@ class wa_tanf_student_earnings_exempt(Variable):
     defined_for = StateCode.WA
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.wa.dshs.tanf.income
-        year = period.this_year
-        age = person("age", year)
-        is_minor = person("is_child", year)
-        full_time_student = person("is_full_time_student", year)
-        # Read is_in_k12_school unconditionally for dependency tracking, but
-        # only treat it as an independent enrollment signal when explicitly
-        # supplied or reformed (so its age 5-17 default does not override an
-        # explicit is_full_time_student=False non-enrollment input).
-        k12_school = person("is_in_k12_school", year)
-        explicit_k12 = where(
-            has_input_for_period(person.simulation, "is_in_k12_school", year)
-            | reform_changed_variable(
-                person.simulation.tax_benefit_system, "is_in_k12_school", year
-            ),
-            k12_school,
-            False,
-        )
-        # DSHS EA-Z Manual (Income - Special Types, item 3; Jan 2018 rev #990):
-        # exclude earnings of any enrolled dependent child through age 17
-        # regardless of full/part-time status or weekly hours worked.
-        enrolled_minor = is_minor & (
-            full_time_student
-            | explicit_k12
-            | person("is_in_k12_nonpublic_school", year)
-            | person("is_in_secondary_school", year)
-            | person("is_part_time_college_student", year)
-            | person("technical_institution_student", year)
-        )
-        # WAC 388-450-0070(2)(a) & WAC 388-404-0005(1)(b): full-time secondary
-        # dependent students under age 19 also qualify for TANF child disregard.
-        secondary_student_under_max_age = (
-            (age < p.student_secondary_max_age)
-            & person("is_in_secondary_school", year)
-            & full_time_student
-        )
         # WAC 388-408-0015(1)(a): a student of 19 or 20 who can get SFA is in one
         # unit with a younger sibling who gets TANF. WAC 388-450-0070(2)(a)
         # leaves the wages of both out of cash assistance. The wages of a parent
@@ -191,6 +203,6 @@ class wa_tanf_student_earnings_exempt(Variable):
                 & ~_support_next_to_ssi_is_open(person, period, parameters)
                 & ~_another_error_is_left(person, period, parameters)
             )
-        return (
-            enrolled_minor | secondary_student_under_max_age | older_student
-        ) & ~_is_unit_caretaker(person, period)
+        return get_wa_pupil_wages_left_out(person, period, parameters) | (
+            older_student & ~_is_unit_caretaker(person, period)
+        )

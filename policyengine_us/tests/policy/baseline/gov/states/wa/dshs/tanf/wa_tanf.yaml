@@ -1722,3 +1722,110 @@
     # $1,072. The loss of $800 makes up for that: $706 - ($1,072 - $500) / 2 = $420.
     # Without a loss, a known limit is left: $706 - ($1,872 - $500) / 2 = $20.
     wa_tanf: [420, 20]
+
+- name: A business loss next to a student of 18 without an entry for full-time school
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_with_equal_loss {<<: *citizen_parent, child_support_expense: {2026: 0}, employment_income_before_lsr: {2026: 12_000}, self_employment_income_before_lsr: {2026: -12_000}}
+      student: *student_of_18
+      child_1: *child
+      parent_2: *parent_with_equal_loss
+      out_of_school: {<<: *student_of_18, is_in_secondary_school: {2026: false}}
+      child_2: *child
+      parent_without_loss: &parent_with_1000 {<<: *citizen_parent, child_support_expense: {2026: 0}, employment_income_before_lsr: {2026: 12_000}}
+      student_3: *student_of_18
+      child_3: *child
+    spm_units:
+      in_school: {members: [parent_1, student, child_1]}
+      left_school: {members: [parent_2, out_of_school, child_2]}
+      without_loss: {members: [parent_without_loss, student_3, child_3]}
+    households:
+      in_school: {members: [parent_1, student, child_1], state_code: {2026: WA}}
+      left_school: {members: [parent_2, out_of_school, child_2], state_code: {2026: WA}}
+      without_loss: {members: [parent_without_loss, student_3, child_3], state_code: {2026: WA}}
+  output:
+    # By law full-time school leaves out the student's $1,000 (WAC 388-450-0070(2)(a)),
+    # and the grant is $706 - ($1,000 - $500) / 2 = $456. Part time or out of school
+    # the student isn't in the unit, and it is $570 - $250 = $320. The model counts
+    # these wages until is_full_time_student is entered. The parent's loss of $1,000
+    # makes up for that: $706 - ($1,000 - $500) / 2 = $456. Without a loss, a known
+    # limit is left: ($2,000 - $500) / 2 is above $706.
+    wa_tanf: [456, 456, 0]
+
+- name: A business loss doesn't count next to a full-time student of 18
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent_with_equal_loss
+      student_1: &full_time_student_of_18 {<<: *student_of_18, is_full_time_student: {2026: true}}
+      child_1: *child
+      parent_2: *parent_with_1000
+      student_2: *full_time_student_of_18
+      child_2: *child
+    spm_units:
+      with_loss: {members: [parent_1, student_1, child_1]}
+      without_loss: {members: [parent_2, student_2, child_2]}
+    households:
+      with_loss: {members: [parent_1, student_1, child_1], state_code: {2026: WA}}
+      without_loss: {members: [parent_2, student_2, child_2], state_code: {2026: WA}}
+  output:
+    # The student's $1,000 stays out, and the loss offsets nothing (WAC
+    # 388-450-0085(4)): $706 - ($1,000 - $500) / 2 = $456 with and without the loss.
+    wa_tanf: [456, 456]
+
+- name: A business loss next to a daughter of 18 in full-time school with a baby
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent_with_equal_loss
+      daughter_1: &mother_of_18 {<<: *full_time_student_of_18, own_children_in_household: {2026: 1}}
+      baby_1: &baby {<<: *child, age: {2026: 0}}
+      parent_2: *parent_with_1000
+      daughter_2: *mother_of_18
+      baby_2: *baby
+    spm_units:
+      with_loss: {members: [parent_1, daughter_1, baby_1]}
+      without_loss: {members: [parent_2, daughter_2, baby_2]}
+    households:
+      with_loss: {members: [parent_1, daughter_1, baby_1], state_code: {2026: WA}}
+      without_loss: {members: [parent_2, daughter_2, baby_2], state_code: {2026: WA}}
+  output:
+    # The model counts the $1,000 of a daughter who has a child, though a student's
+    # wages stay out (WAC 388-450-0070(2)(a)). With all three in one unit $456 is
+    # right. The loss makes up for the wages: $706 - ($1,000 - $500) / 2 = $456.
+    # Without a loss, a known limit is left: ($2,000 - $500) / 2 is above $706.
+    wa_tanf: [456, 0]
+
+- name: A business loss next to a working child of 16 without an entry for school
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_with_600_loss {<<: *citizen_parent, child_support_expense: {2026: 0}, employment_income_before_lsr: {2026: 12_000}, self_employment_income_before_lsr: {2026: -7_200}}
+      no_entry: &child_of_16 {<<: *child, age: {2026: 16}, employment_income_before_lsr: {2026: 12_000}}
+      child_1: &child_in_school {<<: *child, is_full_time_student: {2026: true}}
+      parent_2: *parent_with_600_loss
+      in_school: {<<: *child_of_16, is_in_secondary_school: {2026: true}}
+      child_2: *child_in_school
+      parent_without_loss: *parent_with_1000
+      no_entry_3: *child_of_16
+      child_3: *child_in_school
+    spm_units:
+      no_entry: {members: [parent_1, no_entry, child_1]}
+      in_school: {members: [parent_2, in_school, child_2]}
+      without_loss: {members: [parent_without_loss, no_entry_3, child_3]}
+    households:
+      no_entry: {members: [parent_1, no_entry, child_1], state_code: {2026: WA}}
+      in_school: {members: [parent_2, in_school, child_2], state_code: {2026: WA}}
+      without_loss: {members: [parent_without_loss, no_entry_3, child_3], state_code: {2026: WA}}
+  output:
+    # is_full_time_student is entered for the child of 8, so it is false for a child
+    # of 16 without an entry, and the $1,000 count. The loss stays beside them:
+    # $706 - ($400 + $1,000 - $500) / 2 = $256. Once school is entered, wages and loss
+    # both stay out: $706 - ($1,000 - $500) / 2 = $456. Without a loss, the wages of
+    # both count until then, and ($2,000 - $500) / 2 is above $706.
+    wa_tanf: [256, 456, 0]
