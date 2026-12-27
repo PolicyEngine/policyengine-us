@@ -5,8 +5,7 @@ description: Wyoming applies these modeled entitlement fractions by household in
 # A ratio between printed rows takes the earlier row (.205 takes the
 # "0 - .20" fraction), as if truncated to two decimals; the matrix gives no
 # rounding instruction.
-# The formula compares equivalent income ceilings at the precision of stored
-# monetary inputs.
+# The formula compares whole cents, rounding each row start up to a cent.
 brackets:
   - threshold:
       2025-10-01: -.inf
@@ -80,6 +79,8 @@ metadata:
   period: year
   label: Wyoming LIEAP entitlement fraction
   reference:
+    - title: FY2027 Benefit Matrix, Table 1 on all six fuel worksheets, same fractions as FY2026
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=1
     - title: FY2026 Benefit Matrix, visible Table 1 on all fuel worksheets
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WY_BenefitMatrix_2026.xlsx
     - title: 049-1 Wyo. Code R. § 1-10(c)
