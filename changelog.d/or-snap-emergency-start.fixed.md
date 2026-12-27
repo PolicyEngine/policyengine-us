@@ -1,0 +1,1 @@
+Participating Oregon SNAP households below the maximum monthly allotment now receive $0 in SNAP emergency allotments for March 2020 instead of a supplement up to the maximum allotment, with emergency allotments starting in April 2020.
