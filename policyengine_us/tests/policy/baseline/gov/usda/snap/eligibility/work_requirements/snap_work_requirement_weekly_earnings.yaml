@@ -178,3 +178,29 @@
   output:
     # (2,047.84 + 3,607.16) / 26 = 217.50
     is_snap_work_registration_exempt_employed: true
+
+- name: Case 18, farm profit counts in years before SNAP benefits are modeled.
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    farm_operations_income: 12_000
+  output:
+    snap_work_requirement_weekly_earnings: 230.77
+
+- name: Case 19, an open farm loss holds back the profit in an early year too.
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        farm_operations_income: 12_000
+      person2:
+        age: 44
+        farm_operations_income: -3_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+  output:
+    snap_work_requirement_weekly_earnings: [0, 0]

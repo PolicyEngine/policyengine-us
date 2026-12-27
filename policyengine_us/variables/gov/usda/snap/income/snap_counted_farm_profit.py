@@ -42,10 +42,15 @@ class snap_counted_farm_profit(Variable):
     unit = USD
 
     def formula(person, period, parameters):
+        income = person("snap_farm_operations_income", period)
+        profit = max_(income, 0)
+        # Ask about losses only where a household has a profit too. Weekly earnings are
+        # calculated for years before the model's college student rules start.
+        profit_in_household = person.spm_unit.any(profit > 0)
+        if not np.any(profit_in_household & (income < 0)):
+            return profit
         status = person("snap_farm_loss_status", period)
         open_loss = (snap_farm_loss(person, period) > 0) & (
             status == status.possible_values.NOT_ENTERED
         )
-        household_has_open_loss = person.spm_unit.any(open_loss)
-        profit = max_(person("snap_farm_operations_income", period), 0)
-        return profit * ~household_has_open_loss
+        return profit * ~person.spm_unit.any(open_loss)

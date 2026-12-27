@@ -1,6 +1,8 @@
 description: The Department of Agriculture excludes earned income of a household member who is an elementary or secondary school student and younger than this age, under the Supplemental Nutrition Assistance Program.
 values:
-  2014-01-01: 17
+  # Section 807 replaced 21 with 17 and names no other date, so it took effect
+  # when the act was approved.
+  1996-08-22: 17
   
 metadata:
   unit: year
@@ -9,3 +11,5 @@ metadata:
   reference:
     - title: 7 U.S. Code § 2014 - Eligible households (d)(7)
       href: https://uscode.house.gov/us/usc/t7/s2014/#d-7
+    - title: Public Law 104-193, section 807, Earnings of Students
+      href: https://www.govinfo.gov/content/pkg/PLAW-104publ193/html/PLAW-104publ193.htm

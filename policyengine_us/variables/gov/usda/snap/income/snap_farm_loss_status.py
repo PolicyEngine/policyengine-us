@@ -18,7 +18,7 @@ class snap_farm_loss_status(Variable):
         "A farm loss qualifies when the farmer receives or expects at least $1,000 "
         "of annual gross proceeds from the farm. Survey data do not record this. The "
         "amount of the loss comes from snap_farm_operations_income. Until it is "
-        "entered for each member with a farm loss, SNAP counts none of the "
+        "entered for each member whose farm loss counts, SNAP counts none of the "
         "household's farm profit, as income or for the 30-hour work exemption. It "
         "has no effect on a person without a farm loss, or in a household without "
         "farm profit."
