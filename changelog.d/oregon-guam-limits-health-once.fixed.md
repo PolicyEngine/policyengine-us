@@ -1,0 +1,1 @@
+- Count Oregon coverage once in health totals: a person whose Oregon Health Plan coverage is already in the Medicaid amount no longer gets the Healthier Oregon amount on top.
