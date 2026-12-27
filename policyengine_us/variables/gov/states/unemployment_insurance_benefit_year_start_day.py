@@ -53,7 +53,9 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "payment that the yearly maximum cuts short is paid in full. A value "
         "set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
-        "a rule the law keys to one of those days needs its own input."
+        "a rule the law keys to one of those days needs its own input. "
+        "In Maine a balance does carry over if the inputs show what the claim "
+        "was paid before January 1 (see me_ui_benefits_already_paid)."
     )
     unit = "day"
     definition_period = YEAR

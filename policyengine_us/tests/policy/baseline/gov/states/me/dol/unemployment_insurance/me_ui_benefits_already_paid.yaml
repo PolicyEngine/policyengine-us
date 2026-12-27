@@ -1,0 +1,911 @@
+# 26 M.R.S. § 1191(4) limits "The maximum amount of benefits that may be paid to any eligible
+# individual with respect to any benefit year". A claim from last year gets only what its
+# payments before January 1 leave of that amount. The dependents' allowance is paid on top, for
+# each week with a regular payment.
+#
+# In every case the best two quarters have 8,800 each: 17,600 / 2 / 22 = 400 a week. Base-period
+# wages of 24,900 give a maximum benefit amount of 24,900 / 3 = 8,300, which is 20 weeks of 400
+# and one of 300. Wages of 26,400 give 8,800, which is 22 weeks of 400.
+#
+# April 13, 2025 is a Sunday. It is day 103 of 2025 and 263 days before January 1, 2026. The
+# first week of a claim is the unpaid waiting week, and the model charges a new one each
+# January. So one more week than was paid is entered for each year.
+# References:
+#   https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+#   https://www.legislature.maine.gov/statutes/26/title26sec1043.html
+#   https://www.legislature.maine.gov/statutes/26/title26sec1192-A.html
+
+- name: A claim with 300 dollars left pays 300, by last year's inputs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 21, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 103, 2026: -263}
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: {2025: ME, 2026: ME}
+  output:
+    # 20 paid weeks in 2025: 20 x 400 = 8,000. That leaves 8,300 - 8,000 = 300 for the last week.
+    me_ui_benefits_already_paid: 8_000
+    me_ui_paid_weeks: 1
+    me_ui: {2025: 8_000, 2026: 300}
+
+- name: A claim with 300 dollars left pays 300, by the amount entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: ME
+  output:
+    me_ui_benefits_already_paid: 8_000
+    me_ui_paid_weeks: 1
+    me_ui: 300
+
+- name: The same claim if nothing shows what was paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: ME
+  output:
+    # The model can't know that only 300 is left, so it pays a full week.
+    me_ui_benefits_already_paid: -1
+    me_ui_paid_weeks: 1
+    me_ui: 400
+
+- name: A claim with 300 dollars left and one child, by last year's inputs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 21, 2026: 2}
+        unemployment_insurance_benefit_year_start_day: {2025: 103, 2026: -263}
+      child1:
+        person_id: 2
+        age: {2025: 5, 2026: 6}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, child1]
+    households:
+      household:
+        members: [head, child1]
+        state_code: {2025: ME, 2026: ME}
+  output:
+    # 2025: 20 x (400 + 25) = 8,500, of which 8,000 is regular benefits. 2026: 300 + 25.
+    me_ui_benefits_already_paid: [8_000, 0]
+    me_ui: {2025: [8_500, 0], 2026: [325, 0]}
+
+- name: A claim with 300 dollars left and one child, by the amount entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      child1: {person_id: 2, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, child1]
+    households:
+      household:
+        members: [head, child1]
+        state_code: ME
+  output:
+    # The amount entered leaves out the 20 x 25 = 500 of allowances. 300 + 25 = 325.
+    me_ui: [325, 0]
+
+- name: The money ran out last year, by last year's inputs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 30, 2026: 6}
+        unemployment_insurance_benefit_year_start_day: {2025: 103, 2026: -263}
+      child1:
+        person_id: 2
+        age: {2025: 5, 2026: 6}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, child1]
+    households:
+      household:
+        members: [head, child1]
+        state_code: {2025: ME, 2026: ME}
+  output:
+    # 2025 has 29 weeks after the waiting week. The 21st pays the last 300, and nothing is left:
+    # 21 x 25 + 8,300 = 8,825 in 2025 and 0 in 2026.
+    me_ui_benefits_already_paid: [8_300, 0]
+    me_ui_paid_weeks: [0, 0]
+    me_ui: {2025: [8_825, 0], 2026: [0, 0]}
+
+- name: The money ran out last year, by the amount entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_300
+      child1: {person_id: 2, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, child1]
+    households:
+      household:
+        members: [head, child1]
+        state_code: ME
+  output:
+    me_ui: [0, 0]
+
+- name: An amount entered replaces the model's own
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 21, 2026: 6}
+        unemployment_insurance_benefit_year_start_day: {2025: 103, 2026: -263}
+        me_ui_benefits_already_paid_reported: 7_300
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: {2025: ME, 2026: ME}
+  output:
+    # 8,300 - 7,300 = 1,000: two weeks of 400 and one of 200. Last year's inputs alone would
+    # leave 300.
+    me_ui_benefits_already_paid: 7_300
+    me_ui_paid_weeks: 3
+    me_ui: 1_000
+
+- name: Two claims from last year with last year's inputs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 21, 2026: 2}
+        unemployment_insurance_benefit_year_start_day: {2025: 103, 2026: -263}
+      spouse:
+        person_id: 2
+        age: {2025: 37, 2026: 38}
+        is_tax_unit_spouse: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 26_400, 2026: 26_400}
+        weeks_unemployed: {2025: 11, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 285, 2026: -81}
+      child1:
+        person_id: 3
+        age: {2025: 5, 2026: 6}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: {2025: ME, 2026: ME}
+  output:
+    # The head's claim began on April 13, 2025 and has 300 left. The spouse's began on October 12,
+    # 2025, which is day 285 of 2025 and 81 days before January 1, 2026.
+    # Head: 300 + 25 = 325 for December 28 to January 3. The spouse is paid for that week and two
+    # more, in which the head isn't paid: 3 x 400 + 2 x 25 = 1,250. Together 1,575.
+    me_ui_benefits_already_paid: [8_000, 4_000, 0]
+    me_ui_paid_weeks: [1, 3, 0]
+    me_ui: [325, 1_250, 0]
+
+- name: Two claims from last year with the amounts entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: -81
+        me_ui_benefits_already_paid_reported: 4_000
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    me_ui: [325, 1_250, 0]
+
+- name: Two claims from last year if nothing shows what was paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: -81
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The last payment of the head's claim is 300, a cut of 100. The claim had 37 whole weeks
+    # before December 28, so that payment can fall in this year. Nothing shows whether it does,
+    # and the head gets 400 + 25. The spouse's 2 x 25 = 50 for the weeks in which the head isn't
+    # paid are under twice the cut, so they don't pass: 3 x 400. Together 1,625. By law it's
+    # 1,575 if the head's 300 falls in this year, and 1,675 if it doesn't.
+    me_ui_benefits_already_paid: [-1, -1, 0]
+    me_ui: [425, 1_200, 0]
+
+- name: Two claims from last year that can't run out this year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -81
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: -81
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # Both claims began on October 12, 2025. At most 10 weeks were paid before December 28, so
+    # this year's one and three weeks stay below the 20 and 22 full weeks. Whatever was paid,
+    # the head gets 400 + 25 and the spouse 3 x 400 + 2 x 25.
+    me_ui_benefits_already_paid: [-1, -1, 0]
+    me_ui: [425, 1_250, 0]
+
+- name: The allowance passes if it's twice what the last payment can be cut
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -81
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The same head, and a spouse with 9 paid weeks. The 8 x 25 = 200 for the weeks in which the
+    # head isn't paid are twice the cut of 100, so they pass: 9 x 400 + 200 = 3,800. If the
+    # head's 300 falls in this year, the couple gets 100 too much. Without the 200 it would get
+    # 100 too little then, and 200 too little if it doesn't.
+    me_ui: [425, 3_800, 0]
+
+- name: A claim from last year and a new one if nothing shows what was paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 4
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The head is paid for December 28 to January 3. The spouse's claim began on January 4 and is
+    # paid for January 11 to 24. The 2 x 25 = 50 are under twice the head's possible cut of 100, so
+    # they don't pass.
+    me_ui: [425, 800, 0]
+
+- name: The same couple if the head's claim runs out this year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 4
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # 8,300 - 8,000 = 300. Head 300 + 25. Spouse 2 x (400 + 25).
+    me_ui: [325, 850, 0]
+
+- name: The same couple if the head's claim doesn't run out this year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 4_000
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 4
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # 8,300 - 4,000 = 4,300 is more than the one week. Head 400 + 25. Spouse 2 x (400 + 25).
+    me_ui: [425, 850, 0]
+
+- name: A new claim with an open filing day if the head's claim runs out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_000
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 144
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The spouse's claim began on May 24, 2026. It can have been filed before or after June 1, so
+    # it keeps January's maximum of 623. The inputs show that the head's claim runs out, so the
+    # allowance passes all the same: 300 + 25 and 2 x (623 + 25).
+    me_ui: [325, 1_296, 0]
+
+- name: A new claim with an open filing day if nothing shows what was paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -263
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 144
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The couple keeps the whole result of January 1, without the allowance for the spouse.
+    me_ui: [425, 1_246, 0]
+
+- name: The spouse receives one more payment, and nothing shows what the head was paid
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 3
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3]
+        state_code: ME
+  output:
+    # The head has 33,800 / 3 = 11,267, which is 18 weeks of 623 and one of 53, a cut of 570. That
+    # last payment can fall in this year, and nothing shows whether it does. The allowance of 75
+    # for the spouse's second week is under twice the cut, so it doesn't pass: 2 x 649 = 1,298.
+    me_ui_paid_weeks: [1, 2, 0, 0, 0]
+    me_ui: [698, 1_298, 0, 0, 0]
+
+- name: One shared child, and nothing shows what the head was paid
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 3
+      child1: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # As in the case before, the 25 for the second week don't pass: 2 x 649 = 1,298.
+    me_ui_paid_weeks: [1, 2, 0]
+    me_ui: [648, 1_298, 0]
+
+- name: Partial payments of the spouse, and nothing shows what the head was paid
+  period: 2027
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 2530
+        me_ui_second_high_quarter_wages: 2530
+        me_ui_base_period_wages: 7590
+        weeks_unemployed: 3
+        me_ui_gross_weekly_earnings: 128.25
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 7, is_tax_unit_dependent: true}
+      child3: {age: 8, is_tax_unit_dependent: true}
+      child4: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2, child3, child4]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4]
+        state_code: ME
+  output:
+    # As in the two cases before, the 87 for the second week don't pass: 2 x 114 = 228.
+    me_ui_paid_weeks: [1, 2, 0, 0, 0, 0]
+    me_ui: [723, 228, 0, 0, 0, 0]
+
+- name: A spouse's claim from February 2025, and nothing shows what it was paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        employment_income: 51614
+        me_ui_high_quarter_wages: 3368
+        me_ui_second_high_quarter_wages: 3097
+        me_ui_base_period_wages: 7855
+        weeks_unemployed: 14
+      spouse:
+        person_id: 2
+        age: 41
+        is_tax_unit_spouse: true
+        employment_income: 35051
+        me_ui_high_quarter_wages: 15083
+        me_ui_second_high_quarter_wages: 15083
+        me_ui_base_period_wages: 45249
+        weeks_unemployed: 24
+        unemployment_insurance_benefit_year_start_day: -319
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5192
+      child1:
+        person_id: 3
+        age: 17
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # 45,249 / 3 = 15,083 is 25 weeks of 595 and one of 208, a cut of 387 that can fall in this
+    # year. The allowance of 10 x 25 = 250 for the weeks in which the head isn't paid is under twice
+    # that, so it doesn't pass: 23 x 595 = 13,685.
+    me_ui_weekly_benefit_amount: [146, 595, 108]
+    me_ui: [2_223, 13_685, 0]
+
+- name: The head's money ran out last year and the spouse has a new claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 24_900
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -263
+        me_ui_benefits_already_paid_reported: 8_300
+      spouse:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 26_400
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: 4
+      child1: {person_id: 3, age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # The head isn't paid, so the spouse gets the allowance: 3 x (400 + 25) = 1,275.
+    me_ui_dependent_allowance: [0, 25, 0]
+    me_ui: [0, 1_275, 0]
+
+- name: Which claims have a known amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 0, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 0, 2026: 4}
+      person2:
+        person_id: 2
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 0, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 0, 2026: -11}
+      person3:
+        person_id: 3
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 0, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 0, 2026: -18}
+      person4:
+        person_id: 4
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 21, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 103, 2026: -263}
+      person5:
+        person_id: 5
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 21, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 0, 2026: -263}
+      person6:
+        person_id: 6
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 21, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: -100, 2026: -263}
+      person7:
+        person_id: 7
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 0, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 103, 2026: -263}
+      person8:
+        person_id: 8
+        age: {2025: 39, 2026: 40}
+        is_tax_unit_head: {2025: true, 2026: true}
+        me_ui_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_second_high_quarter_wages: {2025: 8_800, 2026: 8_800}
+        me_ui_base_period_wages: {2025: 24_900, 2026: 24_900}
+        weeks_unemployed: {2025: 0, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 0, 2026: 4}
+        me_ui_benefits_already_paid_reported: 5_000
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+      tax_unit4: {members: [person4]}
+      tax_unit5: {members: [person5]}
+      tax_unit6: {members: [person6]}
+      tax_unit7: {members: [person7]}
+      tax_unit8: {members: [person8]}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: {2025: ME, 2026: ME}
+  output:
+    # person1 claims from this year. person2's claim began on December 21, 2025, so its one whole
+    # week was the waiting week. person3's began a week earlier and can have been paid once.
+    # person4 has last year's inputs for the claim: 20 x 400. person5's start day for last year
+    # is blank, and person6's belongs to an older claim, so neither shows what was paid. person7
+    # had no week out of work last year, which can be a blank. An amount entered for a claim from
+    # this year has no effect (person8).
+    me_ui_benefits_already_paid: [0, 0, -1, 8_000, -1, -1, -1, 0]

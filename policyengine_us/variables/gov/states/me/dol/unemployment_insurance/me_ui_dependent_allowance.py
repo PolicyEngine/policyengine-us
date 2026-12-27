@@ -4,6 +4,9 @@ from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     filers,
     parent_id_links,
 )
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_benefits_already_paid import (
+    benefits_left,
+)
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
     claim_rate,
 )
@@ -89,7 +92,8 @@ def claims_benefits(person, period, parameters):
     """Whether each person is paid for at least one week.
 
     A parent claims benefits when monetarily eligible, unemployed past the
-    waiting week, and earning less than the WBA plus the excess earnings cap.
+    waiting week, and earning less than the WBA plus the excess earnings cap,
+    with a balance left on the claim.
     The test reads inputs, not me_ui_weekly_payable, which depends on the
     allowance.
     """
@@ -102,6 +106,7 @@ def claims_benefits(person, period, parameters):
         eligible
         & (weeks > p.waiting_weeks)
         & (earnings < wba + p.partial.excess_earnings_cap)
+        & (benefits_left(person, period) > 0)
     )
 
 

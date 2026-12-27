@@ -113,6 +113,8 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # EAEDC uses verified equity balances and approved facility rates.
     "ma_eaedc_reported_non_home_equity",
     "ma_eaedc_rest_home_daily_rate",
+    # What Maine paid on an unemployment claim before January 1 is a fact.
+    "me_ui_benefits_already_paid_reported",
     # Mississippi TANF compares a reported equity balance with a fixed limit.
     "ms_tanf_reported_real_estate_equity",
     # 42 U.S.C. § 1396r-5(c)(1)(A): the institutionalization resource snapshot

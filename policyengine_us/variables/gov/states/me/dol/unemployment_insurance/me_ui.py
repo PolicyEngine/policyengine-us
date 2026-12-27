@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    filers,
     weeks_without_other_filer,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_benefits_already_paid import (
+    benefits_left,
+    possible_cut,
+    runs_out_as_shown,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
     allowance_passes_to_spouse,
@@ -24,10 +30,18 @@ class me_ui(Variable):
     The head claims shared children first. The spouse claims them in paid
     weeks in which the head isn't paid. The model works those weeks out from
     both filers' unemployment_insurance_benefit_year_start_day. If either is
-    blank, it takes both claims to start together. If the filing day of either
-    claim keeps the result of January 1 (me_ui_weekly_benefit_amount), nothing
-    passes to the spouse. Nothing passes either for a claim under the terms
-    before October 18, 2021 (me_ui_dependent_allowance).
+    blank, it takes both claims to start together. Nothing passes to the spouse
+    in these cases:
+    - The filing day of either claim keeps the result of January 1
+      (me_ui_weekly_benefit_amount), and the inputs don't show that a claim from
+      last year runs out of money this year.
+    - The claim is under the terms before October 18, 2021
+      (me_ui_dependent_allowance).
+    - Nothing shows what a claim from last year was paid before January 1, its
+      last payment can fall in this year, and the allowance is under twice the
+      amount by which that payment can be cut. The model pays a full last week,
+      so the allowance could take the couple further from the law. To settle it,
+      enter what the claim was paid (me_ui_benefits_already_paid).
 
     Later benefit years. "[A]n individual may not receive benefits in a
     benefit year unless, subsequent to the beginning of the next preceding
@@ -160,9 +174,15 @@ class me_ui(Variable):
       me_ui_gross_weekly_earnings, which grows with incomes when carried over,
       so enter it even if it has not changed. The result still will not match a
       continuing claim: in each calendar year the model charges a new waiting
-      week and gives a new maximum benefit, whatever the claim has already
-      used, and it applies the new year's base-period minimums and, without a
+      week, and it applies the new year's base-period minimums and, without a
       start day, its maximum weekly benefit amount.
+    - The maximum benefit amount is for the whole benefit year (§ 1191(4)). A
+      claim with a negative start day gets what its payments before January 1
+      leave of it. Enter their regular part in
+      me_ui_benefits_already_paid_reported, or last year's inputs for the same
+      claim, with its start day (me_ui_benefits_already_paid). If neither shows
+      the payments, the model gives a new maximum benefit, whatever the claim
+      has already used.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
@@ -262,22 +282,32 @@ class me_ui(Variable):
         payable = person("me_ui_weekly_payable", period)
         regular = person("me_ui_weekly_regular_payable", period)
         dependents_paid = payable - regular
-        mba = person("me_ui_maximum_benefit_amount", period)
+        # § 1191(4): the maximum is for the whole benefit year, so what the claim was
+        # paid before this year comes off it.
+        left = benefits_left(person, period)
         paid_weeks = person("me_ui_paid_weeks", period)
         spouse = person("is_tax_unit_spouse", period)
+        filer = filers(person, period)
         _, keeps_january = claim_rate(person, period, parameters)
+        shows_an_end = person.tax_unit.any(filer & runs_out_as_shown(person, period))
         later_weeks = where(
             spouse
             & allowance_passes_to_spouse(person, period, parameters)
-            & ~keeps_january,
+            & (~keeps_january | shows_an_end),
             weeks_without_other_filer(person, period, paid_weeks, p.waiting_weeks),
             0,
         )
         # Round the spouse's reduced benefit together with the allowance.
         allowance = child_allowance(person, period, parameters)
         later_payable = weekly_with_allowance(person, period, p.partial, allowance)
+        later_allowance = (later_payable - payable) * later_weeks
+        # Nothing shows whether these cuts fall in this year. If the allowance is at
+        # least twice their sum, the couple isn't further from the law with it than
+        # without it, either way.
+        cuts = where(filer, possible_cut(person, period, parameters), 0)
+        passes = later_allowance >= 2 * person.tax_unit.sum(cuts)
         return (
-            min_(regular * paid_weeks, mba)
+            min_(regular * paid_weeks, left)
             + dependents_paid * paid_weeks
-            + (later_payable - payable) * later_weeks
+            + where(passes, later_allowance, 0)
         )
