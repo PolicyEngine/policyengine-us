@@ -1128,3 +1128,106 @@
     military_retirement_pay_survivors: 10_000
   output:
     mt_military_retirement_exemption: 0
+
+- name: A retiree who enters no dates has the five years from 2024 through 2028
+  period: 2028
+  input:
+    state_name: {2023: MT, 2024: MT, 2028: MT, 2029: MT}
+    military_retirement_pay: {2023: 30_000, 2024: 30_000, 2028: 30_000, 2029: 30_000}
+    employment_income: {2023: 50_000, 2024: 50_000, 2028: 50_000, 2029: 50_000}
+  output:
+    # Form WMRE instructions, Exemption: for residents before July 1, 2023,
+    # "The last year these taxpayers can claim the exemption will be tax year
+    # 2028." min(0.5 * 30,000, 50,000) = 15,000 in each of the five years.
+    mt_military_retirement_exemption: {2023: 0, 2024: 15_000, 2028: 15_000, 2029: 0}
+
+- name: A survivor who enters no dates has the same five years
+  period: 2028
+  input:
+    state_name: {2024: MT, 2028: MT, 2029: MT}
+    military_retirement_pay_survivors: {2024: 10_000, 2028: 10_000, 2029: 10_000}
+  output:
+    # 0.5 * 10,000, with no wage limit.
+    mt_military_retirement_exemption: {2024: 5_000, 2028: 5_000, 2029: 0}
+
+- name: Only the date of a move after June 2023 gives five years from the move
+  period: 2030
+  input:
+    state_name: {2025: MT, 2026: MT, 2030: MT, 2031: MT}
+    military_retirement_pay: {2025: 30_000, 2026: 30_000, 2030: 30_000, 2031: 30_000}
+    employment_income: {2025: 50_000, 2026: 50_000, 2030: 50_000, 2031: 50_000}
+    mt_military_retirement_exemption_residency_date: "2026-05-01"
+  output:
+    # MCA 15-30-2120(9)(a)(i) and (b): 2026 is the first year, 2030 the fifth.
+    mt_military_retirement_exemption: {2025: 0, 2026: 15_000, 2030: 15_000, 2031: 0}
+
+- name: Entries stored at their defaults equal entries left out in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree: {age: 45, military_retirement_pay: 40_000, employment_income: 60_000}
+      retiree_defaults:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+        military_retirement_pay_survivors: 0
+        mt_military_retirement_exemption_residency_date: "0001-01-01"
+        mt_military_retirement_start_date: "0001-01-01"
+        mt_military_survivor_benefits_start_date: "0001-01-01"
+        mt_military_retirement_exemption_nonresident_year: 0
+      survivor: {age: 45, military_retirement_pay_survivors: 40_000}
+      survivor_defaults:
+        age: 45
+        military_retirement_pay_survivors: 40_000
+        military_retirement_pay: 0
+        mt_military_retirement_exemption_residency_date: "0001-01-01"
+        mt_military_retirement_start_date: "0001-01-01"
+        mt_military_survivor_benefits_start_date: "0001-01-01"
+        mt_military_retirement_exemption_nonresident_year: 0
+      no_earnings: {age: 45, military_retirement_pay: 40_000}
+    tax_units:
+      a: {members: [retiree]}
+      b: {members: [retiree_defaults]}
+      c: {members: [survivor]}
+      d: {members: [survivor_defaults]}
+      e: {members: [no_earnings]}
+    households:
+      a: {members: [retiree], state_name: MT}
+      b: {members: [retiree_defaults], state_name: MT}
+      c: {members: [survivor], state_name: MT}
+      d: {members: [survivor_defaults], state_name: MT}
+      e: {members: [no_earnings], state_name: MT}
+  output:
+    # Retiree: min(0.5 * 40,000, 60,000) = 20,000. Survivor: 0.5 * 40,000.
+    # A retiree without earnings: min(20,000, 0) = 0.
+    mt_military_retirement_exemption: [20_000, 20_000, 20_000, 20_000, 0]
+    # The 2025 standard deduction is 15,750. Montana taxes the first 21,100
+    # at 4.7% and the rest at 5.9%.
+    # Retiree: 100,000 - 15,750 - 20,000 = 64,250.
+    # 21,100 * 0.047 + 43,150 * 0.059 = 991.70 + 2,545.85 = 3,537.55.
+    # Survivor: (40,000 - 15,750 - 20,000) * 0.047 = 199.75.
+    # Without earnings: 40,000 - 15,750 = 24,250.
+    # 21,100 * 0.047 + 3,150 * 0.059 = 991.70 + 185.85 = 1,177.55.
+    mt_income_tax: [3_537.55, 3_537.55, 199.75, 199.75, 1_177.55]
+
+- name: The same retiree and survivor in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree: {age: 45, military_retirement_pay: 40_000, employment_income: 60_000}
+      survivor: {age: 45, military_retirement_pay_survivors: 40_000}
+    tax_units:
+      a: {members: [retiree]}
+      b: {members: [survivor]}
+    households:
+      a: {members: [retiree], state_name: MT}
+      b: {members: [survivor], state_name: MT}
+  output:
+    # The 2026 standard deduction is 16,100. Montana taxes the first 47,500
+    # at 4.7% and the rest at 5.65%.
+    # Retiree: 100,000 - 16,100 - 20,000 = 63,900.
+    # 47,500 * 0.047 + 16,400 * 0.0565 = 2,232.50 + 926.60 = 3,159.10.
+    # Survivor: (40,000 - 16,100 - 20,000) * 0.047 = 183.30.
+    mt_income_tax: [3_159.10, 183.30]
