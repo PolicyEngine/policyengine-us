@@ -292,7 +292,7 @@
   output:
     is_fl_sr_income_eligible: true
 
-- name: Case 13, an eight-person family qualifies at exactly 55% of SMI.
+- name: Case 13, an eight-person family qualifies through the last whole cent of 55% of SMI.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -333,12 +333,12 @@
     axes:
       - - name: employment_income
           period: "2026"
-          min: 78_223.817
-          max: 78_225.817
+          min: 78_224.80
+          max: 78_224.82
           count: 3
   output:
     # The annual entry limit is 103_063 * (1.32 + 2 * 0.03) * 0.55 = 78_224.817.
-    # The exact monthly limit is 78_224.817 / 12 = 6_518.73475.
+    # 78_224.80 and 78_224.81 do not exceed it, and 78_224.82 does.
     is_fl_sr_income_eligible: [true, true, false]
     is_fl_sr_eligible: [true, true, false]
     # The copay is waived at these incomes (55_720 * 1.5 / 12 = 6_965).
@@ -392,7 +392,7 @@
     # 103_063 * 0.68 * 0.85 = 59_570.414 annually.
     is_fl_sr_income_eligible: true
 
-- name: A ten-person applicant at or just above the exact 55% SMI limit
+- name: A ten-person applicant on each side of the exact 55% SMI limit
   period: 2026-01
   input:
     people:
@@ -413,12 +413,12 @@
     axes:
       - - name: employment_income
           period: "2026"
-          min: 81_625.896
-          max: 81_625.92
+          min: 81_625.89
+          max: 81_625.90
           count: 2
   output:
-    # 103_063 * (1.32 + 4 * 0.03) * 0.55 / 12 = 6_802.158.
-    # 81_625.92 / 12 = 6_802.16, above the limit.
+    # 103_063 * (1.32 + 4 * 0.03) * 0.55 = 81_625.896.
+    # 81_625.89 does not exceed it, and 81_625.90 does.
     is_fl_sr_income_eligible: [true, false]
 
 - name: Entry at the four-person annual limit across two sources
@@ -485,8 +485,9 @@
     households:
       home: {members: *four, state_code: FL}
   output:
-    # (46_694.90 + 10_000.06) / 12 = 4_724.58 > 103_063 * 0.5501 / 12.
-    # 4_724.58 * 0.06 = 283.4748.
+    # 46_694.90 + 10_000.06 = 56_694.96. The 6% rows for four people start at
+    # 56_686, a dollar above 103_063 * 0.55 = 56_685 (to the nearest dollar).
+    # 56_694.96 / 12 * 0.06 = 283.4748.
     fl_sr_copay: 283.47
 
 - name: Monthly entry limit for seven people within one cent
@@ -521,7 +522,7 @@
     # 103_063 * 0.84 * 0.85 / 12 = 6_132.2485, inclusive.
     is_fl_sr_income_eligible: [true, true, false]
 
-- name: Full-time copay one cent below, at and above the modeled bracket
+- name: Full-time copay for a monthly income on each side of the 55% SMI row
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -537,13 +538,187 @@
     axes:
       - - name: fl_sr_countable_income
           period: "2026-01"
-          min: 4_950.89
-          max: 4_950.91
+          min: 4_950.07
+          max: 4_950.09
           count: 3
   output:
-    # 9_000 * 0.5501 = 4_950.90. Below it, 4_950.89 * 4% = 198.0356.
-    # At and above it, 4_950.90 and 4_950.91 * 6% = 297.054 and 297.0546.
-    fl_sr_copay: [198.0356, 297.054, 297.0546]
+    # The annual SMI is 9_000 * 12 = 108_000, so the 55% row ends at 59_400
+    # and the 6% rows start at 59_401. 4_950.07 * 12 = 59_400.84 and
+    # 4_950.08 * 12 = 59_400.96 pay 4%. 4_950.09 * 12 = 59_401.08 pays 6%.
+    fl_sr_copay: [198.0028, 198.0032, 297.0054]
+
+- name: Seven applicants on each side of the exact 55% SMI limit
+  period: 2026-01
+  input:
+    <<: *seven_applicant
+    spm_units:
+      family: {members: *seven}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 76_524.26
+          max: 76_524.28
+          count: 3
+  output:
+    # 103_063 * 1.35 * 0.55 = 76_524.2775, so 76_524.28 exceeds the limit.
+    is_fl_sr_income_eligible: [true, true, false]
+
+- name: Two enrolled earners in a family of seven on each side of the 85% SMI limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 28_932.27}
+      a: {age: 36, employment_income: 89_332.52}
+      b: {age: 4}
+      c: {age: 8}
+      d: {age: 8}
+      e: {age: 8}
+      f: {age: 8}
+      parent2: {age: 35, employment_income: 28_932.27}
+      a2: {age: 36, employment_income: 89_332.53}
+      b2: {age: 4}
+      c2: {age: 8}
+      d2: {age: 8}
+      e2: {age: 8}
+      f2: {age: 8}
+    spm_units:
+      at_limit: {members: *seven, fl_sr_enrolled: true}
+      above_limit: {members: &other_seven [parent2, a2, b2, c2, d2, e2, f2], fl_sr_enrolled: true}
+    households:
+      home1: {members: *seven, state_code: FL}
+      home2: {members: *other_seven, state_code: FL}
+  output:
+    # 28_932.27 + 89_332.52 = 118_264.79 < 103_063 * 1.35 * 0.85 = 118_264.7925.
+    # A cent more, 118_264.80, exceeds it.
+    is_fl_sr_income_eligible: [true, false]
+
+- name: Two earners applying in a family of four on each side of the 55% SMI limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 43_888.42}
+      partner: {age: 34, farm_income: 12_796.23}
+      child: {age: 4}
+      sibling: {age: 8}
+      parent2: {age: 35, employment_income: 43_888.42}
+      partner2: {age: 34, farm_income: 12_796.24}
+      child2: {age: 4}
+      sibling2: {age: 8}
+    spm_units:
+      at_limit: {members: &couple [parent, partner, child, sibling]}
+      above_limit: {members: &other_couple [parent2, partner2, child2, sibling2]}
+    households:
+      home1: {members: *couple, state_code: FL}
+      home2: {members: *other_couple, state_code: FL}
+  output:
+    # 43_888.42 + 12_796.23 = 56_684.65 = 103_063 * 0.55. A cent more exceeds it.
+    is_fl_sr_income_eligible: [true, false]
+
+- name: Two enrolled earners in a family of three on each side of the 85% SMI limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 24_390.45}
+      partner: {age: 34, employment_income: 49_196.53}
+      child: {age: 4}
+      parent2: {age: 35, employment_income: 24_390.45}
+      partner2: {age: 34, employment_income: 49_196.54}
+      child2: {age: 4}
+    spm_units:
+      at_limit: {members: &trio [parent, partner, child], fl_sr_enrolled: true}
+      above_limit: {members: &other_trio [parent2, partner2, child2], fl_sr_enrolled: true}
+    households:
+      home1: {members: *trio, state_code: FL}
+      home2: {members: *other_trio, state_code: FL}
+  output:
+    # 73_586.98 < 103_063 * 0.84 * 0.85 = 73_586.982 < 73_586.99.
+    is_fl_sr_income_eligible: [true, false]
+
+- name: Two applicants on each side of the 55% SMI limit from October 2026
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {"2026": 35}}
+      child: {age: {"2026": 4}}
+    spm_units:
+      family: {members: &pair [parent, child]}
+    households:
+      home: {members: *pair, state_code: {"2026": FL}}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 40_437.61
+          max: 40_437.63
+          count: 3
+  output:
+    # 108_122 * 0.68 * 0.55 = 40_437.628.
+    is_fl_sr_income_eligible: [true, true, false]
+
+- name: Four applicants qualify in August 2026 under the 2026-27 schedule
+  period: 2026-08
+  input:
+    people:
+      parent: {age: {"2026": 35}, employment_income: {"2026": 58_000}, weekly_hours_worked_before_lsr: {"2026": 40}}
+      child: {age: {"2026": 4}, immigration_status: {"2026": CITIZEN}}
+      sibling1: {age: {"2026": 8}}
+      sibling2: {age: {"2026": 9}}
+    tax_units:
+      family: {members: *four}
+    spm_units:
+      family: {members: *four}
+    households:
+      home: {members: *four, state_code: {"2026": FL}}
+  output:
+    # The limit is 103_063 * 0.55 = 56_684.65 through June and
+    # 108_122 * 0.55 = 59_467.10 from July 1, 2026.
+    is_fl_sr_income_eligible:
+      "2026-06": false
+      "2026-07": true
+      "2026-08": true
+    is_fl_sr_eligible:
+      "2026-08": true
+
+- name: Wages with monthly SSI on each side of the 55% SMI limit for three people
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 35_687.10}
+      grandparent: {age: 60, ssi: {"2026-01": 994, "2026-02": 994.01}}
+      child: {age: 4}
+    spm_units:
+      family: {members: &ssi_family [parent, grandparent, child]}
+    households:
+      home: {members: *ssi_family, state_code: FL}
+  output:
+    # 35_687.10 + 994 * 12 = 47_615.10 < 103_063 * 0.84 * 0.55 = 47_615.106.
+    # In February 994.01 * 12 brings the total to 47_615.22.
+    is_fl_sr_income_eligible:
+      "2026-01": true
+      "2026-02": false
+
+- name: Eleven enrolled people at the last whole cent of 85% of SMI
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {"2026": 35}, employment_income: {"2026": 135_098.43}}
+      a: {age: {"2026": 4}}
+      b: {age: {"2026": 8}}
+      c: {age: {"2026": 8}}
+      d: {age: {"2026": 8}}
+      e: {age: {"2026": 8}}
+      f: {age: {"2026": 8}}
+      g: {age: {"2026": 8}}
+      h: {age: {"2026": 8}}
+      i: {age: {"2026": 8}}
+      j: {age: {"2026": 8}}
+    spm_units:
+      family: {members: &eleven [parent, a, b, c, d, e, f, g, h, i, j], fl_sr_enrolled: true}
+    households:
+      home: {members: *eleven, state_code: {"2026": FL}}
+  output:
+    # 108_122 * 1.47 * 0.85 = 135_098.439. 32 bits hold 135_098.43 and
+    # 135_098.44 as the same number, 135_098.4375, which counts as the lower.
+    is_fl_sr_income_eligible: true
 
 - name: Three-person entry during and after the 2025 rule overlap
   period: 2025-10
