@@ -1,1 +1,1 @@
-Fix Texas CHIP enrollment fees to include the 151% and 186% FPL income ceilings in the lower fee tiers.
+Fix Texas CHIP enrollment fees to include the 151% and 186% FPL income ceilings, in dollars and cents, in the lower fee tiers. The fees also change in years before 2021, because the first published amounts carry back to them; those years' tiers haven't been checked.
