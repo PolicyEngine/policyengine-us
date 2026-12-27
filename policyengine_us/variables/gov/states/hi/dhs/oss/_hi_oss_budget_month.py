@@ -352,8 +352,8 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     current month's income stands in for it. ``payment`` stays where the
     entries do not settle the budget, and where the countable income of the
     month or its budget month is entered: a yearly average must not replace it.
-    A deemed amount or a deeming flag entered for the year, or for the month
-    alone, stands too, and so does a status entered for one of the two years.
+    It also stays where a deemed amount or a deeming flag is entered for either
+    year or for the month alone, or a status for one of the two years.
     """
     budget_month = period.offset(-2, "month")
 
@@ -372,6 +372,7 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
         return payment
     if any(
         entered(name, period.this_year)
+        or entered(name, budget_month.this_year)
         or (
             entered(f"{name}_monthly", period)
             and not entered(f"{name}_monthly", budget_month)

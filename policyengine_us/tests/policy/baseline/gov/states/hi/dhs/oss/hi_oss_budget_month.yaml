@@ -1579,6 +1579,59 @@
       2026-02: [623, 0]
       2026-03: [623, 0]
 
+- name: A deeming flag entered for last year only keeps January's result
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        is_ssi_spousal_deeming_applies: {2025: false}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      together_since_june:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, together_since_june]}
+    tax_units:
+      first: {members: [claimant, together_since_june]}
+    households:
+      first: {members: [claimant, together_since_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # 416.1163(f)(3) deems from the month after the couple starts living together. After June
+    # November counts both pensions: $3,486 - ($1,220 + $2,200 - $20) = $86. If they have
+    # lived together only since January, $623 is due. The flag does not tell the month.
+    hi_oss:
+      2026-01: [86, 0]
+      2026-02: [86, 0]
+      2026-03: [86, 0]
+
+- name: A deemed amount entered for last year only keeps January's result
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_unearned_income_deemed_from_ineligible_spouse: {2025: 13_200}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      together_since_june:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, together_since_june]}
+    tax_units:
+      first: {members: [claimant, together_since_june]}
+    households:
+      first: {members: [claimant, together_since_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $2,200 a month from July is $13,200 for the year. November's amount is $2,200, not a
+    # twelfth of the total: $3,486 - $3,400 = $86.
+    hi_oss:
+      2026-01: [86, 0]
+      2026-02: [86, 0]
+      2026-03: [86, 0]
+
 - name: An ineligible spouse status entered for one year keeps January's result
   period: 2026-01
   input:
