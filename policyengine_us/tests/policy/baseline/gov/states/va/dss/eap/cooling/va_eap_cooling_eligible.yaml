@@ -856,3 +856,198 @@
     # none for the balance owed. The third gets its August bill by law. It
     # stays as it was.
     va_eap_cooling: [365, 365, 0]
+
+- name: Case 25, siblings over the limit in June need an application month that passes by itself.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      may_to_july_1:
+        age: 38
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      may_to_july_2:
+        age: 41
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      may_to_july_3:
+        age: 44
+        employment_income: 38_004
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      large_bill_1:
+        age: 38
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      large_bill_2:
+        age: 41
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      large_bill_3:
+        age: 44
+        employment_income: 38_004
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      may_to_november_1:
+        age: 38
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994,
+          2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 0}
+      may_to_november_2:
+        age: 41
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      may_to_november_3:
+        age: 44
+        employment_income: 33_000
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      at_the_limit_1:
+        age: 38
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994,
+          2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      at_the_limit_2:
+        age: 41
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994,
+          2026-09: 994, 2026-10: 994, 2026-11: 0, 2026-12: 0}
+      at_the_limit_3:
+        age: 44
+        employment_income: 30_252
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      dollar_over_1:
+        age: 38
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994,
+          2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      dollar_over_2:
+        age: 41
+        meets_ssi_disability_criteria: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 991, 2026-08: 991,
+          2026-09: 991, 2026-10: 991, 2026-11: 0, 2026-12: 0}
+      dollar_over_3:
+        age: 44
+        employment_income: 30_264
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    marital_units:
+      may_to_july_1: {members: [may_to_july_1]}
+      may_to_july_2: {members: [may_to_july_2]}
+      may_to_july_3: {members: [may_to_july_3]}
+      large_bill_1: {members: [large_bill_1]}
+      large_bill_2: {members: [large_bill_2]}
+      large_bill_3: {members: [large_bill_3]}
+      may_to_november_1: {members: [may_to_november_1]}
+      may_to_november_2: {members: [may_to_november_2]}
+      may_to_november_3: {members: [may_to_november_3]}
+      at_the_limit_1: {members: [at_the_limit_1]}
+      at_the_limit_2: {members: [at_the_limit_2]}
+      at_the_limit_3: {members: [at_the_limit_3]}
+      dollar_over_1: {members: [dollar_over_1]}
+      dollar_over_2: {members: [dollar_over_2]}
+      dollar_over_3: {members: [dollar_over_3]}
+    spm_units:
+      may_to_july: {members: [may_to_july_1, may_to_july_2, may_to_july_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 160}
+      large_bill: {members: [large_bill_1, large_bill_2, large_bill_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_200}
+      may_to_november: {members: [may_to_november_1, may_to_november_2, may_to_november_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 160}
+      at_the_limit: {members: [at_the_limit_1, at_the_limit_2, at_the_limit_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_200}
+      dollar_over: {members: [dollar_over_1, dollar_over_2, dollar_over_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_200}
+    households:
+      may_to_july: {members: [may_to_july_1, may_to_july_2, may_to_july_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      large_bill: {members: [large_bill_1, large_bill_2, large_bill_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      may_to_november: {members: [may_to_november_1, may_to_november_2, may_to_november_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      at_the_limit: {members: [at_the_limit_1, at_the_limit_2, at_the_limit_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      dollar_over: {members: [dollar_over_1, dollar_over_2, dollar_over_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # Manual C.5.a.1 counts the income of the month before the application and
+    # B.6.c takes off $50 for each member who is disabled then. The limit for
+    # three is $3,415 a month. For June, July and August that gives:
+    # first and second: 3,167 + 994 - 50, 3,167 + 994 - 100, 3,167 + 1,988;
+    # third: 2,750 + 994 - 50, 2,750 + 994 - 100, 2,750 + 1,988 - 100;
+    # fourth: 2,521 + 994 - 50, 2,521 + 994 - 100 = 3,415, 2,521 + 1,988 - 100;
+    # fifth: 2,522 + 994 - 50, 2,522 + 994 - 100 = 3,416, 2,522 + 1,985 - 100.
+    # Each year's income is at or below $40,980 with two deductions, not with one.
+    va_eap_cooling: [0, 0, 0, 365, 0]
+
+- name: Case 26, a household at the yearly limit needs whole dollars a month that pass.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      dollar_more_1: {age: 62, employment_income: 9_606}
+      dollar_more_2: {age: 38, employment_income: 13_566.12}
+      dollar_more_3: {age: 36, employment_income: 18_407.88}
+      at_limit_1: {age: 35, employment_income: 13_560.12}
+      at_limit_2: {age: 34, employment_income: 27_419.88}
+      at_limit_3: {age: 5}
+      cent_more_1: {age: 35, employment_income: 13_560.12}
+      cent_more_2: {age: 34, employment_income: 27_419.89}
+      cent_more_3: {age: 5}
+      as_before_1: {age: 35, employment_income: 13_002}
+      as_before_2: {age: 34, employment_income: 27_978}
+      as_before_3: {age: 5}
+    marital_units:
+      dollar_more_1: {members: [dollar_more_1]}
+      dollar_more_2: {members: [dollar_more_2]}
+      dollar_more_3: {members: [dollar_more_3]}
+      at_limit_pair: {members: [at_limit_1, at_limit_2]}
+      at_limit_3: {members: [at_limit_3]}
+      cent_more_pair: {members: [cent_more_1, cent_more_2]}
+      cent_more_3: {members: [cent_more_3]}
+      as_before_pair: {members: [as_before_1, as_before_2]}
+      as_before_3: {members: [as_before_3]}
+    spm_units:
+      dollar_more: {members: [dollar_more_1, dollar_more_2, dollar_more_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 160}
+      at_limit: {members: [at_limit_1, at_limit_2, at_limit_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 160}
+      cent_more: {members: [cent_more_1, cent_more_2, cent_more_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 160}
+      as_before: {members: [as_before_1, as_before_2, as_before_3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 160}
+    households:
+      dollar_more: {members: [dollar_more_1, dollar_more_2, dollar_more_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      at_limit: {members: [at_limit_1, at_limit_2, at_limit_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      cent_more: {members: [cent_more_1, cent_more_2, cent_more_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      as_before: {members: [as_before_1, as_before_2, as_before_3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # Manual C.5.a rounds each member's month: 800.50 to 801, 1,130.51 to 1,131
+    # and 1,533.99 to 1,534. Less $50 that is $3,416, a dollar over the limit.
+    # The second family has 1,130 + 2,285 = $3,415. The third has the same whole
+    # dollars, but a cent too much for the year, and stays as it was. The fourth
+    # has 1,084 + 2,332 = $3,416. Its amounts have no cents and pass in June as
+    # stored, so it stays as it was, too.
+    va_eap_cooling: [0, 160, 0, 160]

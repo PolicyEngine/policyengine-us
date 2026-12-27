@@ -15,15 +15,34 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_income_eligible impo
 )
 
 
+def _passes(spm_unit, period, parameters, month, **income_basis):
+    """The income and vulnerability tests of an application in that month."""
+    person = spm_unit.members
+    receives_ssi = va_eap_ssi(person, month)
+    # Winter disability, deductions and points can change by summer.
+    disabled = va_eap_disability_test(person, month)
+    income = va_eap_income_after_deductions(
+        spm_unit, period, parameters, disabled, **income_basis
+    )
+    limit = spm_unit("va_eap_cooling_income_limit", period)
+    # Manual J.3.c: "at least one vulnerable person (a person who is age 60 or
+    # older, under age 6 or disabled)". Each of these conditions scores
+    # positive vulnerability points.
+    points = va_eap_vulnerability_score(spm_unit, period, parameters, disabled)
+    return va_eap_income_test(spm_unit, income, limit, receives_ssi) & (points > 0)
+
+
 class va_eap_cooling_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     definition_period = YEAR
     label = "Eligible for Virginia EAP cooling assistance electric bill payment"
-    documentation = "Virginia takes applications from June 15 to August 15, and a household may apply more than once. SSI in June or July counts. SSI in August alone doesn't count, because no entry gives the balance owed on the electric account. All tests must pass in the same month."
+    documentation = "Virginia takes applications from June 15 to August 15, and a household may apply more than once. A household qualifies if it passes in June with the year's income, as the amounts are stored. Any other household has to pass in June or July with the year's income, and one application month has to pass by itself: all tests must pass in the same month, with the income of the month before in whole dollars. SSI in August alone doesn't count, because no entry gives the balance owed on the electric account."
     reference = (
         # PDF page 15 (application period)
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=15",
+        # PDF page 37 (income of the month before the application)
+        "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=37",
         # PDF pages 120-122, 127-128
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=120",
         # PDF pages 11-12
@@ -37,26 +56,25 @@ class va_eap_cooling_eligible(Variable):
         # Manual J.3.a applies the Chapter B.6-8 income and citizenship
         # criteria; no heating fuel is required.
         has_eligible_member = spm_unit("va_eap_household_size", period) > 0
-        limit = spm_unit("va_eap_cooling_income_limit", period)
-        person = spm_unit.members
         # Manual J.4: "A household may apply more than one time", for example
-        # "in June and for an electric payment in August". Test each month that
-        # COOLING_MONTHS lists.
-        eligible_in_window = spm_unit.filled_array(False)
-        for month in va_eap_cooling_months(period):
-            receives_ssi = va_eap_ssi(person, month)
-            # Winter disability, deductions and points can change by summer.
-            disabled = va_eap_disability_test(person, month)
-            income = va_eap_income_after_deductions(
-                spm_unit, period, parameters, disabled
+        # "in June and for an electric payment in August". The year's income
+        # stands in for the month's, with June's deductions or July's.
+        june, july = va_eap_cooling_months(period)
+        by_year = _passes(spm_unit, period, parameters, june) | _passes(
+            spm_unit, period, parameters, july
+        )
+        # The year's income spreads new SSI over twelve months and has no whole
+        # dollars. So one application month has to pass by itself, too. Manual
+        # C.5.a.1 counts "regular income received in the calendar month prior to
+        # the month of application".
+        by_month = spm_unit.filled_array(False)
+        for month in (june, july, july.offset(1)):
+            by_month = by_month | _passes(
+                spm_unit, period, parameters, month, income_month=month.offset(-1)
             )
-            # Manual J.3.c: "at least one vulnerable person (a person who is
-            # age 60 or older, under age 6 or disabled)". Each of these
-            # conditions scores positive vulnerability points.
-            points = va_eap_vulnerability_score(spm_unit, period, parameters, disabled)
-            eligible_in_window = eligible_in_window | (
-                va_eap_income_test(spm_unit, income, limit, receives_ssi) & (points > 0)
-            )
+        # A household that passes in June on the amounts as stored needs no more.
+        passes_in_june = _passes(spm_unit, period, parameters, june, as_stored=True)
+        eligible_in_window = passes_in_june | (by_year & by_month)
         # Manual J.3.f.1: households without a regular cooling expense
         # (living arrangements B and F) receive equipment only. Plan 3.3:
         # subsidized households whose cooling is in rent are not eligible.

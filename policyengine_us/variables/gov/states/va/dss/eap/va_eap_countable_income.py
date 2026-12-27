@@ -43,7 +43,11 @@ class va_eap_countable_income(Variable):
         if not last_fall_known.any():
             return income
         income_last_fall = va_eap_income_after_deductions(
-            spm_unit, period, parameters, disabled, last_fall=True
+            spm_unit,
+            period,
+            parameters,
+            disabled,
+            income_month=va_eap_october(period.last_year),
         )
         return where(last_fall_known, income_last_fall, income)
 
@@ -55,20 +59,23 @@ def _cents(amount):
 
 
 def va_eap_income_after_deductions(
-    spm_unit, period, parameters, disabled, last_fall=False
+    spm_unit, period, parameters, disabled, income_month=None, as_stored=False
 ):
+    # With income_month, that month's SSI and a twelfth of its year's other income
+    # count, in whole dollars, times twelve. as_stored skips the rounding to cents.
+    cents = np.asarray if as_stored else _cents
     p = parameters(period).gov.states.va.dss.eap
     person = spm_unit.members
     age = person("age", period)
-    year = period.last_year if last_fall else period
+    year = period if income_month is None else income_month.this_year
 
     def received(source):
         # Manual C.5.a.1: "count regular income received in the calendar month
         # prior to the month of application". SSI is known by the month, the
         # other sources by the year.
-        if last_fall and source == "ssi":
-            return _cents(person(source, va_eap_october(year))) * MONTHS_IN_YEAR
-        return max_(_cents(person(source, year)), 0)
+        if income_month is not None and source == "ssi":
+            return cents(person(source, income_month)) * MONTHS_IN_YEAR
+        return max_(cents(person(source, year)), 0)
 
     # Manual C.5.a.3: gross earnings and self-employment profit count.
     earned = 0
@@ -87,14 +94,14 @@ def va_eap_income_after_deductions(
         # their months.
         unearned = unearned + received(source)
     member_income = adult_earned + unearned
-    if last_fall:
+    if income_month is not None:
         # Manual C.5.a: "Each household member's total monthly income is
         # rounded to the nearest dollar amount", and fifty cents round up.
-        monthly_income = _cents(member_income) / MONTHS_IN_YEAR
+        monthly_income = cents(member_income) / MONTHS_IN_YEAR
         member_income = np.floor(monthly_income + 0.5) * MONTHS_IN_YEAR
     # TANF the household receives: the take-up-gated aggregate, which
     # includes va_tanf.
-    tanf = _cents(spm_unit("tanf", year))
+    tanf = cents(spm_unit("tanf", year))
     gross_income = spm_unit.sum(member_income) + tanf
     # Manual B.6.b exemption 15 (Complete_Manual.pdf#page=30): "Medicare
     # Premiums when deducted from Social Security or Railroad Retirement
@@ -105,7 +112,7 @@ def va_eap_income_after_deductions(
     # premium variables are each member's out-of-pocket premiums, zero
     # when a Medicare Savings Program pays them or (for Part A) when Part A
     # is premium-free; no Part D premium variable exists.
-    medicare_premiums = _cents(
+    medicare_premiums = cents(
         add(
             spm_unit,
             year,
@@ -117,4 +124,4 @@ def va_eap_income_after_deductions(
     # both aged and disabled, only one $50 deduction will be given".
     disregard_members = spm_unit.sum((age >= p.age.elderly) | disabled)
     disregard = disregard_members * p.income.medical_disregard * MONTHS_IN_YEAR
-    return max_(_cents(gross_income - medicare_premiums - disregard), 0)
+    return max_(cents(gross_income - medicare_premiums - disregard), 0)
