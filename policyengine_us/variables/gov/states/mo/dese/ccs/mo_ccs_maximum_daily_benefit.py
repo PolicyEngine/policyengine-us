@@ -56,6 +56,15 @@ class mo_ccs_maximum_daily_benefit(Variable):
                 provider_types,
                 [s.base[region][age_group][time_category] for s in schedules],
             )
+            # Compare the same care under both schedules before enhancing it.
+            continuing = person("mo_ccs_continuing_provider", period)
+            september = parameters("2025-09-01").gov.states.mo.dese.ccs.rates.msa
+            msa = person.household("mo_ccs_msa", period.this_year)
+            prior_base = (
+                september.base[provider_type][msa][age_group]
+                * september.time_share[time_category]
+            )
+            base = where(continuing, max_(prior_base, base), base)
             protective_services_rate = select(
                 provider_types,
                 [

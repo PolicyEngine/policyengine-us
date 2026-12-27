@@ -68,3 +68,90 @@
         county: JACKSON_COUNTY_MO
   output:
     mo_child_care_subsidies: 0
+
+# Warren County, 20 days. September's $30.80 base times 50%, 75% or
+# 100%, then 1.25, covers each bill. The new $26 base alone falls short.
+- name: Continuing providers retain the higher base across October 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &warren
+    people:
+      p1: &parent
+        age: 32
+        employment_income: 24_000
+        immigration_status: CITIZEN
+        weekly_hours_worked: 35
+      c1: &child
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_disabled: true
+        childcare_hours_per_day: 2
+        childcare_attending_days_per_month: 20
+        mo_ccs_provider_type: REGISTERED_CENTER
+      p2: *parent
+      c2: {<<: *child, childcare_hours_per_day: 4}
+      p3: *parent
+      c3: {<<: *child, childcare_hours_per_day: 5}
+      p4: *parent
+      c4: &continuing
+        <<: *child
+        mo_ccs_continuing_provider: true
+      p5: *parent
+      c5: {<<: *continuing, childcare_hours_per_day: 4}
+      p6: *parent
+      c6: {<<: *continuing, childcare_hours_per_day: 5}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+      t3: {members: [p3, c3]}
+      t4: {members: [p4, c4]}
+      t5: {members: [p5, c5]}
+      t6: {members: [p6, c6]}
+    spm_units:
+      s1:
+        members: [p1, c1]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 4320
+      s2:
+        members: [p2, c2]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 6900
+      s3:
+        members: [p3, c3]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 9120
+      s4:
+        members: [p4, c4]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 4320
+      s5:
+        members: [p5, c5]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 6900
+      s6:
+        members: [p6, c6]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 9120
+    households:
+      h1: {members: [p1, c1], state_code: MO, county: WARREN_COUNTY_MO}
+      h2: {members: [p2, c2], state_code: MO, county: WARREN_COUNTY_MO}
+      h3: {members: [p3, c3], state_code: MO, county: WARREN_COUNTY_MO}
+      h4: {members: [p4, c4], state_code: MO, county: WARREN_COUNTY_MO}
+      h5: {members: [p5, c5], state_code: MO, county: WARREN_COUNTY_MO}
+      h6: {members: [p6, c6], state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    mo_ccs:
+      2025-09: [360, 575, 760, 360, 575, 760]
+      2025-10: [325, 487.5, 650, 360, 575, 760]
+    # Nine September payments plus three October payments.
+    mo_child_care_subsidies: [4215, 6637.5, 8790, 4320, 6900, 9120]
+
+- name: Provider protection remains child-specific throughout 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *warren
+  output:
+    mo_ccs_maximum_daily_benefit:
+      2026-01: [0, 16.25, 0, 24.375, 0, 32.5, 0, 19.25, 0, 28.875, 0, 38.5]
+    mo_child_care_subsidies: [3900, 5850, 7800, 4320, 6900, 9120]
