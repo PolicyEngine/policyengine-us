@@ -38,16 +38,23 @@ Invariants:
    every other datetime64 unit, byte-swapped dates) with TypeError, and
    another shape, an empty array or a missing date (NaT) with ValueError,
    before any lookup.
+8. Filing days (differential against a loop over every day): where the law
+   takes the amounts of the filing day, meets_at_start keeps the period's
+   first-day result unless every possible filing day gives the same result. A
+   maximum that changes and changes back in between counts.
 """
 
 import datetime
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.parameters import ParameterNode
 from policyengine_core.periods import period as make_period
 
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     benefit_year_start_dates,
     read_at_benefit_year_start,
@@ -374,3 +381,78 @@ def test_comparison_inside_read_matches_each_persons_own_date(year, days, cents)
     for index, date in enumerate(dates.tolist()):
         own = wages[index : index + 1] >= threshold(date)
         assert result[index] == own[0]
+
+
+class _Claimants:
+    """Stand-in for a formula's person: start days and the parameter tree."""
+
+    def __init__(self, days, tree):
+        self.days = np.array(days, dtype=np.int32)
+        self.simulation = SimpleNamespace(
+            tax_benefit_system=SimpleNamespace(parameters=tree)
+        )
+
+    def __call__(self, variable, at):
+        assert variable == "unemployment_insurance_benefit_year_start_day"
+        return self.days
+
+
+_WINTER = st.dates(datetime.date(2025, 11, 2), datetime.date(2026, 3, 31))
+
+
+@settings(max_examples=300, deadline=None)
+@given(
+    days=st.lists(st.integers(-60, 60), min_size=1, max_size=20),
+    values=st.dictionaries(_WINTER, st.sampled_from([275, 282]), max_size=4),
+    last_filing_day=st.sampled_from([0, 6, 20, 34]),
+)
+@example(  # The maximum falls for three days inside the span of the second claim.
+    days=[-60, -20, 0],
+    values={
+        datetime.date(2025, 11, 2): 282,
+        datetime.date(2025, 12, 20): 275,
+        datetime.date(2025, 12, 23): 282,
+        datetime.date(2026, 1, 1): 275,
+    },
+    last_filing_day=13,
+)
+@example(  # The maximum rises for one day inside that span.
+    days=[-60, -20, 0],
+    values={
+        datetime.date(2025, 12, 20): 282,
+        datetime.date(2025, 12, 21): 275,
+        datetime.date(2026, 1, 1): 282,
+    },
+    last_filing_day=11,
+)
+def test_filing_days_match_a_loop_over_every_day(days, values, last_filing_day):
+    dated = {"2025-11-01": 275} | {str(date): value for date, value in values.items()}
+    tree = ParameterNode("", data={"state": {"maximum": {"values": dated}}})
+    # Enough pay at 275 a week, too little at 282.
+    pay = 6 * 278
+
+    def test(at, undated):
+        return np.full(len(days), pay >= 6 * at.state.maximum)
+
+    result = meets_at_start(
+        _Claimants(days, tree),
+        make_period(2026),
+        tree,
+        "2025-11-01",
+        test,
+        last_filing_day,
+        "state.maximum",
+    )
+    first = datetime.date(2026, 1, 1)
+
+    def meets_on(date):
+        return pay >= 6 * tree(str(max(date, datetime.date(2025, 11, 1)))).state.maximum
+
+    for index, day in enumerate(days):
+        start = first + datetime.timedelta(days=day if day < 0 else max(day, 1) - 1)
+        results = {
+            meets_on(start + datetime.timedelta(days=late))
+            for late in range(last_filing_day + 1)
+        }
+        same = day != 0 and len(results) == 1
+        assert result[index] == (results.pop() if same else meets_on(first))
