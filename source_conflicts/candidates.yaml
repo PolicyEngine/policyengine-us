@@ -40626,3 +40626,58 @@ candidates:
     prs: []
   state: unreviewed
   note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012. Since August 1, 2025, only the manual states the 40% deduction and its condition.
+- id: us-in:ccdf-part-time-voucher-copay-order
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+    note: Part-time vouchers restarted on October 12, 2025.
+  question: Does a part-time voucher pay half of the reimbursement rate before the copay, or half of what is left after it?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 4, 2026, pages 36, 37 and 44
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, October 2026, page 13
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=13
+  - kind: guidance
+    citation: Indiana OECOSL, Pay by Enrollment Reminders and Voucher Updates, October 2025, page 3
+    url: https://www.in.gov/dA/1880c0b8ba/October2025WebinarPBE.pdf#page=3
+  readings:
+    policy-manual: Providers receive half of the authorized subsidy, and the subsidy is the rate less the copay.
+    webinar: The voucher is reimbursed for half of the full-time rate. The provider manual says this once, and half of the full-time subsidy twice.
+  example: An infant in a Marion County licensed center in 2026 has a rate of $1,781 a month. With a $100 copay and a part-time voucher, the subsidy is $840.50 under the policy manual and $790.50 if the copay comes off half of the rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/in_ccdf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: No statute sets the amount. The model follows the policy manual, which defines the subsidy. The manual doesn't say which child's rate a family's copay comes off, so the model splits it in proportion to the rates.
+- id: us-in:ccdf-fewer-than-two-days-of-care
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Policy Manual effective October 4, 2026.
+  question: Can a family that needs care on fewer than two days a week have a voucher?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 4, 2026, page 36
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, October 2026, pages 11 to 13
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=11
+  readings:
+    policy-manual: If the family doesn't request at least two days of care, no voucher is authorized.
+    provider-manual: A part-time voucher can't be authorized for fewer than two days, but every family is eligible for a full-time voucher whatever its schedule. Full-time care means at least three days a week.
+  example: An infant in a Marion County licensed center one day a week in November 2026 has a ceiling of $1,781 a month on a full-time voucher, and nothing if no voucher is authorized.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/rates/in_ccdf_has_part_time_voucher.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The model doesn't read days of care. It assumes a full-time voucher unless a part-time one is entered.

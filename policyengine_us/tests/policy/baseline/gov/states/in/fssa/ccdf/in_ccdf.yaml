@@ -600,19 +600,67 @@
     # min(14,400 / 12, 211 * 52 / 12) - 100 = 814.33 in Benton County.
     in_ccdf: [901, 814.33]
 
-- name: A part-time voucher halves the ceiling but not the copay.
+# The Policy Manual pays half of the full-time subsidy for a part-time voucher
+# (pages 36 and 37) and defines the subsidy as the rate less the copay (page 44).
+- name: A part-time voucher pays half of what is left after the copay.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
-    state_code: [IN, IN]
-    county: [MARION_COUNTY_IN, MARION_COUNTY_IN]
-    age: [0.5, 0.5]
-    childcare_days_per_week: [5, 2]
-    in_ccdf_eligible: [true, true]
-    in_ccdf_eligible_child: [true, true]
-    in_ccdf_copay: [100, 100]
-    spm_unit_pre_subsidy_childcare_expenses: [18_000, 18_000]
+    state_code: [IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [0.5, 0.5, 0.5, 0.5]
+    childcare_days_per_week: [5, 2, 2, 2]
+    in_ccdf_has_part_time_voucher: [false, false, true, true]
+    in_ccdf_eligible: [true, true, true, true]
+    in_ccdf_eligible_child: [true, true, true, true]
+    in_ccdf_copay: [100, 100, 100, 100]
+    spm_unit_pre_subsidy_childcare_expenses: [30_000, 30_000, 30_000, 7_200]
   output:
-    # min(18,000 / 12, 411 * 52 / 12) - 100 = 1,400 for five days.
-    # min(18,000 / 12, 411 * 52 / 12 / 2) - 100 = 790.50 for two days.
-    in_ccdf: [1_400, 790.50]
+    # 411 * 52 / 12 - 100 = 1,681 for a full-time voucher, also with two days.
+    # (411 * 52 / 12 - 100) / 2 = 840.50 for a part-time one.
+    # The last bill, 600 a month, leaves 500 after the copay.
+    in_ccdf: [1_681, 1_681, 840.50, 500]
+
+- name: One child's part-time voucher leaves a sibling's full-time voucher alone.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part_time:
+        age: 0.5
+        in_ccdf_eligible_child: true
+        in_ccdf_has_part_time_voucher: true
+      full_time:
+        age: 0.5
+        in_ccdf_eligible_child: true
+    spm_units:
+      family:
+        members: [part_time, full_time]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 100
+        spm_unit_pre_subsidy_childcare_expenses: 60_000
+    households:
+      home:
+        members: [part_time, full_time]
+        state_code: IN
+        county: MARION_COUNTY_IN
+  output:
+    # Each child bears 50 of the copay: 1,781 - 50 = 1,731 for the full-time
+    # voucher and 1,731 / 2 = 865.50 for the part-time one.
+    in_ccdf: 2_596.50
+
+- name: A part-time voucher entered before Indiana issued them changes nothing.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    county: {2025: MARION_COUNTY_IN}
+    age: {2025: 0.5}
+    in_ccdf_has_part_time_voucher: true
+    in_ccdf_eligible: true
+    in_ccdf_eligible_child: true
+    in_ccdf_copay: 100
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 30_000}
+  output:
+    # The month takes the rules in force on October 1: 416 * 52 / 12 - 100.
+    in_ccdf: 1_702.67

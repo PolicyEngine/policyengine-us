@@ -34,7 +34,7 @@ class in_ccdf_max_rate_per_child(Variable):
         p = parameters(period).gov.states["in"].fssa.ccdf.rates
         # defined_for doesn't stop the lookup from running for households in
         # other states, and the table lists Indiana's 92 counties only.
-        county = entered_county_str(person.household, period.this_year)
+        county = entered_county_str(person.household, period)
         in_indiana = county_has_state_suffix(county, "IN")
         county = np.where(in_indiana, county, "MARION_COUNTY_IN")
         rate_category = person("in_ccdf_county_rate_category", period)
@@ -50,10 +50,7 @@ class in_ccdf_max_rate_per_child(Variable):
         provider_type = person("in_ccdf_provider_type", period)
         ptq_level = person("in_ccdf_ptq_level", period)
         age_group = person("in_ccdf_age_group", period)
-        full_time_rate = p.full_time_by_region[region][provider_type][ptq_level][
-            age_group
-        ]
-        weekly_rate = full_time_rate * person("in_ccdf_voucher_share", period)
+        weekly_rate = p.full_time_by_region[region][provider_type][ptq_level][age_group]
         return monthly_reimbursement(
             person, period, weekly_rate, p.special_needs_multiplier
         )

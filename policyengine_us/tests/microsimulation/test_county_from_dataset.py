@@ -8,9 +8,13 @@ county-derived variables like ``in_nyc`` and ``nyc_income_tax`` nationwide
 
 import numpy as np
 import pandas as pd
+from policyengine_core.periods import period
 
 from policyengine_us import Microsimulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    entered_county_str,
+)
 
 YEAR = 2024
 
@@ -96,3 +100,18 @@ def test_county_over_dataset_without_fips_still_falls_back():
         "ALBANY_COUNTY_NY",
         "ALAMEDA_COUNTY_CA",
     ]
+
+
+def test_entered_county_over_dataset_reads_only_stored_codes():
+    simulation = Microsimulation(
+        dataset=_dataset_with_county_fips(
+            ["06037", "", "06999", "18089"], state_fips=[6, 6, 6, 18]
+        )
+    )
+    expected = ["LOS_ANGELES_COUNTY_CA", "UNKNOWN", "UNKNOWN", "LAKE_COUNTY_IN"]
+
+    household = simulation.populations["household"]
+    assert entered_county_str(household, period(YEAR)).tolist() == expected
+    # A calculated county doesn't count as an entered one afterwards.
+    simulation.calculate("county_str", YEAR)
+    assert entered_county_str(household, period(f"{YEAR}-06")).tolist() == expected

@@ -538,44 +538,31 @@
     # Lake County's 125/week * 52/12 = 541.67. Ohio gets no Indiana ceiling.
     in_ccdf_max_rate_per_child: [541.67, 0]
 
-# --- Part-time vouchers, from October 12, 2025 ---
-
-- name: Part-time vouchers pay half of the full-time ceiling.
-  period: 2025-11
+- name: A county string that names no Indiana county gives way to the FIPS code or county.
+  period: 2025-01
   absolute_error_margin: 0.01
   input:
-    state_code: {2025: [IN, IN, IN, IN]}
-    county: {2025: [MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN]}
-    age: {2025: [0.5, 0.5, 0.5, 0.5]}
-    is_tax_unit_dependent: {2025: [true, true, true, true]}
-    childcare_days_per_week: {2025: [5, 3, 2, 0]}
+    state_code: [IN, IN, IN, IN]
+    county_str: [UNKNOWN, UNKNOWN, LAKES_COUNTY_IN, LAKES_COUNTY_IN]
+    county: [UNKNOWN, LAKE_COUNTY_IN, UNKNOWN, UNKNOWN]
+    county_fips: ["18089", "", "18089", ""]
+    age: [8, 8, 8, 8]
+    is_tax_unit_dependent: [true, true, true, true]
   output:
-    # Urban 411/week * 52/12 = 1,781. Two days pays half. No days is full-time.
-    in_ccdf_max_rate_per_child: [1_781.00, 1_781.00, 890.50, 1_781.00]
+    # Lake County's 125/week three times, then Marion County's 110/week for
+    # the misspelled name with nothing else entered, times 52/12.
+    in_ccdf_max_rate_per_child: [541.67, 541.67, 541.67, 476.67]
 
-- name: A full-time voucher entered for a two-day child pays the whole ceiling.
-  period: 2025-11
+- name: Days of care and a part-time voucher leave the full-time ceiling as it is.
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
-    state_code: {2025: IN}
-    county: {2025: MARION_COUNTY_IN}
-    age: {2025: 0.5}
-    is_tax_unit_dependent: {2025: true}
-    childcare_days_per_week: {2025: 2}
-    in_ccdf_voucher_share: 1
+    state_code: [IN, IN, IN]
+    county: [MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [0.5, 0.5, 0.5]
+    is_tax_unit_dependent: [true, true, true]
+    childcare_days_per_week: [5, 1, 2]
+    in_ccdf_has_part_time_voucher: [false, false, true]
   output:
-    # 411/week * 52/12 = 1,781.
-    in_ccdf_max_rate_per_child: 1_781.00
-
-- name: October 2025 pays two days of care at the full-time ceiling.
-  period: 2025-10
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2025: IN}
-    county: {2025: MARION_COUNTY_IN}
-    age: {2025: 0.5}
-    is_tax_unit_dependent: {2025: true}
-    childcare_days_per_week: {2025: 2}
-  output:
-    # The month takes the rules in force on October 1. 416/week * 52/12.
-    in_ccdf_max_rate_per_child: 1_802.67
+    # Urban 411/week * 52/12. in_ccdf halves the subsidy after the copay.
+    in_ccdf_max_rate_per_child: [1_781.00, 1_781.00, 1_781.00]

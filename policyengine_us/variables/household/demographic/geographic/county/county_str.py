@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.geography.county_helpers import county_str_by_fips
+from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+    County,
+)
 
 
 def county_name(household, period):
@@ -44,26 +47,43 @@ def household_county_str(household, period):
 
 
 def entered_county_str(household, period):
-    """household_county_str, with UNKNOWN for a household given no county.
+    """The county entered for each household, or UNKNOWN if none was.
 
     The county formula places a household with no county in its state's
     alphabetically first county. Use this where that county's amounts would
-    be a poor guess. A household has a county if its county, its county_str
-    or a valid county_fips is an input.
+    be a poor guess. A county_str outranks a county, and a county outranks a
+    county_fips. An entry that isn't a county in the household's state is
+    passed over for the next one.
     """
+    year = period.this_year
     simulation = household.simulation
-    fips = household("county_fips", period).astype(str)
-    entered = np.isin(fips, county_str_by_fips().index.to_numpy(dtype=str))
-    county_supplied = has_input_for_period(simulation, "county", period)
+    state = np.asarray(household("state_code", year).decode_to_str()).astype(str)
+    state_suffix = np.char.add("_", state)
+
+    def prefer(name, fallback):
+        return where(np.char.endswith(name, state_suffix), name, fallback)
+
+    fips = household("county_fips", year).astype(str)
+    from_fips = county_str_by_fips().reindex(fips).fillna("UNKNOWN")
+    entered = prefer(from_fips.to_numpy(dtype=str), "UNKNOWN")
+
+    county_supplied = has_input_for_period(simulation, "county", year)
     if simulation.is_over_dataset:
         holder = simulation.get_holder("county")
         county_supplied |= bool(holder.get_input_periods(simulation.branch_name))
     if county_supplied:
-        entered |= household("county", period).decode_to_str() != "UNKNOWN"
-    if has_input_for_period(simulation, "county_str", period):
-        county = np.asarray(household("county_str", period)).astype(str)
-        entered |= (county != "") & (county != "UNKNOWN")
-    return where(entered, household_county_str(household, period), "UNKNOWN")
+        county = np.asarray(household("county", year).decode_to_str()).astype(str)
+        entered = prefer(county, entered)
+
+    if has_input_for_period(simulation, "county_str", year):
+        # Core can store text as UTF-8 bytes, which numpy reads as ASCII.
+        names = [
+            name.decode("utf-8") if isinstance(name, bytes) else str(name)
+            for name in np.asarray(household("county_str", year))
+        ]
+        known = [name if name in County.__members__ else "UNKNOWN" for name in names]
+        entered = prefer(np.array(known, dtype=str), entered)
+    return entered
 
 
 class county_str(Variable):
