@@ -350,3 +350,140 @@
   output:
     # ($600 − $90) × 70% = $357. Both $357 and $300 exceed $275.70.
     az_tanf: [0, 0]
+
+- name: Exact dollar grants for a citizen child with a barred parent earning $99 through $389 monthly
+  period: 2026-07
+  input:
+    people:
+      parent99: &barred
+        age: {2026: 34}
+        own_children_in_household: {2026: 1}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        pre_subsidy_rent: {2026: 7200}
+        employment_income_before_lsr: {2026: 1188}
+      child99: &citizen {age: {2026: 8}}
+      parent109: {<<: *barred, employment_income_before_lsr: {2026: 1308}}
+      child109: *citizen
+      parent119: {<<: *barred, employment_income_before_lsr: {2026: 1428}}
+      child119: *citizen
+      parent129: {<<: *barred, employment_income_before_lsr: {2026: 1548}}
+      child129: *citizen
+      parent139: {<<: *barred, employment_income_before_lsr: {2026: 1668}}
+      child139: *citizen
+      parent149: {<<: *barred, employment_income_before_lsr: {2026: 1788}}
+      child149: *citizen
+      parent159: {<<: *barred, employment_income_before_lsr: {2026: 1908}}
+      child159: *citizen
+      parent169: {<<: *barred, employment_income_before_lsr: {2026: 2028}}
+      child169: *citizen
+      parent179: {<<: *barred, employment_income_before_lsr: {2026: 2148}}
+      child179: *citizen
+      parent189: {<<: *barred, employment_income_before_lsr: {2026: 2268}}
+      child189: *citizen
+      parent199: {<<: *barred, employment_income_before_lsr: {2026: 2388}}
+      child199: *citizen
+      parent209: {<<: *barred, employment_income_before_lsr: {2026: 2508}}
+      child209: *citizen
+      parent219: {<<: *barred, employment_income_before_lsr: {2026: 2628}}
+      child219: *citizen
+      parent229: {<<: *barred, employment_income_before_lsr: {2026: 2748}}
+      child229: *citizen
+      parent239: {<<: *barred, employment_income_before_lsr: {2026: 2868}}
+      child239: *citizen
+      parent249: {<<: *barred, employment_income_before_lsr: {2026: 2988}}
+      child249: *citizen
+      parent259: {<<: *barred, employment_income_before_lsr: {2026: 3108}}
+      child259: *citizen
+      parent269: {<<: *barred, employment_income_before_lsr: {2026: 3228}}
+      child269: *citizen
+      parent279: {<<: *barred, employment_income_before_lsr: {2026: 3348}}
+      child279: *citizen
+      parent289: {<<: *barred, employment_income_before_lsr: {2026: 3468}}
+      child289: *citizen
+      parent299: {<<: *barred, employment_income_before_lsr: {2026: 3588}}
+      child299: *citizen
+      parent309: {<<: *barred, employment_income_before_lsr: {2026: 3708}}
+      child309: *citizen
+      parent319: {<<: *barred, employment_income_before_lsr: {2026: 3828}}
+      child319: *citizen
+      parent329: {<<: *barred, employment_income_before_lsr: {2026: 3948}}
+      child329: *citizen
+      parent339: {<<: *barred, employment_income_before_lsr: {2026: 4068}}
+      child339: *citizen
+      parent349: {<<: *barred, employment_income_before_lsr: {2026: 4188}}
+      child349: *citizen
+      parent359: {<<: *barred, employment_income_before_lsr: {2026: 4308}}
+      child359: *citizen
+      parent369: {<<: *barred, employment_income_before_lsr: {2026: 4428}}
+      child369: *citizen
+      parent379: {<<: *barred, employment_income_before_lsr: {2026: 4548}}
+      child379: *citizen
+      parent389: {<<: *barred, employment_income_before_lsr: {2026: 4668}}
+      child389: *citizen
+    tax_units: &wage_units
+      unit99: {members: [parent99, child99]}
+      unit109: {members: [parent109, child109]}
+      unit119: {members: [parent119, child119]}
+      unit129: {members: [parent129, child129]}
+      unit139: {members: [parent139, child139]}
+      unit149: {members: [parent149, child149]}
+      unit159: {members: [parent159, child159]}
+      unit169: {members: [parent169, child169]}
+      unit179: {members: [parent179, child179]}
+      unit189: {members: [parent189, child189]}
+      unit199: {members: [parent199, child199]}
+      unit209: {members: [parent209, child209]}
+      unit219: {members: [parent219, child219]}
+      unit229: {members: [parent229, child229]}
+      unit239: {members: [parent239, child239]}
+      unit249: {members: [parent249, child249]}
+      unit259: {members: [parent259, child259]}
+      unit269: {members: [parent269, child269]}
+      unit279: {members: [parent279, child279]}
+      unit289: {members: [parent289, child289]}
+      unit299: {members: [parent299, child299]}
+      unit309: {members: [parent309, child309]}
+      unit319: {members: [parent319, child319]}
+      unit329: {members: [parent329, child329]}
+      unit339: {members: [parent339, child339]}
+      unit349: {members: [parent349, child349]}
+      unit359: {members: [parent359, child359]}
+      unit369: {members: [parent369, child369]}
+      unit379: {members: [parent379, child379]}
+      unit389: {members: [parent389, child389]}
+    spm_units: *wage_units
+    households:
+      unit99: {members: [parent99, child99], state_code: {2026: AZ}}
+      unit109: {members: [parent109, child109], state_code: {2026: AZ}}
+      unit119: {members: [parent119, child119], state_code: {2026: AZ}}
+      unit129: {members: [parent129, child129], state_code: {2026: AZ}}
+      unit139: {members: [parent139, child139], state_code: {2026: AZ}}
+      unit149: {members: [parent149, child149], state_code: {2026: AZ}}
+      unit159: {members: [parent159, child159], state_code: {2026: AZ}}
+      unit169: {members: [parent169, child169], state_code: {2026: AZ}}
+      unit179: {members: [parent179, child179], state_code: {2026: AZ}}
+      unit189: {members: [parent189, child189], state_code: {2026: AZ}}
+      unit199: {members: [parent199, child199], state_code: {2026: AZ}}
+      unit209: {members: [parent209, child209], state_code: {2026: AZ}}
+      unit219: {members: [parent219, child219], state_code: {2026: AZ}}
+      unit229: {members: [parent229, child229], state_code: {2026: AZ}}
+      unit239: {members: [parent239, child239], state_code: {2026: AZ}}
+      unit249: {members: [parent249, child249], state_code: {2026: AZ}}
+      unit259: {members: [parent259, child259], state_code: {2026: AZ}}
+      unit269: {members: [parent269, child269], state_code: {2026: AZ}}
+      unit279: {members: [parent279, child279], state_code: {2026: AZ}}
+      unit289: {members: [parent289, child289], state_code: {2026: AZ}}
+      unit299: {members: [parent299, child299], state_code: {2026: AZ}}
+      unit309: {members: [parent309, child309], state_code: {2026: AZ}}
+      unit319: {members: [parent319, child319], state_code: {2026: AZ}}
+      unit329: {members: [parent329, child329], state_code: {2026: AZ}}
+      unit339: {members: [parent339, child339], state_code: {2026: AZ}}
+      unit349: {members: [parent349, child349], state_code: {2026: AZ}}
+      unit359: {members: [parent359, child359], state_code: {2026: AZ}}
+      unit369: {members: [parent369, child369], state_code: {2026: AZ}}
+      unit379: {members: [parent379, child379], state_code: {2026: AZ}}
+      unit389: {members: [parent389, child389], state_code: {2026: AZ}}
+  output:
+    # $204.30 − ($99 − $90) × 70% = $198. Each $10 more costs $7, down to zero.
+    az_tanf: [198, 191, 184, 177, 170, 163, 156, 149, 142, 135, 128, 121, 114, 107, 100, 93, 86, 79, 72, 65, 58, 51, 44, 37, 30, 23, 16, 9, 2, 0]

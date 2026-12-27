@@ -1,6 +1,24 @@
 from policyengine_us.model_api import *
 
 
+def annual_cents(population, name, year):
+    return np.rint(population(name, year).astype(np.float64) * 100)
+
+
+def gross_cents(person, period, parameters, kind):
+    """Annual cents per person, using a monthly report when supplied."""
+    monthly = f"tanf_gross_{kind}_income"
+    reports = person.get_holder(monthly).get_input_periods(
+        person.simulation.branch_name
+    )
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    names = getattr(sources, kind, ())
+    if period in reports or not names:
+        reported = person(monthly, period).astype(np.float64)
+        return np.rint(reported * 100) * MONTHS_IN_YEAR
+    return sum(annual_cents(person, name, period.this_year) for name in names)
+
+
 class az_tanf_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -22,26 +40,12 @@ class az_tanf_income_eligible(Variable):
         person = spm_unit.members
         children = person("az_tanf_child_only_payment_member", period)
         if np.any(children):
-            sources = parameters(period).gov.hhs.tanf.cash.income.sources
             # § 46-292(P)(2) tests gross income before any grant deductions.
-            # Sum annual cents to avoid rounding each monthly twelfth.
             year = period.this_year
-            gross_cents = np.zeros(len(children), dtype=np.float64)
-            for monthly, names in (
-                ("tanf_gross_earned_income", getattr(sources, "earned", ())),
-                ("tanf_gross_unearned_income", getattr(sources, "unearned", ())),
-            ):
-                reports = person.get_holder(monthly).get_input_periods(
-                    person.simulation.branch_name
-                )
-                if period in reports or not names:
-                    reported = person(monthly, period).astype(np.float64)
-                    gross_cents += np.rint(reported * 100) * MONTHS_IN_YEAR
-                else:
-                    for name in names:
-                        amount = person(name, year).astype(np.float64)
-                        gross_cents += np.rint(amount * 100)
-            family_cents = spm_unit.sum(gross_cents)
+            family_cents = spm_unit.sum(
+                gross_cents(person, period, parameters, "earned")
+                + gross_cents(person, period, parameters, "unearned")
+            )
             annual_fpg = spm_unit("spm_unit_fpg", year).astype(np.float64)
             rate = parameters(period).gov.states.az.hhs.tanf.income.fpg_limit.non_parent
             limit_cents = np.floor(np.rint(annual_fpg * 100) * rate)

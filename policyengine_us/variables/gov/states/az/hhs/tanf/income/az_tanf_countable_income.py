@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.az.hhs.tanf.eligibility.az_tanf_income_eligible import (
+    annual_cents,
+    gross_cents,
+)
 
 
 class az_tanf_child_only_applicant(Variable):
@@ -49,6 +53,11 @@ class az_tanf_unallocated_care(Variable):
     label = "Arizona TANF care expenses could support more than one worker or student"
     definition_period = YEAR
     reference = "https://www.azleg.gov/ars/46/00292.htm"
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep fractional dollars until the final grant is floored.
+        self.dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
@@ -124,16 +133,30 @@ class az_tanf_countable_income(Variable):
     reference = "https://www.azleg.gov/ars/46/00292.htm"
     defined_for = StateCode.AZ
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep fractional dollars until the final grant is floored.
+        self.dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         children = person("az_tanf_child_only_payment_member", period)
         unearned = person("tanf_gross_unearned_income", period)
+        floor_grant = spm_unit.any(children) | (
+            spm_unit("az_tanf_immigration_excluded_members", period) > 0
+        )
+        if np.any(floor_grant):
+            precise = gross_cents(person, period, parameters, "unearned") / (
+                100 * MONTHS_IN_YEAR
+            )
+            unearned = where(spm_unit.project(floor_grant), precise, unearned)
+        support = annual_cents(person, "child_support_received", period.this_year) / (
+            100 * MONTHS_IN_YEAR
+        )
         counted = where(
             spm_unit.any(children),
             # Support paid to the relative belongs to the applicant children.
-            spm_unit.sum(
-                where(children, unearned, person("child_support_received", period))
-            ),
+            spm_unit.sum(where(children, unearned, support)),
             spm_unit.sum(unearned),
         )
         return spm_unit("az_tanf_countable_earned_income", period) + counted

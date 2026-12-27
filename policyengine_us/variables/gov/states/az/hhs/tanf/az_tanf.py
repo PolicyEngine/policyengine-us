@@ -24,4 +24,4 @@ class az_tanf(Variable):
         child_only = spm_unit.any(
             spm_unit.members("az_tanf_child_only_payment_member", period)
         )
-        return where(mixed_status | child_only, np.floor(benefit), benefit)
+        return where(mixed_status | child_only, np.floor(np.round(benefit, 6)), benefit)
