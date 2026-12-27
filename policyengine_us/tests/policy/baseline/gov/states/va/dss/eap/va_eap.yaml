@@ -763,9 +763,9 @@
       unexplained_unit: {members: [unexplained], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
     # 21,000 is 1,750 a month, above 2026's 1,690 for substantial gainful
-    # activity. The first two applied while receiving SSI as disabled. SSI of
-    # 967 - (1,000 - 85) / 2 = 509.50 shows wages of 1,000 last fall, and the
-    # full 967 without other income shows none.
+    # activity. The first two applied while receiving SSI as disabled.
+    # The first had regular wages alone: 967 - (1,000 - 85) / 2 = 509.50.
+    # The second reported zero wages and received the full 967.
     # The others stay as they were. The third had no SSI. The fourth got the
     # full 967 last fall, so the 30,000 were earned before. The fifth earned
     # 1,000 in December, which SSI of 967 can't show. Nothing explains the
@@ -1088,3 +1088,94 @@
     # 46% and 18% of 23,472. 9 + 15 + 16 + 15 + 43 and 9 + 25 + 16 + 43.
     va_eap_points: [98, 93, 93, 93]
     va_eap: [387.157232, 367.404312, 367.404312, 367.404312]
+
+- name: Case 24, SSI reduced by veterans benefits cannot verify other income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student1:
+        age: {2025: 21, 2026: 22}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 9000, 2026: 0}
+        ssi: {2025-09: 487, 2025-10: 487, 2025-11: 487, 2026: 6168}
+        veterans_benefits: {2025: 6_000, 2026: 6_000}
+        is_full_time_student: {2025: true, 2026: true}
+      larger_student1:
+        age: {2025: 21, 2026: 22}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 9000, 2026: 0}
+        ssi: {2025-09: 487, 2025-10: 487, 2025-11: 487, 2026: 6168}
+        veterans_benefits: {2025: 6_000, 2026: 6_000}
+        is_full_time_student: {2025: true, 2026: true}
+      larger_student2:
+        age: {2025: 40, 2026: 41}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 19000, 2026: 19000}
+        ssi: {2025-09: 217.83, 2025-10: 217.83, 2025-11: 217.83, 2026: 2937.96}
+      larger_student3:
+        age: {2025: 37, 2026: 38}
+      casual1:
+        age: {2025: 45, 2026: 46}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 780, 2026: 0}
+        ssi: {2025-09: 487, 2025-10: 487, 2025-11: 487, 2026: 6168}
+        veterans_benefits: {2025: 6_000, 2026: 6_000}
+      larger_casual1:
+        age: {2025: 45, 2026: 46}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 780, 2026: 0}
+        ssi: {2025-09: 487, 2025-10: 487, 2025-11: 487, 2026: 6168}
+        veterans_benefits: {2025: 6_000, 2026: 6_000}
+      larger_casual2:
+        age: {2025: 40, 2026: 41}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 12000, 2026: 12000}
+        ssi: {2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2026: 6438}
+      larger_casual3:
+        age: {2025: 41, 2026: 42}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 14400, 2026: 13440}
+        ssi: {2025-09: 409.5, 2025-10: 409.5, 2025-11: 409.5, 2026: 5718}
+      larger_casual4:
+        age: {2025: 37, 2026: 38}
+      assistance1:
+        age: {2025: 45, 2026: 46}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 0, 2026: 0}
+        ssi: {2025-09: 487, 2025-10: 487, 2025-11: 487, 2026: 6168}
+        veterans_benefits: {2025: 6_000, 2026: 6_000}
+        general_assistance: {2025: 9_000, 2026: 6_000}
+      interest1:
+        age: {2025: 45, 2026: 46}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 0, 2026: 0}
+        ssi: {2025-09: 487, 2025-10: 487, 2025-11: 487, 2026: 6168}
+        veterans_benefits: {2025: 6_000, 2026: 6_000}
+        interest_income: {2025: 9_000, 2026: 6_000}
+    spm_units:
+      student: {members: [student1], heating_type: NATURAL_GAS, gas_expense: 850}
+      larger_student: {members: [larger_student1, larger_student2, larger_student3], heating_type: NATURAL_GAS, gas_expense: 850}
+      casual: {members: [casual1], heating_type: NATURAL_GAS, gas_expense: 850}
+      larger_casual: {members: [larger_casual1, larger_casual2, larger_casual3, larger_casual4], heating_type: NATURAL_GAS, gas_expense: 850}
+      assistance: {members: [assistance1], heating_type: NATURAL_GAS, gas_expense: 850}
+      interest: {members: [interest1], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      student: {members: [student1], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      larger_student: {members: [larger_student1, larger_student2, larger_student3], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      casual: {members: [casual1], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      larger_casual: {members: [larger_casual1, larger_casual2, larger_casual3, larger_casual4], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      assistance: {members: [assistance1], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+      interest: {members: [interest1], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
+  output:
+    # 20 CFR 416.1112 and 416.1124: 967 - (500 - 20) = 487
+    # whether the student worked in summer or fall, the $780 was earned
+    # in June or spread over the year, or the other payments varied.
+    # C.5.a.1 counts the prior month. With no fall wages and $500 a
+    # month of assistance or interest in fall, monthly totals after B.6.c
+    # are 937, 2,688, 937, 3,957, 1,437 and 1,437.
+    # Benefit-year amounts fall in the same Appendix B bands. With
+    # 83 base points (86 for three or four) add 15, 5, 15, 1, 8, 8
+    # income points, then multiply by 3.950584.
+    va_eap_last_fall_known: [false, false, false, false, false, false]
+    va_eap: [387.157232, 359.503144, 387.157232, 343.700808, 359.503144, 359.503144]

@@ -12,7 +12,15 @@ class va_eap_last_fall_known(Variable):
     entity = SPMUnit
     definition_period = YEAR
     label = "Last fall's SSI and income are known for Virginia EAP fuel assistance"
-    documentation = "Virginia takes fuel assistance applications in October and November before the benefit year and counts the income of the month before the application. True if SSI is entered for last September, October and November, a member received it, each member's amount was the same in all three months, and the entries show the other income of that fall. Other income is entered by the year, so a recipient's SSI must be the amount that the model works out from last year's entries, and nobody else may have other income in either year. It also takes last year's ages and disabilities and, with a child, Medicare or an auxiliary grant, last year's state. TANF, Medicare premiums, a member who turns 18 or 60, or SSI that another member started since leave last fall unknown. Then October of the benefit year and the benefit year's income stand in."
+    documentation = (
+        "Virginia counts the month before the October or November fuel application. "
+        "Last fall requires stable, entered SSI from September through November "
+        "consistent with income that SSI can verify. Excluded income or multiple "
+        "sources can leave the prior month's total unknown. Last year's state is "
+        "needed for any member then under 19, on Medicare or certified for an "
+        "auxiliary grant. If last fall is unknown, the benefit year's October SSI "
+        "status and annual income stand in."
+    )
     reference = (
         # PDF pages 14, 37-38
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=37",
@@ -49,14 +57,38 @@ class va_eap_last_fall_known(Variable):
             return np.any([person(name, year) > 0 for name in other_sources], axis=0)
 
         had_other_income = has_other_income(last_year)
-        # SSI falls as countable income rises, so the amount entered shows a
-        # recipient's income of the month. SSI at the full rate shows only
-        # that the income was within the SSI exclusions.
-        as_calculated = np.abs(ssi - person("ssi_if_takes_up", october)) < 0.02
+        # 20 CFR 416.1112 and 416.1124. One payment cannot distinguish
+        # wages from unearned income, or reveal income excluded from SSI
+        # (such as general assistance, interest or dividends).
+        rules = parameters(october).gov.ssa.ssi.income
+        wages = person("employment_income", last_year)
+        ordinary_wages = (
+            (
+                wages
+                > (rules.exclusions.general + rules.exclusions.earned) * MONTHS_IN_YEAR
+            )
+            & (wages == person("ssi_earned_income", last_year))
+            & ~person(
+                "is_ssi_blind_or_disabled_working_student_exclusion_eligible", last_year
+            ).astype(bool)
+        )
+        regular = set(rules.sources.unearned) - {
+            "child_support_received",
+            "financial_assistance",
+        }
+        single_source = sum(person(name, last_year) > 0 for name in other_sources) == 1
+        counted = np.any(
+            [person(name, last_year) > 0 for name in other_sources if name in regular],
+            axis=0,
+        )
+        as_calculated = np.round(ssi.astype(np.float64), 2) == np.round(
+            person("ssi_if_takes_up", october).astype(np.float64), 2
+        )
         reduced = person("ssi_countable_income_monthly", october) > 0
+        verified = reduced & single_source & (ordinary_wages | counted)
         income_known = where(
             receives,
-            as_calculated & (reduced | ~had_other_income),
+            as_calculated & (verified | ~had_other_income),
             ~had_other_income & ~has_other_income(period),
         )
 
