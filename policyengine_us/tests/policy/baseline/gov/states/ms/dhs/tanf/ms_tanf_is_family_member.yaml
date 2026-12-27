@@ -1,3 +1,90 @@
+- name: After both parents work 104 hours, only the father and his older child qualify.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 33, person_id: 1, is_related_to_head_or_spouse: true, is_pregnant: true, weekly_hours_worked: 24, self_employment_income_before_lsr: 5052}
+      h1_father: {age: 35, person_id: 2, is_related_to_head_or_spouse: false, weekly_hours_worked: 24, self_employment_income_before_lsr: 3600}
+      h1_older: {age: 8, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 99}
+      h1_common: {age: 3, person_id: 4, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 2}
+      h2_mother: {age: 33, person_id: 6, is_related_to_head_or_spouse: true, is_pregnant: true, weekly_hours_worked: 24, self_employment_income_before_lsr: 5052}
+      h2_father: {age: 35, person_id: 7, is_related_to_head_or_spouse: false, weekly_hours_worked: 24, self_employment_income_before_lsr: 3600}
+      h2_older: {age: 8, person_id: 8, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 7, parent_2_id: 99, child_support_received: 1200}
+      h2_common: {age: 3, person_id: 9, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 6, parent_2_id: 7}
+      h3_mother: {age: 33, person_id: 11, is_related_to_head_or_spouse: true, is_pregnant: true, weekly_hours_worked: 24, self_employment_income_before_lsr: 5052}
+      h3_father: {age: 35, person_id: 12, is_related_to_head_or_spouse: false, weekly_hours_worked: 24, self_employment_income_before_lsr: 3600, child_support_received: 1200}
+      h3_older: {age: 8, person_id: 13, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 12, parent_2_id: 99}
+      h3_common: {age: 3, person_id: 14, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 12}
+      h4_mother: {age: 33, person_id: 16, is_related_to_head_or_spouse: true, weekly_hours_worked: 24, self_employment_income_before_lsr: 5052}
+      h4_father: {age: 35, person_id: 17, is_related_to_head_or_spouse: false, weekly_hours_worked: 24, self_employment_income_before_lsr: 3600}
+      h4_older: {age: 8, person_id: 18, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 17, parent_2_id: 99}
+      h4_common: {age: 3, person_id: 19, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 16, parent_2_id: 17}
+      h5_mother: {age: 33, person_id: 21, is_related_to_head_or_spouse: true, weekly_hours_worked: 24, self_employment_income_before_lsr: 5052}
+      h5_father: {age: 35, person_id: 22, is_related_to_head_or_spouse: false, weekly_hours_worked: 24, self_employment_income_before_lsr: 3600}
+      h5_older: {age: 8, person_id: 23, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 22, parent_2_id: 99, child_support_received: 1200}
+      h5_common: {age: 3, person_id: 24, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22}
+      h6_mother: {age: 33, person_id: 26, is_related_to_head_or_spouse: true, weekly_hours_worked: 24, self_employment_income_before_lsr: 5052}
+      h6_father: {age: 35, person_id: 27, is_related_to_head_or_spouse: false, weekly_hours_worked: 24, self_employment_income_before_lsr: 3600, child_support_received: 1200}
+      h6_older: {age: 8, person_id: 28, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 27, parent_2_id: 99}
+      h6_common: {age: 3, person_id: 29, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 26, parent_2_id: 27}
+    marital_units:
+      h1_mother: {members: [h1_mother]}
+      h1_father: {members: [h1_father]}
+      h1_older: {members: [h1_older]}
+      h1_common: {members: [h1_common]}
+      h2_mother: {members: [h2_mother]}
+      h2_father: {members: [h2_father]}
+      h2_older: {members: [h2_older]}
+      h2_common: {members: [h2_common]}
+      h3_mother: {members: [h3_mother]}
+      h3_father: {members: [h3_father]}
+      h3_older: {members: [h3_older]}
+      h3_common: {members: [h3_common]}
+      h4_mother: {members: [h4_mother]}
+      h4_father: {members: [h4_father]}
+      h4_older: {members: [h4_older]}
+      h4_common: {members: [h4_common]}
+      h5_mother: {members: [h5_mother]}
+      h5_father: {members: [h5_father]}
+      h5_older: {members: [h5_older]}
+      h5_common: {members: [h5_common]}
+      h6_mother: {members: [h6_mother]}
+      h6_father: {members: [h6_father]}
+      h6_older: {members: [h6_older]}
+      h6_common: {members: [h6_common]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_common]}
+      h1_1: {members: [h1_father, h1_older]}
+      h2_0: {members: [h2_mother, h2_common]}
+      h2_1: {members: [h2_father, h2_older]}
+      h3_0: {members: [h3_mother, h3_common]}
+      h3_1: {members: [h3_father, h3_older]}
+      h4_0: {members: [h4_mother, h4_common]}
+      h4_1: {members: [h4_father, h4_older]}
+      h5_0: {members: [h5_mother, h5_common]}
+      h5_1: {members: [h5_father, h5_older]}
+      h6_0: {members: [h6_mother, h6_common]}
+      h6_1: {members: [h6_father, h6_older]}
+    spm_units:
+      h1: {members: [h1_mother, h1_father, h1_older, h1_common], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_father, h2_older, h2_common], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_father, h3_older, h3_common], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_father, h4_older, h4_common], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_father, h5_older, h5_common], spm_unit_cash_assets: 0}
+      h6: {members: [h6_mother, h6_father, h6_older, h6_common], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_father, h1_older, h1_common], state_code: MS}
+      h2: {members: [h2_mother, h2_father, h2_older, h2_common], state_code: MS}
+      h3: {members: [h3_mother, h3_father, h3_older, h3_common], state_code: MS}
+      h4: {members: [h4_mother, h4_father, h4_older, h4_common], state_code: MS}
+      h5: {members: [h5_mother, h5_father, h5_older, h5_common], state_code: MS}
+      h6: {members: [h6_mother, h6_father, h6_older, h6_common], state_code: MS}
+  output:
+    # Only the father's $300 - $90 counts. With support on the older child,
+    # floor(0.60 * ($460 - $210 - $100)) = $90. On the father it can be
+    # for either child, so keep the earlier floor(0.60 * ($581 - $331)).
+    ms_tanf_case_is_unsettled: [false, false, true, false, false, true]
+    ms_tanf: [150, 90, 150, 150, 90, 150]
+
 - name: An unmarried father whom the child's ids name belongs to the family.
   period: 2026-01
   input:

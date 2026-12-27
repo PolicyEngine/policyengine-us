@@ -29,18 +29,19 @@ class ms_tanf_is_family_member(Variable):
         "tax dependent who is less than 12 years older than each child without a "
         "named parent in the home. Such an adult can't be the parent. The model "
         "infers this from the ages; it isn't law. The adult belongs when no other "
-        "adult relative is in the home, like a sister who raises a child. Three "
-        "adults always belong if they are relatives: a named parent's spouse, an "
-        "adult with own_children_in_household whom no child's ids name, and a "
-        "pregnant adult. The ids can name a stepparent, who isn't a legal parent. "
+        "adult relative is in the home, like a sister who raises a child. Normally "
+        "a named parent's spouse, an adult with own_children_in_household whom "
+        "no child's ids name and a pregnant adult count if related. "
+        "The ids can name a stepparent, who isn't a legal parent. "
         "The manual leaves a stepparent out and counts only income above the "
         "stepparent's own need. The model doesn't do that: a stepparent and all "
         "of the stepparent's income count like a parent's. If the ids bring in a "
         "parent who is marked as not related, and the hours of work end the claim "
         "of the couple's children, those children don't belong while another child "
-        "still qualifies. The manual then makes a case of the other child and that "
-        "child's own parent. The parent without another child here doesn't belong "
-        "either. If the ids leave open "
+        "still qualifies. Only the remaining children and their named parents "
+        "belong, unless a child needs a caretaker because neither parent is "
+        "identified at home. Pregnancy alone doesn't keep a parent in this case. "
+        "If the ids leave open "
         "who the parents are, ms_tanf_case_is_unsettled is true, and every relative "
         "with an eligible status is in the case."
     )
@@ -77,14 +78,20 @@ class ms_tanf_is_family_member(Variable):
         named_parent = linked_child_count(person, year, child) > 0
         spouse = person("ssi_co_resident_spouse_index", year)
         parents_spouse = (spouse >= 0) & named_parent[spouse]
-        # The eligibility test counts a pregnant adult, so she stays in. The
-        # manual has no rule for her.
+        # If the common children's claim ends, the remaining children determine
+        # membership. Keep the caretaker test below for children without a link.
+        separate_case = person.spm_unit.any(left_out)
         may_belong = (
             child
             | named_parent
-            | parents_spouse
-            | unlinked_parent(person, year)
-            | person("is_pregnant", year)
+            | (
+                ~separate_case
+                & (
+                    parents_spouse
+                    | unlinked_parent(person, year)
+                    | person("is_pregnant", year)
+                )
+            )
         )
         # An adult dependent can be the parent of a child whose ids don't name
         # one here, unless the two are too close in age.
