@@ -8,8 +8,8 @@ class ssi_in_kind_support_and_maintenance(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.1130",
-        "https://www.law.cornell.edu/cfr/text/20/416.1140",
+        "https://www.ecfr.gov/current/title-20/section-416.1130",
+        "https://www.ecfr.gov/current/title-20/section-416.1140",
     )
 
     def formula(person, period, parameters):

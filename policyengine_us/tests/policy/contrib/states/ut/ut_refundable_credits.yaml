@@ -1,0 +1,225 @@
+- name: UT Child credit alone
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    gov.contrib.states.ut.ctc.in_effect: true
+    gov.contrib.states.ut.ctc.amount: 1_000
+    gov.contrib.states.ut.ctc.refundable.amount: 1_000
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: UT
+  output:
+    # Refundable child credit + refundable EITC = 1_000 + 0 = 1_000.
+    ut_refundable_credits: 1_000
+    state_income_tax: -1_000
+
+- name: UT Dashboard EITC alone
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.child_poverty_eitc.ut_fully_refundable_eitc
+  input:
+    gov.contrib.states.ut.child_poverty_impact_dashboard.eitc.in_effect: true
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: UT
+  output:
+    # Refundable child credit + refundable EITC = 0 + 1_200 = 1_200.
+    ut_refundable_credits: 1_200
+    state_income_tax: -1_200
+
+- name: UT Dashboard EITC with child credit
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.child_poverty_eitc.ut_fully_refundable_eitc
+    - policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    gov.contrib.states.ut.child_poverty_impact_dashboard.eitc.in_effect: true
+    gov.contrib.states.ut.ctc.in_effect: true
+    gov.contrib.states.ut.ctc.amount: 1_000
+    gov.contrib.states.ut.ctc.refundable.amount: 1_000
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: UT
+  output:
+    # Refundable child credit + refundable EITC = 1_000 + 1_200 = 2_200.
+    ut_refundable_credits: 2_200
+    state_income_tax: -2_200
+
+- name: UT Young-child EITC with child credit
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.ut_refundable_eitc.ut_refundable_eitc
+    - policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    gov.contrib.states.ut.eitc.in_effect: true
+    gov.contrib.states.ut.ctc.in_effect: true
+    gov.contrib.states.ut.ctc.amount: 1_000
+    gov.contrib.states.ut.ctc.refundable.amount: 1_000
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: UT
+  output:
+    # Refundable child credit + refundable EITC = 1_000 + 1_200 = 2_200.
+    ut_refundable_credits: 2_200
+    state_income_tax: -2_200
+
+- name: UT Young-child EITC alone
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.ut_refundable_eitc.ut_refundable_eitc
+  input:
+    gov.contrib.states.ut.eitc.in_effect: true
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      younger:
+        age: 2
+      older:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: UT
+  output:
+    # Refundable child credit + refundable EITC = 0 + 1_200 = 1_200.
+    ut_refundable_credits: 1_200
+    state_income_tax: -1_200
+
+- name: UT Dashboard EITC counts once with positive liability
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.child_poverty_eitc.ut_fully_refundable_eitc
+  input:
+    gov.contrib.states.ut.child_poverty_impact_dashboard.eitc.in_effect: true
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [parent, child]
+        eitc: 5_000
+        ut_income_tax_before_non_refundable_credits: 1_500
+        ut_ctc_potential: 100
+        ut_529_plan_credit: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+  output:
+    # 20% of $5,000 + $100 child credit + $100 education credit = $1,200.
+    # $1,500 - ($1,000 refundable + $200 nonrefundable) = $300.
+    ut_refundable_credits: 1_000
+    ut_non_refundable_credits: 200
+    ut_income_tax: 300
+
+- name: UT Young-child EITC counts once with positive liability
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.ut_refundable_eitc.ut_refundable_eitc
+  input:
+    gov.contrib.states.ut.eitc.in_effect: true
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [parent, child]
+        eitc: 5_000
+        ut_income_tax_before_non_refundable_credits: 1_500
+        ut_ctc_potential: 100
+        ut_529_plan_credit: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+  output:
+    # 20% of $5,000 + $100 child credit + $100 education credit = $1,200.
+    # $1,500 - ($1,000 refundable + $200 nonrefundable) = $300.
+    ut_refundable_credits: 1_000
+    ut_non_refundable_credits: 200
+    ut_income_tax: 300
+
+- name: UT Dashboard EITC leaves the tax for later credits
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.child_poverty_eitc.ut_fully_refundable_eitc
+  input:
+    gov.contrib.states.ut.child_poverty_impact_dashboard.eitc.in_effect: true
+    state_code: UT
+    age: 30
+    employment_income: 30_000
+    eitc: 5_000
+    ut_income_tax_before_non_refundable_credits: 1_000
+    ut_ctc_potential: 100
+    ut_529_plan_credit: 100
+  output:
+    # 20% of $5,000 = $1,000, paid as a refund.
+    ut_eitc: 1_000
+    state_eitc: 1_000
+    ut_refundable_credits: 1_000
+    # The refund uses no tax, so both $100 credits apply.
+    ut_ctc: 100
+    ut_non_refundable_credits: 200
+    # $1,000 - $200 - $1,000 = -$200.
+    ut_income_tax: -200

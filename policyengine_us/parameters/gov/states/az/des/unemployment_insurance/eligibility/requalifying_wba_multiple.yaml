@@ -1,0 +1,16 @@
+description: Arizona requires a claimant with an earlier benefit year to earn wages of at least this multiple of the new weekly benefit amount, for work done since that year began and before the new one takes effect, under the Unemployment Insurance program.
+
+values:
+  # August 2, 2012 is where the other multipliers from section 23-771 start.
+  # The requirement is older, and its enactment date is unverified.
+  2012-08-02: 8
+
+metadata:
+  unit: /1
+  period: year
+  label: Arizona UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: A.R.S. § 23-771(A)(7)
+      href: https://www.azleg.gov/ars/23/00771.htm
+    - title: Ariz. Admin. Code R6-3-1810(I)(2)
+      href: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1810

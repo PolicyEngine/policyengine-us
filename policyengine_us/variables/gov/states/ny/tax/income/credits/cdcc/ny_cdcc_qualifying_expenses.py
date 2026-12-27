@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
-    earnings_before_zero_floor,
+    earnings_before_se_tax_deduction,
 )
 
 
@@ -8,6 +8,12 @@ class ny_cdcc_qualifying_expenses(Variable):
     value_type = float
     entity = TaxUnit
     label = "New York child and dependent care credit qualifying expenses"
+    documentation = (
+        "Care expenses limited by the per-family cap and each spouse's "
+        "gross wages and net business income before the federal deduction "
+        "for self-employment tax. Business income here is Schedule C income. "
+        "Farm and partnership self-employment income is left out."
+    )
     unit = USD
     definition_period = YEAR
     reference = "https://www.nysenate.gov/legislation/laws/TAX/606"  # (c-2)(2)(C), (D)
@@ -28,18 +34,16 @@ class ny_cdcc_qualifying_expenses(Variable):
         # IRC 21(d)(2), 606(c-2) deems no earned income for a student or
         # incapacitated spouse.
         cap = p.expense_cap.calc(tax_unit("count_cdcc_eligible", period))
-        # (C) defines earned income as "the wages, salaries, tips and other
-        # employee compensation", without IRC 32(c)(2)(A)(i)'s "only if such
-        # amounts are includible in gross income", so measure it on gross
-        # wages, which keep the pre-tax payroll deductions. A business loss
-        # offsets these wages before the zero floor.
+        # Tax Law 606(c-2)(2)(C): "Earned income" shall mean the wages,
+        # salaries, tips and other employee compensation, and those items
+        # of gross income which are includible in the computation of net
+        # earnings from self-employment.
+        # Count gross wages and net business profit without the IRC 164(f)
+        # deduction. Business losses offset wages before the zero floor.
+        # The words "items of gross income" could also mean receipts before
+        # business expenses. The model has no input for receipts.
         person = tax_unit.members
-        earned = max_(
-            0,
-            earnings_before_zero_floor(
-                person, period, parameters, person("employment_income", period)
-            ),
-        )
+        earned = max_(0, earnings_before_se_tax_deduction(person, period))
         head_earned = tax_unit.sum(earned * person("is_tax_unit_head", period))
         spouse_earned = tax_unit.sum(earned * person("is_tax_unit_spouse", period))
         earned = where(

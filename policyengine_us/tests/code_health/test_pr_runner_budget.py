@@ -20,6 +20,9 @@ GROUP_WORKFLOWS = {
 }
 PYTHON_JOBS = GROUP_WORKFLOWS["PythonTests"]["jobs"]
 PUSH_JOBS = yaml.safe_load((ROOT / ".github/workflows/push.yaml").read_text())["jobs"]
+DRAFT_JOBS = yaml.safe_load((ROOT / ".github/workflows/draft-checks.yaml").read_text())[
+    "jobs"
+]
 KEEP_RUNNING = "${{ !cancelled() }}"
 KEEP_RUNNING_WITH_SYSTEM_CA = (
     "${{ !cancelled() && steps.system-ca.outcome == 'success' }}"
@@ -92,6 +95,15 @@ def test_pr_runner_budget_keeps_the_heavy_suites_separate():
         "SPM": 1,
     }
     assert (shards.MIN_SHARDS, shards.MAX_SHARDS) == (4, 12)
+
+
+def test_a_draft_holds_two_runners():
+    # Drafts were 31 of 42 pull request runs on 23 December 2026, when a full
+    # run took about 40 jobs and 950 machine-minutes and the organization was
+    # at its limit of 500 jobs at once. No called workflow, whose jobs would
+    # not count here.
+    assert not [name for name, job in DRAFT_JOBS.items() if "uses" in job]
+    assert sum(runners(job) for job in DRAFT_JOBS.values()) == 2
 
 
 def needs(job):
@@ -198,7 +210,8 @@ def test_suite_groups_have_no_extra_runners_or_triggers():
             "uses": f"./.github/workflows/{file}",
         }
         # PyYAML parses the bare `on` key as True. No push/PR trigger here:
-        # the PR workflow must be the only route to these runners.
+        # the PR workflow, whose draft condition skips the call, must be the
+        # only route to these runners.
         assert GROUP_WORKFLOWS[name][True] == {"workflow_call": None}
     assert set(PYTHON_JOBS) == {
         "RestPlan",
@@ -351,7 +364,10 @@ def test_every_python_version_keeps_import_and_dataset_semantics_checks():
 
 
 def test_validation_collects_independent_results_after_failure():
-    steps = JOBS["ReleaseLock"]["steps"]
+    # Drafts and the full set run these steps from one shared action.
+    (call,) = calls("ReleaseLock", "pr-validation")
+    assert "if" not in call and not call.get("continue-on-error")
+    steps = action("pr-validation")
     runs = [step for step in steps if "run" in step]
     assert runs[0]["run"] == "python .github/release_lock.py --committed"
     for step in runs[1:]:

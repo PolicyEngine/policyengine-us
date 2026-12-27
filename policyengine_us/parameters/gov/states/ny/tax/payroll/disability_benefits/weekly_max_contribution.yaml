@@ -1,0 +1,13 @@
+description: New York limits the employee contribution for disability benefits to this amount for each week worked.
+values:
+  0000-01-01: 0.6
+
+metadata:
+  period: week
+  unit: currency-USD
+  label: New York Disability Benefits weekly maximum contribution
+  reference:
+    - title: New York Workers' Compensation Law Section 209(3)(a)
+      href: https://www.nysenate.gov/legislation/laws/WKC/209
+    - title: New York Workers' Compensation Board employee disability benefits
+      href: https://www.wcb.ny.gov/content/main/DisabilityBenefits/employee-disability-benefits.jsp

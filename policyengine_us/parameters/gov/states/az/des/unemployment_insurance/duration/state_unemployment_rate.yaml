@@ -1,0 +1,27 @@
+description: Arizona uses this average of the three seasonally adjusted monthly unemployment rates for the most recently published calendar quarter to determine the maximum benefit award under the Unemployment Insurance program.
+
+# Use the release date of the last month in each complete calendar quarter.
+# October 2025 was unavailable, so Q3 2025 is the latest complete quarter
+# at the start of 2026. Use its rates as originally published.
+values:
+  2025-12-11: 0.04133333333333333  # Q3 2025, 4.1%, 4.1%, 4.2%.
+  2026-04-30: 0.046  # Q1 2026, 4.5%, 4.6%, 4.7%.
+  2026-07-16: 0.048  # Q2 2026, 4.7%, 4.8%, 4.9%.
+  2026-10-15: 0.049  # Q3 2026, 4.9%, 4.9%, 4.9%.
+
+metadata:
+  unit: /1
+  label: Arizona UI published quarterly seasonally adjusted unemployment rate
+  reference:
+    - title: A.R.S. § 23-780(C)
+      href: https://www.azleg.gov/ars/23/00780.htm
+    - title: Arizona OEO, Statewide Seasonally Adjusted Unemployment Rates
+      href: https://oeo.az.gov/sites/default/files/data/laus/laus-sa-st-2020to2029.pdf#page=1
+    - title: Arizona OEO, Economic Data Release Schedule
+      href: https://oeo.az.gov/data-release-schedule
+    - title: Arizona OEO, August 2025 Employment Report
+      href: https://oeo.az.gov/sites/default/files/data/press-release/report.pdf#page=1
+    - title: Arizona JLBC, December 2025 Monthly Fiscal Highlights
+      href: https://www.azjlbc.gov/mfh/mfh-dec-25.pdf#page=5
+    - title: U.S. Bureau of Labor Statistics, September 2025 State Employment and Unemployment
+      href: https://www.bls.gov/news.release/archives/laus_12112025.htm

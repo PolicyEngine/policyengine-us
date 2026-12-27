@@ -103,3 +103,38 @@
     # D.4(a)(5) (page 36): the child is an SSI recipient by reported receipt,
     # so only the adult counts.
     ny_heap_household_size: 1
+
+- name: Case 4, SSI in the federal Code C arrangement excludes a child in January, the month that stands in for the application.
+  period: 2026
+  # SSI in January only: reported by the first person, paid to the second. SSI in
+  # June only: reported by the third, paid to the fourth. A report holds until the
+  # next listed month.
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [10, 10, 10, 10]
+    ssi:
+      2026-01: [0, 994, 0, 0]
+      2026-02: [0, 0, 0, 0]
+      2026-03: [0, 0, 0, 0]
+      2026-04: [0, 0, 0, 0]
+      2026-05: [0, 0, 0, 0]
+      2026-06: [0, 0, 0, 994]
+      2026-07: [0, 0, 0, 0]
+      2026-08: [0, 0, 0, 0]
+      2026-09: [0, 0, 0, 0]
+      2026-10: [0, 0, 0, 0]
+      2026-11: [0, 0, 0, 0]
+      2026-12: [0, 0, 0, 0]
+    receives_ssi:
+      2026-01: [true, false, false, false]
+      2026-02: [false, false, false, false]
+      2026-06: [false, false, true, false]
+      2026-07: [false, false, false, false]
+    ssi_federal_living_arrangement:
+      2026-01: [CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+  output:
+    # D.4(a)(5) (page 36) leaves out Code C SSI recipients, and D.9.b (page 37)
+    # uses the household size "for the month of application".
+    ny_heap_is_excluded_person: [true, true, false, false]
+    # The child is the only person in each home.
+    ny_heap_household_size: [0, 0, 1, 1]

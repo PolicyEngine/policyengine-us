@@ -26,14 +26,16 @@ class mt_ssp_payment_category(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0500501154",
     )
     documentation = """
-    A positive category requires Montana's placement certification, not just
-    residence in a licensed facility. Category B assisted living is excluded
-    (MCA 52-1-104(3)). Certified residents are in federal living arrangement A
-    (SI DEN01415.010 B.6.b), so leave the household-of-another inputs unset for
-    them; a resident of a Medicaid facility receives no supplement. A joint
-    couple averages the two spouses' couple rates (SI 02005.030 G.1). Put
-    spouses who no longer live in the same household, such as a certified-home
-    resident whose spouse stays at home, in separate marital units from the
-    month after they stop living together. Keep one marital unit for the month
-    of entry.
+    Enter each resident's own certified placement for the month. A facility
+    license alone does not establish a resident's category. Use
+    CATEGORY_B_ASSISTED_LIVING for the excluded resident (MCA 52-1-104(3)),
+    even when a spouse in the same facility has a different certification.
+    Enter the spouse's category separately. Do not average the inputs. A joint
+    couple averages the two spouses' couple rates (SI 02005.030 G.1).
+
+    Certified residents are in federal living arrangement A (SI DEN01415.010
+    B.6.b), so leave the household-of-another inputs unset for them. A resident
+    of a Medicaid facility receives no supplement. Put spouses who no longer
+    live in the same household in separate marital units from the month after
+    they stop living together. Keep one marital unit for the month of entry.
     """

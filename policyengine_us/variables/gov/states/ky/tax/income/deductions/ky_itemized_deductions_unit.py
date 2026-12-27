@@ -27,7 +27,11 @@ class ky_itemized_deductions_unit(Variable):
                 "ky_disallowed_second_residence_interest",
             ],
         )
-        if p.wagering_losses_allowed:
-            return deductions
-        # KRS 141.019(2) excluded every section 165 loss for 2018.
-        return deductions - tax_unit("wagering_losses_deduction", period)
+        if not p.wagering_losses_allowed:
+            # KRS 141.019(2) excluded every section 165 loss for 2018.
+            deductions = deductions - tax_unit("wagering_losses_deduction", period)
+
+        allowed_share = tax_unit(
+            "itemized_taxable_income_deductions_allowed_share", period
+        )
+        return deductions * allowed_share

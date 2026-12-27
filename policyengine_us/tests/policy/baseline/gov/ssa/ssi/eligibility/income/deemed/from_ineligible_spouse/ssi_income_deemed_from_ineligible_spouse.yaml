@@ -439,3 +439,36 @@
     ssi_countable_income_monthly: [1_206, 0]
     uncapped_ssi_without_spousal_deeming: [662.67, 0]
     ssi: [285, 0]
+
+# 20 CFR 416.1161(a)(26) leaves an ineligible spouse's interest and dividends
+# from countable resources out of deeming.
+# https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(a)(26)
+- name: An ineligible spouse's interest is not deemed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      spouse:
+        age: 60
+        pension_income: 1_000 * 12
+        # 2,500 of savings, under the 3,000 couple resource limit, at 4%.
+        bank_account_assets: 2_500
+        taxable_interest_income: 100
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: FL
+  output:
+    # Couple: (1,000 - 20) x 12 = 11,760. Alone: 0. Deemed: 11,760.
+    # Counting the interest would deem 11,860.
+    ssi_income_deemed_from_ineligible_spouse: [11_760, 0]
+    # Couple rate 1,491 x 12 = 17,892; 17,892 - 11,760 = 6,132.
+    ssi: [6_132, 0]

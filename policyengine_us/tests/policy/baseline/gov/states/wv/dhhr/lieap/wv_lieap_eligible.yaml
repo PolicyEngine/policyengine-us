@@ -1,0 +1,40 @@
+# Current Income Maintenance Manual, sections 21.3.1 and 21.3.1.C.
+# https://web.archive.org/web/20261023203756/https://bfa.wv.gov/media/40005/download?inline#page=1726
+
+- name: Case 1, eligibility requires the income test and a heating cost.
+  period: 2027
+  # The FY2027 one-person ceiling is $30,600. $18,200 is a year of full-time
+  # work at West Virginia's $8.75 minimum wage.
+  # Row 1 pays its own gas bill. Row 2 has no heating bill. Row 3 has heat in
+  # the rent with no stated charge. Row 4 is over the income ceiling. Row 5
+  # pays for a fuel the payment table does not price: it stays eligible, and
+  # wv_lieap.yaml Case 1 pins its $0 payment.
+  input:
+    state_code: [WV, WV, WV, WV, WV]
+    age: [40, 40, 40, 40, 40]
+    is_citizen_or_legal_immigrant: [true, true, true, true, true]
+    employment_income_before_lsr: [18_200, 18_200, 18_200, 45_000, 18_200]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, ELECTRICITY, NATURAL_GAS, OTHER]
+    gas_expense: [900, 0, 0, 900, 0]
+    pre_subsidy_electricity_expense: [0, 0, 1_200, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 900]
+    heat_expense_included_in_rent: [false, false, true, false, false]
+  output:
+    wv_lieap_income_eligible: [true, true, true, false, true]
+    wv_lieap_eligible: [true, false, false, false, true]
+
+- name: Case 2, a stated heating charge in the rent keeps the household eligible.
+  period: 2027
+  # The manual counts a heating cost stated on a rent receipt or lease. No
+  # input carries the stated charge, so the household sets the fact directly.
+  input:
+    state_code: WV
+    age: 40
+    is_citizen_or_legal_immigrant: true
+    employment_income_before_lsr: 18_200
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_200
+    heat_expense_included_in_rent: true
+    has_heating_expense: true
+  output:
+    wv_lieap_eligible: true

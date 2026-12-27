@@ -12,4 +12,5 @@ class dc_liheap_housing_type(Variable):
     possible_values = DCLIHEAPHousingType
     default_value = DCLIHEAPHousingType.MULTI_FAMILY
     definition_period = YEAR
+    defined_for = StateCode.DC
     label = "Housing type for DC LIHEAP"

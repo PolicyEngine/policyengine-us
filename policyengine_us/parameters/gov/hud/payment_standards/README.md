@@ -11,7 +11,8 @@ directly and take precedence over Small Area FMRs and county FMRs.
 
 The model variable `zip_code_payment_standard` reads this CSV; values are
 monthly dollars and the variable multiplies by 12. Bedrooms above the published
-maximum add 15 percent of the top value per additional bedroom.
+maximum add 15 percent of the top value per additional bedroom. A single-room
+occupancy unit uses 75 percent of the zero-bedroom value (24 CFR 982.604(a)).
 
 ## Scope today
 

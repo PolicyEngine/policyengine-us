@@ -390,3 +390,68 @@
     # Total: $0 x 2 = $0
     additional_senior_deduction: 0
 
+
+# 26 U.S.C. 151(d)(5)(C)(iv): the return needs the senior's Social Security
+# number, as section 24(h)(7) defines it: issued to a citizen or to a noncitizen
+# the law allows to work.
+- name: Noncitizen seniors get the deduction when their status allows work.
+  period: 2025
+  input:
+    people:
+      permanent_resident:
+        age: 70
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        age: 70
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      # A T visa for a trafficking survivor's parent doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 70
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      status_not_given:
+        age: 70
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+        adjusted_gross_income: 60_000
+      refugee_unit:
+        members: [refugee]
+        adjusted_gross_income: 60_000
+      visa_without_work_unit:
+        members: [visa_without_work]
+        adjusted_gross_income: 60_000
+      status_not_given_unit:
+        members: [status_not_given]
+        adjusted_gross_income: 60_000
+  output:
+    # $6,000 for each senior, 151(d)(5)(C)(i), with income below the $75,000
+    # phase-out of 151(d)(5)(C)(iii).
+    additional_senior_deduction: [6_000, 6_000, 0, 0]
+
+- name: On a joint return each spouse's own number counts toward the senior deduction.
+  period: 2026
+  input:
+    people:
+      permanent_resident:
+        age: 70
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_tax_unit_head: true
+      status_not_given:
+        age: 70
+        ssn_card_type: OTHER_NON_CITIZEN
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [permanent_resident, status_not_given]
+        tax_unit_is_joint: true
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+  output:
+    additional_senior_deduction_eligible_person: [true, false]
+    additional_senior_deduction: 6_000

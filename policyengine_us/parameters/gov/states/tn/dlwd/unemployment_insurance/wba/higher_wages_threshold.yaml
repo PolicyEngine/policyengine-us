@@ -1,0 +1,14 @@
+description: Tennessee increases the weekly benefit amount by an additional amount when average wages in the two highest base period quarters exceed this amount under the Unemployment Insurance program.
+
+values:
+  1993-07-04: 4_420
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Tennessee UI higher benefit tier wage threshold
+  reference:
+    - title: Tennessee Code § 50-7-301(b), Benefit Table
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=288
+    - title: Tennessee General Assembly, HB 1039 (2021), Public Chapter 560
+      href: https://wapp.capitol.tn.gov/apps/BillInfo/Default?BillNumber=HB1039&ga=112

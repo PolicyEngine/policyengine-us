@@ -1,0 +1,19 @@
+description: Alabama limits total benefits to this share of base-period wages under the Unemployment Insurance program.
+
+values:
+  # Candidate: us-al:ui-maximum-benefit-amount
+  # Ala. Code § 25-4-74(a). Act 2019-204 (SB 193) replaced one third with one
+  # fourth of base-period wages, effective January 1, 2020.
+  2020-01-01: 0.25
+
+metadata:
+  unit: /1
+  period: year
+  label: Alabama UI base-period wage share
+  reference:
+    - title: Code of Alabama 1975, Section 25-4-74(a)
+      href: https://alaleg.gov/code-of-alabama?section=25-4-74
+    - title: "Alabama Act 2019-204 (SB 193, 2019 Regular Session), enrolled, amending Section 25-4-74 #page 5,28"
+      href: https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, effective July 2026
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=1

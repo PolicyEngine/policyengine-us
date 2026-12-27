@@ -1,0 +1,21 @@
+- name: Case 1, a repayment of excess advance premium tax credit is not withheld from pay.
+  period: 2025
+  input:
+    employee_payroll_tax: 1_000
+    state_withheld_income_tax: 200
+    income_tax_before_surtax: 3_000
+    excess_advance_ptc_repayment: 100
+  output:
+    income_tax_before_credits: 3_100
+    # 1,000 + 200 + 3,100 - 100
+    spm_unit_paycheck_withholdings: 4_200
+
+- name: Case 2, no repayment.
+  period: 2025
+  input:
+    employee_payroll_tax: 1_000
+    state_withheld_income_tax: 200
+    income_tax_before_surtax: 3_000
+  output:
+    # 1,000 + 200 + 3,000
+    spm_unit_paycheck_withholdings: 4_200

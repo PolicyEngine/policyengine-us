@@ -265,3 +265,41 @@
         medicare_quarters_of_coverage: 40
   output:
     is_medicare_eligible: [false, false, false, true, false, false, false]
+
+# 42 U.S.C. 426(h): a person with ALS who receives disability benefits is
+# entitled without the 24-month waiting period.
+- name: A person with ALS on Social Security disability for three months is eligible.
+  period: 2026
+  input:
+    age: 50
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 3
+    has_als: true
+  output:
+    is_medicare_eligible: true
+
+- name: ALS alone, without disability benefits, does not make a person eligible.
+  period: 2026
+  input:
+    age: 50
+    has_als: true
+  output:
+    is_medicare_eligible: false
+
+# 42 U.S.C. 426-1: end-stage renal disease is a route of its own.
+- name: A person under 65 who meets the end-stage renal disease conditions is eligible.
+  period: 2026
+  input:
+    age: 45
+    meets_medicare_esrd_entitlement: true
+  output:
+    is_medicare_eligible: true
+
+- name: The end-stage renal disease route still requires an allowed immigration status.
+  period: 2026
+  input:
+    age: 45
+    meets_medicare_esrd_entitlement: true
+    immigration_status: UNDOCUMENTED
+  output:
+    is_medicare_eligible: false

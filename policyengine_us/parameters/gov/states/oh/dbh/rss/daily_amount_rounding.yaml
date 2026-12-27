@@ -1,0 +1,16 @@
+description: Ohio rounds the daily amount for a partial first month up to a multiple of this amount under the Residential State Supplement program.
+values:
+  2016-01-01: 1
+  2018-06-01: 0.01
+
+metadata:
+  unit: currency-USD
+  period: day
+  label: Ohio RSS daily amount rounding
+  reference:
+    - title: Ohio Administrative Code 5160:1-5-01, January 2016 edition
+      href: https://web.archive.org/web/20160609075846/http://codes.ohio.gov:80/oac/5160:1-5-01
+    - title: Ohio Administrative Code 5160:1-5-01, June 2018 edition
+      href: https://web.archive.org/web/20180922102707/http://codes.ohio.gov:80/oac/5160:1-5-01
+    - title: Ohio Administrative Code 5160:1-5-01(G)(5)
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01

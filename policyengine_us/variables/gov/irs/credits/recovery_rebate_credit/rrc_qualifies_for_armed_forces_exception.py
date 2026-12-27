@@ -7,9 +7,9 @@ class rrc_qualifies_for_armed_forces_exception(Variable):
     definition_period = YEAR
     label = "Tax unit qualifies for RRC Armed Forces SSN exception"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/6428#g_4",
-        "https://www.law.cornell.edu/uscode/text/26/6428A#g_5",
-        "https://www.law.cornell.edu/uscode/text/26/6428B#e_2_E",
+        "https://uscode.house.gov/us/usc/t26/s6428/#g-4",
+        "https://uscode.house.gov/us/usc/t26/s6428A/#g-5",
+        "https://uscode.house.gov/us/usc/t26/s6428B/#e-2-E",
     )
 
     def formula(tax_unit, period, parameters):
@@ -21,7 +21,7 @@ class rrc_qualifies_for_armed_forces_exception(Variable):
         is_joint = tax_unit("tax_unit_is_joint", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         is_military = person("is_military", period)
-        has_valid_ssn = person("meets_eitc_identification_requirements", period)
+        has_valid_ssn = person("has_ssn_valid_for_work", period)
         # Check conditions independently (can be different spouses)
         has_military_spouse = tax_unit.any(head_or_spouse & is_military)
         has_spouse_with_ssn = tax_unit.any(head_or_spouse & has_valid_ssn)

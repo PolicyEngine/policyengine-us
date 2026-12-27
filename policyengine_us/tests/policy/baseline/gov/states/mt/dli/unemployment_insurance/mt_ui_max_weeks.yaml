@@ -1,0 +1,269 @@
+# Tests for Montana UI full weeks of benefit entitlement (MCA 39-51-2204).
+# Weeks come from the table line that includes the ratio of base period
+# wages (BPW) to high quarter wages (HQW): each line runs from "At Least" one
+# threshold to "But Less Than" the next. Table as amended by Ch. 731, L. 2023
+# (HB 652), effective 2023-07-01. Cases 1-13 use HQW = $10,000.
+# Reference: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html
+
+# $10,000 / $10,000 = 1.00 -> line 1.00 to 1.25 -> 8 weeks.
+- name: Case 1, ratio exactly 1.00 gives 8 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 8
+
+# $12,499 / $10,000 = 1.2499 < 1.25 -> 8 weeks.
+- name: Case 2, ratio just below 1.25 stays at 8 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 12_499
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 8
+
+# $12,500 / $10,000 = 1.25 -> line 1.25 to 1.50 -> 10 weeks.
+- name: Case 3, ratio exactly 1.25 gives 10 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 12_500
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 10
+
+# $15,000 / $10,000 = 1.50 -> line 1.50 to 1.75 -> 12 weeks.
+- name: Case 4, ratio exactly 1.50 gives 12 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 15_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 12
+
+# $17,499 / $10,000 = 1.7499 < 1.75 -> 12 weeks.
+- name: Case 5, ratio just below 1.75 stays at 12 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 17_499
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 12
+
+# $17,500 / $10,000 = 1.75 -> line 1.75 to 2.00 -> 14 weeks.
+- name: Case 6, ratio exactly 1.75 gives 14 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 17_500
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 14
+
+# $20,000 / $10,000 = 2.00 -> line 2.00 to 2.25 -> 16 weeks.
+- name: Case 7, ratio exactly 2.00 gives 16 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 20_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 16
+
+# $22,500 / $10,000 = 2.25 -> line 2.25 to 2.50 -> 18 weeks.
+- name: Case 8, ratio exactly 2.25 gives 18 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 22_500
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 18
+
+# $25,000 / $10,000 = 2.50 -> line 2.50 to 2.75 -> 20 weeks.
+- name: Case 9, ratio exactly 2.50 gives 20 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 25_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 20
+
+# $27,500 / $10,000 = 2.75 -> line 2.75 to 3.00 -> 22 weeks.
+- name: Case 10, ratio exactly 2.75 gives 22 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 27_500
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 22
+
+# $29,999 / $10,000 = 2.9999 < 3.00 -> 22 weeks.
+- name: Case 11, ratio just below 3.00 stays at 22 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 29_999
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 22
+
+# $30,000 / $10,000 = 3.00 -> line 3.00 and over -> 24 weeks.
+- name: Case 12, ratio exactly 3.00 gives the 24-week maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 24
+
+# $40,000 / $10,000 = 4.00 -> line 3.00 and over -> 24 weeks.
+- name: Case 13, ratio above 3.00 stays at 24 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 24
+
+# Cents: $6,000.84 / $2,000.28 = 600,084 / 200,028 cents = 3.00 exactly ->
+# line 3.00 and over -> 24 weeks. A float32 ratio fell just below 3.00 and
+# gave 22 weeks.
+- name: Case 14, ratio of exactly 3.00 with cents gives 24 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000.28
+        mt_ui_base_period_wages: 6_000.84
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 24
+
+# One cent less: $6,000.83 / $2,000.28 = 2.999995 < 3.00 -> 22 weeks.
+- name: Case 15, ratio one cent below 3.00 with cents stays at 22 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000.28
+        mt_ui_base_period_wages: 6_000.83
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 22
+
+# Float32 stores $150,000.23 as $150,000.234375, read as 15,000,023 cents.
+# 15,000,023 / 5,000,008 = 2.9999998 < 3.00 -> 22 weeks. This differs from
+# an exact-real $150,000.24 ratio because of the disclosed float32 limit.
+- name: Case 16, a float32 reading below 3.00 stays at 22 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 50_000.08
+        mt_ui_base_period_wages: 150_000.23
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 22
+
+# Quarters $50,000.33 + 3 x $33,333.55 = $150,000.98. Float32 stores the
+# entered BPW $150,000.98 as $150,000.984375, read as $150,000.98. Therefore
+# 15,000,098 / 5,000,033 = 2.9999998 < 3.00 -> 22 weeks; the disclosed
+# float32 reading does not reach the neighbouring 3.00 table line.
+- name: Case 17, one-tuple float32 reading stays below 3.00.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 50_000.33
+        mt_ui_second_high_quarter_wages: 33_333.55
+        mt_ui_base_period_wages: 150_000.98
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 22

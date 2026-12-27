@@ -13,4 +13,10 @@ class pr_earned_income_credit_eligible(Variable):
         num_eligible_people = add(
             tax_unit, period, ["pr_earned_income_credit_eligible_person"]
         )
-        return num_eligible_people > 0
+        # Schedule CT, requirement 2: the return must include the social
+        # security numbers of the taxpayer, the spouse and the qualified
+        # dependents. It asks for "a valid Social Security number" and doesn't
+        # mention work. No input shows a number that isn't valid for work, so
+        # this applies the federal credit's test, as eitc_child_count does.
+        filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)
+        return (num_eligible_people > 0) & filer_has_ssn

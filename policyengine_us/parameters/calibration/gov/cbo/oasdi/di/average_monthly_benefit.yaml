@@ -1,0 +1,98 @@
+description: CBO's February 2026 baseline projection of the average monthly Disability Insurance benefit on December 31 by beneficiary type; the value keyed YYYY-01-01 is the average on December 31 of year YYYY.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260310154428/https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf
+# sha256 cce780880e9e16c427c5a9c5afd594da894dc8cd2d00bb79c79958550dd69483
+metadata:
+  propagate_metadata_to_children: true
+  # Counts and averages, not national totals: never an uprating path, and
+  # never divided by population (see README.md).
+  national_total: false
+  unit: currency-USD
+  period: month
+  reference:
+    - title: CBO, Social Security Disability Insurance, February 2026 baseline projections
+      href: https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf#page=2
+disabled_workers:
+  metadata:
+    label: Average monthly DI benefit, disabled workers
+  all:
+    metadata:
+      label: Average monthly DI benefit, disabled workers
+    values:
+      2025-01-01: 1_634
+      2026-01-01: 1_695
+      2027-01-01: 1_752
+      2028-01-01: 1_808
+      2029-01-01: 1_867
+      2030-01-01: 1_929
+      2031-01-01: 1_993
+      2032-01-01: 2_059
+      2033-01-01: 2_128
+      2034-01-01: 2_198
+      2035-01-01: 2_271
+      2036-01-01: 2_344
+  men:
+    metadata:
+      label: Average monthly DI benefit, disabled workers, men
+    values:
+      2025-01-01: 1_786
+      2026-01-01: 1_851
+      2027-01-01: 1_912
+      2028-01-01: 1_972
+      2029-01-01: 2_036
+      2030-01-01: 2_102
+      2031-01-01: 2_171
+      2032-01-01: 2_242
+      2033-01-01: 2_317
+      2034-01-01: 2_393
+      2035-01-01: 2_471
+      2036-01-01: 2_552
+  women:
+    metadata:
+      label: Average monthly DI benefit, disabled workers, women
+    values:
+      2025-01-01: 1_480
+      2026-01-01: 1_538
+      2027-01-01: 1_591
+      2028-01-01: 1_644
+      2029-01-01: 1_698
+      2030-01-01: 1_755
+      2031-01-01: 1_813
+      2032-01-01: 1_874
+      2033-01-01: 1_936
+      2034-01-01: 2_001
+      2035-01-01: 2_066
+      2036-01-01: 2_132
+disabled_worker_spouses:
+  metadata:
+    label: Average monthly DI benefit, spouses of disabled workers
+  values:
+    2025-01-01: 445
+    2026-01-01: 462
+    2027-01-01: 477
+    2028-01-01: 492
+    2029-01-01: 508
+    2030-01-01: 524
+    2031-01-01: 541
+    2032-01-01: 559
+    2033-01-01: 578
+    2034-01-01: 597
+    2035-01-01: 616
+    2036-01-01: 636
+disabled_worker_children:
+  metadata:
+    label: Average monthly DI benefit, children of disabled workers
+  values:
+    2025-01-01: 527
+    2026-01-01: 547
+    2027-01-01: 564
+    2028-01-01: 582
+    2029-01-01: 601
+    2030-01-01: 620
+    2031-01-01: 641
+    2032-01-01: 662
+    2033-01-01: 684
+    2034-01-01: 706
+    2035-01-01: 730
+    2036-01-01: 754

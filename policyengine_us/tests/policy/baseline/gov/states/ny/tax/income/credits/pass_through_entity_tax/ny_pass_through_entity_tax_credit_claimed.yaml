@@ -1,0 +1,228 @@
+# Whether the tax unit claims the New York State (Tax Law § 606(kkk),
+# § 863(a)) or New York City (§ 1310(g), § 870(a)) pass-through entity tax
+# credit. The flag is true when either credit is positive. It feeds Form
+# IT-270 Part 1 line E, the NYC income tax elimination credit's PTET
+# disqualification (§ 1310(h)(1)(C)).
+# Boolean outputs: no absolute_error_margin.
+
+- name: Case 1, a positive state direct share sets the flag.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 70_000
+        ny_pass_through_entity_tax_direct_share: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: false
+  output:
+    # State credit 5,000 > 0.
+    ny_pass_through_entity_tax_credit_claimed: true
+
+- name: Case 2, an NYC direct share alone sets the flag.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        partnership_income: 50_000
+        nyc_pass_through_entity_tax_direct_share: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    # State credit 0; NYC credit 2,000 > 0.
+    ny_pass_through_entity_tax_credit_claimed: true
+
+- name: Case 3, no direct shares leaves the flag false.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_pass_through_entity_tax_credit_claimed: false
+
+- name: Case 4, a dependent's direct share alone does not set the filer's flag.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 15
+        is_tax_unit_dependent: true
+        s_corp_income: 14_000
+        ny_pass_through_entity_tax_direct_share: 1_000
+        nyc_pass_through_entity_tax_direct_share: 500
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+        in_nyc: true
+  output:
+    # The dependent's shares belong on the dependent's own return, so both
+    # of the filer's credits are 0.
+    ny_pass_through_entity_tax_credit_claimed: false
+
+- name: Case 5, an otherwise eligible 2025 NYC family with no direct share qualifies for the income tax elimination credit.
+  period: 2025
+  input:
+    state_code: NY
+    in_nyc: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    tax_unit_dependents: 1
+    adjusted_gross_income: 20_000
+    eitc_relevant_investment_income: 0
+  output:
+    # Same household as Case 1 of nyc_income_tax_elimination_credit_eligible.
+    # IT-270 line A: 1 dependent -> Yes. Line C: 20,000 is below the $31,503
+    # head-of-household threshold for 1 dependent -> No. Line D: 0 <= 10,000
+    # -> No. Line E: no PTET credit -> No.
+    ny_pass_through_entity_tax_credit_claimed: false
+    nyc_income_tax_elimination_credit_eligible: true
+
+- name: Case 6, the same family with a positive NYC direct share is ineligible for the income tax elimination credit.
+  period: 2025
+  input:
+    state_code: NY
+    in_nyc: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    tax_unit_dependents: 1
+    adjusted_gross_income: 20_000
+    eitc_relevant_investment_income: 0
+    nyc_pass_through_entity_tax_direct_share: 1_000
+  output:
+    # The NYC credit is 1,000 > 0, so the flag is true and IT-270 line E is
+    # Yes -> stop; § 1310(h)(1)(C) denies the elimination credit.
+    ny_pass_through_entity_tax_credit_claimed: true
+    nyc_income_tax_elimination_credit_eligible: false
+
+- name: Case 7, a state direct share does not set the flag in 2020, before the state credit applies.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 70_000
+        ny_pass_through_entity_tax_direct_share: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: false
+  output:
+    # The state credit starts in 2021, so it is 0 in 2020 and the flag is
+    # false.
+    ny_pass_through_entity_tax_credit_claimed: false
+
+- name: Case 8, the same state direct share sets the flag in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 70_000
+        ny_pass_through_entity_tax_direct_share: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: false
+  output:
+    # State credit 5,000 > 0 from 2021.
+    ny_pass_through_entity_tax_credit_claimed: true
+
+- name: Case 9, an NYC direct share does not set the flag in 2021, before the NYC credit applies.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 45
+        partnership_income: 50_000
+        nyc_pass_through_entity_tax_direct_share: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    # The NYC credit starts in 2022, so it is 0 in 2021; with no state
+    # share the flag is false.
+    ny_pass_through_entity_tax_credit_claimed: false
+
+- name: Case 10, the same NYC direct share sets the flag in 2022.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 45
+        partnership_income: 50_000
+        nyc_pass_through_entity_tax_direct_share: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    # NYC credit 2,000 > 0 from 2022.
+    ny_pass_through_entity_tax_credit_claimed: true

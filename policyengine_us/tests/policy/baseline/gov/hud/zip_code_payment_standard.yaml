@@ -89,3 +89,14 @@
     bedrooms: 2
   output:
     zip_code_payment_standard: 19_536 # HHA "2026" doc is Effective 01/01/2025: 1,628/mo * 12
+
+- name: A single room in a TDHCA ZIP uses three quarters of the published 0BR standard
+  period: 2025
+  input:
+    zip_code: "78002"
+    county_fips: "48013"
+    bedrooms: 1
+    is_sro: true
+  output:
+    zip_code_payment_standard: 9_090 # 1,010/mo * 0.75 * 12
+    pha_payment_standard: 9_090

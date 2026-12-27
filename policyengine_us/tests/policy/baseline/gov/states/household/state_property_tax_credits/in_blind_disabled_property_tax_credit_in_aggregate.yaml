@@ -1,7 +1,7 @@
 # Guards that in_blind_disabled_property_tax_credit flows through the
 # state_property_tax_credits umbrella (taxsim_state_property_tax_credit) from
 # 2026, stacking with the over-65 credit, and is excluded in 2025 by the
-# year-keyed list (the standalone variable has no in_effect gate).
+# year-keyed list.
 
 - name: 2026 umbrella stacks the blind/disabled credit with the over-65 credit
   period: 2026

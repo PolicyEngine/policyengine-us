@@ -8,7 +8,7 @@ class snap_max_allotment(Variable):
     documentation = "Maximum SNAP allotment for SPM unit, based on the state group and household size."
     label = "SNAP maximum allotment"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/7/2012#u_2"
+    reference = "https://uscode.house.gov/us/usc/t7/s2012/#u-2"
 
     def formula(spm_unit, period, parameters):
         max_allotments = parameters(period).gov.usda.snap.max_allotment
