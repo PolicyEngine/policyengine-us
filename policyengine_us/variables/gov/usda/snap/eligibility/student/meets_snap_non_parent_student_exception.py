@@ -23,6 +23,7 @@ class meets_snap_non_parent_student_exception(Variable):
         "https://uscode.house.gov/us/usc/t7/s2015/#e",
         "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)",
         "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(2)",
+        "https://www.ecfr.gov/current/title-45/section-233.20#p-233.20(a)(3)(viii)",
     )
 
     def formula(person, period, parameters):
@@ -57,9 +58,15 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 4: Employed at least 20 hours per week or work-study
         meets_work_hours_exception = person("meets_snap_work_exception", year)
 
-        # Exception 6: Receiving TANF benefits (part A of title IV)
+        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
+        # family whose grant is withheld under $10 is "a recipient of aid for
+        # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)). An entered
+        # tanf_person amount decides on its own.
         receives_tanf = person("tanf_person", year) > 0
         if not has_input_for_period(person.simulation, "tanf_person", year):
+            receives_tanf = receives_tanf | person.spm_unit(
+                "ca_calworks_receives_aid_with_take_up", year
+            )
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
             annual_age = person("age", year)
             child = annual_age < where(

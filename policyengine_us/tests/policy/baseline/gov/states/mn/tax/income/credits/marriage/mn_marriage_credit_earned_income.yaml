@@ -225,3 +225,32 @@
     # the full 5,290. The spouse counts 23,850 - 5,290 = 18,560.
     mn_social_security_subtraction: 5_290
     mn_marriage_credit_earned_income: [50_000, 18_560]
+
+- name: Only the spouse with a qualifying pension gets the joint subtraction
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        taxable_public_pension_income: 20_000
+        taxable_public_pension_income_from_ss_covered_service: 20_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        taxable_public_pension_income: 20_000
+        employment_income: 40_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # 20,000 + 20,000 + 40,000 = 80,000, below 110,780.
+    adjusted_gross_income: 80_000
+    # Only the spouse's 20,000 qualifies, below the 27,690 cap.
+    mn_public_pension_subtraction: 20_000
+    # The head keeps 20,000. The spouse has 60,000 - 20,000 = 40,000.
+    mn_marriage_credit_earned_income: [20_000, 40_000]
