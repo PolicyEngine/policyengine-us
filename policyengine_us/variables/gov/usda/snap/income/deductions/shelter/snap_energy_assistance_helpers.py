@@ -30,10 +30,23 @@ def has_complete_utility_inputs(spm_unit, period):
         if not complete.any():
             return complete
 
-    # Electricity and gas may pay for heating or air conditioning. Neither a
+    # Any of these bills may pay for heating or air conditioning. Neither a
     # fuel type nor a calculated false answers both questions.
-    fuel = (spm_unit("pre_subsidy_electricity_expense", period) > 0) | (
-        spm_unit("gas_expense", period) > 0
+    fuel = (
+        add(
+            spm_unit,
+            period,
+            [
+                "pre_subsidy_electricity_expense",
+                "gas_expense",
+                "bottled_gas_expense",
+                "fuel_oil_expense",
+                "wood_expense",
+                "coal_expense",
+                "other_heating_fuel_expense",
+            ],
+        )
+        > 0
     )
     if not (fuel & complete).any():
         return complete

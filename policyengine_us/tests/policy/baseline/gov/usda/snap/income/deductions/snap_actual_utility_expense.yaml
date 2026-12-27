@@ -1020,3 +1020,58 @@
     has_snap_qualifying_energy_assistance: {2026: false}
   output:
     snap: 1_224
+
+# One renter of 70: Social Security of 1,120 a month less the standard deduction (209,
+# then 217) is 911, then 903, and half is 455.50, then 451.50. Rent is 219.50, and one fuel
+# bill is 651. The maximum allotment is 298, then 306, and the minimum benefit is 24.
+#                                        utilities  shelter   net   30%   SNAP
+#   January to September
+#     no utility bill counted                 0         0     911   274     24
+#     the bill                              651       415     496   149    149
+#   October to December
+#     no utility bill counted                 0         0     903   271     35
+#     the bill                              651       419     484   146    160
+# The year is 9 x 24 + 3 x 35 = 321, or 9 x 149 + 3 x 160 = 1,821 with the bill.
+- name: A propane bill could pay for heating when heating is missing
+  period: 2026
+  input:
+    age: 70
+    state_code: KY
+    social_security_retirement: 13_440
+    weekly_hours_worked_before_lsr: 0
+    rent: 2_634
+    bottled_gas_expense: 7_812
+    has_cooling_expense: false
+    has_snap_qualifying_energy_assistance: {2026: false}
+  output:
+    snap: 321
+
+- name: A wood or fuel oil bill could pay for heating when heating is missing
+  period: 2026
+  input:
+    age: [70, 70]
+    state_code: [KY, KY]
+    social_security_retirement: [13_440, 13_440]
+    weekly_hours_worked_before_lsr: [0, 0]
+    rent: [2_634, 2_634]
+    wood_expense: [7_812, 0]
+    fuel_oil_expense: [0, 7_812]
+    has_cooling_expense: [false, false]
+    has_snap_qualifying_energy_assistance: {2026: [false, false]}
+  output:
+    snap: [321, 321]
+
+- name: A propane bill counts in full when it pays for neither heating nor cooling
+  period: 2026
+  input:
+    age: 70
+    state_code: KY
+    social_security_retirement: 13_440
+    weekly_hours_worked_before_lsr: 0
+    rent: 2_634
+    bottled_gas_expense: 7_812
+    has_heating_expense: false
+    has_cooling_expense: false
+    has_snap_qualifying_energy_assistance: {2026: false}
+  output:
+    snap: 1_821

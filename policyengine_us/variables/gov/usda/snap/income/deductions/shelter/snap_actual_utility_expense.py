@@ -13,8 +13,9 @@ class snap_actual_utility_expense(Variable):
         "Utility bills counted in SNAP shelter costs for a household that qualifies "
         "for no utility allowance, in the regions that count them. The model assumes "
         "that the household claims and verifies them. In Kentucky the model needs a year "
-        "of qualifying assistance entries and, for electricity or gas, explicit "
-        "heating and cooling expense flags."
+        "of qualifying assistance entries and, for a bill for electricity, piped or "
+        "bottled gas, fuel oil, wood, coal or another heating fuel, explicit heating "
+        "and cooling expense flags."
     )
     definition_period = MONTH
     reference = (
