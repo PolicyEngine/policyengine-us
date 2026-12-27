@@ -39710,7 +39710,8 @@ candidates:
   years:
     from: 2027
     type: calendar
-  question: Do the wages of an 18-year-old child who lives with the parents count in the family's income?
+    note: The wages of a full-time student aged 18 differ from January 1, 2027. The regulation's words on the family are older. The edition in force in July 2024 has them too. Earlier editions of the manual weren't opened.
+  question: Is a child of 18 or older who lives with the parents in the family, so that the child counts in its size and the child's wages count in its income?
   sources:
   - kind: regulation
     citation: IAC 441-170.2(1)"c", "d"(13) and "e"(2), effective January 1, 2027, pages 3 and 4
@@ -39725,7 +39726,9 @@ candidates:
   pe_us:
     follows: statute
     code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/_application_family.py
     - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_countable_income.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_family_size.py
     - policyengine_us/parameters/gov/states/ia/hhs/cca/income/minor_student_age.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12913

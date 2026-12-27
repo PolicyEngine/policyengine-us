@@ -121,11 +121,12 @@ def family_of(person, period, parameters, children):
     is_linked = is_linked | ((spouse >= 0) & is_linked[spouse])
     is_partner = child_count(person, year, minors_child) > 0
     # Without ids for each minor, another adult may be a parent here whom nobody
-    # entered as one.
+    # entered as one. So may a minor who heads a tax unit and has no
+    # parent here.
     names_no_parent = ~adult & (first < 0)
     is_open = (
         (rest & adult & (~is_apart | unit.any(names_no_parent)))
-        | (rest & ~adult & ~outside & (first >= 0))
+        | (rest & ~adult & ~outside & ((first >= 0) | files))
         | (family & adult & ~applies & ~is_linked & ~is_partner)
         | (family & ~applies & reports_child & unit.any(children & ~has_ids))
         | (is_left_out & unit.any(may_be_parent))

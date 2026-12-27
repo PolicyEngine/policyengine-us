@@ -50,20 +50,27 @@ def child_count(person, period, children=None):
     return np.bincount(rows[rows >= 0], minlength=person.count)
 
 
+def is_young(person, period, parameters):
+    """Whether each person is within the ages of a child whose earnings don't count.
+
+    Through 2026, the age is higher for a full-time student (IAC 441-170.2(1)"d").
+    """
+    year = period.this_year
+    p = parameters(period).gov.states.ia.hhs.cca.income
+    age = person("age", year)
+    is_student = person("is_full_time_student", year)
+    return (age <= p.minor_earnings_age) | (is_student & (age <= p.minor_student_age))
+
+
 def is_minor(person, period, parameters):
     """Whether each person is a minor and not a tax unit head or spouse.
 
     Through 2026, the ages are those of the children whose earnings don't count,
     with a higher age for a full-time student.
     """
-    year = period.this_year
-    p = parameters(period).gov.states.ia.hhs.cca.income
-    age = person("age", year)
-    is_student = person("is_full_time_student", year)
-    is_young = (age <= p.minor_earnings_age) | (
-        is_student & (age <= p.minor_student_age)
+    return is_young(person, period, parameters) & ~person(
+        "is_tax_unit_head_or_spouse", period.this_year
     )
-    return is_young & ~person("is_tax_unit_head_or_spouse", year)
 
 
 def is_of_age(person, period, parameters):
@@ -310,12 +317,23 @@ def yearly_income(person, period, parameters, counts_earnings):
 
 
 def adults_yearly_income(spm_unit, period, parameters):
-    """Return the yearly income that counts on the adults' application."""
+    """Return the yearly income that counts on the adults' application.
+
+    A child of the family with a tax return of their own is still a child here. So
+    an unmarried child's earnings don't count within the ages of the rule (IAC
+    441-170.2(1)"d"), even if that child heads a tax unit.
+    """
+    year = period.this_year
     person = spm_unit.members
-    counts_earnings = is_of_age(person, period, parameters)
+    in_family = is_in_adults_family(person, period, parameters)
+    is_single_child = is_child_of(person, year, in_family) & (
+        _ssi_spouse_index(person, year) < 0
+    )
+    counts_earnings = is_of_age(person, period, parameters) & ~(
+        is_single_child & is_young(person, period, parameters)
+    )
     return spm_unit.sum(
-        yearly_income(person, period, parameters, counts_earnings)
-        * is_in_adults_family(person, period, parameters)
+        yearly_income(person, period, parameters, counts_earnings) * in_family
     )
 
 

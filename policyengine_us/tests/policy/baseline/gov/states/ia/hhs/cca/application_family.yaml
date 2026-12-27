@@ -800,6 +800,310 @@
     ia_cca:
       2026-12: 683
 
+- name: In December 2026 the wages of a full-time student of 18 with their own tax return don't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 44
+        employment_income: 38_000
+        weekly_hours_worked_before_lsr: 40
+      student:
+        person_id: 2
+        age: 18
+        parent_1_id: 1
+        employment_income: 16_000
+        weekly_hours_worked_before_lsr: 10
+        is_full_time_student: true
+      special_child:
+        person_id: 3
+        age: 10
+        is_disabled: true
+        parent_1_id: 1
+      child:
+        person_id: 4
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_000
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [student]
+      marital_unit_3:
+        members: [special_child]
+      marital_unit_4:
+        members: [child]
+    families:
+      family:
+        members: [adult, student, special_child, child]
+    tax_units:
+      tax_unit_1:
+        members: [adult, special_child, child]
+      tax_unit_2:
+        members: [student]
+    spm_units:
+      spm_unit:
+        members: [adult, student, special_child, child]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, student, special_child, child]
+        state_code: IA
+  output:
+    # The rule until December 31, 2026 leaves out "the earnings of a child aged 18 or
+    # under who is a full-time student" (IAC 441-170.2(1)"d"(35)). The student is in the
+    # family of four: 38_000 / 12 = 3_166.67 is level G, 1.45 a unit for one child.
+    # (9_000 - 520 x 1.45) / 12 = 687.17
+    ia_cca_family_size:
+      2026-12: 4
+    ia_cca_countable_income:
+      2026-12: 3_166.67
+    ia_cca:
+      2026-12: 687.17
+
+- name: In January 2027 the wages of a minor of 17 with their own tax return don't count.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 44
+        employment_income: 38_000
+        weekly_hours_worked_before_lsr: 40
+        tax_unit_role_input: HEAD
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 16_000
+        weekly_hours_worked_before_lsr: 10
+        is_full_time_student: true
+        tax_unit_role_input: HEAD
+      special_child:
+        person_id: 3
+        age: 10
+        is_disabled: true
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+      child:
+        person_id: 4
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_000
+        tax_unit_role_input: DEPENDENT
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [special_child]
+      marital_unit_4:
+        members: [child]
+    families:
+      family:
+        members: [adult, teen, special_child, child]
+    tax_units:
+      tax_unit_1:
+        members: [adult, special_child, child]
+      tax_unit_2:
+        members: [teen]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, special_child, child]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, special_child, child]
+        state_code: IA
+  output:
+    # "Earnings of a minor unless the minor is the parent on the application" are left out
+    # (IAC 441-170.2(1)"d"(13)). The amounts are those of the case above.
+    ia_cca_family_size: 4
+    ia_cca_countable_income: 3_166.67
+    ia_cca: 687.17
+
+- name: Without parent ids a minor with their own tax return leaves the family open.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 44
+        employment_income: 38_000
+        weekly_hours_worked_before_lsr: 40
+        tax_unit_role_input: HEAD
+      teen:
+        person_id: 2
+        age: 17
+        employment_income: 16_000
+        weekly_hours_worked_before_lsr: 10
+        is_full_time_student: true
+        tax_unit_role_input: HEAD
+      special_child:
+        person_id: 3
+        age: 10
+        is_disabled: true
+        tax_unit_role_input: DEPENDENT
+      child:
+        person_id: 4
+        age: 4
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_000
+        tax_unit_role_input: DEPENDENT
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [special_child]
+      marital_unit_4:
+        members: [child]
+    families:
+      family:
+        members: [adult, teen, special_child, child]
+    tax_units:
+      tax_unit_1:
+        members: [adult, special_child, child]
+      tax_unit_2:
+        members: [teen]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, special_child, child]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, special_child, child]
+        state_code: IA
+  output:
+    # Nothing shows if the teen is the adult's child or a parent of the child in care.
+    # So everybody in the SPM unit counts, and so do the teen's wages: 54_000 / 12 = 4_500
+    # for four people is level T, 4.70 a unit. (9_000 - 520 x 4.70) / 12 = 546.33
+    ia_cca_is_one_family: false
+    ia_cca_family_size: 4
+    ia_cca_countable_income: 4_500
+    ia_cca: 546.33
+
+- name: Without parent ids a baby beside a teenager counts as the adult's child.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 45
+        employment_income: 64_000
+        weekly_hours_worked_before_lsr: 40
+      special_child:
+        person_id: 2
+        age: 7
+        is_disabled: true
+      teen:
+        person_id: 3
+        age: 16
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 6_800
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [special_child]
+      marital_unit_3:
+        members: [teen]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, special_child, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, special_child, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, special_child, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, special_child, teen, baby]
+        state_code: IA
+  output:
+    # Nobody enters a parent for the baby, and the teen reports no child. If the baby is
+    # the adult's, 64_000 is above the limit for basic care for four people, 160% x 33_000
+    # = 52_800. If the baby is the teen's, only parent ids show it: the next case.
+    ia_cca_is_one_family: true
+    ia_cca: 0
+
+- name: The same baby is on the teen's application if parent ids name the teen.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 45
+        employment_income: 64_000
+        weekly_hours_worked_before_lsr: 40
+      special_child:
+        person_id: 2
+        age: 7
+        is_disabled: true
+        parent_1_id: 1
+      teen:
+        person_id: 3
+        age: 16
+        is_full_time_student: true
+        parent_1_id: 1
+      baby:
+        person_id: 4
+        age: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 6_800
+        parent_1_id: 3
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [special_child]
+      marital_unit_3:
+        members: [teen]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, special_child, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, special_child, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, special_child, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, special_child, teen, baby]
+        state_code: IA
+  output:
+    # The teen and the baby are a family of two without income: 6_800 / 12 = 566.67
+    ia_cca_minor_parent_is_known: true
+    ia_cca: 566.67
+
 - name: An enrolled family with an unrelated adult is in the exit tier for three people.
   period: 2027-01
   absolute_error_margin: 0.01

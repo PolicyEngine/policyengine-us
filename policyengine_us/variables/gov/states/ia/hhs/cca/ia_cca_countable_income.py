@@ -18,7 +18,11 @@ class ia_cca_countable_income(Variable):
     is in ia_cca_minor_parent_benefit and no minor's earnings count here.
     Without ids, the model counts the earnings of anyone with their own child
     in the household, whoever is in care. The income of an adult who lives with
-    the family but isn't in it doesn't count (ia_cca_outside_family). The model
+    the family but isn't in it doesn't count (ia_cca_outside_family). If the
+    model follows the family that the entries show (ia_cca_uses_family_rules),
+    the wages of an unmarried child within the ages of the rule don't count,
+    even if that child heads a tax unit. In other homes the model incorrectly
+    counts the wages of such a child who heads a tax unit. The model
     incorrectly leaves out the wages
     of a minor who applies for a child who isn't entered as theirs, and of a
     married minor who isn't entered as a tax unit head or spouse.
