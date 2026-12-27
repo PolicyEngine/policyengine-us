@@ -22,8 +22,10 @@ def whole_cents(amount, tolerance=TOLERANCE):
 
     Safe range for each comparison, measured for up to five income sources:
     - SSI receipt and SSI shortfall for all living arrangements:
-      safe for one person and for couples. The amounts near $0 are small, and
-      the error stays under $0.00001 even in 1/48-cent steps.
+      the SSI left over is the difference of two amounts near $1,000.
+      At $12,167.94 of yearly Social Security the measured error was $0.000056,
+      less than the $0.00019 tolerance. Outside a facility the annual check
+      in _ssi_payable.py also determines whether SSI is payable.
     - Need, one person: safe up to $900 a month before disregards, where the
       error reaches $0.00018. Near $1,160 it can reach $0.00022, so an exact
       half cent under the need can, rarely, still count as under it.

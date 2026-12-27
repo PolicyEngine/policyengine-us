@@ -23,7 +23,11 @@ def ssi_payable(person, period, parameters, spouse_index, monthly_payable):
     couple = person("ssi_couple_computation_applies", period)
 
     def cents(source):
-        return np.rint(person(source, year).astype(np.float64) * 100)
+        stored = person(source, year).astype(np.float64)
+        nearest = np.rint(stored * 100)
+        # Restore whole cents only when they reproduce the stored dollars.
+        whole = (nearest / 100).astype(np.float32) == stored
+        return where(whole, nearest, stored * 100)
 
     def combined(amount):
         return amount + where(couple, amount[spouse_index], 0)
@@ -48,11 +52,11 @@ def ssi_payable(person, period, parameters, spouse_index, monthly_payable):
     net = combined(unearned) - p.exclusions.general * annual
     wages = max_(combined(earned) - p.exclusions.earned * annual + min_(net, 0), 0)
     # Each spouse needs at least half a monthly cent before rounding.
-    # Solve for the largest whole annual cent of wages that leaves it.
+    # Keep the fractional wage limit when income includes fractions of a cent.
     rate = person("ssi_amount_if_eligible", period).astype(np.float64)
     limit = (rate * annual - MONTHS_IN_YEAR / 2) * where(couple, 2, 1)
     wage_limit = (limit - max_(net, 0)) / (1 - p.exclusions.earned_share)
-    payable = wages <= np.floor(wage_limit)
+    payable = wages <= wage_limit
 
     special = (
         person("is_ssi_spousal_deeming_applies_monthly", period)
