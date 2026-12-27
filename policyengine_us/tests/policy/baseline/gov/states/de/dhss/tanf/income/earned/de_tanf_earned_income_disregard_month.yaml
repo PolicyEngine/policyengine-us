@@ -146,7 +146,8 @@
 - name: Case 9, July 2010 countable income needs no earlier child age limit.
   period: 2010-07
   input:
-    state_code: DE
+    # The state is an annual input even when earnings are monthly.
+    state_code: {2010: DE}
     age: 40
     tanf_gross_earned_income: 245
     tanf_gross_unearned_income: 0
