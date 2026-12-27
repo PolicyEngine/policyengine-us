@@ -1,1 +1,1 @@
-Deduct verified child support paid outside the Maryland Temporary Cash Assistance unit and exclude undocumented members from the grant size. Deny cases when countable income equals the grant standard.
+Deduct verified child support paid outside the Maryland Temporary Cash Assistance unit, exclude undocumented members from the grant size and count only a share of their income. Deny cases when countable income equals the grant standard.

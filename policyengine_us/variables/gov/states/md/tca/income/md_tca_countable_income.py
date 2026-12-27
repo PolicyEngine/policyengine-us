@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_earned_income import (
+    members_countable_earnings,
+)
 
 
 class md_tca_countable_income(Variable):
@@ -22,10 +25,36 @@ class md_tca_countable_income(Variable):
         )
 
     def formula_2022_12_01(spm_unit, period, parameters):
-        income = md_tca_countable_income.formula(spm_unit, period, parameters)
-        return deduct_support_paid(spm_unit, period, income)
+        p = parameters(period).gov.states.md.tca.income.deductions.earned
+        rate = where(spm_unit("is_tanf_enrolled", period), p.recipient, p.applicant)
+        earnings = spm_unit("md_tca_countable_earned_income", period)
+        return net_countable_income(spm_unit, period, parameters, earnings, rate)
 
 
-def deduct_support_paid(spm_unit, period, income):
-    support_paid = add(spm_unit, period, ["child_support_expense"])
-    return income - min_(max_(support_paid, 0), max_(income, 0))
+def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
+    person = spm_unit.members
+    year = period.this_year
+    unearned = person("tanf_gross_unearned_income", period)
+    support_paid = max_(person("child_support_expense", period), 0)
+    immigration_status = person("immigration_status", year)
+    undocumented = immigration_status == immigration_status.possible_values.UNDOCUMENTED
+    # COMAR 07.03.03.13 A(3): take the disregards of E(3) off an undocumented
+    # member's own income, divide by the unit's size plus that member, and
+    # multiply by the unit's size. Dropping fractions of a cent keeps later
+    # rounding from raising the income to the next dollar.
+    own_earnings = members_countable_earnings(
+        spm_unit, period, parameters, earnings, wage_rate
+    )
+    own_income = undocumented * in_cents(own_earnings + unearned)
+    after_support = max_(own_income - in_cents(support_paid), 0)
+    size = spm_unit("md_tca_assistance_unit_size", year)
+    counted = np.floor(spm_unit.sum(after_support) * size / (size + 1))
+    not_counted = (spm_unit.sum(own_income) - counted) / 100
+    income = earnings + spm_unit.sum(unearned) - not_counted
+    # Support that a unit member pays comes off the unit's income (E(3)(d)).
+    unit_support = spm_unit.sum(support_paid * ~undocumented)
+    return income - min_(unit_support, max_(income, 0))
+
+
+def in_cents(amount):
+    return np.round(amount.astype(np.float64) * 100)

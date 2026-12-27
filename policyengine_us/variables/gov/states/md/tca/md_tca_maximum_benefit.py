@@ -20,16 +20,11 @@ class md_tca_maximum_benefit(Variable):
         return _grant_standard(size, p)
 
     def formula_2022_12_01(spm_unit, period, parameters):
-        size = spm_unit("spm_unit_size", period.this_year)
-        immigration_status = spm_unit.members("immigration_status", period.this_year)
-        undocumented = (
-            immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
-        assistance_unit_size = size - spm_unit.sum(undocumented).astype(int)
+        size = spm_unit("md_tca_assistance_unit_size", period.this_year)
         p = parameters(period).gov.states.md.tca.maximum_benefit
         # The payment schedule starts at one member.
-        standard = _grant_standard(max_(assistance_unit_size, 1), p)
-        return where(assistance_unit_size > 0, standard, 0)
+        standard = _grant_standard(max_(size, 1), p)
+        return where(size > 0, standard, 0)
 
 
 def _grant_standard(size, p):

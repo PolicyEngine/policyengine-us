@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_earned_
     countable_earnings,
 )
 from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_income import (
-    deduct_support_paid,
+    net_countable_income,
 )
 
 
@@ -37,14 +37,15 @@ class md_tca_payment_countable_income(Variable):
         )
 
     def formula_2022_12_01(spm_unit, period, parameters):
-        income = md_tca_payment_countable_income.formula_2022_11(
-            spm_unit, period, parameters
-        )
-        # Verified support paid comes off the payment too (COMAR 07.03.03.13
-        # E(3)(d)). The income of the eligibility test is already net of it.
+        p = parameters(period).gov.states.md.tca.income.deductions.earned
+        rate = spm_unit.filled_array(p.recipient)
+        earnings = countable_earnings(spm_unit, period, parameters, rate)
+        # Support paid and the share of an undocumented member's income apply
+        # to the payment too (COMAR 07.03.03.13 A(3) and E(3)(d)). The income
+        # of the eligibility test already has them.
         gross = spm_unit.members("md_tca_gross_earned_income", period)
         return where(
             spm_unit.any(gross != 0),
-            deduct_support_paid(spm_unit, period, income),
-            income,
+            net_countable_income(spm_unit, period, parameters, earnings, rate),
+            spm_unit("md_tca_countable_income", period),
         )
