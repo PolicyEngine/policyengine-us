@@ -1,5 +1,10 @@
 description: Washington grants State Family Assistance to otherwise eligible residents with these nonqualified immigration statuses.
 
+# Before August 29, 2011, WAC 388-400-0010(2)(b) covered a noncitizen "permanently
+# residing in the United States under color of law": somebody who intended to stay
+# indefinitely and whose departure the immigration service wasn't enforcing. WAC
+# 388-424-0010(4) listed temporary protected status among these groups. The model
+# has no entry for that, and its Washington payment standards start in January 2016.
 values:
   0000-01-01: []
   2011-08-29:
