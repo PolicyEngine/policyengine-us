@@ -9,12 +9,14 @@ class mo_snc_countable_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.MO
     documentation = (
-        "Approximates Supplemental Nursing Care countable income from modeled "
-        "cash income sources; Missouri-specific exclusions, overhead expenses, "
-        "and supported employment disregards are not modeled. Allocate annual "
-        "unemployment benefits among reported receipt months only when all "
+        "PolicyEngine approximates Supplemental Nursing Care countable income "
+        "from modeled cash sources. It deducts railroad overpayment recoveries in "
+        "the month the Railroad Retirement Board withholds them. It allocates "
+        "annual unemployment benefits among reported receipt months only when all "
         "twelve months are supplied and at least one indicates receipt. "
-        "Otherwise spread benefits evenly across the year."
+        "Otherwise it spreads benefits evenly across the year. It omits other "
+        "Missouri-specific exclusions, overhead expenses and supported employment "
+        "disregards."
     )
     reference = (
         "https://dssmanuals.mo.gov/supplemental-nursing-care/0610-000-00/0610-005-00/",
@@ -38,6 +40,11 @@ def annual_snc_income_cents(person, period):
         + cents(person("social_security", year))
         + 12 * cents(person("ssi", period))
     )
+    # A recovery lowers railroad income only in the month the board withholds it,
+    # and never below zero.
+    railroad = cents(person("railroad_benefits_excluding_lump_sums", year))
+    withheld = max_(cents(person("railroad_benefits_overpayment_withheld", period)), 0)
+    income = income + max_(railroad - 12 * withheld, 0)
     # A direct unemployment repayment cannot reduce other gross receipts.
     benefits = max_(cents(person("total_unemployment_compensation", year)), 0)
     simulation = person.simulation

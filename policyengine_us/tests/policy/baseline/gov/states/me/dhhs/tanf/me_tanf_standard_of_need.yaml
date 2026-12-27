@@ -122,3 +122,80 @@
   output:
     # SON for size 3 (2017-10-01 value) = $717
     me_tanf_standard_of_need: 717
+
+- name: Case 7, sizes 1 to 9 in September 2025, the month before the increase.
+  period: 2025-09
+  input:
+    spm_unit_size: {2025: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    state_code: {2025: [ME, ME, ME, ME, ME, ME, ME, ME, ME]}
+  output:
+    # Rule 125A, FFY 2025 column:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
+    # Nine people: $2,349 + $263 = $2,612.
+    me_tanf_standard_of_need: [489, 769, 1_030, 1_296, 1_557, 1_820, 2_085, 2_349, 2_612]
+
+- name: Case 8, sizes 1 to 9 in October 2025.
+  period: 2025-10
+  input:
+    spm_unit_size: {2025: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    state_code: {2025: [ME, ME, ME, ME, ME, ME, ME, ME, ME]}
+  output:
+    # Rule 125A, FFY 2026 column:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
+    # Nine people: $2,400 + $269 = $2,669.
+    me_tanf_standard_of_need: [500, 786, 1_052, 1_324, 1_591, 1_860, 2_130, 2_400, 2_669]
+
+- name: Case 9, sizes 1 to 9 in September 2026, the month before the increase.
+  period: 2026-09
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    state_code: {2026: [ME, ME, ME, ME, ME, ME, ME, ME, ME]}
+  output:
+    # Rule 125A, FFY 2026 column:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
+    # Nine people: $2,400 + $269 = $2,669.
+    me_tanf_standard_of_need: [500, 786, 1_052, 1_324, 1_591, 1_860, 2_130, 2_400, 2_669]
+
+- name: Case 10, sizes 1 to 9 in October 2026.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    state_code: {2026: [ME, ME, ME, ME, ME, ME, ME, ME, ME]}
+  output:
+    # Rule 127A, FFY 2027 table:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
+    # Nine people: $2,459 + $276 = $2,735.
+    me_tanf_standard_of_need: [512, 805, 1_078, 1_356, 1_630, 1_905, 2_182, 2_459, 2_735]
+
+- name: Case 11, size 9 in October 2018.
+  period: 2018-10
+  input:
+    spm_unit_size: {2018: 9}
+    state_code: {2018: ME}
+  output:
+    # 2021 state plan, Attachment A, FFY 2019 column:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+    # Nine people: $1,662 + $189 = $1,851.
+    me_tanf_standard_of_need: 1_851
+
+- name: Case 12, sizes 1 to 9 in May 2020, still at the October 2019 amounts.
+  period: 2020-05
+  input:
+    spm_unit_size: {2020: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    state_code: {2020: [ME, ME, ME, ME, ME, ME, ME, ME, ME]}
+  output:
+    # Rule 118A, Oct 19 - May 20 column:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+    # Nine people: $1,700 + $193 = $1,893.
+    me_tanf_standard_of_need: [354, 556, 746, 938, 1_127, 1_317, 1_509, 1_700, 1_893]
+
+- name: Case 13, sizes 1 to 9 in June 2020, after some amounts fell.
+  period: 2020-06
+  input:
+    spm_unit_size: {2020: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    state_code: {2020: [ME, ME, ME, ME, ME, ME, ME, ME, ME]}
+  output:
+    # Rule 118A, Jun 20 - Sep 20 column:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+    # Nine people: $1,699 + $190 = $1,889.
+    me_tanf_standard_of_need: [353, 556, 745, 938, 1_127, 1_317, 1_508, 1_699, 1_889]
