@@ -19,23 +19,25 @@ class nj_ccap_smi(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nj.njdhs.ccap.income
-        size = spm_unit("spm_unit_size", period.this_year)
-        table = p.exit_limit
-        if table.amount.thresholds:
-            extra_members = max_(size - table.amount.thresholds[-1], 0)
-            annual_limit = (
-                table.amount.calc(size) + extra_members * table.additional_person
-            )
-            return annual_limit / MONTHS_IN_YEAR
+        return annual_exit_limit(spm_unit, period, parameters) / MONTHS_IN_YEAR
 
-        # Use the federal estimate only when no state schedule is available.
-        year = period.start.year
-        month = period.start.month
-        if month >= 10:
-            instant_str = f"{year}-10-01"
-        else:
-            instant_str = f"{year - 1}-10-01"
-        state = spm_unit.household("state_code_str", period.this_year)
-        annual_smi = smi(size, state, instant_str, parameters)
-        return annual_smi * p.fpl_rate.smi_exit / MONTHS_IN_YEAR
+
+def annual_exit_limit(spm_unit, period, parameters):
+    p = parameters(period).gov.states.nj.njdhs.ccap.income
+    size = spm_unit("spm_unit_size", period.this_year)
+    table = p.exit_limit
+    if table.amount.thresholds:
+        extra_members = max_(size - table.amount.thresholds[-1], 0)
+        annual_limit = table.amount.calc(size) + extra_members * table.additional_person
+        return annual_limit
+
+    # Use the federal estimate only when no state schedule is available.
+    year = period.start.year
+    month = period.start.month
+    if month >= 10:
+        instant_str = f"{year}-10-01"
+    else:
+        instant_str = f"{year - 1}-10-01"
+    state = spm_unit.household("state_code_str", period.this_year)
+    annual_smi = smi(size, state, instant_str, parameters)
+    return annual_smi * p.fpl_rate.smi_exit
