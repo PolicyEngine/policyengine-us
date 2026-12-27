@@ -52,3 +52,22 @@
   output:
     # Three months < 60. Only June has verified refugee-equivalent coverage.
     az_tanf_immigration_eligible: {"2022-05": false, "2022-06": true, "2022-07": false}
+
+- name: Military service cannot give an undocumented person qualified status
+  period: 2026-07
+  input:
+    state_code: {2026: AZ}
+    immigration_status: {2026: UNDOCUMENTED}
+    is_veteran: {2026: true}
+    years_since_us_entry: {2026: 1}
+  output:
+    az_tanf_immigration_eligible: false
+
+- name: Parole first appears in the exemption list at the end of September
+  period: 2021-09
+  input:
+    state_code: {2021: AZ}
+    immigration_status: {2021: PAROLED_ONE_YEAR}
+    years_since_us_entry: {2021: 1}
+  output:
+    az_tanf_immigration_eligible: {"2021-09": false, "2021-10": true}
