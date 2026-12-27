@@ -61,6 +61,10 @@ class nj_wfnj_family_settled(Variable):
       unit, the child who earns is at least 16, and nobody else in the unit is under
       6, or 16 or 17, because false can be meant for that other child.
 
+    Positive pay entered for even one month counts for the whole calendar year
+    when checking school and the hours of a family that pays support. If either
+    is missing, the family keeps its previous grant in every month of that year.
+
     Where other facts show all this, enter true for the months. Before 2015, when
     the model's amounts for the program start, this is false.
     """
@@ -176,9 +180,12 @@ class nj_wfnj_family_settled(Variable):
         # that pays support, these earners need the hours in every month.
         pays_support = person.spm_unit.any(support_paid(person, period) > 0)
         no_hours = (wages <= 0) | (entered <= 0)
-        # Pay can be entered for the month alone.
-        paid_now = person("tanf_gross_earned_income", period) > 0
-        earns = (wages > 0) | (profit > 0) | paid_now
+        # A positive entry in any month can leave school or hours open all year.
+        pay = "tanf_gross_earned_income"
+        earns = (wages > 0) | (profit > 0) | (person(pay, period) > 0)
+        for month_period in year.get_subperiods(MONTH):
+            if has_input_for_period(person.simulation, pay, month_period):
+                earns = earns | (person(pay, month_period) > 0)
         exempt = person("nj_wfnj_exempt_student_earner", period)
         hours_unknown = (
             (hours_matter | (pays_support & no_hours)) & earns & ~exempt & ~known

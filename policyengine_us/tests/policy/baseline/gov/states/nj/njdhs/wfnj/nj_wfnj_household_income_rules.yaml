@@ -3212,3 +3212,63 @@
     # b: 12 x 9,000.02 - 104,148.23 = 3,852.01 is over it.
     nj_wfnj:
       2026-01: [214, 0]
+
+- name: One working child without school information keeps the previous grant all year
+  period: 2026
+  input:
+    people:
+      a: {age: 45, receives_ssi: true, social_security: 240, own_children_in_household: 2}
+      b: {age: 15, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-05: 480}}
+      c: {age: 17, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 200}}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    households:
+      home: {members: [a, b, c], state_code: NJ}
+  output:
+    # Previous grant counts both wages at 50%. For a school leaver the law gives
+    # the same total, 12 x (425 - 20) - 100, with the pupil's pay exempt.
+    nj_wfnj: 4_760
+    nj_wfnj_family_settled: {2026-01: false, 2026-07: false, 2026-12: false}
+
+- name: July pay needs hours for support to come off throughout the year
+  period: 2026
+  input:
+    people:
+      a: &payer {age: 39, child_support_expense: 1_200, pension_income: 60, employment_income_before_lsr: 0, tanf_gross_earned_income: {2026-07: 620}}
+      a1: {age: 8}
+      b: {<<: *payer, weekly_hours_worked_before_lsr: 7}
+      b1: {age: 8}
+      c: {<<: *payer, weekly_hours_worked_before_lsr: 20}
+      c1: {age: 8}
+      d: {<<: *payer, tanf_gross_earned_income: {2026-07: 0}}
+      d1: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+  output:
+    # Without hours, 12 x 420 - 155. With hours, July alone reduces the grant
+    # by 5 + 310 - 100 or 5 + 155 - 100. Zero pay leaves no income after support.
+    nj_wfnj: [4_885, 4_885, 5_040, 5_100]
