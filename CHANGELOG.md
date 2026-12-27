@@ -1,3 +1,10 @@
+## [2.286.2] - 2026-12-27
+
+### Fixed
+
+- Corrected notes on Alaska's repeat unemployment claims, the help text of `unemployment_insurance_benefit_year_start_day`, and three earlier changelog entries (Alaska's waiting week, SNAP's utility allowance with an entered heating cost, and Georgia's withholding estimate). No amount changes.
+
+
 ## [2.286.1] - 2026-12-27
 
 ### Fixed
