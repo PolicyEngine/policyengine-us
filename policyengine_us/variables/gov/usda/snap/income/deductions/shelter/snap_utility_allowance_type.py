@@ -23,8 +23,8 @@ FUELS = [
 ]
 # What a person or a tax unit pays for heat.
 OWN_HEATING_COSTS = ["heating_expense_person", "heating_expenses"]
-# What a tax unit pays for heat, entered for Colorado's rebate. Without an entry it
-# can be a share of the rent.
+# What a tax unit pays for heat, entered for Colorado's rebate. Without an entry the
+# model can fill in a share of the rent, which is no bill.
 REBATE_HEATING_COST = "co_ptc_rebate_heat_expenses"
 
 
@@ -57,8 +57,9 @@ def shows_no_heating_or_cooling_cost(spm_unit, period):
     # Heat in the rent leaves cooling open, and cooling runs on electricity.
     heat_in_rent = spm_unit("heat_expense_included_in_rent", period)
     if file_holds([REBATE_HEATING_COST]):
-        pays_rebate_cost = add(spm_unit, period, [REBATE_HEATING_COST]) > 0
-        pays_bill = pays_bill | (pays_rebate_cost & ~heat_in_rent)
+        # With heat in the rent, an entry can be a separate charge or a share of the
+        # rent. It leaves the question open, as a bill does.
+        pays_bill = pays_bill | (add(spm_unit, period, [REBATE_HEATING_COST]) > 0)
     no_bill = ~spm_unit.household.any(spm_unit.project(pays_bill))
     utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period)
     return no_bill & (

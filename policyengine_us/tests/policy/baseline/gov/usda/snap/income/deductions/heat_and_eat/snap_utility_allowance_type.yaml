@@ -637,7 +637,7 @@
     snap_utility_allowance_type:
       2026-04: [SUA, NONE]
 
-# So does a heating cost outside the rent that is entered for Colorado's rebate.
+# So does a heating cost that is entered for Colorado's rebate.
 - name: Data file, seven bills of zero and a heating cost entered for Colorado's rebate
   period: 2026
   absolute_error_margin: 0.01
@@ -670,15 +670,109 @@
       # 9 x 240 + 3 x 258.
       2026: 2_934
 
-- name: Data file, a heating cost entered for Colorado's rebate that is part of the rent
+# Two Colorado renters with the same entries: heat in the rent and a heating cost for the
+# rebate. The first pays the $240 for more heat beside the rent, so the allowance and
+# $2,934 are right. For the second it is a share of the rent, so the law gives $777. The
+# file cannot tell them apart, and both keep the allowance until it holds a heating input.
+- name: Data file, heat in the rent and a separate heating charge entered for Colorado's rebate
   period: 2026
-  input:
+  absolute_error_margin: 0.01
+  input: &colorado_rebate_heat_in_rent
     <<: *colorado_rebate_cost
     heat_expense_included_in_rent: true
   output:
     snap_utility_allowance_type:
       2026-03: SUA
-      2026-04: NONE
+      2026-04: SUA
+      2026-10: SUA
+    snap: 2_934
+
+- name: Data file, the same entries for a renter whose rebate cost is a share of the rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *colorado_rebate_heat_in_rent
+  output:
+    snap_utility_allowance_type:
+      2026-04: SUA
+    snap: 2_934
+
+- name: Data file, a heating input settles that the rebate cost is a share of the rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *colorado_rebate_heat_in_rent
+    has_heating_expense: false
+  output:
+    snap_utility_allowance_type: NONE
+    # 9 x 62 + 3 x 73.
+    snap: 777
+
+# Two renters who file together and buy food apart. Only one has heat in the rent. The
+# rebate cost belongs to the tax unit, and nothing says who paid it: both keep the
+# allowance.
+- name: Data file, a rebate cost of two SNAP units with heat in one unit's rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    _dataset_inputs: true
+    people:
+      renter:
+        age: 33
+        employment_income_before_lsr: 15_000
+        weekly_hours_worked_before_lsr: 40
+        rent: 4_806
+      other_renter:
+        age: 33
+        employment_income_before_lsr: 15_000
+        weekly_hours_worked_before_lsr: 40
+        rent: 4_806
+    families:
+      family:
+        members: [renter]
+      other_family:
+        members: [other_renter]
+    marital_units:
+      marital_unit:
+        members: [renter]
+      other_marital_unit:
+        members: [other_renter]
+    tax_units:
+      tax_unit:
+        members: [renter, other_renter]
+        co_ptc_rebate_heat_expenses: 480.60
+    spm_units:
+      spm_unit:
+        members: [renter]
+        takes_up_snap_if_eligible: true
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 0
+        gas_expense: 0
+        bottled_gas_expense: 0
+        fuel_oil_expense: 0
+        wood_expense: 0
+        coal_expense: 0
+        other_heating_fuel_expense: 0
+      other_spm_unit:
+        members: [other_renter]
+        takes_up_snap_if_eligible: true
+        heat_expense_included_in_rent: false
+        pre_subsidy_electricity_expense: 0
+        gas_expense: 0
+        bottled_gas_expense: 0
+        fuel_oil_expense: 0
+        wood_expense: 0
+        coal_expense: 0
+        other_heating_fuel_expense: 0
+    households:
+      household:
+        members: [renter, other_renter]
+        state_code: CO
+        tenant_pays_utilities: true
+  output:
+    snap_utility_allowance_type:
+      2026-04: [SUA, SUA]
+    snap: [2_934, 2_934]
 
 # Two renters with the same entries: utilities in the rent and no bill. The landlord
 # charges the first a flat rate for cooling beside the rent, which the file does not
