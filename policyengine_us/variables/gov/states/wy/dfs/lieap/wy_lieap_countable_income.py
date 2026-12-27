@@ -150,10 +150,17 @@ class wy_lieap_countable_income(Variable):
                 # Rule 8(a)(ii)(D) exempts gifts of $30 or less in the month
                 # of payment. The annual inputs don't give the month, so
                 # strike benefits identified as gifts are exempt up to the
-                # most that can be exempt in a year, twelve such months.
-                identified = max_(cents("tax_exempt_strike_benefits"), 0)
-                exempt = min_(identified, annual_cents(p.gift_monthly_threshold))
-                amount -= min_(amount, exempt)
+                # most that can be exempt in a year. Gifts above twelve
+                # thresholds have at least one month above the threshold,
+                # which counts in full and leaves eleven months at most.
+                identified = min_(max_(cents("tax_exempt_strike_benefits"), 0), amount)
+                threshold = p.gift_monthly_threshold
+                exempt = where(
+                    identified > annual_cents(threshold),
+                    annual_cents(threshold * (MONTHS_IN_YEAR - 1) / MONTHS_IN_YEAR),
+                    identified,
+                )
+                amount -= exempt
             unearned = unearned + amount
         # Rules 8(a)(ii)(U) exempt "Medicare deducted from SSA", and plan section
         # 1.9 counts Social Security excluding the Medicare deduction.
