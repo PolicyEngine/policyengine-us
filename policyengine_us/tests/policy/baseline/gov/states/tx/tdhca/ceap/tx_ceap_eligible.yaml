@@ -170,7 +170,8 @@
 
 # $50,000 exceeds 150% of the 2025 three-person guideline ($26,650),
 # or $39,975. December SNAP pays max($785 - ceil(0.30 x $2,900), $0)
-# = $0. Reported December SNAP receipt still qualifies the household.
+# = $0. With SNAP receipt in some months, December's categorical SNAP
+# eligibility qualifies the household.
 - name: Texas household with reported December SNAP receipt qualifies for CEAP
   period: 2025
   input:
@@ -209,11 +210,11 @@
     tx_ceap_eligible: false
 
 # $50,000 exceeds $26,650 x 1.50 = $39,975. December SNAP is $0
-# because $785 - ceil(0.30 x $2,900) is negative. Reported June receipt
-# qualifies the household for the annual estimate. A child aged five
+# because $785 - ceil(0.30 x $2,900) is negative. With reported receipt in
+# June only, December's categorical SNAP eligibility decides. A child aged five
 # makes the household vulnerable (10 TAC 6.2(69), 6.309(i)(1)(B)), so
 # all twelve bills count and CEAP pays min($1,200, $600) = $600.
-- name: Texas annual CEAP counts reported June SNAP receipt
+- name: Texas CEAP with reported June SNAP receipt follows December's SNAP eligibility
   period: 2025
   input:
     people:
@@ -251,7 +252,8 @@
 
 # $50,000 exceeds $39,975. November pays $785 - ceil(0.30 x $2,613)
 # = $1. In every other month ceil(0.30 x $2,900) = $870 exceeds
-# both the $768 and $785 maximums. Annual SNAP = 11 x $0 + $1 = $1.
+# both the $768 and $785 maximums. Annual SNAP = 11 x $0 + $1 = $1. With a
+# payment in one month, December's categorical SNAP eligibility decides.
 - name: Exactly one dollar of modeled November SNAP qualifies the household for CEAP
   period: 2025
   input:
@@ -279,10 +281,9 @@
     snap: {2025: 1, 2025-11: 1, 2025-12: 0}
     tx_ceap_eligible: true
 
-# The annual proxy cannot decide eligibility as of June. A first report
-# in November counts for the year even though it would not establish June
-# receipt. Both units exceed $26,650 x 150% = $39,975. Only the first
-# reports SNAP. With no vulnerable member, 10 TAC 6.309(i)(1)(C) limits
+# Both units exceed $26,650 x 150% = $39,975 and are categorically eligible
+# for SNAP in December. Only the first receives SNAP in some month, so only
+# the first keeps December's answer. With no vulnerable member, 10 TAC 6.309(i)(1)(C) limits
 # payment to min($1,200, $600 x 6/12) = $300. The other gets $0.
 - name: November SNAP receipt counts only for the reporting household in annual CEAP
   period: 2025
@@ -326,3 +327,130 @@
       - - {name: tx_ceap_countable_income, min: 39974.99, max: 39975.01, count: 3, period: 2025}
   output:
     tx_ceap_eligible: [true, true, false]
+
+# SNAP counts if the household receives it when the state decides. The month of
+# the decision isn't an entry. $57,600 of wages is over 150% of the three-person
+# guideline ($26,650 x 1.5 = $39,975 in 2025, $27,320 x 1.5 = $40,980 in 2026)
+# and over the SNAP limits. SNAP in November only would count for a decision in
+# November and not for one in June, so the household keeps the answer from
+# December's SNAP eligibility: $0. With SNAP in all twelve months it qualifies
+# whatever the month: a child of 4 makes it vulnerable (10 TAC 6.2(69)), so all
+# $720 of electricity counts. With children of 8 and 11, six of twelve bills
+# count (10 TAC 6.309(i)(1)(C)): $720 x 6 / 12 = $360.
+- name: Texas CEAP counts SNAP received all year but not in November only, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      november_parent: {age: 35, employment_income: 57_600}
+      november_child1: {age: 4}
+      november_child2: {age: 11}
+      all_year_parent: {age: 35, employment_income: 57_600}
+      all_year_child1: {age: 4}
+      all_year_child2: {age: 11}
+      older_children_parent: {age: 35, employment_income: 57_600}
+      older_children_child1: {age: 8}
+      older_children_child2: {age: 11}
+      never_parent: {age: 35, employment_income: 57_600}
+      never_child1: {age: 4}
+      never_child2: {age: 11}
+    spm_units:
+      november:
+        members: [november_parent, november_child1, november_child2]
+        electricity_expense: 720
+        receives_snap: {2025-11: true}
+      all_year:
+        members: [all_year_parent, all_year_child1, all_year_child2]
+        electricity_expense: 720
+        receives_snap: &all_of_2025
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+      older_children:
+        members: [older_children_parent, older_children_child1, older_children_child2]
+        electricity_expense: 720
+        receives_snap: *all_of_2025
+      never:
+        members: [never_parent, never_child1, never_child2]
+        electricity_expense: 720
+    tax_units:
+      november: {members: [november_parent, november_child1, november_child2]}
+      all_year: {members: [all_year_parent, all_year_child1, all_year_child2]}
+      older_children: {members: [older_children_parent, older_children_child1, older_children_child2]}
+      never: {members: [never_parent, never_child1, never_child2]}
+    households:
+      november: {members: [november_parent, november_child1, november_child2], state_code: TX}
+      all_year: {members: [all_year_parent, all_year_child1, all_year_child2], state_code: TX}
+      older_children: {members: [older_children_parent, older_children_child1, older_children_child2], state_code: TX}
+      never: {members: [never_parent, never_child1, never_child2], state_code: TX}
+  output:
+    tx_ceap_eligible: [false, true, true, false]
+    tx_ceap: [0, 720, 360, 0]
+
+- name: Texas CEAP counts SNAP received all year but not in November only, 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      november_parent: {age: 35, employment_income: 57_600}
+      november_child1: {age: 4}
+      november_child2: {age: 11}
+      all_year_parent: {age: 35, employment_income: 57_600}
+      all_year_child1: {age: 4}
+      all_year_child2: {age: 11}
+      older_children_parent: {age: 35, employment_income: 57_600}
+      older_children_child1: {age: 8}
+      older_children_child2: {age: 11}
+      never_parent: {age: 35, employment_income: 57_600}
+      never_child1: {age: 4}
+      never_child2: {age: 11}
+    spm_units:
+      november:
+        members: [november_parent, november_child1, november_child2]
+        electricity_expense: 720
+        receives_snap: {2026-11: true}
+      all_year:
+        members: [all_year_parent, all_year_child1, all_year_child2]
+        electricity_expense: 720
+        receives_snap: &all_of_2026
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      older_children:
+        members: [older_children_parent, older_children_child1, older_children_child2]
+        electricity_expense: 720
+        receives_snap: *all_of_2026
+      never:
+        members: [never_parent, never_child1, never_child2]
+        electricity_expense: 720
+    tax_units:
+      november: {members: [november_parent, november_child1, november_child2]}
+      all_year: {members: [all_year_parent, all_year_child1, all_year_child2]}
+      older_children: {members: [older_children_parent, older_children_child1, older_children_child2]}
+      never: {members: [never_parent, never_child1, never_child2]}
+    households:
+      november: {members: [november_parent, november_child1, november_child2], state_code: TX}
+      all_year: {members: [all_year_parent, all_year_child1, all_year_child2], state_code: TX}
+      older_children: {members: [older_children_parent, older_children_child1, older_children_child2], state_code: TX}
+      never: {members: [never_parent, never_child1, never_child2], state_code: TX}
+  output:
+    tx_ceap_eligible: [false, true, true, false]
+    tx_ceap: [0, 720, 360, 0]

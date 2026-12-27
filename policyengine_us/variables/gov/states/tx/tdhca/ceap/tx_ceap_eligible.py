@@ -6,10 +6,13 @@ class tx_ceap_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Texas Comprehensive Energy Assistance Program (CEAP)"
     documentation = (
-        "The annual estimate uses any reported SNAP receipt or modeled SNAP "
-        "payment in the year as a proxy for current receipt. No determination "
-        "month is supplied, so later receipt can count and this estimate "
-        "cannot establish eligibility at a particular application date."
+        "A household that receives SNAP when the state decides qualifies "
+        "whatever its income. The month of the decision isn't an entry. A "
+        "household with reported SNAP receipt or a modeled SNAP payment in "
+        "every month of the year therefore qualifies, and one without any "
+        "doesn't qualify through SNAP. For one that receives SNAP in some "
+        "months only, December's SNAP eligibility decides, without Texas's "
+        "rule on zero allotments."
     )
     definition_period = YEAR
     defined_for = StateCode.TX
@@ -44,14 +47,24 @@ class tx_ceap_eligible(Variable):
         # Categorical eligibility per 42 USC 8624(b)(2)(A)
         # and FY 2024 State Plan Section 1.4
         tanf = spm_unit("is_tanf_enrolled", period.first_month)
-        # Annual CEAP counts SNAP payments or reported receipt during the year.
-        snap_payment = spm_unit("snap", period, options=[ADD]) > 0
-        snap_reported = np.any(
-            [
-                spm_unit("receives_snap", month)
-                for month in period.get_subperiods(MONTH)
-            ],
-            axis=0,
+        # SNAP counts when the household receives it at the decision, whose
+        # month isn't an entry. Receipt in every month settles it, and so does
+        # receipt in none.
+        first_month = period.first_month
+        monthly_snap = [
+            spm_unit("receives_snap", month) | (spm_unit("snap", month) > 0)
+            for month in [first_month.offset(i) for i in range(12)]
+        ]
+        # For receipt in some months, December's eligibility decides, before
+        # Texas's rule on zero allotments.
+        december = first_month.offset(11)
+        december_eligible = where(
+            spm_unit("tx_snap_meets_allotment_requirement", december),
+            spm_unit("is_snap_eligible", december),
+            spm_unit("is_snap_eligible_before_allotment_requirement", december),
+        )
+        snap = np.all(monthly_snap, axis=0) | (
+            np.any(monthly_snap, axis=0) & december_eligible
         )
         # SSI categorical eligibility means receipt of SSI payments, so use
         # the computed benefit or the reported-receipt flag. is_ssi_eligible
@@ -61,7 +74,6 @@ class tx_ceap_eligible(Variable):
         # receives_ssi is a monthly flag: read each month explicitly rather
         # than requesting an annual aggregate, which would cache a summed value
         # under the annual key and change what other formulas read.
-        first_month = period.first_month
         monthly_receipt = [
             person("receives_ssi", first_month.offset(month_offset))
             for month_offset in range(12)
@@ -69,6 +81,6 @@ class tx_ceap_eligible(Variable):
         reported_any_month = np.any(monthly_receipt, axis=0)
         receives_ssi = (add(person, period, ["ssi"]) > 0) | reported_any_month
         ssi = spm_unit.any(receives_ssi)
-        categorically_eligible = tanf | snap_payment | snap_reported | ssi
+        categorically_eligible = tanf | snap | ssi
 
         return income_eligible | categorically_eligible
