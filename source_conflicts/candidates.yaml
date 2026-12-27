@@ -2615,6 +2615,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Counts both spouses' income under the express rule. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-co:ccap-arapahoe-entry-income-ceiling
+  program: child-care-assistance
+  question: Does a household at exactly the Arapahoe County CCAP entry income limit meet the county income test?
+  years:
+    from: 2025
+    type: calendar
+  sources:
+  - kind: regulation
+    citation: 8 CCR 1403-1 section 3.103(VV), December 2025 edition (PDF page 6)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=6
+  - kind: regulation
+    citation: 8 CCR 1403-1 section 3.103(YY), August 2026 edition (PDF page 10)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=10
+  - kind: guidance
+    citation: Arapahoe County CCAP Income Guide, effective October 1, 2025
+    url: https://files.arapahoeco.gov/your_county/county_departments/human_services/food_financial_and_medical_benefits/child_care_assistance.php
+  readings:
+    regulation: The entry level is the amount above which a household fails the county income test. Income at that amount passes.
+    other: Arapahoe County's guide says income at intake must be below 225% of the federal poverty guideline.
+  example: A two-person Arapahoe household at the published limit of $3,965.63 in January 2026 passes under the state rule and fails under the county guide.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/ccap/entry/co_ccap_fpg_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11444
+  state: ruled
 - id: us-co:ccap-parent-fee-income-share
   program: child-care-assistance
   years:
@@ -3295,6 +3322,33 @@ candidates:
     coverage family''s benchmark (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended
     version linked from the Division of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
     for "including payments to carriers pursuant to" 10-16-1205(1)(b)(II).'
+- id: us-dc:ccsp-age-termination-during-approved-period
+  program: child-care-subsidy
+  years:
+    from: 2024
+    type: program
+    note: The current DC manual was published October 1, 2024.
+  question: If adding a sibling extends approval past the child's 14th birthday (20th for a child with a disability),
+    does care end at the birthday or at redetermination?
+  sources:
+  - kind: regulation
+    citation: 45 CFR 98.21(a)(1)(ii)(F) and (a)(5)
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21
+  - kind: manual
+    citation: DC Child Care Subsidy Program Policy Manual, sections 6.1 and 10.1, PDF pages 30 and 37
+    url: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=30
+  readings:
+    regulation: A change in age does not end care between determinations, including in an extended eligibility period.
+    manual: Care ends immediately at age 14, or 20 for a child with a disability.
+  example: A child turns 14 before the family's extended redetermination. The model ends age eligibility at 14 under the
+    DC manual. Reading the federal rule to cover the extended period keeps the child eligible until redetermination.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/ccsp/eligibility/dc_ccsp_child_age_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11415
+  state: open
 - id: us-co:ptc-rebate-income-limit-boundary
   program: property-tax-relief
   years:
@@ -3913,6 +3967,50 @@ candidates:
     no DC source settles years before 2023 and that setting it to false applies the DC-law reading. The October
     2026 ruling chose the childless schedule; verify ARPA's effect before identifying a statutory departure and
     establish any pre-2021 conflict separately.
+- id: us-dc:eitc-with-children-2025-rate
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does the TY2025 DC EITC for filers with qualifying children match 100% of the federal credit under the
+    emergency and temporary acts in force through the filing season, or 85% under the permanent (B-2) as codified
+    after the temporary law expired?
+  sources:
+  - kind: statute
+    citation: D.C. Code §47-1806.04(f)(1)(B-2), permanent text, 85% for taxable years beginning after December 31,
+      2024
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04#(f)(1)
+  - kind: statute
+    citation: D.C. Act 26-214 §2(i) (emergency, December 3, 2025 to March 3, 2026)
+    url: https://code.dccouncil.gov/us/dc/council/acts/26-214
+  - kind: statute
+    citation: D.C. Law 26-89 §2(i) (temporary, February 12 to September 25, 2026)
+    url: https://code.dccouncil.gov/us/dc/council/laws/26-89
+  - kind: guidance
+    citation: D.C. Attorney General opinion on decoupling, retroactivity and validity, February 24, 2026
+    url: https://oag.dc.gov/sites/default/files/2026-02/AG-Opinion-Decoupling-Retroactivity-and-Validity-.pdf
+  - kind: guidance
+    citation: OTR EITC FAQs, percent of federal EIC by tax year
+    url: https://otr.cfo.dc.gov/page/eitc-faqs
+  - kind: instructions
+    citation: 2025 D-40 booklet, line 27d, PDF p.43
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=43
+  readings:
+    statute: The emergency act applied as of January 1, 2025, and held at the close of 2025, and the temporary law
+      held through the filing season, so TY2025 is 100%.
+    other: The permanent text, once the temporary law expired, gives 85% for every year after 2024.
+  example: Head of household, $10,000 wages, one child, TY2025, federal EITC $3,400. `dc_eitc` is $3,400 at 100%
+    and $2,890 at 85%.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/tax/income/credits/eitc/with_children/match.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10638
+  state: ruled
+  note: Historical question resolved by D.C. Law 26-189 §§ 7112(i) and 7113. The permanent text now
+    gives 100% for 2025, matching OTR's FAQ and the 2025 D-40 booklet. See PR 12059.
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -12502,7 +12600,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction.py
+    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction_agi_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13113
   state: unreviewed
@@ -19137,13 +19235,13 @@ candidates:
     statute: No statute supplied; the regulation's relatives presumption counts the SSI child's size and vulnerability.
     other: The manual excludes Code C SSI children from household membership.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_household_size.py
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_is_excluded_person.py
     prs: []
-  state: unreviewed
-  note: PE-US follows the manual; resolve the regulation-manual hierarchy without assuming a statute ruling.
+  state: ruled
+  note: PE-US follows 18 NYCRR 393.4(b) over the manual because the regulation counts relatives and lists no SSI exception.
 - id: us-ny:heap-income-limits-for-large-households
   program: liheap
   years:
@@ -20064,6 +20162,31 @@ candidates:
   note: 'PE-US follows the application: from July 2026 the poverty-guideline limit applies through size 7, and the
     comment records the plan''s size 9 (eligibility/maximum_fpg_household_size.yaml, oh_liheap_income_limit.py).
     Verify the final plan text and the size-8 limit under each source.'
+- id: us-oh:pfcc-annual-profit-monthly-cents
+  program: publicly-funded-child-care
+  years:
+    from: 2026
+    type: calendar
+  question: Does Ohio drop cents after allocating annual self-employment and farm profit to months?
+  sources:
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-03(M)(2)(b), page 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf#page=10
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-03(J)(2), page 7
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf#page=7
+  readings:
+    allocation: An annual estimate allocated equally under (M)(2)(b) counts as an exact twelfth because it is not received monthly.
+    monthly: Applying (J)(2) to the resulting monthly amount drops all cents after allocation.
+  example: In October 2026 a family of four with two toddlers and $33,006 annual profit counts $2,750.50 and pays $202 under the first reading. Dropping cents gives $2,750 and a zero copayment.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/dcy/ccap/eligibility/oh_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11596
+  state: unreviewed
+  note: The model keeps the exact twelfth pending review.
 - id: us-oh:heap-general-assistance-income
   program: liheap
   years:
@@ -26145,6 +26268,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11610
   state: ruled
   note: PolicyEngine applies the statutory limits and combines the two lower preschool income bands when estimating application eligibility as space is available.
+- id: us-wa:wccc-copay-at-exactly-25-percent
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective October 1, 2026.
+  question: Is a family at exactly 25 percent of state median income charged a copay?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.804(3)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.804
+  - kind: instructions
+    citation: DCYF Copay Calculation Table, October 1, 2026, page 1, family size 12
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/copay_calculation_table.pdf#page=1
+  readings:
+    statute: The first paid band starts at or above 25 percent.
+    other: The table includes $4,588 in the zero copay column for a family of twelve.
+  example: For twelve people, $146,816 times 1.50 divided by 12 gives $18,352 monthly. At $4,588 the share is exactly 25 percent and the statutory copay is $104.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11622
+  state: unreviewed
+  note: The scale includes the threshold in the band it starts.
 - id: us-wa:eceap-2024-basic-food-start
   program: eceap
   years:
@@ -31193,6 +31342,75 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-ut:ccap-participation-tier-starts
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: What weekly hours start each Utah Child Care Assistance participation tier from October 2026?
+  sources:
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, needs test
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Table 5, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 13, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_13_-_Special_Needs_CC_Monthly_Tiered_Participation_Maximum.htm
+  readings:
+    manual-weekly: Section 620-1 starts the higher weekly tiers at 15, 23, and 32 hours for all providers.
+    converted-monthly: Using the section 620-1 multiplier of 4.3 and Table 5 monthly starts, 15 and 23 weekly hours are 64.5 and 98.9 monthly hours, below 64.7 and 99.4. At 32 weekly hours, 137.6 is also below the 138.4 monthly start. Table 13's licensed-center monthly ranges overlap at 98.4 to 99.3 hours.
+    table-weekly: Table 5 starts tier 2 at 15.1 for FFN and commercial preschool and at 15 otherwise. Tier 3 starts at 23 for licensed centers and 23.1 otherwise. Tier 4 starts at 32. Table 13 starts the higher weekly tiers at 15, 23, and 32.
+  example: In October 2026 a two-year-old in home-based care at exactly 15 weekly hours has a $254 cap.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_hours.yaml
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: Table 5 leaves exactly 15 and 23 weekly hours unassigned in some rows. Section 620-1 fills those gaps and Table 13 agrees. The model starts the tiers at 15, 23 and 32 hours for every provider.
+- id: us-ut:ccap-participation-unit-cost
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+  question: Does the participation limit use exact approved hours at the regulatory unit cost or the agency's published tier schedule?
+  sources:
+  - kind: regulation
+    citation: Utah Administrative Code R986-700-713(3), filing 57546, PDF page 67
+    url: https://rules.utah.gov/wp-content/uploads/b20251101.pdf#page=67
+  - kind: regulation
+    citation: 45 CFR 98.45(m)(3)(i)
+    url: https://www.ecfr.gov/current/title-45/section-98.45
+  - kind: guidance
+    citation: Utah CCDF State Plan FFY 2025-2027, sections 4.3.3 and 4.4.2, PDF pages 62 and 64
+    url: https://jobs.utah.gov/occ/ccdfplan.pdf#page=62
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, Participation Maximum
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Tables 5 and 13, monthly participation maximums
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 7, October 2026, computer hourly rate
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_7_-_Child_Care_Computer_Hourly_Rate_per_Participation_Unit.htm
+  readings:
+    regulation: Multiply the actual approved monthly hours by the maximum monthly local market rate divided by 137.6.
+    published-tiers: Section 620-1 instructs the eligibility system to select the tier for the approved hours and multiply a fixed participation unit by an hourly rate. Tables 5 and 13 publish the monthly results. Table 7's October 2026 hourly amount also differs from the regulatory divisor.
+  example: At 20 approved weekly hours the October 2026 standard licensed-center cap for a three-year-old is $516 in Table 5. The regulation's formula gives 20 times 4.3 times $900 divided by 137.6, or $562.50 before dropping cents. Its hourly rate rounded to cents is $6.54 versus $5.19 in Table 7.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_maximum.yaml
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/special_needs_maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: The federal rule requires part-time and full-time rates instead of hourly payments unless the state demonstrates an exception. Utah's State Plan identifies the third limit as the part-time or full-time tier. The model uses the published tier amounts subject to the market and provider limits.
 - id: us-mn:mfip-dependent-care-deduction-order
   program: mfip
   years:
@@ -31785,6 +32003,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Rounding shelter expenses down drops the allowance below the federal statutory minimum MMMNA.
+- id: us-oh:pfcc-october-2026-copayment-band-maxima
+  program: publicly-funded-child-care
+  years:
+    from: 2026
+    type: calendar
+  question: Which copayment applies at the nine October 2026 desk-aid endpoints one dollar above the calculated band maximum?
+  sources:
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-05(B)(3)-(5), pages 1-2
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-05_20260801.pdf
+  - kind: guidance
+    citation: Ohio DCY Procedure Letter 45, pages 4-5
+    url: https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners%20and%20Providers/Rules%20and%20Resources/2026/PL_45.pdf
+  readings:
+    regulation: Multiplying the annual guideline by the band percentage, dividing by twelve and rounding up gives $4,587 and $7,711 at 110% and $9,174 and $15,422 at 220% for sizes 7 and 13. At 270% the maxima for sizes 2, 6, 13, 14 and 15 are $4,869, $9,981, $18,927, $20,205 and $21,483.
+    guidance: The corresponding printed maxima are $4,588 and $7,712 at 110%, $9,175 and $15,423 at 220%, and $4,870, $9,982, $18,928, $20,206 and $21,484 at 270%.
+  example: At $4,588 for seven people the model uses the 115% band ($369 monthly) and the desk aid uses 110% ($337 monthly).
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/dcy/ccap/oh_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11596
+  state: unreviewed
 - id: us-oh:medicaid-ltss-csra-snapshot-date
   program: medicaid-ltss
   years:
@@ -32056,6 +32298,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages rather than being floored at $0 under PM 3400 page 14. See us-in:medicaid-ltss-positive-self-employment-nese-floor and us-ga:medicaid-ltss-positive-self-employment-nese-floor for the separate positive-SE 0.9235 NESE $400-threshold conflict.
+- id: us-in:rcap-resource-maximum
+  program: ssi-state-supplement
+  years: {from: 2014, to: 2026, type: program, note: Beginning June 2014}
+  question: Does the Medicaid resource maximum itself qualify at RCAP admission?
+  sources:
+  - kind: statute
+    citation: IC 12-10-6-2.1(d)
+    url: https://openindianalaw.org/code/12-10-6-2.1
+  - kind: regulation
+    citation: 405 IAC 2-3-14(c)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14
+  - kind: manual
+    citation: FSSA RCAP Provider Guide FAQ 5(b)
+    url: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=11
+  readings:
+    statute: Savings may reach the Medicaid allowance. The regulation disqualifies a balance that exceeds it.
+    other: The guide requires less than the limit at admission.
+  example: An individual with exactly $2,000 qualifies under the Medicaid maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ssp/in_ssp_rcap_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11636
+  state: unreviewed
 - id: us-in:medicaid-ltss-positive-self-employment-nese-floor
   program: medicaid-ltss
   years:
@@ -40081,6 +40348,58 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-wa:wccc-ffn-hourly-rate
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which hourly rate applies per child for in-home or relative care from July 1, 2025?
+  sources:
+  - kind: statute
+    citation: Washington ESSB 5167, section 236(4)(b)(ii)(A), printed page 296
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5167-S.SL.pdf#page=297
+  - kind: regulation
+    citation: WAC 110-15-0240(1)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0240
+  - kind: guidance
+    citation: DCYF family, friend and neighbor rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/FFN-Rate-July-2025.pdf#page=1
+  readings:
+    statute: The enacted budget funds an additional $0.50 per child-hour from July 1, 2025. DCYF publishes $4.50 per hour.
+    other: The regulation lists a maximum of $4.00 per child-hour beginning July 1, 2024.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/rates/in_home_relative.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
+- id: us-wa:wccc-family-home-preschool-age
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which family-home rate covers a six-year-old outside school?
+  sources:
+  - kind: regulation
+    citation: WAC 110-15-0003, preschool age
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0003
+  - kind: regulation
+    citation: WAC 110-15-0205(2)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0205
+  - kind: guidance
+    citation: DCYF licensed family-home rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/LFH-Base-Rates-July-2025.pdf#page=1
+  readings:
+    regulation: Preschool extends through age six outside kindergarten or elementary school.
+    other: The DCYF preschool heading ends at five and its school-age heading requires attendance, leaving an unenrolled six-year-old unclassified.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/payment/wa_wccc_family_home_age_group.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
