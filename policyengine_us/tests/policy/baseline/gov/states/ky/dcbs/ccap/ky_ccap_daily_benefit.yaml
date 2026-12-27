@@ -527,10 +527,9 @@
         <<: *care
         shares_childcare_bill: true
       second:
-        <<: &five_days
-          <<: *care
-          age: 8
-          childcare_attending_days_per_month: 5
+        <<: *care
+        age: 8
+        childcare_attending_days_per_month: 5
         shares_childcare_bill: false
     tax_units:
       family: {members: &three [parent, first, second]}
@@ -550,7 +549,10 @@
     people:
       parent: *working
       first: *care
-      second: *five_days
+      second:
+        <<: *care
+        age: 8
+        childcare_attending_days_per_month: 5
   output:
     # Each share is $300. The second child's $60 daily charge is capped at $30.
     ky_ccap_daily_benefit: [0, 15, 30]
@@ -564,7 +566,9 @@
       parent: *working
       first: *care
       second:
-        <<: *five_days
+        <<: *care
+        age: 8
+        childcare_attending_days_per_month: 5
         shares_childcare_bill: false
   output:
     # The first child takes the full $600 monthly bill.
@@ -579,7 +583,8 @@
       parent: *working
       first: *care
       second:
-        <<: *five_days
+        <<: *care
+        age: 8
         childcare_attending_days_per_month: 0
         shares_childcare_bill: true
   output:

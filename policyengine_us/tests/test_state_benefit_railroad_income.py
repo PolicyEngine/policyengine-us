@@ -838,6 +838,8 @@ FEDERAL_GAPS = {
     # CA CCHIP and RI postpartum coverage also reach medicaid_income_level
     # through medicaid_income_eligible, a helper in its module.
     "medicaid_income_level": "MAGI ratio: AR, CO, IL, OR and WA programs",
+    # The amount that medicaid_income_level divides by the poverty guideline.
+    "medicaid_household_income": "MAGI amount: Covered Connecticut",
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
