@@ -1792,8 +1792,8 @@ programs:
         full_name: Wyoming Low Income Energy Assistance Program
         variable: wy_lieap
         parameter_prefix: gov.states.wy.dfs.lieap
-        verified_years: "2026"
-        notes: FY2026 regular heating from the published fuel cost standards. Wyoming has no regular cooling payment, and cooling help comes only through crisis cooling-system repair and weatherization; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating from the published fuel cost standards; kerosene, solar and other fuels, which have no published standard, use the heating oil, electricity and wood standards. Strike pay counts as income from FY2027, including gifts unless tax_exempt_strike_benefits identifies them. Identified gifts of up to $360 a year are exempt, and $330 of a larger amount. Wyoming has no regular cooling payment, and cooling help comes only through crisis cooling-system repair and weatherization; crisis, weatherization and equipment assistance are out of scope.
       - state: ID
         status: partial
         name: Idaho LIHEAP
@@ -2095,8 +2095,8 @@ programs:
         full_name: Oklahoma State Supplemental Payment
         variable: ok_ssp
         parameter_prefix: gov.states.ok.dhs.ssp
-        verified_years: '2026'
-        notes: Models the 2026 community supplement for individuals, couples and individuals with
+        verified_years: '2026-2027'
+        notes: Models the 2026-2027 community supplement for individuals, couples and individuals with
           an ineligible spouse. Essential spouses, persons in a TANF case and grandfathered
           institutional payments are not modeled.
       - state: OH
