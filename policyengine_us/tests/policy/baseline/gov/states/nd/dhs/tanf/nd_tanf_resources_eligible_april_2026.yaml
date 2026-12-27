@@ -636,3 +636,31 @@
     # more than their sum of $24,999.998.
     nd_tanf_resources_eligible: true
     nd_tanf: 739
+
+- name: A total below the members' own assets keeps the limit for everybody at home.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 9_000.40}}
+      partner1: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 6_490.30}}
+      child1: *child_with_two_ids
+      mother2: {age: {2026: 30}, person_id: {2026: 1}, bank_account_assets: {2026: 5_000.40}}
+      partner2: {age: {2026: 32}, person_id: {2026: 2}, bank_account_assets: {2026: 7_000.50}}
+      child_on_ssi: {<<: *child_with_two_ids, ssi: {2026: 6_000}, bank_account_assets: {2026: 500.30}}
+    spm_units:
+      only_the_partner_out: {members: [mother1, partner1, child1], spm_unit_cash_assets: {2026: 15_490}}
+      partner_and_child_out: {members: [mother2, partner2, child_on_ssi], spm_unit_cash_assets: {2026: 12_501}}
+    tax_units:
+      return_1: {members: [mother1, child1]}
+      return_2: {members: [partner1]}
+      return_3: {members: [mother2, child_on_ssi]}
+      return_4: {members: [partner2]}
+    households:
+      home_1: {members: [mother1, partner1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child_on_ssi], state_code: {2026: ND}}
+  output:
+    # Both totals are in whole dollars, below the members' own assets.
+    # 1: $15,490 is under $15,500 for three. The mother and child have $9,000.40.
+    # 2: $12,501 - $500.30 = $12,000.70, under $15,000 for two. The mother has $5,000.40.
+    nd_tanf_resources_eligible: [true, true]
+    nd_tanf: [739, 523]

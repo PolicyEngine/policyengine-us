@@ -56,13 +56,16 @@ class nd_tanf_resources_eligible(Variable):
             storage_error = lost + lost_in_storage(total) + CENT / 2
             unit_only = where(np.abs(unit_only) <= storage_error, 0, unit_only)
             # A total below the members' own assets contradicts them. Then it decides,
-            # and only the assets of SSI recipients come off it.
-            ssi_assets = where(person("nd_tanf_receives_ssi", period), own_assets, 0)
+            # and only the assets of SSI recipients come off it. Everybody else's are
+            # in it, so everybody else counts for the limit too.
+            receives_ssi = person("nd_tanf_receives_ssi", period)
+            ssi_assets = where(receives_ssi, own_assets, 0)
             cash_assets = where(
                 unit_only < 0,
                 to_the_cent(total) - spm_unit.sum(ssi_assets),
                 cash_assets + unit_only,
             )
+            outside = where(spm_unit.project(unit_only < 0), receives_ssi, outside)
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
         # Compare in cents to remove floating-point error at the inclusive limit.
         resources = np.round(cash_assets + real_estate_equity, 2)
