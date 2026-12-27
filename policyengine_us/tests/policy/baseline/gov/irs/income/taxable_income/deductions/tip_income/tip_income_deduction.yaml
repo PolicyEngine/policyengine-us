@@ -2655,3 +2655,148 @@
     # Section 224(c) allows zero for the losing business and no farm tips.
     # Without a split, the shared limit is 5,000 - 4,500 × 92.35% × 15.3% / 2.
     tip_income_deduction: 4_682.09
+
+# In the next eight cases a job pays the tips next to the person's own consulting.
+# The entries don't show the employer. 26 U.S.C. 224(d)(2)(B) allows $0 if it is a
+# specified service business and 1,900 if it isn't. US Department of Labor figures
+# (O*NET, industries of each occupation) don't show five eligible employees for
+# each other one, so the deduction is $0 until the requirement is entered.
+- name: The employer of a food server outside restaurants is not presumed eligible.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 103
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # Health care and social assistance employs 65%, hotels and restaurants 21%.
+    tip_income_deduction: 0
+
+- name: A food server's tips from hotel room service count once the requirement is entered as met.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 103
+    tip_income_deduction_occupation_requirement_met: true
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # The employer isn't a specified service business, so all 1,900 count.
+    tip_income_deduction: 1_900
+
+- name: The employer of a concierge is not presumed eligible.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 302
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # Health care and social assistance employs 26%.
+    tip_income_deduction: 0
+
+- name: A concierge's tips count once the requirement is entered as met.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 302
+    tip_income_deduction_occupation_requirement_met: true
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # The employer isn't a specified service business, so all 1,900 count.
+    tip_income_deduction: 1_900
+
+- name: The employer of a maid is not presumed eligible.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 304
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # Health care and social assistance employs 17%.
+    tip_income_deduction: 0
+
+- name: A hotel maid's tips count once the requirement is entered as met.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 304
+    tip_income_deduction_occupation_requirement_met: true
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # The employer isn't a specified service business, so all 1,900 count.
+    tip_income_deduction: 1_900
+
+- name: The employer of a shuttle driver is not presumed eligible.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 803
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # Health care and social assistance employs 24%.
+    tip_income_deduction: 0
+
+- name: A shuttle driver's tips count once the requirement is entered as met.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 803
+    tip_income_deduction_occupation_requirement_met: true
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # The employer isn't a specified service business, so all 1,900 count.
+    tip_income_deduction: 1_900
+
+- name: A gas pump attendant's employer is presumed eligible.
+  period: 2025
+  input:
+    age: 38
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 810
+    employment_income: 40_000
+    sstb_self_employment_income: 900
+    tip_income: 1_900
+    self_employment_tip_income: 0
+    state_code: TX
+  output:
+    # The final list of April 2026 adds code 810 for years from 2025 on (91 FR 19056).
+    # Retail trade employs 56% and other services 35%, together 91%.
+    tip_income_deduction: 1_900
