@@ -14179,6 +14179,42 @@ candidates:
     active Montana partnership income counts from Schedule 1 line 5", "Rents, royalties, farm rent and estate income are not
     earned income" and "Passive partnership and S corporation income does not count" in mt_military_retirement_exemption.yaml
     pin the reading.
+- id: us-mt:military-retirement-exemption-spouse-earnings
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: On a joint return, do the earnings of a spouse who isn't the retiree count toward the Montana source wage income
+    that limits the working military retiree subtraction?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(a)(i)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1510(1)
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/ad7e9270-84be-418c-b856-f0fd2d4cdf3d/document/ee199d7f-bc90-4ecb-8520-65350d960926
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Part II and line 2, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: (8)(a)(i) caps the subtraction at "the amount of Montana source wage income on the return", so the wages of either
+      spouse on a joint return count. The line 2 instruction agrees, since it says "Residents enter the total wages included
+      on Form 1040, line 1z".
+    other: ARM 42.15.1510(1) gives a retired resident "the lesser of their Montana source wage income or fifty percent of
+      their military retirement income". The Part II instructions say "If you are a resident military retiree that did not
+      earn Montana source income from working a job, running a business, or operating a farm, you do not qualify for this
+      exemption", which leaves out a retiree whose spouse is the only earner.
+  example: In 2026 one spouse has $40,000 of military retired pay and no earnings, and the other has $60,000 of Montana wages.
+    The return subtracts min(0.5 × 40,000, 60,000) = $20,000 under the statute and $0 under the Part II instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: PE-US sums the head's and spouse's earnings for the limit. The case "The spouse's military pay counts against the return's
+    wages" in mt_military_retirement_exemption.yaml pins the reading.
 - id: us-mt:military-retirement-exemption-wage-location
   program: income-tax
   years:
