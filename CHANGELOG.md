@@ -1,3 +1,11 @@
+## [2.286.20] - 2026-12-27
+
+### Fixed
+
+- Start New York's Drive Clean 120-mile rebate row at 120 miles and apply the flat rebate only to prices over the limit.
+- Fixed student loan payments that stopped with an error before 2015. Pay As You Earn (from 2013) and Income-Based Repayment (from July 2014) work again for borrowers whose dependents have no Direct Loan. SAVE and the applicable payment of the Repayment Assistance Plan are $0 for everyone before 2015, when neither plan existed. Income-Contingent Repayment before 2015 and Income-Based Repayment before July 2014 still stop for borrowers.
+
+
 ## [2.286.19] - 2026-12-27
 
 ### Fixed
