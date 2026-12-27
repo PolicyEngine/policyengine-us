@@ -57,7 +57,7 @@ class mn_ccap_rate_unit(Variable):
         expedited = person.spm_unit("mn_ccap_expedited_homeless_eligible", period)
         new_weekly_authorization = (
             (quality_rating != MNCCAPQualityRating.NONE)
-            & (age_at_authorization >= 0)
+            & (age >= 0)
             & (age_at_authorization < p.quality_weekly_age_limit)
             & ((qualifying_hours >= p.quality_weekly_hours_threshold) | expedited)
         )

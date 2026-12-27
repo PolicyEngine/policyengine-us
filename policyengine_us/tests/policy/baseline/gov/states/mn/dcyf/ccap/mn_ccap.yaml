@@ -157,7 +157,19 @@
         childcare_attending_days_per_month: 13
         mn_ccap_provider_type: FAMILY_CHILD_CARE
         mn_ccap_quality_rating: STAR_4
-        mn_ccap_has_started_kindergarten: {2026-01: false, 2026-09: true}
+        mn_ccap_has_started_kindergarten:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
         mn_ccap_weekly_schedule: {2026-01: false, 2026-07: true}
         mn_ccap_qualifying_hours_per_week: {2026-01: 0, 2026-07: 30}
         mn_ccap_has_weekly_authorization: {2026-01: false, 2026-02: false, 2026-09: false}
@@ -169,7 +181,19 @@
         childcare_attending_days_per_month: 13
         mn_ccap_provider_type: FAMILY_CHILD_CARE
         mn_ccap_quality_rating: STAR_4
-        mn_ccap_has_started_kindergarten: {2026-01: false, 2026-09: true}
+        mn_ccap_has_started_kindergarten:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
         mn_ccap_weekly_schedule: {2026-01: true, 2026-07: true}
         mn_ccap_qualifying_hours_per_week: {2026-01: 30, 2026-07: 30}
         mn_ccap_has_weekly_authorization: {2026-01: false, 2026-02: true, 2026-09: false}
