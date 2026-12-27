@@ -35,16 +35,31 @@ class id_retirement_benefits_deduction_disabled(Variable):
     NOT_DISABLED) decides. When it is UNSPECIFIED, the person is classified
     as disabled if they receive Social Security disability insurance
     benefits (an award is the Social Security Administration's finding of
-    disability under title 42) or if is_disabled is true. is_disabled stands
-    in for the groups PolicyEngine has no input for, as it did for this
-    deduction before this variable existed; it can also admit a disability
-    that no listed group covers. The model doesn't infer the classification
+    disability under title 42), if is_disabled is true, or if they draw
+    their own military retirement pay and have a VA disability on record.
+    is_disabled stands in for the groups PolicyEngine has no input for, as
+    it did for this deduction before this variable existed; it can also
+    admit a disability that no listed group covers.
+
+    The VA disability on record is veterans_benefits above zero,
+    is_fully_disabled_service_connected_veteran or
+    is_permanently_disabled_veteran. VA compensation starts at a rating of
+    10%, and 63-701(1)(e) also lists a VA pension for nonservice-connected
+    disabilities. The model takes the retirement pay to show the wartime
+    service that 63-701(1)(e) asks for. In the VA's laws, a "veteran of any
+    war" is a veteran who served "during a period of war" (38 U.S.C.
+    101(12)), and the one that began on August 2, 1990 has no end date yet
+    (38 U.S.C. 101(33)), so a career that ended after that date includes
+    wartime service. Supply NOT_DISABLED for a retiree whose
+    veterans_benefits are education benefits only, or who never served in a
+    period of war. The model doesn't infer the classification
     from the SSI disability test or from permanent and total disability
     under 26 U.S.C. 22(e)(3); neither is a recognition the statute lists.
-    Nor does it infer it from is_fully_disabled_service_connected_veteran:
-    a VA service-connected rating of 10% or more is the recognition
-    63-701(1)(e) lists, but only for "A disabled veteran of any war engaged
-    in by the United States", and the model doesn't record wartime service.
+    Nor does it infer it from a VA disability of a person without military
+    retirement pay: 63-701(1)(e) covers only "A disabled veteran of any war
+    engaged in by the United States", and the model doesn't record wartime
+    service. is_service_connected_disabled_veteran alone doesn't count
+    either, because it includes a rating of 0%.
     Blindness alone doesn't count: 63-701(1)(g) lists it as a separate
     group, not as a disabled person.
 
@@ -66,6 +81,10 @@ class id_retirement_benefits_deduction_disabled(Variable):
         "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/",
         "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch7/sect63-701/",
         "https://legislature.idaho.gov/statutesrules/idstat/title49/t49ch1/sect49-117/",
+        # 38 U.S.C. 101(11), (12) and (33): veteran of any war.
+        "https://uscode.house.gov/us/usc/t38/s101/",
+        # 38 U.S.C. 1114(a): VA compensation starts at a rating of 10%.
+        "https://uscode.house.gov/us/usc/t38/s1114/#a",
         "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45",
     )
 
@@ -80,8 +99,19 @@ class id_retirement_benefits_deduction_disabled(Variable):
         receives_ssdi = person("social_security_disability", period) > 0
         # The groups PolicyEngine has no input for.
         legacy = person("is_disabled", period)
+        # 63-701(1)(e): a veteran of a war with a VA service-connected rating
+        # of 10% or more, or with a VA pension. The person's own military
+        # retirement pay stands for the wartime service.
+        va_disability = (
+            (person("veterans_benefits", period) > 0)
+            | person("is_fully_disabled_service_connected_veteran", period)
+            | person("is_permanently_disabled_veteran", period)
+        )
+        disabled_veteran = va_disability & (
+            person("military_retirement_pay", period) > 0
+        )
         return where(
             classification == values.UNSPECIFIED,
-            receives_ssdi | legacy,
+            receives_ssdi | legacy | disabled_veteran,
             classification == values.DISABLED,
         )
