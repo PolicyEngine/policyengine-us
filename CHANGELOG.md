@@ -1,3 +1,10 @@
+## [2.286.31] - 2026-12-27
+
+### Fixed
+
+- Excluded care for incapacitated adults receiving Supplemental Security Income from the Kentucky Transitional Assistance Program dependent care disregard.
+
+
 ## [2.286.30] - 2026-12-27
 
 ### Fixed
