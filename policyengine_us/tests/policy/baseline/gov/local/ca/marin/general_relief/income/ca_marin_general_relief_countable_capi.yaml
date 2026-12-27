@@ -1,0 +1,240 @@
+# The single grant is 12 × $387. CAPI of 12 × $1,233.94 exceeds either grant
+# when it belongs to the applicant or spouse (Marin Standards §§1.3, 4.6.1).
+- name: Unmarried partners have separate cases
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 43, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: TPS}
+    households:
+      first: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    families:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    spm_units:
+      first: {members: [applicant, recipient]}
+  output:
+    ca_capi: 14_807.28
+    ca_marin_general_relief_countable_capi: 0
+    ca_marin_general_relief: 4_644
+
+- name: Applicant earns $1,200 and unmarried partner receives CAPI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 36, immigration_status: CITIZEN, employment_income: 1_200}
+      recipient: {age: 67, immigration_status: TPS}
+    households:
+      first: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    families:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    spm_units:
+      first: {members: [applicant, recipient]}
+  output:
+    ca_capi: 14_807.28
+    ca_marin_general_relief_countable_capi: 0
+    # 12 × 387 - 1,200 × (1 - 0.0765 - 0.013) = 3,551.40.
+    ca_marin_general_relief: 3_551.40
+
+- name: Spouses share a tax unit without an explicit marital unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 43, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: TPS}
+    households:
+      first: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant, recipient], tax_unit_is_joint: true}
+    families:
+      first: {members: [applicant, recipient], is_married: true}
+    spm_units:
+      first: {members: [applicant, recipient]}
+  output:
+    ca_capi: 14_807.28
+    ca_marin_general_relief_countable_capi: 14_807.28
+    ca_marin_general_relief: 0
+
+- name: Spouses filing separately share a marital unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 43, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: TPS}
+    households:
+      first: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    families:
+      first: {members: [applicant, recipient], is_married: true}
+    marital_units:
+      first: {members: [applicant, recipient]}
+    spm_units:
+      first: {members: [applicant, recipient]}
+  output:
+    ca_capi: 14_807.28
+    ca_marin_general_relief_countable_capi: 14_807.28
+    ca_marin_general_relief: 0
+
+- name: CAPI paid to a dependent parent belongs to a separate case
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 43, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: TPS, is_tax_unit_dependent: true}
+    households:
+      first: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant, recipient]}
+    families:
+      first: {members: [applicant, recipient]}
+    spm_units:
+      first: {members: [applicant, recipient]}
+  output:
+    ca_capi: 14_807.28
+    ca_marin_general_relief_countable_capi: 0
+    ca_marin_general_relief: 4_644
+
+- name: A permanent resident receives CAPI in their own case
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 67, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+    households:
+      first: {members: [applicant], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant]}
+    families:
+      first: {members: [applicant]}
+    spm_units:
+      first: {members: [applicant]}
+  output:
+    ca_capi: 14_807.28
+    ca_marin_general_relief_countable_capi: 14_807.28
+    ca_marin_general_relief: 0
+
+- name: An undocumented partner does not qualify for a separate grant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 43, immigration_status: UNDOCUMENTED}
+      recipient: {age: 68, immigration_status: TPS}
+    households:
+      first: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    families:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    spm_units:
+      first: {members: [applicant, recipient]}
+  output:
+    ca_capi: 14_807.28
+    ca_marin_general_relief_countable_capi: 14_807.28
+    ca_marin_general_relief: 0
+
+- name: A unit payment with no identified recipient still counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 40, immigration_status: CITIZEN}
+    households:
+      first: {members: [applicant], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant]}
+    families:
+      first: {members: [applicant]}
+    spm_units:
+      first: {members: [applicant], ca_capi: 744}
+  output:
+    ca_capi: 744
+    ca_marin_general_relief_countable_capi: 744
+    # 12 × (387 - 744 / 12) = 3,900.
+    ca_marin_general_relief: 3900
+
+- name: Separate cases and a single recipient are independent across households
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 43, immigration_status: CITIZEN}
+      recipient: {age: 68, immigration_status: TPS}
+      resident: {age: 67, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0}
+    households:
+      first: {members: [applicant, recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      second: {members: [resident], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+      third: {members: [resident]}
+    families:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+      third: {members: [resident]}
+    spm_units:
+      first: {members: [applicant, recipient]}
+      second: {members: [resident]}
+  output:
+    ca_capi: [14_807.28, 14_807.28]
+    ca_marin_general_relief_countable_capi: [0, 14_807.28]
+    ca_marin_general_relief: [4_644, 0]
+
+- name: An applicant eligible only in January still has a separate case
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 43
+        immigration_status: UNDOCUMENTED
+        ca_marin_general_relief_eligible_person:
+          2026-01: true
+          2026-12: false
+      recipient:
+        age: 68
+        immigration_status: TPS
+        ca_capi_person:
+          2026-01: 62
+    households:
+      household: {members: [applicant, recipient], in_marin: true}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    families:
+      first: {members: [applicant]}
+      second: {members: [recipient]}
+    spm_units:
+      unit: {members: [applicant, recipient], ca_capi: 62}
+  output:
+    ca_marin_general_relief_countable_capi: 0
+
+- name: The unit resource test can eliminate a person's CAPI payment
+  period: 2026
+  input:
+    in_marin: true
+    state_code_str: CA
+    age: 67
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 0
+    ca_capi_person:
+      2026-01: 62
+    ca_capi_resource_eligible: false
+  output:
+    ca_capi: 0
+    ca_marin_general_relief_countable_capi: 0
