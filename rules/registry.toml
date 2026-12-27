@@ -1134,3 +1134,35 @@ function = "meets_at_start"
 finding = "tree.get_child(maximum).values_list"
 reason = "It reads only the dates on which the state's maximum changes. The amounts themselves come from the formula's own parameters argument."
 until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "parts_of"
+finding = "entity.get_variable(name, check_existence=True)"
+reason = "The function has to know which entries a listed total adds up, so that the same entries can be added again in cents. Only the variable's own list of parts says that."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "filers_agi"
+finding = "person.entity.get_variable(deduction, check_existence=True)"
+reason = "The list of deductions in the parameters holds amounts of a person and amounts of the whole return. The function asks only which of the two each one is, to add it once."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "dependents_agi"
+finding = "person.entity.get_variable(deduction, check_existence=True)"
+reason = "The list of deductions in the parameters holds amounts of a person and amounts of the whole return. The function asks only which of the two each one is, to find a dependent's own amount."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/aca/csr/_income.py"
+function = "dependents_agi"
+finding = "person.entity.get_variable(own)"
+reason = "Some deductions of the whole return also exist for one person and others don't. The function asks only whether that variable exists."
+until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
