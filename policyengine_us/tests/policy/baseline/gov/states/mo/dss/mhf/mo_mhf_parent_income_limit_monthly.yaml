@@ -26,3 +26,51 @@
       2021-06: [0.2147540984, 0.2147540984, 0.2147540984]
       2021-07: [0.1644808743, 0.1644808743, 0.1644808743]
       2021-12: [0.1644808743, 0.1644808743, 0.1644808743]
+
+# Appendix A, three people: $390 from July 2019 through March 2020, $392 from
+# April 2020. $301 + 5% x $1,777.50 = $389.88 -> $390;
+# $301 + 5% x $1,810 = $391.50 -> $392. Divide by the 2020 guideline of $21,720.
+- name: Missouri MHF parent threshold uses the 2019 guideline until April 2020
+  period: 2020
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    # The yearly limit is April's.
+    mo_mhf_parent_income_limit: [0.2165745856, 0.2165745856, 0.2165745856]
+    mo_mhf_parent_income_limit_monthly:
+      2020-01: [0.2154696133, 0.2154696133, 0.2154696133]
+      2020-03: [0.2154696133, 0.2154696133, 0.2154696133]
+      2020-04: [0.2165745856, 0.2165745856, 0.2165745856]
+      2020-12: [0.2165745856, 0.2165745856, 0.2165745856]
+
+# Appendix A, three people: $388 from July 2018 through March 2019, $390 from
+# April 2019. $301 + 5% x $1,731.67 = $387.58 -> $388;
+# $301 + 5% x $1,777.50 = $389.88 -> $390. Divide by the 2019 guideline of $21,330.
+- name: Missouri MHF parent threshold uses the 2018 guideline until April 2019
+  period: 2019
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    # The yearly limit is April's.
+    mo_mhf_parent_income_limit: [0.2194092827, 0.2194092827, 0.2194092827]
+    mo_mhf_parent_income_limit_monthly:
+      2019-01: [0.2182841069, 0.2182841069, 0.2182841069]
+      2019-03: [0.2182841069, 0.2182841069, 0.2182841069]
+      2019-04: [0.2194092827, 0.2194092827, 0.2194092827]
+      2019-12: [0.2194092827, 0.2194092827, 0.2194092827]

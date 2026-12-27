@@ -14,12 +14,16 @@ class mo_mhf_parent_income_limit(Variable):
         "https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/",
     )
     documentation = (
-        "January income limit as a share of the calendar year's federal poverty "
-        "guideline, consistent with the annual MAGI Medicaid eligibility model. "
-        "Use mo_mhf_parent_income_limit_monthly for the schedule in a specific month."
+        "April income limit as a share of the calendar year's federal poverty "
+        "guideline. Missouri changes its table every April 1, so April's figure "
+        "holds for most months of each year through 2020. In 2021, April's figure "
+        "keeps the five-percent disregard, which moved to the adult expansion "
+        "group in July. Use mo_mhf_parent_income_limit_monthly for the limit in a "
+        "specific month."
     )
 
     def formula(person, period, parameters):
-        # Preserve the annual model's January snapshot (including the adult
-        # expansion eligibility route, which also uses January parameters).
-        return person("mo_mhf_parent_income_limit_monthly", period.first_month)
+        # Missouri changes its table every April 1, so April's limit holds for
+        # most months of each year through 2020 ($393 for three people in 2021).
+        april = period.first_month.offset(3, "month")
+        return person("mo_mhf_parent_income_limit_monthly", april)

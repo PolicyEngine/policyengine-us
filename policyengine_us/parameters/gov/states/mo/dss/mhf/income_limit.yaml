@@ -110,18 +110,36 @@ fpl_disregard:
     # retroactive to the effective date.
     2021-07-01: 0
 disregard_fpg_year_lag:
-  description: Number of federal poverty guideline years to lag when calculating the Missouri MHF adult five-percent disregard for the 2021 transition.
+  description: Missouri computes the MHF adult five-percent disregard with the federal poverty guideline from this many years before the calendar year.
   metadata:
     unit: year
+    period: year
     label: Missouri MHF disregard federal poverty guideline year lag
     reference:
-      - title: Missouri DSS MAGI Appendix A (November 2020 and April 2021 revisions)
+      - title: Missouri DSS MAGI Appendix A (revisions from May 2015 through April 2021)
         href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
       - title: HHS 2021 Poverty Guidelines Computations (2020 and 2021 amounts)
         href: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references/2021-poverty-guidelines-computations
   values:
-    # Retain the pre-2021 model's calendar-year approximation.
+    # Missouri changes its table every April 1, so January through March still
+    # use the previous year's guideline (for three people, $390 through March
+    # 2020 and $392 from April 2020). The page's oldest table was revised in
+    # May 2015, so January through March of 2014 and 2015 keep the calendar
+    # year's guideline.
+    # Two of the page's tables differ from this rule. The table for July 2017
+    # through March 2018 is $1 lower at some household sizes ($386 instead of
+    # $387 for three). The table for April through June 2016 carries the
+    # figures of 2018.
     2014-01-01: 0
-    # The November 2020 table remained in force through March 31, 2021.
+    2016-01-01: 1
+    2016-04-01: 0
+    2017-01-01: 1
+    2017-04-01: 0
+    2018-01-01: 1
+    2018-04-01: 0
+    2019-01-01: 1
+    2019-04-01: 0
+    2020-01-01: 1
+    2020-04-01: 0
     2021-01-01: 1
     2021-04-01: 0

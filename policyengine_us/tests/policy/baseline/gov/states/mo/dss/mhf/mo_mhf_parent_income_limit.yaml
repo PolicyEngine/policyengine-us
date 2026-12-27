@@ -1,9 +1,11 @@
-# Missouri MAGI Appendix A, November 2020 revision (through March 31, 2021):
+# The yearly limit is April's. Missouri MAGI Appendix A, April 2021 revision
+# (April 1 through June 30, 2021), MHF Adult row, three people: $393 a month.
+# $301 + 5% x $1,830 = $392.50, rounded up to $393.
 # https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
 # Annual ratios use the 2021 HHS guideline of $21,960 for three:
 # https://aspe.hhs.gov/POVERTY/figures-fed-reg.shtml
 
-- name: Missouri parent at January 2021 MHF limit is eligible
+- name: Missouri parent one dollar a month below the 2021 MHF limit is eligible
   period: 2021
   absolute_error_margin: 0.0000001
   input:
@@ -16,12 +18,15 @@
     households:
       household: {members: [parent, child1, child2], state_code: MO}
   output:
-    # $392 * 12 / $21,960. Income exactly $392/month qualifies.
-    mo_mhf_parent_income_limit: [0.2142076503, 0.2142076503, 0.2142076503]
-    medicaid_parent_income_limit: [0.2142076503, 0.2142076503, 0.2142076503]
+    # $393 * 12 / $21,960. The parent's $392 a month is within it.
+    mo_mhf_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
+    medicaid_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
     is_parent_for_medicaid: [true, false, false]
 
-- name: Missouri parent at $393 per month is above the January 2021 MHF limit
+# Appendix A covers this parent from April to December: $393 through June, then
+# 133% of the guideline for the adult expansion group. In January through March
+# the limit was $392.
+- name: Missouri parent at exactly the 2021 MHF limit is eligible
   period: 2021
   absolute_error_margin: 0.0000001
   input:
@@ -34,7 +39,23 @@
     households:
       household: {members: [parent, child1, child2], state_code: MO}
   output:
-    mo_mhf_parent_income_limit: [0.2142076503, 0.2142076503, 0.2142076503]
+    mo_mhf_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
+    is_parent_for_medicaid: [true, false, false]
+
+- name: Missouri parent one dollar a month above the 2021 MHF limit isn't eligible as a parent
+  period: 2021
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_728}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    mo_mhf_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
     is_parent_for_medicaid: [false, false, false]
 
 # Current Appendix A MHF/MPW MHF row, size 2 is $241/month:

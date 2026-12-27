@@ -17,11 +17,12 @@ class mo_mhf_parent_income_limit_monthly(Variable):
     )
     documentation = (
         "Monthly published dollar ceiling expressed as a share of the "
-        "calendar year's federal poverty guideline. In January-March 2021, "
-        "Appendix A still used the 2020 guideline for the five-percent disregard. "
-        "The 2021 guideline took effect in April, and the disregard moved to "
-        "the adult expansion group in July. Before 2021, the model retains its "
-        "calendar-year guideline approximation. Household composition remains annual."
+        "calendar year's federal poverty guideline. Missouri changes its table "
+        "every April 1. From 2016 through 2021, January through March use the "
+        "previous year's guideline for the five-percent disregard. In 2014 and "
+        "2015, every month uses the calendar year's guideline. The disregard "
+        "moved to the adult expansion group in July 2021. Household composition "
+        "remains annual."
     )
 
     def formula(person, period, parameters):
@@ -36,18 +37,16 @@ class mo_mhf_parent_income_limit_monthly(Variable):
         monthly_fpg = fpg(size, state_group, year, parameters) / MONTHS_IN_YEAR
         # Use the guideline in effect in Missouri for the disregard, but
         # retain the calendar-year guideline for the model's income ratio.
-        disregard_fpg = monthly_fpg
-        if p.disregard_fpg_year_lag:
-            disregard_fpg = (
-                fpg(
-                    size,
-                    state_group,
-                    year,
-                    parameters,
-                    year_lag=p.disregard_fpg_year_lag,
-                )
-                / MONTHS_IN_YEAR
+        disregard_fpg = (
+            fpg(
+                size,
+                state_group,
+                year,
+                parameters,
+                year_lag=p.disregard_fpg_year_lag,
             )
+            / MONTHS_IN_YEAR
+        )
         # Under 42 CFR 435.603(d)(4), Appendix A included the 5-point
         # disregard in the MHF Adult row before adult expansion, and in
         # the AEG row from July 2021. Retain the published dollar rounding.
