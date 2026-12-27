@@ -1,1 +1,1 @@
-Nebraska's Low Income Home Energy Assistance Program counts strike pay, railroad retirement, trust and estate income, paid leave, and partnership and S corporation profits. An electric bill is enough to show responsibility for cooling costs outside subsidized housing, and an air conditioner received from the state within four years qualifies a household for cooling assistance.
+Nebraska's Low Income Home Energy Assistance Program counts strike pay, railroad retirement, trust and estate income, paid leave, and partnership and S corporation profits, for heating and for cooling.
