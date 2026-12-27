@@ -8,7 +8,8 @@ class snap_earned_income_person(Variable):
     label = "SNAP earned income per person"
     documentation = (
         "Each person's monthly wages that count for SNAP: none for a pupil whose "
-        "earnings are excluded, and otherwise all but Federal Work-Study pay. "
+        "earnings are excluded, only those from other jobs for a Federal Work-Study "
+        "participant (wages_outside_work_study), and all for anyone else. "
         "Self-employment income is added in snap_earned_income."
     )
     reference = (
@@ -25,6 +26,8 @@ class snap_earned_income_person(Variable):
         sources = parameters(period).gov.usda.snap.income.sources.earned
         earned = add(person, period, sources)
         wages = max_(person("employment_income", period), 0)
-        work_study_pay = min_(max_(person("federal_work_study_pay", period), 0), wages)
+        other_wages = max_(person("wages_outside_work_study", period), 0)
+        participant = person("is_federal_work_study_participant", period.this_year)
+        work_study_pay = participant * max_(wages - other_wages, 0)
         excluded_child = person("snap_excluded_child_earner", period)
         return (earned - work_study_pay) * ~excluded_child

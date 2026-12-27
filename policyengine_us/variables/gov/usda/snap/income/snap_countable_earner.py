@@ -8,7 +8,7 @@ class snap_countable_earner(Variable):
     documentation = (
         "Whether this person is neither a pupil whose earnings SNAP excludes nor a "
         "Federal Work-Study participant. SNAP itself excludes only a participant's "
-        "work-study pay (federal_work_study_pay), not their other earnings. Energy "
+        "work-study pay, not their other earnings (wages_outside_work_study). Energy "
         "assistance in North Carolina and Nebraska reads this variable."
     )
     definition_period = MONTH
