@@ -2,7 +2,9 @@ from policyengine_us.model_api import *
 
 
 class id_ui_forecasted_unemployment_rate(Variable):
-    """Official forecasted, seasonally adjusted Idaho unemployment rate applicable to the claimed benefit weeks.
+    documentation = """
+    Official forecasted, seasonally adjusted Idaho unemployment rate
+    applicable to the claimed benefit weeks.
 
     This is a direct input because PolicyEngine cannot derive it from annual
     household data and has no source for the official forecasted series. It

@@ -56,3 +56,140 @@
   output:
     # 2021 Schedule I item 31: 10,500 - 5,000 = 5,500
     wi_schedule_i_adjustment: 5_500
+
+# Wis. Stat. 71.01(4) and (6): Wisconsin starts from federal adjusted gross
+# income under a federal code fixed at a past date (December 31, 2020 for 2021
+# and 2022, December 31, 2022 from 2023). A reform that takes loss_ald off
+# gov.irs.ald.deductions ends the federal loss deduction, which Wisconsin
+# keeps, so Schedule I takes the loss off.
+
+- name: A federal repeal of the loss deduction adds the lost deduction to Schedule I
+  period: 2026
+  input:
+    gov.irs.ald.deductions: []
+    dependent_care_assistance_exclusion: 7_500
+    excess_business_loss: 4_000
+    loss_ald: 6_000
+    filing_status: SINGLE
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    # 2,500 - 4,000 - 6,000 = -7,500
+    wi_schedule_i_adjustment: -7_500
+
+- name: After a federal repeal Wisconsin still deducts a business loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: WI
+    age: 40
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    adjusted_gross_income: 50_000
+    wi_schedule_i_adjustment: -10_000
+    wi_agi: 40_000
+
+- name: Current law, 2023 business loss above the section 461(l) limit
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 500_000
+    self_employment_income: -400_000
+  output:
+    # The single limit is 289,000: 500,000 - 289,000 = 211,000. Schedule I
+    # takes off the other 400,000 - 289,000 = 111,000.
+    adjusted_gross_income: 211_000
+    wi_schedule_i_adjustment: -111_000
+    wi_agi: 100_000
+
+- name: After a federal repeal the same 2023 loss is still deducted in full
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: WI
+    age: 40
+    employment_income: 500_000
+    self_employment_income: -400_000
+  output:
+    # -(289,000 + 111,000) = -400,000
+    adjusted_gross_income: 500_000
+    wi_schedule_i_adjustment: -400_000
+    wi_agi: 100_000
+
+- name: After a federal repeal Wisconsin's 2022 capital loss limit still applies
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: WI
+    age: 40
+    employment_income: 20_000
+    short_term_capital_gains: -5_000
+  output:
+    # Wis. Stat. 71.05(10)(c)1: 500 of the loss is deducted. Schedule I takes
+    # off the 3,000 of 26 U.S.C. 1211(b), and Schedule AD adds 3,000 - 500.
+    wi_schedule_i_adjustment: -3_000
+    wi_capital_gain_loss_addition: 2_500
+    wi_agi: 19_500
+
+- name: After a federal repeal Wisconsin still nets a couple's capital gain and loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+        long_term_capital_gains: 10_000
+      spouse:
+        age: 45
+        employment_income: 30_000
+        long_term_capital_gains: -4_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: WI
+  output:
+    adjusted_gross_income: 100_000
+    wi_schedule_i_adjustment: -4_000
+    # 30% of the net gain, 6,000 * 0.3 = 1,800.
+    wi_capital_gain_loss_subtraction: 1_800
+    # 100,000 - 4,000 - 1,800 = 94,200
+    wi_agi: 94_200
+
+- name: After a federal repeal the homestead credit adds back the loss Wisconsin deducted
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: WI
+    age: 40
+    employment_income: 10_000
+    self_employment_income: -5_000
+  output:
+    # Wis. Stat. 71.52(6): 10,000 - 5,000 = 5,000 of Wisconsin income, plus
+    # the 5,000 loss.
+    wi_schedule_i_adjustment: -5_000
+    wi_homestead_disqualified_losses: 5_000
+    wi_homestead_income: 10_000
+
+- name: Control, a federal repeal changes nothing for a filer without losses
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: WI
+    age: 40
+    employment_income: 50_000
+  output:
+    wi_schedule_i_adjustment: 0
+    wi_agi: 50_000

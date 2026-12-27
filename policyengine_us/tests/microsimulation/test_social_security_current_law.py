@@ -81,6 +81,15 @@ CHANGED_SINCE_REFERENCE = {
 # must now equal what the reviewed main's Simulation gives for the same inputs.
 # Remove this entry once REVIEWED_MAIN_SHA includes that fix.
 REFERENCE_ROUTE = {"yaml_core_downstream": "constructor_downstream"}
+# Gross income now adds its sources in 64 bits and rounds once. The reviewed
+# main rounded each addition, so on the two downstream routes these amounts
+# differ by less than a cent. Remove this entry once REVIEWED_MAIN_SHA includes
+# that change.
+ROUNDED_ONCE_SINCE_REFERENCE = {
+    "adjusted_gross_income@2026",
+    "income_tax@2026",
+    "medicare_irmaa_tax_year_magi@2026",
+}
 # Rev. Proc. 2026-35 replaced the 2027 federal forecasts that the reviewed
 # main used (brackets, standard deduction and other indexed amounts). On these
 # routes 2027 income tax falls by exactly these amounts and household net
@@ -1155,6 +1164,16 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
                 atol=0.01,
                 err_msg=f"Legacy public ingress differs on {route}: {request} "
                 "beyond the Rev. Proc. 2026-35 income tax change",
+            )
+            continue
+        if route.endswith("_downstream") and request in ROUNDED_ONCE_SINCE_REFERENCE:
+            np.testing.assert_allclose(
+                current[route][request],
+                reference[request],
+                rtol=0,
+                atol=0.01,
+                err_msg=f"Legacy public ingress differs on {route}: {request} "
+                "by more than a cent",
             )
             continue
         np.testing.assert_array_equal(

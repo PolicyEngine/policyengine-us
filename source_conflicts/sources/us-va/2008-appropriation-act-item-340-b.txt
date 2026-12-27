@@ -1,0 +1,11 @@
+Source: https://budget.lis.virginia.gov/item/2008/1/HB30/Chapter/1/340/
+Retrieved: 2026-11-30
+Source HTML SHA-256: 81a828db0332d6d51cc44a968577c09bf2283be4efc6785120d30d4837739579
+Method: Extracted Item 340(B) from the official HTML and wrapped the text.
+Citation: 2008 Virginia Appropriation Act, Chapter 879, Item 340(B)
+
+B. In determining eligibility and amounts for cash assistance, pursuant to the
+Personal Responsibility and Work Opportunity Reconciliation Act of 1996, Public
+Law 104-193, the department shall continue to disregard up to $100 per month in
+child support payments and return to recipients of cash assistance up to $100
+per month in child support payments collected on their behalf.

@@ -59,3 +59,15 @@
     mi_ui_weekly_benefit_amount: 241
   output:
     mi_ui_max_weeks: 22
+
+- name: Weeks just below 26 round down to 25.5
+  period: 2026
+  input:
+    state_code: MI
+    # 4.1% x $5,350 = $219.35, so the weekly benefit amount is $219.
+    mi_ui_high_quarter_wages: 5_350
+    mi_ui_base_period_wages: 13_241.86
+  output:
+    # 43% x $13,241.86 = $5,693.9998, just below 26 x $219 = $5,694.
+    mi_ui_weekly_benefit_amount: 219
+    mi_ui_max_weeks: 25.5

@@ -20,7 +20,7 @@
     # 3.2% of the next $200 = $6.4
     hi_income_tax_before_non_refundable_credits: 73.6
 
-# Act 24 (S.B. 3125 C.D. 1, SLH 2026) restructures the rate schedules for
+# Act 24 (S.B. 3125 C.D. 2, SLH 2026) restructures the rate schedules for
 # taxable years beginning after December 31, 2026, adding a 13% top bracket.
 # TY2026 inertness tests: pre-2027 results must match the Act 46 (2024)
 # schedule exactly - the new bracket's threshold is infinite before 2027.
@@ -70,7 +70,7 @@
     # = $200,432.40
     hi_income_tax_before_non_refundable_credits: 200_432.40
 
-# TY2027 Act 24 schedule (statutory tables in S.B. 3125 C.D. 1 Section 2):
+# TY2027 Act 24 schedule (statutory tables in S.B. 3125 C.D. 2 Section 2):
 # rates 1.40%, 2.50%, 5.00%, 6.40%, 6.80%, 7.20%, 7.60%, 8.25%, 9.00%,
 # 10.00%, 11.00%, and 13.00% above $1,000,000 (joint and surviving spouse),
 # $750,000 (head of household), or $500,000 (single and separate).

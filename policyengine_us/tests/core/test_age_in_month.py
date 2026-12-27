@@ -7,9 +7,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 import yaml
+from policyengine_core.periods import period
 
 import policyengine_us
 from policyengine_us import Simulation
+from policyengine_us.tools.ltss_inputs import monthly_age_entered_in_month
 from policyengine_us.tools.social_security_inputs import (
     export_source_inputs,
     reload_source_inputs,
@@ -98,6 +100,32 @@ def test_both_people_keep_their_january_age(january, older_first):
         people = dict(reversed(people.items()))
     ages = simulate(people).calculate("age_in_month", "2026-01")
     assert ages.tolist() == ([60, 30] if older_first else [30, 60])
+
+
+def test_who_entered_an_age_for_the_month_itself():
+    simulation = simulate(
+        {
+            "july": {"monthly_age": {"2025-07": 1}},
+            "august": {"monthly_age": {"2025-08": 0}},
+            "all_of_2026": {"monthly_age": {"2026": 12}},
+        }
+    )
+    expected = {
+        "2025-06": [False, False, False],
+        "2025-07": [True, False, False],
+        "2025-08": [False, True, False],
+        "2025-09": [False, False, False],
+        "2026-05": [False, False, True],
+        "2027-01": [False, False, False],
+    }
+    person = simulation.populations["person"]
+    # Read each month twice, because the first read stores the marker Core
+    # carries into months without an entry.
+    for month, entered in [*expected.items(), *expected.items()]:
+        result = monthly_age_entered_in_month(person, period(month))
+        assert result.tolist() == entered, month
+    # Rules that read the marker itself still get the carried value.
+    assert simulation.calculate(MARKER, "2025-09").tolist() == [False, True, False]
 
 
 def test_a_newborns_monthly_age_of_zero_stays():

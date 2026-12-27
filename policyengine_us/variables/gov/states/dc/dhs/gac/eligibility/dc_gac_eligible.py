@@ -11,6 +11,6 @@ class dc_gac_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         has_eligible_child = add(spm_unit, period, ["dc_gac_eligible_child"]) > 0
-        resources_eligible = spm_unit("dc_tanf_resources_eligible", period)
+        resources_eligible = spm_unit("dc_gac_resources_eligible", period)
 
         return has_eligible_child & resources_eligible

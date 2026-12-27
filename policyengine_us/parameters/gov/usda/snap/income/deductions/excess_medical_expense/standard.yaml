@@ -47,6 +47,16 @@ CA:
           href: https://cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2024/24-59.pdf?ver=2024-08-19-094023-573#page=3
 CO:
   2010-01-01: 0
+  # The rule dates the $165 standard to October 1, 2016. It compares $165 with
+  # expenses after the $35 disregard, so it is a net amount.
+  2021-10-01:
+    value: 165
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2022 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2024-07/FY%202022%20Tech%20Doc.pdf#page=171
+        - title: Code of Colorado Regulations, 10 CCR 2506-1, 4.407.61(A) (version in force on October 1, 2021)
+          href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=9735&fileName=10%20CCR%202506-1#page=142
   2022-10-01:
     value: 165
     metadata:
@@ -161,12 +171,18 @@ KY:
 LA:
   2010-01-01: 0
   2021-10-01: 0
-  2023-10-01:
+  # Louisiana's rule starts the standard on April 1, 2023. The state's news
+  # release and USDA's table give the net $161.
+  2023-04-01:
     value: 161
     metadata:
       reference:
         - title: Department of Children & Family Services | As Extra SNAP Benefits End, Recipients Encouraged to Update Info, Assess Options
           href: https://www.dcfs.louisiana.gov/news/as-extra-snap-benefits-end-recipients-encouraged-to-update-info-assess-options
+        - title: Louisiana Administrative Code, LAC 67:III.1962.A, Standard Medical Deduction (effective April 1, 2023)
+          href: https://www.doa.la.gov/media/oq1j3hys/67.docx
+        - title: USDA SNAP FY 2023 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2025-03/FY%202023%20Tech%20Doc.pdf#page=160
 MA:
   2010-01-01: 0
   2021-10-01: 155
@@ -191,8 +207,17 @@ MN:
   2021-10-01: 0
 MO:
   2010-01-01: 0
-  2021-10-01: 170
-  2023-10-01: 135
+  # $170 is the expense ceiling. The net standard is $170 less $35.
+  2021-10-01:
+    value: 135
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2022 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2024-07/FY%202022%20Tech%20Doc.pdf#page=171
+        - title: USDA SNAP FY 2023 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2025-03/FY%202023%20Tech%20Doc.pdf#page=160
+        - title: Missouri SNAP manual, 1115.035.15.05 (archived May 20, 2022)
+          href: https://web.archive.org/web/20220520084756/https://dssmanuals.mo.gov/food-stamps/1115-000-00/1115-035-00/1115-035-15/1115-035-15-05/
 MS:
   2010-01-01: 0
   2021-10-01: 0
@@ -221,6 +246,14 @@ NE:
 NH:
   2010-01-01: 0
   2021-10-01: 115
+  # $170 less $35. This rests on USDA's fiscal year 2024 table alone, because
+  # the state's page couldn't be opened. Later years carry the amount forward.
+  2023-10-01:
+    value: 135
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2024 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
 NJ:
   2010-01-01: 0
   2021-10-01: 0
@@ -252,12 +285,32 @@ PA:
   2021-10-01: 0
 RI:
   2010-01-01: 0
-  2021-10-01: 141
-  2023-10-01: 183
+  # $218 less $35. USDA's fiscal year 2021 table has the earlier $141.
+  2021-10-01:
+    value: 183
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2022 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2024-07/FY%202022%20Tech%20Doc.pdf#page=171
+        - title: USDA SNAP FY 2023 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2025-03/FY%202023%20Tech%20Doc.pdf#page=160
+        - title: Rhode Island 218-RICR-20-00-1, 1.5.7(B)
+          href: https://rules.sos.ri.gov/regulations/part/218-20-00-1
 SC:
   2010-01-01: 0
-  2021-10-01: 170
-  2023-10-01: 175
+  # $210 less $35.
+  2021-10-01:
+    value: 175
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2022 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2024-07/FY%202022%20Tech%20Doc.pdf#page=171
+        - title: USDA SNAP FY 2023 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2025-03/FY%202023%20Tech%20Doc.pdf#page=160
+        - title: South Carolina DSS SNAP Policy Manual Volume 54, September 2022, 12.8
+          href: https://dc.statelibrary.sc.gov/server/api/core/bitstreams/f08ad761-b42b-4d62-9b30-959e4bf11aa2/content#page=153
+        - title: South Carolina DSS SNAP Policy Manual Volume 73, October 2026, 12.8
+          href: https://dss.sc.gov/media/llodk0kb/snap-manual-volume-73.pdf#page=168
 SD:
   2010-01-01: 0
   2021-10-01: 180
@@ -273,8 +326,19 @@ TN:
   2021-10-01: 0
 TX:
   2010-01-01: 0
-  2021-10-01: 137
-  2023-10-01: 135
+  # $170 less $35.
+  2021-10-01:
+    value: 135
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2022 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2024-07/FY%202022%20Tech%20Doc.pdf#page=171
+        - title: USDA SNAP FY 2023 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2025-03/FY%202023%20Tech%20Doc.pdf#page=160
+        - title: Texas Works Handbook, A-1428.3 (Revision 21-4, effective October 1, 2021)
+          href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+        - title: Texas HHSC MEPD and TW Bulletin 22-15 (standard medical expense unchanged in October 2022)
+          href: https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-and-tw-bulletin-22-15.pdf#page=5
 UT:
   2010-01-01: 0
   2021-10-01: 0
@@ -286,8 +350,25 @@ VI:
   2021-10-01: 0
 VT:
   2010-01-01: 0
-  2021-10-01: 138
-  2023-10-01: 156
+  # $151 less $35, then $191 less $35.
+  2021-10-01:
+    value: 116
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2022 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2024-07/FY%202022%20Tech%20Doc.pdf#page=171
+        - title: Vermont Human Services Board, Fair Hearing R-12/21-730, footnote 2
+          href: https://outside.vermont.gov/agency/AHSHSB/Orders/Documents/2022/FH-R-12-21-730%20Order.pdf#page=3
+  2022-10-01:
+    value: 156
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2023 Quality Control technical documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2025-03/FY%202023%20Tech%20Doc.pdf#page=160
+        - title: Vermont 3SquaresVT Program Manual, 3100.12, Release 22-3 (effective October 1, 2022)
+          href: https://www.ahsnet.ahs.state.vt.us/Public/3sVT/assets/BRM/3000_Tables.htm#FMED
+        - title: Vermont DCF Form 120 (revised September 2022)
+          href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Forms/120.pdf#page=2
 WA:
   2010-01-01: 0
   2021-10-01: 0

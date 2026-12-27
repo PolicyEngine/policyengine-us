@@ -244,3 +244,30 @@
     mi_ui_meets_requalifying_test: [true, true]
     mi_ui_monetarily_eligible: [false, false]
     mi_ui: [0, 0]
+
+# An exact tie with cents, and one cent below it. Dollars stored in single precision
+# refused the tie.
+- name: Base-period wages with cents, exactly at the high-quarter multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 6_000.04
+        mi_ui_base_period_wages: 9_000.06
+        mi_ui_quarters_with_wages: 2
+      person2:
+        mi_ui_high_quarter_wages: 6_000.04
+        mi_ui_base_period_wages: 9_000.05
+        mi_ui_quarters_with_wages: 2
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MI
+  output:
+    # 1.5 x 6,000.04 = 9,000.06. Both are below the alternate 26,677.60.
+    mi_ui_monetarily_eligible: [true, false]

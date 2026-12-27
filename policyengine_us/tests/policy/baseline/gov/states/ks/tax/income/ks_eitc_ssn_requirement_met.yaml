@@ -57,3 +57,22 @@
   output:
     ks_eitc_ssn_requirement_met: false
     ks_total_eitc: 0
+
+- name: A dependent entered with no taxpayer number doesn't meet the Kansas requirement, whatever the card type.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 20_000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, ssn_card_type: OTHER_NON_CITIZEN, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      b: {age: 4, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      c: {age: 8, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, ssn_card_type: OTHER_NON_CITIZEN, immigration_status: LEGAL_PERMANENT_RESIDENT, has_tin: false}
+    tax_units:
+      t: {members: [a, b, c]}
+    households:
+      h: {members: [a, b, c], state_code: KS}
+  output:
+    # The federal credit counts the citizen child: $4,328. Kansas asks for a
+    # number for every dependent.
+    ks_eitc_ssn_requirement_met: false
+    eitc: 4_328
+    ks_total_eitc: 0

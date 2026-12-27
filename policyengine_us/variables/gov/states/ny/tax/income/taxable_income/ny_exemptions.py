@@ -9,18 +9,23 @@ def ny_dependent_exemption_count(tax_unit, period, *, reform=None):
     # relatives outside the child count. Count older dependent children once.
     person = tax_unit.members
     child = person("is_child_dependent", period)
-    relative = person(
-        "is_qualifying_relative_dependent", period
-    ) & fails_child_relationship_test(person, period)
+    qualifying_relative = person("is_qualifying_relative_dependent", period)
+    relative = qualifying_relative & fails_child_relationship_test(person, period)
+    # Tax Law 607(a) leaves out the 2020 federal deduction that can bring a
+    # relative, or an older child, under the gross income limit.
+    federal_only = qualifying_relative & ~person(
+        "ny_qualifying_relative_dependent", period
+    )
     if reform is None:
         # The baseline accepts a supplied aggregate child count.
         count = tax_unit("tax_unit_child_dependents", period) + tax_unit.sum(
             relative & ~child
         )
+        count = max_(0, count - tax_unit.sum(federal_only))
     else:
         # The reform counts individual dependents, including when an
         # aggregate child count was supplied independently.
-        eligible = child | relative
+        eligible = (child | relative) & ~federal_only
         if reform.age_limit.in_effect:
             eligible &= person("age", period) < reform.age_limit.threshold
         count = tax_unit.sum(eligible)
@@ -37,7 +42,10 @@ class ny_exemptions(Variable):
     label = "NY exemptions"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.nysenate.gov/legislation/laws/TAX/616"
+    reference = (
+        "https://www.nysenate.gov/legislation/laws/TAX/616",
+        "https://www.nysenate.gov/legislation/laws/TAX/607",
+    )
     defined_for = StateCode.NY
 
     def formula(tax_unit, period, parameters):

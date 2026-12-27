@@ -20,4 +20,13 @@ class oh_business_income_person(Variable):
         # if filing jointly) received"; a dependent's income is on the
         # dependent's own return. Losses net against gains.
         not_dependent = ~person("is_tax_unit_dependent", period)
-        return not_dependent * add(person, period, p.sources)
+        if above_the_line(parameters, period, ["loss_ald"]):
+            return not_dependent * add(person, period, p.sources)
+        # R.C. 5747.01(A)(28) deducts from "the portion of an individual's
+        # federal adjusted gross income that is business income". When a
+        # reform repeals the loss deduction, federal AGI includes each
+        # source's income with no loss taken off (irs_gross_income).
+        income = 0
+        for source in p.sources:
+            income = income + max_(0, person(source, period))
+        return not_dependent * income

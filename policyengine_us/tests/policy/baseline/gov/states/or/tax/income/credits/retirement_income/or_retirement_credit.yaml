@@ -233,3 +233,53 @@
     # (2)(d)(B): 7,500 - 0 Social Security - (18,000 - 15,000) = 4,500, less
     # than the 14,000 pension. 4,500 x 9% = 405.
     or_retirement_credit: 405
+
+- name: A capital loss limit of $0 leaves no deducted loss to add back to household income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 63
+        taxable_private_pension_income: 16_000
+        taxable_interest_income: 4_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: OR
+  output:
+    # ORS 316.157(2)(c)(B) adds back a loss that was deducted; none was.
+    or_retirement_credit_disallowed_losses: 0
+    # 9% of (22,500 household income limit - 20,000).
+    or_retirement_credit: 225
+
+- name: A capital loss limit of $10,000 adds back the deducted loss above $1,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 10_000
+    people:
+      person:
+        age: 63
+        taxable_private_pension_income: 16_000
+        taxable_interest_income: 4_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: OR
+  output:
+    # 10,000 - 1,000
+    or_retirement_credit_disallowed_losses: 9_000
+    # 9% of (22,500 household income limit - (20,000 - 10,000 + 9,000)).
+    or_retirement_credit: 315
