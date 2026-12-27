@@ -6,14 +6,32 @@ class nd_tanf_resources_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for North Dakota TANF due to resources"
     definition_period = MONTH
-    reference = "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_05_10.htm"
+    reference = "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=19"
     defined_for = StateCode.ND
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nd.dhs.tanf.resources.limit
-        resources = spm_unit("spm_unit_cash_assets", period.this_year)
-        unit_size = spm_unit("spm_unit_size", period.this_year)
-        capped_size = min_(unit_size, 2)
+        # SSI recipients and their own assets stay out of the household
+        # (N.D.A.C. 75-02-01.2-37 and -40). The model doesn't know who owns the
+        # real estate, or assets entered only for the unit, so those still count.
+        person = spm_unit.members
+        ssi = person("nd_tanf_receives_ssi", period)
+        own_assets = add(
+            person,
+            period.this_year,
+            ["bank_account_assets", "stock_assets", "bond_assets"],
+        )
+        cash_assets = spm_unit("spm_unit_cash_assets", period.this_year) - (
+            spm_unit.sum(where(ssi, own_assets, 0))
+        )
+        real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
+        # Compare in cents to remove floating-point error at the inclusive limit.
+        resources = np.round(cash_assets.astype(np.float64) + real_estate_equity, 2)
+        # The table starts at one person. A unit with nobody left gets no grant.
+        unit_size = max_(
+            spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(ssi), 1
+        )
+        capped_size = min_(unit_size, 2).astype(int)
         base_limit = p.base[capped_size]
         additional = max_(unit_size - 2, 0) * p.increment
         return resources <= base_limit + additional

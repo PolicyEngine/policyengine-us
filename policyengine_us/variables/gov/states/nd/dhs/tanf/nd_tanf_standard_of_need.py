@@ -7,22 +7,29 @@ class nd_tanf_standard_of_need(Variable):
     label = "North Dakota TANF standard of need"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_05.htm"
+    reference = (
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_05.htm",
+        # N.D.A.C. 75-02-01.2-37, PDF pages 29-30
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=29",
+    )
     defined_for = StateCode.ND
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nd.dhs.tanf.benefit
         person = spm_unit.members
 
+        # SSI recipients may not be included in the household.
+        included = ~person("nd_tanf_receives_ssi", period)
+
         # Children: dependents who meet TANF demographic eligibility
         is_dependent = person("is_tax_unit_dependent", period)
         is_tanf_eligible = person("is_person_demographic_tanf_eligible", period)
         is_child = is_dependent & is_tanf_eligible
-        child_count = spm_unit.sum(is_child)
+        child_count = spm_unit.sum(is_child & included)
 
         # Caretakers: head or spouse of tax unit
         is_caretaker = person("is_tax_unit_head_or_spouse", period)
-        caretaker_count = spm_unit.sum(is_caretaker)
+        caretaker_count = spm_unit.sum(is_caretaker & included)
 
         # Cap to match 400-19-110-05 table structure (0-2 caretakers, 0-10 children)
         caretaker_count_capped = min_(caretaker_count, 2).astype(int)

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 
 
 class md_meap(Variable):
@@ -64,7 +65,7 @@ class md_meap(Variable):
             # default is tracked in #9754.
             default=0,
         )
-        county = spm_unit.household("county_str", period)
+        county = md_county_str(spm_unit.household, period)
         not_nominal = level != p.nominal_level
         regional = np.isin(county, p.regional_counties) & not_nominal
         # Half-up rounding and the flat nominal amount follow the FY27 Garrett

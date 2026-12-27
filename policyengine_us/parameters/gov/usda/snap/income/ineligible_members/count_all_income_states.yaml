@@ -1,16 +1,83 @@
 description: These states count all rather than all but a prorated share of the income of household members who are ineligible for the Supplemental Nutrition Assistance Program based on certain immigration statuses.
 values:
-  # Elections as documented in the State Options Report, 16th Edition
-  # (current as of October 1, 2023); earlier editions not verified.
+  # Elections in the State Options Report, 16th Edition (current as of October 1,
+  # 2023), except for Indiana, Kansas and Tennessee, where the model follows the
+  # state's own text. The 14th Edition (current as of October 1, 2017) lists the
+  # same six states and Kansas.
+  # Until April 2026 Indiana counted all of this income under the gross income
+  # test only (gross_test_full_count_states.yaml), though the 16th Edition lists it
+  # under this option. Tennessee prorates it: Tenn.
+  # Comp. R. & Regs. 1240-01-02-.02(6)(c)1(ii), last amended in 2011, counts "All
+  # but the excluded member(s)' share", and SNAP Policy 24.09 agrees. Kansas counts
+  # all of the income of undocumented members only
+  # (count_all_undocumented_only_income_states.yaml).
+  # Guam is here on the 14th, 15th and 16th Editions. Its code prorates the income
+  # of a food stamp member who doesn't verify an alien status (26 GAR 1803(m)(3)).
+  # The section still names the Immigration and Naturalization Service, and its
+  # filing date wasn't found. It doesn't mention expenses. The model keeps to the
+  # reports.
   2018-01-01:
     - AZ
     - GU
     - ID
-    - IN
-    - KS
     - ME
     - MA
-    - TN
+    - UT
+  # Indiana's manual 3445.50.00 counts "The entire amount of income and expenses"
+  # of a member disqualified as an ineligible alien from April 2026. Transmittal
+  # #11 gives the month and no day. IC 12-14-30-9(e) requires a full count from
+  # July 1, 2026.
+  2026-04-01:
+    - AZ
+    - GU
+    - ID
+    - IN
+    - ME
+    - MA
+    - UT
+  # Maine leaves the list. 10-144 CMR ch. 301, Sec. 444-4(2), as amended April 5,
+  # 2026, prorates the income and expenses of members ineligible because of
+  # "noncitizen status". It counts all only for "inability or unwillingness to
+  # provide documentation of noncitizen status". A member who states a status that
+  # rules out SNAP needs no verification (Sec. 111-2(5)(A)(4)), so the model
+  # prorates undocumented members too.
+  2026-04-05:
+    - AZ
+    - GU
+    - ID
+    - IN
+    - MA
+    - UT
+  # Iowa Code 239.2(1)(b), as amended by 2026 Iowa Acts, ch. 1160, Sec. 4,
+  # counts ineligible members' income without proration from enactment on
+  # June 2, 2026. Iowa's February 2026 manual still prorated it; the October
+  # 2026 manual counts all of it for "Non-Specified Ineligible Aliens", the
+  # statuses in pre_prwora_statuses.yaml and battered_and_trafficking_statuses.yaml.
+  # It still prorates it for permanent residents, asylees, refugees, parolees and
+  # people with withheld removal, whom 7 CFR 273.11(c)(3)(i)(A)-(G) excludes from
+  # the full-count option.
+  2026-06-02:
+    - AZ
+    - GU
+    - IA
+    - ID
+    - IN
+    - MA
+    - UT
+  # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) counts the entire income of
+  # members ineligible under 7 U.S.C. 2015(f) from August 1, 2026. For the
+  # statuses in 7 CFR 273.11(c)(3)(i)(A)-(G), (c)(3)(ii) doesn't allow a full
+  # count: a state counts all but a pro rata share, or counts none and caps the
+  # benefit. The model keeps the first for Louisiana, as LAC 67:III.1980(A)(15)
+  # does. The agency's practice after August 1, 2026 is not verified.
+  2026-08-01:
+    - AZ
+    - GU
+    - IA
+    - ID
+    - IN
+    - LA
+    - MA
     - UT
 metadata:
   label: SNAP ineligible member full income counting states
@@ -21,3 +88,39 @@ metadata:
       href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
     - title: SNAP State Options Report, 16th Edition
       href: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+    - title: SNAP State Options Report, 14th Edition
+      href: https://fns-prod.azureedge.us/sites/default/files/snap/14-State-Options.pdf#page=22
+    - title: SNAP State Options Report, 15th Edition
+      href: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+    - title: 26 GAR 1803(m)(3), proration in Guam's code (compiled April 18, 2022)
+      href: https://col.guamcourts.gov/sites/default/files/26GAR001-01.pdf#page=168
+    - title: Utah Admin. Code R986-900-902(1)(o)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-900-902
+    - title: Tenn. Comp. R. & Regs. 1240-01-02-.02(6)(c)1, proration in Tennessee
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-02-.02
+    - title: Tennessee DHS SNAP Policy 24.09, SNAP Citizenship Requirement (effective August 1, 2020)
+      href: https://www.tn.gov/content/dam/tn/human-services/documents/24.09%20SNAP%20Citizenship%20Requirement.pdf#page=2
+    - title: Indiana SNAP/TANF Program Policy Manual 3445.50.00, Budgeting AGs with Disqualified Members
+      href: https://www.in.gov/fssa/dfr/files/3400.pdf#page=35
+    - title: "Indiana SNAP/TANF Transmittal #11, 3445.50.00 (April 2026)"
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf#page=4
+    - title: Indiana SEA 1 of 2026, Sec. 6, adding IC 12-14-30-9(e) (effective July 1, 2026)
+      href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=5
+    - title: 10-144 CMR ch. 301, Sec. 444-4(2)(A)-(C), Maine SNAP disqualified members (archived, as amended June 28, 2026)
+      href: https://web.archive.org/web/20260707233222/https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c301-2026-133-NSC.docx
+    - title: "Maine SNAP Rule #241A, Noncitizen Updates (effective April 5, 2026)"
+      href: https://www.maine.gov/dhhs/about/rulemaking/snap-rule-241a-noncitizen-updates-2026-04-01
+    - title: 10-144 CMR ch. 301, Sec. 444-4, full count before the change (archived, as amended July 15, 2025)
+      href: https://web.archive.org/web/20250904122625/https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c301_0.docx
+    - title: 2026 Iowa Acts, ch. 1160 (SF 2422), Sec. 4, amending Iowa Code 239.2 (effective June 2, 2026, Sec. 18)
+      href: https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1160.pdf#page=1
+    - title: Iowa HHS Employees' Manual 7-I, page 57, income of ineligible members (revised November 20, 2026)
+      href: https://hhs.iowa.gov/media/19831/download#page=2
+    - title: Iowa HHS Employees' Manual 7-I, General Letter 7-I-55 (October 9, 2026)
+      href: https://hhs.iowa.gov/media/19570/download#page=45
+    - title: Iowa HHS Employees' Manual 7-I, General Letter 7-I-54, proration before the change (February 13, 2026)
+      href: https://hhs.iowa.gov/media/18190/download#page=57
+    - title: Louisiana Act 745 of 2026 (SB 194), amending R.S. 46:233.4, Subsection F (effective August 1, 2026)
+      href: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3
+    - title: LAC 67:III.1980(A)(15), proration before the change
+      href: https://www.doa.la.gov/media/oq1j3hys/67.docx

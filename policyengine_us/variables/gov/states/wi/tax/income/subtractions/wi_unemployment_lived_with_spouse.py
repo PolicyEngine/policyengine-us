@@ -50,3 +50,59 @@ class wi_unemployment_lived_with_spouse(Variable):
             | shared_home_before_separating
         )
         return lived_together & ~unmarried_by_decree
+
+
+def _answered_for_year(answer, period, default):
+    if isinstance(answer, dict):
+        return any(
+            value is not None and to_period(str(key)).start.year == period.start.year
+            for key, value in answer.items()
+        )
+    return (
+        answer is not None
+        and default is not None
+        and to_period(default).start.year == period.start.year
+    )
+
+
+class wi_unemployment_spouse_residence(Variable):
+    value_type = bool
+    entity = TaxUnit
+    definition_period = YEAR
+    label = "Wisconsin unemployment worksheet spouse residence after filling unanswered returns"
+    reference = wi_unemployment_lived_with_spouse.reference
+
+    def formula(tax_unit, period, parameters):
+        name = "wi_unemployment_lived_with_spouse"
+        answers = tax_unit(name, period)
+        simulation = tax_unit.simulation
+        if not has_input_for_period(simulation, name, period):
+            return answers
+
+        # Core fills omitted rows with false and skips the input's formula.
+        # A direct array without individual records supplies every row.
+        situation = getattr(simulation, "situation_input", None) or getattr(
+            simulation, "_ltss_builder_input", None
+        )
+        records = (situation or {}).get("tax_units")
+        if not records or tax_unit.count % len(records):
+            return answers
+        default = (
+            getattr(simulation, "_ltss_builder_default_period", None)
+            or simulation.default_input_period
+        )
+        supplied = np.array(
+            [
+                _answered_for_year(record.get(name), period, default)
+                for record in records.values()
+            ]
+        )
+        if not supplied.any() or supplied.all():
+            return answers
+
+        # Axes repeat the original returns in the same order.
+        supplied = np.tile(supplied, tax_unit.count // len(records))
+        inferred = wi_unemployment_lived_with_spouse.formula(
+            tax_unit, period, parameters
+        )
+        return where(supplied, answers, inferred)

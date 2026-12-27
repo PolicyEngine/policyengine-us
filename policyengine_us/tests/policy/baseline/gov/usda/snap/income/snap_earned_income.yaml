@@ -1,0 +1,35 @@
+# Two self-employed people with $1,000.50 a month each, and no expenses deducted.
+
+- name: New Jersey rounds each person's self-employment income before adding it.
+  # N.J.A.C. 10:87-6.16(b): "add, after rounding ..., each individual's monthly
+  # earned and unearned income(s)".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &self_employed_couple
+      first: {age: 40, snap_gross_self_employment_income_person: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      second: {age: 38, snap_gross_self_employment_income_person: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+    spm_units: &self_employed_unit
+      spm_unit:
+        members: [first, second]
+        snap_self_employment_income_after_expense_deduction: {2026: 24_012}
+    households:
+      household:
+        members: [first, second]
+        state_code: NJ
+  output:
+    # 1,001 + 1,001
+    snap_earned_income: 2_002
+
+- name: Massachusetts rounds the couple's total earned income once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *self_employed_couple
+    spm_units: *self_employed_unit
+    households:
+      household:
+        members: [first, second]
+        state_code: MA
+  output:
+    snap_earned_income: 2_001

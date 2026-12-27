@@ -44,3 +44,39 @@
   output:
     snap_unearned_income: 13_200
     snap: 297
+
+# Ohio also drops the cents of each income amount (Ohio Adm. Code
+# 5101:4-4-31(T)). The interest it leaves out has no cents to drop.
+- name: Ohio's excluded interest doesn't change the rounding of other income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        social_security_retirement: 12_000
+        interest_income: 1_209 # 100.75 a month
+    households:
+      household:
+        members: [person]
+        state_code: OH
+  output:
+    # 1,000 a month
+    snap_unearned_income: 12_000
+
+- name: Illinois counts the same interest and drops its cents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        social_security_retirement: 12_000
+        interest_income: 1_209 # 100.75 a month
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    # (1,000 + 100) a month
+    snap_unearned_income: 13_200

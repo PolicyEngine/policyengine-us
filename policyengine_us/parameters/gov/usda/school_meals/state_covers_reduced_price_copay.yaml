@@ -1,6 +1,6 @@
 description: States provide breakfast and lunch at no cost to students eligible for reduced-price meals under the National School Lunch Program and School Breakfast Program if this is true.
 # Every jurisdiction with a true entry below is verified against the cited law.
-# Georgia and Virginia are intentionally false (see their entries). North Dakota students in the
+# Virginia is intentionally false (see its entry). North Dakota students in the
 # reduced-price band are covered through state_free_income_limit from July 1,
 # 2023 to June 30, 2027, and Oregon students in that band are also covered
 # through it from July 1, 2021. Coverage of only one meal is in
@@ -208,13 +208,37 @@ DE:
 FL:
   0000-01-01: false
 GA:
-  # Georgia stays false for now, by reviewer decision. It has no statute and
-  # funds reduced-price breakfast and lunch at no charge only through annual
-  # budget items: FY2025 (HB 916, Act 709, program 24.13, line 1871,
-  # https://opb.georgia.gov/document/appropriations-bills/hb-916-fy-2025-appropriations-bill/download#page=66),
-  # FY2026 (HB 68, item 155.4) and FY2027 (HB 974, program 24.13). Encoding
-  # them would cover 2024-07-01 to 2027-06-30.
   0000-01-01: false
+  # No statute: the general appropriations acts pay "the cost of breakfast and
+  # lunch for reduce-paying students" (HB 916, line 1871). They name no schools.
+  # The January 27, 2025 fiscal note of the State Auditor and the Office of
+  # Planning and Budget says the money covers "the full reduced price cost of
+  # breakfast and lunch". Not modeled: SY 2023-24, which news reports say
+  # federal ESSER money paid for.
+  2024-07-01:
+    value: true
+    metadata:
+      reference:
+        - title: Georgia HB 916 (2024), FY2025 General Appropriations Act, program 24.13, line 1871
+          href: https://gov.georgia.gov/document/2024-signed-legislation/hb-916/download#page=64
+        - title: Georgia fiscal note LC 52 0597 (January 27, 2025), reduced-price meal funding
+          href: https://opb.georgia.gov/document/fiscal-notes-2025/lc-52-0597/download
+  2025-07-01:
+    value: true
+    metadata:
+      reference:
+        - title: Georgia HB 68 (2025), FY2026 General Appropriations Act, item 155.4
+          href: https://opb.georgia.gov/document/appropriations-bills-prior-years/hb-68-fy-2026-appropriations-bill/download#page=106
+  # HB 974 starts from the FY2026 amount, and none of its Nutrition changes
+  # removes the reduced-price money.
+  2026-07-01:
+    value: true
+    metadata:
+      reference:
+        - title: "Georgia HB 974 (2026), FY2027 General Appropriations Act, Nutrition program #page 16,75"
+          href: https://opb.georgia.gov/document/appropriations-bills-current-year/hb-974-fy-2027-appropriations-bill/download#page=16
+  # No later appropriation is enacted.
+  2027-07-01: false
 GU:
   0000-01-01: false
 HI:
