@@ -120,3 +120,35 @@
     is_full_time_student: [false, false, false, false, false, true]
     wa_tanf: [0, 570, 570]
     wa_sfa: [570, 0, 0]
+
+- name: An only child in school part time who turns 18 in December
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 41}, immigration_status: {2026: CITIZEN}}
+      student: {age: {2026: 18}, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      family: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # The department's manual on age: eligibility "ends on the last day of the
+    # month in which the child turns 18" without full-time school. So the standard
+    # for two people is due in all 12 months: 12 * $570 = $6,840.
+    wa_tanf: {2026-11: 570, 2026-12: 570, 2026: 6_840}
+
+- name: An only child in school part time who turns 18 in June
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 41}, immigration_status: {2026: CITIZEN}}
+      student: {age: {2026: 18}, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      family: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # Through June: 6 * $570 = $3,420.
+    wa_tanf: {2026-05: 570, 2026-06: 570, 2026-07: 0, 2026: 3_420}

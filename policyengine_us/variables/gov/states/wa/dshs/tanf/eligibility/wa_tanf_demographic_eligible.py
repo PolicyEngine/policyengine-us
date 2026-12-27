@@ -8,25 +8,33 @@ class wa_tanf_demographic_eligible(Variable):
     documentation = (
         "An 18-year-old counts as a child while in secondary school full time. "
         "The model assumes full-time attendance. Enter "
-        "wa_tanf_attends_school_part_time for a student who attends less."
+        "wa_tanf_attends_school_part_time for a student who attends less. The month "
+        "of the 18th birthday still counts. Enter monthly_age to show it."
     )
     definition_period = MONTH
     defined_for = StateCode.WA
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-400-0005",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-404-0005",
+        # Eligibility lasts through the month in which the child turns 18.
+        "https://www.dshs.wa.gov/age-requirements",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
+        part_time = person("wa_tanf_attends_school_part_time", year)
+        if not np.any(part_time):
+            return spm_unit("is_demographic_tanf_eligible", period)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         # The federal test asks an 18-year-old only for secondary school.
         # WAC 388-404-0005(1)(b) asks for full-time attendance as well. A student
-        # with a disability can still get SFA under subsection (3)(a).
-        part_time = person("wa_tanf_attends_school_part_time", year)
+        # with a disability can still get SFA under subsection (3)(a). By the
+        # department's manual, eligibility ends on the last day of the month of the
+        # 18th birthday. So the student has to be 18 in the month before, too.
         too_old = (
             (person("age_in_month", period) >= p.non_student)
+            & (person("age_in_month", period.last_month) >= p.non_student)
             & part_time
             & ~person("is_disabled", year)
             & ~person("is_pregnant", period)

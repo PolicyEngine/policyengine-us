@@ -1,3 +1,5 @@
+from policyengine_core.periods import instant
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_ssi_income_left_out,
@@ -23,7 +25,9 @@ def get_wa_countable_income(
     """
     simulation = spm_unit.simulation
     stored = spm_unit(countable_income, period).astype(np.float64)
-    if any(
+    # The lists of income sources start in July 2010. Before that the family's or
+    # each person's total is entered.
+    if period.start < instant("2010-07-01") or any(
         has_input_for_period(simulation, name, period)
         for name in (countable_income, "wa_tanf_countable_income")
     ):

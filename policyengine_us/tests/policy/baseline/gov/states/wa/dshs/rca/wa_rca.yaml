@@ -385,3 +385,18 @@
     # With $5 it would be $12 before approval and nothing with aid. Without the
     # support deduction $1,646 is above the gross limit. $1,640 leaves $10.
     wa_rca: [0, 0, 10]
+
+- name: In March 2014 a single refugee gets the standard that is entered
+  period: 2014-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: {age: {2014: 30}, immigration_status: {2014: REFUGEE}, years_since_us_entry: {2014: 0}}
+    spm_units:
+      unit: {members: [refugee], wa_tanf_payment_standard: 305, wa_tanf_countable_income: 0, wa_tanf_income_eligible: true, wa_tanf_resources_eligible: true}
+    households:
+      unit: {members: [refugee], state_code: {2014: WA}}
+  output:
+    # The model's standards start in 2015. Nobody else lives here, so nothing comes
+    # off the income for a person who can't get RCA.
+    wa_rca: 305

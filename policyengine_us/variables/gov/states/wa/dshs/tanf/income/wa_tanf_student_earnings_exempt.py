@@ -62,6 +62,26 @@ def _is_unit_caretaker(person, period):
     return is_hh_head | is_spouse | is_adult_parent | implied_head
 
 
+def _another_error_is_left(person, period, parameters):
+    """Whether the student's wages make up for an error that is still there.
+
+    One is a dependent on SSI who could be a parent, the other somebody without a
+    status for TANF or SFA who counts in the unit.
+    """
+    # These two files import this one.
+    from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+        get_wa_parent_on_ssi_is_open,
+    )
+    from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+        get_wa_student_makes_up_for_status,
+    )
+
+    spm_unit = person.spm_unit
+    return get_wa_parent_on_ssi_is_open(
+        spm_unit, period, parameters
+    ) | get_wa_student_makes_up_for_status(spm_unit, period, parameters)
+
+
 def _support_next_to_ssi_is_open(person, period, parameters):
     """Whether somebody gets SSI and it is open how much of the support counts.
 
@@ -99,7 +119,10 @@ class wa_tanf_student_earnings_exempt(Variable):
         "is at least 15 years younger. To show that the two are siblings, enter "
         "the same parent id for both, or both parent ids of the child. They also "
         "count next to somebody on SSI if the family gets child support, unless the "
-        "support is entered for a child and wa_tanf_is_new_applicant is true."
+        "support is entered for a child and wa_tanf_is_new_applicant is true. And "
+        "they count next to somebody without a status for TANF or SFA, as long as "
+        "the adults' income is below the difference between the payment standards "
+        "with and without that person."
     )
     definition_period = MONTH
     reference = (
@@ -153,13 +176,17 @@ class wa_tanf_student_earnings_exempt(Variable):
         # unit with a younger sibling who gets TANF. WAC 388-450-0070(2)(a)
         # leaves the wages of both out of cash assistance. The wages of a parent
         # count, so they stay in when the younger child could be the student's own.
-        # They also stay in while it is open how much support counts next to SSI.
-        older_student = (
-            person("wa_sfa_student_pathway_eligible", period)
-            & person.spm_unit("wa_tanf_demographic_eligible", period)
-            & ~_may_have_own_child_in_unit(person, period)
-            & ~_support_next_to_ssi_is_open(person, period, parameters)
-        )
+        # They also stay in while it is open how much support counts next to SSI,
+        # and where they make up for another error.
+        older_student = person("wa_sfa_student_pathway_eligible", period)
+        if np.any(older_student):
+            older_student = (
+                older_student
+                & person.spm_unit("wa_tanf_demographic_eligible", period)
+                & ~_may_have_own_child_in_unit(person, period)
+                & ~_support_next_to_ssi_is_open(person, period, parameters)
+                & ~_another_error_is_left(person, period, parameters)
+            )
         return (
             enrolled_minor | secondary_student_under_max_age | older_student
         ) & ~_is_unit_caretaker(person, period)

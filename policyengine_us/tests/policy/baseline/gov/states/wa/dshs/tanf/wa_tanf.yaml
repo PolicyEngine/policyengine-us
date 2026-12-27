@@ -625,10 +625,84 @@
       unknown: {members: [mother, daughter, child], state_code: {2026: WA}}
       sisters: {members: [mother_of_sisters, older_sister, younger_sister], state_code: {2026: WA}}
   output:
-    # The income of a parent on SSI counts (WAC 388-408-0020(2)(b)(i)): $300 less
-    # $706 - $570 = $136 is $164, and $570 - $164 = $406. The shared parent id
+    # Without parent ids, the child could be the daughter's. Then the grant is for
+    # all three people, and her income counts: $706 - $300 = $406. The shared parent id
     # shows two sisters, so the older one's income doesn't count.
     wa_tanf: [406, 570]
+
+- name: A dependent of 30 on SSI with $100 of Social Security, and a child of 5
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_sisters: {<<: *person_1, age: {2026: 52}, person_id: {2026: 1}}
+      daughter_sisters: {<<: *on_ssi_at_30, ssi: 914, social_security: {2026: 1_200}, person_id: {2026: 2}}
+      child_sisters: {<<: *person_3, age: {2026: 5}, person_id: {2026: 3}}
+      mother_her_child: {<<: *person_1, age: {2026: 52}, person_id: {2026: 4}}
+      daughter_her_child: {<<: *on_ssi_at_30, ssi: 914, social_security: {2026: 1_200}, person_id: {2026: 5}}
+      child_her_child: {<<: *person_3, age: {2026: 5}, person_id: {2026: 6}}
+      mother_sisters_entered: {<<: *person_1, age: {2026: 52}, person_id: {2026: 7}}
+      daughter_sisters_entered: {<<: *on_ssi_at_30, ssi: 914, social_security: {2026: 1_200}, person_id: {2026: 8}, parent_1_id: {2026: 7}}
+      child_sisters_entered: {<<: *person_3, age: {2026: 5}, person_id: {2026: 9}, parent_1_id: {2026: 7}}
+      mother_her_child_entered: {<<: *person_1, age: {2026: 52}, person_id: {2026: 10}}
+      daughter_her_child_entered: {<<: *on_ssi_at_30, ssi: 914, social_security: {2026: 1_200}, person_id: {2026: 11}, own_children_in_household: {2026: 1}}
+      child_her_child_entered: {<<: *person_3, age: {2026: 5}, person_id: {2026: 12}}
+    spm_units:
+      sisters: {members: [mother_sisters, daughter_sisters, child_sisters]}
+      her_child: {members: [mother_her_child, daughter_her_child, child_her_child]}
+      sisters_entered: {members: [mother_sisters_entered, daughter_sisters_entered, child_sisters_entered]}
+      her_child_entered: {members: [mother_her_child_entered, daughter_her_child_entered, child_her_child_entered]}
+    households:
+      sisters: {members: [mother_sisters, daughter_sisters, child_sisters], state_code: {2026: WA}}
+      her_child: {members: [mother_her_child, daughter_her_child, child_her_child], state_code: {2026: WA}}
+      sisters_entered: {members: [mother_sisters_entered, daughter_sisters_entered, child_sisters_entered], state_code: {2026: WA}}
+      her_child_entered: {members: [mother_her_child_entered, daughter_her_child_entered, child_her_child_entered], state_code: {2026: WA}}
+  output:
+    # The first two families have the same entries. In one the two are sisters, and
+    # the grant by law is $570 for the mother and the child. In the other the child
+    # is the daughter's, and it is $450 for the child alone. Without an entry that
+    # tells them apart, the grant is for all three people: $706 - $100 = $606. Parent
+    # ids show the sisters: the daughter's income doesn't count.
+    # own_children_in_household shows a parent on SSI: the $136 for her come off the
+    # $100. The model still counts the grandmother.
+    wa_tanf: [606, 606, 570, 570]
+
+- name: A student of 19 who earns $824, a child of 5 and a woman of 50
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      woman_siblings: {<<: *person_1, age: {2026: 50}, person_id: {2026: 1}}
+      student_siblings: {<<: *person_2, employment_income_before_lsr: {2026: 9_888}, person_id: {2026: 2}}
+      child_siblings: {<<: *person_3, age: {2026: 5}, person_id: {2026: 3}}
+      woman_own_child: {<<: *person_1, age: {2026: 50}, person_id: {2026: 4}}
+      student_own_child: {<<: *person_2, employment_income_before_lsr: {2026: 9_888}, person_id: {2026: 5}}
+      child_own_child: {<<: *person_3, age: {2026: 5}, person_id: {2026: 6}}
+      woman_siblings_entered: {<<: *person_1, age: {2026: 50}, person_id: {2026: 7}}
+      student_siblings_entered: {<<: *person_2, employment_income_before_lsr: {2026: 9_888}, person_id: {2026: 8}, parent_1_id: {2026: 7}}
+      child_siblings_entered: {<<: *person_3, age: {2026: 5}, person_id: {2026: 9}, parent_1_id: {2026: 7}}
+      woman_own_child_entered: {<<: *person_1, age: {2026: 50}, person_id: {2026: 10}}
+      student_own_child_entered: {<<: *person_2, employment_income_before_lsr: {2026: 9_888}, person_id: {2026: 11}}
+      child_own_child_entered: {<<: *person_3, age: {2026: 5}, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+    spm_units:
+      siblings: {members: [woman_siblings, student_siblings, child_siblings]}
+      own_child: {members: [woman_own_child, student_own_child, child_own_child]}
+      siblings_entered: {members: [woman_siblings_entered, student_siblings_entered, child_siblings_entered]}
+      own_child_entered: {members: [woman_own_child_entered, student_own_child_entered, child_own_child_entered]}
+    households:
+      siblings: {members: [woman_siblings, student_siblings, child_siblings], state_code: {2026: WA}}
+      own_child: {members: [woman_own_child, student_own_child, child_own_child], state_code: {2026: WA}}
+      siblings_entered: {members: [woman_siblings_entered, student_siblings_entered, child_siblings_entered], state_code: {2026: WA}}
+      own_child_entered: {members: [woman_own_child_entered, student_own_child_entered, child_own_child_entered], state_code: {2026: WA}}
+  output:
+    # The first two families have the same entries. The model takes the two for
+    # siblings, because 14 years are less than the 15 that it asks for between a
+    # parent and a child. Then the student's wages don't count, and the standard for
+    # three people is right. If the child is the student's own, the grant by law is
+    # for the two of them: $570 - ($824 - $500) / 2 = $408. The child's parent id
+    # tells the model: the wages count, $706 - $162 = $544. The model still counts
+    # the grandmother.
+    wa_tanf: [706, 706, 706, 544]
 
 - name: The status of somebody on SSI doesn't make the others eligible
   period: 2026-11
@@ -655,6 +729,48 @@
     # first family nobody else has an eligible status.
     wa_tanf_eligible: [false, true]
     wa_sfa: [0, 0]
+
+- name: The wages of a student of 19 next to parents without an eligible status
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &no_status {age: {2026: 45}, immigration_status: {2026: UNDOCUMENTED}}
+      student: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}}
+      child: {<<: *child, age: {2026: 9}}
+      first_parent: *no_status
+      second_parent: *no_status
+      student_of_two: {<<: *older_student, employment_income_before_lsr: {2026: 12_312}}
+      child_of_two: {<<: *child, age: {2026: 9}}
+      working_parent: {<<: *no_status, employment_income_before_lsr: {2026: 12_000}}
+      student_of_worker: {<<: *older_student, employment_income_before_lsr: {2026: 6_000}}
+      child_of_worker: {<<: *child, age: {2026: 9}}
+    marital_units:
+      parent: {members: [parent]}
+      student: {members: [student]}
+      child: {members: [child]}
+      couple: {members: [first_parent, second_parent]}
+      student_of_two: {members: [student_of_two]}
+      child_of_two: {members: [child_of_two]}
+      working_parent: {members: [working_parent]}
+      student_of_worker: {members: [student_of_worker]}
+      child_of_worker: {members: [child_of_worker]}
+    spm_units:
+      one_parent: {members: [parent, student, child]}
+      two_parents: {members: [first_parent, second_parent, student_of_two, child_of_two]}
+      works: {members: [working_parent, student_of_worker, child_of_worker]}
+    households:
+      one_parent: {members: [parent, student, child], state_code: {2026: WA}}
+      two_parents: {members: [first_parent, second_parent, student_of_two, child_of_two], state_code: {2026: WA}}
+      works: {members: [working_parent, student_of_worker, child_of_worker], state_code: {2026: WA}}
+  output:
+    # By law the grant is $570 for the student and the child, and the student's wages
+    # don't count (WAC 388-450-0070(2)(a)). The model counts the parents in the unit
+    # too. The wages make up for that: $706 - ($772 - $500) / 2 = $570, and $833 -
+    # ($1,026 - $500) / 2 = $570. A parent who earns $1,000 has $250 that counts,
+    # more than the difference of $706 - $570 = $136 (WAC 388-450-0106(3)). Then
+    # $706 - $250 = $456 is right without the student's $500.
+    wa_tanf: [570, 570, 456]
 
 - name: A mother in the five-year bar gets SFA next to a citizen child on SSI
   period: 2026-11
@@ -1342,3 +1458,41 @@
     # The model carries the standards of January 2016 back: $420 for two people
     # and $332 for the child. $332 - ($200 - ($420 - $332)) = $220.
     wa_tanf: {2015-01: 220, 2015-12: 220}
+
+- name: In June 1998 other income comes off the standard that is entered
+  period: 1998-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {1998: 40}}
+      child: {age: {1998: 8}, is_tax_unit_dependent: {1998: true}, tanf_gross_unearned_income: 400}
+    spm_units:
+      family: {members: [parent, child], wa_tanf_eligible: true, wa_tanf_payment_standard: 440, wa_tanf_countable_earned_income: 0}
+    households:
+      family: {members: [parent, child], state_code: {1998: WA}}
+  output:
+    # The model has no standards and no lists of income for 1998, so the family
+    # enters the standard and the income. $440 - $400 = $40.
+    wa_tanf: 40
+
+- name: A business loss next to a spouse on SSI in June 2023
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_ssi: {age: {2023: 40}, immigration_status: {2023: CITIZEN}, is_disabled: {2023: true}, receives_ssi: true, ssi: 914}
+      works: {age: {2023: 38}, immigration_status: {2023: CITIZEN}, employment_income_before_lsr: {2023: 4_800}, self_employment_income_before_lsr: {2023: -1_776}}
+      child: {age: {2023: 8}, immigration_status: {2023: CITIZEN}, is_tax_unit_dependent: {2023: true}}
+    marital_units:
+      couple: {members: [on_ssi, works]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [on_ssi, works, child]}
+    households:
+      family: {members: [on_ssi, works, child], state_code: {2023: WA}}
+  output:
+    # Until July 2024, WAC 388-450-0130(2) took the standard for one person, $417,
+    # off a couple's income if the spouse didn't apply. $400 / 2 = $200 is less, so
+    # the grant is the standard for two people. The model takes off only $654 - $528
+    # = $126. The loss of $148 makes up for that: ($400 - $148) / 2 = $126.
+    wa_tanf: 528

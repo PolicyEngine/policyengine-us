@@ -22,16 +22,15 @@ def get_wa_on_ssi(person, period):
     return person("receives_ssi", period) | (amount & entered)
 
 
-def get_wa_ssi_income_left_out(person, period, parameters):
-    """Whether the income of somebody on SSI doesn't count for the family.
+def _is_older_dependent_on_ssi(person, period, parameters):
+    """Whether a dependent on SSI is too old for a child here and no caretaker.
 
-    WAC 388-408-0020(2)(b) counts the income of a parent, stepparent, spouse or
-    caretaker relative on SSI, and that of a child. Children in these programs
-    are under 21 (WAC 388-404-0005(3)). So this leaves out the income of an older
-    dependent who cares for nobody. The model doesn't know how other adults are
-    related to the child, so their income counts. So does the income of an older
-    dependent who, by what is entered, could be the parent of a child in the unit.
+    Children in these programs are under 21 (WAC 388-404-0005(3)).
     """
+    # The model has this age from July 2010 on. In an earlier month everybody's
+    # income counts.
+    if period.start < instant("2010-07-01"):
+        return np.zeros(person.count, dtype=bool)
     year = period.this_year
     p = parameters(period).gov.states.wa.dshs.sfa.student_pathway
     older_dependent = person("is_tax_unit_dependent", year) & (
@@ -41,7 +40,54 @@ def get_wa_ssi_income_left_out(person, period, parameters):
         get_wa_on_ssi(person, period)
         & older_dependent
         & ~_is_unit_caretaker(person, period)
+    )
+
+
+def get_wa_parent_on_ssi_is_open(spm_unit, period, parameters):
+    """Whether a dependent on SSI with income could be a parent in this family.
+
+    By what is entered, an older dependent on SSI can be the parent of a child in
+    the unit or an older sibling. The income of a parent counts and that of a
+    sibling doesn't (WAC 388-408-0020(2)(b)). Until parent ids or
+    own_children_in_household tell the two apart, the grant is for everybody in
+    the family, and everybody's income counts.
+    """
+    person = spm_unit.members
+    dependent = _is_older_dependent_on_ssi(person, period, parameters)
+    if not np.any(dependent):
+        return spm_unit.any(dependent)
+    has_income = (person("tanf_gross_earned_income", period) > 0) | (
+        person("tanf_gross_unearned_income", period) > 0
+    )
+    return spm_unit.any(
+        dependent & has_income & _may_have_own_child_in_unit(person, period)
+    )
+
+
+def get_wa_left_out_for_ssi(person, period, parameters):
+    """Whether SSI keeps somebody out of the unit (WAC 388-408-0020(1)(d))."""
+    return get_wa_on_ssi(person, period) & ~get_wa_parent_on_ssi_is_open(
+        person.spm_unit, period, parameters
+    )
+
+
+def get_wa_ssi_income_left_out(person, period, parameters):
+    """Whether the income of somebody on SSI doesn't count for the family.
+
+    WAC 388-408-0020(2)(b) counts the income of a parent, stepparent, spouse or
+    caretaker relative on SSI, and that of a child. So this leaves out the income
+    of an older dependent who cares for nobody. The model doesn't know how other
+    adults are related to the child, so their income counts. So does the income
+    of an older dependent who, by what is entered, could be the parent of a child
+    in the unit.
+    """
+    dependent = _is_older_dependent_on_ssi(person, period, parameters)
+    if not np.any(dependent):
+        return dependent
+    return (
+        dependent
         & ~_may_have_own_child_in_unit(person, period)
+        & get_wa_left_out_for_ssi(person, period, parameters)
     )
 
 
@@ -79,14 +125,17 @@ class wa_tanf_assistance_unit_size(Variable):
     documentation = (
         "The number of people in the family who don't get SSI. Enter receives_ssi "
         "or ssi for somebody on SSI. An amount that the model works out counts only "
-        "once takes_up_ssi_if_eligible is entered."
+        "once takes_up_ssi_if_eligible is entered. Everybody counts while a "
+        "dependent of 21 or older on SSI, who has other income, could be the parent "
+        "of a child in the family. Parent ids or own_children_in_household show "
+        "whether that is so."
     )
     definition_period = MONTH
     defined_for = StateCode.WA
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020"
 
     def formula(spm_unit, period, parameters):
-        on_ssi = get_wa_on_ssi(spm_unit.members, period)
+        left_out = get_wa_left_out_for_ssi(spm_unit.members, period, parameters)
         return max_(
-            spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(on_ssi), 0
+            spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(left_out), 0
         )

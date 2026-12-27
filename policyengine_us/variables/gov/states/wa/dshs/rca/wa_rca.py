@@ -1,3 +1,5 @@
+from policyengine_core.periods import instant
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_ssi_income_deduction,
@@ -43,6 +45,10 @@ def get_wa_rca_deduction_for_others(spm_unit, period, parameters):
     2024, WAC 388-450-0130(2) took off the standard for one person for a spouse
     who didn't apply. Returns the deduction and the difference.
     """
+    # Like get_wa_ssi_income_deduction: an earlier month has only an entered
+    # standard, so there is nothing to take off.
+    if period.start < instant("2015-01-01"):
+        return 0, 0
     p = parameters(period).gov.states.wa.dshs
     standard = p.tanf.payment_standard.amount
     largest = p.tanf.maximum_family_size
