@@ -1,3 +1,10 @@
+## [2.286.22] - 2026-12-27
+
+### Fixed
+
+- Utah child care assistance now applies part-time payment tiers, the eight-hour minimum need, the count of children in care, and the minimum-wage test for parents' work.
+
+
 ## [2.286.21] - 2026-12-27
 
 ### Fixed
