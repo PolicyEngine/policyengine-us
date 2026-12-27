@@ -96,7 +96,7 @@
     # four-year-old
     la_liheap_cooling: 800
 
-- name: Case 4, a household without cooling costs receives no cooling benefit.
+- name: Case 4, an electric bill alone establishes cooling responsibility.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -115,10 +115,10 @@
         members: [person1]
         state_code: LA
   output:
-    # The electric heating bill qualifies the household for heating:
+    # The electric bill qualifies the household for both seasons:
     # 1,740 / 15,080 = 0.1154 -> band 2, size 1.
     la_liheap: 350
-    la_liheap_cooling: 0
+    la_liheap_cooling: 350
 
 - name: Case 5, income above the size-one limit receives no cooling benefit.
   period: 2026
@@ -227,3 +227,17 @@
     # 2,700 / 15,000 = 0.18 -> band 3, size 1: 500 (Case 7's zero cost gave 200)
     la_liheap_cooling: 500
     la_liheap: 500
+
+- name: Case 9, an electric bill or a reported cooling cost suffices, subject to the subsidy test.
+  period: 2026
+  input:
+    state_code: [LA, LA, LA, LA, LA]
+    age: [40, 40, 40, 40, 40]
+    employment_income_before_lsr: [15_080, 15_080, 15_080, 15_080, 15_080]
+    pre_subsidy_electricity_expense: [0, 0.01, 0, 1_740, 1_740]
+    has_cooling_expense: [false, false, true, false, false]
+    receives_housing_assistance: [false, false, false, true, true]
+    hud_utility_allowance: [0, 0, 0, 1_740, 1_739.99]
+  output:
+    # Zero or negligible burden gives the size-one minimum when eligible.
+    la_liheap_cooling: [0, 200, 200, 0, 200]

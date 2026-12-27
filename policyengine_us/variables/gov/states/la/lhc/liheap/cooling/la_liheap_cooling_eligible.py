@@ -8,7 +8,7 @@ class la_liheap_cooling_eligible(Variable):
     label = "Louisiana LIHEAP regular cooling eligibility"
     defined_for = StateCode.LA
     reference = (
-        # PDF pages 33, 41, 43, 46-47
+        # PDF pages 33, 41-43, 46-47
         "https://www.lhc.la.gov/hubfs/Document%20Libraries/Energy%20Assistance/Louisiana%20LIHEAP%20Service%20Delivery%20Guide%20-%20FINAL%20-%20Effective%20April%201%2c%202026.pdf#page=33",
         # PDF pages 11-12
         "https://liheapch.acf.gov/docs/2026/state-plans/LA_Plan_2026.pdf#page=11",
@@ -19,13 +19,17 @@ class la_liheap_cooling_eligible(Variable):
         income_eligible = spm_unit("la_liheap_income_eligible", period)
         # Vulnerability: responsibility for heating and cooling costs, or energy
         # costs included in the rent (Section 3.6 E; plan section 3.3).
-        # Requiring has_cooling_expense from a household that pays its own
-        # bills is a PolicyEngine convention of the cooling programs; no
-        # Louisiana text asks for a cost separate from the energy bill.
+        # The electric bill documents responsibility without a separate
+        # cooling charge (service delivery guide, pages 41-42).
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
         )
-        responsible = spm_unit("has_cooling_expense", period) | utilities_in_rent
+        pays_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
+        responsible = (
+            spm_unit("has_cooling_expense", period)
+            | pays_electric_bill
+            | utilities_in_rent
+        )
         # As for heating, a subsidized household needs a positive total energy
         # cost: a cooling utility allowance greater than the bill makes it
         # ineligible (Section 4.1 C.1), and an allowance equal to the bill
