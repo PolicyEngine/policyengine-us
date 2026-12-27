@@ -1,5 +1,5 @@
 # Tests for CT TFA income eligibility
-# New applicants: countable income <= need standard (55% FPG)
+# New applicants: countable income < need standard (55% FPG, whole dollars)
 # Existing recipients 2024+: gross earned income <= 230% FPG
 # Existing recipients pre-2024: gross earned income <= 100% FPG
 
@@ -174,4 +174,37 @@
   output:
     # ($600 - $90) + ($573 - $90) = $993, equal to the DSS need standard.
     ct_tfa_countable_income_at_application: 993
+    ct_tfa_income_eligible: false
+
+- name: January 2024 applicant below the whole-dollar need standard by cents
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    state_code:
+      2024: CT
+    spm_unit_size:
+      2024: 2
+    employment_income_before_lsr:
+      2024: 11_926
+  output:
+    # $11,926 / 12 - $90 = $903.83, which is 55% of $19,720 / 12 to the cent.
+    # State plan p. 53 pays two people $661, which is 73% of a need standard
+    # of $905 rounded up. $903.83 is below $905.
+    ct_tfa_countable_income_at_application: 903.83
+    ct_tfa_income_eligible: true
+
+- name: January 2025 applicant at a whole-dollar need standard
+  period: 2025-01
+  absolute_error_margin: 0.005
+  input:
+    state_code:
+      2025: CT
+    spm_unit_size:
+      2025: 4
+    employment_income_before_lsr:
+      2025: 18_240
+  output:
+    # $18,240 / 12 - $90 = $1,430, equal to 55% of $31,200 / 12.
+    # State plan p. 10 requires income below the standard of need.
+    ct_tfa_countable_income_at_application: 1_430
     ct_tfa_income_eligible: false
