@@ -471,10 +471,10 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 32, employment_income: 18000, is_tax_unit_head: true}
-      child1: {age: 7, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 6240, childcare_hours_per_day: 2, childcare_days_per_week: 5, childcare_hours_per_week: 10}
-      child2: {age: 4, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 6240, childcare_hours_per_day: 10, childcare_days_per_week: 1, childcare_hours_per_week: 10}
-      child3: {age: 5, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800, childcare_attending_days_per_month: 20}
+      parent: {age: {2025: 32}, employment_income: {2025: 18000}, is_tax_unit_head: {2025: true}}
+      child1: {age: {2025: 7}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, ne_child_care_subsidy_provider_type: {"2025-09": LICENSE_EXEMPT_IN_HOME}, pre_subsidy_childcare_expenses: {2025: 6240}, childcare_hours_per_day: {2025: 2}, childcare_days_per_week: {2025: 5}, childcare_hours_per_week: {2025: 10}}
+      child2: {age: {2025: 4}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, ne_child_care_subsidy_provider_type: {"2025-09": LICENSE_EXEMPT_IN_HOME}, pre_subsidy_childcare_expenses: {2025: 6240}, childcare_hours_per_day: {2025: 10}, childcare_days_per_week: {2025: 1}, childcare_hours_per_week: {2025: 10}}
+      child3: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, ne_child_care_subsidy_provider_type: {"2025-09": CENTER}, pre_subsidy_childcare_expenses: {2025: 4800}, childcare_attending_days_per_month: {2025: 20}}
     tax_units:
       family: {members: [parent, child1, child2, child3]}
     marital_units:
@@ -485,9 +485,9 @@
     families:
       family: {members: [parent, child1, child2, child3]}
     spm_units:
-      family: {members: [parent, child1, child2, child3], spm_unit_assets: 0}
+      family: {members: [parent, child1, child2, child3], spm_unit_assets: {2025: 0}}
     households:
-      family: {members: [parent, child1, child2, child3], state_code: NE}
+      family: {members: [parent, child1, child2, child3], state_code: {2025: NE}}
   output:
     # The full charge applies before October 2025.
     ne_child_care_subsidy: 1440
@@ -497,10 +497,10 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 32, employment_income: 18000, is_tax_unit_head: true}
-      child1: {age: 7, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 6240, childcare_hours_per_day: 2, childcare_days_per_week: 5, childcare_hours_per_week: 10}
-      child2: {age: 4, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, pre_subsidy_childcare_expenses: 6240, childcare_hours_per_day: 10, childcare_days_per_week: 1, childcare_hours_per_week: 10}
-      child3: {age: 5, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800, childcare_attending_days_per_month: 20}
+      parent: {age: {2025: 32}, employment_income: {2025: 18000}, is_tax_unit_head: {2025: true}}
+      child1: {age: {2025: 7}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, ne_child_care_subsidy_provider_type: {"2025-10": LICENSE_EXEMPT_IN_HOME}, pre_subsidy_childcare_expenses: {2025: 6240}, childcare_hours_per_day: {2025: 2}, childcare_days_per_week: {2025: 5}, childcare_hours_per_week: {2025: 10}}
+      child2: {age: {2025: 4}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, ne_child_care_subsidy_provider_type: {"2025-10": LICENSE_EXEMPT_IN_HOME}, pre_subsidy_childcare_expenses: {2025: 6240}, childcare_hours_per_day: {2025: 10}, childcare_days_per_week: {2025: 1}, childcare_hours_per_week: {2025: 10}}
+      child3: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, ne_child_care_subsidy_provider_type: {"2025-10": CENTER}, pre_subsidy_childcare_expenses: {2025: 4800}, childcare_attending_days_per_month: {2025: 20}}
     tax_units:
       family: {members: [parent, child1, child2, child3]}
     marital_units:
@@ -511,9 +511,9 @@
     families:
       family: {members: [parent, child1, child2, child3]}
     spm_units:
-      family: {members: [parent, child1, child2, child3], spm_unit_assets: 0}
+      family: {members: [parent, child1, child2, child3], spm_unit_assets: {2025: 0}}
     households:
-      family: {members: [parent, child1, child2, child3], state_code: NE}
+      family: {members: [parent, child1, child2, child3], state_code: {2025: NE}}
   output:
     # Each weekly hour pays $13.50 x 52 / 12 = $58.50 monthly.
     ne_child_care_subsidy: 1440
