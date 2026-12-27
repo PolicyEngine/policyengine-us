@@ -7,10 +7,11 @@ def dc_cash_assets(person, period):
     # total is entered for the whole SPM unit.
     accounts = ["bank_account_assets", "stock_assets", "bond_assets"]
     # Add in float64, because float32 loses the cents of large amounts.
-    return sum(
+    balances = [
         np.round(person(account, period.this_year).astype(np.float64), 2)
         for account in accounts
-    )
+    ]
+    return sum(balances)
 
 
 class dc_gac_countable_resources(Variable):
