@@ -230,8 +230,25 @@ class nine_cents_more(Reform):
         self.update_variable(irs_gross_income)
 
 
+# Basic income that counts for tax isn't one of the sources of gross income.
+taxed_basic_income = Reform.from_dict(
+    {
+        "gov.contrib.ubi_center.basic_income.taxable": {"2026-01-01.2026-12-31": True},
+        "gov.contrib.ubi_center.basic_income.amount.person.flat": {
+            "2026-01-01.2026-12-31": 0.09
+        },
+    },
+    country_id="us",
+)
+
+
 @pytest.mark.parametrize(
-    "reform, category", [(None, "AV_73"), (nine_cents_more, "NONE")]
+    "reform, category",
+    [
+        (None, "AV_73"),
+        (nine_cents_more, "NONE"),
+        (taxed_basic_income, "NONE"),
+    ],
 )
 def test_a_changed_formula_keeps_the_tier_of_the_stored_income(reform, category):
     # $15,650 x 2.5 = $39,125.
