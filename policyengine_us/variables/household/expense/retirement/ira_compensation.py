@@ -95,16 +95,18 @@ def ira_compensation_without_line_1e(person, period):
     return max_(wages, 0) + max_(alimony, 0) + max_(self_employment_earnings, 0)
 
 
-def dependent_ira_compensation(person, period, parameters):
+def dependent_ira_compensation(person, period, parameters, with_line_1e=True):
     """IRA compensation for a tax unit dependent's own return.
 
     A supplied ira_compensation is used as given. Otherwise this is the
     ira_compensation formula with the dependent's line 1e read without the
     filer's filing status. The same benefits are in the dependent's gross
     income, and Treas. Reg. 1.219-1(c)(1) counts includible pay for services.
+    With with_line_1e=False it leaves line 1e out.
     """
     if _is_supplied(person.simulation, "ira_compensation", period):
         return person("ira_compensation", period)
-    return ira_compensation_without_line_1e(person, period) + dependent_line_1e(
-        person, period, parameters
-    )
+    compensation = ira_compensation_without_line_1e(person, period)
+    if not with_line_1e:
+        return compensation
+    return compensation + dependent_line_1e(person, period, parameters)

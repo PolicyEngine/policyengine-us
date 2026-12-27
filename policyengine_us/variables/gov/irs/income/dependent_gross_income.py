@@ -56,6 +56,19 @@ def dependent_positive_income(person, period, parameters):
     return gross_income
 
 
+def dependent_gross_income_amount(person, period, parameters, taxable_social_security):
+    """A dependent's gross income with this much taxable Social Security."""
+    sources = parameters(period).gov.irs.gross_income.sources
+    gross_income = dependent_positive_income(person, period, parameters)
+
+    if "taxable_social_security" in sources:
+        gross_income += taxable_social_security
+
+    # Only dependents' own income is tested.
+    is_dependent = ~person("is_tax_unit_head_or_spouse", period)
+    return is_dependent * gross_income
+
+
 class dependent_gross_income(Variable):
     value_type = float
     entity = Person
@@ -82,12 +95,9 @@ class dependent_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
-        sources = parameters(period).gov.irs.gross_income.sources
-        gross_income = dependent_positive_income(person, period, parameters)
-
-        if "taxable_social_security" in sources:
-            gross_income += person("dependent_taxable_social_security", period)
-
-        # Only dependents' own income is tested.
-        is_dependent = ~person("is_tax_unit_head_or_spouse", period)
-        return is_dependent * gross_income
+        return dependent_gross_income_amount(
+            person,
+            period,
+            parameters,
+            person("dependent_taxable_social_security", period),
+        )

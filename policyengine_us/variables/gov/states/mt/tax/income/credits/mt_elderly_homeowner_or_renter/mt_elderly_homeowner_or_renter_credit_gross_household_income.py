@@ -1,9 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income._dependent_amounts_without_line_1e import (
+    add_with_amounts,
+    dependent_amounts_without_line_1e,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
-)
-from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
-    dependent_line_1e,
 )
 
 
@@ -61,13 +62,16 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # business/capital losses never reduce Montana household income.
         # Parent-owned adoption/bond exclusions recorded on dependents
         # remain with the filer under the existing convention.
-        own_deductions = add(person, period, deduction_variables)
+        # A dependent's federal AGI also holds their own taxable dependent care
+        # benefits (Form 1040 line 1e). They aren't counted here yet. So the
+        # amounts are the ones without them: no part of the IRA deduction
+        # comes out of the benefits.
+        own = dependent_amounts_without_line_1e(person, period, parameters)
+        own_deductions = add_with_amounts(person, period, deduction_variables, own)
         is_dependent = person("is_tax_unit_dependent", period)
-        # dependent_gross_income leaves out the dependent's own taxable care
-        # benefits (Form 1040 line 1e). Their federal AGI holds them, and
-        # their IRA deduction can come out of them.
-        dependent_gross_income = person("dependent_gross_income", period)
-        line_1e = is_dependent * dependent_line_1e(person, period, parameters)
+        dependent_income = is_dependent * (
+            own["dependent_gross_income"] - own_deductions
+        )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
         # who are not dependents), a dependent's in their own gross income
@@ -79,7 +83,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         counted_social_security = where(
             is_dependent,
-            ~head_or_spouse * person("dependent_taxable_social_security", period),
+            ~head_or_spouse * own["dependent_taxable_social_security"],
             person("taxable_social_security", period),
         )
         untaxed_social_security = max_(social_security - counted_social_security, 0)
@@ -156,21 +160,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         )
         counted_by_a_path = ~(is_dependent & head_or_spouse)
         lost_capital_gains = counted_by_a_path * (gains_without_losses - counted_gains)
-
-        def household_income(own_gross_income):
-            return (
-                sources
-                + is_dependent * (own_gross_income - own_deductions)
-                + untaxed_social_security
-                + losses
-                + excluded_foreign_income
-                + lost_capital_gains
-            )
-
-        # Line 1e is counted to the cent in double precision. The other amounts are
-        # stored in single precision, so that sum is rounded to the cent. The income of
-        # everybody without line 1e is added as before.
-        with_line_1e = np.round(household_income(dependent_gross_income + line_1e), 2)
-        return where(
-            line_1e == 0, household_income(dependent_gross_income), with_line_1e
+        return (
+            sources
+            + dependent_income
+            + untaxed_social_security
+            + losses
+            + excluded_foreign_income
+            + lost_capital_gains
         )
