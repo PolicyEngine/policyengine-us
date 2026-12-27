@@ -1252,6 +1252,11 @@
         meets_ssi_disability_criteria: {2025: true, 2026: true}
         employment_income: {2025: 0, 2026: 40_000}
         ssi: {2025-09: 967, 2025-10: 967, 2025-11: 967, 2026: 0}
+      no_entry_moved:
+        age: {2025: 40, 2026: 41}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        employment_income: {2025: 0, 2026: 40_000}
+        ssi: {2025-09: 967, 2025-10: 967, 2025-11: 967, 2026: 0}
       virginia:
         age: {2025: 40, 2026: 41}
         meets_ssi_disability_criteria: {2025: true, 2026: true}
@@ -1260,18 +1265,21 @@
     spm_units:
       maryland_unit: {members: [maryland], heating_type: NATURAL_GAS, gas_expense: 850}
       no_entry_unit: {members: [no_entry], heating_type: NATURAL_GAS, gas_expense: 850}
+      no_entry_moved_unit: {members: [no_entry_moved], heating_type: NATURAL_GAS, gas_expense: 850}
       virginia_unit: {members: [virginia], heating_type: NATURAL_GAS, gas_expense: 850}
     households:
       maryland_unit: {members: [maryland], state_code: {2025: MD, 2026: VA}, county: FAIRFAX_COUNTY_VA}
       no_entry_unit: {members: [no_entry], state_code: {2026: VA}, county: FAIRFAX_COUNTY_VA}
+      no_entry_moved_unit: {members: [no_entry_moved], state_code: {2026: VA}, county: FAIRFAX_COUNTY_VA}
       virginia_unit: {members: [virginia], state_code: {2025: VA, 2026: VA}, county: FAIRFAX_COUNTY_VA}
   output:
     # Manual B.8.a: "Applicants must reside in the locality in which they
     # apply". The first lived in Maryland last fall. 40,000 a year is above the
-    # limit for one, 23,472.
-    va_eap_last_fall_known: [false, true, true]
+    # limit for one, 23,472. The third lived in Maryland too and gets 0 by law,
+    # but its entries are those of the second, which lived in Virginia.
+    va_eap_last_fall_known: [false, true, true, true]
     # 967 - 50 = 917 is 46% of 1,956. 9 + 15 + 16 + 15 + 43 = 98 points.
-    va_eap: [0, 387.157232, 387.157232]
+    va_eap: [0, 387.157232, 387.157232, 387.157232]
 
 - name: Case 28, a source entered for this year only leaves last fall open.
   period: 2026

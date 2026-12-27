@@ -568,6 +568,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
+    # Looks for entries of last year's income. social_security has parts that can
+    # be entered. railroad_benefits has none and is checked by its own name.
+    _STATE_CODE + "va/dss/eap/va_eap_last_fall_known.py": "Entry check",
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
     # Reads the disability benefit only to infer retirement due to disability.

@@ -59,6 +59,10 @@ ALLOWED_PYTHON_FILES = {
     "variables/household/income/person/retirement/armed_forces_retirement_pay.py": (
         "armed_forces_retirement_pay keeps the retiree's own armed forces pay"
     ),
+    # Checks whether each part of the total is entered for last year.
+    "variables/gov/states/va/dss/eap/va_eap_last_fall_known.py": (
+        "prior-year income record check"
+    ),
     # Wyoming LIEAP adds both parts of the total, each rounded to the cent.
     "variables/gov/states/wy/dfs/lieap/wy_lieap_countable_income.py": (
         "wy_lieap_countable_income adds the retiree pay and survivor annuities"
