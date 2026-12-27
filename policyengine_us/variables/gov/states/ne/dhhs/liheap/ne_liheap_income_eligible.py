@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.liheap.ne_liheap_gross_income import (
+    countable_gross_income,
+)
 
 
 class ne_liheap_income_eligible(Variable):
@@ -15,6 +18,8 @@ class ne_liheap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.liheap
-        income = spm_unit("ne_liheap_gross_income", period)
+        income = countable_gross_income(spm_unit, period, parameters)
         fpg = spm_unit("ne_liheap_fpg", period)
-        return (fpg > 0) & (income <= fpg * p.income_limit)
+        # Drop the noise of double precision, far below any fraction of a cent
+        # that proration can leave.
+        return (fpg > 0) & (np.round(income, 6) <= fpg * p.income_limit)

@@ -1,6 +1,36 @@
 from policyengine_us.model_api import *
 
 
+def exact_earned_income(spm_unit, period, parameters):
+    """Countable earned income in double precision, before it is stored."""
+    person = spm_unit.members
+    countable = person("snap_countable_earner", period.first_month)
+    included = person("is_snap_immigration_status_eligible", period.first_month)
+    size = spm_unit("ne_liheap_household_size", period)
+    # 475 NAC 3-002.06(A)-(B), incorporated by 476 NAC 2-002.01:
+    # prorate excluded members' countable income across all members and
+    # retain the eligible members' shares. Eligible members count in full.
+    fraction = size / max_(spm_unit("spm_unit_size", period), 1)
+    share = where(included, 1, spm_unit.project(fraction))
+    # 475 NAC 3-002.04(B)(i), in the text in effect for FY2026 (the current
+    # text renumbers it), counts each source of self-employment, so the
+    # existing net business and farm inputs are read, each floored at zero,
+    # without another business expense deduction. The farm-loss offset needs
+    # each farm's loss without depreciation and at least $1,000 of gross
+    # proceeds, and an equipment gain needs the business it belongs to. The
+    # inputs give neither, so both are left out (issue 13304), as is
+    # Nebraska's tax-return/49%-ledger distinction.
+    p = parameters(period).gov.states.ne.dhhs.liheap
+    # Inputs are stored in single precision. Take each one back to whole cents
+    # and add in double precision, so that no share or sum loses a fraction of
+    # a cent on the way to an income limit.
+    cents = 0
+    for source in p.earned_income_sources:
+        amount = max_(person(source, period), 0).astype(np.float64)
+        cents = cents + np.rint(amount * 100)
+    return spm_unit.sum(cents * countable * share) / 100
+
+
 class ne_liheap_earned_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -15,31 +45,4 @@ class ne_liheap_earned_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        person = spm_unit.members
-        countable = person("snap_countable_earner", period.first_month)
-        included = person("is_snap_immigration_status_eligible", period.first_month)
-        size = spm_unit("ne_liheap_household_size", period)
-        # 475 NAC 3-002.06(A)-(B), incorporated by 476 NAC 2-002.01:
-        # prorate excluded members' countable income across all members and
-        # retain the eligible members' shares. Eligible members count in full.
-        # The share stays in this formula: a stored one loses a fraction of a
-        # cent and moves households that are exactly at the income limit.
-        fraction = size / max_(spm_unit("spm_unit_size", period), 1)
-        share = where(included, 1, spm_unit.project(fraction))
-        # 475 NAC 3-002.04(B)(i), in the text in effect for FY2026 (the current
-        # text renumbers it), counts each source of self-employment, so the
-        # existing net business and farm inputs are read, each floored at zero,
-        # without another business expense deduction. The farm-loss offset needs
-        # each farm's loss without depreciation and at least $1,000 of gross
-        # proceeds, and an equipment gain needs the business it belongs to. The
-        # inputs give neither, so both are left out (issue 13304), as is
-        # Nebraska's tax-return/49%-ledger distinction.
-        p = parameters(period).gov.states.ne.dhhs.liheap
-        # Add whole cents in double precision. Stored amounts are single
-        # precision, and their sum can land a fraction of a cent over a limit
-        # that the household is exactly at.
-        cents = 0
-        for source in p.earned_income_sources:
-            amount = max_(person(source, period), 0).astype(np.float64)
-            cents = cents + np.rint(amount * 100)
-        return spm_unit.sum(cents * countable * share) / 100
+        return exact_earned_income(spm_unit, period, parameters)
