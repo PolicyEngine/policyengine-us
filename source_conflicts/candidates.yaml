@@ -1099,6 +1099,35 @@ candidates:
   note: 'PE-US follows DFA''s guidance: ar_gambling_loss_deduction has no 2015 start date, and its 2014 test deducts
     losses up to winnings (ar_gambling_loss_deduction.py). The earlier ruling is undated and followed guidance;
     the October 2026 statute-first rule requires changing the pre-2015 model treatment.'
+- id: us-ar:homestead-credit-recorded-purchase-contract
+  program: homestead-property-tax-credit
+  years:
+    from: 2026
+    to: 2026
+    type: program
+    note: Arkansas property tax assessment year.
+  question: Can a buyer with a recorded purchase contract qualify for the homestead credit before becoming the owner of record?
+  sources:
+  - kind: statute
+    citation: Ark. Code 26-26-1122(a)(5)(A)(ii), Act 49 of 2017 section 2, PDF page 2
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2017R%2FPublic%2FACT49.pdf#page=2
+  - kind: form
+    citation: Sebastian County Homestead Tax Credit Registration Form, ownership declaration
+    url: https://sebastiancountyar.gov/Portals/0/Content/Assessor/Downloads/Homestead%20Tax%20Credit%20Form%202026.html
+  readings:
+    statute: A buyer under a recorded contract to purchase the property meets the ownership requirement.
+    other: A literal reading of the county declaration requires the applicant to be the owner of record.
+  example: A registered 2026 buyer with $450 in qualified tax and a $530 bill receives a $450 credit and owes $80
+    under the statute. Under the literal form reading, the credit is $0 and the bill remains $530.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ar/tax/property/homestead_property_tax_credit/ar_homestead_property_tax_credit_homestead_qualified.py
+    - policyengine_us/variables/gov/states/ar/tax/property/homestead_property_tax_credit/ar_homestead_property_tax_credit_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10913
+  state: unreviewed
+  note: Act 49 section 2 is transcribed in source_conflicts/sources/us-ar/act-49-2017-p2.txt.
 - id: us-ar:income-tax-above-table-formula
   program: income-tax
   years:
@@ -2691,7 +2720,8 @@ candidates:
     section 320.1''s 101% to 150% band gives $1, under the state plan''s $3 cap. Read at face value, its 151% to 200% band
     gives $20, and the plan''s $3 caps it. Which reading applies is not settled. Below 101% the state plan waives the
     emergency copayment when the child is admitted to the hospital and section 320.1 doesn''t, so an admitted child owes
-    nothing; the model has no admission input and charges the emergency copayment on every visit.'
+    nothing; the model has no admission input and takes the emergency copayment once from the year''s emergency
+    expenses, unless the member''s total of copayments for the year is entered.'
 - id: us-co:chp-plus-mco-copays-below-rule-schedule
   program: chip
   years:
@@ -3251,16 +3281,19 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/co/doi/premium_assistance/co_premium_assistance.py
+    - policyengine_us/variables/gov/states/co/doi/premium_assistance/co_premium_assistance_eligible.py
     - policyengine_us/variables/gov/aca/eligibility/is_aca_ptc_eligible_before_premium.py
     - policyengine_us/variables/gov/aca/slspc/aca_ptc_slcsp.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10041
   state: ruled
-  note: 'Ruled in October 2026 to follow the statute. The code is in PR 10041, not yet on main.
+  note: 'Ruled in October 2026 to follow the statute.
     co_premium_assistance.py counts the members eligible for the federal credit, which requires tax-family
-    membership (is_aca_ptc_eligible_before_premium.py), and caps the subsidy at the coverage family''s benchmark
-    (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended version linked from the Division
-    of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
+    membership (is_aca_ptc_eligible_before_premium.py). The tax unit eligibility gate also requires receipt
+    of the credit: a positive annual federal credit, or advance payments reported for an eligible member
+    (aca_advance_ptc_paid_on_eligible_estimate.py). The amount formula caps the subsidy at the
+    coverage family''s benchmark (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended
+    version linked from the Division of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
     for "including payments to carriers pursuant to" 10-16-1205(1)(b)(II).'
 - id: us-co:ptc-rebate-income-limit-boundary
   program: property-tax-relief
@@ -6630,6 +6663,35 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/infant/is_infant_for_medicaid_fc.py
     prs: []
   state: ruled
+- id: us-ia:cca-work-hours-with-special-needs-child
+  program: child-care-assistance
+  years:
+    from: 2027
+    type: calendar
+  question: How many hours must a parent work for a child in basic care if another child in the family has special needs?
+  sources:
+  - kind: statute
+    citation: Iowa Code 237A.13(1)"c", 2027 Code
+    url: https://www.legis.iowa.gov/docs/code/237A.13.pdf
+  - kind: regulation
+    citation: IAC 441-170.2(2)"d"(2), effective January 1, 2027, page 5
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=5
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, pages 27 and 33 (PDF pages 32 and 38), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=32
+  readings:
+    statute: The parent works "a minimum of thirty-two hours per week or an average of thirty-two hours per week during the month if the child requires basic care, or twenty-eight hours per week or an average of twenty-eight hours per week during the month if the child is a special needs child". So the hours depend on the child in care. Example 7 on page 27 of the manual reads it that way.
+    regulation: The parent is "employed an average of 32 or more hours per week (28 hours per week if the family includes a special needs child) during the month". So 28 hours are enough for every child in that family. Page 33 of the manual says the same.
+  example: In January 2027 a teen parent works 30 hours a week and earns $1,000 a month. Her baby is in basic care for $600 a month and her disabled child is at home. Under the statute she gets nothing. Under the regulation she gets $600.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_minor_parent_is_known.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_activity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13274
+  state: unreviewed
+  note: The adults' application follows the regulation. If the two sources differ for a minor parent's own application, the model keeps one application for the whole household, as it did before that application was added.
 - id: us-ia:alternate-tax-claimed-spouse
   program: income-tax
   years:
@@ -9631,6 +9693,35 @@ candidates:
   note: 'Ruled 2026-12-09: 21 through 2025 and 19 from January 2026. The adopted rule confirms 19, although the older approved
     plan still says 21. PE-US follows the rule: 21 until ARC 9763C replaced chapter 75 on January 1, 2026, then 19. Not checked:
     whether Iowa has submitted a state plan amendment to match the new rule.'
+- id: us-ia:cca-child-aged-18-family-member
+  program: child-care-assistance
+  years:
+    from: 2027
+    type: calendar
+    note: The wages of a full-time student aged 18 differ from January 1, 2027. The regulation's words on the family are older. The edition in force in July 2024 has them too. Earlier editions of the manual weren't opened.
+  question: Is a child of 18 or older who lives with the parents in the family, so that the child counts in its size and the child's wages count in its income?
+  sources:
+  - kind: regulation
+    citation: IAC 441-170.2(1)"c", "d"(13) and "e"(2), effective January 1, 2027, pages 3 and 4
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, pages 55 and 57 (PDF pages 60 and 62), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=60
+  readings:
+    regulation: The family includes the parents "and children who reside in the same household", without an age. Only the earnings of a minor are excluded, so an 18-year-old's wages count. The separate exclusion for full-time students through age 18 ended with ARC 0773D.
+    manual: The family includes "children under the age of 18, or under the age of 19 if the child has special needs", and only the income of people in the family size counts. So an 18-year-old's wages don't count, and the family is one person smaller.
+  example: In January 2027 a parent earns $1,700 a month, a full-time student aged 18 earns $1,500 and a four-year-old is in care. Under the regulation $3,200 counts for three people. Under the manual $1,700 counts for two people.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/_application_family.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_countable_income.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_family_size.py
+    - policyengine_us/parameters/gov/states/ia/hhs/cca/income/minor_student_age.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12913
+  state: unreviewed
+  note: The model follows the regulation. Through 2026 the regulation excluded a full-time student's earnings through age 18, so for an 18-year-old the two readings differed only in the family size and in the wages of one who was out of school. For a child of 19 or older both already differed.
 - id: us-ks:medicaid-medically-needy-child-age
   program: medicaid
   years:
@@ -10419,6 +10510,82 @@ candidates:
     30% rate to the household's own band is the model's reading; no source shows agency payments under it.
     FY2027 carries forward the FY2026 points as an estimate pending issue #11659, and years before FY2025 reuse
     them as estimates.
+- id: us-ky:snap-ece-gross-income-limit
+  program: snap
+  years:
+    from: 2023
+    type: federal-fiscal
+  question: Is the gross income limit for a Kentucky household that is expanded categorically eligible for SNAP
+    200 percent of the poverty guideline for everyone, or 130 percent when no member (or not every member) is
+    elderly or disabled?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.law.cornell.edu/cfr/text/7/273.2#j_2
+  - kind: regulation
+    citation: "921 KAR 3:030, Section 6(6)"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
+  - kind: guidance
+    citation: USDA Broad-Based Categorical Eligibility, Kentucky row (updated November 18, 2026)
+    url: https://www.fns.usda.gov/snap/broad-based-categorical-eligibility
+  - kind: guidance
+    citation: USDA BBCE States Chart, November 2026, Kentucky
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 3160(A)(3), MS 3175(B), MS 3500(A)(1)
+      and MS 5200 #page 100,101,126,164-165"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
+  - kind: guidance
+    citation: "Kentucky DCBS Operation Manual, Volume 9, Transmittals 626 (June 5, 2023), 587 and
+      530 (June 1, 2018) #page 125,184,268"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=125
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, archived July 2018, MS 3160(A)(3)
+    url: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=94
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived May 2023, MS 3160 and MS 3175(B) #page 98-99"
+    url: https://web.archive.org/web/20230530163137/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, archived July 2023, MS 3160(A)(3)
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+  - kind: plan
+    citation: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/Kentucky%20TANF%20State%20Plan%202023.pdf#page=36
+  - kind: plan
+    citation: Kentucky TANF State Plan 2026-2029
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/TANF%20State%20Plan%202026-2029.pdf
+  readings:
+    200-for-all: 'Under 921 KAR 3:030 Section 6(6), a household receiving the TANF information sheet at application
+      "shall be considered expanded categorically eligible". USDA lists "All households are eligible" and "200%"
+      for Kentucky. MS 3175(B) bars income "in excess of the 200 percent Federal Poverty Level (FPL) income limit".
+      MS 5200 applies 200 percent to "households meeting Expanded Categorical Eligibility (ECE) requirements"
+      and 130 percent to "households not meeting ECE requirements". Its example includes three people without
+      an elderly or disabled member with $3,454 gross income, over 130 percent ($2,960), whose benefit it still
+      works out.'
+    130-unless-elderly-or-disabled: 'MS 3160(A)(3) limits "Non-elderly/non-disabled households" to 130 percent
+      and reserves 200 percent for "Households in which all members are elderly/disabled". The 2023-2026 TANF
+      plan instead gives 200 percent to households "with elderly and /or disabled members" and "130% for all
+      other households". One such member would suffice under the plan.'
+  example: In October 2026 a three-person household without an elderly or disabled member has gross income of
+    $3,000, over 130 percent ($2,960) and under 200 percent ($4,554). It is not ECE under MS 3160 and is ECE
+    under 921 KAR 3:030, MS 3175 and MS 5200.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13173
+  state: ruled
+  note: Keep 200 percent for all from May 1, 2020. Federal rules allow the TANF pathway. Kentucky's regulation
+    sets no age or disability condition on receipt of the sheet. USDA identifies who qualifies for it, consistent
+    with MS 3175 and MS 5200. MS 3500(A)(1) also uses 200 percent for residency verification. Transmittal 587
+    updated ECE guidance and the May 2023 copy shows 200 percent in MS 3175. The split reappeared in MS 3160
+    by July 2023, but Transmittal 626 describes only a change from FAD to FAST there. The 2026-2029 plan does
+    not repeat the flyer limits. Revisit if a Kentucky transmittal or USDA list names 130 percent for Kentucky
+    ECE. From June 1, 2018 until May 2020 MS 3160 required ALL members to be elderly or disabled for the higher
+    limit. That condition is not modeled. The net test is separate and the model does not round the monthly
+    standard to whole dollars as MS 5200 does.
 - id: us-ky:snap-ece-net-income-test
   program: snap
   years:
@@ -10554,6 +10721,42 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's regulation and manual over the federal reports. The manual editions revised March 1, 2016, April 1, 2021 and June 30, 2026 all prorate, and none has a separate gross income test rule. Three reports in a row list the other method, so the state's system may apply it; no state text confirms that. MS 2920 C treats a member who is both an ineligible alien and an ineligible student as "an ineligible alien first, and an ineligible student second", so the income is prorated. PolicyEngine applies the student rule first in every state and counts none of it. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt, source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
+- id: us-ky:snap-ineligible-noncitizen-shelter-costs
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: When an eligible member pays the rent, does Kentucky count all of it for a SNAP household with a member who is ineligible because of immigration status, or all but the ineligible member's equal share?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(2)(iii)
+    url: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+  - kind: regulation
+    citation: 921 KAR 3:035, Section 5(4)(d) (last amended effective July 21, 2021)
+    url: https://apps.legislature.ky.gov/law/kar/titles/921/003/035/
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised June 30, 2026; archived December 9, 2026) #page 87"
+    url: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=87
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised April 1, 2021; archived July 13, 2023) #page 85"
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=85
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2930 (revised August 1, 2010; archived July 1, 2018) #page 81"
+    url: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=81
+  readings:
+    federal-regulation: 'Only "That portion of the households'' allowable child support payment, shelter and dependent care expenses which are either paid by or billed to the ineligible members" is divided. Rent that an eligible member pays counts in full.'
+    state-manual: 'MS 2930 B: "Divide the household''s allowable shelter and dependent care expenses equally among the members, including the ineligible alien and any other excluded members. Count all but the prorated share of the excluded member as a deductible expense to the remaining household members." It doesn''t ask who pays.'
+    state-regulation: '921 KAR 3:035, Section 5(4)(d): "The ineligible member''s share of dependent care and shelter expenses shall not be counted." It doesn''t say how to find the share.'
+  example: In January 2026 a Kentucky household has an undocumented parent without income, a citizen parent who earns $1,950 a month and pays $1,080 in rent, and a citizen child. The federal words count $1,080 of the rent and SNAP is $261. The manual counts $720 and SNAP is $153.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_expense_counted_share.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. PolicyEngine follows the federal regulation, which 921 KAR 3:035, Section 5 names as the basis of its special rules. When the ineligible member pays the whole bill, both texts give the same amount. PolicyEngine splits a bill that names no payer, such as a mortgage or child care, evenly over the members and divides only the ineligible member's part, unless share_of_spm_unit_bills_paid says who pays it. Next to such a bill, it splits rent and property tax the same way. It counts all of such a bill if the only ineligible members are children without income. The manual editions revised August 1, 2010, April 1, 2021 and June 30, 2026 have the same rule as each other. Captures of the regulation and the 2026 edition are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt and source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -11253,6 +11456,34 @@ candidates:
   note: The code follows DFML's January 1, 2027 date for the cap and rate swap and keeps 2026 on the old split, as
     main does. Whether §45's 2026 date governs stays open. At $100,000 of 2026 wages the code gives a $460
     employee contribution; applying the swap in 2026 under §45 would give $772.
+- id: us-ma:rent-deduction-cap
+  program: personal-income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Does the Massachusetts rent deduction use the amended $4,000 statutory cap or the $3,000 cap printed in the regulation?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 62 § 3(B)(a)(9)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3
+  - kind: statute
+    citation: St. 2023, c. 50 §§ 4 and 49
+    url: https://malegislature.gov/Laws/SessionLaws/Acts/2023/Chapter50
+  - kind: regulation
+    citation: 830 CMR 62.3.1(1)
+    url: https://www.mass.gov/regulations/830-CMR-6231-rent-deduction
+  readings:
+    statute: The amended statute raises the maximum to $4,000 for tax years starting on or after January 1, 2023.
+    other: The published regulation continues to state a maximum of $3,000.
+  example: At $8,000 of qualifying rent, an otherwise eligible single filer gets $4,000 under the statute or $3,000 under the printed regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ma/tax/income/deductions/rent/cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10933
+  state: open
+  note: The existing cap follows the 2023 statutory amendment. The regulation excerpt is in source_conflicts/sources/us-ma/830-cmr-62-3-1-rent-deduction.txt.
 - id: us-ma:snap-child-support-exclusion
   program: snap
   years:
@@ -15179,6 +15410,50 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12497
   state: ruled
+- id: us-mt:eitc-active-duty-pay-proration
+  program: income-tax
+  years:
+    from: 2019
+    to: 2025
+    type: tax
+  question: Does a resident's exempt active-duty military pay reduce the Montana earned income tax credit?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2318(1)–(3) and (5)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html
+  - kind: statute
+    citation: 2019 MCA 15-30-2117(2)
+    url: https://mca.legmt.gov/bills/2019/mca/title_0150/chapter_0300/part_0210/section_0170/0150-0300-0210-0170.html
+  - kind: statute
+    citation: MCA 15-30-2120(3)(c)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2019 Montana Form 2 Instructions, Montana EITC Reduction Worksheet and example 6 (PDF page 16)
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2019_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=16
+  - kind: instructions
+    citation: 2024 Montana Form 2 Instructions, Worksheet B and example 4 (PDF pages 17–18)
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=17
+  - kind: instructions
+    citation: 2025 Montana Form 2 Instructions, line 15, Worksheet A and example 4 (PDF pages 14–15)
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
+  readings:
+    statute: Section 15-30-2318 applies the federal credit match and reduces it for section 501(d) agricultural
+      organization dividends included in federal EITC earned income. The 2019 version of section 15-30-2117(2)
+      exempts qualifying military pay from income tax. Section 15-30-2120(3)(c) subtracts it from taxable income.
+    other: The Form 2 reduction worksheet prorates the credit by the share of earned income that remains after excluding
+      exempt active-duty military pay.
+  example: The 2019 joint example assumes $25,000 of exempt military pay, $5,000 of other wages and a $2,000
+    federal EITC. The statutory credit is $60 and Form 2 reports $10. The 2024 and 2025 joint examples assume
+    $40,000 of exempt military pay, $5,000 of other wages and a $4,000 federal EITC. The statutory credit is $400
+    and Form 2 reports $45.
+  notes: Form 2 repeats the $10 example for 2020 through 2023. See the 2019–2024 excerpts in
+    source_conflicts/sources/us-mt/form-2-instructions-2019-2024-eitc-military.txt.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/credits/eitc/mt_eitc.py
+    prs: []
+  state: unreviewed
 - id: us-mt:elderly-credit-homestead-costs
   program: income-tax
   years:
@@ -19468,8 +19743,9 @@ candidates:
     from: 2027
     to: 2027
     type: federal-fiscal
-  question: Are Ohio's July 2026-May 2027 HEAP limits for households of 9 and 10 the Consumers' Counsel sheet's
-    $96,946 and $99,010, or the HHS FFY2026 60%-of-SMI amounts of $96,944 and $99,007?
+  question: Are Ohio's July 2026-May 2027 HEAP limits for households of eight or more the 2026-2027 Guidelines' 60%
+    of the FFY2027 SMI ($97,546 for size 8), or the Consumers' Counsel sheet's amounts based on the FFY2026 SMI
+    ($94,881 for size 8)?
   sources:
   - kind: statute
     citation: 42 U.S.C. 8624(b)(2)(B)
@@ -19480,15 +19756,20 @@ candidates:
   - kind: guidance
     citation: HHS Attachment 4, SMI for optional use in FY26 and mandatory use in FY27, Ohio row
     url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=5
+  - kind: manual
+    citation: Ohio 2026-2027 Energy Assistance Programs Guidelines (July 1, 2026), section E-2.2
+    url: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=8
   - kind: guidance
     citation: Office of the Ohio Consumers' Counsel, Home Energy Assistance Program fact sheet (August 2026)
     url: https://occ.ohio.gov/sites/default/files/2026-08/OCC-Home-Energy-Assistance-Program-HEAP_0.pdf#page=1
   readings:
     statute: No statute supplied; both sets are within 60% of the FFY2027 SMI ($99,667 and $101,787), which HHS
-      makes optional for FY2026 and mandatory for FY2027. The HHS FFY2026 table gives $96,944 and $99,007.
-    other: The Consumers' Counsel sheet prints $96,946 and $99,010, $2 and $3 above the FFY2026 table.
+      makes optional for FY2026 and mandatory for FY2027. The Guidelines print the FFY2027 amounts, $97,546 to
+      $106,029 for sizes 8 to 12.
+    other: The Consumers' Counsel sheet prints the HHS FFY2026 amounts for sizes 8, 11 and 12, and $96,946 and $99,010
+      for sizes 9 and 10, $2 and $3 above the FFY2026 table.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/oh/odjfs/liheap/eligibility/oh_liheap_income_limit.py
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/smi_year_lag.yaml
@@ -19496,10 +19777,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9975
   state: unreviewed
-  note: PE-US uses the HHS FFY2026 amounts, reusing the FFY2026 SMI for the 2026-27 season (a one-year lag the parameter
-    calls inferred), and the comment records that the sheet's figures for sizes 9 and 10 exceed even unrounded 60%
-    of the FFY2026 SMI (oh_liheap_income_limit.py, eligibility/smi_year_lag.yaml, liheap_smi_limit in gov/hhs/hhs_smi.py).
-    Verify the sheet and which figures the agency applies.
+  note: PE-US follows the Guidelines, issued by the department that runs the program, and uses the FFY2027 SMI for the
+    2026-27 season (oh_liheap_income_limit.py, eligibility/smi_year_lag.yaml, liheap_smi_limit in gov/hhs/hhs_smi.py).
 - id: us-oh:heap-awards-above-150-percent-poverty
   program: liheap
   years:
@@ -19515,6 +19794,9 @@ candidates:
   - kind: worksheet
     citation: 2021 and 2023 FINAL benefit workbooks, Table 4 (page 29)
     url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=1
+  - kind: worksheet
+    citation: Ohio FY2026 draft benefit matrix, POV VS. PERCENT row 110, columns D and E (zero above 150%) and Plus6% A108 and Minus6% A109 (150+)
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx
   readings:
     statute: No statutory rule supplied; Tables 2B and 2C pay the 150+ row through the 175% limit.
     other: Table 4 pays zero above 150%.
@@ -20089,6 +20371,45 @@ candidates:
   note: 'The model follows the RSS rule (NOTE in oh_rss.py); integration.yaml Case 13 pins it. The reading decides
     the result only when medicaid_enrolled is entered: computed Medicaid and the SSI resource test both combine
     the couple''s resources, and integration.yaml Case 14 pays [0, 0].'
+- id: us-oh:heap-pipp-main-heating-source
+  program: liheap
+  years:
+    from: 2021
+    to: 2027
+    type: program
+    note: program year as the program defines it
+  question: Does PIPP Plus enrollment reduce HEAP if the plan covers only a utility other than the main heating source?
+  sources:
+  - kind: manual
+    citation: Ohio 2026-2027 Energy Assistance Programs Guidelines, Appendix XXI, page 75
+    url: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=75
+  - kind: worksheet
+    citation: Ohio 2021 FINAL HEAP Benefit Matrix, Table 2A
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=12
+  - kind: worksheet
+    citation: Ohio 2023 FINAL LIHEAP Benefit Matrix, Table 2A
+    url: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=12
+  - kind: worksheet
+    citation: Ohio FY2026 draft LIHEAP Benefit Matrix, PAYMENTS with Discount, Table 2A
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx
+  - kind: guidance
+    citation: Ohio January 2025 HEAP FAQ for Customers, question 2
+    url: https://wofb.org/wp-content/uploads/2025/01/ATTACHMENT-2025-5-HEAP-FAQ-for-Customers.pdf#page=1
+  readings:
+    statute: No statutory rule supplied. Appendix XXI says "Enrolled in the Percentage of Income Payment Plan Plus
+      for your main heating source", excluding oil, kerosene, coal and wood.
+    other: Table 2A in all three matrices prints 25% of the targeted award for those central households. The FAQ says "those on both HEAP and
+      PIPP receive a 75% HEAP reduction".
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/liheap/oh_liheap.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13193
+  state: unreviewed
+  note: For every fuel and region, reported enrollment reduces the award by 75% of the central non-targeted
+    payment. Whether to reduce it when enrollment covers only another utility remains open, including for
+    gas heating with PIPP Plus on electricity alone.
 - id: us-oh:rss-recipient-of-ssi-or-social-security
   program: ssi-state-supplement
   years:
@@ -21486,27 +21807,43 @@ candidates:
 - id: us-pa:ssp-care-home-levels
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2022
     type: calendar
-  question: Are Pennsylvania's domiciliary care and personal care home supplements the $434.30 and $439.30 printed
-    in 55 Pa. Code §299.37, or the $634.30 and $639.30 that SSA and DHS give for 2026?
+  question: Did Act 54 require higher Pennsylvania domiciliary and personal care home supplements in late 2022,
+    before SSA implemented them in January 2023, and how do the new levels relate to 55 Pa. Code §299.37?
   sources:
+  - kind: statute
+    citation: Pennsylvania Act 54 of 2022, §§16 (Fiscal Code §1601-T), 39 and 40
+    url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2022/0/0054..HTM
   - kind: regulation
     citation: 55 Pa. Code §299.37
     url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.37.html
   - kind: manual
-    citation: SSA POMS SI 01415.058 K.2.a and K.2.b
-    url: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2a
+    citation: SSA POMS SI 01415.054 K.2.a and K.2.b (January 2022)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415054#k2
   - kind: manual
-    citation: Pennsylvania Medical Assistance Eligibility Handbook 387 Appendix A
+    citation: SSA POMS SI 01415.055 K.2.a and K.2.b (January 2023)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415055#k2
+  - kind: manual
+    citation: SSA POMS SI 01415.058 K.2.a and K.2.b (January 2026)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2
+  - kind: manual
+    citation: Pennsylvania Medical Assistance Eligibility Handbook 387 Appendix A (2022–2026 tables and notes)
     url: null
+  - kind: agency-practice
+    citation: Pennsylvania DHS 2026–2027 Blue Book, page 91
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/budget-information/2026-2027-dhs-blue-book.pdf#page=91
   readings:
-    statute: No statute supplied; §299.37 (amended effective July 1, 2011) prints $434.30 and $439.30 for individuals
-      and $947.40 and $957.40 for couples.
-    other: POMS SI 01415.058 K.2 and Handbook 387 Appendix A give $634.30 and $639.30 for individuals and $1,347.40
-      and $1,357.40 for couples.
-  example: 'pa_ssp.yaml Case 3: a certified domiciliary care resident with no income receives 634.30, against 434.30
-    under §299.37.'
+    statute: Act 54 §16 sets domiciliary and personal care supplements of $634.30 and $639.30 for individuals
+      and $1,347.40 and $1,357.40 for couples “beginning in State fiscal year 2022-2023.” The act took effect
+      immediately upon approval on July 11, 2022 (§40). It does not specify the first payment month.
+    other: 55 Pa. Code §299.37 (effective July 1, 2011) lists $434.30 and $439.30 for individuals and $947.40
+      and $957.40 for couples, matching SSA's January 2022 tables. SSA's January 2023 tables show the higher
+      levels. DHS dates implementation to January 2023 and attributes the increase to Act 54. The 2023 and 2024
+      Handbook 387 Appendix A notes list the older levels, but the combined payments minus federal SSI yield
+      the higher levels. Both the tables and notes give the higher levels in 2025 and 2026.
+  example: A personal care resident with no countable income in December 2022 receives $439.30 under the SSA
+    schedule ($1,280.30 minus $841.00 federal SSI), versus $639.30 if the increase already applied.
   pe_us:
     follows: unknown
     code:
@@ -21514,10 +21851,11 @@ candidates:
     - policyengine_us/parameters/gov/states/pa/dhs/ssp/amount/couple.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10167
+    - https://github.com/PolicyEngine/policyengine-us/pull/11431
   state: unreviewed
-  note: The model follows POMS and the Handbook; YAML comments by the care rows record the §299.37 levels. SSA administers
-    the care-home supplements. pa_ssp.yaml Cases 3 and 4 and integration.yaml Case 4 pin it. The Handbook is served
-    over http only; the parameter references link it.
+  note: The model uses SSA's dated payments from January 2015. pa_ssp.yaml tests the December 2022 and January 2023
+    rates and the January 2026 domiciliary rate (Case 3). The individual and couple parameter references link
+    Handbook 387 Appendix A over HTTP.
 - id: us-pa:ssp-supplement-for-personal-needs
   program: ssi-state-supplement
   years:
@@ -26477,13 +26815,16 @@ candidates:
   - kind: calculator
     citation: Wisconsin HE+ Benefit Calculator FFY2026, Computation!C29, C30 and C31
     url: https://liheapch.acf.gov/docs/2026/benefits-matricies/WI_BenefitMatrix_2026.xlsx
+  - kind: calculator
+    citation: Wisconsin HE+ Benefit Calculator FFY2027, Computation!C29, C30 and C31
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/WI_BenefitMatrix_2027.xlsx
   readings:
     statute: Section 16.27(6) bases the benefit schedule on energy costs and leaves the cost bounds to the department;
       manual 2.3.1 item 3 sets the heat proxy at 75% of the average cost and caps costs at two times the proxy, or 1.5
       times the table amount.
     other: Calculator cell C30 caps costs at 2 times and C31 floors them at 0.75 times the table amount.
-  example: A propane mobile home with two bedrooms and a $2,400 bill has a $861 table amount; the calculator caps its cost
-    at $1,722 and the manual reading at $1,291.50.
+  example: In FFY2026 a propane mobile home with two bedrooms and a $2,400 bill has a $861 table amount; the calculator
+    caps its cost at $1,722 and the manual reading at $1,291.50.
   pe_us:
     follows: gap-fill
     code: []
@@ -26491,9 +26832,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10434
     - https://github.com/PolicyEngine/policyengine-us/pull/12628
   state: ruled
-  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; no FFY2027
-    calculator found; US + core hub applied the FFY2026 ruling, 2026-12-17. Code not yet on main: wi_wheap_heating_cost,
-    gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
+  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; US + core
+    hub applied the FFY2026 ruling, 2026-12-17; the FFY2027 calculator, posted by ACF the same day, keeps C30 at 2 times
+    and C31 at 0.75 times the table amount.'
 - id: us-wi:married-couple-credit-self-employment-adjustments
   program: income-tax
   years:
@@ -27946,12 +28287,12 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10022
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
-  note: PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
+  note: "PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
     (tools/section_911.py), which tests only the Form 2555 line 36, 42 and 43 exclusions when leaf inputs are supplied,
     so a filer who claims only the section 911(c)(4) housing deduction (line 50) keeps the refundable credit and completes
     Credit Limit Worksheet B (ctc_credit_limit_worksheet_b_applies.py). The legacy aggregates still count as an exclusion.
     The EITC keeps the broader section 32(c)(1)(C) test in elects_section_911_exclusion. Register the entry and add
-    the marker once #10297 is on main.
+    the marker once #10297 is on main."
 - id: us:catch-up-deferrals-after-402g1c-repeal
   program: income-tax
   years:
@@ -28166,6 +28507,36 @@ candidates:
     education credits (is_barred_from_education_credits_by_dependency.py). Ruled October 2026; the statute-first
     rule now requires changing the whole-return bar; verify the education-credit page anchor because the supplied
     URL is for student loan interest.'
+- id: us:eitc-2021-specified-student-longer-academic-period
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Is five calendar months of enrollment enough to make a specified student under the 2021 childless EITC age rule
+    when the program's academic period is longer than five months?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 32(n)(1)(C), added by P.L. 117-2 section 9621(a)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150
+  - kind: instructions
+    citation: 2021 Publication 596, Rule 11, "Specified student", page 17
+    url: https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=17
+  readings:
+    statute: A specified student is an eligible student "during at least 5 calendar months during the taxable year".
+    other: The publication asks for at least half the normal workload "during at least 5 calendar months of the year or
+      an academic period, if longer".
+  example: A single filer aged 20 with $10,000 of wages attends college half time for six months of a nine-month academic
+    period in 2021. Under the statute the filer is a specified student below age 24 and gets $0. Under the publication the
+    filer is not one and gets $1,502.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/is_eitc_specified_student.py
+    - policyengine_us/parameters/gov/irs/credits/eitc/eligibility/specified_student_months.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13134
+  state: unreviewed
 - id: us:eitc-qualifying-child-identification-bar
   program: income-tax
   years:
@@ -28196,10 +28567,10 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
-  note: PE-US follows the statute through 2020; the parameter turns the bar off from 2021, when ARPA section 9622 struck
+  note: "PE-US follows the statute through 2020; the parameter turns the bar off from 2021, when ARPA section 9622 struck
     the subparagraph. P.L. 105-206 section 6021(b)(2) added the bar as (c)(1)(G), effective as if included in section
     11111 of the Revenue Reconciliation Act of 1990, and P.L. 108-311 redesignated it (F). Register the entry and add
-    the marker once #10297 is on main.
+    the marker once #10297 is on main."
 - id: us:eitc-rental-real-estate-basket
   program: income-tax
   years:
@@ -28231,9 +28602,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: ruled
   note: Where the text and the canons do not settle a reading, the model follows the administering agency's reading,
-    here Worksheet 1. rental_income, read as Schedule E rental real estate, stays in the passive basket, so a rental
-    real estate loss offsets other passive income but not trust royalties. The model has no input for personal property
-    rents ((C) basket) or nonpassive rental real estate (not investment income).
+    here Worksheet 1. Only the passive part of rental_income (Schedule E rental real estate) stays in the passive
+    basket, so a passive rental loss offsets other passive income but not trust royalties. Nonpassive rental real
+    estate is not investment income. The model has no input for personal property rents ((C) basket).
 - id: us:eitc-trust-royalties-investment-income
   program: income-tax
   years:
@@ -28261,11 +28632,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10194
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
-  note: PE-US follows the statute. The estate_royalty_income input (Schedule K-1 (Form 1041) box 5 royalties, net of
+  note: "PE-US follows the statute. The estate_royalty_income input (Schedule K-1 (Form 1041) box 5 royalties, net of
     their allocable deductions) forms the section 32(i)(2)(C) basket in eitc_relevant_investment_income, floored at
     zero and kept apart from the passive basket, so these royalties count although Worksheet 1 line 8 reads only Schedule
     E line 23b. Where rental real estate goes is a separate reading (us:eitc-rental-real-estate-basket). Register the
-    entry and add the marker once #10297 is on main.
+    entry and add the marker once #10297 is on main."
 - id: us:exchange-tax-filer-claimable-spouse
   program: premium-tax-credit
   years:
@@ -28463,10 +28834,10 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10137
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: open
-  note: PE-US follows the statute. For 2018 to 2025, a joint return's unearned income test for a claimable spouse is
+  note: "PE-US follows the statute. For 2018 to 2025, a joint return's unearned income test for a claimable spouse is
     the section 63(c)(5)(A) amount alone, with no addition for age or blindness (tax_unit_is_required_to_file.py,
     statutory_joint_test). Other filing statuses, and every return from 2026, keep Table 2's addition. Register the
-    entry and add the marker once #10297 is on main.
+    entry and add the marker once #10297 is on main."
 - id: us:filing-requirement-2026-statute-over-chart-b
   program: income-tax
   years:
@@ -30477,6 +30848,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10815
   state: ruled
   note: Follow the regulation and operational payment instructions over the plan's checkbox. The model caps summed hourly ceilings at the family's billed expenses because it records expenses for the SPM unit rather than separately for each child or provider.
+- id: us-sd:cca-hourly-special-needs-2018
+  program: ccdf
+  years:
+    from: 2018
+    to: 2020
+    type: calendar
+    note: The conflict concerns the chart effective June 16, 2018 through June 30, 2020.
+  question: Does the South Dakota hourly rate schedule effective June 16, 2018 set the standard approved special-needs ceiling at $4.75 or $5.00?
+  sources:
+  - kind: regulation
+    citation: ARSD 67:47:01:10 as shown in the 2018 adopted repeal redline, physical pages 43–44
+    url: https://rules.sd.gov/Uploads/478_AdoptedRules.pdf#page=43
+  - kind: rulemaking
+    citation: South Dakota Register 45 SDR 82, repeal effective December 10, 2018
+    url: https://mylrc.sdlegislature.gov/api/Documents/Register/126370.pdf?Year=2018#page=1
+  - kind: guidance
+    citation: South Dakota group family and center care maximum hourly rates, effective June 16, 2018, page 1
+    url: https://web.archive.org/web/20180716151353id_/http://dss.sd.gov/docs/childcare/assistance/childcare_center_rate_chart.pdf#page=1
+  - kind: plan
+    citation: FFY 2019–2021 CCDF State Plan section 4.3.2, page 132, and section 4.6.2(c), pages 149–150
+    url: https://web.archive.org/web/20191103203951id_/http://dss.sd.gov/docs/childcare/ccs_state_plan.pdf#page=132
+  readings:
+    statute: ARSD 67:47:01:10 directed DSS to set rates and pointed to its website. DSS published a statewide $5.00 hourly ceiling in its June 2018 charts.
+    other: State plan section 4.3.2 gives $4.75 statewide, matching the preceding 2016 chart.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/sd/dss/cca/rates/hourly/special_needs_maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11098
+  state: ruled
+  note: After the December 10, 2018 repeal, the DSS chart and state plan section 4.6.2(c) still support $5.00 until the July 2020 update. The monthly lookup moves from $4.75 in June 2018 to $5.00 in July, using the schedule in force on the first day. The YAML case "The June 16, 2018 center and special-needs ceilings first apply in the July monthly lookup." pins the result. The official text captures are under source_conflicts/sources/us-sd/.
 - id: us:medicaid-parental-child-allocation-ssi-floor
   program: medicaid
   years:
@@ -33852,6 +34255,31 @@ candidates:
       - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first caller contract. Callers supply the couple's countable resources as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A) in medicaid_ltss_couple_countable_resources_at_first_institutionalization.
+- id: us-ia:cca-income-limit-table-rounding
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: state-fiscal
+    note: Effective July 1, 2026.
+  question: Is the monthly income limit the exact percentage of the federal poverty level or the rounded amount in the manual's table?
+  sources:
+  - kind: regulation
+    citation: IAC 441-170.2(1)"a", effective January 1, 2027, page 2
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=2
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, page 161 (PDF page 166), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=166
+  readings:
+    regulation: Income cannot exceed a percentage of the federal poverty level for the family size. The regulation has no rounding step.
+    manual: The table rounds the monthly poverty level up to the dollar and then rounds each percentage of it to the dollar.
+  example: For two people, 160 percent of $21,640 divided by 12 is $2,885.33. The table has $2,886.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_income_eligible.py
+    prs: []
+  state: unreviewed
+  note: The model applies the percentages without rounding. The difference is less than one dollar a month at the initial limit for basic care.
 - id: us-nv:medicaid-ltss-unindexed-home-equity-manual
   program: medicaid-ltss
   years:
@@ -34318,6 +34746,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a limit institutional couple-budgeting elections to spouses sharing the same room; separate-room spouses follow individual SPECIAL_INCOME budgeting in month seven and beyond over 441 IAC 75.82(2)(c) and 75.82(4)(d).
+- id: us-ia:ihhrc-child-participation-ssi-payment
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Does a child's own SSI payment count when Iowa works out what the child pays for in-home health-related care?
+  sources:
+  - kind: regulation
+    citation: 441 IAC 177.8(2)"a" and 177.2(1)"g"(2)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.177.pdf#page=2
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 6-B, Client Participation for Children (IHHRC)
+    url: https://hhs.iowa.gov/media/3987/download?inline=#page=49
+  readings:
+    regulation: The rule treats "all income remaining" after its listed disregards as client participation. Its list has the SSI standard, unmet medical needs and one-third of child support. The manual's text also counts "all income received by the child".
+    manual: The manual's example has a child with $1,500 of child support. It stops at $1,000 less $994, a participation of $6, and doesn't mention an SSI payment.
+  example: After the one-third exclusion, a child with $1,500 of child support gets $14 of SSI in January 2026. Participation is $20 with that payment and $6 without it, so Iowa pays $380 or $394 of care that costs $400.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/ssa/ia_ssa_care_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13097
+  state: unreviewed
+  note: The model counts the SSI payment, as the rule and the manual's text do. The manual's first example for adults, on its PDF page 43, counts a $471 SSI payment as income.
 - id: us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion
   program: medicaid-ltss
   years:
@@ -34379,18 +34832,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does a Wyoming institutional applicant who dies before completing 30 consecutive days of institutionalization qualify for the 300% special income limit under Wyoming EOM POL M1001A #4 and M1001D #3, or require 30 consecutive days under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236?
+  question: "Does a Wyoming institutional applicant who dies before completing 30 consecutive days of institutionalization qualify for the 300% special income limit under Wyoming EOM POL M1001A #4 and M1001D #3, or require 30 consecutive days under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236?"
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236
     url: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_ii_V
   - kind: manual
-    citation: Wyoming Medicaid Eligibility Online Manual POL M1001A #4 and POL M1001D #3
+    citation: "Wyoming Medicaid Eligibility Online Manual POL M1001A #4 and POL M1001D #3"
     url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
   readings:
     statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236 condition the 300% special income group on being in a medical institution for not less than 30 consecutive days.
-    other: Wyoming EOM POL M1001A #4 and M1001D #3 treat an individual who dies prior to completing 30 days in an institution as meeting the 30-day requirement.
-  example: A Wyoming nursing-facility resident with $2,500 monthly income who dies on day 12 is outside the 30-consecutive-day institutional setting (setting=UNKNOWN -> UNMODELED) under the federal statute versus deemed eligible under POL M1001A #4.
+    other: "Wyoming EOM POL M1001A #4 and M1001D #3 treat an individual who dies prior to completing 30 days in an institution as meeting the 30-day requirement."
+  example: "A Wyoming nursing-facility resident with $2,500 monthly income who dies on day 12 is outside the 30-consecutive-day institutional setting (setting=UNKNOWN -> UNMODELED) under the federal statute versus deemed eligible under POL M1001A #4."
   pe_us:
     follows: statute
     code:
@@ -37707,6 +38160,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12969
   state: unreviewed
   note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Kansas sets them only in the eight-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work, and that self-employment can be. No section of the Kansas Employment Security Law, K.S.A. 44-701 to 44-777, states the work condition, and none says that the whole act must be read to conform to federal law. We could not open the claimant handbook. Under 44-703(d) such a claim may still be valid and start a benefit year; the law does not settle that. The example counts the commissions as earned when the work was done. If a commission is instead earned when its pay period ends, the $3,000 is lost, only one quarter is left, and the worker gets nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The sixth claimant of Case 37 of ks_ui_meets_requalifying_test.yaml has the wages in the example and an earlier year that paid nothing, and gets $3,825. The twelfth and the last have the same wages and a paid year, and get nothing. Case 47 adds paid claimants with work since, and Case 52 one without it who also loses some wages.'
+- id: us-ks:ui-weekly-limits-claims-filed-early-july
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Which minimum and maximum weekly benefit amounts apply to a Kansas unemployment claim filed on or after July 1 in a benefit year that began on the Sunday before July 1?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-704(c), (d) and (e), maximum and minimum weekly benefit amounts
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+  - kind: statute
+    citation: K.S.A. 44-703(d), benefit year
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Notice of Maximum and Minimum Weekly Benefit Amounts, Kansas Register, Vol. 43, Issue 22, May 30, 2024, Doc. No. 052162
+    url: https://sos.ks.gov/publications/Register/Volume-43/Issues/Issue-22/05-30-24-52162.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Notice of Maximum and Minimum Weekly Benefit Amounts, Kansas Register, Vol. 45, Issue 24, June 11, 2026, Doc. No. 054254
+    url: https://rules.ks.gov/api/policy-library-public/collections/29b1a920-facc-44b1-89b2-a5ef675bf1bc/policies/0df07f6b-2266-46bd-8990-972d1140fe24/document/67035ebc-7a09-4b84-8803-3654beabce65
+  readings:
+    statute: The amounts in force when the benefit year began, before July 1. The minimum is 25% of the maximum "effective as of the beginning of the individual's benefit year". Claims at the maximum are paid the maximum "in effect when the benefit year to which the claim relates was first established". A benefit year begins on "the Sunday of the first week for which such individual files a valid claim". But 44-704(c) also says that a new maximum applies "only to those claims filed in that period", the 12 months from July 1.
+    guidance: The new amounts. The notice gives $663 and $165 to "new claims filed on or after July 1, 2026 and before July 1, 2027". The 2024 notice has the same words for July 1, 2024, a Monday.
+  example: 'A claimant files a first claim on Wednesday, July 1, 2026. The benefit year began on Sunday, June 28. The base period, January to December 2025, holds $30,000 in three quarters, $20,000 of it in the highest. 4.25% of $20,000 is $850, above either maximum. The claimant is out of work for 10 weeks with no earnings, one of them the unpaid waiting week. On the benefit year''s maximum the claimant gets 9 × $637 = $5,733. On the notice''s maximum it is 9 × $663 = $5,967.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: unreviewed
+  note: 'The code reads both amounts on the day the benefit year began, which users enter. The question arises only for claims filed from July 1 to the Saturday after it. The words about the minimum settle it. For the maximum, two sentences of 44-704(c) point different ways, and 44-704(e) repeats the one about the benefit year.'
 - id: us-ca:sf-caap-eight-person-paes-grant
   program: ca_sf_caap
   years:
@@ -38627,7 +39112,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: ruled
-  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
 - id: us-mt:ui-requalifying-start-date
   program: unemployment-insurance
   years:
@@ -38658,7 +39143,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12968
   state: unreviewed
-  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
+  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with 2024, the first full year after July 2023, when the model's Montana amounts begin. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:
@@ -39747,6 +40232,62 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+
+- id: us-mn:public-pension-coverage-2023-2024
+  program: income-tax
+  years:
+    from: 2023
+    to: 2024
+    type: tax
+  question: Does earning Social Security benefits disqualify a pension before the recipient receives those benefits?
+  sources:
+  - kind: statute
+    citation: Laws 2023, chapter 64, article 1, section 26, subdivision 34(c)
+    url: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/64/
+  - kind: instructions
+    citation: 2023 Schedule M1M, line 29
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-04/m1m-23_0.pdf#page=7
+  - kind: instructions
+    citation: 2024 Schedule M1QPEN
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1qpen-24.pdf#page=2
+  readings:
+    statute: The person "is not also receiving Social Security benefits" for the service. A federal pension can
+      qualify before those benefits start. The former basic member requirement still applies where specified.
+    other: Both schedules exclude service that earned Social Security benefits even before payments start.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/income/person/retirement/taxable_public_pension_income_from_ss_covered_service.py
+    prs: []
+  state: unreviewed
+
+- id: us-mn:public-pension-other-state-coverage
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Does Social Security coverage disqualify a pension from another state or the District of Columbia?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subd. 34(c)(4)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.34
+  - kind: instructions
+    citation: 2024 Schedule M1QPEN, table of qualifying plans
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1qpen-24.pdf#page=2
+  - kind: instructions
+    citation: 2025 Schedule M1QPEN
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1qpen-25.pdf#page=2
+  readings:
+    statute: Clause (4) imposes no Social Security coverage test on another state's or the District of Columbia's plan.
+    other: The instructions apply "Your payments are not based on service for which Social Security benefits were
+      also earned" to all plans. The 2024 table repeats this condition for other states' plans.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/income/person/retirement/taxable_public_pension_income_from_ss_covered_service.py
+    prs: []
+  state: unreviewed
+
 - id: us-ks:ccap-size-11-may-2026-family-share
   program: child-care-assistance
   years:
@@ -39774,3 +40315,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-ia:snap-self-employment-cost-condition
+  program: snap
+  years:
+    from: 2012
+    type: calendar
+  question: Must an Iowa household report an allowable business expense to deduct 40% of gross self-employment income for SNAP?
+  sources:
+  - kind: regulation
+    citation: 441 IAC 65.29(1), rulemaking ARC 0148C
+    url: https://www.legis.iowa.gov/docs/aco/arc/0148C.pdf
+  - kind: regulation
+    citation: ARC 9310C, rescinding and replacing 441 IAC chapter 65, effective August 1, 2025
+    url: https://www.legis.iowa.gov/docs/aco/arc/9310C.pdf
+  - kind: manual
+    citation: Iowa Employees' Manual 7-I, page 59, July 27, 2012
+    url: https://web.archive.org/web/20150907190625/http://dhs.iowa.gov/sites/default/files/7-I.pdf#page=62
+  - kind: manual
+    citation: Iowa Employees' Manual 7-I, page 68, October 9, 2026
+    url: https://hhs.iowa.gov/media/4001/download#page=72
+  readings:
+    statute: From August 1, 2012 through July 31, 2025, 441 IAC 65.29(1) provided a 40% deduction without addressing households with no business expenses. The chapter that replaced it on August 1, 2025 has no self-employment deduction rule.
+    other: The manual requires the client to state that there are allowable business expenses.
+  example: With $24,000 in gross income and no costs, the manual allows $0 instead of $9,600.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/self_employment/standard_deduction_requires_cost.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012. Since August 1, 2025, only the manual states the 40% deduction and its condition.
