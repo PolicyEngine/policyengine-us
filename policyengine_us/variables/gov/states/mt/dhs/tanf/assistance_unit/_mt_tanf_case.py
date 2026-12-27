@@ -211,22 +211,27 @@ def _placed_elsewhere(person, period):
     # parent: as the known parent's grown child, parent or sibling.
     parent_of_shown = linked_child_count(person, year, shown) > 0
     through_parent = child_of(shown) | parent_of_shown | child_of(parent_of_shown)
-    placed = through_parent | both_named
     # A filer who claims a child stands in for a parent, unless the child's
     # ids name another filer in the home.
     names_filer = ((first >= 0) & filer[first]) | ((second >= 0) & filer[second])
     claims_child = filer & person.tax_unit.any(child & ~names_filer)
-    return (
+    may_be_outside = (
         person("is_adult", year)
         & ~child
         & person.spm_unit.any(child)
-        & placed
         & (person("own_children_in_household", year) <= linked)
         & ~shown
         & ~claims_child
         # A pregnant woman can have a case of her own.
         & ~person("mt_tanf_demographic_eligible_person", period)
     )
+    # The spouse of a relative who is outside is outside too: the husband of the
+    # child's grandmother isn't the child's father. A joint return or the marital
+    # unit shows the spouse.
+    relative = may_be_outside & through_parent
+    joint_filer = filer & person.tax_unit.any(filer & relative)
+    spouse = joint_filer | person.marital_unit.any(relative)
+    return may_be_outside & (through_parent | spouse | both_named)
 
 
 def least_grant(spm_unit, period, parameters):

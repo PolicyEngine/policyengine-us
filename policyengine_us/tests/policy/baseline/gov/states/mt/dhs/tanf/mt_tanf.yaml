@@ -834,6 +834,82 @@
     mt_tanf_payment_eligible_parent: [true, false, false, false]
     mt_tanf: 575
 
+- name: The husband of the child's grandmother is outside the case with her, so $550 exceeds the limit.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, parent_1_id: 3, age: 34, is_tax_unit_head: true, is_disabled: true, ssi: 0, alimony_income: 6_600}
+      child: {person_id: 2, parent_1_id: 1, age: 5, is_tax_unit_dependent: true}
+      grandmother: {person_id: 3, age: 60, is_tax_unit_head: true, is_disabled: true, ssi: 0, alimony_income: 9_600}
+      stepfather: {person_id: 4, age: 64, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+    marital_units:
+      mother_alone: {members: [mother]}
+      child_alone: {members: [child]}
+      couple: {members: [grandmother, stepfather]}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [grandmother, stepfather]}
+    spm_units:
+      unit: {members: [mother, child, grandmother, stepfather]}
+    households:
+      unit: {members: [mother, child, grandmother, stepfather], state_code: MT}
+  output:
+    # Manual 201-1: the case holds the child, the parents and a parent's spouse.
+    mt_tanf_payment_eligible_parent: [true, false, false, false]
+    mt_tanf_assistance_unit_size: 2
+    # $550 exceeds the two-person benefit standard of $493.
+    mt_tanf: 0
+
+- name: The same family is paid as two people if the mother has no income.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, parent_1_id: 3, age: 34, is_tax_unit_head: true, is_disabled: true, ssi: 0}
+      child: {person_id: 2, parent_1_id: 1, age: 5, is_tax_unit_dependent: true}
+      grandmother: {person_id: 3, age: 60, is_tax_unit_head: true, is_disabled: true, ssi: 0, alimony_income: 9_600}
+      stepfather: {person_id: 4, age: 64, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+    marital_units:
+      mother_alone: {members: [mother]}
+      child_alone: {members: [child]}
+      couple: {members: [grandmother, stepfather]}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [grandmother, stepfather]}
+    spm_units:
+      unit: {members: [mother, child, grandmother, stepfather]}
+    households:
+      unit: {members: [mother, child, grandmother, stepfather], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf_countable_income: 0
+    mt_tanf: 575
+
+- name: A grown son and his wife with separate returns are both outside his mother's case.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 45, is_disabled: true, ssi: 0, alimony_income: 6_600}
+      child: {person_id: 2, parent_1_id: 1, age: 9, is_tax_unit_dependent: true}
+      son: {person_id: 3, parent_1_id: 1, age: 23, weekly_hours_worked: 35, alimony_income: 9_600}
+      wife: {person_id: 4, age: 22, weekly_hours_worked: 35}
+    marital_units:
+      mother_alone: {members: [mother]}
+      child_alone: {members: [child]}
+      couple: {members: [son, wife]}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [son]}
+      return3: {members: [wife]}
+    spm_units:
+      unit: {members: [mother, child, son, wife]}
+    households:
+      unit: {members: [mother, child, son, wife], state_code: MT}
+  output:
+    mt_tanf_payment_eligible_parent: [true, false, false, false]
+    mt_tanf_assistance_unit_size: 2
+    # $550 exceeds $493 for two. With the wife it would be $725 - $550 = $175.
+    mt_tanf: 0
+
 - name: A mother with a child who has $400 and a grown daughter on SSI is paid with nobody's parents entered.
   period: 2026-01
   input:
@@ -884,6 +960,139 @@
     households:
       unit: {members: [grandmother, daughter, child], state_code: MT}
   output:
+    mt_tanf: 0
+
+- name: A mother, her child, her working mother and the child's father are paid as three although he isn't entered.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, parent_1_id: 3, age: 30, weekly_hours_worked: 35}
+      child: {person_id: 2, parent_1_id: 1, age: 5, is_tax_unit_dependent: true}
+      grandmother: {person_id: 3, age: 55, employment_income_before_lsr: 6_000, weekly_hours_worked: 35}
+      father: {person_id: 4, age: 33, weekly_hours_worked: 35}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [grandmother]}
+      return3: {members: [father]}
+    spm_units:
+      unit: {members: [mother, child, grandmother, father]}
+    households:
+      unit: {members: [mother, child, grandmother, father], state_code: MT}
+  output:
+    mt_tanf_payment_eligible_parent: [true, false, false, true]
+    mt_tanf_assistance_unit_size: 3
+    mt_tanf: 725
+
+- name: A friend in the father's place is counted too, because the child's second parent isn't entered.
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, parent_1_id: 3, age: 30, weekly_hours_worked: 35}
+      child: {person_id: 2, parent_1_id: 1, age: 5, is_tax_unit_dependent: true}
+      grandmother: {person_id: 3, age: 55, employment_income_before_lsr: 6_000, weekly_hours_worked: 35}
+      friend: {person_id: 4, age: 33, weekly_hours_worked: 35}
+    tax_units:
+      return1: {members: [mother, child]}
+      return2: {members: [grandmother]}
+      return3: {members: [friend]}
+    spm_units:
+      unit: {members: [mother, child, grandmother, friend]}
+    households:
+      unit: {members: [mother, child, grandmother, friend], state_code: MT}
+  output:
+    # The entries can't tell him from the father above. By law it is $575 for two.
+    # The child's second parent id settles it.
+    mt_tanf: 725
+
+- name: Two sisters with a child each count as one case, without their mother.
+  period: 2026-01
+  input:
+    people:
+      sister1: {person_id: 1, parent_1_id: 5, age: 33, weekly_hours_worked: 35}
+      child1: {person_id: 2, parent_1_id: 1, parent_2_id: 901, age: 1, is_tax_unit_dependent: true, social_security_survivors: 6_360}
+      sister2: {person_id: 3, parent_1_id: 5, age: 27, weekly_hours_worked: 35}
+      child2: {person_id: 4, parent_1_id: 3, parent_2_id: 902, age: 2, is_tax_unit_dependent: true, social_security_survivors: 3_120}
+      grandmother: {person_id: 5, age: 55, weekly_hours_worked: 35}
+    tax_units:
+      return1: {members: [sister1, child1]}
+      return2: {members: [sister2, child2]}
+      return3: {members: [grandmother]}
+    spm_units:
+      unit: {members: [sister1, child1, sister2, child2, grandmother]}
+    households:
+      unit: {members: [sister1, child1, sister2, child2, grandmother], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 4
+    # $530 + $260 = $790 exceeds $750 for four. By law they are two cases:
+    # $0 for the first, and $575 - $260 = $315 for the second.
+    mt_tanf: 0
+
+- name: A daughter and her child are paid when her parents, who raise a grandchild on SSI, earn too much.
+  period: 2026-01
+  input:
+    people:
+      grandfather: {person_id: 1, age: 57, is_tax_unit_head: true, employment_income_before_lsr: 18_000, weekly_hours_worked: 35}
+      grandmother: {person_id: 2, age: 55, is_tax_unit_spouse: true}
+      grandchild: {person_id: 3, parent_1_id: 901, parent_2_id: 902, age: 5, is_tax_unit_dependent: true, ssi: 900}
+      daughter: {person_id: 4, parent_1_id: 1, parent_2_id: 2, age: 22, is_tax_unit_head: true}
+      child: {person_id: 5, parent_1_id: 4, parent_2_id: 903, age: 1, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [grandfather, grandmother]}
+      grandchild_alone: {members: [grandchild]}
+      daughter_alone: {members: [daughter]}
+      child_alone: {members: [child]}
+    tax_units:
+      return1: {members: [grandfather, grandmother, grandchild]}
+      return2: {members: [daughter, child]}
+    spm_units:
+      unit: {members: [grandfather, grandmother, grandchild, daughter, child]}
+    households:
+      unit: {members: [grandfather, grandmother, grandchild, daughter, child], state_code: MT}
+  output:
+    # Neither grandparent has a case with the grandchild: ($1,500 - $200) x 75% = $975
+    # for him, and $1,500 - $554 = $946 deemed to her, exceed $365 for one.
+    mt_tanf_payment_eligible_parent: [false, false, false, true, false]
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf: 575
+
+- name: The wages of a grandmother's grown son don't count for her and her grandchild.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 60, weekly_hours_worked: 35}
+      grandchild: {person_id: 2, parent_1_id: 901, parent_2_id: 902, age: 8, is_tax_unit_dependent: true}
+      son: {person_id: 3, parent_1_id: 1, age: 24, employment_income_before_lsr: 10_800, weekly_hours_worked: 35}
+    tax_units:
+      return1: {members: [grandmother, grandchild]}
+      return2: {members: [son]}
+    spm_units:
+      unit: {members: [grandmother, grandchild, son]}
+    households:
+      unit: {members: [grandmother, grandchild, son], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf_countable_income: 0
+    mt_tanf: 575
+
+- name: A grandmother with $700 is counted with her grandchildren, although they would get more without her.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 60, weekly_hours_worked: 35, alimony_income: 8_400}
+      grandchild1: {person_id: 2, parent_1_id: 901, parent_2_id: 902, age: 8, is_tax_unit_dependent: true}
+      grandchild2: {person_id: 3, parent_1_id: 901, parent_2_id: 902, age: 9, is_tax_unit_dependent: true}
+      son: {person_id: 4, parent_1_id: 1, age: 24, weekly_hours_worked: 35}
+    tax_units:
+      return1: {members: [grandmother, grandchild1, grandchild2]}
+      return2: {members: [son]}
+    spm_units:
+      unit: {members: [grandmother, grandchild1, grandchild2, son]}
+    households:
+      unit: {members: [grandmother, grandchild1, grandchild2, son], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    # $700 exceeds $622 for three. Manual 201-1 lets her stay out of the case.
+    # Then the children get $575. The model has no entry for that choice.
     mt_tanf: 0
 
 - name: A pregnant woman whose child lacks a qualified status keeps the paid-hours test without an entered month.
