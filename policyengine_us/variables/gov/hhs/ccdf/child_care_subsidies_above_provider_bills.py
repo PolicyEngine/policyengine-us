@@ -12,10 +12,11 @@ class child_care_subsidies_above_provider_bills(Variable):
         "the provider it goes to. It pays none of another provider's bill. The "
         "model compares payments with bills in two states. In Vermont it does "
         "so by provider, when the household enters each child's charge or "
-        "reports free care for a child. In Florida it compares the School "
-        "Readiness payment with the bill for the eligible children, when the "
-        "household enters a bill. Every other payment counts against the whole "
-        "unit's bill and adds nothing here."
+        "reports free care for a child. Florida compares regular charges by "
+        "child, by provider type with an itemized unit bill, or in total "
+        "with an incomplete unit bill. Without any regular bill the whole "
+        "School Readiness payment is above the bill. Other payments add "
+        "nothing here."
     )
     unit = USD
 

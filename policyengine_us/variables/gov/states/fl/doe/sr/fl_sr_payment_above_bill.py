@@ -15,14 +15,13 @@ class fl_sr_payment_above_bill(Variable):
     defined_for = StateCode.FL
     label = "Florida School Readiness payment above the family's bill"
     documentation = (
-        "The part of the state's payment that goes to the provider above what "
-        "the family is billed for its eligible children. Florida pays the "
-        "scheduled rate less the family copay, whatever the bill is, so the "
-        "family still owes its copay on a smaller bill. A child entered with a "
-        "charge of 0 is billed nothing. Once the family enters a charge for "
-        "anyone, an eligible child without one counts as billed nothing. "
-        "Otherwise, children under 18 with care days share the unit bill "
-        "equally. With no bill entered, this is zero."
+        "Florida pays the scheduled rate less one family copay. The family "
+        "receives credit only for regular charges up to the scheduled rates, "
+        "less that copay. With a positive unit bill, compare totals if any "
+        "eligible child in care lacks a charge, otherwise compare totals by "
+        "provider type. Without a unit bill compare each child separately. "
+        "A reported zero is a charge of zero. With no bills, the entire "
+        "payment stays with the provider."
     )
     reference = (
         "https://flrules.org/gateway/RuleNo.asp?ID=6M-4.400",
@@ -33,25 +32,32 @@ class fl_sr_payment_above_bill(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
+        payment = spm_unit("fl_sr", period)
+        if not np.any(payment):
+            return payment
         # A person's charge is yearly, so the monthly period reads a twelfth.
         charge = person("pre_subsidy_childcare_expenses", period)
-        is_eligible_child = person("is_fl_sr_child_eligible", period)
-        bill = max_(spm_unit.sum(where(is_eligible_child, charge, 0)), 0)
-        reports_charge = reports_childcare_charge(person, year)
-        knows_bill = spm_unit.any((charge > 0) | (is_eligible_child & reports_charge))
-        # Read the unit bill directly, even when another unit itemizes.
-        itemized = spm_unit.any(reports_charge)
-        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        attending = person("is_child", year) & (
+        attending = person("is_fl_sr_child_eligible", period) & (
             person("childcare_attending_days_per_month", year) > 0
         )
-        eligible_share = spm_unit.sum(attending & is_eligible_child) / max_(
-            spm_unit.sum(attending), 1
-        )
-        bill = where(itemized, bill, unit_bill * eligible_share)
-        knows_bill = where(itemized, knows_bill, unit_bill > 0)
+        charge = where(attending, max_(charge, 0), 0)
         scheduled = fl_sr_scheduled_reimbursement(spm_unit, period)
+        covered = spm_unit.sum(min_(charge, scheduled))
+        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        if np.any(unit_bill > 0):
+            missing = spm_unit.any(attending & ~reports_childcare_charge(person, year))
+            # A unit total with complete charges identifies provider types,
+            # but cannot distinguish providers within one type.
+            provider = person("fl_sr_provider_type", period)
+            by_type = sum(
+                min_(
+                    spm_unit.sum(where(provider == kind, charge, 0)),
+                    spm_unit.sum(where(provider == kind, scheduled, 0)),
+                )
+                for kind in provider.possible_values
+            )
+            pooled = min_(unit_bill, spm_unit.sum(scheduled))
+            covered = where(unit_bill > 0, where(missing, pooled, by_type), covered)
         copay = spm_unit("fl_sr_copay", period)
-        paid_on_bill = max_(min_(bill, scheduled) - copay, 0)
-        payment = spm_unit("fl_sr", period)
-        return knows_bill * max_(payment - paid_on_bill, 0)
+        paid_on_bill = max_(covered - copay, 0)
+        return max_(payment - paid_on_bill, 0)

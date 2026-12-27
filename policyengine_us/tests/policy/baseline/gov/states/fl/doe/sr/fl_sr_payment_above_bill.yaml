@@ -111,7 +111,7 @@
     childcare_expenses: 0
     household_child_care_subsidies: 0
 
-- name: With no bill entered the whole subsidy counts.
+- name: With no bill the whole $6,720 stays with the provider and the family receives zero.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -127,9 +127,10 @@
       family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
   output:
     fl_sr: 6_720
-    fl_sr_payment_above_bill: 0
+    # $28 × 20 × 12 less a waived copay, with no regular charge to cover.
+    fl_sr_payment_above_bill: 6_720
     childcare_expenses: 0
-    household_child_care_subsidies: 6_720
+    household_child_care_subsidies: 0
 
 - name: Only the eligible child's bill counts against the payment.
   period: 2026
@@ -154,7 +155,7 @@
     childcare_expenses: 10_800
     household_child_care_subsidies: 1_200
 
-- name: A charge of 0 and a missing charge differ in one run.
+- name: Zero and missing charges both leave $6,720 above the bill and no household credit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -176,8 +177,9 @@
     # At $2,500 a month a family of two is under 150% of the guideline, so the
     # copay is waived.
     fl_sr: [6_720, 6_720]
-    fl_sr_payment_above_bill: [6_720, 0]
-    household_child_care_subsidies: [0, 6_720]
+    # Neither family reports a positive bill, so all $560 × 12 stays with each provider.
+    fl_sr_payment_above_bill: [6_720, 6_720]
+    household_child_care_subsidies: [0, 0]
 
 - name: The SPM expense keeps the copay when two earners have a small bill.
   period: 2026
@@ -197,3 +199,617 @@
     fl_sr: 4_992
     # $4,800 - ($4,992 - $1,920) = $144 * 12, below the lower earner's wages.
     spm_unit_capped_work_childcare_expenses: 1_728
+
+# Miami-Dade, full-time care. The four-year-old’s scheduled care costs $28 × 18 × 12 = $6,048.
+# The seven-year-old adds $21.13 × 8 × 12 = $2,028.48 in a registered home
+# or $22.14 × 8 × 12 = $2,125.44 in licensed care. A $900 preschool bill
+# leaves $5,148 above it unless the same type shares a unit bill. At $43,200
+# the one copay is $1,728, leaving $900 + $2,028.48 - $1,728 = $1,200.48.
+# At $24,000 the copay is waived. The SPM reads only the regular unit total
+# plus separate after-school costs. A sibling charge alone caps household
+# credit at $300 even though the SPM deducts $6,048 from the $6,600 total.
+
+- name: Only the older sibling reports a charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 300}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 0
+    household_child_care_subsidies: 300
+    childcare_expenses: 0
+    spm_unit_capped_work_childcare_expenses: 552
+
+- name: An after-school bill stands alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 6048
+    household_child_care_subsidies: 0
+    childcare_expenses: 0
+    spm_unit_capped_work_childcare_expenses: 2100
+
+- name: An after-school bill accompanies a zero regular bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 0}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 6048
+    household_child_care_subsidies: 0
+    childcare_expenses: 0
+    spm_unit_capped_work_childcare_expenses: 2100
+
+- name: Only the preschool child reports a charge beside after-school care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 3780}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 2268
+    household_child_care_subsidies: 3780
+    childcare_expenses: 0
+    spm_unit_capped_work_childcare_expenses: 2100
+
+- name: A direct subsidy without a modeled payment reduces after-school costs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, child_care_subsidies: 900}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 0
+    fl_sr_payment_above_bill: 0
+    household_child_care_subsidies: 900
+    childcare_expenses: 0
+    spm_unit_capped_work_childcare_expenses: 1200
+
+- name: A combined bill hides the $525 and $25 monthly charges.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 0
+    household_child_care_subsidies: 6048
+    childcare_expenses: 552
+    spm_unit_capped_work_childcare_expenses: 552
+    household_net_income: 45225.34
+
+- name: The children report $525 and $25 a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 6300}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 300}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 0
+    household_child_care_subsidies: 6048
+    childcare_expenses: 552
+    spm_unit_capped_work_childcare_expenses: 552
+    household_net_income: 45225.34
+
+- name: A combined bill hides two $275 monthly charges.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 0
+    household_child_care_subsidies: 6048
+    childcare_expenses: 552
+    spm_unit_capped_work_childcare_expenses: 552
+    household_net_income: 45225.34
+
+- name: Both children report $275 a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 3300}
+      sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 3300}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 2748
+    household_child_care_subsidies: 3300
+    childcare_expenses: 3300
+    spm_unit_capped_work_childcare_expenses: 3300
+
+- name: The unit reports free regular care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+    tax_units:
+      unit: {members: [parent, child]}
+    families:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 0}
+    households:
+      unit: {members: [parent, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 6048
+    household_child_care_subsidies: 0
+    childcare_expenses: 0
+    spm_unit_capped_work_childcare_expenses: 0
+    household_net_income: 37764.15
+
+- name: The unit omits the regular bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+    tax_units:
+      unit: {members: [parent, child]}
+    families:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], fl_sr_enrolled: false, spm_unit_assets: 0}
+    households:
+      unit: {members: [parent, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6048
+    fl_sr_payment_above_bill: 6048
+    household_child_care_subsidies: 0
+    childcare_expenses: 0
+    spm_unit_capped_work_childcare_expenses: 0
+    household_net_income: 37764.15
+
+- name: Different providers cannot use each other’s unused payments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 8076.48
+    fl_sr_payment_above_bill: 5148
+    household_child_care_subsidies: 2928.48
+    childcare_expenses: 6491.52
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: The first provider reports free care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 0}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 8076.48
+    fl_sr_payment_above_bill: 6048
+    household_child_care_subsidies: 2028.48
+    childcare_expenses: 6491.52
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: Different provider types stay separate with a unit bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 9420}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 8076.48
+    fl_sr_payment_above_bill: 5148
+    household_child_care_subsidies: 2928.48
+    childcare_expenses: 6491.52
+    spm_unit_capped_work_childcare_expenses: 6491.52
+
+- name: Without a unit bill a missing charge covers nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 8076.48
+    fl_sr_payment_above_bill: 6048
+    household_child_care_subsidies: 2028.48
+    childcare_expenses: 6491.52
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: The same provider type without a unit bill keeps charges separate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 8173.44
+    fl_sr_payment_above_bill: 5148
+    household_child_care_subsidies: 3025.44
+    childcare_expenses: 6394.56
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: The same provider type with a unit bill pools charges.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 9420}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 8173.44
+    fl_sr_payment_above_bill: 0
+    household_child_care_subsidies: 8173.44
+    childcare_expenses: 1246.56
+    spm_unit_capped_work_childcare_expenses: 1246.56
+
+- name: Two providers leave one family copay on covered charges.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 43200, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 9420}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6348.48
+    fl_sr_payment_above_bill: 5148
+    household_child_care_subsidies: 1200.48
+    childcare_expenses: 8219.52
+    spm_unit_capped_work_childcare_expenses: 8219.52
+
+- name: An explicit zero with a unit bill completes the itemization.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 0}
+      sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    families:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 8520}
+    households:
+      unit: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 8076.48
+    fl_sr_payment_above_bill: 6048
+    household_child_care_subsidies: 2028.48
+    childcare_expenses: 6491.52
+    spm_unit_capped_work_childcare_expenses: 6491.52
+
+- name: Provider payments and credits stay the same beside unrelated families with different bills.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      a_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      a_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 300}
+      b_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      b_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      b_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+      b0_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      b0_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      b0_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+      bp_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      bp_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 3780}
+      bp_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+      c_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      c_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      c_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      ci_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      ci_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 6300}
+      ci_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 300}
+      ct_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      ct_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      ct_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      cti_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      cti_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 3300}
+      cti_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 3300}
+      d_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      d_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      dm_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      dm_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      e_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      e_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      e_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      e0_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      e0_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 0}
+      e0_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      eu_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      eu_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      eu_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      em_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      em_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18}
+      em_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      s_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      s_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      s_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520}
+      su_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      su_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      su_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520}
+      fee_parent: {age: 33, employment_income: 43200, weekly_hours_worked_before_lsr: 40}
+      fee_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 900}
+      fee_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      free_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      free_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 18, pre_subsidy_childcare_expenses: 0}
+      free_sibling: {age: 7, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 8520, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      a_unit: {members: [a_parent, a_child, a_sibling]}
+      b_unit: {members: [b_parent, b_child, b_sibling]}
+      b0_unit: {members: [b0_parent, b0_child, b0_sibling]}
+      bp_unit: {members: [bp_parent, bp_child, bp_sibling]}
+      c_unit: {members: [c_parent, c_child, c_sibling]}
+      ci_unit: {members: [ci_parent, ci_child, ci_sibling]}
+      ct_unit: {members: [ct_parent, ct_child, ct_sibling]}
+      cti_unit: {members: [cti_parent, cti_child, cti_sibling]}
+      d_unit: {members: [d_parent, d_child]}
+      dm_unit: {members: [dm_parent, dm_child]}
+      e_unit: {members: [e_parent, e_child, e_sibling]}
+      e0_unit: {members: [e0_parent, e0_child, e0_sibling]}
+      eu_unit: {members: [eu_parent, eu_child, eu_sibling]}
+      em_unit: {members: [em_parent, em_child, em_sibling]}
+      s_unit: {members: [s_parent, s_child, s_sibling]}
+      su_unit: {members: [su_parent, su_child, su_sibling]}
+      fee_unit: {members: [fee_parent, fee_child, fee_sibling]}
+      free_unit: {members: [free_parent, free_child, free_sibling]}
+    families:
+      a_unit: {members: [a_parent, a_child, a_sibling]}
+      b_unit: {members: [b_parent, b_child, b_sibling]}
+      b0_unit: {members: [b0_parent, b0_child, b0_sibling]}
+      bp_unit: {members: [bp_parent, bp_child, bp_sibling]}
+      c_unit: {members: [c_parent, c_child, c_sibling]}
+      ci_unit: {members: [ci_parent, ci_child, ci_sibling]}
+      ct_unit: {members: [ct_parent, ct_child, ct_sibling]}
+      cti_unit: {members: [cti_parent, cti_child, cti_sibling]}
+      d_unit: {members: [d_parent, d_child]}
+      dm_unit: {members: [dm_parent, dm_child]}
+      e_unit: {members: [e_parent, e_child, e_sibling]}
+      e0_unit: {members: [e0_parent, e0_child, e0_sibling]}
+      eu_unit: {members: [eu_parent, eu_child, eu_sibling]}
+      em_unit: {members: [em_parent, em_child, em_sibling]}
+      s_unit: {members: [s_parent, s_child, s_sibling]}
+      su_unit: {members: [su_parent, su_child, su_sibling]}
+      fee_unit: {members: [fee_parent, fee_child, fee_sibling]}
+      free_unit: {members: [free_parent, free_child, free_sibling]}
+    spm_units:
+      a_unit: {members: [a_parent, a_child, a_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+      b_unit: {members: [b_parent, b_child, b_sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+      b0_unit: {members: [b0_parent, b0_child, b0_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 0}
+      bp_unit: {members: [bp_parent, bp_child, bp_sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+      c_unit: {members: [c_parent, c_child, c_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+      ci_unit: {members: [ci_parent, ci_child, ci_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+      ct_unit: {members: [ct_parent, ct_child, ct_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+      cti_unit: {members: [cti_parent, cti_child, cti_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 6600}
+      d_unit: {members: [d_parent, d_child], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 0}
+      dm_unit: {members: [dm_parent, dm_child], fl_sr_enrolled: false, spm_unit_assets: 0}
+      e_unit: {members: [e_parent, e_child, e_sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+      e0_unit: {members: [e0_parent, e0_child, e0_sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+      eu_unit: {members: [eu_parent, eu_child, eu_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 9420}
+      em_unit: {members: [em_parent, em_child, em_sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+      s_unit: {members: [s_parent, s_child, s_sibling], fl_sr_enrolled: false, spm_unit_assets: 0}
+      su_unit: {members: [su_parent, su_child, su_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 9420}
+      fee_unit: {members: [fee_parent, fee_child, fee_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 9420}
+      free_unit: {members: [free_parent, free_child, free_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, spm_unit_pre_subsidy_childcare_expenses: 8520}
+    households:
+      a_unit: {members: [a_parent, a_child, a_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      b_unit: {members: [b_parent, b_child, b_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      b0_unit: {members: [b0_parent, b0_child, b0_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      bp_unit: {members: [bp_parent, bp_child, bp_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      c_unit: {members: [c_parent, c_child, c_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      ci_unit: {members: [ci_parent, ci_child, ci_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      ct_unit: {members: [ct_parent, ct_child, ct_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      cti_unit: {members: [cti_parent, cti_child, cti_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      d_unit: {members: [d_parent, d_child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      dm_unit: {members: [dm_parent, dm_child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      e_unit: {members: [e_parent, e_child, e_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      e0_unit: {members: [e0_parent, e0_child, e0_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      eu_unit: {members: [eu_parent, eu_child, eu_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      em_unit: {members: [em_parent, em_child, em_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      s_unit: {members: [s_parent, s_child, s_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      su_unit: {members: [su_parent, su_child, su_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      fee_unit: {members: [fee_parent, fee_child, fee_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      free_unit: {members: [free_parent, free_child, free_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: [6048, 6048, 6048, 6048, 6048, 6048, 6048, 6048, 6048, 6048, 8076.48, 8076.48, 8076.48, 8076.48, 8173.44, 8173.44, 6348.48, 8076.48]
+    fl_sr_payment_above_bill: [0, 6048, 6048, 2268, 0, 0, 0, 2748, 6048, 6048, 5148, 6048, 5148, 6048, 5148, 0, 5148, 6048]
+    household_child_care_subsidies: [300, 0, 0, 3780, 6048, 6048, 6048, 3300, 0, 0, 2928.48, 2028.48, 2928.48, 2028.48, 3025.44, 8173.44, 1200.48, 2028.48]
+
+- name: Direct subsidies with no modeled payments cover separate bills in two families.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      bd_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      bd_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0}
+      bd_sibling: {age: 14, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+      other_parent: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      other_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 0, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      bd_unit: {members: [bd_parent, bd_child, bd_sibling]}
+      other_unit: {members: [other_parent, other_child]}
+    families:
+      bd_unit: {members: [bd_parent, bd_child, bd_sibling]}
+      other_unit: {members: [other_parent, other_child]}
+    spm_units:
+      bd_unit: {members: [bd_parent, bd_child, bd_sibling], fl_sr_enrolled: false, spm_unit_assets: 0, child_care_subsidies: 900}
+      other_unit: {members: [other_parent, other_child], fl_sr_enrolled: false, spm_unit_assets: 0, child_care_subsidies: 900}
+    households:
+      bd_unit: {members: [bd_parent, bd_child, bd_sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      other_unit: {members: [other_parent, other_child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: [0, 0]
+    fl_sr_payment_above_bill: [0, 0]
+    household_child_care_subsidies: [900, 900]

@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 
 
 def fl_sr_scheduled_reimbursement(spm_unit, period):
-    """Florida's scheduled rate times days attended, over the eligible children."""
+    """Florida's scheduled rate times days attended, for each eligible child."""
     person = spm_unit.members
     daily_rate = person("fl_sr_max_daily_rate", period)
     attending_days = person("childcare_attending_days_per_month", period.this_year)
@@ -10,7 +10,7 @@ def fl_sr_scheduled_reimbursement(spm_unit, period):
     # month. Bound each child's attendance before combining siblings.
     attending_days = min_(max_(attending_days, 0), period.days)
     is_eligible_child = person("is_fl_sr_child_eligible", period)
-    return spm_unit.sum(where(is_eligible_child, daily_rate * attending_days, 0))
+    return where(is_eligible_child, daily_rate * attending_days, 0)
 
 
 class fl_sr(Variable):
@@ -33,6 +33,6 @@ class fl_sr(Variable):
 
     def formula(spm_unit, period, parameters):
         # DEL-SR 20 pays the approved rate less the family copay (6M-4.400(4)-(5)).
-        reimbursement = fl_sr_scheduled_reimbursement(spm_unit, period)
+        reimbursement = spm_unit.sum(fl_sr_scheduled_reimbursement(spm_unit, period))
         copay = spm_unit("fl_sr_copay", period)
         return max_(reimbursement - copay, 0)

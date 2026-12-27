@@ -39,7 +39,7 @@
     childcare_expenses: 0
     household_child_care_subsidies: 4_800
 
-- name: A 14-year-old in care keeps half of the $600 bill.
+- name: A 14-year-old in care leaves the combined $600 bill intact.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -55,8 +55,9 @@
     households:
       family: {members: [parent, partner, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
   output:
-    childcare_expenses: 3_600
-    household_child_care_subsidies: 3_600
+    # With no child charges, min($600, $560) × 12 leaves $40 × 12.
+    childcare_expenses: 480
+    household_child_care_subsidies: 6_720
 
 - name: An undocumented 8-year-old without care days takes no share.
   period: 2026
