@@ -1,7 +1,28 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_earned_income import (
     ordinary_countable_earned_income,
 )
+
+
+def _entered_enrollment(spm_unit, month):
+    # A family that leaves the entry blank reads as false, so true is its own.
+    for name in ("is_tanf_enrolled", "receives_tanf"):
+        if has_input_for_period(spm_unit.simulation, name, month):
+            return spm_unit(name, month)
+    return spm_unit.filled_array(False)
+
+
+def _entered_earnings(person, month, parameters):
+    # Blank earnings count as zero, whether or not another family enters some.
+    simulation = person.simulation
+    if has_input_for_period(simulation, "tanf_gross_earned_income", month):
+        return person("tanf_gross_earned_income", month)
+    earnings = person.filled_array(0.0)
+    for source in parameters(month).gov.hhs.tanf.cash.income.sources.earned:
+        if has_input_for_period(simulation, source, month.this_year):
+            earnings = earnings + person(source, month.this_year)
+    return earnings
 
 
 def _months_with_earnings_history(spm_unit, period, parameters):
@@ -29,10 +50,6 @@ def _months_with_earnings_history(spm_unit, period, parameters):
         for month in monthly_inputs | {year.first_month for year in annual_inputs}
         if month.start <= period.start
         and parameters(month).gov.states.ok.dhs.tanf.income.disregard.duration
-        and (
-            month.offset(-1) in monthly_inputs
-            or month.offset(-1).this_year in annual_inputs
-        )
     )
 
 
@@ -70,9 +87,11 @@ class ok_tanf_temporary_disregard_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Oklahoma TANF temporary earned income disregard"
     documentation = (
-        "A job start is modeled as positive earnings after a month with zero "
-        "earnings in the supplied history. Annual earnings are spread evenly "
-        "over the year. Without earnings history, the ordinary deduction applies."
+        "A job start is modeled as entered earnings after a month with none. "
+        "The family's TANF must be entered for the month before the start, for "
+        "the month of the start and for the month itself. Otherwise the ordinary "
+        "deduction applies. Blank earnings count as zero, and annual earnings "
+        "are spread evenly over the year."
     )
     definition_period = MONTH
     reference = (
@@ -90,10 +109,16 @@ class ok_tanf_temporary_disregard_eligible(Variable):
         last_start = spm_unit.filled_array(-np.inf)
         for month in _months_with_earnings_history(spm_unit, period, parameters):
             prior = month.offset(-1)
+            enrolled = _entered_enrollment(spm_unit, prior) & _entered_enrollment(
+                spm_unit, month
+            )
+            if not enrolled.any():
+                continue
             # OAC 340:10-3-31.1(a)(1) leaves out people outside the case.
             newly_earning = (
                 person("ok_tanf_is_assistance_unit_member", month)
-                & (person("tanf_gross_earned_income", prior) <= 0)
+                & (_entered_earnings(person, prior, parameters) <= 0)
+                & (_entered_earnings(person, month, parameters) > 0)
                 & (person("ok_tanf_earned_income_after_work_expense_person", month) > 0)
             )
             offset = (
@@ -104,15 +129,14 @@ class ok_tanf_temporary_disregard_eligible(Variable):
             candidate = (
                 (offset - last_start >= p.reapplication_months)
                 & spm_unit.any(newly_earning)
-                & spm_unit("is_tanf_enrolled", prior)
-                & spm_unit("is_tanf_enrolled", month)
+                & enrolled
             )
             starts_disregard = _passes_temporary_disregard_income_test(
                 spm_unit, month, parameters, candidate
             )
             last_start = where(starts_disregard, offset, last_start)
 
-        candidate = (-last_start < p.duration) & spm_unit("is_tanf_enrolled", period)
+        candidate = (-last_start < p.duration) & _entered_enrollment(spm_unit, period)
         return _passes_temporary_disregard_income_test(
             spm_unit, period, parameters, candidate
         )

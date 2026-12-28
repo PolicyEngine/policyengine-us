@@ -1,0 +1,187 @@
+# OAC 340:10-3-31.1: up to three months without a recipient's earnings.
+# Another family in the same calculation doesn't change a family's result.
+
+- name: A family with earnings entered for 2026 only gets the three months
+  period: 2026-01
+  input:
+    people:
+      parent: &new_worker
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 10_800}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child: &child
+        age: {2026: 8}
+    tax_units: {filers: {members: [parent, child]}}
+    families: {family: {members: [parent, child]}}
+    marital_units: {adult: {members: [parent]}, minor: {members: [child]}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf: {2025: true, 2026: true}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # ($10,800 / 12 - $120) / 2 = $390 is above the $225 standard for two people.
+    # The family got TANF in December 2025, and blank earnings count as zero.
+    ok_tanf_temporary_disregard_eligible: {2026-01: true, 2026-03: true, 2026-04: false}
+    ok_tanf_countable_income: {2026-01: 0, 2026-03: 0, 2026-04: 390}
+    ok_tanf: {2026-01: 225, 2026-03: 225, 2026-04: 0}
+
+- name: The same family after a family that enters earnings for 2025
+  period: 2026-01
+  input:
+    people:
+      neighbor: &steady_worker
+        age: {2026: 30}
+        employment_income_before_lsr: {2025: 6_000, 2026: 6_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      neighbor_child: *child
+      parent: *new_worker
+      child: *child
+    tax_units:
+      first: {members: [neighbor, neighbor_child]}
+      second: {members: [parent, child]}
+    families:
+      first: {members: [neighbor, neighbor_child]}
+      second: {members: [parent, child]}
+    marital_units:
+      first_adult: {members: [neighbor]}
+      first_minor: {members: [neighbor_child]}
+      second_adult: {members: [parent]}
+      second_minor: {members: [child]}
+    spm_units:
+      first:
+        members: [neighbor, neighbor_child]
+        receives_tanf: {2025: true, 2026: true}
+      second:
+        members: [parent, child]
+        receives_tanf: {2025: true, 2026: true}
+    households:
+      first: {members: [neighbor, neighbor_child], state_code: {2026: OK}}
+      second: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # First family: ($500 - $240) / 2 = $130, and $225 - $130 = $95.
+    ok_tanf_temporary_disregard_eligible:
+      2026-01: [false, true]
+      2026-03: [false, true]
+      2026-04: [false, false]
+    ok_tanf:
+      2026-01: [95, 225]
+      2026-03: [95, 225]
+      2026-04: [95, 0]
+
+- name: The same family before a family that enters earnings for 2025
+  period: 2026-01
+  input:
+    people:
+      parent: *new_worker
+      child: *child
+      neighbor: *steady_worker
+      neighbor_child: *child
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [neighbor, neighbor_child]}
+    families:
+      first: {members: [parent, child]}
+      second: {members: [neighbor, neighbor_child]}
+    marital_units:
+      first_adult: {members: [parent]}
+      first_minor: {members: [child]}
+      second_adult: {members: [neighbor]}
+      second_minor: {members: [neighbor_child]}
+    spm_units:
+      first:
+        members: [parent, child]
+        receives_tanf: {2025: true, 2026: true}
+      second:
+        members: [neighbor, neighbor_child]
+        receives_tanf: {2025: true, 2026: true}
+    households:
+      first: {members: [parent, child], state_code: {2026: OK}}
+      second: {members: [neighbor, neighbor_child], state_code: {2026: OK}}
+  output:
+    ok_tanf_temporary_disregard_eligible:
+      2026-01: [true, false]
+      2026-03: [true, false]
+      2026-04: [false, false]
+    ok_tanf:
+      2026-01: [225, 95]
+      2026-03: [225, 95]
+      2026-04: [0, 95]
+
+- name: No three months for a job in January of the first year entered
+  period: 2026-01
+  input:
+    people:
+      parent: *new_worker
+      child: *child
+    tax_units: {filers: {members: [parent, child]}}
+    families: {family: {members: [parent, child]}}
+    marital_units: {adult: {members: [parent]}, minor: {members: [child]}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf: {2026: true}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # Nothing says whether the family got TANF in December 2025.
+    ok_tanf_temporary_disregard_eligible: false
+    ok_tanf_countable_income: 390
+    ok_tanf: 0
+
+- name: Entries of another family for 2025 don't start the three months
+  period: 2026-01
+  input:
+    people:
+      neighbor: *steady_worker
+      neighbor_child: *child
+      parent: *new_worker
+      child: *child
+    tax_units:
+      first: {members: [neighbor, neighbor_child]}
+      second: {members: [parent, child]}
+    families:
+      first: {members: [neighbor, neighbor_child]}
+      second: {members: [parent, child]}
+    marital_units:
+      first_adult: {members: [neighbor]}
+      first_minor: {members: [neighbor_child]}
+      second_adult: {members: [parent]}
+      second_minor: {members: [child]}
+    spm_units:
+      first:
+        members: [neighbor, neighbor_child]
+        receives_tanf: {2025: true, 2026: true}
+      second:
+        members: [parent, child]
+        receives_tanf: {2026: true}
+    households:
+      first: {members: [neighbor, neighbor_child], state_code: {2026: OK}}
+      second: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    ok_tanf_temporary_disregard_eligible: [false, false]
+    ok_tanf_countable_income: [130, 390]
+    ok_tanf: [95, 0]
+
+- name: Default entries for 2025 don't start the three months
+  period: 2026-01
+  input:
+    people:
+      parent:
+        <<: *new_worker
+        employment_income_before_lsr: {2025: 0, 2026: 10_800}
+      child:
+        <<: *child
+        employment_income_before_lsr: {2025: 0, 2026: 0}
+    tax_units: {filers: {members: [parent, child]}}
+    families: {family: {members: [parent, child]}}
+    marital_units: {adult: {members: [parent]}, minor: {members: [child]}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf: {2025: false, 2026: true}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # The same result as without any entry for 2025.
+    ok_tanf_temporary_disregard_eligible: false
+    ok_tanf_countable_income: 390
+    ok_tanf: 0
