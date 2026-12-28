@@ -296,13 +296,9 @@ defaults. A null value leaves a gap. An explicit false settles only that flag.
   limit narrows the guess. It is not a legal age requirement. A person whose
   `parent_1_id` or `parent_2_id` is the adult's entered `person_id` is not
   taken for the spouse.
-- `cohabitating_spouses: true` allows the same guess only if someone in the
-  request has a head entry for the year, the adult has none, nobody in the
-  request has a spouse or filing status entry for the year and nobody from
-  another tax unit shares the home. The calculated filing status is then
-  joint. If the adult is entered as the head, living together does not make
-  it joint. Enter `is_tax_unit_spouse: true` for the spouse or
-  `filing_status: JOINT` for the return.
+- `cohabitating_spouses` does not identify a spouse under 18. Enter
+  `is_tax_unit_head: true` and `is_tax_unit_spouse: true` for the couple and
+  `is_tax_unit_dependent: true` for each dependent.
 
 The model leaves the dependent flag blank in three more cases.
 

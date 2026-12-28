@@ -105,12 +105,6 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                 for name in members
                 if _is_true(inputs[name].get(_SPOUSE))
             }
-            # One entered status makes Core store single for every other unit.
-            status_entered = any(
-                start is None or start.year == year
-                for entries in situation.get("tax_units", {}).values()
-                for start, _ in _dated_values(entries, "filing_status", default_period)
-            )
             additions = {}
             for unit, members in units.items():
                 # An adult without pay may be the couple's relative.
@@ -144,23 +138,12 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                     and _enum_name(inputs[name].get(_ROLE, "UNSPECIFIED"))
                     == "UNSPECIFIED"
                 ]
-                entries = (
-                    situation["tax_units"][unit[1]]
-                    if unit and unit[0] == "supplied"
-                    else {}
-                )
-                statuses = {
-                    _enum_name(value)
-                    for start, value in _dated_values(
-                        entries, "filing_status", default_period
-                    )
-                    if start is None or start.year == year
-                }
-                joint = "JOINT" in statuses
+                joint = _files_jointly(situation, unit, year, default_period)
                 if joint and adult_count < min(2, len(members)):
                     married.update(members)
                 elif (
-                    len(filers) == len(minors) == 1
+                    joint
+                    and len(filers) == len(minors) == 1
                     and pairs[filers[0]] is None
                     # Ages 16 and 17 limit this guess. This is not a legal cutoff.
                     and _to_age_number(inputs[minors[0]].get("age")) in (16, 17)
@@ -171,32 +154,6 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                     )
                     and not _is_parent(
                         people[filers[0]], people[minors[0]], year, default_period
-                    )
-                    and (
-                        joint
-                        or (
-                            not status_entered
-                            and year in years[_HEAD]
-                            and _HEAD not in inputs[filers[0]]
-                            # One spouse entry makes Core store false for the
-                            # rest, so this return would have no filer.
-                            and _SPOUSE not in supplied
-                            and _is_true(
-                                _value_in_year(
-                                    entries,
-                                    "cohabitating_spouses",
-                                    year,
-                                    default_period,
-                                    False,
-                                    True,
-                                )
-                            )
-                            and not any(
-                                membership[other] != unit
-                                and homes[other] == homes[filers[0]]
-                                for other in people
-                            )
-                        )
                     )
                 ):
                     married.update((filers[0], minors[0]))
@@ -281,6 +238,18 @@ def _has_pay(person, year, default_period, *, minor):
             if _to_age_number(value) != 0:
                 return True
     return False
+
+
+def _files_jointly(situation, unit, year, default_period):
+    """Whether a joint return is entered for the tax unit in the year."""
+    if unit is None or unit[0] != "supplied":
+        return False
+    entries = situation["tax_units"][unit[1]]
+    return any(
+        _enum_name(value) == "JOINT"
+        for start, value in _dated_values(entries, "filing_status", default_period)
+        if start is None or start.year == year
+    )
 
 
 def _is_parent(adult, child, year, default_period):

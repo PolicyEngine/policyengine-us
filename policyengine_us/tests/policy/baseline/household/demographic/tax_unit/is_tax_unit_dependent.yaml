@@ -465,26 +465,6 @@
     # 26 USC 152(b)(2). Only the unambiguous spouse is excluded.
     is_tax_unit_dependent: [false, false, true, false, true, true, true]
 
-- name: Cohabitation can mean a spouse in another tax unit in the same home.
-  period: 2025
-  input:
-    people:
-      adult: {age: 21}
-      spouse: {age: 17}
-      parent: {age: 21, is_tax_unit_head: true, is_tax_unit_dependent: false}
-      child: {age: 17}
-      partner: {age: 25, employment_income: 30000}
-    tax_units:
-      couple: {members: [adult, spouse], cohabitating_spouses: true}
-      family: {members: [parent, child], cohabitating_spouses: true}
-      separate: {members: [partner]}
-    households:
-      a: {members: [adult, spouse], state_code: NV}
-      b: {members: [parent, child, partner], state_code: NV}
-  output:
-    is_tax_unit_head: [false, false, true, false, true]
-    is_tax_unit_dependent: [false, false, false, true, false]
-
 - name: Residence and support exclusions respect relationship and multiple support agreements.
   period: 2025
   input:
@@ -530,27 +510,6 @@
   output:
     is_tax_unit_head: [true, true, false, false, true, false, false, false]
     is_tax_unit_dependent: [false, false, true, true, false, false, true, true]
-
-- name: A paid minor spouse prevents lone head completion only in the cohabiting couple's unit.
-  period: 2025
-  input:
-    people:
-      adult: {age: 21}
-      spouse: {age: 17, employment_income: 24000}
-      filer: {age: 21, is_tax_unit_dependent: false}
-      child: {age: 17}
-      trigger: {age: 42, is_tax_unit_head: true}
-    tax_units:
-      couple: {members: [adult, spouse], cohabitating_spouses: true}
-      family: {members: [filer, child]}
-      other: {members: [trigger]}
-    households:
-      a: {members: [adult, spouse], state_code: NV}
-      b: {members: [filer, child], state_code: NV}
-      c: {members: [trigger], state_code: NV}
-  output:
-    is_tax_unit_head: [false, false, true, false, true]
-    is_tax_unit_dependent: [false, false, false, true, false]
 
 - name: An entered spouse leaves the six-year-old child eligible
   period: 2021
@@ -807,63 +766,6 @@
     is_tax_unit_spouse: [false, false, false]
     is_tax_unit_dependent: [false, false, true]
     income_tax: 10604
-
-- name: Only another household enters a head for a cohabiting couple in 2027
-  period: 2027
-  input:
-    people:
-      filer: {age: 21, employment_income: 150000, is_tax_unit_dependent: false}
-      spouse: {age: 17, employment_income: 24000}
-      neighbor: {age: 45, is_tax_unit_head: true}
-    tax_units:
-      family: {members: [filer, spouse], cohabitating_spouses: true}
-      other: {members: [neighbor]}
-    households:
-      home: {members: [filer, spouse], state_code: NV}
-      elsewhere: {members: [neighbor], state_code: NV}
-  output:
-    is_tax_unit_head: [false, false, true]
-    is_tax_unit_spouse: [true, false, false]
-    is_tax_unit_dependent: [false, false, false]
-    income_tax: [20059, 0]
-
-- name: Only another household enters a head for a cohabiting couple in 2022
-  period: 2022
-  input:
-    people:
-      filer: {age: 23, employment_income: 82000, is_tax_unit_dependent: false}
-      spouse: {age: 17, employment_income: 24000}
-      neighbor: {age: 45, is_tax_unit_head: true}
-    tax_units:
-      family: {members: [filer, spouse], cohabitating_spouses: true}
-      other: {members: [neighbor]}
-    households:
-      home: {members: [filer, spouse], state_code: NV}
-      elsewhere: {members: [neighbor], state_code: NV}
-  output:
-    is_tax_unit_head: [false, false, true]
-    is_tax_unit_spouse: [true, false, false]
-    is_tax_unit_dependent: [false, false, false]
-    income_tax: [9201, 0]
-
-- name: Only another household enters a head for a cohabiting couple in 2025
-  period: 2025
-  input:
-    people:
-      filer: {age: 21, employment_income: 150000, is_tax_unit_dependent: false}
-      spouse: {age: 16, employment_income: 0}
-      neighbor: {age: 45, is_tax_unit_head: true}
-    tax_units:
-      family: {members: [filer, spouse], cohabitating_spouses: true}
-      other: {members: [neighbor]}
-    households:
-      home: {members: [filer, spouse], state_code: NV}
-      elsewhere: {members: [neighbor], state_code: NV}
-  output:
-    is_tax_unit_head: [false, false, true]
-    is_tax_unit_spouse: [true, false, false]
-    is_tax_unit_dependent: [false, false, false]
-    income_tax: [15898, 0]
 
 - name: Separate status identifies an absent spouse
   period: 2025
@@ -1177,7 +1079,7 @@
     is_tax_unit_dependent: [false, true, true]
     income_tax: 13198
 
-- name: A parent ID that names the adult rules out a cohabiting couple
+- name: Living together leaves a parent whose child has a parent ID as before
   period: 2025
   input:
     people:
@@ -1196,3 +1098,48 @@
     is_tax_unit_dependent: [false, true, false]
     # The same as before this change. On a separate return: 24,567.
     income_tax: [20938, 0]
+
+- name: Living together beside another home's head entry leaves the couple's taxes as before
+  period: 2025
+  input:
+    people:
+      older: {age: 40, employment_income: 150000}
+      younger: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      other: {members: [head, child]}
+    households:
+      home: {members: [older, younger], state_code: KY}
+      elsewhere: {members: [head, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, false]
+    is_tax_unit_dependent: [false, true, false, true]
+    # The same as without the second home. On a joint return: 15,898.
+    income_tax: [19238, 0]
+    # (150,000 - 3,270) * 4%.
+    state_income_tax: [5869.2, 0]
+
+- name: Head and spouse entries make a couple with a spouse of 17 joint filers
+  period: 2025
+  input:
+    people:
+      older: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      younger: {age: 17, employment_income: 24000, is_tax_unit_spouse: true}
+      head: {age: 42, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      other: {members: [head, child]}
+    households:
+      home: {members: [older, younger], state_code: KY}
+      elsewhere: {members: [head, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, true, false, false]
+    is_tax_unit_dependent: [false, false, false, true]
+    income_tax: [21178, 0]
+    # (174,000 - 2 * 3,270) * 4%, each spouse with a deduction.
+    state_income_tax: [6698.4, 0]

@@ -214,7 +214,7 @@ def test_spouse_guess_requires_yearly_age_and_no_marital_units(minor, pairs):
     assert result["people"]["minor"]["is_tax_unit_dependent"] == {"2025": True}
 
 
-def test_minor_on_another_return_in_same_home_prevents_spouse_guess():
+def test_living_together_with_a_spouse_on_another_return_keeps_the_child():
     situation = {
         "people": {
             "adult": {"age": 32, "is_tax_unit_dependent": False},
@@ -250,18 +250,16 @@ def test_prior_pay_still_identifies_lone_adults_after_wages_end(age, filled):
 
 
 @pytest.mark.parametrize(
-    "partner, status, guessed",
+    "partner, status",
     [
-        ({}, {}, True),
-        ({"is_tax_unit_spouse": {"2024": True}}, {}, True),
-        ({"is_tax_unit_spouse": True}, {}, False),
-        ({"is_tax_unit_spouse": False}, {}, False),
-        ({}, {"filing_status": "JOINT"}, False),
+        ({}, {}),
+        ({"is_tax_unit_spouse": {"2024": True}}, {}),
+        ({"is_tax_unit_spouse": True}, {}),
+        ({"is_tax_unit_spouse": False}, {}),
+        ({}, {"filing_status": "JOINT"}),
     ],
 )
-def test_entries_in_another_home_never_leave_a_return_without_its_filer(
-    partner, status, guessed
-):
+def test_living_together_never_leaves_a_return_without_its_filer(partner, status):
     situation = {
         "people": {
             "adult": {"age": 43},
@@ -279,8 +277,8 @@ def test_entries_in_another_home_never_leave_a_return_without_its_filer(
         },
     }
     result = complete_missing_tax_unit_roles(situation, "2025")["people"]
-    assert ("is_tax_unit_head" not in result["adult"]) is guessed
-    assert ("is_tax_unit_dependent" not in result["minor"]) is guessed
+    assert result["adult"]["is_tax_unit_head"] == {"2025": True}
+    assert result["minor"]["is_tax_unit_dependent"] == {"2025": True}
 
 
 @pytest.mark.parametrize(
