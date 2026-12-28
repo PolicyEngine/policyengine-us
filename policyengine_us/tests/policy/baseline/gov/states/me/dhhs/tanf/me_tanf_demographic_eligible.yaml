@@ -86,3 +86,37 @@
     # September 29 minus July 1 is 90 days. Both financial tests pass.
     me_tanf_demographic_eligible: true
     me_tanf_eligible: true
+
+- name: Below 19 the school entry alone makes a pupil a child.
+  period: 2026-01
+  input:
+    people:
+      p17: {age: 17, is_in_secondary_school: true}
+      p18: {age: 18, is_in_secondary_school: true}
+      p18n: {age: 18}
+      p19: {age: 19, is_in_secondary_school: true}
+    spm_units:
+      u17: {members: [p17]}
+      u18: {members: [p18]}
+      u18n: {members: [p18n]}
+      u19: {members: [p19]}
+    households:
+      h17: {members: [p17], state_code: ME}
+      h18: {members: [p18], state_code: ME}
+      h18n: {members: [p18n], state_code: ME}
+      h19: {members: [p19], state_code: ME}
+  output:
+    # Nobody enters full-time attendance. 17 is below 18, and 18 is below 19 with
+    # the school entry. 18 without it and 19 need more.
+    me_tanf_demographic_eligible: [true, true, false, false]
+
+- name: A pupil who turns 19 during the year stays a child on the school entry alone.
+  period: 2026-08
+  input:
+    state_code: {2026: ME}
+    age: {2026: 18}
+    monthly_age: 19
+    is_in_secondary_school: {2026: true}
+  output:
+    # The yearly age of 18 is below 19, and 19 in August is below 22.
+    me_tanf_demographic_eligible: true

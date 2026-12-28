@@ -116,3 +116,22 @@
     # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
     # min($943, $1,078 - $500) = min($943, $578) = $578
     me_tanf: 578
+
+- name: A family keeps the grant for a pupil of 18 with the school entry alone.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      pupil: {age: 18, is_in_secondary_school: true}
+      other_parent: {age: 45}
+      other_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      family: {members: [parent, pupil]}
+      other_family: {members: [other_parent, other_pupil]}
+    households:
+      family: {members: [parent, pupil], state_code: ME}
+      other_family: {members: [other_parent, other_pupil], state_code: ME}
+  output:
+    # Two people without income: 9 * $686 + 3 * $705 = $8,289. The other family's
+    # entry of full-time attendance doesn't change the first family's result.
+    me_tanf: [8_289, 8_289]
