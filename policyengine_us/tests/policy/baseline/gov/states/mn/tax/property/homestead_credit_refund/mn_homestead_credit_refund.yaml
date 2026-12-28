@@ -615,3 +615,32 @@
   output:
     mn_homestead_credit_refund_property_taxes: 3_500
     mn_homestead_credit_refund: 1_953
+
+- name: Worksheet 5 includes a nondependent adult child on another return but excludes a boarder
+  period: 2025
+  input:
+    state_code: [MN, MN, MN]
+    age: [34, 34, 34]
+    employment_income: [50_000, 50_000, 50_000]
+    real_estate_taxes: [4_000, 4_000, 4_000]
+    # Owner alone, owner with adult child, owner with boarder.
+    mn_homestead_credit_refund_co_occupant_income: [0, 30_000, 0]
+  output:
+    mn_homestead_credit_refund_property_taxes: [4_000, 4_000, 4_000]
+    mn_homestead_credit_refund_household_income: [50_000, 80_000, 50_000]
+    # ($4,000 - $1,000) x 68% + $304 versus ($4,000 - $1,600) x 63% + $225.
+    mn_homestead_credit_refund: [2_344, 1_737, 2_344]
+
+- name: The new statement and Worksheet 5 entries leave 2024 claims unchanged
+  period: 2024
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+    mn_special_refund_current_property_taxes: 0
+    mn_homestead_credit_refund_co_occupant_income: 30_000
+  output:
+    mn_homestead_credit_refund_household_income: 50_000
+    # ($4,000 - 2% of $50,000) x 68%.
+    mn_homestead_credit_refund: 2_040
