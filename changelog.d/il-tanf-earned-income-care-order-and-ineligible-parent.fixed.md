@@ -1,1 +1,1 @@
-Corrected Illinois TANF grant calculations for per-worker earnings deductions, qualifying care costs, excluded-parent income diversion, and whole-dollar payment levels.
+Corrected Illinois TANF grant calculations so families in the program deduct each worker’s earnings allowance before qualifying care costs, and a parent outside the unit keeps one share of earned and unearned income combined.
