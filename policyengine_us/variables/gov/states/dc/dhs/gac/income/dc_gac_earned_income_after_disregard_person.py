@@ -24,7 +24,13 @@ class dc_gac_earned_income_after_disregard_person(Variable):
 
         full_time_student = person("is_full_time_student", period)
         part_time_student = person("dc_gac_is_part_time_student", period)
-        works_full_time = person("dc_gac_is_full_time_employed", period)
+        status = person("dc_gac_is_full_time_employed", period)
+        # Before the TANF hours requirement, use only a reported job status.
+        higher = p.tanf.work_requirement.required_hours.single_parent.higher
+        weekly = getattr(higher, "amount", np.inf)
+        monthly = weekly * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        hours = person("monthly_hours_worked", period.this_year)
+        works_full_time = (status == 1) | ((status == -1) & (hours >= monthly))
         full_disregard = full_time_student | (part_time_student & ~works_full_time)
         student_deduction = (
             p.gac.income_disregard.amount
