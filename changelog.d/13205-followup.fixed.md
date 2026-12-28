@@ -1,0 +1,1 @@
+Count the second parent again in Oregon ERDC when two adults are on one return, each has a child count and they don't share a marital unit, such as unmarried parents, or a grandmother with her daughter and the daughter's child. ERDC left out the second parent's work and income and was off by up to $42,000 a year in our test households.

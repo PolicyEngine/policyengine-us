@@ -204,6 +204,15 @@ def own_child_links(person, year, child, young, included, tax_head, partner, fam
         (member, applies & (left > 0) & certain)
         for member, applies in zip(members, open_children)
     ]
+    # The head of a return is linked to the children it lists. Another filer there
+    # can be a parent too, also without a shared marital unit, such as a father who
+    # isn't married to the mother or a daughter on her mother's return. A count
+    # above the number of children whose ids name this filer means the others there.
+    more_than_named = filer & (count > linked_child_count(person, year))
+    links += [
+        (member, fill & child[member] & more_than_named & on_return_with(member))
+        for member, fill in zip(members, fills)
+    ]
     return links, unclear
 
 
@@ -289,11 +298,13 @@ class or_erdc_filing_group_id(Variable):
         "own_children_in_household, and these people's spouses. A married "
         "person isn't a child here, whatever the age. Any other "
         "adult is not taken for a parent and stays outside the group, even "
-        "one who might be the child's other parent, until own children or "
-        "parent ids are entered. A young parent who heads the return that "
+        "one who might be the child's other parent, until that adult's own "
+        "child count or parent ids show it. A young parent who heads the return that "
         "lists her child applies for herself, unless an id names her own "
         "parent at home. A child count means the children on the person's own "
-        "return first. A grown dependent there can also be a brother or a sister, "
+        "return first. This holds for both filers there, such as a mother and a "
+        "father who aren't married, or a grandmother and her daughter. "
+        "A grown dependent there can also be a brother or a sister, "
         "and a minor there can be the child of another dependent. The count is "
         "then unclear when a child on another return can explain it "
         "too. A married couple are taken for both parents when their "
