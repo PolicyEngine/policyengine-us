@@ -84,9 +84,12 @@ class ak_permanent_fund_dividend_eligible(Variable):
     )
 
     def formula(person, period, parameters):
+        resident = person.household("AK", period)
+        if not resident.any():
+            return resident
         p = parameters(period).gov.states.ak.dor
         status = person("immigration_status", period).decode_to_str()
-        return person.household("AK", period) & np.isin(
+        return resident & np.isin(
             status, p.permanent_fund_dividend_eligible_immigration_statuses
         )
 

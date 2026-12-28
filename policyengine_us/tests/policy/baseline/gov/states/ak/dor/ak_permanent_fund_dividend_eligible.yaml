@@ -290,3 +290,36 @@
     ak_permanent_fund_dividend_eligible: [false, true, false]
     ak_permanent_fund_dividend: [0, 1_000, 0]
     ak_energy_relief: [0, 200, 0]
+
+- name: California wages remain market income before Alaska parameters begin
+  period: 2014
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 30_000
+  output:
+    market_income: 30_000
+    ak_permanent_fund_dividend: 0
+
+- name: Texas receives no energy relief before Alaska parameters begin
+  period: 2014
+  input:
+    state_code: TX
+  output:
+    ak_energy_relief: 0
+
+- name: Outside Alaska at the first modeled dividend
+  period: 2015
+  input:
+    state_code: CA
+  output:
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Outside Alaska after the first modeled dividend
+  period: 2016
+  input:
+    state_code: TX
+  output:
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
