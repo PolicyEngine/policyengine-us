@@ -330,3 +330,44 @@
     ca_eitc_eligible: true
     ca_eitc: 0
     ca_yctc: 1_189
+
+- name: Separate California parents must also meet the living apart test
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 15_000}
+      b: {age: 30, employment_income: 15_000}
+      c: {age: 30, employment_income: 15_000}
+      d: {age: 30, short_term_capital_gains: -35_640}
+      ca: {age: 3}
+      cb: {age: 3}
+      cc: {age: 3}
+      cd: {age: 3}
+    tax_units:
+      together:
+        members: [a, ca]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+      apart:
+        members: [b, cb]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+      single:
+        members: [c, cc]
+        filing_status: SINGLE
+      omitted:
+        members: [d, cd]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+    households:
+      first: {members: [a, ca], state_code: CA}
+      second: {members: [b, cb], state_code: CA}
+      third: {members: [c, cc], state_code: CA}
+      fourth: {members: [d, cd], state_code: CA}
+  output:
+    ca_eitc_eligible: [false, true, true, false]
+    ca_eitc: [0, 538.67, 538.67, 0]
+    ca_yctc: [0, 1_189, 1_189, 0]
