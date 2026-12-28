@@ -14,7 +14,8 @@ class in_tanf_unearned_income(Variable):
     unit = USD
     defined_for = StateCode.IN
     reference = (
-        # FSSA 3450.45.10.05 and 2885
+        # FSSA 3450.45.05, 3450.45.10.05 and 2885
+        "https://www.in.gov/fssa/dfr/files/3400.pdf#page=43",
         "https://www.in.gov/fssa/dfr/files/3400.pdf#page=44",
         "https://www.in.gov/fssa/dfr/files/2800.pdf#page=38",
     )
@@ -44,9 +45,22 @@ class in_tanf_unearned_income(Variable):
         child = minor & outside
         linked = linked_child_count(person, year)
         parent = (linked > 0) | possible_parent(person, year)
+        without_ids = ~has_parent_ids(person, year)
+        # If nothing shows whose the children are, the adults who are nobody's
+        # tax dependents count as their parents. An imputation, not a rule.
+        presumed = (
+            outside
+            & ~minor
+            & ~person("is_tax_unit_dependent", year)
+            & person.spm_unit.any(minor & without_ids)
+            & ~person.spm_unit.any(parent)
+        )
+        # FSSA 3450.45.05: a stepparent, the spouse of a participating parent.
+        stepparent = outside & ~minor & person.marital_unit.any(parent & participating)
         children = linked_child_count(person, year, child)
-        unlinked = child & ~has_parent_ids(person, year)
+        unlinked = child & without_ids
         remaining = max_(person("own_children_in_household", year) - linked, 0)
+        remaining = where(presumed, person.spm_unit.sum(unlinked), remaining)
         children = children + min_(remaining, person.spm_unit.sum(unlinked)).astype(int)
 
         # Count only a nonparticipating spouse with no income, never oneself.
@@ -58,4 +72,5 @@ class in_tanf_unearned_income(Variable):
         extra = max_(size - grant.max_table_size, 0)
         allowance = allowance + extra * grant.additional_member_amount
         deemed = max_(after_expense + unearned - allowance, 0)
-        return own + spm_unit.sum(where(outside & parent, deemed, 0))
+        counts = (outside & parent) | presumed | stepparent
+        return own + spm_unit.sum(where(counts, deemed, 0))

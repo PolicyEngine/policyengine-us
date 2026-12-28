@@ -278,3 +278,155 @@
   output:
     # The first child gets $248 alone. The other family keeps $513 - $100.
     in_tanf: [248, 413]
+
+- name: Wages of a mother without status count when nothing shows who the parent is
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # Without a child count or parent ids she is taken for the parent, as with them:
+    # $400 - $90 - $248 = $62 deemed. $409 - $62 = $347.
+    in_tanf_gross_income: 62
+    in_tanf: 347
+
+- name: Defaults that a website stores give the same result as no entry
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, is_parent: {2026: false}}
+      child: {age: {2026: 5}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, is_parent: {2026: false}}
+      sibling: {age: {2026: 8}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, is_parent: {2026: false}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    in_tanf_gross_income: 62
+    in_tanf: 347
+
+- name: A mother without status and with full-time wages leaves no grant
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $2,000 - $90 - $248 = $1,662, above the $409 grant.
+    in_tanf_gross_income: 1_662
+    in_tanf: 0
+
+- name: Wages of a father without status count beside a citizen mother
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400}
+      mother: {age: {2026: 32}}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [father, mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [father, mother, child, sibling]}
+    households:
+      home: {members: [father, mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # Three people get $513. $400 - $90 - $248 = $62 deemed, $513 - $62 = $451.
+    in_tanf_gross_income: 62
+    in_tanf: 451
+
+- name: Two parents without status share one allowance
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 700}
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [father, mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [father, mother, child, sibling]}
+    households:
+      home: {members: [father, mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # The mother without income adds to the allowance: $700 - $90 - $409 = $201.
+    # The two children get $409 - $201 = $208.
+    in_tanf_gross_income: 201
+    in_tanf: 208
+
+- name: Wages of a stepfather without status count
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, person_id: {2026: 1}}
+      stepfather: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400, person_id: {2026: 2}}
+      child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      m0: {members: [mother, stepfather]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, stepfather, child, sibling]}
+    households:
+      home: {members: [mother, stepfather, child, sibling], state_code: {2026: IN}}
+  output:
+    # FSSA 3450.45.05: the spouse of the children's parent. $513 - $62 = $451.
+    in_tanf_gross_income: 62
+    in_tanf: 451
+
+- name: Wages of an uncle without status don't count when the children name their mother
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, person_id: {2026: 1}}
+      uncle: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000, person_id: {2026: 2}}
+      child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [uncle]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, uncle, child, sibling]}
+    households:
+      home: {members: [mother, uncle, child, sibling], state_code: {2026: IN}}
+  output:
+    in_tanf_gross_income: 0
+    in_tanf: 513
