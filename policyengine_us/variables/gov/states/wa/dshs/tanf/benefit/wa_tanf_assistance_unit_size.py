@@ -248,6 +248,7 @@ def get_wa_left_out_for_status(person, period, parameters):
         undocumented
         & ~eligible
         & person.spm_unit.any(in_unit)
+        & ~person.spm_unit("wa_show_all_cash_assistance_programs", period)
         & ~get_wa_loss_keeps_grant(person.spm_unit, period, parameters)
     )
 

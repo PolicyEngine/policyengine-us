@@ -528,3 +528,24 @@
     # Each entered standard less zero income is $420.
     wa_tanf: 420
     wa_sfa: 420
+
+- name: Display all three cash grants for an undocumented parent and two citizen children
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger], wa_show_all_cash_assistance_programs: true}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2026: WA}}
+  output:
+    # The display switch counts all three people. $706 x 12 = $8,472.
+    wa_tanf: 8472
+    wa_sfa: 8472
+    wa_rca: 8472
