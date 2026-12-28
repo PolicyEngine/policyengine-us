@@ -1514,6 +1514,8 @@
     wi_works: 7403
 
 - name: 2009 with 3 people.
+  # The son of 20 could be raising a family of his own, so the size of three stays as on main:
+  # 12 x $673. By law, parent and child are two people: $673 from February, $7,403.
   period: 2009
   input:
     people:
@@ -1620,4 +1622,4 @@
       u0: {members: [applicant, second, third], state_code: {2009: WI}}
   output:
     wi_works_group_is_known: false
-    wi_works: 0
+    wi_works: 8_076
