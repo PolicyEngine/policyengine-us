@@ -445,8 +445,9 @@
         is_tax_unit_dependent: {"2024": true}
         childcare_hours_per_week: {"2024": 40}
         ct_c4k_provider_type: {"2024": CENTER}
-      child2: {age: {"2024": 10}}
-      child3: {age: {"2024": 12}}
+      # The program ends at 13, so it pays only for child1.
+      child2: {age: {"2024": 14}}
+      child3: {age: {"2024": 14}}
     tax_units:
       family: {members: [parent, child1, child2, child3]}
     spm_units:
