@@ -394,3 +394,83 @@
     k403b_usable_long_service_catch_up_allowance: [3000, 0]
     traditional_401k_contributions: [13750, 12250]
     traditional_403b_contributions: [13750, 12250]
+
+- name: Direct traditional 403(b) deferrals preserve age catch-up room.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_403b_contributions: 27500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8000 unused catch-up.
+    self_employed_pension_contribution_limit: 26587.05
+
+- name: Direct roth 403(b) deferrals preserve age catch-up room.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    roth_403b_contributions: 27500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8000 unused catch-up.
+    self_employed_pension_contribution_limit: 26587.05
+
+- name: Direct 403(b) deferrals below the regular limit use age catch-up room.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 24500
+    traditional_403b_contributions: 3000
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $5000 unused catch-up.
+    self_employed_pension_contribution_limit: 23587.05
+
+- name: Direct traditional 403(b) deferrals preserve age catch-up room.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_403b_contributions: 28500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8500 unused catch-up.
+    self_employed_pension_contribution_limit: 27087.05
+
+- name: Direct roth 403(b) deferrals preserve age catch-up room.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    roth_403b_contributions: 28500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8500 unused catch-up.
+    self_employed_pension_contribution_limit: 27087.05
+
+- name: Direct 403(b) deferrals below the regular limit use age catch-up room.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 25500
+    traditional_403b_contributions: 3000
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $5500 unused catch-up.
+    self_employed_pension_contribution_limit: 24087.05
