@@ -7,8 +7,9 @@ class is_full_time_student(Variable):
     label = "Is a full time student"
     documentation = """
     Whether this person studies full time, in school or college. Without an entry,
-    everybody of 5 to 17 counts as a full-time student, and so does a full-time
-    college student. Enter false for somebody who goes to school part-time, because
+    this is true for everybody whom is_in_k12_school or is_full_time_college_student
+    names. If is_in_k12_school isn't entered either, that is everybody of 5 to 17.
+    Enter false for somebody who goes to school part-time, because
     some benefit rules cover only full-time students. An entry for one person makes
     this false for everybody without one, so then enter true for each full-time
     student.

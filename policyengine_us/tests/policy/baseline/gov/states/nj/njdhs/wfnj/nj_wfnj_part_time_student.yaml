@@ -1,0 +1,287 @@
+- name: A parent on SSI with a part-time student of 18 and a child of 9
+  period: 2026
+  input:
+    people:
+      a: {age: 44, receives_ssi: true, own_children_in_household: 2, pension_income: 1_800}
+      a1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      a2: {age: 9, is_full_time_student: true}
+      # The student of 18 goes to school full-time.
+      b: {age: 44, receives_ssi: true, own_children_in_household: 2, pension_income: 1_800}
+      b1: {age: 18, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true}
+      b2: {age: 9, is_full_time_student: true}
+      # Parent ids show the parent.
+      c: {age: 44, receives_ssi: true, pension_income: 1_800, person_id: 1}
+      c1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1}
+      c2: {age: 9, is_full_time_student: true, person_id: 3, parent_1_id: 1}
+      # The parent has no other income, and the child gets $200 of support a month.
+      d: {age: 44, receives_ssi: true, own_children_in_household: 2}
+      d1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      d2: {age: 9, is_full_time_student: true, child_support_received: 2_400}
+      # The student is the only child.
+      e: {age: 44, receives_ssi: true, own_children_in_household: 1, pension_income: 1_800}
+      e1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+      e: {members: [e, e1], state_code: NJ}
+  output:
+    # N.J.A.C. 10:90-2.7(a)1 takes a student of 18 as a child only in full-time school, and
+    # 10:90-2.8(a)2 leaves the parent on SSI out. So the unit is the child of 9, with 214 a
+    # month. The parent's pension of 150 counts by 10:90-3.12(a): 12 x (214 - 150) = 768.
+    # Full-time, there are two children: 12 x (425 - 150) = 3,300. With 200 of support, 100 is
+    # left out for one child: 12 x (214 - 100) = 1,368. Without a child there is no grant.
+    nj_wfnj: [768, 3_300, 768, 1_368, 0]
+
+- name: A younger pupil keeps the exemption beside a part-time student of 18
+  period: 2026
+  input:
+    people:
+      a: {age: 43, own_children_in_household: 2}
+      a1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      a2: {age: 16, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 10}
+      # Nothing else shows the parent.
+      b: {age: 43}
+      b1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      b2: {age: 16, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 10}
+      # The same, with 0 filled in for blank entries.
+      c: {age: 43, own_children_in_household: 0}
+      c1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true, own_children_in_household: 0}
+      c2: {age: 16, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true, own_children_in_household: 0, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 10}
+      # The student works too, without entered hours.
+      d: {age: 43, own_children_in_household: 2}
+      d1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true, employment_income_before_lsr: 9_600}
+      d2: {age: 16, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+  output:
+    # The parent and the pupil of 16 are the unit, and the pupil's pay is exempt by N.J.A.C.
+    # 10:90-3.19(a)7: 12 x 425. The student isn't in the unit, so their pay doesn't count.
+    nj_wfnj: [5_100, 5_100, 5_100, 5_100]
+
+- name: A younger pupil keeps the exemption beside a part-time student of 18 in 2018
+  period: 2018
+  input:
+    people:
+      a: {age: 43, own_children_in_household: 2}
+      a1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      a2: {age: 16, is_in_secondary_school: true, is_full_time_student: true, is_tax_unit_dependent: true, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # 322 a month for two people until June and 354 from July: 6 x 322 + 6 x 354.
+    nj_wfnj: [4_056]
+
+- name: A part-time student of 18 is left out where a count shows the parent
+  period: 2026
+  input:
+    people:
+      a: {age: 40, own_children_in_household: 2, pension_income: 3_600, child_support_expense: 1_440}
+      a1: {age: 8}
+      a2: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      # The student is the only child.
+      b: {age: 43, own_children_in_household: 1, pension_income: 1_956, child_support_expense: 1_332}
+      b1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      c: {age: 40, own_children_in_household: 2}
+      c1: {age: 8, child_support_received: 2_400}
+      c2: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      # A couple.
+      d: {age: 40, own_children_in_household: 2, pension_income: 3_600, child_support_expense: 1_440}
+      d1: {age: 39, own_children_in_household: 2}
+      d2: {age: 8}
+      d3: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      # The child of 9 gets SSI. The parent can get the grant for herself, 10:90-2.7(a)1iii.
+      e: {age: 40, own_children_in_household: 2}
+      e1: {age: 9, receives_ssi: true}
+      e2: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d, d1]}
+      d2: {members: [d2]}
+      d3: {members: [d3]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      e2: {members: [e2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2, d3]}
+      e: {members: [e, e1, e2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2, d3]}
+      e: {members: [e, e1, e2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2, d3], state_code: NJ}
+      e: {members: [e, e1, e2], state_code: NJ}
+  output:
+    # 12 x (425 - 300 + 120) = 2,940, no child and no grant, 12 x (425 - 100) = 3,900 with 100
+    # of the support left out for one child, 12 x (559 - 300 + 120) = 4,548 for three people,
+    # and 12 x 214 = 2,568.
+    nj_wfnj: [2_940, 0, 3_900, 4_548, 2_568]
+
+- name: A student of 18 with a child of their own is not left out
+  period: 2026
+  input:
+    people:
+      a: {age: 44, pension_income: 3_600, child_support_expense: 1_440}
+      a1: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_tax_unit_dependent: true, own_children_in_household: 1}
+      a2: {age: 1}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # The entry changes nothing here: 12 x (559 - 300 + 120). By law the student and the child
+    # can be a unit of their own, with 12 x 425. An SPM unit for each shows that.
+    nj_wfnj: [4_548]
+
+- name: Pay below a cent a month leaves no question about school open
+  period: 2026
+  absolute_error_margin: 0.06
+  input:
+    people:
+      a: {age: 44, receives_ssi: true, own_children_in_household: 2, pension_income: 600}
+      a1: {age: 16, employment_income_before_lsr: 0.01}
+      a2: {age: 8}
+      b: {age: 44, receives_ssi: true, own_children_in_household: 2, pension_income: 600}
+      b1: {age: 16, employment_income_before_lsr: 0.11}
+      b2: {age: 8}
+      # A cent a month.
+      c: {age: 44, receives_ssi: true, own_children_in_household: 2, pension_income: 600}
+      c1: {age: 16, employment_income_before_lsr: 0.12}
+      c2: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+  output:
+    # Two children, and the parent's pension of 50 counts: 12 x (425 - 50) = 4,500. From a cent a
+    # month, the pupil's school has to be entered. Without it the grant is 12 x 425, and with
+    # is_in_secondary_school: true it is 4,500 too.
+    nj_wfnj: [4_500, 4_500, 5_100]
+
+- name: Families without a part-time student keep their grant
+  period: 2026
+  input:
+    people:
+      a: {age: 40, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 30}
+      a1: {age: 8}
+      b: {age: 45, receives_ssi: true, social_security: 1_200, own_children_in_household: 1}
+      b1: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # 425 + 6 x (425 - 600 x 25%) + 5 x (425 - 600 x 50%) = 2,700, and 12 x (214 - 100) = 1,368.
+    nj_wfnj: [2_700, 1_368]
