@@ -314,7 +314,8 @@
 # USDA FY 2017 Income Eligibility Standards, PDF pages 1-2.
 # https://fns-prod.azureedge.us/sites/default/files/resource-files/FY17-Income-Eligibility-Standards.pdf
 # Effective October 1, 2016 through September 30, 2017; ordinary gross/net
-# tables and separately rounded additional-person increments. HHS raw rows:
+# tables and separately rounded additional-person increments. HHS raw rows,
+# 81 FR 4036-4037, PDF pages 1-2:
 # https://www.govinfo.gov/content/pkg/FR-2016-01-25/pdf/2016-01450.pdf#page=1
 # The actual-wage case checks only the ordinary gross predicate, not final SNAP.
 - name: Case 19, FY 2017 published gross standards are inclusive in all guideline geographies
@@ -372,3 +373,201 @@
         state_code: {2017: TX}
   output: {snap_unit_size: 3, snap_gross_test_income: 2185, has_snap_elderly_disabled_member: false,
     meets_snap_gross_income_test: false}
+
+# How the state rounds income decides these cases. The FY 2026 limits are $2,292
+# for two people and $3,483 for four.
+
+- name: An Ohio family 49 cents over the limit passes, because Ohio drops the cents of income
+  # OAC 5101:4-4-31(T). PolicyEngine/policyengine-us#10866.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &family
+      earner: {age: 35, employment_income: {2026: 41_801.88}, weekly_hours_worked_before_lsr: 40} # 3,483.49 a month
+      spouse: {age: 35, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units: &family_unit
+      spm_unit:
+        members: [earner, spouse, older, younger]
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: &family_tax_unit
+      tax_unit:
+        members: [earner, spouse, older, younger]
+    households:
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: OH
+  output:
+    snap_gross_test_income: 3_483
+    meets_snap_gross_income_test: true
+    # 2,786 (80% of 3,483 without its cents) - 223
+    snap_net_income: 2_563
+    # 994 - 769 (768.90 rounded up)
+    snap_normal_allotment: 225
+
+- name: An Oregon family 49 cents over the limit passes, because Oregon rounds income to the nearest dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *family
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households:
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: OR
+  output:
+    snap_gross_test_income: 3_483
+    meets_snap_gross_income_test: true
+
+- name: A Texas family 49 cents over the limit fails, because Texas tests income with its cents
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *family
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households:
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: TX
+  output:
+    snap_gross_test_income: 3_483.49
+    meets_snap_gross_income_test: false
+
+- name: A Louisiana family 99 cents over the limit passes, because Louisiana ignores an excess under a dollar
+  # Family Support policy manual B-640-SNAP, page 1: "ineligible if gross income
+  # exceeds the limit by one dollar or more".
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: 35, employment_income: {2026: 41_807.88}, weekly_hours_worked_before_lsr: 40} # 3,483.99 a month
+      spouse: {age: 35, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households: &louisiana
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: LA
+  output:
+    snap_gross_income: 3_483.99
+    snap_gross_test_income: 3_483.99
+    meets_snap_gross_income_test: true
+
+- name: A Louisiana family a dollar over the limit fails
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: 35, employment_income: {2026: 41_808}, weekly_hours_worked_before_lsr: 40} # 3,484 a month
+      spouse: {age: 35, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households: *louisiana
+  output:
+    snap_gross_test_income: 3_484
+    meets_snap_gross_income_test: false
+
+- name: An Oregon couple 50 cents over the limit fails
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: {age: 40, employment_income: {2026: 27_510}, weekly_hours_worked_before_lsr: 40} # 2,292.50 a month
+      spouse: {age: 40, weekly_hours_worked_before_lsr: 40}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse]
+    households:
+      household:
+        members: [earner, spouse]
+        state_code: OR
+  output:
+    snap_gross_income: 2_293
+    meets_snap_gross_income_test: false
+
+- name: A New Jersey couple at the limit passes, though rounding each wage up adds a dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 13_746}, weekly_hours_worked_before_lsr: 40} # 1,145.50 a month
+      second: {age: 40, employment_income: {2026: 13_758}, weekly_hours_worked_before_lsr: 40} # 1,146.50 a month
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: NJ
+  output:
+    # 1,146 + 1,147
+    snap_gross_income: 2_293
+    # 1,145.50 + 1,146.50
+    snap_gross_test_income: 2_292
+    meets_snap_gross_income_test: true
+
+- name: A Pennsylvania couple at the limit passes, though rounding earned and unearned income up adds a dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: {age: 40, employment_income: {2026: 24_006}, weekly_hours_worked_before_lsr: 40} # 2,000.50 a month
+      spouse: {age: 40, alimony_income: {2026: 3_498}, weekly_hours_worked_before_lsr: 40} # 291.50 a month
+    spm_units:
+      spm_unit:
+        members: [earner, spouse]
+    households:
+      household:
+        members: [earner, spouse]
+        state_code: PA
+  output:
+    # 2,001 + 292
+    snap_gross_income: 2_293
+    snap_gross_test_income: 2_292
+    meets_snap_gross_income_test: true
+
+- name: An entered gross income is tested as entered, beside a household that enters nothing
+  # The limit for three people is $2,888. New Jersey rounds each wage up, which adds
+  # a dollar to the wages but nothing to the entered income. The entry leaves the
+  # second household at the default of zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      a_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      a_child: {age: 8, is_tax_unit_dependent: true}
+      b_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      b_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      b_child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      entered:
+        members: [a_first, a_second, a_child]
+        snap_gross_income: 2_888.50
+      second_household:
+        members: [b_first, b_second, b_child]
+    tax_units:
+      entered:
+        members: [a_first, a_second, a_child]
+      second_household:
+        members: [b_first, b_second, b_child]
+    households:
+      entered:
+        members: [a_first, a_second, a_child]
+        state_code: NJ
+      second_household:
+        members: [b_first, b_second, b_child]
+        state_code: NJ
+  output:
+    snap_gross_income: [2_888.50, 0]
+    snap_gross_test_income: [2_888.50, 0]
+    meets_snap_gross_income_test: [false, true]

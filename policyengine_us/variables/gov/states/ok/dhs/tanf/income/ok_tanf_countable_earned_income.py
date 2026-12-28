@@ -1,12 +1,19 @@
 from policyengine_us.model_api import *
 
 
-def ordinary_countable_earned_income(spm_unit, period, parameters):
-    rate = parameters(period).gov.states.ok.dhs.tanf.income.disregard.rate
-    after_work_expense = add(
-        spm_unit, period, ["ok_tanf_earned_income_after_work_expense_person"]
+def _earnings_after_work_expense(spm_unit, period):
+    # OAC 340:10-3-33(1) deducts a work expense from each member's earnings.
+    person = spm_unit.members
+    member = person("ok_tanf_is_assistance_unit_member", period)
+    return spm_unit.sum(
+        member * person("ok_tanf_earned_income_after_work_expense_person", period)
     )
-    return after_work_expense * (1 - rate)
+
+
+def ordinary_countable_earned_income(spm_unit, period, parameters):
+    # OAC 340:10-3-33(2) exempts half of the rest, whatever the earnings.
+    rate = parameters(period).gov.states.ok.dhs.tanf.income.disregard.rate
+    return _earnings_after_work_expense(spm_unit, period) * (1 - rate)
 
 
 class ok_tanf_countable_earned_income(Variable):
@@ -16,6 +23,9 @@ class ok_tanf_countable_earned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-33",
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-31.1",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
         # PDF pages 63, 65
         "https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=63",
         "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=561",
@@ -23,15 +33,15 @@ class ok_tanf_countable_earned_income(Variable):
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
-        after_work_expense = add(
-            spm_unit, period, ["ok_tanf_earned_income_after_work_expense_person"]
-        )
+        after_work_expense = _earnings_after_work_expense(spm_unit, period)
         rate = parameters(period).gov.states.ok.dhs.tanf.income.disregard.rate
         eid_eligible = spm_unit("ok_tanf_eid_eligible", period)
         disregard = where(eid_eligible, after_work_expense * rate, 0)
         return max_(after_work_expense - disregard, 0)
 
     def formula_2020_07_01(spm_unit, period, parameters):
+        # OAC 340:10-3-31.1: a recipient who starts work can have all earnings
+        # disregarded for up to three months.
         eid_eligible = spm_unit("ok_tanf_eid_eligible", period)
         ordinary_earned = ordinary_countable_earned_income(spm_unit, period, parameters)
         return where(eid_eligible, 0, ordinary_earned)

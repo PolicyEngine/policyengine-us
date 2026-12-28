@@ -1,0 +1,14 @@
+description: Oregon excludes this many initial weeks from payment under the Unemployment Insurance program.
+
+values:
+  2008-01-01: 1
+
+metadata:
+  unit: week
+  label: Oregon UI waiting weeks
+  period: year
+  reference:
+    - title: ORS 657.155(1)(d) and 657.165
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors657.html
+    - title: OED Glossary | Waiting week
+      href: https://unemployment.oregon.gov/wba

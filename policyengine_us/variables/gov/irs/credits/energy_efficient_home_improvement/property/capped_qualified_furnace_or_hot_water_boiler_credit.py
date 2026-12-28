@@ -8,7 +8,7 @@ class capped_qualified_furnace_or_hot_water_boiler_credit(Variable):
     label = "Capped qualified furnace or hot water boiler credit"
     documentation = "Capped qualified furnace or hot water boiler credit"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/25C#b_3_B"
+    reference = "https://uscode.house.gov/us/usc/t26/s25C/"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.credits.energy_efficient_home_improvement

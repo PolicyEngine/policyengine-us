@@ -11,7 +11,7 @@ class dc_tanf_work_requirement_exempt(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.tanf.work_requirement.work_exempted
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # (1) Eligible child who are not the head of an assistance unit can exempt
         eligible_child = person("dc_pap_eligible_child", period)
         # (2) Single parent works more than 30 hours per week (modeled in work requirements)
@@ -21,7 +21,12 @@ class dc_tanf_work_requirement_exempt(Variable):
         joint = filing_status == filing_status.possible_values.JOINT
         has_infant = person.spm_unit.any(age < p.infant_age_threshold)
         is_head = person("is_tax_unit_head", period)
-        single_parent_exempt = ~joint & has_infant & is_head
+        # A parent whose spouse gets SSI is the only parent in the TANF unit.
+        is_parent = person("is_tax_unit_head_or_spouse", period)
+        member = person("dc_tanf_is_assistance_unit_member", period)
+        spouse_outside_unit = person.tax_unit.any(is_parent & ~member)
+        only_parent = is_parent & member & spouse_outside_unit
+        single_parent_exempt = has_infant & ((~joint & is_head) | only_parent)
         # (5) Person older than 60 can exempt
         elderly = age > p.elderly_age_threshold
         # (6) Individuals who are enrolled in post-secondary educational institutions

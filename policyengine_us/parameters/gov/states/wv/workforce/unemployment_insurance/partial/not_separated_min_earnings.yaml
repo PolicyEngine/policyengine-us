@@ -1,0 +1,20 @@
+description: West Virginia requires a claimant who has not been separated from employment to earn at least this amount in a week to be partially unemployed under the Unemployment Insurance program.
+
+values:
+  # §21A-1A-27(2): an individual who has not been separated from employment
+  # is partially unemployed in a week when, due to lack of full-time work,
+  # wages payable are less than the weekly benefit amount plus $60, "Provided,
+  # That said individual must have earnings of at least $61". Dated from
+  # HB 4862 (1996), passed March 7, 1996 and in effect from passage, the
+  # earliest act read for this encoding ("sixty-one dollars").
+  1996-03-07: 61
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: West Virginia UI minimum weekly earnings for partial unemployment without separation
+  reference:
+    - title: W. Va. Code §21A-1A-27(2)
+      href: https://code.wvlegislature.gov/21A-1A-27/
+    - title: W. Va. Code §21A-1A-27(2), Enrolled Committee Substitute for HB 4862 (1996)
+      href: https://code.wvlegislature.gov/signed_bills/1996/1996-RS-HB4862-SUB%20ENR_signed.pdf#page=19

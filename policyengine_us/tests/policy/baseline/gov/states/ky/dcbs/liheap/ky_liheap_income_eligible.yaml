@@ -30,3 +30,30 @@
     # fact sheet states.
     # Twelve-person limit: 6_769 + 4 * 688 = 9_521 a month.
     ky_liheap_income_eligible: [true, false]
+# FY2027 (period 2027). The FY2027 state plan, Section 2.1, sets the heating
+# limit at 150% of the HHS poverty guidelines for all household sizes:
+# https://liheapch.acf.gov/docs/2027/state-plans/KY_Plan_2027.pdf#page=8
+# The model applies the 2026 guidelines (fpg_year_lag 1), the latest HHS
+# guidelines published before the FY2027 heating season (11/03/2026 to
+# 12/14/2026, plan Section 1.1, PDF page 4): 15_960 for one person and
+# 5_680 for each additional person.
+- name: Case 4, FY2027 one- and five-person households at the monthly heating limit.
+  period: 2027
+  input:
+    state_code: [KY, KY]
+    spm_unit_size: [1, 5]
+    # 1_995 and 4_835 a month.
+    ky_liheap_income: [23_940, 58_020]
+  output:
+    # One person: 15_960 * 1.5 / 12 = 1_995 a month.
+    # Five people: (15_960 + 4 * 5_680 = 38_680) * 1.5 / 12 = 4_835 a month.
+    ky_liheap_income_eligible: [true, true]
+- name: Case 5, FY2027 one cent a month above the heating limit is ineligible.
+  period: 2027
+  input:
+    state_code: [KY, KY]
+    spm_unit_size: [1, 5]
+    # 1_995.01 and 4_835.01 a month.
+    ky_liheap_income: [23_940.12, 58_020.12]
+  output:
+    ky_liheap_income_eligible: [false, false]

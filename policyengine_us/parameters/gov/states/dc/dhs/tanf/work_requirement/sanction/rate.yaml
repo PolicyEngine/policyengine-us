@@ -2,7 +2,9 @@ description: The District of Columbia sets this share as the work sanction reduc
 
 values:
   2017-10-01: 0.06
-  2026-10-01: 0.25
+  # The note on § 4-205.19f says that the amendments by section 5062 of D.C. Law 26-55
+  # "shall apply as of October 1, 2027".
+  2027-10-01: 0.25
 
 metadata:
   unit: /1
@@ -15,3 +17,7 @@ metadata:
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.18
     - title: DC Department of Human Services, Temporary Cash Assistance for Needy Families
       href: https://dhs.dc.gov/service/temporary-cash-assistance-needy-families-tanf
+    - title: District of Columbia TANF State Plan, October 2026, Work Requirements (6%)
+      href: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=23
+    - title: D.C. Law 26-55, section 5062 (25%)
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-55

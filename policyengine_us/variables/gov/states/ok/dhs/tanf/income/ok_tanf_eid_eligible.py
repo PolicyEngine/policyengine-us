@@ -4,6 +4,12 @@ from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_e
 )
 
 
+def _members_gross_earned_income(spm_unit, period):
+    person = spm_unit.members
+    member = person("ok_tanf_is_assistance_unit_member", period)
+    return spm_unit.sum(member * person("ok_tanf_gross_earned_income_person", period))
+
+
 def _months_with_earnings_history(spm_unit, period, parameters):
     simulation = spm_unit.simulation
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
@@ -41,20 +47,26 @@ def _passes_temporary_disregard_income_test(spm_unit, period, parameters, candid
         return candidate
 
     p = parameters(period).gov.states.ok.dhs.tanf.income.disregard
-    gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-    combined_income = (
-        add(spm_unit, period, ["tanf_gross_earned_income"]) + gross_unearned
+    # OAC 340:10-3-31.1(a)(2) caps the members' combined earned income.
+    earned_income_within_cap = _members_gross_earned_income(spm_unit, period) <= p.cap
+    # OAC 340:10-3-31.1(a)(3): no disregard while the ordinary exemptions leave
+    # the case eligible. This is ok_tanf_countable_income without the disregard.
+    person = spm_unit.members
+    member = person("ok_tanf_is_assistance_unit_member", period)
+    unearned_income = spm_unit.sum(member * person("tanf_gross_unearned_income", period))
+    earned_after_care = max_(
+        ordinary_countable_earned_income(spm_unit, period, parameters)
+        - spm_unit("ok_tanf_dependent_care_deduction", period),
+        0,
     )
     ordinary_countable = (
-        ordinary_countable_earned_income(spm_unit, period, parameters)
-        + gross_unearned
-        - spm_unit("ok_tanf_dependent_care_deduction", period)
+        earned_after_care
+        + unearned_income
+        + spm_unit("ok_tanf_income_from_outside_case", period)
     )
     payment_standard = spm_unit("ok_tanf_payment_standard", period)
     return (
-        candidate
-        & (combined_income <= p.cap)
-        & (ordinary_countable >= payment_standard)
+        candidate & earned_income_within_cap & (ordinary_countable >= payment_standard)
     )
 
 
@@ -69,6 +81,7 @@ class ok_tanf_eid_eligible(Variable):
     )
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-31.1",
         # PDF pages 63, 65
         "https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=65",
         "https://www.oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=15",
@@ -77,9 +90,8 @@ class ok_tanf_eid_eligible(Variable):
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
         p = parameters(period).gov.states.ok.dhs.tanf.income
-        return gross_earned <= p.disregard.cap
+        return _members_gross_earned_income(spm_unit, period) <= p.disregard.cap
 
     def formula_2020_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ok.dhs.tanf.income.disregard
@@ -87,8 +99,11 @@ class ok_tanf_eid_eligible(Variable):
         last_start = spm_unit.filled_array(-np.inf)
         for month in _months_with_earnings_history(spm_unit, period, parameters):
             prior = month.offset(-1)
-            newly_earning = (person("tanf_gross_earned_income", prior) <= 0) & (
-                person("ok_tanf_earned_income_after_work_expense_person", month) > 0
+            # OAC 340:10-3-31.1(a)(1) leaves out people outside the case.
+            newly_earning = (
+                person("ok_tanf_is_assistance_unit_member", month)
+                & (person("tanf_gross_earned_income", prior) <= 0)
+                & (person("ok_tanf_earned_income_after_work_expense_person", month) > 0)
             )
             offset = (
                 (month.start.year - period.start.year) * MONTHS_IN_YEAR
