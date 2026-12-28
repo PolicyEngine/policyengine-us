@@ -83,7 +83,7 @@
     co_ccap_countable_income: 2_500
     # 2026 FPG for 2 people: (15,960 + 5,680) / 12 = 1,803.33
     spm_unit_fpg: 1_803.33
-    # Denver entry limit: 1,803.33 * 2.35 = 4,237.83 > 2,500
+    # Denver entry limit: 1,762.50 × 2.25 = 3,965.63 > 2,500
     co_ccap_fpg_eligible: true
     # SMI: 138,760 * (0.52 + 0.16) / 12 = 7,863.07;
     # 85% limit = 6,683.61 > 2,500

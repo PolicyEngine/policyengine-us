@@ -69,7 +69,7 @@
         co_ccap_fpg: 1
     households:
       # Core gives this household a blank county_str. Douglas County's limit is
-      # 270% of poverty and Denver's, the fallback, is 225% from July 2024.
+      # 265% of poverty and Denver's, the fallback, is 225% from July 2024.
       household:
         members: [parent]
         state_code: CO
