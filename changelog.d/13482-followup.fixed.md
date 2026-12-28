@@ -1,0 +1,1 @@
+Minnesota child care assistance now estimates missing attendance days from the care schedule and excludes other filers from the activity test when the family identifies the caretakers. In 2026, this restores $7,020 for three full days a week in Becker County infant family care and $10,660 for weekly care with a retired grandparent who is not a caretaker.
