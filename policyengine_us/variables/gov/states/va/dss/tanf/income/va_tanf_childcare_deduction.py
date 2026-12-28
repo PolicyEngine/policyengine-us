@@ -57,11 +57,13 @@ class va_tanf_childcare_deduction(Variable):
         "https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-233/section-233.20",
     )
 
-    def formula(spm_unit, period, parameters):
+    # Virginia's age limits for a dependent child start in 2003. Before, this is
+    # zero.
+    def formula_2003_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.va.dss.tanf.income.deductions.dependent_care
         person = spm_unit.members
         year = period.this_year
-        age = person("age", year)
+        age = person("age_in_month", period)
         incapacitated_adult = person("is_adult", period) & person(
             "is_incapable_of_self_care", year
         )

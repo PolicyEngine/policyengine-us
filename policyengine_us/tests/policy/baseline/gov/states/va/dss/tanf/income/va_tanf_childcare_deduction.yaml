@@ -1439,3 +1439,38 @@
     # Floor($681 - ($900 - $223) * 0.8 + $295) = $434, and $439 from October.
     va_tanf_childcare_deduction: {2026-01: 295}
     va_tanf: {2026-01: 434, 2026: 5223}
+
+- name: No care deduction before Virginia's age limits for a child start in 2003
+  period: 2002-01
+  input:
+    people:
+      parent: {age: {2002: 30}}
+      child: {age: {2002: 5}, is_tax_unit_dependent: {2002: true}}
+    spm_units:
+      unit: {members: [parent, child], childcare_expenses: 175}
+    households:
+      home: {members: [parent, child], state_code: {2002: VA}}
+  output:
+    va_tanf_childcare_deduction: 0
+
+- name: Monthly ages keep the infant limit until the child turns two in December
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 40}
+      child:
+        age: 2
+        monthly_age: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1, 2026-09: 1, 2026-10: 1, 2026-11: 1, 2026-12: 2}
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses: 2400
+      older: {age: 8, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 0}
+    tax_units:
+      return: {members: [parent, child, older]}
+    spm_units:
+      unit: {members: [parent, child, older], childcare_expenses: 2400}
+    households:
+      home: {members: [parent, child, older], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # $200 a month under two and $175 from two. The manual also allows $200 in
+    # the month of the birthday, which would add $25 in December.
+    va_tanf_childcare_deduction: {2026-01: 200, 2026-11: 200, 2026-12: 175}
