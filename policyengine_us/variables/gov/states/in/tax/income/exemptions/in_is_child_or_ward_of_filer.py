@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_step_parent_index,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     tax_unit_parent_indices,
@@ -16,7 +19,7 @@ class in_is_child_or_ward_of_filer(Variable):
         "(including an adopted child or a foster child who lived with the "
         "filer all year) of the head or, on a joint return, the spouse, or a "
         "child for whom a filer is the legal guardian. Defaults to whether a "
-        "parent id names a head or spouse of the tax unit or the person is "
+        "named parent or their co-resident spouse is a filer, or the person is "
         "an adopted child of a filer, and to true when the person has no "
         "parent ids (the relationship is unknown). Set this to true for a "
         "full-year foster child or a ward whose parent ids name someone else."
@@ -36,5 +39,9 @@ class in_is_child_or_ward_of_filer(Variable):
         names_filer = np.where(first >= 0, filer[first], False) | np.where(
             second >= 0, filer[second], False
         )
+        # A named parent may file separately from the claiming stepparent.
+        step = medicaid_step_parent_index(person, period)
+        unit = person.tax_unit.reference_entity.members_entity_id
+        step_filer = (step >= 0) & filer[step] & (unit[step] == unit)
         adopted = person("in_is_adopted_child_of_filer", period)
-        return names_filer | adopted | ~has_parent_ids(person, period)
+        return names_filer | step_filer | adopted | ~has_parent_ids(person, period)

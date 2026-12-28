@@ -1,0 +1,10 @@
+description: Maryland disregards this share of self-employment income under the Temporary Cash Assistance program.
+values:
+  2022-11-01: 0.5
+metadata:
+  unit: /1
+  period: month
+  label: Maryland TCA self-employment disregard
+  reference:
+    - title: Maryland Temporary Cash Assistance Manual, Sections 902.5 and 902.6
+      href: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0902%20TCA%20Earned%20Income%20rev%2011.22.doc

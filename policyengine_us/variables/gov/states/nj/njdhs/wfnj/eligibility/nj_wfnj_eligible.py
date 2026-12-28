@@ -17,9 +17,17 @@ class nj_wfnj_eligible(Variable):
         resources_eligible = spm_unit("nj_wfnj_resources_eligible", period)
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
         has_eligible_member = spm_unit("nj_wfnj_eligible_unit_size", period) > 0
+        # N.J.A.C. 10:90-2.7(a)1: a part-time student of 18 who is left out isn't a child
+        # for whom the others can get the grant.
+        person = spm_unit.members
+        settled = person.spm_unit("nj_wfnj_family_settled", period)
+        left_out = person("nj_wfnj_part_time_student", period) & settled
+        meets = person("is_person_demographic_tanf_eligible", period)
+        only_left_out = spm_unit.any(left_out) & ~spm_unit.any(meets & ~left_out)
         return (
             income_eligible
             & resources_eligible
             & demographic_eligible
             & has_eligible_member
+            & ~only_left_out
         )

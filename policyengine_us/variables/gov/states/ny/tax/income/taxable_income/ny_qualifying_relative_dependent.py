@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
 )
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    meets_qualifying_relative_income_test,
+)
 
 
 class ny_qualifying_relative_dependent(Variable):
@@ -51,4 +54,6 @@ class ny_qualifying_relative_dependent(Variable):
             - person("dependent_taxable_social_security", period)
             + taxable_social_security
         )
-        return qualifying_relative & (gross_income < irs.income.exemption.amount)
+        return qualifying_relative & meets_qualifying_relative_income_test(
+            person, period, gross_income, irs.income.exemption.amount
+        )
