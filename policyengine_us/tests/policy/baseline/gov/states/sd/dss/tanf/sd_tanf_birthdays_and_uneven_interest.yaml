@@ -144,25 +144,12 @@
     spm_units:
       family:
         members: [parent, child, brother]
-        # Independent living continues when the older child leaves the unit.
-        sd_tanf_is_shared_living:
-          2026-01: false
-          2026-02: false
-          2026-03: false
-          2026-04: false
-          2026-05: false
-          2026-06: false
-          2026-07: false
-          2026-08: false
-          2026-09: false
-          2026-10: false
-          2026-11: false
-          2026-12: false
     households:
       home: {members: [parent, child, brother], state_code: SD}
   output:
-    # Three members through June, then two. 6 x ($631 + $601) = $7,392.
-    sd_tanf: {2026-06: 631, 2026-07: 601, 2026: 7_392}
+    # Three members through June. From July the 18-year-old at home isn't in the
+    # unit, so the other two are in shared living. 6 x ($631 + $414) = $6,270.
+    sd_tanf: {2026-06: 631, 2026-07: 414, 2026: 6_270}
 
 - name: Full-time secondary attendance alone qualifies at 18
   period: 2026
@@ -434,3 +421,31 @@
     # January counts $25, February through November $50 each, December $0.
     # $6,990 - $25 - 10 x $50 = $6,465.
     sd_tanf: {2026-01: 539, 2026-02: 514, 2026-12: 601, 2026: 6_465}
+
+- name: A secondary school entry keeps a pupil who turns 18 in November
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child:
+        age: 17
+        person_id: 11
+        parent_1_id: 10
+        is_in_secondary_school: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18
+          2026-12: 18
+    households: *home
+  output:
+    # A pupil of 18 is a dependent child until 19. 6 x ($564 + $601) = $6,990.
+    sd_tanf: {2026-10: 601, 2026-11: 601, 2026-12: 601, 2026: 6_990}
