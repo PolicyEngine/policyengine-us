@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class nc_tanf_countable_gross_unearned_income(Variable):
@@ -40,8 +43,13 @@ class nc_tanf_countable_gross_unearned_income(Variable):
         # dependent child. Support reported by an excluded parent or other
         # adult for an included child still counts.
         child_support = person("child_support_received", period)
+        # Without an adult, support reported by an identified minor parent
+        # is for the child. Keep the parent's own income excluded.
+        minor_parent = ~person.spm_unit.any(~is_child) & is_parent_of_child_in_spm_unit(
+            person, period, is_child
+        )
         countable_child_support = spm_unit.sum(
-            where(excluded & is_child, 0, child_support)
+            where(excluded & is_child & ~minor_parent, 0, child_support)
         )
         # .0408(e)(3) leaves out support that is routed through the state, so it
         # counts only for the months in which the unit isn't enrolled.
@@ -49,4 +57,16 @@ class nc_tanf_countable_gross_unearned_income(Variable):
         for month in period.get_subperiods(MONTH):
             enrolled_months = enrolled_months + spm_unit("is_tanf_enrolled", month)
         share = (MONTHS_IN_YEAR - enrolled_months) / MONTHS_IN_YEAR
+        # Limit the loss to the payment for unenrolled months. If support
+        # leaves less than the minimum payment, those months pay nothing.
+        need = spm_unit("nc_tanf_need_standard", period)
+        earned = spm_unit("nc_tanf_countable_earned_income", period)
+        remaining = max_(need - earned - countable_unearned, 0)
+        payment = (remaining - countable_child_support) * p.benefit.payment_percentage
+        minimum = p.eligibility.average_reduced_need_standard_threshold * MONTHS_IN_YEAR
+        countable_child_support = where(
+            (enrolled_months > 0) & (countable_child_support > 0) & (payment < minimum),
+            remaining,
+            countable_child_support,
+        )
         return countable_unearned + countable_child_support * share
