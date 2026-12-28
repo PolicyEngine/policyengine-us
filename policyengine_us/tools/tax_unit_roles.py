@@ -153,25 +153,37 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                 joint = "JOINT" in statuses
                 if joint and adult_count < min(2, len(members)):
                     married.update(members)
-                elif len(filers) == len(minors) == 1 and (
-                    joint
-                    or (
-                        not statuses
-                        and _is_true(
-                            _value_in_year(
-                                entries,
-                                "cohabitating_spouses",
-                                year,
-                                default_period,
-                                False,
-                                True,
+                elif (
+                    len(filers) == len(minors) == 1
+                    and pairs[filers[0]] is None
+                    # Ages 16 and 17 limit this guess. This is not a legal cutoff.
+                    and _to_age_number(inputs[minors[0]].get("age")) in (16, 17)
+                    and all(
+                        _is_true(inputs[other].get(_DEPENDENT))
+                        for other in members
+                        if other not in (filers[0], minors[0])
+                    )
+                    and (
+                        joint
+                        or (
+                            not statuses
+                            and year in years[_HEAD]
+                            and _HEAD not in inputs[filers[0]]
+                            and _is_true(
+                                _value_in_year(
+                                    entries,
+                                    "cohabitating_spouses",
+                                    year,
+                                    default_period,
+                                    False,
+                                    True,
+                                )
                             )
-                        )
-                        and not any(
-                            adults[other]
-                            and membership[other] != unit
-                            and homes[other] == homes[filers[0]]
-                            for other in people
+                            and not any(
+                                membership[other] != unit
+                                and homes[other] == homes[filers[0]]
+                                for other in people
+                            )
                         )
                     )
                 ):
