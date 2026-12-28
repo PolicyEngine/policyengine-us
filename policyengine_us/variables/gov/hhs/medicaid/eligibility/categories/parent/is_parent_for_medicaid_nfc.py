@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+)
 
 
 class is_parent_for_medicaid_nfc(Variable):
@@ -9,6 +13,7 @@ class is_parent_for_medicaid_nfc(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.110",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
+        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-R-37-82-701",
     )
 
     def formula(person, period, parameters):
@@ -17,4 +22,51 @@ class is_parent_for_medicaid_nfc(Variable):
         is_caretaker = person("is_medicaid_caretaker_of_dependent_child", period)
         requires_deprivation = p.requires_deprivation[state].astype(bool)
         is_single_parent = person("is_single_parent_household", period)
-        return is_caretaker & (~requires_deprivation | is_single_parent)
+        qualifies = is_caretaker & (~requires_deprivation | is_single_parent)
+        # Annual parameters use January 1, so Hawaii's November 10, 2016
+        # amendment first affects the 2017 calculation.
+        needs_enrollment = (state == "HI") & p.dependent_child.hi_requires_enrollment
+        needs_eligibility = state == "MT"
+        restricted = needs_enrollment | needs_eligibility
+        if not (qualifies & restricted).any():
+            return qualifies
+
+        # Both coverage variables evaluate the parent group for everyone.
+        # Hold this test fixed in a private branch. A child's own Medicaid
+        # result is unchanged: a dependent cannot be the caretaker filer, and
+        # a child who files qualifies as a child up to a higher income.
+        simulation = person.simulation
+        name = f"{simulation.branch_name}_medicaid_parent_child_{period}"
+        with temporary_override_branch(
+            simulation, name, period, {"is_parent_for_medicaid_nfc": qualifies}
+        ) as branch:
+            child_person = branch.populations["person"]
+            eligible = child_person("is_medicaid_eligible", period)
+            if needs_enrollment.any():
+                enrolled = child_person("medicaid_enrolled", period)
+                eligible = where(needs_enrollment, enrolled, eligible)
+
+        # The same child must meet both the relationship and coverage tests.
+        child = person("is_medicaid_dependent_child", period)
+        claims_child = person.tax_unit.any(child & eligible)
+        # The child can be on another return: 42 CFR 435.4 asks for a child
+        # the caretaker lives with and doesn't require them to claim the
+        # child. Parent ids name the child's parents, and a parent's spouse
+        # at home is a caretaker too (paragraph (2) of the definition).
+        age_limit = p.dependent_child.age_limit[state]
+        covered = eligible & (person("age", period) < age_limit)
+        is_parent = linked_child_count(person, period, covered) > 0
+        home = person.household.reference_entity.members_entity_id
+        couple = person.marital_unit
+        couple_at_home = (couple.nb_persons() == 2) & (
+            couple.min(home) == couple.max(home)
+        )
+        is_parents_spouse = couple_at_home & couple.any(is_parent)
+        # Without ids, a child on another return in the home may be the
+        # caretaker's or somebody else's, so the caretaker keeps the group.
+        unnamed = covered & ~has_parent_ids(person, period)
+        may_be_parent = person.household.sum(unnamed) > person.tax_unit.sum(unnamed)
+        has_qualifying_child = (
+            claims_child | is_parent | is_parents_spouse | may_be_parent
+        )
+        return qualifies & (~restricted | has_qualifying_child)
