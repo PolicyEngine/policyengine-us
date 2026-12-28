@@ -22,9 +22,8 @@ class in_eap(Variable):
     documentation = (
         "Verified for FY2026 and FY2027. FY2025 uses the PY2024-25 benefit "
         "matrix for the income points, electric payments and fuel points that "
-        "differ from FY2026. PY2021, PY2023 and PY2024 use their manuals' "
-        "points and electric payments. PY2022 and years before PY2021 retain "
-        "unverified estimates, as do the remaining backfilled values."
+        "differ from FY2026. PY2021 through PY2024 use their manuals' points "
+        "and electric payments. Years before PY2021 use unverified estimates."
     )
     defined_for = "in_eap_eligible"
     reference = (
@@ -83,7 +82,9 @@ class in_eap(Variable):
         # assessed separately share one award per utility (manuals, pp. 34,
         # 35, 37 and 37 for PY2021-24, PY2025 Section 3.2).
         separate = spm_unit("in_eap_separate_household", period)
-        shared_awards = p.eligibility.exclusions_apply and not p.eligibility.boarder_counted
+        shared_awards = (
+            p.eligibility.exclusions_apply and not p.eligibility.boarder_counted
+        )
         separate_awards = separate & (not shared_awards)
         eligible = spm_unit("in_eap_eligible", period)
         pays_heating = eligible & heating_burden
