@@ -162,6 +162,24 @@ def _deemed_income(person, period, tanf, gross_income):
     return where(_on_ssi(person, period), 0, max_(left, 0))
 
 
+def case_unearned_income(person, period, sources, couple=None):
+    """ARM 37.78.208(1) and manual 501-1 count support once for the children."""
+    income = add(person, period, sources.unearned)
+    if period.start < instant("2023-07-01"):
+        return income
+    received = person("child_support_received", period)
+    if not received.any():
+        return income
+    if couple is None:
+        couple = _relative_couple(person, period)
+    # Remove it before deeming or excluding either spouse. Share it among
+    # their claimed children so it stays in the case even if neither joins.
+    child = person("mt_tanf_eligible_child", period) & person.tax_unit.any(couple)
+    support = couple * received
+    share = person.spm_unit.sum(support) / max_(person.spm_unit.sum(child), 1)
+    return income - support + child * share
+
+
 def _amounts(person, period, parameters, outside, deemed):
     """What each person brings to a case without the adults who are outside.
 
@@ -174,7 +192,9 @@ def _amounts(person, period, parameters, outside, deemed):
         # The year in which mt_tanf_gross_earned_income_person starts this rule.
         no_earnings = outside | attends_school(person, period)
     earned = where(no_earnings, 0, add(person, period, income.sources.earned))
-    unearned = where(outside, deemed, add(person, period, income.sources.unearned))
+    unearned = where(
+        outside, deemed, case_unearned_income(person, period, income.sources)
+    )
     support = where(outside, 0, _support_paid(person, period))
     after_disregards = earned_after_disregards(earned, income.deductions)
     return earned, after_disregards, unearned, support
@@ -239,17 +259,10 @@ def _relatives_grants(person, period, parameters, relative):
     return joined, grant(0, 0)
 
 
-def _relatives(person, period, parameters):
-    """Couples whom the entries show to raise a child without a parent in the home.
-
-    Both of the child's parent ids must name people outside the home. Returns
-    the couples, who of them stays out of the case, and the income deemed from
-    the spouse of a relative who joins. The case is the one with the highest
-    grant, since a relative can also stay out.
-    """
-    nobody = person.filled_array(False)
+def _relative_couple(person, period):
+    """Couples raising a child whose two parent ids point outside the home."""
     if period.start < instant("2023-07-01"):
-        return nobody, nobody, person.filled_array(0)
+        return person.filled_array(False)
     child = person("mt_tanf_eligible_child", period)
     first, second = co_resident_parent_indices(person, period.this_year)
     away = child & ~_child_with_unnamed_parent(person, period)
@@ -260,7 +273,13 @@ def _relatives(person, period, parameters):
     # aren't both named can be the couple's.
     pregnant = filer & person("mt_tanf_demographic_eligible_person", period)
     other_child = filer & person.tax_unit.any(child & ~away)
-    relative = relative & (_couple_sum(person, pregnant | other_child) == 0)
+    return relative & (_couple_sum(person, pregnant | other_child) == 0)
+
+
+def _relatives(person, period, parameters):
+    """Choose the highest grant and deem income from the spouse who stays out."""
+    nobody = person.filled_array(False)
+    relative = _relative_couple(person, period)
     if not relative.any():
         return nobody, nobody, person.filled_array(0)
 
@@ -273,7 +292,9 @@ def _relatives(person, period, parameters):
     outside = relative & ~joins
     tanf = parameters(period).gov.states.mt.dhs.tanf
     sources = tanf.income.sources
-    gross = add(person, period, sources.earned) + add(person, period, sources.unearned)
+    gross = add(person, period, sources.earned) + case_unearned_income(
+        person, period, sources, relative
+    )
     with_relative = outside & (_couple_sum(person, joins) > 0)
     deemed = _deemed_income(person, period, tanf, gross)
     return relative, outside, where(with_relative, deemed, 0)
