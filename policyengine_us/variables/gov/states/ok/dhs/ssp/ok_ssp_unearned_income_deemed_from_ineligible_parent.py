@@ -59,11 +59,6 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
 
         def rounded_income(month, name, sources, excluded=()):
             supplied = monthly_input(person, month, name)
-            # Core stores a monthly entry for an annual SSI variable under
-            # the year starting that month. January shares the annual key.
-            input_period = month.start.period(YEAR)
-            if supplied is None and input_period != month.this_year:
-                supplied = monthly_input(person, input_period, name)
             if supplied is not None:
                 return supplied
             annual = annual_input(person, month, name)
