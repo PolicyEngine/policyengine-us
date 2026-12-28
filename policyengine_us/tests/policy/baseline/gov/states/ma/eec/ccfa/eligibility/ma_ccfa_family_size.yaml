@@ -7,7 +7,7 @@
     people:
       parent: {age: 35, own_children_in_household: 1, employment_income_before_lsr: 120_000}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0}
+      roommate: {age: 40}
       caregiver: {age: 35, tax_unit_role_input: HEAD, employment_income_before_lsr: 120_000}
       dependent: {age: 3, tax_unit_role_input: DEPENDENT}
       relative: {age: 65, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: true}
@@ -62,7 +62,7 @@
     people:
       parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0}
+      roommate: {age: 40}
       caregiver: {age: 35}
       dependent: {age: 3}
     tax_units:
@@ -96,7 +96,7 @@
     people:
       parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0}
+      roommate: {age: 40}
     tax_units:
       applicant: {members: [parent, child]}
       other: {members: [roommate]}
@@ -122,7 +122,7 @@
     people:
       parent: {age: 35, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 60_000}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0}
+      roommate: {age: 40}
     tax_units:
       applicant: {members: [parent, child]}
       other: {members: [roommate]}
@@ -224,7 +224,7 @@
     people:
       parent: {age: 35, own_children_in_household: 1, employment_income_before_lsr: 60_000, weekly_hours_worked_before_lsr: 40}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0, employment_income_before_lsr: 50_000}
+      roommate: {age: 40, employment_income_before_lsr: 50_000}
       caregiver: {age: 35, employment_income_before_lsr: 60_000, weekly_hours_worked_before_lsr: 40}
       dependent: {age: 3}
     tax_units:
@@ -251,7 +251,7 @@
     people:
       parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0}
+      roommate: {age: 40}
     tax_units:
       applicant: {members: [parent, child]}
       other: {members: [roommate]}
@@ -273,7 +273,7 @@
     people:
       parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0}
+      roommate: {age: 40}
       caregiver: {age: 35}
       dependent: {age: 3}
     tax_units:
@@ -337,7 +337,7 @@
       dependent: {age: 3}
       parent: {age: 35, own_children_in_household: 1}
       child: {age: 3}
-      roommate: {age: 40, own_children_in_household: 0}
+      roommate: {age: 40}
     tax_units:
       first: {members: [caregiver, dependent]}
       second: {members: [parent, child]}

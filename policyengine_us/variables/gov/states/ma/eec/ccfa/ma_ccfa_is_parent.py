@@ -1,15 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
     unlinked_parent,
 )
-
-# A modeling choice, not a rule: a filer at least this many years older or younger
-# than a child's known parent is taken for a grandparent or a grown child of that
-# parent, not for the child's other parent.
-OTHER_PARENT_AGE_GAP = 15
 
 # These carry over to later years. An is_parent entry holds for its own year only,
 # because that variable has a formula.
@@ -43,13 +37,15 @@ def own_entry(person, name, year, day):
         starts.append({(p.start, p.size if p.unit == YEAR else 1) for p in given})
     first = 0 if name in CARRIED_OVER else year.start.year
     last = year.start.year
+    holder = simulation.get_holder(name)
+    # The model records each array that is set after the calculation was built. Such
+    # an array answers for everybody, also if it repeats the entries.
+    set_later = {when for _, when in getattr(holder, "_ltss_set_inputs", None) or ()}
     # Somebody's person_id is the same in every year, so one for a later year counts
     # for a person who has no earlier one.
     inputs = [
         entry
-        for entry in simulation.get_holder(name).get_input_periods(
-            simulation.branch_name
-        )
+        for entry in holder.get_input_periods(simulation.branch_name)
         if first <= entry.start.year
         and (entry.start.year <= last or name == "person_id")
     ]
@@ -75,11 +71,10 @@ def own_entry(person, name, year, day):
     for entry in inputs:
         stored, key = person(name, entry), (entry.start, entry.size)
         own = person.filled_array(True)
-        if starts:
+        if starts and entry not in set_later:
             own = np.resize([key in dates for dates in starts], person.count)
-            # Core stores 0 for people without an entry. So another value shows an
-            # array that was set for everybody after the calculation was built. Each
-            # home has to show it by itself, or another home would change its result.
+            # Core stores 0 for people without an entry. So another value comes from
+            # the situation's axes, which answer for everybody in that home.
             own = own | person.household.any(~own & (stored != 0))
         value = where(own, stored, value)
         entered = entered | own
@@ -120,13 +115,13 @@ class OwnEntries:
 
     def __init__(self, person, year, day):
         self.person = person
-        self.values, self.entered = {}, {}
+        self.values, entered = {}, {}
         for name in (*CARRIED_OVER, "is_parent"):
-            self.values[name], self.entered[name] = own_entry(person, name, year, day)
+            self.values[name], entered[name] = own_entry(person, name, year, day)
         # Without an entry, the model numbers the rows, and a row number can be
         # somebody's entered ID. Beside somebody with an ID, a person without one has
         # none here. If nobody in the home has one, the place in the home is the ID.
-        numbered = self.entered["person_id"]
+        numbered = entered["person_id"]
         self.values["person_id"] = select(
             [numbered, person.household.any(numbered)],
             [self.values["person_id"], 0],
@@ -135,7 +130,7 @@ class OwnEntries:
         # Without an entry, the model works parent status out from the entries as Core
         # reads them. Here it follows the person's own child count.
         self.values["is_parent"] = where(
-            self.entered["is_parent"],
+            entered["is_parent"],
             self.values["is_parent"],
             self.values["own_children_in_household"] > 0,
         )
@@ -149,66 +144,6 @@ class OwnEntries:
 
     def __getattr__(self, name):
         return getattr(self.person, name)
-
-
-def says_not_a_parent(person, year):
-    """Whether a person's own child count or parent status rules them out.
-
-    The website enters a count of 0 for everybody who leaves it blank. So a 0 is an
-    answer only if somebody in the home has a positive count or no entry at all.
-    """
-    count = person("own_children_in_household", year)
-    entered = person.entered["own_children_in_household"]
-    answered = person.household.any((count > 0) | ~entered)
-    denied = person.entered["is_parent"] & ~person("is_parent", year)
-    return (entered & answered) | denied
-
-
-def is_relative_by_ids(person, year, others):
-    """Whether parent ids make a person a child, parent or sibling of ``others``."""
-    ids = (person("parent_1_id", year), person("parent_2_id", year))
-    relative = person.filled_array(False)
-    if not any(np.any(parent_id != 0) for parent_id in ids):
-        return relative
-    person_id = person("person_id", year)
-    own_index = np.arange(person.count)
-    for member in group_member_indices(person.spm_unit):
-        other = (member >= 0) & (member != own_index) & others[member]
-        for own in ids:
-            named = [person_id[member], *(theirs[member] for theirs in ids)]
-            shared = np.any([own == value for value in named], axis=0)
-            relative |= other & (own != 0) & shared
-        for theirs in ids:
-            relative |= other & (theirs[member] != 0) & (theirs[member] == person_id)
-    return relative
-
-
-def may_be_other_parent(person, year, child, identified):
-    """Whether a filer may be the other parent of a child with one known parent.
-
-    An id of 0 means that this parent isn't known. An id that names nobody in the
-    home means that the other parent lives elsewhere.
-    """
-    unit = person.spm_unit
-    open_child = child
-    both_known = True
-    for name, row in zip(
-        ("parent_1_id", "parent_2_id"), co_resident_parent_indices(person, year)
-    ):
-        named = person(name, year) != 0
-        open_child = open_child & ~(named & (row < 0))
-        both_known = both_known & named
-    one_known = unit.sum(identified) == 1
-    age = person("age", year)
-    known_age = unit.sum(where(identified, age, 0))
-    return (
-        one_known
-        & ~identified
-        & unit.any(open_child & ~both_known)
-        & (np.abs(age - known_age) < OTHER_PARENT_AGE_GAP)
-        & ~says_not_a_parent(person, year)
-        & ~is_relative_by_ids(person, year, child | identified)
-    )
 
 
 def counted_parents(person, year, day):
@@ -234,12 +169,7 @@ def counted_parents(person, year, day):
     )
     spouse = couple & ~dependent & marital_unit.any(caregiver & ~dependent)
     identified = caregiver | spouse
-    # Somebody with a spouse of their own here isn't the known parent's partner.
-    files_alone = filer & ~couple & (person.tax_unit.sum(filer) == 1)
-    possible = files_alone & may_be_other_parent(person, year, child, identified)
-    # A child has at most one other parent, and no entry says which of several.
-    other = possible & (person.spm_unit.sum(possible) == 1)
-    return where(person.spm_unit.any(parent), identified | other, filer)
+    return where(person.spm_unit.any(parent), identified, filer)
 
 
 def child_count_changes(person, year):
@@ -267,16 +197,11 @@ class ma_ccfa_is_parent(Variable):
         "606 CMR 10.02 and 10.04. Count parents of dependent children, "
         "their spouses and tax filers claiming a child. Without parent IDs, "
         "child counts or reported parent status, every nondependent head "
-        "or spouse counts, including another adult filing alone. With one "
-        "known parent, another adult filing alone still counts if they alone "
-        "may be the other parent: they have no child count, the child has no "
-        "second parent ID, and they are less than 15 years older or younger "
-        "than the known parent. A second parent with a larger age difference "
-        "needs an entry of their own, such as a child count. If several adults "
-        "may be the other parent, none of them counts. For a roommate or "
-        "a partner who isn't a parent, enter own_children_in_household as 0, "
-        "and enter the parent's own count too: if everybody in the home has 0, "
-        "the model reads each 0 as a blank. "
+        "or spouse counts, including another adult filing alone. Enter "
+        "own_children_in_household for each parent at home, or the child's "
+        "parent IDs. Beside a known parent, an unmarried adult who files alone "
+        "doesn't count without such an entry, even if they are the child's second "
+        "parent. "
         "A grandparent known only by a child count still counts as a parent. "
         "A child count or parent ID holds for later years until the same person "
         "has a newer one. A child count for a later month of the year counts from "
