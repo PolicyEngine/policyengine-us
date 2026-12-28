@@ -5,6 +5,37 @@ from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf import (
 )
 
 
+def family_receives_tanf(spm_unit, period):
+    """WIC and Head Start count a family certified for aid below the minimum."""
+    paid_or_withheld = spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
+    if period.unit == YEAR:
+        return paid_or_withheld | any_month(
+            spm_unit, period, ["ks_tanf_payment_withheld"]
+        )
+    return paid_or_withheld | spm_unit("ks_tanf_payment_withheld", period)
+
+
+class ks_tanf_withheld_snap_eligible(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Kansas SNAP household covered by withheld TANF or SSI"
+    definition_period = MONTH
+    defined_for = StateCode.KS
+    reference = (
+        "https://content.dcf.ks.gov/ees/keesm/current/keesm2510.htm#2510",
+        "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(i)",
+    )
+
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        covered = (
+            person("ks_tanf_is_monthly_assistance_unit_member", period)
+            | (person("ssi", period) > 0)
+            | person("receives_ssi", period)
+        )
+        return spm_unit("ks_tanf_payment_withheld", period) & spm_unit.all(covered)
+
+
 class ks_tanf_payment_withheld(Variable):
     value_type = bool
     entity = SPMUnit

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_payment_withheld import (
+    family_receives_tanf,
+)
 
 # Public assistance that makes a family categorically eligible for Head
 # Start: benefit amounts, and reported receipt for families the model gives
@@ -38,7 +41,7 @@ class is_head_start_categorically_eligible(Variable):
         # A family can be eligible for New Hampshire FANF with a zero cash grant.
         family_eligible = (
             (add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0)
-            | person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
+            | family_receives_tanf(person.spm_unit, period)
             | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
         )
         # A yearly read of a monthly flag would only check December.
@@ -46,9 +49,5 @@ class is_head_start_categorically_eligible(Variable):
             family_eligible = family_eligible | head_start_fanf_eligible(
                 person, month, parameters
             )
-        # A Kansas family stays on TANF when its payment is withheld.
-        family_eligible = family_eligible | any_month(
-            person.spm_unit, period, ["ks_tanf_payment_withheld"]
-        )
 
         return family_eligible | person_eligible
