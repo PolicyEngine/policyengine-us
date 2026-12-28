@@ -1,4 +1,10 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+
+entry_or_calculated = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.ccdf.rates._child_entries"
+).entry_or_calculated
 
 
 class INCCDFAgeGroup(Enum):
@@ -29,44 +35,48 @@ class in_ccdf_age_group(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states["in"].fssa.ccdf.age_group
-        age_months = person("age", period.this_year) * MONTHS_IN_YEAR
-        school_status = person("in_ccdf_school_status", period)
-        statuses = school_status.possible_values
-        month = period.start.month
-        # A child of five in all-day kindergarten is a school-age child.
-        in_school_at_five = (age_months >= p.school_entry_min_months) & (
-            school_status == statuses.IN_SCHOOL
+        return INCCDFAgeGroup.encode(calculated_age_group(person, period, parameters))
+
+
+def calculated_age_group(person, period, parameters):
+    p = parameters(period).gov.states["in"].fssa.ccdf.age_group
+    age_months = person("age_in_month", period) * MONTHS_IN_YEAR
+    school_status = person("in_ccdf_school_status", period)
+    statuses = school_status.possible_values
+    month = period.start.month
+    # A child in all-day kindergarten is a school-age child, one who started
+    # early included.
+    three_to_five = (age_months < p.preschool_max_months) & (
+        school_status != statuses.IN_SCHOOL
+    )
+    kindergarten = (age_months >= p.preschool_max_months) & (
+        age_months < p.kindergarten_max_months
+    )
+    if p.kindergarten_ends_at_school_start:
+        # From October 4, 2026, only a child who hasn't started school, and
+        # only until August. Without an entry, a child of six is in school.
+        kindergarten = (
+            kindergarten
+            & (school_status == statuses.NOT_STARTED)
+            & (month < p.school_start_month)
         )
-        three_to_five = (age_months < p.preschool_max_months) & ~in_school_at_five
-        kindergarten = (age_months >= p.preschool_max_months) & (
-            age_months < p.kindergarten_max_months
-        )
-        if p.kindergarten_ends_at_school_start:
-            # From October 4, 2026, only a child who hasn't started school, and
-            # only until August. Without an entry, a child of six is in school.
-            kindergarten = (
-                kindergarten
-                & (school_status == statuses.NOT_STARTED)
-                & (month < p.school_start_month)
-            )
-        on_break = p.school_break.start_month <= month <= p.school_break.end_month
-        return select(
-            [
-                age_months < p.infant_max_months,
-                age_months < p.toddler_max_months,
-                three_to_five,
-                kindergarten,
-            ],
-            [
-                INCCDFAgeGroup.INFANT,
-                INCCDFAgeGroup.TODDLER,
-                INCCDFAgeGroup.THREE_TO_FIVE,
-                INCCDFAgeGroup.KINDERGARTEN,
-            ],
-            default=(
-                INCCDFAgeGroup.SCHOOL_AGE_OTHER
-                if on_break
-                else INCCDFAgeGroup.SCHOOL_AGE_BEFORE_AFTER
-            ),
-        )
+    on_break = p.school_break.start_month <= month <= p.school_break.end_month
+    return np.select(
+        [
+            age_months < p.infant_max_months,
+            age_months < p.toddler_max_months,
+            three_to_five,
+            kindergarten,
+        ],
+        ["INFANT", "TODDLER", "THREE_TO_FIVE", "KINDERGARTEN"],
+        default="SCHOOL_AGE_OTHER" if on_break else "SCHOOL_AGE_BEFORE_AFTER",
+    )
+
+
+def child_age_group(person, period, parameters):
+    return entry_or_calculated(
+        person,
+        "in_ccdf_age_group",
+        period,
+        lambda: calculated_age_group(person, period, parameters),
+    )

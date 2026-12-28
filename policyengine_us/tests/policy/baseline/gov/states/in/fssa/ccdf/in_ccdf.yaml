@@ -701,3 +701,33 @@
   output:
     # The month takes the rules in force on October 1: 416 * 52 / 12 - 100.
     in_ccdf: 1_702.67
+
+- name: Ages entered for the month decide which child's voucher bears the copay.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_toddler:
+        age: {2026: 2}
+        monthly_age: 2.8
+        in_ccdf_eligible_child: true
+      younger_part_time:
+        age: {2026: 2}
+        monthly_age: 2
+        in_ccdf_eligible_child: true
+        in_ccdf_has_part_time_voucher: true
+    spm_units:
+      family:
+        members: [older_toddler, younger_part_time]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 130
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 60_000}
+    households:
+      household:
+        members: [older_toddler, younger_part_time]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Urban toddler 332 * 52 / 12 = 1,438.67. The younger child bears the copay:
+    # (1,438.67 - 130) / 2 + 1,438.67 = 2,093.
+    in_ccdf: 2_093

@@ -730,6 +730,10 @@
         age: {2025: 0.5}
         in_ccdf_eligible_child: true
         in_ccdf_provider_type: LICENSED_CENTER
+      marion_string:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
     households:
       household1:
         members: [marion_fips]
@@ -747,9 +751,115 @@
       household4:
         members: [no_county]
         state_code: {2025: IN}
+      household5:
+        members: [marion_string]
+        state_code: {2025: IN}
+        county_str: {2025: MARION_COUNTY_IN}
   output:
     # marion_fips: urban, 411 * 52 / 12
     # adams_string: mixed, 387 * 52 / 12
     # benton_fips_unknown_string: rural, 369 * 52 / 12
     # no_county: mixed, 387 * 52 / 12
-    in_ccdf_max_rate_per_child: [1_781.00, 1_677.00, 1_599.00, 1_677.00]
+    # marion_string: urban, 411 * 52 / 12
+    in_ccdf_max_rate_per_child: [1_781.00, 1_677.00, 1_599.00, 1_677.00, 1_781.00]
+
+- name: One child's age group leaves the siblings' own groups alone.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      half_day_kindergarten:
+        age: {2026: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: KINDERGARTEN
+      age_eight:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      age_two:
+        age: {2026: 2}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      entered_infant:
+        age: {2026: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: INFANT
+    households:
+      household:
+        members: [half_day_kindergarten, age_eight, age_two, entered_infant]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Urban: kindergarten 172, before and after school 54, toddler 332, infant 411.
+    in_ccdf_max_rate_per_child: [745.33, 234.00, 1_438.67, 1_781.00]
+
+- name: One child's age group leaves a sibling's county sheet alone.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      half_day_kindergarten:
+        age: {2025: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: KINDERGARTEN
+      age_eight:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [half_day_kindergarten, age_eight]
+        state_code: {2025: IN}
+        county: {2025: MARION_COUNTY_IN}
+  output:
+    # Marion's sheet: kindergarten 220, before and after school 110.
+    in_ccdf_max_rate_per_child: [953.33, 476.67]
+
+- name: A mixed county group entered for one child leaves a sibling's urban group alone.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mixed_provider:
+        age: {2026: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_rate_region: MIXED
+      marion_provider:
+        age: {2026: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [mixed_provider, marion_provider]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Mixed 387 and urban 411.
+    in_ccdf_max_rate_per_child: [1_677.00, 1_781.00]
+
+- name: A child of four who started kindergarten early is school-age.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      early_start:
+        age: {2026: 4.9}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_school_status: IN_SCHOOL
+      no_entry:
+        age: {2026: 4.9}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [early_start, no_entry]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Urban: before and after school 54, ages three to five 203.
+    in_ccdf_max_rate_per_child: [234.00, 879.67]

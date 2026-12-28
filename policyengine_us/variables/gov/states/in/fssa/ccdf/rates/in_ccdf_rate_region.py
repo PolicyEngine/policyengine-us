@@ -1,7 +1,13 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.geographic.county.county_str import (
     entered_county_str,
 )
+
+entry_or_calculated = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.ccdf.rates._child_entries"
+).entry_or_calculated
 
 
 class INCCDFRateRegion(Enum):
@@ -41,32 +47,9 @@ def household_region(person, period, parameters):
 
 
 def provider_region(person, period, parameters):
-    name = "in_ccdf_rate_region"
-    region = person(name, period)
-    simulation = person.simulation
-    if not has_input_for_period(simulation, name, period):
-        return region
-
-    # Core fills omitted siblings with MIXED when one child has an override.
-    # Only individual records distinguish that default from an explicit MIXED.
-    situation = getattr(simulation, "situation_input", None) or getattr(
-        simulation, "_ltss_builder_input", None
-    )
-    people = (situation or {}).get("people")
-    if not people or person.count % len(people):
-        return region
-
-    supplied = []
-    for record in people.values():
-        value = (record or {}).get(name)
-        if isinstance(value, dict):
-            year = period.start.year
-            value = value.get(str(period), value.get(str(year), value.get(year)))
-        supplied.append(value is not None)
-    if not any(supplied) or all(supplied):
-        return region
-    return np.where(
-        np.tile(supplied, person.count // len(people)),
-        region.decode_to_str(),
-        household_region(person, period, parameters),
+    return entry_or_calculated(
+        person,
+        "in_ccdf_rate_region",
+        period,
+        lambda: household_region(person, period, parameters),
     )

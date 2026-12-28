@@ -34,7 +34,7 @@ class in_ccdf(Variable):
             1 - p.part_time_voucher_share
         )
         youngest_first = person.get_rank(
-            spm_unit, person("age", period.this_year), condition=rate > 0
+            spm_unit, person("age_in_month", period), condition=rate > 0
         )
         copay_left = monthly_copay
         part_time_reduction = 0

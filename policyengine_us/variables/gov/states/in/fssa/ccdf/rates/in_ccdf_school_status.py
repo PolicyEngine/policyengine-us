@@ -16,8 +16,8 @@ class in_ccdf_school_status(Variable):
     defined_for = StateCode.IN
     label = "Indiana CCDF child's school status"
     documentation = (
-        "Decides the reimbursement rate at ages five and six. Unless it is "
-        "entered, a child of five has the rate for ages three to five. A child "
+        "Decides the reimbursement rate from age three through six. Unless it is "
+        "entered, a child under six has the rate for ages three to five. A child "
         "of six has the kindergarten rate through October 2026 and counts as in "
         "school after that."
     )

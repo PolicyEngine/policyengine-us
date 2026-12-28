@@ -9,6 +9,9 @@ from policyengine_us.variables.household.demographic.geographic.county.county_st
 provider_region = import_module(
     "policyengine_us.variables.gov.states.in.fssa.ccdf.rates.in_ccdf_rate_region"
 ).provider_region
+child_age_group = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.ccdf.rates.in_ccdf_age_group"
+).child_age_group
 
 
 class in_ccdf_max_rate_per_child(Variable):
@@ -38,7 +41,7 @@ class in_ccdf_max_rate_per_child(Variable):
         in_indiana = county_has_state_suffix(county, "IN")
         county = np.where(in_indiana, county, "MARION_COUNTY_IN")
         rate_category = person("in_ccdf_county_rate_category", period)
-        age_group = person("in_ccdf_age_group", period)
+        age_group = child_age_group(person, period, parameters)
         weekly_rate = p.full_time[county][rate_category][age_group]
         return monthly_reimbursement(
             person, period, weekly_rate, p.special_needs_multiplier
@@ -49,7 +52,7 @@ class in_ccdf_max_rate_per_child(Variable):
         region = provider_region(person, period, parameters)
         provider_type = person("in_ccdf_provider_type", period)
         ptq_level = person("in_ccdf_ptq_level", period)
-        age_group = person("in_ccdf_age_group", period)
+        age_group = child_age_group(person, period, parameters)
         weekly_rate = p.full_time_by_region[region][provider_type][ptq_level][age_group]
         return monthly_reimbursement(
             person, period, weekly_rate, p.special_needs_multiplier

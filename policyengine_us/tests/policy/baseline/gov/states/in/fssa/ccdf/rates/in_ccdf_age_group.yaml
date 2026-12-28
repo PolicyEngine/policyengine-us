@@ -504,7 +504,7 @@
   output:
     in_ccdf_age_group: [THREE_TO_FIVE, SCHOOL_AGE_OTHER]
 
-- name: School status changes nothing before age five or from age seven.
+- name: School status counts for an early start at four, but not before age three or from age seven.
   period: 2027-03
   input:
     people:
@@ -534,7 +534,7 @@
         members: [age_seven]
         state_code: {2027: IN}
   output:
-    in_ccdf_age_group: [INFANT, TODDLER, THREE_TO_FIVE, SCHOOL_AGE_BEFORE_AFTER]
+    in_ccdf_age_group: [INFANT, TODDLER, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
 
 # A website may store the default for every child. UNKNOWN must read as no entry.
 - name: The default school status stored for every child in July 2026.
@@ -600,3 +600,22 @@
         state_code: {2027: IN}
   output:
     in_ccdf_age_group: [TODDLER, THREE_TO_FIVE, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
+
+- name: Ages entered for the month decide the group.
+  period: 2026-03
+  input:
+    people:
+      turned_one:
+        age: {2026: 0}
+        monthly_age: 1
+      turned_three:
+        age: {2026: 2}
+        monthly_age: 3
+      year_only:
+        age: {2026: 4}
+    households:
+      household:
+        members: [turned_one, turned_three, year_only]
+        state_code: {2026: IN}
+  output:
+    in_ccdf_age_group: [TODDLER, THREE_TO_FIVE, THREE_TO_FIVE]
