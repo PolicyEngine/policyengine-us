@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     MIN_YEARS_OLDER,
+    entered_for,
     hours_from_profit,
     known_couple,
     may_be_parent,
@@ -23,31 +24,6 @@ LEAVING_AGE = 16
 ADULT_AGE = 18
 
 
-def entered_for(person, name, year):
-    """Who has an entry of their own for a yearly variable.
-
-    An entry for one person fills in the rows of everybody else. The situation still
-    shows who has one. Data without such rows doesn't, so there an entry counts for
-    everybody.
-    """
-    sim = person.simulation
-    if not has_input_for_period(sim, name, year):
-        return person.filled_array(False)
-    situation = getattr(sim, "situation_input", None) or getattr(
-        sim, "_ltss_builder_input", None
-    )
-    people = (situation or {}).get("people", {})
-    if not people:
-        return person.filled_array(True)
-    entered = []
-    for row in people.values():
-        value = row.get(name)
-        if isinstance(value, dict):
-            value = value.get(str(year), value.get(year.start.year))
-        entered.append(value is not None)
-    return np.resize(entered, person.count)
-
-
 def no_own_children(person, year):
     """An entered zero can identify a stepparent even when a child names them."""
     name = "own_children_in_household"
@@ -66,7 +42,7 @@ class nj_wfnj_family_settled(Variable):
     the pupils' exemption, support paid, the income of a parent on SSI and the
     exemption of a veteran's child apply only where this is true.
 
-    The entries have to show three things:
+    The entries have to show four things:
 
     - Who the family is. The SPM unit is one or two parents and their children.
       The children's parent ids name them, or own_children_in_household of a
@@ -95,8 +71,11 @@ class nj_wfnj_family_settled(Variable):
       entry, in other families too. So it shows a school leaver only if false is
       entered for the child who earns, that child is at least 16, and nobody else in
       the unit is in school by it, under 6, or 16 or 17.
-      A student of 18 is a child only in full-time school. So the family keeps its
-      previous grant if false is entered for the student on is_full_time_student.
+    - Whether a student of 18 goes to school full-time. If false is entered for them on
+      is_full_time_student, they aren't a child (nj_wfnj_part_time_student). They are
+      left out of the unit if ids or a parent's count show whose children everybody
+      is, or if the pay of another pupil is exempt. Otherwise the family keeps its
+      previous grant.
 
     Positive pay entered for even one month counts for the whole calendar year
     when checking school and the hours of a family that pays support. If either
@@ -259,19 +238,18 @@ class nj_wfnj_family_settled(Variable):
             & ~left_school
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
-        # A student of 18 is a child only in full-time school.
-        limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        part_time_student = (
-            child
-            & (person("age_in_month", period) >= limits.non_student)
-            & entered_for(person, "is_full_time_student", year)
-            & ~person("is_full_time_student", year)
-        )
+        # A student of 18 is a child only in full-time school. Leaving them out can lower
+        # the grant, so the entries have to show the parents. A pupil with pay loses more
+        # without the exemption than the family does without the student.
+        part_time_student = person("nj_wfnj_part_time_student", period)
+        pupil_earns = spm_unit.any(earns & exempt)
+        left_out = part_time_student & spm_unit.project(may_lower | pupil_earns)
         # A stepparent can be the only adult named by the child.
         lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
             child & other_parent
         )
         parent_unclear = parent_unclear | lone_stepparent
         settled = (may_lower | may_raise) & ~parent_unclear
-        unclear = hours_unknown | school_unknown | part_time_student
+        # The pay of somebody outside the unit doesn't matter.
+        unclear = where(part_time_student, ~left_out, hours_unknown | school_unknown)
         return settled & ~spm_unit.any(unclear)

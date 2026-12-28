@@ -11,9 +11,9 @@ class nj_wfnj_dependent_child(Variable):
     reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=48"
     documentation = """
     Under 18, or under 19 in secondary school. At 18, the rule asks for full-time
-    school. nj_wfnj_family_settled is false where an entry shows that a student of 18
-    goes part-time. The rule also covers people under 21 in a special education
-    program, which the model leaves out.
+    school. nj_wfnj_part_time_student shows who goes part-time by the entries. The rule
+    also covers people under 21 in a special education program, which the model
+    leaves out.
     """
 
     def formula(person, period, parameters):
