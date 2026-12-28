@@ -2,8 +2,9 @@ from policyengine_us.model_api import *
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     household_member_indices,
-    unlinked_parent,
+    possible_parent,
 )
 
 
@@ -33,7 +34,7 @@ class nc_scca_child_caretaker_need_eligible(Variable):
         linked_claimant = np.any(
             linked & (tax_id[links] == tax_id) & filer[links], axis=0
         )
-        missing_parent = unlinked_parent(person, year)
+        missing_parent = possible_parent(person, year)
         responsible = person("nc_scca_is_responsible_adult", period)
         tax_unit_has_child = person.tax_unit.any(eligible_child)
         incarcerated = person("is_incarcerated", period)
@@ -53,10 +54,9 @@ class nc_scca_child_caretaker_need_eligible(Variable):
             person("nc_scca_adult_incapacity", period)
             | person("is_incapable_of_self_care", year)
             | (disability_benefits > 0)
-            | (person("ssi", period) > 0)
             | person("receives_ssi", period)
         )
-        has_need = (
+        entered_need = (
             person("nc_scca_employment_eligible", period)
             | person("nc_scca_education_eligible", period)
             | incapacity
@@ -64,11 +64,25 @@ class nc_scca_child_caretaker_need_eligible(Variable):
             | person("nc_scca_in_seasonal_work_break", period)
             | ((days >= 0) & (days < limit))
         )
+        # SSI that the model works out can rest on age alone.
+        has_need = entered_need | (person("ssi", period) > 0)
 
         active_link = linked & ~incarcerated[links]
         has_caretaker = active_link.any(axis=0)
         lacks_need = (active_link & ~has_need[links]).any(axis=0)
         own_index = np.arange(person.count)
+        # Without a parent id or an entered caretaker, the entries can't tell
+        # whether a claiming grandparent raises the child or an adult whom the
+        # grandparent claims too. That adult's need counts if they can be the
+        # parent: grown when the child was born, or entered with an own child.
+        unnamed = ~has_parent_ids(person, year) & ~person.household.any(responsible)
+        age = person("age", year)
+        claimed_adult_has_need = np.zeros(person.count, dtype=bool)
+        # A child whom nobody at home claims may be with any adult there. A couple
+        # needs a reason each, as for a child they claim.
+        idle_filer = filer & ~has_need & ~incarcerated
+        relative = entered_need & ~person.tax_unit.any(idle_filer)
+        relative_has_need = np.zeros(person.count, dtype=bool)
         for member in household_member_indices(person):
             co_resident = (member >= 0) & (member != own_index)
             same_tax_unit = tax_id[member] == tax_id
@@ -89,4 +103,14 @@ class nc_scca_child_caretaker_need_eligible(Variable):
             caretaker = co_resident & (claiming | custodian) & ~incarcerated[member]
             has_caretaker |= caretaker
             lacks_need |= caretaker & ~has_need[member]
-        return eligible_child & has_caretaker & ~lacks_need
+            adult = co_resident & (age[member] >= 18) & ~incarcerated[member]
+            relative_has_need |= adult & relative[member]
+            can_be_parent = (age[member] - age >= 18) | missing_parent[member]
+            claimed_adult = adult & same_tax_unit & ~filer[member] & can_be_parent
+            claimed_adult_has_need |= claimed_adult & has_need[member]
+        need_met = where(
+            has_caretaker,
+            ~lacks_need | (unnamed & claimed_adult_has_need),
+            relative_has_need,
+        )
+        return eligible_child & need_met

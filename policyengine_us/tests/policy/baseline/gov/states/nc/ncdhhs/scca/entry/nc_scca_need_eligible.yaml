@@ -1405,3 +1405,233 @@
   output:
     nc_scca_need_eligible: [true, false, false]
     nc_scca: [1_000, 0, 0]
+
+- name: A working parent whom an idle grandparent claims keeps care without parent ids
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55}
+      parent: {age: 22, employment_income: 20_000, is_tax_unit_dependent: true}
+      child: {age: 2}
+    spm_units:
+      family: {members: [grandparent, parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [grandparent, parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # min($1,000, $1,343) - ($20,000 / 12 x 10%, rounded to $167) = $833.
+    nc_scca: 833
+
+- name: A grown child's job doesn't stand in for an idle parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42}
+      son: {age: 19, employment_income: 8_000, is_tax_unit_dependent: true}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, son, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, son, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # The son was 11 when the 8-year-old was born.
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: A claimed adult can be the parent of a child born when they were 18, not 17
+  period: 2026-01
+  input:
+    people:
+      filer1: {age: 55}
+      adult1: {age: 20, employment_income: 8_000, is_tax_unit_dependent: true}
+      child1: {age: 2}
+      filer2: {age: 55}
+      adult2: {age: 20, employment_income: 8_000, is_tax_unit_dependent: true}
+      child2: {age: 3}
+    tax_units:
+      return1: {members: [filer1, adult1, child1]}
+      return2: {members: [filer2, adult2, child2]}
+    spm_units:
+      family1: {members: [filer1, adult1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family2: {members: [filer2, adult2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home1: {members: [filer1, adult1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home2: {members: [filer2, adult2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: [true, false]
+    # $1,000 - ($8,000 / 12 x 10%, rounded to $67) = $933.
+    nc_scca: [933, 0]
+
+- name: A claimed adult entered with an own child can be the parent at any age
+  period: 2026-01
+  input:
+    people:
+      filer1: {age: 55}
+      parent1: {age: 20, employment_income: 8_000, is_tax_unit_dependent: true, own_children_in_household: 1}
+      child1: {age: 3}
+      filer2: {age: 55}
+      adult2: {age: 20, employment_income: 8_000, is_tax_unit_dependent: true}
+      child2: {age: 3}
+    tax_units:
+      return1: {members: [filer1, parent1, child1]}
+      return2: {members: [filer2, adult2, child2]}
+    spm_units:
+      family1: {members: [filer1, parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family2: {members: [filer2, adult2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home1: {members: [filer1, parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home2: {members: [filer2, adult2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: [true, false]
+    nc_scca: [933, 0]
+
+- name: An entered caretaker decides over a claimed adult
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55, nc_scca_is_responsible_adult: true}
+      aunt: {age: 22, employment_income: 20_000, is_tax_unit_dependent: true}
+      child: {age: 2}
+    spm_units:
+      family: {members: [grandparent, aunt, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [grandparent, aunt, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: A parent id that names somebody away rules out the claimed adult
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55, person_id: 1}
+      aunt: {age: 22, employment_income: 20_000, is_tax_unit_dependent: true, person_id: 2}
+      child: {age: 2, person_id: 3, parent_1_id: 9}
+    spm_units:
+      family: {members: [grandparent, aunt, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [grandparent, aunt, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: A child whom nobody at home claims keeps care through a working adult
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 30, employment_income: 30_000}
+      child: {age: 3}
+    tax_units:
+      return1a: {members: [aunt]}
+      return1b: {members: [child]}
+    spm_units:
+      family: {members: [aunt, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [aunt, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # $1,000 - ($30,000 / 12 x 10%) = $750.
+    nc_scca: 750
+
+- name: A relative's disability benefits keep care for a child whom nobody at home claims
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 60, social_security_disability: 15_000}
+      child: {age: 3}
+    tax_units:
+      return1a: {members: [grandparent]}
+      return1b: {members: [child]}
+    spm_units:
+      family: {members: [grandparent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [grandparent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # $1,000 - ($15,000 / 12 x 10%) = $875.
+    nc_scca: 875
+
+- name: Relatives who are a couple each need a reason for a child whom nobody claims
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 30, employment_income: 30_000}
+      uncle: {age: 30}
+      child: {age: 3}
+    tax_units:
+      return1a: {members: [aunt, uncle]}
+      return1b: {members: [child]}
+    spm_units:
+      family: {members: [aunt, uncle, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [aunt, uncle, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: Homes with and without entries that say who raises the child
+  period: 2026-01
+  input:
+    people:
+      grandparent1: {age: 55}
+      parent1: {age: 22, employment_income: 20_000, is_tax_unit_dependent: true}
+      child1: {age: 2}
+      aunt2: {age: 30, employment_income: 30_000}
+      child2: {age: 3}
+      worker3: {age: 30, employment_income: 30_000}
+      idle3: {age: 30}
+      child3: {age: 3}
+      idle4: {age: 30}
+      worker4: {age: 30, employment_income: 30_000}
+      child4: {age: 3}
+      grandparent5: {age: 55, nc_scca_is_responsible_adult: true}
+      aunt5: {age: 22, employment_income: 20_000, is_tax_unit_dependent: true}
+      child5: {age: 2}
+    tax_units:
+      return1: {members: [grandparent1, parent1, child1]}
+      return2a: {members: [aunt2]}
+      return2b: {members: [child2]}
+      return3: {members: [worker3, idle3, child3]}
+      return4a: {members: [idle4, child4]}
+      return4b: {members: [worker4]}
+      return5: {members: [grandparent5, aunt5, child5]}
+    spm_units:
+      family1: {members: [grandparent1, parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family2: {members: [aunt2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family3: {members: [worker3, idle3, child3], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family4: {members: [idle4, worker4, child4], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family5: {members: [grandparent5, aunt5, child5], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home1: {members: [grandparent1, parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home2: {members: [aunt2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home3: {members: [worker3, idle3, child3], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home4: {members: [idle4, worker4, child4], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home5: {members: [grandparent5, aunt5, child5], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # A couple on one return and an idle parent who claims the child both need a
+    # reason of their own, and so does an entered caretaker.
+    nc_scca_need_eligible: [true, true, false, false, false]
+    nc_scca: [833, 750, 0, 0, 0]
+
+- name: Another home's parent entry doesn't hide this home's idle parent
+  period: 2026-01
+  input:
+    people:
+      idle1: {age: 30, person_id: 1, own_children_in_household: 1}
+      worker1: {age: 30, person_id: 2, employment_income: 30_000}
+      child1: {age: 3, person_id: 3, parent_2_id: 2}
+      parent2: {age: 30, person_id: 4, is_parent: true, employment_income: 30_000}
+      child2: {age: 3, person_id: 5}
+    tax_units:
+      return1a: {members: [idle1, child1]}
+      return1b: {members: [worker1]}
+      return2: {members: [parent2, child2]}
+    spm_units:
+      family1: {members: [idle1, worker1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home1: {members: [idle1, worker1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home2: {members: [parent2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: [false, true]
+    nc_scca: [0, 750]
