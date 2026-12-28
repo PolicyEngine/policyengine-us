@@ -54,10 +54,10 @@
   output:
     wv_homestead_excess_property_tax_credit_eligible: true
 
-# Sections 21(e)/23(a),(e): retain the prior income/burden conditions, plus confirmed
-# SCTC/AMT/DV coordination. Known shared bars give a known denial; missing
-# amount/status does not permit a guessed credit.
-- name: Case 5, existing HEPTC conditions also require known coordination and no shared bar.
+# Sections 21(e)/23(a),(e): the prior income and burden conditions, plus the AMT and DV
+# bars (persons 3 and 4). A covered tax (person 2) or a DV status (person 5) that nobody
+# entered takes no HEPTC away. Coordination still reports those facts as unknown.
+- name: Case 5, existing HEPTC conditions apply without the AMT and DV bars.
   period: 2025
   input:
     people:
@@ -203,10 +203,10 @@
   output:
     wv_homestead_excess_property_tax_credit_eligible:
     - true
+    - true
     - false
     - false
-    - false
-    - false
+    - true
     - true
     wv_heptc_coordination_available:
     - true

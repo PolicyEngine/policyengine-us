@@ -608,14 +608,16 @@ def test_property_tax_credit_routes_have_no_stale_entries():
 
 def one_household_per_credit(credits, amount, year):
     """Two high earners per credit, in its state: one gets 0, the other amount."""
-    situations = []
-    for name in credits:
-        entity = system.variables[name].entity.key
-        for value in (0, amount):
-            inputs = {name: (entity, value)}
-            if name == "wv_homestead_excess_property_tax_credit" and year >= 2025:
-                inputs["wv_heptc_coordination_available"] = ("tax_unit", True)
-            situations.append(one_person(name[:2].upper(), 500_000, year, **inputs))
+    situations = [
+        one_person(
+            name[:2].upper(),
+            500_000,
+            year,
+            **{name: (system.variables[name].entity.key, value)},
+        )
+        for name in credits
+        for value in (0, amount)
+    ]
     combined = {group: {} for group in situations[0]}
     for index, situation in enumerate(situations):
         for group, entities in situation.items():

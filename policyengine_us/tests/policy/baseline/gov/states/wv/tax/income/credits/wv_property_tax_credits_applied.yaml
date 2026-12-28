@@ -354,10 +354,10 @@
     wv_refundable_credits: 400
     wv_income_tax: -400
 
-# Unavailable coordination and invalid amounts produce a diagnostic $0.
-# The availability variable distinguishes that result from a determined $0.
-# Infinity reaches the policy guard; Core rejects NaN inputs before evaluation.
-- name: Case 6, unavailable or invalid application returns a diagnostic zero.
+# Amounts that aren't finite produce a diagnostic $0. Unknown coordination doesn't: the
+# first home's $9 credit reduces its $20 tax. Infinity reaches the policy guard; Core
+# rejects NaN inputs before evaluation.
+- name: Case 6, only an invalid amount returns a diagnostic zero.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -415,7 +415,7 @@
         state_code: WV
   output:
     wv_property_tax_credits_applied:
-    - 0
+    - 9
     - 0
     - 0
 

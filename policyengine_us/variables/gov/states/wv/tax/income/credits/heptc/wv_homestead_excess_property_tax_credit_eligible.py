@@ -2,11 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wv.tax.income.credits.sctc.wv_sctc_eligible import (
     _family_unit_size,
-    _meets_sctc_income_limit,
-    _uses_verified_property_tax_facts,
-)
-from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
-    _is_supplied,
 )
 
 
@@ -22,23 +17,6 @@ def _qualifies_for_heptc(tax_unit, period, parameters, poverty_guideline):
         income_eligible
         & (property_tax > 0)
         & (property_tax - senior_credit > income_offset)
-    )
-
-
-def _ordinary_sctc_is_zero(tax_unit, period, parameters, family_size):
-    p = parameters(period).gov.states.wv.tax.income.credits.sctc
-    age = tax_unit.members("age", period)
-    permanently_disabled = tax_unit.members(
-        "is_permanently_and_totally_disabled", period
-    )
-    # Omitted ages all read as the default of 40, which doesn't show that nobody
-    # is old enough. An omitted disability reads as no disability.
-    age_is_unknown = not _is_supplied(tax_unit.simulation, "age", period)
-    could_qualify = age_is_unknown | tax_unit.any(
-        (age >= p.minimum_age) | permanently_disabled
-    )
-    return ~could_qualify | ~_meets_sctc_income_limit(
-        tax_unit, period, parameters, family_size
     )
 
 
@@ -65,19 +43,10 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
         family_size = _family_unit_size(tax_unit, period)
         state_group = tax_unit.household("state_group_str", period)
         family_fpg = fpg(family_size, state_group, period, parameters)
+        # A senior credit amount that nobody entered counts as zero. The homestead
+        # excess credit then pays no more than the two credits would together.
         qualifies = _qualifies_for_heptc(tax_unit, period, parameters, family_fpg)
-
-        coordination_known = tax_unit("wv_heptc_coordination_available", period)
         amt = tax_unit("alternative_minimum_tax", period)
         dv_claim = tax_unit("wv_sctc_disabled_veteran_credit_claim_status", period)
-        verified_eligible = coordination_known & (
-            dv_claim == dv_claim.possible_values.NOT_CLAIMED
-        )
-        uses_verified_facts = coordination_known | _uses_verified_property_tax_facts(
-            tax_unit, period
-        )
-        sctc_known = tax_unit("wv_sctc_eligible", period) | _ordinary_sctc_is_zero(
-            tax_unit, period, parameters, family_size
-        )
-        ordinary_eligible = ~uses_verified_facts & sctc_known
-        return qualifies & (amt == 0) & (verified_eligible | ordinary_eligible)
+        dv_claimed = dv_claim == dv_claim.possible_values.CLAIMED
+        return qualifies & (amt == 0) & ~dv_claimed

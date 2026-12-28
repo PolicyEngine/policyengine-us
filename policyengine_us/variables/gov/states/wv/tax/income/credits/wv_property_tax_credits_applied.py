@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.wv.tax.income.credits.sctc.wv_sctc_eligible import (
-    _uses_verified_property_tax_facts,
-)
 
 # Credits are amounts in cents, so half a cent absorbs only binary rounding.
 CENT_TOLERANCE = 0.005
@@ -41,26 +38,17 @@ class wv_property_tax_credits_applied(Variable):
     defined_for = StateCode.WV
 
     def formula_2025_01_01(tax_unit, period, parameters):
-        available = tax_unit("wv_property_tax_credits_applied_available", period)
         senior_credit = tax_unit("wv_sctc", period)
         homestead_credit = tax_unit("wv_homestead_excess_property_tax_credit", period)
         tax = tax_unit("wv_income_tax_before_refundable_credits", period)
 
-        coordinated = tax_unit("wv_heptc_coordination_available", period)
-        uses_verified_facts = _uses_verified_property_tax_facts(tax_unit, period)
-        senior_eligible = tax_unit("wv_sctc_eligible", period)
-        homestead_eligible = tax_unit(
-            "wv_homestead_excess_property_tax_credit_eligible", period
-        )
-        ordinary = (
-            ~(coordinated | uses_verified_facts)
-            & (senior_eligible | (homestead_eligible & (senior_credit == 0)))
-            & np.isfinite(senior_credit)
+        can_apply = (
+            np.isfinite(senior_credit)
             & np.isfinite(homestead_credit)
-            & (homestead_credit >= 0)
             & np.isfinite(tax)
+            & (senior_credit >= 0)
+            & (homestead_credit >= 0)
         )
-        can_apply = available | ordinary
         senior_credit = where(can_apply, senior_credit, 0)
         homestead_credit = where(can_apply, homestead_credit, 0)
         liability = where(can_apply, max_(tax, 0), 0)

@@ -96,11 +96,17 @@ def _sctc_eligibility_facts(tax_unit, period, parameters):
         & (amt == 0)
         & dv_not_claimed
     )
-    # Without the verified facts, a reported SCTC-A amount relies on the modeled
-    # income, family and homestead exemption.
+    # A reported SCTC-A amount uses the confirmed facts and relies on the modeled
+    # income, family and homestead exemption for the rest.
+    covered_tax = tax_unit("wv_sctc_property_tax_paid_on_covered_value", period)
     reported_eligible = (
-        _has_reported_covered_tax(tax_unit, period)
-        & _has_full_homestead_exemption(tax_unit, period, parameters)
+        np.isfinite(covered_tax)
+        & (covered_tax > 0)
+        & ~known_ineligible
+        & (
+            (homestead_known & homestead_qualified)
+            | _has_full_homestead_exemption(tax_unit, period, parameters)
+        )
         & _meets_sctc_income_limit(
             tax_unit, period, parameters, _family_unit_size(tax_unit, period)
         )
