@@ -28,6 +28,17 @@ def entered_left_out_child(person, period):
     return person.filled_array(False)
 
 
+def gets_support_in_year(person, year):
+    """Who gets child support in any month of the year. One payment shows a parent
+    elsewhere for the whole year, although it counts as income only in its month."""
+    # A monthly entry in another home sets the months here to zero. The yearly
+    # entry still shows the support.
+    received = person("child_support_received", year) > 0
+    for month in year.get_subperiods(MONTH):
+        received = received | (person("nd_tanf_child_support_received", month) > 0)
+    return received
+
+
 def names_entered_stepparent(person, period, first, second, able):
     """Stepchildren and the children identified as shared by the two counts."""
     step = entered_stepparent(person, period)
@@ -83,7 +94,7 @@ def names_entered_stepparent(person, period, first, second, able):
     age = person("age", year)
     ids = person("person_id", year)
     missing = ~has_parent_ids(person, year)
-    supported = person("nd_tanf_child_support_received", period) > 0
+    supported = gets_support_in_year(person, year)
     available = np.zeros(person.count, dtype=int)
     younger = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
@@ -132,15 +143,31 @@ def is_grandchild_by_entry(person, period):
     own = person("own_children_in_household", year)
     if not np.any(no_parent) or not np.any(is_caretaker & (own > 0)):
         return grandchild
-    accounted = (own > 0) & (own == linked_child_count(person, year))
+    linked = linked_child_count(person, year)
+    accounted = (own > 0) & (own == linked)
+    # Somebody else at home who reports a child whom no id names can be the parent.
+    open_count = ~is_caretaker & (own > linked)
+    # Support for a child who names both caretakers shows that one of them isn't
+    # the parent. So the counts don't account for every own child.
+    names_both = (
+        qualifies
+        & ~is_caretaker
+        & (first >= 0)
+        & (second >= 0)
+        & is_caretaker[first]
+        & is_caretaker[second]
+    )
     relative = (
         no_parent
         & ~has_parent_ids(person, year)
         & (person.tax_unit.sum(is_caretaker) == 2)
         & (person.tax_unit.sum(is_caretaker & accounted) == 2)
         & ~person.household.any(
-            entered_stepparent(person, period) | entered_left_out_child(person, period)
+            entered_stepparent(person, period)
+            | entered_left_out_child(person, period)
+            | open_count
         )
+        & ~person.tax_unit.any(names_both & gets_support_in_year(person, year))
     )
     if np.any(relative):
         age = person("age", year)

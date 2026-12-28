@@ -336,8 +336,8 @@
     nd_tanf: 609
 
 # These same entries would underpay a couple with one child each and a
-# niece if her child names an unmarked stepfather. Enter the stepparent
-# or identify her child's other parent to distinguish that family.
+# niece if her child names an unmarked stepfather. Enter both parents of each
+# own child to distinguish that family.
 - name: Two nieces and monthly wages of 0
   period: 2026
   input:
@@ -580,3 +580,98 @@
     nd_tanf_is_left_out_child: [false, false, true, false]
     # $739 for one parent and one child, less $50 of direct support.
     nd_tanf: 689
+
+- name: Support in one month shows her child for the whole year
+  period: 2026
+  input:
+    people:
+      mother: {age: 42, person_id: 1, own_children_in_household: 2}
+      husband: {age: 44, person_id: 2, own_children_in_household: 1, nd_tanf_is_stepparent: *each_month}
+      grown: {age: 19, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      hers: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, nd_tanf_child_support_received: {2026-04: 50}}
+    spm_units:
+      family: {members: [mother, husband, grown, hers]}
+    tax_units:
+      family: {members: [mother, husband, grown, hers]}
+    households:
+      family: {members: [mother, husband, grown, hers], state_code: ND}
+  output:
+    # The grown child is the one of both. 11 x $739 + ($739 - $50).
+    nd_tanf: 8_818
+
+- name: Yearly support still shows her child beside a family with monthly entries
+  period: 2026
+  input:
+    people:
+      mother: {age: 42, person_id: 1, own_children_in_household: 2}
+      husband: {age: 44, person_id: 2, own_children_in_household: 1, nd_tanf_is_stepparent: *each_month}
+      grown: {age: 19, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      hers: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2, child_support_received: 600}
+      other_mother: {age: 30, person_id: 1}
+      other_child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 99, nd_tanf_child_support_received: {2026-04: 50}}
+    spm_units:
+      family: {members: [mother, husband, grown, hers]}
+      other: {members: [other_mother, other_child]}
+    tax_units:
+      family: {members: [mother, husband, grown, hers]}
+      other: {members: [other_mother, other_child]}
+    households:
+      family: {members: [mother, husband, grown, hers], state_code: ND}
+      other: {members: [other_mother, other_child], state_code: ND}
+  output:
+    # The other family's entry sets this family's monthly support to zero, so
+    # 12 x $739 is paid instead of 12 x $739 - 9 x $50 = $8,418. The child
+    # stays in the grant. The other family gets 11 x $739 + $689.
+    nd_tanf: [8_868, 8_818]
+
+- name: A mother of fourteen to sixteen who reports a child can be the baby's mother
+  period: 2026
+  input:
+    people:
+      grandmother_14: {age: 40, person_id: 1, own_children_in_household: 1}
+      grandfather_14: {age: 42, person_id: 2, own_children_in_household: 1, employment_income_before_lsr: 36_000}
+      mother_14: {age: 14, person_id: 3, parent_1_id: 1, parent_2_id: 2, own_children_in_household: 1}
+      baby_14: {age: 0, person_id: 4}
+      grandmother_15: {age: 40, person_id: 1, own_children_in_household: 1}
+      grandfather_15: {age: 42, person_id: 2, own_children_in_household: 1, employment_income_before_lsr: 36_000}
+      mother_15: {age: 15, person_id: 3, parent_1_id: 1, parent_2_id: 2, own_children_in_household: 1}
+      baby_15: {age: 0, person_id: 4}
+      grandmother_16: {age: 40, person_id: 1, own_children_in_household: 1}
+      grandfather_16: {age: 42, person_id: 2, own_children_in_household: 1, employment_income_before_lsr: 36_000}
+      mother_16: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 2, own_children_in_household: 1}
+      baby_16: {age: 0, person_id: 4}
+    spm_units:
+      home_14: {members: [grandmother_14, grandfather_14, mother_14, baby_14]}
+      home_15: {members: [grandmother_15, grandfather_15, mother_15, baby_15]}
+      home_16: {members: [grandmother_16, grandfather_16, mother_16, baby_16]}
+    tax_units:
+      home_14: {members: [grandmother_14, grandfather_14, mother_14, baby_14]}
+      home_15: {members: [grandmother_15, grandfather_15, mother_15, baby_15]}
+      home_16: {members: [grandmother_16, grandfather_16, mother_16, baby_16]}
+    households:
+      home_14: {members: [grandmother_14, grandfather_14, mother_14, baby_14], state_code: ND}
+      home_15: {members: [grandmother_15, grandfather_15, mother_15, baby_15], state_code: ND}
+      home_16: {members: [grandmother_16, grandfather_16, mother_16, baby_16], state_code: ND}
+  output:
+    # The pay of a minor's parents counts: $3,000 x 73% - $739 = $1,451, above
+    # the $536 for the mother and baby (N.D.A.C. 75-02-01.2-31(2)).
+    nd_tanf: [0, 0, 0]
+
+- name: Support for a child who names both spouses keeps the couple in the grant
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1, own_children_in_household: 1}
+      husband: {age: 32, person_id: 2, own_children_in_household: 1}
+      hers: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, nd_tanf_child_support_received: {2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 200, 2026-08: 200, 2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}}
+      his: {age: 2, person_id: 4}
+    spm_units:
+      family: {members: [mother, husband, hers, his]}
+    tax_units:
+      family: {members: [mother, husband, hers, his]}
+    households:
+      family: {members: [mother, husband, hers, his], state_code: ND}
+  output:
+    # Support shows that her child has a parent elsewhere, so the counts don't
+    # show that the younger child is a relative's. $962 a month for three.
+    nd_tanf: 11_544
