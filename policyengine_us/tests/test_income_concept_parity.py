@@ -434,7 +434,7 @@ FORMULA_READS = {
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
     "la_oss": OFFSET,
-    "ma_state_supplement": SPLITS,
+    "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
     "me_ssp": COUNTS,
     "mn_mfip": INCOME_TEST,
@@ -583,6 +583,9 @@ RULED_READS = {
 # passes the names ssi_earned_income, ssi_unearned_income and
 # ssi_blind_or_disabled_working_student_exclusion_monthly to helpers that read
 # them for one or both spouses, to work out the income that lowers the payment.
+# ma_state_supplement reads a couple's SSI earned and unearned income, the
+# support they pay, their student exclusions and the deemed amounts through
+# SSI's helpers, to test whether income uses up the payment standard.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
@@ -591,6 +594,7 @@ READS_BY_COMPUTED_NAME = {
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
+    "ma_state_supplement",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",

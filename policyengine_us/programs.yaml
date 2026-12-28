@@ -2723,7 +2723,7 @@ programs:
     coverage: IL
     variable: il_scretd_deferral_amount
     parameter_prefix: gov.states.il.idor.scretd
-    notes: Deferral amount is a loan, not a benefit
+    notes: Deferral amount is a loan, not a benefit. The limit of 80% of home equity applies only if home_equity is entered, and earlier deferrals aren't counted
 
   - id: il_ipass_assist
     name: Illinois I-PASS Assist

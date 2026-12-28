@@ -5,6 +5,11 @@ class ut_ccap_activity_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Utah CCAP activity eligible"
+    documentation = (
+        "Whether the parents work enough hours, each at the federal minimum wage or "
+        "more, or meet the approved-activity test. A blank weeks_worked counts as "
+        "52 weeks, so enter the weeks of a parent who worked only part of the year."
+    )
     definition_period = MONTH
     defined_for = StateCode.UT
     reference = (

@@ -67,12 +67,19 @@ def _ssi_established_spouse_indices(person, period, first, second):
 
 
 def _ssi_spouse_index(person, period):
-    """The row of each person's co-resident spouse, or -1.
+    """Use the cached yearly spouse row, excluding monthly separations."""
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    if period.unit == MONTH:
+        separated = person("pa_ssp_personal_care_separation", period)
+        spouse = where(separated, -1, spouse)
+    return spouse
 
-    The row is a person-level variable, so a simulation runs the test in
-    _ssi_established_spouse_indices once a year however many formulas ask.
-    """
-    return person("ssi_co_resident_spouse_index", period.this_year)
+
+def _ssi_monthly_joint_claim(person, period):
+    """Apply the month's separation status to the household's joint claim."""
+    return person("ssi_claim_is_joint", period) & ~person(
+        "pa_ssp_personal_care_separation", period
+    )
 
 
 def _ssi_eligible_apart_from_means(person, period):
@@ -101,7 +108,7 @@ def _ssi_resource_couple(person, period):
     """
     eligible = _ssi_eligible_apart_from_means(person, period)
     spouse = np.maximum(_ssi_spouse_index(person, period), 0)
-    return person("ssi_claim_is_joint", period) & eligible & eligible[spouse]
+    return _ssi_monthly_joint_claim(person, period) & eligible & eligible[spouse]
 
 
 def _ssi_couple_total(person, period, values):
