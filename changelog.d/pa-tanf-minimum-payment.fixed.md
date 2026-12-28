@@ -1,0 +1,1 @@
+Correct Pennsylvania TANF grants at the $10 minimum and pay one historical work expense reimbursement to eligible families with a working adult. Recognize Pennsylvania TANF eligibility for Head Start and TANF authorization for SNAP. Count regular Pennsylvania TANF grants as SNAP income in the month they are payable.
