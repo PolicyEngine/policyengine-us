@@ -9,9 +9,11 @@ class ar_itemized_deductions_indiv(Variable):
     definition_period = YEAR
     reference = (
         "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR3_ItemizedDeduction.pdf",
-        "https://www.dfa.arkansas.gov/wp-content/uploads/2021_AR1000F_and_AR1000NR_Instructions.pdf#page=20",
-        # 2025 Form AR3, lines 31-35
+        # 2025 Form AR3, lines 30-35
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf#page=1",
+        # PDF pages 12, 22
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2021_AR1000F_and_AR1000NR_Instructions.pdf#page=20",
     )
     defined_for = StateCode.AR
 
@@ -27,21 +29,26 @@ class ar_itemized_deductions_indiv(Variable):
         if disallowed_interest:
             unit_deds = unit_deds - add(person.tax_unit, period, disallowed_interest)
         person_agi = person("ar_agi_indiv", period)
-        total_agi = person.tax_unit.sum(person_agi)
-
-        prorate = np.zeros_like(total_agi)
-        mask = total_agi > 0
-        prorate[mask] = person_agi[mask] / total_agi[mask]
-
-        # Form AR3 line 33 rounds the primary filer's share to the nearest
-        # percent. Line 35 gives the spouse the rest, so the shares always add
-        # to 100%.
         is_head = person("is_tax_unit_head", period)
         is_spouse = person("is_tax_unit_spouse", period)
-        head_percent = person.tax_unit.sum(is_head * np.round(prorate * 100))
-        spouse_percent = where(mask, 100 - head_percent, 0)
-        prorate = (is_head * head_percent + is_spouse * spouse_percent) / 100
+        # The return is in whole dollars, with 50 cents rounded up (instructions
+        # p. 12). AR3 lines 31-32 take each spouse's rounded AGI and add them.
+        head_agi = np.floor(
+            person.tax_unit.sum(where(is_head, person_agi, 0)).astype(float) + 0.5
+        )
+        spouse_agi = np.floor(
+            person.tax_unit.sum(where(is_spouse, person_agi, 0)).astype(float) + 0.5
+        )
+        total_agi = head_agi + spouse_agi
 
-        # Dependents should always return 0 as ar_agi_indiv puts their
-        # income on a spouse's column
-        return unit_deds * prorate
+        # AR3 rounds the primary filer's AGI share to the nearest whole percent.
+        # DFA does not specify percentage ties. We use half-up, consistent
+        # with its dollar-rounding example.
+        has_agi = total_agi > 0
+        head_share = np.zeros_like(total_agi)
+        head_percent = 100 * head_agi[has_agi] / total_agi[has_agi]
+        head_share[has_agi] = np.floor(head_percent + 0.5) / 100
+        head_deds = unit_deds * head_share
+        return where(
+            is_head, head_deds, where(is_spouse & has_agi, unit_deds - head_deds, 0)
+        )

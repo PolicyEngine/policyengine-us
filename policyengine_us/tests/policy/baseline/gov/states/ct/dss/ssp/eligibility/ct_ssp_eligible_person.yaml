@@ -610,7 +610,8 @@
         age: 70
         immigration_status: CITIZEN
         rent: 12_000
-        taxable_pension_income: 12_000
+        taxable_pension_income: 11_940
+        ct_ssp_has_therapeutic_diet: true
         ssi_receives_shelter_from_others_in_household: true
       spouse:
         age: 70
@@ -626,8 +627,9 @@
     households:
       household: {members: [pensioner, spouse], state_code: CT}
   output:
-    # SSI = $745.50 - ($1,000 + $517 - $20) / 2 per spouse.
-    # Only the pensioner has income of their own, $1,000 - $562.
-    uncapped_ssi: [-3, -3]
-    ct_ssp_countable_income: [438, 0]
+    # SSI = $745.50 - ($995 + $517 - $20) / 2 per spouse.
+    # Only the pensioner has income of their own, $995 - $562 = $433. That is
+    # below the need of $198.55 + $200 for shelter + $36.20 for the diet = $434.75.
+    uncapped_ssi: [-0.50, -0.50]
+    ct_ssp_countable_income: [433, 0]
     ct_ssp_eligible_person: [true, true]
