@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.az.hhs.ccap.copay.az_ccap_copay import (
+    child_copay,
+)
 from policyengine_us.variables.gov.states.az.hhs.ccap.eligibility.az_ccap_eligible import (
     assisted_children,
 )
@@ -29,9 +32,10 @@ class az_ccap(Variable):
         unpriced = shares & (days > 0)
         invoices = 0
         remainder = bill
-        if has_input_for_period(
+        has_invoices = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
-        ):
+        )
+        if has_invoices:
             invoices = person("pre_subsidy_childcare_expenses", year)
             # Omitted invoices default to -0.0. An explicit zero means free care.
             omitted = (invoices == 0) & np.signbit(invoices)
@@ -49,6 +53,14 @@ class az_ccap(Variable):
         authorized += where(has_covered & ~has_uncovered, remainder, 0)
         copay = spm_unit("az_ccap_copay", period)
         benefit = min_(authorized / MONTHS_IN_YEAR, max_reimbursement) - copay
+
+        # Appendix B limits each provider to its charge and the child's
+        # net ceiling. Only apply this additional cap to complete invoices.
+        if has_invoices:
+            net = max_(reimbursement - child_copay(spm_unit, period, parameters), 0)
+            individual = min_(invoices / MONTHS_IN_YEAR, net)
+            total = spm_unit.sum(where(covered, individual, 0))
+            benefit = where(spm_unit.any(unpriced), benefit, min_(benefit, total))
 
         # For an ambiguous balance, keep the pre-limit payment up to the
         # assisted children's net ceiling. Both limits apply after copays.
