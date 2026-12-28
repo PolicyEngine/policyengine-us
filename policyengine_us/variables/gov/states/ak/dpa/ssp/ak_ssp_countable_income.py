@@ -48,7 +48,7 @@ def _ak_ssp_cash_budgets(person, period, parameters):
         "ssi_child_support_exclusion", period
     )
     unearned = monthly_income("ssi_marital_unearned_income", average)
-    unearned += person(
+    unearned = unearned + person(
         "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
     )
 
