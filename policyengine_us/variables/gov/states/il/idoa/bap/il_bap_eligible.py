@@ -23,7 +23,10 @@ class il_bap_eligible(Variable):
         untaxed = person("social_security", period) - person(
             "taxable_social_security", period
         )
-        income = person("adjusted_gross_income_person", period) + untaxed
+        # AGI holds no railroad benefits in the model, so all of them are added
+        # (25/3.07(E)).
+        railroad = person("railroad_benefits", period)
+        income = person("adjusted_gross_income_person", period) + untaxed + railroad
 
         # Count minors and qualified residents throughout the home, even
         # across SPM units. Only the latter's income is excluded (3.05-3.06).

@@ -221,3 +221,30 @@
   output:
     il_bap_eligible: true
     il_cta_benefit: 900
+
+# 320 ILCS 25/3.07(E) adds all benefits paid under the Railroad Retirement Act.
+# $23,562 + $10,000 is the single limit of $33,562. The neighbor has $33,561.
+- name: Railroad benefits count in full at the single limit and one dollar below
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 23_562, railroad_benefits: 10_000}
+      neighbor: {age: 70, employment_income: 23_561, railroad_benefits: 10_000}
+    tax_units:
+      first: {members: [claimant]}
+      second: {members: [neighbor]}
+    marital_units:
+      first: {members: [claimant]}
+      second: {members: [neighbor]}
+    families:
+      first: {members: [claimant]}
+      second: {members: [neighbor]}
+    spm_units:
+      first: {members: [claimant]}
+      second: {members: [neighbor]}
+    households:
+      home: {members: [claimant], state_code: IL}
+      other: {members: [neighbor], state_code: IL}
+  output:
+    il_bap_eligible: [false, true]
+    il_cta_benefit: [480, 900]
