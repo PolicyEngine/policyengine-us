@@ -639,7 +639,8 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
         # test if only children in paid foster care qualify the family.
         if period.start < instant("2015-01-01"):
             foster = person("is_in_foster_care", period)
-            doubt = doubt | (has_child & ~spm_unit.any(helped_child & ~foster))
+            only_foster = has_child & ~spm_unit.any(helped_child & ~foster)
+            doubt = doubt | (only_foster & ~spm_unit.any(due & paid))
         relatives = relatives & spm_unit.any(child & (~paid | (gross > 0)))
         doubt = doubt | relatives | spm_unit.any(claimed_adult)
         # A family without an eligible child has no case of its own.
