@@ -436,7 +436,9 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 17, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12}
+      # Without an adult in the home, the infant qualifies through a minor
+      # mother who is exempt from the supervision rule in § 63.2-607.
+      parent: {age: 17, is_mother: true, va_tanf_minor_parent_exempt: true, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12}
       child: {age: 1, is_tax_unit_dependent: true}
     spm_units:
       family: {members: [parent, child], childcare_expenses: 2_400}
