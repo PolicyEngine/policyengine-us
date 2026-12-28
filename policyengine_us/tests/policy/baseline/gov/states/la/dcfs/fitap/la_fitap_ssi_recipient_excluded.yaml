@@ -66,7 +66,7 @@
       "2026-01": [244, 176]
       "2026": [2928, 2112]
 
-- name: B-620-8 counts support for included children regardless of which entry reports it
+- name: B-620-8 counts support regardless of who reports it when no child receives SSI
   period: 2026
   input:
     people:

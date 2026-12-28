@@ -6,17 +6,19 @@ class la_fitap_countable_income(Variable):
     entity = SPMUnit
     label = "Louisiana FITAP countable income"
     documentation = (
-        "Enter child support with the child for whom it is paid. Support entered "
-        "with a parent without SSI counts in full, even if part is for a child "
-        "on SSI. Support entered with an adult on SSI counts only if the home "
-        "has children and none receives SSI."
+        "Enter a child's support and Social Security with that child. Support "
+        "entered with a parent without SSI counts in full. Support entered "
+        "with an adult on SSI counts only if the home has children, none "
+        "receives SSI and the adult is not a possible grown child. When "
+        "la_fitap_ssi_income_rule_applies is false, the grant stays as it "
+        "was before the income change."
     )
     unit = USD
     definition_period = MONTH
     # LAC 67:III.1229(A)(27), printed page 19.
     reference = (
         "https://www.doa.la.gov/media/oq1j3hys/67.docx",
-        "https://www.doa.la.gov/media/gvbfvsfx/9912.pdf#page=77",
+        "https://www.doa.la.gov/media/gvbfvsfx/9912.pdf#page=80",
         "https://public.powerdms.com/LADCFS/documents/399052",
     )
     defined_for = StateCode.LA
@@ -25,18 +27,37 @@ class la_fitap_countable_income(Variable):
         person = spm_unit.members
         p = parameters(period).gov
         income = add(
-            person,
+            spm_unit,
             period,
             ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
         )
         excluded = person("la_fitap_ssi_recipient_excluded", period)
         child_support = add(person, period, ["child_support_received"])
-        # B-620-49 excludes all income belonging solely to the SSI recipient.
+        previous = income - spm_unit.sum(where(excluded, child_support, 0))
+        applies = spm_unit("la_fitap_ssi_income_rule_applies", period.this_year)
+        if not np.any(applies):
+            return previous
+
+        earned = person("la_fitap_earned_income_after_disregard", period)
+        unearned = person("tanf_gross_unearned_income", period)
         if p.states.la.dcfs.fitap.income.exclude_ssi_recipient_income:
-            excluded_income = 0
+            # B-620-49 excludes all income belonging solely to the recipient.
+            earned = where(excluded, 0, earned)
+            unearned = where(excluded, 0, unearned)
         else:
-            restricted = add(person, period, ["social_security", "veterans_benefits"])
-            excluded_income = income - restricted - child_support
+            # Sum unrestricted sources directly to avoid losing a dollar
+            # when the deficit is rounded down under section 1229(E).
+            restricted = {
+                "social_security",
+                "veterans_benefits",
+                "child_support_received",
+            }
+            sources = [
+                source
+                for source in p.hhs.tanf.cash.income.sources.unearned
+                if source not in restricted
+            ]
+            unearned = where(excluded, add(person, period, sources), unearned)
 
         # B-620-8: an adult's entry identifies the included children's share
         # only when no child in the home is excluded.
@@ -47,6 +68,9 @@ class la_fitap_countable_income(Variable):
         )
         all_children_included = spm_unit.any(child) & ~spm_unit.any(child & excluded)
         adult_support = spm_unit.sum(where(excluded & ~child, child_support, 0))
-        return spm_unit.sum(where(excluded, excluded_income, income)) + where(
-            all_children_included, adult_support, 0
+        countable = (
+            spm_unit.sum(earned)
+            + spm_unit.sum(unearned)
+            + where(all_children_included, adult_support, 0)
         )
+        return where(applies, countable, previous)
