@@ -562,3 +562,56 @@
     mn_homestead_credit_refund_household_income: 40_000
   output:
     mn_homestead_credit_refund: 1_508
+
+- name: Current statements below, above and at zero override taxes paid
+  period: 2025
+  input:
+    state_code: [MN, MN, MN]
+    age: [34, 34, 34]
+    employment_income: [50_000, 50_000, 50_000]
+    real_estate_taxes: [4_200, 3_000, 4_200]
+    mn_special_refund_prior_property_taxes: [3_000, 3_000, 3_000]
+    mn_special_refund_current_property_taxes: [3_500, 4_000, 0]
+    mn_special_refund_current_home_use_fraction: [1, 1, 1]
+    mn_special_refund_prior_home_use_fraction: [1, 1, 1]
+    mn_special_refund_improvement_value: [0, 0, 0]
+    mn_special_refund_prior_refund: [0, 0, 0]
+    mn_special_refund_same_homestead: [true, true, true]
+    mn_special_refund_qualifying_claimant: [true, true, true]
+  output:
+    mn_homestead_credit_refund_property_taxes: [3_500, 4_000, 0]
+    # Schedule M1PR-SR pays 60% of the increase above $360.
+    mn_special_refund: [84, 384, 0]
+    # Line 16 is $3,416 or $3,616. Table: ($3,412.50 - $988.70) x 68%
+    # rounds to $1,648. Worksheet: ($3,616 - $1,000) x 68% rounds to
+    # $1,779. Line 17a adds $245 or $265, then line 18 restores line 15.
+    mn_homestead_credit_refund: [1_893, 2_044, 0]
+    state_property_tax_refunds: [1_977, 2_428, 0]
+
+- name: Each owner uses their own bill and share without prior history
+  period: 2025
+  input:
+    state_code: [MN, MN, MN, MN]
+    age: [34, 34, 34, 34]
+    employment_income: [50_000, 50_000, 50_000, 50_000]
+    real_estate_taxes: [4_200, 4_200, 4_200, 4_000]
+    mn_special_refund_current_property_taxes: [7_000, 3_500, 7_000, -1]
+    mn_special_refund_current_home_use_fraction: [0.5, 1, 0, -1]
+    mn_homestead_credit_refund_qualified_property_taxes: [-1, 0, -1, -1]
+  output:
+    mn_homestead_credit_refund_property_taxes: [3_500, 0, 0, 4_000]
+    mn_homestead_credit_refund_eligible: [true, false, false, true]
+    # ($3,500 or $4,000 - $1,000) x 68%, plus $253 or $304.
+    mn_homestead_credit_refund: [1_953, 0, 0, 2_344]
+
+- name: A current bill without a home-use fraction defaults to full home use
+  period: 2025
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_200
+    mn_special_refund_current_property_taxes: 3_500
+  output:
+    mn_homestead_credit_refund_property_taxes: 3_500
+    mn_homestead_credit_refund: 1_953
