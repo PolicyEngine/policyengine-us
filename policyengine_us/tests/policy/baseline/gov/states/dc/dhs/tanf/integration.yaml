@@ -1726,3 +1726,69 @@
     # second home the relative is the only other adult. The unit of two would get $629 without a
     # cut, so the parent stays in: 803 * 0.75 = $602.25. By law the child alone gets $504.
     dc_tanf: [602.25, 602.25]
+
+- name: Case 46, the savings of a parent on SSI and of a relative, and the family does not meet the work rule.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 45}, ssi: {2026: 9_600}, person_id: {2026: 11}, bank_account_assets: {2026: 1_970}}
+      child_1: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 12}, parent_1_id: {2026: 11}, parent_2_id: {2026: 91}}
+      other_child_1: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 13}, parent_1_id: {2026: 11}, parent_2_id: {2026: 91}}
+      relative_1: {age: {2026: 51}, person_id: {2026: 14}, bank_account_assets: {2026: 2_990}}
+      parent_on_ssi_2: {age: {2026: 45}, ssi: {2026: 9_600}, person_id: {2026: 21}, bank_account_assets: {2026: 1_970}}
+      child_2: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 22}, parent_1_id: {2026: 21}, parent_2_id: {2026: 91}}
+      other_child_2: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 23}, parent_1_id: {2026: 21}, parent_2_id: {2026: 91}}
+      relative_2: {age: {2026: 51}, person_id: {2026: 24}, bank_account_assets: {2026: 1_030}}
+      parent_on_ssi_3: {age: {2026: 45}, ssi: {2026: 9_600}, person_id: {2026: 31}, bank_account_assets: {2026: 1_970}}
+      child_3: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 32}, parent_1_id: {2026: 31}, parent_2_id: {2026: 91}}
+      other_child_3: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 33}, parent_1_id: {2026: 31}, parent_2_id: {2026: 91}}
+      relative_3: {age: {2026: 51}, person_id: {2026: 34}, bank_account_assets: {2026: 1_030.01}}
+      parent_on_ssi_4: {age: {2026: 61}, ssi: {2026: 9_600}, person_id: {2026: 41}, bank_account_assets: {2026: 1_970}}
+      child_4: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 42}, parent_1_id: {2026: 41}, parent_2_id: {2026: 91}}
+      other_child_4: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 43}, parent_1_id: {2026: 41}, parent_2_id: {2026: 91}}
+      relative_4: {age: {2026: 51}, person_id: {2026: 44}, bank_account_assets: {2026: 2_780}}
+      parent_on_ssi_5: {age: {2026: 61}, ssi: {2026: 9_600}, person_id: {2026: 51}, bank_account_assets: {2026: 1_970}}
+      child_5: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 52}, parent_1_id: {2026: 51}, parent_2_id: {2026: 91}}
+      other_child_5: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 53}, parent_1_id: {2026: 51}, parent_2_id: {2026: 91}}
+      relative_5: {age: {2026: 51}, person_id: {2026: 54}, bank_account_assets: {2026: 2_780.01}}
+      parent_on_ssi_6: {age: {2026: 45}, ssi: {2026: 9_600}, person_id: {2026: 61}, bank_account_assets: {2026: 1_970}}
+      child_6: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 62}, parent_1_id: {2026: 61}, parent_2_id: {2026: 91}}
+      other_child_6: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 63}, parent_1_id: {2026: 61}, parent_2_id: {2026: 91}}
+      relative_6: {age: {2026: 51}, person_id: {2026: 64}, bank_account_assets: {2026: 2_990}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, other_child_1, relative_1], is_tanf_enrolled: {2026-10: true}}
+      unit_2: {members: [parent_on_ssi_2, child_2, other_child_2, relative_2], is_tanf_enrolled: {2026-10: true}}
+      unit_3: {members: [parent_on_ssi_3, child_3, other_child_3, relative_3], is_tanf_enrolled: {2026-10: true}}
+      unit_4: {members: [parent_on_ssi_4, child_4, other_child_4, relative_4], is_tanf_enrolled: {2026-10: true}}
+      unit_5: {members: [parent_on_ssi_5, child_5, other_child_5, relative_5], is_tanf_enrolled: {2026-10: true}}
+      unit_6: {members: [parent_on_ssi_6, child_6, other_child_6, relative_6], is_tanf_enrolled: {2026-10: true}, spm_unit_cash_assets: {2026: 4_960}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1, other_child_1]}
+      tax_unit_2: {members: [relative_1]}
+      tax_unit_3: {members: [parent_on_ssi_2, child_2, other_child_2]}
+      tax_unit_4: {members: [relative_2]}
+      tax_unit_5: {members: [parent_on_ssi_3, child_3, other_child_3]}
+      tax_unit_6: {members: [relative_3]}
+      tax_unit_7: {members: [parent_on_ssi_4, child_4, other_child_4]}
+      tax_unit_8: {members: [relative_4]}
+      tax_unit_9: {members: [parent_on_ssi_5, child_5, other_child_5]}
+      tax_unit_10: {members: [relative_5]}
+      tax_unit_11: {members: [parent_on_ssi_6, child_6, other_child_6]}
+      tax_unit_12: {members: [relative_6]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, other_child_1, relative_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, other_child_2, relative_2], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi_3, child_3, other_child_3, relative_3], state_code: {2026: DC}}
+      home_4: {members: [parent_on_ssi_4, child_4, other_child_4, relative_4], state_code: {2026: DC}}
+      home_5: {members: [parent_on_ssi_5, child_5, other_child_5, relative_5], state_code: {2026: DC}}
+      home_6: {members: [parent_on_ssi_6, child_6, other_child_6, relative_6], state_code: {2026: DC}}
+  output:
+    # By law the relative is not in the unit, and the children get $629. The model counts the
+    # relative. With the parent on SSI in the unit too it is 983 * 0.75 = $737.25, which is nearer to
+    # that than 803 * 0.94 = $754.82 without the parent. But everybody together has 1,970 + 2,990 =
+    # $4,960 here, over the limit of $3,000, and would get nothing. So the parent stays out: $754.82.
+    # With $3,000 together the parent is in, and with one cent more out. With a parent of 61 the
+    # limit is $4,750 from October 2026: 1,970 + 2,780 meets it, and one cent more doesn't. In
+    # the last home $4,960 is entered for all, and the parent lists 1,970 of it.
+    dc_tanf: [754.82, 737.25, 754.82, 737.25, 754.82, 754.82]
