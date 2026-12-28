@@ -137,3 +137,15 @@
   output:
     # 372 + 1,428 x 1 / 50,000 = 372.02856; the rounding rule ends after 2024.
     co_denver_homeowner_property_tax_relief: 372.02856
+
+- name: Case 12, a disabled homeowner with no income or benefit payment gets the maximum.
+  period: 2025
+  input:
+    age: 48
+    is_disabled: true
+    state_code: CO
+    in_denver: true
+    real_estate_taxes: 2_400
+  output:
+    # At zero income, $372 + $1,428 = $1,800, below property taxes.
+    co_denver_homeowner_property_tax_relief: 1_800

@@ -103,7 +103,7 @@
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 372
 
-- name: Case 9, a disabled renter without a qualifying payment gets no rebate.
+- name: Case 9, a disabled renter without benefit payments gets the base rebate at the income limit.
   period: 2025
   input:
     age: 61
@@ -113,9 +113,10 @@
     rent: 6_000
     in_denver: true
   output:
-    # Wages meet the $29,450 limit, but without a payment the renter loses the $372 base.
+    # Disability qualifies under D.R.M.C. 53-492(k). At the limit the rebate
+    # is $372 + $628 x ($29,450 - $29,450) / $29,450 = $372, below rent.
     co_denver_property_tax_relief_income: 29_450
-    co_denver_property_tax_relief: 0
+    co_denver_property_tax_relief: 372
 
 - name: Case 10, renters can still claim relief in 2028.
   period: 2028

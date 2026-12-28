@@ -124,3 +124,27 @@
   output:
     # 372 + 628 x 1 / 20,000 = 372.0314; the rounding rule ends after 2024.
     co_denver_renter_property_tax_relief: 372.0314
+
+- name: Case 11, a disabled renter with no income or benefit payment gets the maximum.
+  period: 2025
+  input:
+    age: 48
+    is_disabled: true
+    state_code: CO
+    in_denver: true
+    rent: 5_400
+  output:
+    # At zero income, $372 + $628 = $1,000, below rent.
+    co_denver_renter_property_tax_relief: 1_000
+
+- name: Case 12, reporting SSI receipt without an amount leaves the maximum unchanged.
+  period: 2025
+  input:
+    age: 48
+    is_disabled: true
+    receives_ssi: true
+    state_code: CO
+    in_denver: true
+    rent: 5_400
+  output:
+    co_denver_renter_property_tax_relief: 1_000

@@ -33,9 +33,9 @@
   output:
     is_co_denver_dhs_elderly_disabled: [true, false, true]
 
-# From 2025, disability counts only with a public benefit payment
-# (Denver Property Tax Relief Program Guidelines, May 2026, p. 2).
-- name: Case 4, a disabled 50-year-old without a benefit payment does not qualify in 2025.
+# D.R.M.C. 53-492(k) (signed Council Bill 26-0096, p. 2) asks whether the
+# disability would qualify for full benefits. Disability alone meets the test.
+- name: Case 4, a disabled 50-year-old qualifies without a benefit payment in 2025.
   period: 2025
   input:
     age: 50
@@ -43,7 +43,7 @@
     ssi: 0
     co_state_supplement: 0
   output:
-    is_co_denver_dhs_elderly_disabled: false
+    is_co_denver_dhs_elderly_disabled: true
 
 - name: Case 5, a disabled 50-year-old who receives SSI qualifies in 2025.
   period: 2025

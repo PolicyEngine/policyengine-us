@@ -1,9 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
-from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._applicant import (
-    COLORADO_PAYMENTS,
-    colorado_payment,
-)
 
 
 class is_co_denver_dhs_elderly_disabled(Variable):
@@ -12,30 +7,9 @@ class is_co_denver_dhs_elderly_disabled(Variable):
     definition_period = YEAR
     label = "Meets the Denver property tax relief age or disability test"
     documentation = "January age and annual disability stand in for full-year status."
-    reference = "https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2"
+    reference = "https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=2"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
         elderly = person("is_co_denver_dhs_elderly", period)
         disabled = person("is_disabled", period)
-        if p.disability_benefits:
-            benefits = list(p.disability_benefits)
-            if "social_security" in benefits:
-                # Once one person's Social Security total is entered, everyone
-                # else's total reads as zero, so ask about the parts as well.
-                # Each payment is tested by itself and never added up.
-                benefits += SOCIAL_SECURITY_COMPONENTS
-            received = [
-                colorado_payment(person, period, parameters, b) > 0
-                if b in COLORADO_PAYMENTS
-                else add(person, period, [b]) > 0
-                for b in benefits
-            ]
-            # An entry for another home can mask a calculated payment.
-            if "ssi" in benefits:
-                received.append(
-                    person("takes_up_ssi_if_eligible", period)
-                    & (add(person, period, ["ssi_if_takes_up"]) > 0)
-                )
-            disabled = disabled & np.logical_or.reduce(received)
         return elderly | disabled
