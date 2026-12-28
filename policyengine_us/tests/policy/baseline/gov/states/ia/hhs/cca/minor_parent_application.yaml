@@ -4928,3 +4928,57 @@
   output:
     # 159,010.83 < 160,000 < 2.25 x 84,120. Exit pays 600 x (1 - 0.33).
     ia_cca: 402
+
+- name: Both applications use in-home care so the shared entry is ambiguous.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 12000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true}
+      child0: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 3, parent_1_id: 1}
+      child1: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 4, parent_1_id: 1}
+      child2: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 5, parent_1_id: 1}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 6, parent_1_id: 2}
+      child4: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 7, parent_1_id: 2}
+      child5: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 8, parent_1_id: 2}
+    marital_units:
+      adult:
+        members: [adult]
+      teen:
+        members: [teen]
+      child0:
+        members: [child0]
+      child1:
+        members: [child1]
+      child2:
+        members: [child2]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: 6
+    households:
+      home:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+        state_code: IA
+  output:
+    # Each keeps two half days. 2 x 2 x 52 x 36.25 / 12 = 628.33.
+    ia_cca: 628.33

@@ -158,15 +158,27 @@ def payable_charges(spm_unit, period, is_paid_for):
     times the units of care. The in-home rate "is not a per-child amount. It is
     the maximum amount paid for all the children in a family receiving in-home
     care" (Employees' Manual 13-G, page 106). So all of them together also get no
-    more than the ceiling of the child with the most units. The entries don't
-    show if the children come at the same time. This takes it that they do.
+    more than the rate times the family's half days. Unless entered, assume
+    the children attend together.
     """
     person = spm_unit.members
-    ceiling = person("ia_cca_max_rate", period) * person("ia_cca_monthly_units", period)
-    capped = min_(person("pre_subsidy_childcare_expenses", period), ceiling)
-    in_home = is_paid_for & has_in_home_provider(person, period)
+    rate = person("ia_cca_max_rate", period)
+    units = person("ia_cca_monthly_units", period)
+    capped = min_(person("pre_subsidy_childcare_expenses", period), rate * units)
+    provider = has_in_home_provider(person, period)
+    in_home = is_paid_for & provider
+    # The one SPM unit entry cannot be allocated across two applications.
+    attending = provider & is_in_care(person, period)
+    on_minor = is_child_on_minors_application(person, period)
+    split = spm_unit.any(attending & on_minor) & spm_unit.any(attending & ~on_minor)
+    weekly = spm_unit("ia_cca_in_home_half_days_per_week", period.this_year)
+    monthly = where(split, 0, weekly) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    family_units = clip(
+        monthly, spm_unit.max(units * in_home), spm_unit.sum(units * in_home)
+    )
+    family_cap = family_units * spm_unit.max(rate * in_home)
     return spm_unit.sum(capped * (is_paid_for & ~in_home)) + min_(
-        spm_unit.sum(capped * in_home), spm_unit.max(ceiling * in_home)
+        spm_unit.sum(capped * in_home), family_cap
     )
 
 
@@ -262,7 +274,9 @@ def minor_parent_family(person, period, parameters):
         & is_child_of(person, year, is_minor(person, period, parameters))
     )
     is_parent = child_count(person, year, minors_child_in_care) > 0
-    child = is_child_of(person, year, is_parent) & ~is_child_of(person, year, ~is_parent)
+    child = is_child_of(person, year, is_parent) & ~is_child_of(
+        person, year, ~is_parent
+    )
     return is_parent, is_parent | child
 
 
