@@ -17,12 +17,21 @@ class ga_pathways_eligible(Variable):
     documentation = (
         "Monthly eligibility uses prospectively budgeted Medicaid household MAGI. "
         "Activity inputs represent verified or credited participation. Application, "
-        "reporting deadlines, and individualized good-cause decisions are not inferred."
+        "reporting deadlines, and individualized good-cause decisions are not inferred. "
+        "People who are pregnant or enrolled in Medicare don't qualify. The reported "
+        "monthly income reaches this test and the parent group only: the pregnancy "
+        "group reads annual income, so a pregnant applicant with a low month but a "
+        "high year is in neither. Georgia must cover some former foster youth to age "
+        "26 in a group of their own (42 CFR 435.150). The model has no input for "
+        "Medicaid enrollment when foster care ended, so it tests them here instead. "
+        "Ages, household size and the other groups are the year's unless entered by "
+        "month."
     )
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2162/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2195/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2256/",
+        "https://pathways.georgia.gov/hr-1-changes-pathways",
         "https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=7",
     )
 
@@ -69,11 +78,17 @@ class ga_pathways_eligible(Variable):
                     "is_parent_for_medicaid_nfc", year
                 ) & meets_parent_income_test(person, period, parameters)
             otherwise_eligible = otherwise_eligible | parent
+        # Someone can hold Part A alone, or be entered as holding Part B alone.
+        on_medicare = person("medicare_enrolled", year) | person(
+            "medicare_part_b_enrolled", year
+        )
         return (
             adult
             & (income <= monthly_limit)
             & (activity | caregiver)
             & ~otherwise_eligible
+            & ~person("is_pregnant", year)
+            & ~on_medicare
             & meets_federal_medicaid_immigration_test(person, period, parameters)
             & ~person("is_incarcerated", period)
         )

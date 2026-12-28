@@ -5,6 +5,7 @@ class ga_pathways_activity_hours_reported_value(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
+    defined_for = StateCode.GA
     unit = "hour"
     label = "Reported Georgia Pathways activity hours"
     hidden_input = True

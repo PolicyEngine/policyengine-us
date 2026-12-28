@@ -374,3 +374,219 @@
       2026-12: [true, false, false, true, false]
     medicaid_category: [SECTION_1115_MEC_ADULT, NONE, NONE, SECTION_1115_MEC_ADULT, NONE]
     is_medicaid_eligible: [true, false, false, true, false]
+
+- name: Case 17, SNAP work program participation counts from October 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        is_snap_work_program_participant: {2025-09: true, 2025-10: true}
+        weekly_snap_work_program_hours: 20
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # 20 program hours x 52 / 12 = 86.67 a month, which meets the SNAP rule.
+    # September: SNAP Works doesn't count, and there are no other hours.
+    # October: SNAP Works meets the 80-hour requirement.
+    ga_pathways_activity_hours:
+      2025-09: 0
+      2025-10: 80
+    ga_pathways_eligible:
+      2025-09: false
+      2025-10: true
+
+- name: Case 18, the smallest course load earns the lowest education credit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked: 15
+        ga_pathways_education_credit_hours: {2026-12: 0.01}
+      person2:
+        age: 30
+        weekly_hours_worked: 15
+        ga_pathways_education_credit_hours: {2026-12: 0}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # person1: 15 x 4 = 60 work hours + 20 for 0.01 credits = 80.
+    # person2: 60 work hours + 0 = 60.
+    ga_pathways_activity_hours:
+      2026-12: [80, 60]
+    ga_pathways_eligible:
+      2026-12: [true, false]
+
+- name: Case 19, a full-time student meets the requirement whatever credits are entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 22
+        is_full_time_college_student: true
+        ga_pathways_education_credit_hours: {2026-12: 5}
+      person2:
+        age: 22
+        is_full_time_college_student: false
+        ga_pathways_education_credit_hours: {2026-12: 5}
+      person3:
+        age: 22
+        is_full_time_college_student: true
+        ga_pathways_education_credit_hours: {2026-12: 5}
+        ga_pathways_education_type: {2026-12: VOCATIONAL_TRAINING}
+        ga_pathways_prior_vocational_training_months: {2026-12: 12}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # person1: a full-time workload meets the 80 hours.
+    # person2: 5 credits part time earn 20 hours.
+    # person3: ordinary vocational training stops counting after 12 months.
+    ga_pathways_activity_hours:
+      2026-12: [80, 20, 0]
+    ga_pathways_eligible:
+      2026-12: [true, false, false]
+
+- name: Case 20, enrollment in either part of Medicare rules out Pathways.
+  period: 2026
+  input:
+    people:
+      person1: # Part A only.
+        age: 45
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        medicare_enrolled: true
+        medicare_part_b_enrolled: false
+      person2: # Part B only.
+        age: 45
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        medicare_enrolled: false
+        medicare_part_b_enrolled: true
+      person3:
+        age: 45
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        medicare_enrolled: false
+        medicare_part_b_enrolled: false
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+      spm_unit3: {members: [person3]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+      family3: {members: [person3]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+      household3: {members: [person3], state_code: GA}
+  output:
+    # Each has $12,000 / 12 = $1,000 a month, under the $1,330 limit, and
+    # 20 x 4 = 80 hours.
+    ga_pathways_eligible:
+      2026-12: [false, false, true]
+    medicaid_category: [NONE, NONE, SECTION_1115_MEC_ADULT]
+
+- name: Case 21, a pregnant applicant with a low month but a high year does not get Pathways.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 60_000
+        weekly_hours_worked: 25
+        ga_pathways_monthly_household_income: {2026-12: 1_100}
+      person2:
+        age: 28
+        is_pregnant: false
+        employment_income: 60_000
+        weekly_hours_worked: 25
+        ga_pathways_monthly_household_income: {2026-12: 1_100}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+  output:
+    # The pregnancy group reads the year: 225% of the $21,640 guideline for two
+    # is $48,690, below $60,000.
+    # person2: $1,100 is under the $1,330 limit, with 25 x 4 = 100 hours.
+    is_pregnant_for_medicaid: [false, false]
+    ga_pathways_eligible:
+      2026-12: [false, true]
+    medicaid_category: [NONE, SECTION_1115_MEC_ADULT]
+
+- name: Case 22, caring for a child who is exactly six does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 30
+        employment_income: 18_000
+      person2:
+        person_id: 2
+        parent_1_id: 1
+        age: 6
+        receives_medicaid: true
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # $18,000 / 12 = $1,500 is under the $1,803 limit for two, but person1 has
+    # no activity hours and person2 is not under six.
+    ga_pathways_caregiver_qualifies:
+      2026-12: [false, false]
+    ga_pathways_eligible:
+      2026-12: [false, false]
+
+- name: Case 23, each household member above twelve raises the income limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        medicaid_household_size: 13
+        medicaid_household_income: 84_120
+        weekly_hours_worked: 20
+      person2:
+        age: 30
+        medicaid_household_size: 13
+        medicaid_household_income: 84_132
+        weekly_hours_worked: 20
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Limit for 13: $6,537 for 12 + $473 = $7,010.
+    # person1: $84,120 / 12 = $7,010. person2: $84,132 / 12 = $7,011.
+    ga_pathways_eligible:
+      2026-12: [true, false]

@@ -12,10 +12,15 @@ class ga_pathways_caregiver_qualifies(Variable):
     label = "Georgia Pathways parent or legal guardian caring for a qualifying child"
     documentation = (
         "A parent or legal guardian primarily responsible for the daily care of a "
-        "child under six who receives Medicaid or CHIP or applies with the adult. The model "
-        "uses reported Medicaid or CHIP enrollment and parent identifiers, with tax-unit "
-        "parent inference when identifiers are missing. Set this input for joint "
-        "applications, legal guardianship or when the inferred parent is not the primary caregiver."
+        "child under six who receives Medicaid or CHIP or applies with the adult. "
+        "The calculation counts a child reported as enrolled in Medicaid or CHIP. "
+        "It finds the parent from the child's parent identifiers or, for a child "
+        "without them, from own_children_in_household for an adult in the same tax "
+        "unit; living together is not enough. It counts both parents of a child, "
+        "because no input says who mainly provides the daily care. Enter this "
+        "variable for a joint application, for a legal guardian, or to leave out a "
+        "parent who is not the main caregiver. When entering it for one person, "
+        "enter it for everyone in the simulation: anyone left out counts as false."
     )
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2256/",
@@ -26,6 +31,7 @@ class ga_pathways_caregiver_qualifies(Variable):
     def formula_2025_10(person, period, parameters):
         p = parameters(period).gov.states.ga.dch.medicaid.pathways
         under_age = person("monthly_age", period) < p.caregiver_child_age_limit
+        # Candidate: us-ga:medicaid-pathways-caregiver-child-chip until registered.
         enrolled = person("receives_medicaid", period.this_year) | person(
             "has_chip_health_coverage_at_interview", period.this_year
         )

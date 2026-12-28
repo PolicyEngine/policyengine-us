@@ -1,0 +1,15 @@
+description: Georgia uses this indicator to determine whether Supplemental Nutrition Assistance Program work activity counts under the Pathways to Coverage program.
+values:
+  0000-01-01: false
+  2025-10-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Georgia Pathways counts SNAP work activity
+  reference:
+    - title: CMS Georgia Pathways temporary extension and amendment, additional qualifying activities
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pathway-to-covrg-cms-tmpry-extn-aprvl-09232025.pdf#page=2
+    - title: Georgia Department of Community Health, October 2025 Pathways updates
+      href: https://dch.georgia.gov/announcement/2025-10-01/pathways-updates-oct12025
+    - title: Georgia Medicaid Manual, Section 2256, Chart 2256.2, Compliance with SNAP ABAWD program (SNAP Works)
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2256/
