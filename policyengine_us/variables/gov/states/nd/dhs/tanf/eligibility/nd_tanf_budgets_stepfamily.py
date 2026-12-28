@@ -4,6 +4,11 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_out
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
     is_stepparent_by_ids,
+    spouse_index,
+)
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
+    entered_outside_household,
+    entered_stepparent,
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
@@ -33,11 +38,16 @@ def _every_place_is_known(spm_unit, period, parameters):
     # Without ids, the caretakers on a child's return count as the parents.
     filer = person("is_tax_unit_head_or_spouse", year)
     presumed = filer & person.tax_unit.any(needy & ~has_parent_ids(person, year))
+    stepparent = entered_stepparent(person, period)
+    spouse = spouse_index(person, period)
     known = (
         (linked_child_count(person, year, eligible_child) > 0)
         | presumed
         | is_stepparent_by_ids(person, period, parameters)
         | is_outside_by_ids(person, period)
+        | stepparent
+        | ((spouse >= 0) & stepparent[spouse])
+        | entered_outside_household(person, period)
     )
     return ~spm_unit.any(is_caretaker & ~known)
 
@@ -127,9 +137,8 @@ def _payer_of_child_care_is_open(spm_unit, period, parameters):
             & ~spm_unit.any(pays)
         )
         # An entry of the stepparent shows that the parent pays.
-        if has_input_for_period(spm_unit.simulation, "nd_tanf_is_stepparent", month):
-            entered = person("nd_tanf_is_stepparent", month)
-            unknown = unknown & ~spm_unit.any(entered)
+        stepparent = entered_stepparent(person, month)
+        unknown = unknown & ~spm_unit.any(stepparent)
         is_open = is_open | unknown
     return is_open
 
@@ -180,8 +189,8 @@ class nd_tanf_budgets_stepfamily(Variable):
     documentation = (
         "Whether a stepparent without an eligible child of their own, a caretaker "
         "outside the household and a child with two able parents at home are left "
-        "out. If not, all of them stay in the grant. They stay in unless the ids show "
-        "the place of every caretaker: a parent of an eligible child, that parent's "
+        "out. If not, all of them stay in the grant. They stay in unless ids or entries "
+        "show the place of every caretaker: a parent of an eligible child, that parent's "
         "spouse, or neither. They also stay in where the model has a gap of its own, "
         "because the two together would take the grant further from the state's "
         "amount: a grown child at home has a child or a pregnancy of their own beside "

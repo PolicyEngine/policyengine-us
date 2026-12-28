@@ -7,6 +7,7 @@ class sc_ssi_state_supplement_eligible(Variable):
     definition_period = MONTH
     label = "South Carolina SSI State Supplement eligible"
     reference = (
+        "https://www.law.cornell.edu/regulations/south-carolina/R-126-920",
         "https://www.scstatehouse.gov/coderegs/Chapter%20126.pdf#page=29",
         "https://img1.scdhhs.gov/mppm/SCMPPM/Chapter_403.docx",
         "https://www.scdhhs.gov/communications/social-security-and-supplemental-security-income-cost-living-adjustment-increases-0",
@@ -22,4 +23,6 @@ class sc_ssi_state_supplement_eligible(Variable):
         countable_income = person("sc_ssi_state_supplement_countable_income", period)
         ssi = person("ssi", period)
         income_eligible = (countable_income + ssi) < nil
-        return is_aged_blind_disabled & in_facility & income_eligible
+        # 126-920(A)(6): the home has a participation agreement with the state.
+        has_agreement = person("sc_ssi_state_supplement_facility_has_agreement", period)
+        return is_aged_blind_disabled & in_facility & has_agreement & income_eligible
