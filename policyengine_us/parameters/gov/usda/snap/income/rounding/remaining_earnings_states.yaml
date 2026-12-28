@@ -1,0 +1,19 @@
+description: These states round the share of earned income left after the earned income deduction, rather than the deduction, under the Supplemental Nutrition Assistance Program.
+values:
+  2005-01-01:
+    # Line 8: "Enter 80 percent of the amount on line 3. Drop cents." So the
+    # deduction rounds up.
+    - MI
+    # The rule doesn't say. In a state hearing decision, "Subtracting $360.60
+    # from the gross monthly earned income of $1,803 left a countable earned
+    # income of $1,442."
+    - OH
+metadata:
+  unit: list
+  period: month
+  label: States rounding SNAP earned income after the deduction
+  reference:
+    - title: "Michigan Bridges Eligibility Manual 556, Computing the SNAP Budget #page 2-6"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2
+    - title: "Ohio Department of Job and Family Services, State Hearing Decision 4110163, December 18, 2026 #page 4-5"
+      href: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/12/Decisions/4110163_SH_Decision_20261218.pdf#page=4

@@ -849,6 +849,18 @@ def _strings(value, label):
             yield from _strings(item, f"{label}[{index}]")
 
 
+def test_candidate_values_are_not_cut_short_by_comments():
+    text = CANDIDATES.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    truncated = []
+    for token in yaml.scan(text):
+        if isinstance(token, yaml.tokens.ScalarToken) and token.plain:
+            end = token.end_mark
+            if lines[end.line][end.column :].lstrip().startswith("#"):
+                truncated.append(end.line + 1)
+    assert not truncated, f"Quote values in candidates.yaml on lines {truncated}"
+
+
 def test_candidates_have_unique_well_formed_ids():
     ids = [item["id"] for item in _candidates()]
     assert all(re.fullmatch(GLOBAL_ID, global_id) for global_id in ids), ids

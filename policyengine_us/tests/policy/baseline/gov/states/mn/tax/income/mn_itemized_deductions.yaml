@@ -264,7 +264,7 @@
     medical_expense_deduction: 0
     casualty_loss_deduction: 0
     mn_casualty_loss_deduction: 0
-    capped_property_taxes: 0
+    mn_property_tax_deduction: 0
     misc_deduction: 0
     claim_of_right_deduction: 0
   output:
@@ -529,3 +529,80 @@
     # Total: 10,000 + 29,395 - 8,000 = 31,395.
     mn_medical_expense_deduction: 29_395
     mn_itemized_deductions: 31_395
+
+- name: Minnesota reduces joint itemized deductions above the 2019 threshold
+  period: 2019
+  input:
+    state_code: MN
+    filing_status: JOINT
+    adjusted_gross_income: 197_650
+    real_estate_taxes: 8_000
+    interest_deduction: 30_000
+  output:
+    # 38,000 - min(0.8 * 38,000, 0.03 * (197,650 - 194,650)).
+    mn_itemized_deductions: 37_910
+
+# M1SA line 26 step 6 and Form M1 line 4 use the same thresholds.
+# At one cent above, float32 AGI advances by 1/64 (joint) or 1/128
+# (separate). Subtract 3% of that step from 1,000. The change is below
+# half a storage step at the model's backdated standard deduction bases.
+# At $100 above, both deductions fall by 0.03 * 100 = 3.
+- name: Minnesota limits both deductions for joint and separate returns in 2019
+  period: 2019
+  absolute_error_margin: 0.0000611
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [JOINT, JOINT, JOINT, JOINT, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    adjusted_gross_income: [194649.99, 194650, 194650.01, 194750, 97324.99, 97325, 97325.01, 97425]
+    interest_deduction: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+  output:
+    mn_itemized_deductions: [1000, 1000, 999.99953125, 997, 1000, 1000, 999.999765625, 997]
+    mn_standard_deduction: [25050, 25050, 25050, 25047, 12525, 12525, 12525, 12522]
+
+- name: Minnesota limits both deductions for joint and separate returns in 2020
+  period: 2020
+  absolute_error_margin: 0.0000611
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [JOINT, JOINT, JOINT, JOINT, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    adjusted_gross_income: [197849.99, 197850, 197850.01, 197950, 98924.99, 98925, 98925.01, 99025]
+    interest_deduction: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+  output:
+    mn_itemized_deductions: [1000, 1000, 999.99953125, 997, 1000, 1000, 999.999765625, 997]
+    mn_standard_deduction: [25050, 25050, 25050, 25047, 12525, 12525, 12525, 12522]
+
+- name: Minnesota keeps the 2021 joint and separate thresholds
+  period: 2021
+  input:
+    state_code: [MN, MN]
+    filing_status: [JOINT, SEPARATE]
+    adjusted_gross_income: [199_950, 100_025]
+    interest_deduction: [10_000, 10_000]
+  output:
+    # Both are 100 above the 2021 threshold, so subtract 3.
+    mn_itemized_deductions: [9_997, 9_997]
+    mn_standard_deduction: [25_047, 12_522]
+
+- name: Higher income joint and separate filers use the 2019 thresholds
+  period: 2019
+  input:
+    state_code: [MN, MN]
+    filing_status: [JOINT, SEPARATE]
+    adjusted_gross_income: [250_000, 125_000]
+    interest_deduction: [10_000, 10_000]
+  output:
+    # 3% of 55,350 and 27,675 gives 1,660.50 and 830.25, below both caps.
+    mn_itemized_deductions: [8339.50, 9169.75]
+    mn_standard_deduction: [23389.50, 11694.75]
+
+- name: Higher income joint and separate filers use the 2020 thresholds
+  period: 2020
+  input:
+    state_code: [MN, MN]
+    filing_status: [JOINT, SEPARATE]
+    adjusted_gross_income: [250_000, 125_000]
+    interest_deduction: [10_000, 10_000]
+  output:
+    # 3% of 52,150 and 26,075 gives 1,564.50 and 782.25, below both caps.
+    mn_itemized_deductions: [8435.50, 9217.75]
+    mn_standard_deduction: [23485.50, 11742.75]

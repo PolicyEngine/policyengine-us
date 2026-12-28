@@ -30,6 +30,8 @@ EXCLUSIVE_LISTS = (
 ALL_LISTS = (
     *EXCLUSIVE_LISTS,
     "count_all_battered_and_trafficking_income_states",
+    # This list says who pays the bills. A state on it can be on another list.
+    "sole_income_member_pays_states",
 )
 # (list, state, date of the first block without the state)
 KNOWN_DEPARTURES = {
