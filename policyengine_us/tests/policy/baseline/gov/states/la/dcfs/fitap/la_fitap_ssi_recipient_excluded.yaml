@@ -217,7 +217,7 @@
   input:
     people:
       july_parent: {age: 30, ssi: {2026-06: 0, 2026-07: 600}, social_security: 2400}
-      july_child: {age: 8, ssi: {2026-06: 0, 2026-07: 600}}
+      july_child: {age: 8}
     spm_units:
       july: {members: [july_parent, july_child]}
     tax_units:
