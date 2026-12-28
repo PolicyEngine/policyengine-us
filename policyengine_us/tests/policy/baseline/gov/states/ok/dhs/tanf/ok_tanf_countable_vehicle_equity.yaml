@@ -143,8 +143,8 @@
       <<: *ssi_people
       relative: {age: {2026: 34}, receives_ssi: true}
   output:
-    # An excluded adult still requires a direct case equity amount.
-    ok_tanf_countable_vehicle_equity: 0
+    # The parent belongs to the case and owns the car: $9,000 - $5,000 = $4,000.
+    ok_tanf_countable_vehicle_equity: 4_000
 
 - name: June 2010, before the age limits start, without a car and with a $9,000 car
   period: 2010-06
@@ -208,3 +208,57 @@
     ok_tanf_countable_vehicle_equity: [4_000, 0]
     ok_tanf_payment_standard: [292, 225]
     ok_tanf: [0, 225]
+
+- name: Parent in the case owns the car and the grandparent is outside
+  period: 2026-07
+  input: &owner_family
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *parent, ok_tanf_owns_household_vehicle: true}
+  output:
+    # $9,000 - $5,000 = $4,000 exceeds $2,250.
+    ok_tanf_is_assistance_unit_member: [true, true, false]
+    ok_tanf_countable_vehicle_equity: 4_000
+    ok_tanf_resources_eligible: false
+    ok_tanf: 0
+
+- name: The parent's car just reaches the limit and the grandparent is outside
+  period: 2026-07
+  input:
+    <<: *owner_family
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: {2026: OK}
+        household_vehicles_equity: {2026: 7_250}
+  output:
+    # $7,250 - $5,000 = $2,250 doesn't exceed $2,250. Two members get $225.
+    ok_tanf_countable_vehicle_equity: 2_250
+    ok_tanf_resources_eligible: true
+    ok_tanf: 225
+
+- name: Stepparent outside the case is named as the owner
+  period: 2026-07
+  input:
+    <<: *family
+    people:
+      <<: *people
+      relative:
+        age: {2026: 34}
+        ok_tanf_adult_outside_case: true
+        ok_tanf_owns_household_vehicle: true
+  output: *two_members
+
+- name: The direct amount goes before the owner entry
+  period: 2026-07
+  input:
+    <<: *owner_family
+    spm_units:
+      case:
+        members: [parent, child, relative]
+        ok_tanf_countable_vehicle_equity: 2_000
+  output:
+    # The entered $2,000 replaces the $4,000 above and stays below $2,250.
+    ok_tanf_countable_vehicle_equity: 2_000
+    ok_tanf: 225
