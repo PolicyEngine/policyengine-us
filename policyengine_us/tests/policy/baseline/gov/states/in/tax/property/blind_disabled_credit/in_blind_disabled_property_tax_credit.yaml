@@ -3,6 +3,15 @@
 # residence, with no income limit, for taxes first due and payable in 2026 and
 # after. The credit cannot exceed the property tax liability.
 
+- name: 2025 blind homeowner receives no credit before the first payable year
+  period: 2025
+  input:
+    state_code: IN
+    is_blind: true
+    real_estate_taxes: 2_000
+  output:
+    in_blind_disabled_property_tax_credit: 0
+
 - name: 2026 blind homeowner receives the $125 credit
   period: 2026
   input:

@@ -11,3 +11,19 @@
     age: 13
   output:
     is_ccdf_age_eligible: false
+
+- name: Child age 12 in 1995, under the 1990 Act's under-13 rule
+  period: 1995
+  input:
+    age: 12
+  output:
+    # 12 < 13
+    is_ccdf_age_eligible: true
+
+- name: Child age 13 in 1995, at the age limit
+  period: 1995
+  input:
+    age: 13
+  output:
+    # 13 is not < 13
+    is_ccdf_age_eligible: false

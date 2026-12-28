@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    established_parent_indices,
+    tax_unit_parent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
 )
@@ -26,9 +30,9 @@ class mo_tanf_non_parent_caretaker(Variable):
         dependent_child = person("mo_tanf_dependent_child", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         is_dependent = person("is_tax_unit_dependent", period.this_year)
-        caretaker = (
-            head_or_spouse & ~is_dependent & person.tax_unit.any(dependent_child)
-        )
+        status_eligible = person("mo_tanf_immigration_status_eligible", period)
+        case_child = dependent_child & status_eligible
+        caretaker = head_or_spouse & ~is_dependent & person.tax_unit.any(case_child)
         non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
         # 13 CSR 40-2.300(5)(D) admits a needy non-parent caretaker relative
         # or guardian only "if there are no natural or adoptive parents in
@@ -46,23 +50,40 @@ class mo_tanf_non_parent_caretaker(Variable):
         #   caretaker payee "unless that parent is also a cash eligible
         #   child". A minor parent on SSI is not cash-eligible
         #   (0210.005.10), so she still counts.
-        # The check covers the tax unit only, so a parent who files a
-        # separate return is not seen.
-        is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
-        cash_eligible_child = dependent_child & ~is_ssi_recipient
+        # Each child's own parent ids then find a parent who files a separate
+        # return. An adult who is a parent only of some other child in the
+        # home does not count.
+        excluding_benefit = person("mo_tanf_receives_excluding_benefit", period)
+        # A child who fails the immigration rules is not cash-eligible either.
+        cash_eligible_child = case_child & ~excluding_benefit
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
-        other_parent = parent & ~cash_eligible_child
-        unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
+        own_parent = tax_unit_parent(person, period, dependent_child, case_child)
+        other_parent = own_parent & ~cash_eligible_child
+        unknown_child = case_child & ~has_parent_ids(person, period.this_year)
         # A known child's ids override the presumed parenthood of an
         # unmarked head/spouse; retain the proxy only for unknown links.
-        parent_caretaker = caretaker & (parent | person.tax_unit.any(unknown_child))
+        parent_caretaker = caretaker & (own_parent | person.tax_unit.any(unknown_child))
         parent_in_home = person.tax_unit.any(
             (parent_caretaker | other_parent) & ~non_parent
         )
+        excludes_caretaker = parent & ~cash_eligible_child & ~non_parent
+        linked_parent_in_home = np.zeros(person.count, dtype=bool)
+        for index in established_parent_indices(person, period):
+            linked_parent_in_home |= (index >= 0) & excludes_caretaker[index]
+        parent_in_home = parent_in_home | person.tax_unit.any(
+            case_child & linked_parent_in_home
+        )
         # DSS Manual 0210.005.35: an NPCR who receives SSI, SSI-SP or SP
-        # cannot have their needs and income included. SP receipt is not
-        # observable (see mo_tanf_is_assistance_unit_member).
-        candidate = caretaker & non_parent & ~parent_in_home & ~is_ssi_recipient
+        # cannot have their needs and income included.
+        # A caretaker who fails the citizenship and immigration rules cannot be
+        # included either, so an eligible spouse is considered instead.
+        candidate = (
+            caretaker
+            & non_parent
+            & ~parent_in_home
+            & ~excluding_benefit
+            & status_eligible
+        )
         # One caretaker relative per married couple. This is an
         # interpretation: no Missouri source addresses two spouses who are
         # both relatives of the child. DSS Manual 0210.005.35 budgets "the

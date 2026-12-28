@@ -1,1 +1,1 @@
-# Child Care Development Fund (CCDF)
+# Child Care and Development Fund (CCDF)

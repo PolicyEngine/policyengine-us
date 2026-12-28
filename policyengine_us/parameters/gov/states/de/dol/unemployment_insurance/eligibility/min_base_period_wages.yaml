@@ -1,0 +1,18 @@
+description: Delaware requires at least this amount of base period wages for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # 55 Del. Laws c. 358, § 2 set a $360 floor for new claims filed after
+  # October 1, 1966; 19 Del. C. § 3315(6)a. raises it to $720 for claims filed
+  # for weeks of unemployment beginning July 1, 1975.
+  1966-10-02: 360
+  1975-07-01: 720
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Delaware UI minimum base period wages
+  reference:
+    - title: 19 Del. C. § 3315(6)a.
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 55 Del. Laws c. 358, §§ 2-3
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=29303

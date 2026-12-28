@@ -1,9 +1,10 @@
 # Tests MN CCAP income eligibility against the SMI limits (manual section 6.3,
-# DHS-6413N p.5). Limits reuse federal hhs_smi x {47% / 67% / 85%}. For a
-# 3-person household, FFY2026 hhs_smi = 120,958.32, so:
-#   47% (non-MFIP entrance) = 56,850.41
-#   67% (MFIP/DWP entrance) = 81,042.07
-#   85% (exit during period) = 102,814.57
+# DHS-6413N p.5). Limits reuse federal hhs_smi x {47% / 67% / 85%}. From 2026
+# the size-adjusted SMI and then the limit are rounded to whole dollars. For a
+# 3-person household, FFY2026 hhs_smi = 120,958.32, or 120,958, so:
+#   47% (non-MFIP entrance) = 56,850.26, or 56,850
+#   67% (MFIP/DWP entrance) = 81,041.86, or 81,042
+#   85% (exit during period) = 102,814.30, or 102,814
 # A new applicant (not enrolled) and not on MFIP/DWP uses the 47% limit.
 # Annual income inputs (employment_income is annual) are compared against the
 # annual SMI limit; the monthly variable annualizes income before the test.
@@ -28,7 +29,7 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 56,000 < 56,850.41 -> eligible.
+    # 56,000 < 56,850 -> eligible.
     mn_ccap_income_eligible: true
 
 - name: Case 2, non-MFIP applicant above the 47 percent entrance limit.
@@ -52,7 +53,7 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 60,000 > 56,850.41 -> ineligible at the 47% entrance limit.
+    # 60,000 > 56,850 -> ineligible at the 47% entrance limit.
     mn_ccap_income_eligible: false
 
 - name: Case 3, MFIP applicant qualifies under the higher 67 percent entrance limit.
@@ -76,7 +77,7 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 60,000 < 81,042.07 -> eligible under the MFIP/DWP 67% entrance limit.
+    # 60,000 < 81,042 -> eligible under the MFIP/DWP 67% entrance limit.
     mn_ccap_income_eligible: true
 
 - name: Case 4, enrolled family stays eligible up to the 85 percent exit limit.
@@ -100,7 +101,7 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 95,000 < 102,814.57 -> still eligible during the 12-month period.
+    # 95,000 < 102,814 -> still eligible during the 12-month period.
     mn_ccap_income_eligible: true
 
 - name: Case 5, enrolled family above the 85 percent exit limit loses eligibility.
@@ -124,22 +125,21 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 110,000 > 102,814.57 -> ineligible.
+    # 110,000 > 102,814 -> ineligible.
     mn_ccap_income_eligible: false
 
 # Edge cases.
 # The income test uses inclusive <= (income at or below the limit is eligible).
-# Limits reuse the FFY2026 federal hhs_smi, computed live, so boundary income
-# values straddle the actual computed limit, not the header's illustrative
-# numbers. 2026 hhs_smi: size 2 = 97,918.64; size 3 = 120,958.32.
-#   size 2 47% = 46,021.76; size 3 67% = 81,042.07; size 3 85% = 102,814.57.
+# Limits reuse the FFY2026 federal hhs_smi, computed live and rounded to whole
+# dollars. 2026 hhs_smi: size 2 = 97,918.64; size 3 = 120,958.32.
+#   size 2 47% = 46,022; size 3 67% = 81,042; size 3 85% = 102,814.
 - name: Case 6, size-2 non-MFIP applicant one dollar below the 47 percent limit.
   period: 2026-01
   input:
     people:
       person1:
         age: 30
-        employment_income: 46_021  # below 46,021.76 (size-2 47% limit)
+        employment_income: 46_021  # below 46,022 (size-2 47% limit)
       person2:
         age: 4
     spm_units:
@@ -152,16 +152,16 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # 46,021 <= 46,021.76 -> eligible.
+    # 46,021 <= 46,022 -> eligible.
     mn_ccap_income_eligible: true
 
-- name: Case 7, size-2 non-MFIP applicant one dollar above the 47 percent limit.
+- name: Case 7, size-2 non-MFIP applicant at the published 47 percent limit.
   period: 2026-01
   input:
     people:
       person1:
         age: 30
-        employment_income: 46_022  # above 46,021.76 (size-2 47% limit)
+        employment_income: 46_022  # the size-2 limit in DHS-6413N p. 5
       person2:
         age: 4
     spm_units:
@@ -174,16 +174,38 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # 46,022 > 46,021.76 -> ineligible.
-    mn_ccap_income_eligible: false
+    # $143,998 * 0.68 = $97,918.64, or $97,919. $97,919 * 0.47 = $46,021.93,
+    # or $46,022, the limit in DHS-6413N p. 5. At the limit -> eligible.
+    mn_ccap_income_eligible: true
 
-- name: Case 8, size-3 MFIP applicant one dollar below the 67 percent limit.
+- name: Size-2 non-MFIP applicant one dollar above the published 47 percent limit.
   period: 2026-01
   input:
     people:
       person1:
         age: 30
-        employment_income: 81_042  # below 81,042.07 (size-3 67% limit)
+        employment_income: 46_023  # $1 above $46,022 (DHS-6413N p. 5)
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_ccap_income_eligible: false
+
+- name: Case 8, size-3 MFIP applicant at the 67 percent limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 81_042  # equals 81,042 (size-3 67% limit)
       person2:
         age: 28
       person3:
@@ -198,7 +220,7 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 81,042 <= 81,042.07 -> eligible.
+    # 81,042 <= 81,042 -> eligible.
     mn_ccap_income_eligible: true
 
 - name: Case 9, size-3 MFIP applicant one dollar above the 67 percent limit.
@@ -207,7 +229,7 @@
     people:
       person1:
         age: 30
-        employment_income: 81_043  # above 81,042.07 (size-3 67% limit)
+        employment_income: 81_043  # above 81,042 (size-3 67% limit)
       person2:
         age: 28
       person3:
@@ -222,16 +244,16 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 81,043 > 81,042.07 -> ineligible.
+    # 81,043 > 81,042 -> ineligible.
     mn_ccap_income_eligible: false
 
-- name: Case 10, size-3 enrolled family one dollar below the 85 percent exit limit.
+- name: Case 10, size-3 enrolled family at the 85 percent exit limit.
   period: 2026-01
   input:
     people:
       person1:
         age: 30
-        employment_income: 102_814  # below 102,814.57 (size-3 85% exit limit)
+        employment_income: 102_814  # equals 102,814 (size-3 85% exit limit)
       person2:
         age: 28
       person3:
@@ -246,7 +268,7 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 102,814 <= 102,814.57 -> still eligible during the period.
+    # 102,814 <= 102,814 -> still eligible during the period.
     mn_ccap_income_eligible: true
 
 - name: Case 11, size-3 enrolled family one dollar above the 85 percent exit limit.
@@ -255,7 +277,7 @@
     people:
       person1:
         age: 30
-        employment_income: 102_815  # above 102,814.57 (size-3 85% exit limit)
+        employment_income: 102_815  # above 102,814 (size-3 85% exit limit)
       person2:
         age: 28
       person3:
@@ -270,7 +292,7 @@
         members: [person1, person2, person3]
         state_code: MN
   output:
-    # 102,815 > 102,814.57 -> ineligible.
+    # 102,815 > 102,814 -> ineligible.
     mn_ccap_income_eligible: false
 
 - name: Case 12, zero income is income eligible.
@@ -300,7 +322,7 @@
     people:
       person1:
         age: 30
-        employment_income: 95_000  # above 81,042.07 (67% entrance) but below 102,814.57 (85% exit)
+        employment_income: 95_000  # above 81,042 (67% entrance) but below 102,814 (85% exit)
       person2:
         age: 28
       person3:
@@ -316,5 +338,461 @@
         state_code: MN
   output:
     # Enrolled families test against 85% regardless of MFIP/DWP status.
-    # 95,000 <= 102,814.57 -> eligible.
+    # 95,000 <= 102,814 -> eligible.
+    mn_ccap_income_eligible: true
+
+- name: Size-3 MFIP applicant at and one dollar above the November entrance limit.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+      person2:
+        age: {2026: 28}
+      person3:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: MN}
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 83_260
+          max: 83_261
+  output:
+    # DHS-6413O p. 5: $147,939 * 0.84 * 0.67 = $83,260.07.
+    # The $83,260 published limit passes and $83,261 exceeds it.
+    mn_ccap_income_eligible: [true, false]
+
+- name: Two-person applicant at and above the published November entrance limit.
+  period: 2026-11
+  input:
+    people: &two_person_family
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: false
+    households: &two_person_household
+      home: {members: [parent, child], state_code: {2026: MN}}
+    axes:
+      - - {name: employment_income, period: 2026, count: 2, min: 47_282, max: 47_283}
+  output:
+    # DHS-6413O p. 5: $47,282 <= $47,282; $47,283 exceeds it by $1.
+    mn_ccap_income_eligible: [true, false]
+
+- name: Two-person enrolled family at and above the published November limit.
+  period: 2026-11
+  input:
+    people: *two_person_family
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_enrolled: true
+    households: *two_person_household
+    axes:
+      - - {name: employment_income, period: 2026, count: 2, min: 85_509, max: 85_510}
+  output:
+    # DHS-6413O p. 5: $85,509 <= $85,509; $85,510 exceeds it by $1.
+    mn_ccap_income_eligible: [true, false]
+
+- name: Eight-person MFIP applicant at and above the published November entrance limit.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      other_parent: {age: {2026: 39}, employment_income: {2026: 30_000}}
+      child1: {age: {2026: 1}}
+      child2: {age: {2026: 3}}
+      child3: {age: {2026: 5}}
+      child4: {age: {2026: 7}}
+      child5: {age: {2026: 9}}
+      child6: {age: {2026: 11}}
+    spm_units:
+      family:
+        members: &eight_person_members [parent, other_parent, child1, child2, child3, child4, child5, child6]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: true
+    households:
+      home: {members: *eight_person_members, state_code: {2026: MN}}
+    axes:
+      - - {name: employment_income, period: 2026, count: 2, min: 106_785, max: 106_786}
+  output:
+    # DHS-6413O p. 5: $106,785 + $30,000 = $136,785, at the limit.
+    # $106,786 + $30,000 = $136,786, one dollar over the limit.
+    mn_ccap_countable_income: {2026: [136_785, 136_786]}
+    mn_ccap_income_eligible: [true, false]
+
+- name: Two-person entrance limit includes the last cent.
+  period: 2026-10
+  input:
+    people: {parent: {}, child: {}}
+    spm_units:
+      family: {members: [parent, child], mn_ccap_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: MN}}
+    axes:
+      - - {name: mn_ccap_countable_income, period: 2026, count: 3, min: 47281.99, max: 47282.01}
+  output:
+    # DHS-6413O p. 5. The limit is $47,282. Only $47,282 + $0.01 exceeds it.
+    mn_ccap_income_eligible: [true, true, false]
+
+- name: Two-person continuing limit includes the last cent.
+  period: 2026-10
+  input:
+    people: {parent: {}, child: {}}
+    spm_units:
+      family: {members: [parent, child], mn_ccap_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: MN}}
+    axes:
+      - - {name: mn_ccap_countable_income, period: 2026, count: 3, min: 85508.99, max: 85509.01}
+  output:
+    # DHS-6413O p. 5. The limit is $85,509. Only $85,509 + $0.01 exceeds it.
+    mn_ccap_income_eligible: [true, true, false]
+
+- name: Every published October 2026 entrance limit for families not on MFIP.
+  period: 2026-10
+  input:
+    people:
+      person_2_at: {}
+      person_2_over: {}
+      person_3_at: {}
+      person_3_over: {}
+      person_4_at: {}
+      person_4_over: {}
+      person_5_at: {}
+      person_5_over: {}
+      person_6_at: {}
+      person_6_over: {}
+      person_7_at: {}
+      person_7_over: {}
+      person_8_at: {}
+      person_8_over: {}
+      person_9_at: {}
+      person_9_over: {}
+      person_10_at: {}
+      person_10_over: {}
+      person_11_at: {}
+      person_11_over: {}
+      person_12_at: {}
+      person_12_over: {}
+      person_13_at: {}
+      person_13_over: {}
+    spm_units:
+      family_2_at: {members: [person_2_at], spm_unit_size: {2026: 2}, mn_ccap_countable_income: {2026: 47_282}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_2_over: {members: [person_2_over], spm_unit_size: {2026: 2}, mn_ccap_countable_income: {2026: 47_283}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_3_at: {members: [person_3_at], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 58_406}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_3_over: {members: [person_3_over], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 58_407}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_4_at: {members: [person_4_at], spm_unit_size: {2026: 4}, mn_ccap_countable_income: {2026: 69_531}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_4_over: {members: [person_4_over], spm_unit_size: {2026: 4}, mn_ccap_countable_income: {2026: 69_532}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_5_at: {members: [person_5_at], spm_unit_size: {2026: 5}, mn_ccap_countable_income: {2026: 80_656}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_5_over: {members: [person_5_over], spm_unit_size: {2026: 5}, mn_ccap_countable_income: {2026: 80_657}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_6_at: {members: [person_6_at], spm_unit_size: {2026: 6}, mn_ccap_countable_income: {2026: 91_781}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_6_over: {members: [person_6_over], spm_unit_size: {2026: 6}, mn_ccap_countable_income: {2026: 91_782}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_7_at: {members: [person_7_at], spm_unit_size: {2026: 7}, mn_ccap_countable_income: {2026: 93_867}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_7_over: {members: [person_7_over], spm_unit_size: {2026: 7}, mn_ccap_countable_income: {2026: 93_868}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_8_at: {members: [person_8_at], spm_unit_size: {2026: 8}, mn_ccap_countable_income: {2026: 95_953}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_8_over: {members: [person_8_over], spm_unit_size: {2026: 8}, mn_ccap_countable_income: {2026: 95_954}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_9_at: {members: [person_9_at], spm_unit_size: {2026: 9}, mn_ccap_countable_income: {2026: 98_039}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_9_over: {members: [person_9_over], spm_unit_size: {2026: 9}, mn_ccap_countable_income: {2026: 98_040}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_10_at: {members: [person_10_at], spm_unit_size: {2026: 10}, mn_ccap_countable_income: {2026: 100_125}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_10_over: {members: [person_10_over], spm_unit_size: {2026: 10}, mn_ccap_countable_income: {2026: 100_126}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_11_at: {members: [person_11_at], spm_unit_size: {2026: 11}, mn_ccap_countable_income: {2026: 102_211}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_11_over: {members: [person_11_over], spm_unit_size: {2026: 11}, mn_ccap_countable_income: {2026: 102_212}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_12_at: {members: [person_12_at], spm_unit_size: {2026: 12}, mn_ccap_countable_income: {2026: 104_297}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_12_over: {members: [person_12_over], spm_unit_size: {2026: 12}, mn_ccap_countable_income: {2026: 104_298}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_13_at: {members: [person_13_at], spm_unit_size: {2026: 13}, mn_ccap_countable_income: {2026: 106_383}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_13_over: {members: [person_13_over], spm_unit_size: {2026: 13}, mn_ccap_countable_income: {2026: 106_384}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+    households:
+      home_2_at: {members: [person_2_at], state_code: {2026: MN}}
+      home_2_over: {members: [person_2_over], state_code: {2026: MN}}
+      home_3_at: {members: [person_3_at], state_code: {2026: MN}}
+      home_3_over: {members: [person_3_over], state_code: {2026: MN}}
+      home_4_at: {members: [person_4_at], state_code: {2026: MN}}
+      home_4_over: {members: [person_4_over], state_code: {2026: MN}}
+      home_5_at: {members: [person_5_at], state_code: {2026: MN}}
+      home_5_over: {members: [person_5_over], state_code: {2026: MN}}
+      home_6_at: {members: [person_6_at], state_code: {2026: MN}}
+      home_6_over: {members: [person_6_over], state_code: {2026: MN}}
+      home_7_at: {members: [person_7_at], state_code: {2026: MN}}
+      home_7_over: {members: [person_7_over], state_code: {2026: MN}}
+      home_8_at: {members: [person_8_at], state_code: {2026: MN}}
+      home_8_over: {members: [person_8_over], state_code: {2026: MN}}
+      home_9_at: {members: [person_9_at], state_code: {2026: MN}}
+      home_9_over: {members: [person_9_over], state_code: {2026: MN}}
+      home_10_at: {members: [person_10_at], state_code: {2026: MN}}
+      home_10_over: {members: [person_10_over], state_code: {2026: MN}}
+      home_11_at: {members: [person_11_at], state_code: {2026: MN}}
+      home_11_over: {members: [person_11_over], state_code: {2026: MN}}
+      home_12_at: {members: [person_12_at], state_code: {2026: MN}}
+      home_12_over: {members: [person_12_over], state_code: {2026: MN}}
+      home_13_at: {members: [person_13_at], state_code: {2026: MN}}
+      home_13_over: {members: [person_13_over], state_code: {2026: MN}}
+  output:
+    # DHS-6413O p. 5, sizes 2 through 13. Each pair has income at the
+    # published limit (eligible) and one dollar over it (ineligible).
+    mn_ccap_income_eligible:
+      [
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+      ]
+
+- name: Every published October 2026 entrance limit for families on MFIP.
+  period: 2026-10
+  input:
+    people:
+      person_2_at: {}
+      person_2_over: {}
+      person_3_at: {}
+      person_3_over: {}
+      person_4_at: {}
+      person_4_over: {}
+      person_5_at: {}
+      person_5_over: {}
+      person_6_at: {}
+      person_6_over: {}
+      person_7_at: {}
+      person_7_over: {}
+      person_8_at: {}
+      person_8_over: {}
+      person_9_at: {}
+      person_9_over: {}
+      person_10_at: {}
+      person_10_over: {}
+      person_11_at: {}
+      person_11_over: {}
+      person_12_at: {}
+      person_12_over: {}
+      person_13_at: {}
+      person_13_over: {}
+    spm_units:
+      family_2_at: {members: [person_2_at], spm_unit_size: {2026: 2}, mn_ccap_countable_income: {2026: 67_401}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_2_over: {members: [person_2_over], spm_unit_size: {2026: 2}, mn_ccap_countable_income: {2026: 67_402}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_3_at: {members: [person_3_at], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83_260}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_3_over: {members: [person_3_over], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83_261}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_4_at: {members: [person_4_at], spm_unit_size: {2026: 4}, mn_ccap_countable_income: {2026: 99_119}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_4_over: {members: [person_4_over], spm_unit_size: {2026: 4}, mn_ccap_countable_income: {2026: 99_120}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_5_at: {members: [person_5_at], spm_unit_size: {2026: 5}, mn_ccap_countable_income: {2026: 114_978}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_5_over: {members: [person_5_over], spm_unit_size: {2026: 5}, mn_ccap_countable_income: {2026: 114_979}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_6_at: {members: [person_6_at], spm_unit_size: {2026: 6}, mn_ccap_countable_income: {2026: 130_837}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_6_over: {members: [person_6_over], spm_unit_size: {2026: 6}, mn_ccap_countable_income: {2026: 130_838}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_7_at: {members: [person_7_at], spm_unit_size: {2026: 7}, mn_ccap_countable_income: {2026: 133_811}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_7_over: {members: [person_7_over], spm_unit_size: {2026: 7}, mn_ccap_countable_income: {2026: 133_812}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_8_at: {members: [person_8_at], spm_unit_size: {2026: 8}, mn_ccap_countable_income: {2026: 136_785}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_8_over: {members: [person_8_over], spm_unit_size: {2026: 8}, mn_ccap_countable_income: {2026: 136_786}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_9_at: {members: [person_9_at], spm_unit_size: {2026: 9}, mn_ccap_countable_income: {2026: 139_758}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_9_over: {members: [person_9_over], spm_unit_size: {2026: 9}, mn_ccap_countable_income: {2026: 139_759}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_10_at: {members: [person_10_at], spm_unit_size: {2026: 10}, mn_ccap_countable_income: {2026: 142_731}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_10_over: {members: [person_10_over], spm_unit_size: {2026: 10}, mn_ccap_countable_income: {2026: 142_732}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_11_at: {members: [person_11_at], spm_unit_size: {2026: 11}, mn_ccap_countable_income: {2026: 145_705}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_11_over: {members: [person_11_over], spm_unit_size: {2026: 11}, mn_ccap_countable_income: {2026: 145_706}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_12_at: {members: [person_12_at], spm_unit_size: {2026: 12}, mn_ccap_countable_income: {2026: 148_679}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_12_over: {members: [person_12_over], spm_unit_size: {2026: 12}, mn_ccap_countable_income: {2026: 148_680}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_13_at: {members: [person_13_at], spm_unit_size: {2026: 13}, mn_ccap_countable_income: {2026: 151_652}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+      family_13_over: {members: [person_13_over], spm_unit_size: {2026: 13}, mn_ccap_countable_income: {2026: 151_653}, mn_ccap_enrolled: false, is_tanf_enrolled: true}
+    households:
+      home_2_at: {members: [person_2_at], state_code: {2026: MN}}
+      home_2_over: {members: [person_2_over], state_code: {2026: MN}}
+      home_3_at: {members: [person_3_at], state_code: {2026: MN}}
+      home_3_over: {members: [person_3_over], state_code: {2026: MN}}
+      home_4_at: {members: [person_4_at], state_code: {2026: MN}}
+      home_4_over: {members: [person_4_over], state_code: {2026: MN}}
+      home_5_at: {members: [person_5_at], state_code: {2026: MN}}
+      home_5_over: {members: [person_5_over], state_code: {2026: MN}}
+      home_6_at: {members: [person_6_at], state_code: {2026: MN}}
+      home_6_over: {members: [person_6_over], state_code: {2026: MN}}
+      home_7_at: {members: [person_7_at], state_code: {2026: MN}}
+      home_7_over: {members: [person_7_over], state_code: {2026: MN}}
+      home_8_at: {members: [person_8_at], state_code: {2026: MN}}
+      home_8_over: {members: [person_8_over], state_code: {2026: MN}}
+      home_9_at: {members: [person_9_at], state_code: {2026: MN}}
+      home_9_over: {members: [person_9_over], state_code: {2026: MN}}
+      home_10_at: {members: [person_10_at], state_code: {2026: MN}}
+      home_10_over: {members: [person_10_over], state_code: {2026: MN}}
+      home_11_at: {members: [person_11_at], state_code: {2026: MN}}
+      home_11_over: {members: [person_11_over], state_code: {2026: MN}}
+      home_12_at: {members: [person_12_at], state_code: {2026: MN}}
+      home_12_over: {members: [person_12_over], state_code: {2026: MN}}
+      home_13_at: {members: [person_13_at], state_code: {2026: MN}}
+      home_13_over: {members: [person_13_over], state_code: {2026: MN}}
+  output:
+    # DHS-6413O p. 5, sizes 2 through 13. Each pair has income at the
+    # published limit (eligible) and one dollar over it (ineligible).
+    mn_ccap_income_eligible:
+      [
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+      ]
+
+- name: Every published October 2026 limit for enrolled families.
+  period: 2026-10
+  input:
+    people:
+      person_2_at: {}
+      person_2_over: {}
+      person_3_at: {}
+      person_3_over: {}
+      person_4_at: {}
+      person_4_over: {}
+      person_5_at: {}
+      person_5_over: {}
+      person_6_at: {}
+      person_6_over: {}
+      person_7_at: {}
+      person_7_over: {}
+      person_8_at: {}
+      person_8_over: {}
+      person_9_at: {}
+      person_9_over: {}
+      person_10_at: {}
+      person_10_over: {}
+      person_11_at: {}
+      person_11_over: {}
+      person_12_at: {}
+      person_12_over: {}
+      person_13_at: {}
+      person_13_over: {}
+    spm_units:
+      family_2_at: {members: [person_2_at], spm_unit_size: {2026: 2}, mn_ccap_countable_income: {2026: 85_509}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_2_over: {members: [person_2_over], spm_unit_size: {2026: 2}, mn_ccap_countable_income: {2026: 85_510}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_3_at: {members: [person_3_at], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 105_629}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_3_over: {members: [person_3_over], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 105_630}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_4_at: {members: [person_4_at], spm_unit_size: {2026: 4}, mn_ccap_countable_income: {2026: 125_748}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_4_over: {members: [person_4_over], spm_unit_size: {2026: 4}, mn_ccap_countable_income: {2026: 125_749}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_5_at: {members: [person_5_at], spm_unit_size: {2026: 5}, mn_ccap_countable_income: {2026: 145_868}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_5_over: {members: [person_5_over], spm_unit_size: {2026: 5}, mn_ccap_countable_income: {2026: 145_869}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_6_at: {members: [person_6_at], spm_unit_size: {2026: 6}, mn_ccap_countable_income: {2026: 165_987}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_6_over: {members: [person_6_over], spm_unit_size: {2026: 6}, mn_ccap_countable_income: {2026: 165_988}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_7_at: {members: [person_7_at], spm_unit_size: {2026: 7}, mn_ccap_countable_income: {2026: 169_760}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_7_over: {members: [person_7_over], spm_unit_size: {2026: 7}, mn_ccap_countable_income: {2026: 169_761}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_8_at: {members: [person_8_at], spm_unit_size: {2026: 8}, mn_ccap_countable_income: {2026: 173_533}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_8_over: {members: [person_8_over], spm_unit_size: {2026: 8}, mn_ccap_countable_income: {2026: 173_534}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_9_at: {members: [person_9_at], spm_unit_size: {2026: 9}, mn_ccap_countable_income: {2026: 177_305}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_9_over: {members: [person_9_over], spm_unit_size: {2026: 9}, mn_ccap_countable_income: {2026: 177_306}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_10_at: {members: [person_10_at], spm_unit_size: {2026: 10}, mn_ccap_countable_income: {2026: 181_077}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_10_over: {members: [person_10_over], spm_unit_size: {2026: 10}, mn_ccap_countable_income: {2026: 181_078}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_11_at: {members: [person_11_at], spm_unit_size: {2026: 11}, mn_ccap_countable_income: {2026: 184_850}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_11_over: {members: [person_11_over], spm_unit_size: {2026: 11}, mn_ccap_countable_income: {2026: 184_851}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_12_at: {members: [person_12_at], spm_unit_size: {2026: 12}, mn_ccap_countable_income: {2026: 188_623}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_12_over: {members: [person_12_over], spm_unit_size: {2026: 12}, mn_ccap_countable_income: {2026: 188_624}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_13_at: {members: [person_13_at], spm_unit_size: {2026: 13}, mn_ccap_countable_income: {2026: 192_395}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+      family_13_over: {members: [person_13_over], spm_unit_size: {2026: 13}, mn_ccap_countable_income: {2026: 192_396}, mn_ccap_enrolled: true, is_tanf_enrolled: false}
+    households:
+      home_2_at: {members: [person_2_at], state_code: {2026: MN}}
+      home_2_over: {members: [person_2_over], state_code: {2026: MN}}
+      home_3_at: {members: [person_3_at], state_code: {2026: MN}}
+      home_3_over: {members: [person_3_over], state_code: {2026: MN}}
+      home_4_at: {members: [person_4_at], state_code: {2026: MN}}
+      home_4_over: {members: [person_4_over], state_code: {2026: MN}}
+      home_5_at: {members: [person_5_at], state_code: {2026: MN}}
+      home_5_over: {members: [person_5_over], state_code: {2026: MN}}
+      home_6_at: {members: [person_6_at], state_code: {2026: MN}}
+      home_6_over: {members: [person_6_over], state_code: {2026: MN}}
+      home_7_at: {members: [person_7_at], state_code: {2026: MN}}
+      home_7_over: {members: [person_7_over], state_code: {2026: MN}}
+      home_8_at: {members: [person_8_at], state_code: {2026: MN}}
+      home_8_over: {members: [person_8_over], state_code: {2026: MN}}
+      home_9_at: {members: [person_9_at], state_code: {2026: MN}}
+      home_9_over: {members: [person_9_over], state_code: {2026: MN}}
+      home_10_at: {members: [person_10_at], state_code: {2026: MN}}
+      home_10_over: {members: [person_10_over], state_code: {2026: MN}}
+      home_11_at: {members: [person_11_at], state_code: {2026: MN}}
+      home_11_over: {members: [person_11_over], state_code: {2026: MN}}
+      home_12_at: {members: [person_12_at], state_code: {2026: MN}}
+      home_12_over: {members: [person_12_over], state_code: {2026: MN}}
+      home_13_at: {members: [person_13_at], state_code: {2026: MN}}
+      home_13_over: {members: [person_13_over], state_code: {2026: MN}}
+  output:
+    # DHS-6413O p. 5, sizes 2 through 13. Each pair has income at the
+    # published limit (eligible) and one dollar over it (ineligible).
+    mn_ccap_income_eligible:
+      [
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+        true, false,
+      ]
+
+- name: Applicants outside the published sizes use the same rule.
+  period: 2026-11
+  input:
+    people:
+      person_1_at: {}
+      person_1_over: {}
+      person_14_at: {}
+      person_14_over: {}
+    spm_units:
+      family_1_at: {members: [person_1_at], spm_unit_size: {2026: 1}, mn_ccap_countable_income: {2026: 36_156}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_1_over: {members: [person_1_over], spm_unit_size: {2026: 1}, mn_ccap_countable_income: {2026: 36_157}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_14_at: {members: [person_14_at], spm_unit_size: {2026: 14}, mn_ccap_countable_income: {2026: 108_469}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+      family_14_over: {members: [person_14_over], spm_unit_size: {2026: 14}, mn_ccap_countable_income: {2026: 108_470}, mn_ccap_enrolled: false, is_tanf_enrolled: false}
+    households:
+      home_1_at: {members: [person_1_at], state_code: {2026: MN}}
+      home_1_over: {members: [person_1_over], state_code: {2026: MN}}
+      home_14_at: {members: [person_14_at], state_code: {2026: MN}}
+      home_14_over: {members: [person_14_over], state_code: {2026: MN}}
+  output:
+    # Fiscal year 2027 SMI of $147,939 and 45 CFR 96.85(b).
+    # Size 1: $147,939 * 0.52 = $76,928.28, or $76,928. * 0.47 = $36,156.16.
+    # Size 14: $147,939 * (1.32 + 8 * 0.03) = $230,784.84, or $230,785.
+    # $230,785 * 0.47 = $108,468.95. The limits are $36,156 and $108,469.
+    mn_ccap_income_eligible:
+      [
+        true, false,
+        true, false,
+      ]
+
+- name: The limits keep growing with the state median income after 2026.
+  period: 2028-01
+  input:
+    people: {parent: {}, child: {}}
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_countable_income: {2028: 48_000}
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: {2028: MN}}
+  output:
+    # The model projects a four-person SMI of $151,545.99 in 2028.
+    # * 0.68 = $103,051.28, or $103,051. * 0.47 = $48,433.97, or $48,434.
     mn_ccap_income_eligible: true
