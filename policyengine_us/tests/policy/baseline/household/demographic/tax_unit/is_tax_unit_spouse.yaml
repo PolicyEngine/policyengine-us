@@ -615,7 +615,8 @@
       student_marital_unit:
         members: [student]
   output:
-    # 26 USC 152(f)(2) counts a full-time student at any school, so the
-    # under-24 student limit applies.
+    # 26 USC 152(f)(2) counts a full-time student at a qualifying school in
+    # each of 5 calendar months of the year. Secondary school enrollment is
+    # taken to meet that, so the under-24 student limit applies.
     is_tax_unit_spouse: [false, false]
     is_tax_unit_dependent: [false, true]

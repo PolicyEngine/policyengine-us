@@ -1,1 +1,1 @@
-Counted secondary school enrollment as full-time by default while preserving explicit part-time status. The 2021 EITC age test shared by the federal, Colorado, Maine and New Jersey calculations now uses at least half-time college enrollment to identify specified students, including those who started college after high school that year.
+Count secondary school enrollment as full-time attendance by default, while keeping an explicit part-time status.
