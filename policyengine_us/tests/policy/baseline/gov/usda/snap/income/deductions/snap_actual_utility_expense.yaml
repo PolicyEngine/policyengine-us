@@ -1163,3 +1163,53 @@
       2026-01: [118, 54]
       2026-12: [133, 66]
       2026: [1_461, 684]
+
+# Rent counts by who pays it (snap_counted_housing_cost), and a utility bill names no
+# payer, so it is split evenly until share_of_spm_unit_bills_paid says who pays.
+#
+# In both homes a worker of 45 earns 1,350 and pays all of the 500.50 rent. Water is 330.
+# First home: the other adult is an ineligible student, whose half of the water bill
+# doesn't count.
+#   January to September: 500.50 + 330 x 50% = 665.50, less 435.50 is 230.
+#     871 - 230 = 641, and 298 - 193 = 105.
+#   October to December: 665.50 - 431.50 = 234. 863 - 234 = 629, and 306 - 189 = 117.
+#   The year is 9 x 105 + 3 x 117 = 1,296.
+# Second home: the other adult has no eligible immigration status, so the water bill
+# doesn't count, and the rent counts as before.
+#   January to September: 500.50 - 435.50 = 65. 871 - 65 = 806, and 298 - 242 = 56.
+#   October to December: 500.50 - 431.50 = 69. 863 - 69 = 794, and 306 - 239 = 67.
+#   The year is 9 x 56 + 3 x 67 = 705.
+- name: Rent counts by who pays it, and a utility bill beside it at the share of a bill without a payer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1: {age: 45, employment_income: 16_200, weekly_hours_worked_before_lsr: 40, rent: 6_006}
+      student: {age: 20, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      worker2: {age: 45, employment_income: 16_200, weekly_hours_worked_before_lsr: 40, rent: 6_006}
+      spouse: {age: 45, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0}
+    tax_units:
+      tax_unit1: {members: [worker1]}
+      tax_unit2: {members: [student]}
+      tax_unit3: {members: [worker2, spouse]}
+    spm_units:
+      spm_unit1:
+        members: [worker1, student]
+        water_expense: 3_960
+        has_snap_qualifying_energy_assistance: {2026: false}
+      spm_unit2:
+        members: [worker2, spouse]
+        water_expense: 3_960
+        has_snap_qualifying_energy_assistance: {2026: false}
+    households:
+      household1: {members: [worker1, student], state_code: KY}
+      household2: {members: [worker2, spouse], state_code: KY}
+  output:
+    snap_counted_housing_cost:
+      2026-01: [500.5, 500.5]
+    snap_actual_utility_expense:
+      2026-01: [330, 0]
+    snap:
+      2026-01: [105, 56]
+      2026-12: [117, 67]
+      2026: [1_296, 705]
