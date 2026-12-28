@@ -94,7 +94,8 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
             earners = {
                 name
                 for index, (name, person) in enumerate(people.items())
-                if index in swept or _has_pay(person, year, default_period)
+                if index in swept
+                or _has_pay(person, year, default_period, minor=adults[name] is False)
             }
             # Homes of a couple whose head and spouse are both entered.
             couple_homes = {
@@ -128,9 +129,25 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                     situation, unit, year, default_period
                 ):
                     married.update(members)
+                # A joint return with fewer than two adults who aren't dependents
+                # may have a spouse under 18 without an entry. Ended pay counts.
+                filers = sum(
+                    bool(adults[name]) and not _is_true(inputs[name].get(_DEPENDENT))
+                    for name in members
+                )
+                if filers < 2 and _files_jointly(situation, unit, year, default_period):
+                    earners.update(
+                        name
+                        for name in members
+                        if _has_pay(people[name], year, default_period)
+                    )
                 for name, variable in _missing_roles(
                     members, inputs, adults, years, year, earners, married
                 ):
+                    if variable == _DEPENDENT and _ruled_out(
+                        people[name], year, default_period
+                    ):
+                        continue
                     additions.setdefault(variable, {})[name] = True
 
             for variable, flags in additions.items():
@@ -191,14 +208,20 @@ def _adult(person, row, supplied, year, default_period):
     return age >= _ADULT_AGE
 
 
-def _has_pay(person, year, default_period):
-    """Whether pay is entered for the year or carries into it."""
-    return any(
-        _to_age_number(value) != 0
-        for variable in _PAY
-        for start, value in _dated_values(person, variable, default_period)
-        if start is None or start.year <= year
-    )
+def _has_pay(person, year, default_period, *, minor=False):
+    """Only for minors can a later zero end earlier pay for role completion."""
+    for variable in _PAY:
+        latest = None
+        for start, value in reversed(_dated_values(person, variable, default_period)):
+            entered = start.year if start else year
+            if entered > year:
+                continue
+            if minor and latest is not None and entered != latest:
+                break
+            latest = entered
+            if _to_age_number(value) != 0:
+                return True
+    return False
 
 
 def _files_jointly(situation, unit, year, default_period):
@@ -210,6 +233,35 @@ def _files_jointly(situation, unit, year, default_period):
         _enum_name(value) == "JOINT"
         for start, value in _dated_values(entries, "filing_status", default_period)
         if start is None or start.year == year
+    )
+
+
+def _ruled_out(person, year, default_period):
+    """Apply only explicit exclusions under 26 USC 152(c), (d) and (e)."""
+
+    def flag(variable, default=False):
+        return _is_true(
+            _value_in_year(person, variable, year, default_period, default, True)
+        )
+
+    resident = flag("eitc_child_lived_with_taxpayer_more_than_half_year", True)
+    if not resident and flag("claimed_as_dependent_on_another_return"):
+        return True
+    if flag("is_related_to_head_or_spouse", True):
+        return False
+    if not resident or not flag("lived_with_tax_filer_all_year", True):
+        return True
+    # The share has a formula, so only an entry this year counts.
+    share = 0
+    for start, value in _dated_values(
+        person, "share_of_care_and_support_costs_paid_by_tax_filer", default_period
+    ):
+        if start is None or start.year == year:
+            share = _to_age_number(value)
+    return (
+        share is not None
+        and 0 < share <= 0.5
+        and not flag("is_claimed_under_multiple_support_agreement")
     )
 
 

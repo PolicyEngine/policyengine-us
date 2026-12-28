@@ -21,6 +21,9 @@ class oh_owf_fpg(Variable):
         # "initial eligibility standards are annually indexed to fifty per cent
         # of the federal poverty level (FPL) effective July 1 of each year"
         n = spm_unit("spm_unit_size", period.this_year)
+        n = n - spm_unit.sum(
+            ~spm_unit.members("oh_owf_in_assistance_group", period)
+        ).astype(int)
         state_group = spm_unit.household("state_group_str", period.this_year)
         year = period.start.year
         month = period.start.month
