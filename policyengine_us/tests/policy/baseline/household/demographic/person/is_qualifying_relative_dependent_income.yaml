@@ -1,0 +1,202 @@
+- name: Only entered taxable care benefits count toward the relative income limit
+  period: 2026
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      blank: &parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_000
+      high: {<<: *parent, taxable_dependent_care_benefits_reported: 400}
+      low: {<<: *parent, taxable_dependent_care_benefits_reported: 100}
+      zero: {<<: *parent, taxable_dependent_care_benefits_reported: 0}
+    marital_units:
+      filer_unit: {members: [filer]}
+      blank_unit: {members: [blank]}
+      high_unit: {members: [high]}
+      low_unit: {members: [low]}
+      zero_unit: {members: [zero]}
+    tax_units:
+      unit: {members: [filer, blank, high, low, zero]}
+    households:
+      home: {members: [filer, blank, high, low, zero], state_code: NY}
+  output:
+    # 5,000 plus line 26 gives 5,000, 5,400, 5,100 and 5,000.
+    is_qualifying_relative_dependent: [false, true, false, true, true]
+
+- name: No taxable care benefits entered
+  period: 2026
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_000
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, true]
+
+- name: Minus one for everyone means no reported benefits
+  period: 2026
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, taxable_dependent_care_benefits_reported: -1}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_000
+        taxable_dependent_care_benefits_reported: -1
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, true]
+
+- name: Directly supplied taxable benefits count as income
+  period: 2026
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_000
+        taxable_dependent_care_benefits: 400
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, false]
+
+- name: A reported benefit affects only its own family
+  period: 2026
+  input:
+    people:
+      first: {age: 50, is_tax_unit_head: true}
+      blank: &relative
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_000
+      second: {age: 50, is_tax_unit_head: true}
+      reported: {<<: *relative, taxable_dependent_care_benefits_reported: 400}
+    tax_units:
+      one: {members: [first, blank]}
+      two: {members: [second, reported]}
+    households:
+      one: {members: [first, blank], state_code: NY}
+      two: {members: [second, reported], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, true, false, false]
+
+- name: Taxable Social Security brings gross income exactly to the 2017 limit
+  period: 2017
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      tie: &parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 4049.96
+        social_security_retirement: 41900.24
+        tax_exempt_interest_income: 0
+      below: {<<: *parent, employment_income: 4049.95}
+    marital_units:
+      filer_unit: {members: [filer]}
+      tie_unit: {members: [tie]}
+      below_unit: {members: [below]}
+    tax_units:
+      unit: {members: [filer, tie, below]}
+    households:
+      home: {members: [filer, tie, below], state_code: NY}
+  output:
+    # IRC 86 gives 4049.96 + 0.04 = 4050.
+    is_qualifying_relative_dependent: [false, false, true]
+
+- name: Taxable Social Security brings gross income exactly to the 2023 limit
+  period: 2023
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      tie: &parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 1754.36
+        social_security_retirement: 25152.26
+        tax_exempt_interest_income: 16560.79
+      below: {<<: *parent, employment_income: 1754.35}
+    marital_units:
+      filer_unit: {members: [filer]}
+      tie_unit: {members: [tie]}
+      below_unit: {members: [below]}
+    tax_units:
+      unit: {members: [filer, tie, below]}
+    households:
+      home: {members: [filer, tie, below], state_code: NY}
+  output:
+    # IRC 86 gives 1754.36 + 2945.64 = 4700.
+    is_qualifying_relative_dependent: [false, false, true]
+
+- name: Taxable Social Security brings gross income exactly to the 2026 limit
+  period: 2026
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      tie: &parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 1169.44
+        social_security_retirement: 34154.18
+        tax_exempt_interest_income: 15014.59
+      below: {<<: *parent, employment_income: 1169.43}
+      fraction: {<<: *parent, employment_income: 5_200, social_security_retirement: 29_999.99, tax_exempt_interest_income: 5_000}
+    marital_units:
+      filer_unit: {members: [filer]}
+      tie_unit: {members: [tie]}
+      below_unit: {members: [below]}
+      fraction_unit: {members: [fraction]}
+    tax_units:
+      unit: {members: [filer, tie, below, fraction]}
+    households:
+      home: {members: [filer, tie, below, fraction], state_code: NY}
+  output:
+    # IRC 86 gives 1169.44 + 4130.56 = 5300. The last parent has 5,299.9975.
+    is_qualifying_relative_dependent: [false, false, true, true]
+
+- name: Ordinary low-income parents remain eligible
+  period: 2023
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      retired: &parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 12_000
+      wages: {<<: *parent, social_security_retirement: 0, employment_income: 4_699}
+      workshop: {<<: *parent, social_security_retirement: 0, employment_income: 6_000, is_permanently_and_totally_disabled: true, sheltered_workshop_pay: 2_000}
+    marital_units:
+      filer_unit: {members: [filer]}
+      retired_unit: {members: [retired]}
+      wages_unit: {members: [wages]}
+      workshop_unit: {members: [workshop]}
+    tax_units:
+      unit: {members: [filer, retired, wages, workshop]}
+    households:
+      home: {members: [filer, retired, wages, workshop], state_code: NY}
+  output:
+    # 0, 4,699 and 6,000 - 2,000 are all below 4,700.
+    is_qualifying_relative_dependent: [false, true, true, true]
