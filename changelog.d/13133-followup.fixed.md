@@ -1,1 +1,1 @@
-Count entered taxable dependent care benefits and resolve close Social Security income comparisons in the federal and New York qualifying relative tests. Clarify how to report sheltered workshop pay after payroll deductions and when to enter support amounts.
+Count reported taxable dependent care benefits once in the federal and New York qualifying relative tests. Respect entered gross income, taxable Social Security and modified adjusted gross income near the limit. Clarify that sheltered workshop pay is after pre-tax deductions and includes taxes withheld.
