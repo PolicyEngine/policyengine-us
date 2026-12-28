@@ -20,7 +20,10 @@ class il_pfae_basic_eligible(Variable):
         income = person.spm_unit("il_pfae_countable_income", period)
         income_eligible = income <= fpg * p.income_limit_rate
 
-        is_homeless = person.household("is_homeless", period)
+        # One child can be homeless in a family that has a home.
+        is_homeless = person.household("is_homeless", period) | person(
+            "is_homeless_child", period
+        )
         # Match the December snapshot in il_pfae_has_highest_priority_factor.
         # The annual model does not resolve part-year foster placements.
         december = period.get_subperiods(MONTH)[-1]
