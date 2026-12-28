@@ -39,11 +39,26 @@ def own_joint_and_apart_taxable_benefits(person, period, parameters, dependent):
     benefits = np.round(person("social_security", period).astype(np.float64), 2)
     modified_agi = np.round(modified_agi.astype(np.float64), 2)
     couple_benefits = max_(0, couple.sum(benefits))
+    couple_modified_agi = couple.sum(modified_agi)
+    sources = irs.gross_income.sources
+    if "capital_gains" in sources and "loss_ald" in irs.ald.deductions:
+        # IRC 1211(b): a joint return nets both spouses' capital gains and
+        # losses and deducts up to one joint limit. Each modified AGI above
+        # nets only the person's own, within their own limit.
+        limit = irs.ald.loss.capital.max
+        net_gains = person("capital_gains", period).astype(np.float64)
+        if "non_sch_d_capital_gains" in sources:
+            net_gains += max_(0, person("non_sch_d_capital_gains", period))
+        net_gains = np.round(net_gains, 2)
+        lives_with_spouse = person("dependent_lives_with_spouse", period)
+        own_limit = where(lives_with_spouse, limit.SEPARATE, limit.SINGLE)
+        couple_modified_agi += max_(couple.sum(net_gains), -limit.JOINT)
+        couple_modified_agi -= couple.sum(max_(net_gains, -own_limit))
     p = irs.social_security.taxability
     joint = taxable_social_security_amount(
         p,
         couple_benefits,
-        couple.sum(modified_agi),
+        couple_modified_agi,
         p.threshold.base.main.JOINT,
         p.threshold.adjusted_base.main.JOINT,
     )

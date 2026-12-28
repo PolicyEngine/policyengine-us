@@ -364,3 +364,65 @@
     medicaid_person_is_required_to_file: [true, true, true, true]
     medicaid_magi: [57_000, 40_000]
     aca_magi: [57_000, 40_000]
+
+# 26 U.S.C. 1211(b): a joint return nets both spouses' capital gains and losses
+# and deducts at most $3,000 of the rest, where separate returns deduct $1,500
+# each. The deduction lowers the income that decides how much Social Security a
+# joint return would tax (section 86(b)): half of the excess over $32,000, at
+# most half of the benefits. One child with $30,000 claims both parents.
+- name: One spouse's capital loss of $3,000 counts in full on a joint return.
+  # $2,000 / 2 + $2,000 + $32,000 - $3,000 = $32,000, so no benefits are taxed.
+  # Gross: $2,000 < $2,000 + $450 = $2,450. With $1,500 deducted, $750 would be
+  # taxable, and both would have to file.
+  period: 2025
+  input: &capital_loss
+    <<: *one_claimant
+    people: &capital_loss_people
+      child: *claiming_child
+      a: &benefits_2000 {age: 63, social_security_retirement: 2_000, tax_unit_role_input: DEPENDENT}
+      b: {age: 62, employment_income: 2_000, tax_exempt_interest_income: 32_000, short_term_capital_gains: -3_000, tax_unit_role_input: DEPENDENT}
+  output: *only_the_child_counts
+
+- name: Two capital losses share one limit of $3,000.
+  # Losses: $1,000 + $3,000 = $4,000, of which $3,000 is deducted.
+  # $1,000 + $2,000 + $32,800 - $3,000 = $32,800. Taxable: $800 / 2 = $400.
+  # Gross: $2,400 < $2,450. With $1,000 and $1,500 deducted, $650 would be
+  # taxable, and both would have to file.
+  period: 2025
+  input:
+    <<: *capital_loss
+    people:
+      <<: *capital_loss_people
+      a: {<<: *benefits_2000, short_term_capital_gains: -1_000}
+      b: {age: 62, employment_income: 2_000, tax_exempt_interest_income: 32_800, short_term_capital_gains: -3_000, tax_unit_role_input: DEPENDENT}
+  output: *only_the_child_counts
+
+- name: A joint return nets one spouse's capital gain with the other's loss.
+  # $1,000 - $5,000 = -$4,000, of which $3,000 is deducted.
+  # $1,000 + $2,000 + $32,000 - $3,000 = $32,000, so no benefits are taxed.
+  # Gross: $1,000 + $2,000 = $3,000 < $2,000 + $450 + $1,600 = $4,050, and the
+  # gain of $1,000 < $1,350. On separate returns, $1,000 of the benefits would be
+  # taxable, and with the gain that is above $1,350.
+  period: 2025
+  input:
+    <<: *capital_loss
+    people:
+      <<: *capital_loss_people
+      a: {age: 66, social_security_retirement: 2_000, long_term_capital_gains: 1_000, tax_unit_role_input: DEPENDENT}
+      b: {age: 62, employment_income: 2_000, tax_exempt_interest_income: 32_000, short_term_capital_gains: -5_000, tax_unit_role_input: DEPENDENT}
+  output: *only_the_child_counts
+
+- name: A capital loss above $3,000 lowers the joint income by $3,000 only.
+  # $1,000 + $2,000 + $33,000 - $3,000 = $33,000. Taxable: $1,000 / 2 = $500.
+  # Gross: $2,500 > $2,450, so both file. On their own returns, B deducts
+  # $1,500. Count $30,000 + $2,000 + $2,000 + $33,000 - $1,500 = $65,500.
+  period: 2025
+  input:
+    <<: *capital_loss
+    people:
+      <<: *capital_loss_people
+      b: {age: 62, employment_income: 2_000, tax_exempt_interest_income: 33_000, short_term_capital_gains: -5_000, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 65_500
+    aca_magi: 65_500
