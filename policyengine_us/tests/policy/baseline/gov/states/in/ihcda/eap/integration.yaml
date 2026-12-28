@@ -2463,7 +2463,7 @@
     in_eap: 425
 
 - name: Case 42, PY2022 single adult without income.
-  # Gas heat and electricity: (6 + 3 + 0) x $25 + $100 = $325.
+  # Sections 8.3-8.7 and 8.11: (8 + 2 + 2) x $25 + $125 = $425.
   period: 2022
   input:
     people:
@@ -2480,7 +2480,7 @@
         members: [resident1]
         state_code: IN
   output:
-    in_eap: 325
+    in_eap: 425
 
 - name: Case 43, PY2023 single adult without income.
   # Gas heat and electricity: (8 + 2 + 3) x $25 + $150 = $475.
