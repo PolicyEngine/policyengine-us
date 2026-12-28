@@ -112,8 +112,10 @@ class medicaid_person_is_required_to_file(Variable):
         "a claimed spouse with at least $400 of net self-employment earnings "
         "files separately under section 6017 and section 152(b)(2). That "
         "alone does not require filing under section 6012, but a spouse "
-        "with gross income must then file separately too. If that "
-        "spouse also files, give them their own separate tax unit and set "
+        "with gross income must then file separately too. In those years "
+        "an explicit tax_unit_is_filer entry also identifies a separate "
+        "return for a claimed spouse heading their own nonjoint unit. "
+        "To report such a return give them their own tax unit and set "
         "claimed_as_dependent_on_another_return. These spouse rules cover only "
         "dependents listed in a tax unit. A claimed person with their own tax "
         "unit gets the income tests alone."
@@ -269,8 +271,21 @@ class medicaid_person_is_required_to_file(Variable):
             se_return = person.marital_unit.any(
                 claimed & (person("taxable_self_employment_income", period) > 0)
             ) & (person.marital_unit.sum(gross_income > 0) == 2)
+            # A calculated filing decision can depend on credits that
+            # depend on this test. Only a supplied return establishes (C).
+            entered_return = False
+            if has_input_for_period(person.simulation, "tax_unit_is_filer", period):
+                entered_return = person.marital_unit.any(
+                    claimed
+                    & in_other_tax_unit
+                    & person("is_tax_unit_head", period)
+                    & (person.tax_unit("head_spouse_count", period) == 1)
+                    & (person.tax_unit("filing_status", period) != FilingStatus.JOINT)
+                    & person.tax_unit("tax_unit_is_filer", period)
+                )
             exception_fails = (
                 spouse_files_separately
+                | entered_return
                 | se_return
                 | apart
                 | joint_over_limit
