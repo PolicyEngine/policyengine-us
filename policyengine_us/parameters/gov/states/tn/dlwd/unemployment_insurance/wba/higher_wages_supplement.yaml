@@ -1,0 +1,15 @@
+description: Tennessee increases the weekly benefit amount by this additional amount for claimants whose average wages in the two highest base period quarters exceed the higher benefit tier threshold under the Unemployment Insurance program.
+
+values:
+  1993-07-04: 0
+  2023-12-01: 25
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Tennessee UI higher benefit tier supplement
+  reference:
+    - title: Tennessee Code § 50-7-301(b), Benefit Table
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=288
+    - title: Tennessee General Assembly, HB 1039 (2021), Public Chapter 560
+      href: https://wapp.capitol.tn.gov/apps/BillInfo/Default?BillNumber=HB1039&ga=112

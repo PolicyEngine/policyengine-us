@@ -8,7 +8,8 @@ class me_sales_tax_fairness_credit(Variable):
     label = "Maine sales tax fairness credit"
     definition_period = YEAR
     reference = (
-        "https://legislature.maine.gov/statutes/36/title36sec5213-A.html"  # B. 4
+        "https://legislature.maine.gov/statutes/36/title36sec5213-A.html",
+        "https://legislature.maine.gov/statutes/36/title36sec5403.html",
     )
     defined_for = "me_sales_tax_fairness_credit_eligible"
 
@@ -17,22 +18,23 @@ class me_sales_tax_fairness_credit(Variable):
         children = tax_unit("me_fairness_credit_qualifying_children", period)
         filing_status = tax_unit("filing_status", period)
         status = filing_status.possible_values
-        base = p.amount.base[filing_status]
-        additional_amount = select(
-            [
-                filing_status == status.JOINT,
-                filing_status == status.HEAD_OF_HOUSEHOLD,
-                filing_status == status.SURVIVING_SPOUSE,
-            ],
-            [
-                p.amount.additional.joint.calc(children),
-                p.amount.additional.head_of_household.calc(children),
-                p.amount.additional.surviving_spouse.calc(children),
-            ],
-            # No additional amount for single and separate filers.
-            default=0,
+        joint = (filing_status == status.JOINT) | (
+            filing_status == status.SURVIVING_SPOUSE
         )
-        max_credit = base + additional_amount
+        head = filing_status == status.HEAD_OF_HOUSEHOLD
+        # Section 5213-A(1)(A-1)(2) requires one more dependent for heads
+        # of household to reach each of the two higher credit amounts.
+        unrounded_credit = select(
+            [
+                (joint & (children == 1)) | (head & (children == 2)),
+                (joint & (children >= 2)) | (head & (children >= 3)),
+            ],
+            [p.amount.with_dependents.lower, p.amount.with_dependents.higher],
+            default=p.amount.base[filing_status],
+        )
+        # Section 5403(5)(A) rounds the full inflation-adjusted credit
+        # down to a multiple of $5 before the income phase-out.
+        max_credit = np.floor(unrounded_credit / 5) * 5
         reduction_start = p.reduction.start[filing_status]
         increment = p.reduction.increment[filing_status]
         reduction_per_increment = p.reduction.amount[filing_status]

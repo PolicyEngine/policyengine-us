@@ -24,9 +24,7 @@ Medicaid, (B) the spouse is not, (C) as B with extra spousal earnings, and
    (20 CFR 416.1112, 416.1124) applied to the same gross income, with
    interest and child support exempt (3.520.786(K), (N)) and a rental loss
    counted as zero (3.520.785(B)(20)). For a client on SSI with none of
-   those, 3.533(A) never counts less than SSI does. (PolicyEngine's SSI
-   counts interest, which 20 CFR 416.1124(c)(22) excludes on countable
-   resources: #10079.)
+   those, 3.533(A) never counts less than SSI does.
 3. Exemption: a spouse's Medicaid enrollment can only lower the client's
    countable income and raise OAP.
 4. Monotonicity: while both spouses' SSI is unchanged, more spousal

@@ -17,9 +17,20 @@ class va_ccsp_care_age_group(Variable):
     definition_period = YEAR
     label = "Virginia CCSP care age group"
     defined_for = StateCode.VA
-    reference = "https://www.childcare.virginia.gov/home/showpublisheddocument/66667/638981099706730000#page=203"
+    reference = "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=81"
 
     def formula(person, period, parameters):
         age_months = person("age", period) * MONTHS_IN_YEAR
-        p = parameters(period).gov.states.va.dss.ccsp.maximum_reimbursement_rate
-        return p.care_age_group.calc(age_months)
+        rates = parameters(period).gov.states.va.dss.ccsp.maximum_reimbursement_rate
+        return rates.care_age_group.calc(age_months)
+
+    def formula_2023_01_01(person, period, parameters):
+        age_months = person("age", period) * MONTHS_IN_YEAR
+        rates = parameters(period).gov.states.va.dss.ccsp.maximum_reimbursement_rate
+        age_groups = rates.care_age_group
+        in_school = person("is_in_k12_school", period)
+        school_age_start = next(reversed(age_groups.thresholds), np.inf)
+        preschool = (age_months == school_age_start) & ~in_school
+        return where(
+            preschool, VACCSPCareAgeGroup.PRESCHOOL.index, age_groups.calc(age_months)
+        )

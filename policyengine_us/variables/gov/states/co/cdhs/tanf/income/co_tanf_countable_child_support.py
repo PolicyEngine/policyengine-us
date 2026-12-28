@@ -29,9 +29,9 @@ class co_tanf_countable_child_support(Variable):
                 application = where(
                     current == -1, application, max_(current, 0) * MONTHS_IN_YEAR
                 )
-            renewal = (
-                _renewal_support(spm_unit, budget_month, p) if np.any(enrolled) else 0
-            )
+            renewal = 0
+            if np.any(enrolled):
+                renewal = _renewal_support(spm_unit, budget_month, p)
             countable = where(enrolled, renewal, application)
         else:
             countable = where(enrolled, 0, spm_unit.sum(received))

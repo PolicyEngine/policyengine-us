@@ -1,0 +1,199 @@
+- name: Waiting week
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # max(1 - 1 waiting week, 0) * $35 = $0.
+        la_ui: 0
+
+- name: Two claimed weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # (2 - 1 waiting week) * $35 = $35.
+        la_ui: 35
+
+- name: Partial claimant beyond twelve weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # weekly payable $32 * 19 payable weeks = $608, capped at 12 * $35 = $420; weeks are not separately capped.
+        la_ui: 420
+
+- name: Benefit year start day -11 in 2026 with 13 weeks claimed
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 13
+    unemployment_insurance_benefit_year_start_day: -11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1650
+  output:
+    # The claim began on Sunday, December 21, 2025. Filed by December 31, it needs
+    # 6 x 275 = 1,650. Filed late with good cause from January 1, it needs
+    # 6 x 282 = 1,692. The inputs do not show the day.
+    la_ui_meets_requalifying_test: false
+    la_ui: 0
+
+- name: Benefit year start day -18 in 2026, a late claim by mail can come in January
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 13
+    unemployment_insurance_benefit_year_start_day: -18
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1650
+  output:
+    # December 14, 2025 is a Sunday. With good cause a claim by mail can come up to
+    # 14 days after Saturday, December 20, which is January 3, 2026.
+    la_ui_meets_requalifying_test: false
+    la_ui: 0
+
+- name: Benefit year start day -25 in 2026, every filing day in 2025
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 13
+    unemployment_insurance_benefit_year_start_day: -25
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1650
+  output:
+    # December 7, 2025 is a Sunday. The last filing day is December 27.
+    # 6 x 275 = 1,650 is lower than 3/13 of 15,000. Pay 12 x 282.
+    # The claim's own rate would pay 12 x 275 = 3,300.
+    la_ui_meets_requalifying_test: true
+    la_ui: 3384
+
+- name: Benefit year start day -4 in 2026, a week with filing days in two years
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 13
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
+  output:
+    # December 28, 2025 is a Sunday. Filed by December 31, the claim needs 6 x 275 = 1,650.
+    # Filed from January 1, it needs 6 x 282 = 1,692. The inputs do not show the day.
+    la_ui_meets_requalifying_test: false
+    la_ui: 0
+
+- name: Benefit year start day -4 in 2026, enough pay on every filing day
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 13
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1692
+  output:
+    la_ui_meets_requalifying_test: true
+    la_ui: 3384
+
+- name: Continuing partial claim keeps annual refusal when opening it would increase the error
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    la_ui_gross_weekly_earnings: 270
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -25
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
+  output:
+    # Before August, 275 - (270 - 50) = 55. The annual rule would pay 153.
+    # Keep the existing zero until payment uses the claim rate too.
+    la_ui: 0
+
+- name: Claim from last year with 11 full payments before, $275 left
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -151
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
+  output:
+    # The claim began on August 3, 2025, at 275 a week. 1,675 reaches 6 x 275 = 1,650.
+    # The year's maximum is 12 x 275 = 3,300, and 11 x 275 = 3,025 is paid. So the law
+    # pays the last 275. The model pays this year's 282
+    # (PolicyEngine/policyengine-us#12887).
+    la_ui_meets_requalifying_test: true
+    la_ui: 282
+
+- name: Claim from last year with 11 full payments and one of $274 before, $1 left
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 15000
+    la_ui_base_period_wages: 30000
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -151
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1675
+  output:
+    # The same entries as in the case before. 11 x 275 + 274 = 3,299 is paid, so the law
+    # pays the last 1. No input holds what is left
+    # (PolicyEngine/policyengine-us#12887), so the model pays a full week.
+    la_ui_meets_requalifying_test: true
+    la_ui: 282
+
+- name: Base wages exactly one and a half times the high quarter
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 800.38
+    la_ui_base_period_wages: 1_200.57
+    weeks_unemployed: 10
+  output:
+    # The waiting week leaves 9 weeks at the $35 minimum.
+    la_ui: 315

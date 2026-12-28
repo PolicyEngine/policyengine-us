@@ -1,0 +1,10 @@
+Source: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf
+Retrieved: 2026-12-01
+Source PDF SHA-256: 9e8851f658746d19df4b0163808465f6356a743f59b1002553cd0b32a29c2bee
+Extraction: DSS Purchase of Care Provider Handbook. Excerpts transcribed from pages 80 and 106, with line wrapping removed.
+
+Section 11003.9.1(4)(B), page 80
+equal to or less than 185% of the Federal Poverty Level (FPL) for the family size.
+
+Section 11004.13(2), page 106
+Tier 2: Income over 200% of the FPL

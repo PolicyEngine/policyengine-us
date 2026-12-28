@@ -1,0 +1,27 @@
+description: Oklahoma leaves these deferred amounts out of gross household income for the sales tax credit, which counts them when they are distributed.
+values:
+  2021-01-01:
+    # OAC 710:50-15-96(c): gross household income "does not include gifts,
+    # or income that is considered deferred". Form 538-S names "Tax
+    # deductible contributions to a 401K or to a traditional IRA", which
+    # "will be included when distributed".
+    - traditional_401k_contributions
+    - traditional_403b_contributions
+    # The deductible contribution comes out of wages already counted in
+    # gross household income.
+    - traditional_ira_deduction
+metadata:
+  unit: list
+  period: year
+  label: Oklahoma sales tax credit deferred income sources
+  reference:
+    - title: 68 O.S. 5012, gross household income (income "received")
+      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93283
+    - title: Okla. Admin. Code 710:50-15-96(c) (gross household income does not include income that is considered deferred)
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81
+    - title: 75 O.S. 308.2(C) (rules have the force of law)
+      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93515
+    - title: 2025 Form 538-S, total gross household income (deferred income counts when distributed)
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf#page=3
+    - title: 2026 Form 538-S, total gross household income (deferred income counts when distributed)
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3

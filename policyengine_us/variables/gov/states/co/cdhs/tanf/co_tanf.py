@@ -11,12 +11,18 @@ class co_tanf(Variable):
 
     def formula(spm_unit, period, parameters):
         grant_standard = spm_unit("co_tanf_grant_standard", period)
-        earned = spm_unit("co_tanf_countable_earned_income_grant_standard", period)
-        unearned = spm_unit("co_tanf_countable_gross_unearned_income", period)
+        income = add(
+            spm_unit,
+            period,
+            [
+                "co_tanf_countable_earned_income_grant_standard",
+                "co_tanf_countable_gross_unearned_income",
+            ],
+        )
         # A supplied total is also the unearned-income amount for payment.
-        if not has_input_for_period(
-            spm_unit.simulation, "co_tanf_countable_gross_unearned_income", period
-        ):
+        simulation = spm_unit.simulation
+        holder = simulation.get_holder("co_tanf_countable_gross_unearned_income")
+        if period not in holder.get_input_periods(simulation.branch_name):
             exempt_months = sum(
                 parameters(
                     month
@@ -24,7 +30,6 @@ class co_tanf(Variable):
                 for month in period.get_subperiods(MONTH)
             )
             child_support = spm_unit("co_tanf_countable_child_support", period)
-            unearned = unearned - child_support * (exempt_months / MONTHS_IN_YEAR)
-        grant_income = earned + unearned
-        benefit = max_(grant_standard - grant_income, 0)
+            income = income - child_support * (exempt_months / MONTHS_IN_YEAR)
+        benefit = max_(grant_standard - income, 0)
         return min_(benefit, grant_standard)

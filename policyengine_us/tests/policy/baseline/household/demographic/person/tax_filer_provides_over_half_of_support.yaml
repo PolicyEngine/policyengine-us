@@ -1,0 +1,252 @@
+# IRC 152(d)(1)(C): the filer must provide over one-half of the person's
+# support for the year. The share is what the filer provides, divided by support
+# from every source, including the person's own money spent on it.
+- name: The test is met when nobody enters a support figure, whatever the dependent's income
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+      father:
+        age: 72
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 24_000
+    tax_units:
+      unit: {members: [filer, mother, father]}
+    households:
+      home: {members: [filer, mother, father], state_code: TX}
+  output:
+    # The estimate is the 2025 guideline for one person, 15,650. It is what
+    # support costs, not who pays. The father's 24,000 could cover it, but only
+    # what he spends on himself counts (Pub. 501 (2025), page 19), and nobody
+    # entered that.
+    estimated_care_and_support_costs: [15_650, 15_650, 15_650]
+    tax_filer_provides_over_half_of_support: [true, true, true]
+
+- name: Each parent has their own support test (Publication 501, Aubrey and Bailey)
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      aubrey:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 2_000
+        care_and_support_costs: 4_100
+      bailey:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 2_600
+        care_and_support_costs: 4_700
+    tax_units:
+      unit: {members: [filer, aubrey, bailey]}
+  output:
+    # Pub. 501 (2025), page 20, Example 2. Aubrey: the filer gives 1,000 of
+    # lodging + 1,000 of food = 2,000; half of 4,100 is 2,050. Bailey: 1,000 +
+    # 1,000 + 600 of medical care = 2,600; half of 4,700 is 2,350.
+    tax_filer_provides_over_half_of_support: [true, false, true]
+
+- name: Exactly half of the support fails and a dollar more passes
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 5_000
+        care_and_support_costs: 10_000
+      dollar_over_half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 5_001
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, half, dollar_over_half]}
+  output:
+    # "Over one-half" of 10,000 is more than 5,000.
+    tax_filer_provides_over_half_of_support: [true, false, true]
+
+- name: Payments entered without the costs are compared with the estimate
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 7_825
+      dollar_over_half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 7_826
+      student:
+        age: 30
+        is_tax_unit_dependent: true
+        qualified_tuition_expenses: 4_000
+        care_and_support_payments_from_tax_filer: 9_000
+    tax_units:
+      unit: {members: [filer, half, dollar_over_half, student]}
+    households:
+      home: {members: [filer, half, dollar_over_half, student], state_code: TX}
+  output:
+    # 2025 guideline 15,650; half is 7,825. With 4,000 of tuition the
+    # estimate is 19,650 and half is 9,825, more than 9,000.
+    estimated_care_and_support_costs: [15_650, 15_650, 15_650, 19_650]
+    tax_filer_provides_over_half_of_support: [true, false, true, false]
+
+- name: Costs entered without a payment mean the filer provides none of the support
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, mother]}
+  output:
+    # 0 / 10,000 = 0.
+    tax_filer_provides_over_half_of_support: [true, false]
+
+- name: The filer's share can be entered for one dependent and dollar amounts for another
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      half:
+        age: 70
+        is_tax_unit_dependent: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.5
+      over_half:
+        age: 70
+        is_tax_unit_dependent: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.51
+      dollar_amounts:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 6_000
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, half, over_half, dollar_amounts]}
+  output:
+    # 50% is not over half, 51% is, and 6,000 is over half of 10,000.
+    tax_filer_provides_over_half_of_support: [true, false, true, true]
+
+- name: A dependent under a multiple support agreement does not get over half of their support from the filer
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      no_figures:
+        age: 70
+        is_tax_unit_dependent: true
+        is_claimed_under_multiple_support_agreement: true
+      forty_five_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_claimed_under_multiple_support_agreement: true
+        care_and_support_payments_from_tax_filer: 4_500
+        care_and_support_costs: 10_000
+      payments_without_costs:
+        age: 70
+        is_tax_unit_dependent: true
+        is_claimed_under_multiple_support_agreement: true
+        care_and_support_payments_from_tax_filer: 8_000
+    tax_units:
+      unit: {members: [filer, no_figures, forty_five_percent, payments_without_costs]}
+    households:
+      home: {members: [filer, no_figures, forty_five_percent, payments_without_costs], state_code: TX}
+  output:
+    # IRC 152(d)(3)(A): an agreement applies only if no one person provided
+    # over half. The last filer's 8,000 is over half of the estimate, 15,650 /
+    # 2 = 7,825, but the agreement means it is not over half of the real costs.
+    estimated_care_and_support_costs: [15_650, 15_650, 15_650, 15_650]
+    tax_filer_provides_over_half_of_support: [true, false, false, false]
+
+- name: The filer's share does not change when 2024 figures are carried to 2026
+  period: 2026
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+    tax_units:
+      unit: {members: [filer, mother]}
+  output:
+    # Both amounts come from 2024, so the share stays 4,800 / 10,000 = 48%.
+    tax_filer_provides_over_half_of_support: [true, false]
+
+- name: Payments entered for 2024 without the costs are compared with the 2024 estimate
+  period: 2026
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2024: 7_530}
+      dollar_over_half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2024: 7_531}
+      dollar_over_half_in_2026:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2026: 7_981}
+      half_in_2026:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2026: 7_980}
+    tax_units:
+      unit: {members: [filer, half, dollar_over_half, dollar_over_half_in_2026, half_in_2026]}
+    households:
+      home:
+        members: [filer, half, dollar_over_half, dollar_over_half_in_2026, half_in_2026]
+        state_code: {2024: TX, 2026: TX}
+  output:
+    # The guideline for one person is 15,060 for 2024 and 15,960 for 2026.
+    # Half is 7,530 and 7,980.
+    tax_filer_provides_over_half_of_support: [true, false, true, true, false]
+
+- name: Entered costs need no estimate, so a year before the poverty guidelines works
+  period: 1991
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 5_000
+        care_and_support_costs: 10_000
+      dollar_over_half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 5_001
+        care_and_support_costs: 10_000
+      share_with_payment:
+        age: 70
+        is_tax_unit_dependent: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.6
+        care_and_support_payments_from_tax_filer: 5_001
+      agreement_with_payment:
+        age: 70
+        is_tax_unit_dependent: true
+        is_claimed_under_multiple_support_agreement: true
+        care_and_support_payments_from_tax_filer: 5_001
+    tax_units:
+      unit: {members: [filer, half, dollar_over_half, share_with_payment, agreement_with_payment]}
+  output:
+    # The model's poverty guidelines start in 1992. A share or an agreement
+    # also settles the test without the costs.
+    tax_filer_provides_over_half_of_support: [true, false, true, true, false]

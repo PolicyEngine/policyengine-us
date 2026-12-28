@@ -30,3 +30,155 @@
         members: [p1, p2]
   output:
     fcc_fpg_ratio: 3
+
+- name: A dependent who heads a separate return still counts for the FCC
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 38_000}
+      child: {age: 25, employment_income: 4_000, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # (38,000 + 4,000) / 20,000 = 2.10.
+    fcc_fpg_ratio: 2.1
+    is_tax_unit_head: [true, true]
+    adjusted_gross_income: [38_000, 0]
+
+- name: A filer claimed on another return counts once
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 38_000}
+      child: {age: 25, employment_income: 4_000, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # (38,000 + 4,000) / 20,000 = 2.10.
+    fcc_fpg_ratio: 2.1
+
+- name: An adult dependent in the parent's tax unit counts too
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 38_000}
+      child: {age: 25, employment_income: 4_000, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # (38,000 + 4,000) / 20,000 = 2.10.
+    fcc_fpg_ratio: 2.1
+
+- name: A dependent's business loss cannot offset wages
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 17, self_employment_income: -5_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # (25,000 + 0) / (15,650 + 5,500).
+    fcc_fpg_ratio: 1.1820331
+
+- name: Dependent wages put income one cent below the ACP limit
+  period: 2023
+  absolute_error_margin: 0.00000015
+  input:
+    people:
+      parent: {age: 45, employment_income: 36_000}
+      child: {age: 17, employment_income: 3_439.99}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 2 x (14,580 + 5,140) = 39,440. Divide 39,439.99 by 19,720.
+    fcc_fpg_ratio: 1.99999949
+
+- name: Dependent wages put income at the ACP limit
+  period: 2023
+  absolute_error_margin: 0.00000015
+  input:
+    people:
+      parent: {age: 45, employment_income: 36_000}
+      child: {age: 17, employment_income: 3_440}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 2 x (14,580 + 5,140) = 39,440. Divide 39,440 by 19,720.
+    fcc_fpg_ratio: 2
+
+- name: Dependent wages put income one cent above the ACP limit
+  period: 2023
+  absolute_error_margin: 0.00000015
+  input:
+    people:
+      parent: {age: 45, employment_income: 36_000}
+      child: {age: 17, employment_income: 3_440.01}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 2 x (14,580 + 5,140) = 39,440. Divide 39,440.01 by 19,720.
+    fcc_fpg_ratio: 2.00000051
+
+- name: Household income includes dependents before the December 2016 Lifeline parameter starts
+  period: 2016
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 17, employment_income: 2_001}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # Section 54.400(f) already applied in 2012. 27,001 / 20,000 = 1.35005.
+    fcc_fpg_ratio: 1.35005
+
+- name: Household income includes dependents after the December 2016 Lifeline parameter starts
+  period: 2017
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 17, employment_income: 2_001}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # Section 54.400(f) already applied in 2012. 27,001 / 20,000 = 1.35005.
+    fcc_fpg_ratio: 1.35005
+    is_lifeline_income_eligible: false
