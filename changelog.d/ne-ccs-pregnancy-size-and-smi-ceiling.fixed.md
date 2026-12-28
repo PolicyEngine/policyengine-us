@@ -1,0 +1,2 @@
+Use monthly verified unborn-child counts and Nebraska's subsidy family rules for child care income limits and fees. Apply the 85% state median income ceiling at redetermination, match the October 2026 published ceilings, and use the published 2016 poverty guidelines for historical calculations.
+Count both resident parents’ income in a separate minor-parent family, retain one income test when another child has covered charges, and preserve annual cents at income limits. Apply the October guidelines, gross-income fee and fee waivers to earlier payments.
