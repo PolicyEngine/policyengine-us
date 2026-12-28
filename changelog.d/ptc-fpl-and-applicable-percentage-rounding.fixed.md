@@ -1,1 +1,1 @@
-Preserved cents in supplied ACA income at whole-percent poverty boundaries and corrected the 2014 poverty-percentage rounding rules.
+Rounded income as a percentage of the poverty line as the 2014 premium tax credit form does, and counted income exactly on a whole percent at that percent.

@@ -1,40 +1,41 @@
 from policyengine_us.model_api import *
 
 
+def _whole_cents(amount):
+    return np.rint(100 * amount.astype(np.float64))
+
+
 def _poverty_fraction(tax_unit, period, *, round_2014=False):
     magi = max_(0, tax_unit("aca_magi", period))
-    guideline = tax_unit("aca_fpg", period).astype(np.float64)
+    guideline = tax_unit("aca_fpg", period)
+    # HHS defines no guideline for Puerto Rico, Guam or the Virgin
+    # Islands, whose placeholder is 0, and no Exchange operates there
+    # (26 U.S.C. 36B(c)(2)(A); 42 U.S.C. 18024(d)). Their fraction is
+    # infinite rather than 0 / 0 (NaN at $0 of income): the eligibility
+    # scale's out-of-range cell is false, and the required contribution
+    # percentage is capped out to 0. is_aca_marketplace_enrollee excludes
+    # them by state group.
     has_guideline = guideline > 0
     safe_guideline = where(has_guideline, guideline, 1)
 
-    # Compare dollar amounts at the next whole percent. This avoids dropping
-    # an exact boundary when the percentage calculation rounds slightly down.
-    magi_cents = 100 * magi
-    next_percent = np.ceil(magi_cents / safe_guideline)
-    boundary_cents = next_percent * safe_guideline
-    boundary = boundary_cents / 100
-    # A calculated MAGI can still inherit float32 amounts from other income
-    # variables. Keep the boundary when that value rounds to its exact cent.
-    at_stored_boundary = (magi == boundary.astype(np.float32)) & (
-        np.rint(magi_cents) == boundary_cents
+    # Both amounts are stored in 32 bits. Compare them in whole cents, so
+    # that income exactly on a whole percent reaches it and income one cent
+    # below doesn't.
+    percent = 100 * _whole_cents(magi) / _whole_cents(safe_guideline)
+    # From $131,072 on, neighboring cents can share one 32-bit value. Divide the
+    # stored amounts there.
+    whole_percent = np.floor(
+        where(magi < 131_072, percent, 100 * magi / safe_guideline)
     )
-    whole_percent = next_percent - ((magi < boundary) & ~at_stored_boundary)
 
     if round_2014:
-        # In the 100%–399% range, ties round up. Compare the half-point
-        # threshold in dollars, as with the whole-point threshold above.
-        nearest = whole_percent + (magi >= (whole_percent + 0.5) * safe_guideline / 100)
-        rounded_up = whole_percent + (magi > whole_percent * safe_guideline / 100)
+        # A half rounds up: the instructions turn 3.565 into 357.
         whole_percent = np.select(
-            [
-                (magi >= safe_guideline) & (magi <= 399 * safe_guideline / 100),
-                magi > 4 * safe_guideline,
-            ],
-            [nearest, min_(rounded_up, 999)],
+            [(percent >= 100) & (percent <= 399), percent > 400],
+            [np.floor(percent + 0.5), min_(np.ceil(percent), 999)],
             default=whole_percent,
         )
 
-    # HHS has no poverty guideline for Guam, Puerto Rico or the Virgin Islands.
     return where(has_guideline, whole_percent / 100, np.inf)
 
 
