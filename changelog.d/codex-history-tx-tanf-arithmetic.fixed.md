@@ -1,0 +1,1 @@
+Corrected the Texas TANF applicant recognizable-needs test to disregard one third of earnings after the work expense from October 2015, and not to pass income above the whole-dollar amount that the handbook prints.

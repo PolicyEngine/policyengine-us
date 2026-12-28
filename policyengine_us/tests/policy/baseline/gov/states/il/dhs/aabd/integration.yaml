@@ -593,11 +593,11 @@
     # 113.113; IDHS PM 08-02-06-c): 40,000 / 12 = 3,333.33 a month.
     il_aabd_gross_unearned_income: 3_333.33
     il_aabd_countable_unearned_income: 3_308.33 # 3,333.33 - 25
-    il_aabd_need_standard_person: 851.33 # 788.90 grant + 62.43 personal allowance
+    il_aabd_need_standard_person: 879.33 # 816.90 grant + 62.43 personal allowance
     il_aabd_countable_income: 3_308.33
     il_aabd_non_financial_eligible_person: true
-    # 3,308.33 > 851.33. Before pensions were counted, countable income was 0
-    # and this person got the full 851.33 a month.
+    # 3,308.33 > 879.33. Without counting the pension, countable income would
+    # be 0 and this person would get the full 879.33 a month.
     il_aabd_financial_eligible_person: false
     il_aabd_eligible_person: false
     il_aabd_person: 0
@@ -631,16 +631,16 @@
     ssi: 714
     il_aabd_gross_unearned_income: 1_014 # 300 pension + 714 SSI
     il_aabd_countable_unearned_income: 989 # 1,014 - 25
-    # 788.90 grant + 62.43 personal allowance + 97 rent allowance cap
+    # 816.90 grant + 62.43 personal allowance + 97 rent allowance cap
     # + 21.25 utilities (Cook County = Area 1: 5.55 electricity + 11.90
-    # metered gas + 3.80 water) = 969.58.
-    il_aabd_need_standard_person: 969.58
-    # 989 > 969.58. Without the pension, countable income was 714 - 25 = 689
-    # and AABD paid 969.58 - 689 = 280.58 a month, restoring the SSI the
-    # pension had reduced.
-    il_aabd_financial_eligible_person: false
-    il_aabd_person: 0
-    il_aabd: 0
+    # metered gas + 3.80 water) = 997.58.
+    il_aabd_need_standard_person: 997.58
+    # 997.58 - 989 = 8.58. Without the pension, countable income would be
+    # 714 - 25 = 689 and AABD would pay 997.58 - 689 = 308.58 a month,
+    # restoring the SSI the pension had reduced.
+    il_aabd_financial_eligible_person: true
+    il_aabd_person: 8.58
+    il_aabd: 8.58
 
 - name: Integration 10, a pension just under the need standard.
   period: 2026-01
@@ -649,7 +649,7 @@
     people:
       person1:
         age: 70
-        taxable_private_pension_income: 10_512 # $876 a month
+        taxable_private_pension_income: 10_848 # $904 a month
         takes_up_ssi_if_eligible: false # Not receiving SSI
     spm_units:
       spm_unit:
@@ -664,9 +664,9 @@
         county_str: COOK_COUNTY_IL
   output:
     ssi: 0
-    il_aabd_countable_income: 851 # 876 - 25
-    il_aabd_need_standard_person: 851.33 # 788.90 + 62.43
-    # 851 <= 851.33, so the person is eligible for 851.33 - 851 = 0.33.
+    il_aabd_countable_income: 879 # 904 - 25
+    il_aabd_need_standard_person: 879.33 # 816.90 + 62.43
+    # 879 <= 879.33, so the person is eligible for 879.33 - 879 = 0.33.
     il_aabd_financial_eligible_person: true
     il_aabd_eligible_person: true
     il_aabd_person: 0.33
@@ -679,7 +679,7 @@
     people:
       person1:
         age: 70
-        taxable_private_pension_income: 10_524 # $877 a month
+        taxable_private_pension_income: 10_860 # $905 a month
         takes_up_ssi_if_eligible: false # Not receiving SSI
     spm_units:
       spm_unit:
@@ -694,9 +694,9 @@
         county_str: COOK_COUNTY_IL
   output:
     ssi: 0
-    il_aabd_countable_income: 852 # 877 - 25
-    il_aabd_need_standard_person: 851.33
-    # 852 > 851.33: income ends eligibility.
+    il_aabd_countable_income: 880 # 905 - 25
+    il_aabd_need_standard_person: 879.33
+    # 880 > 879.33: income ends eligibility.
     il_aabd_financial_eligible_person: false
     il_aabd_eligible_person: false
     il_aabd_person: 0
@@ -715,7 +715,7 @@
     il_aabd_expense_exemption_person: 77.75
   output:
     il_aabd_countable_income: 254.75 # (800 - 85) / 2 - 25 - 77.75
-    il_aabd: 596.58 # 851.33 - 254.75
+    il_aabd: 624.58 # 879.33 - 254.75
 
 - name: Aged worker reaches the full earnings exemption on gross wages
   period: 2026-01
@@ -728,4 +728,4 @@
     employment_income: 1_200
   output:
     il_aabd_countable_income: 18.80 # 100 - 50 - 25 - 6.20
-    il_aabd: 832.53 # 851.33 - 18.80
+    il_aabd: 860.53 # 879.33 - 18.80

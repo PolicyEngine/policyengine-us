@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
     child_parents,
+    unnamed_second_parent,
 )
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     truncate_monthly_amount,
@@ -94,6 +95,11 @@ class ga_tanf_is_deprived_child(Variable):
         parent_qualifies = np.zeros(person.count, dtype=bool)
         for row, is_parent in child_parents(person, year):
             parent_qualifies = parent_qualifies | (is_parent & qualifies[row])
+        # Section 1319 asks for "either parent", so also one no entry names.
+        second, found = unnamed_second_parent(person, year)
+        parent_qualifies = parent_qualifies | (
+            found & qualifies[second] & ~child[second]
+        )
         both_home = person("ga_tanf_lives_with_both_parents", year)
 
         # Sections 1710 and 1740 require reassessment at renewal and when
