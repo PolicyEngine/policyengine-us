@@ -137,12 +137,25 @@
 - name: School entry only matters from July 2022.
   period: 2022
   input:
-    state_code: VA
-    age: 5
-    va_ccsp_kindergarten_start_month: 202206
-    is_in_k12_school: false
-    spm_unit_size: 2
-    employment_income: 50_000
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+      child:
+        age: 5
+        va_ccsp_kindergarten_start_month: 202206
+        is_in_k12_school: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
   output:
     va_ccsp_income_eligible:
       2022-06: true
