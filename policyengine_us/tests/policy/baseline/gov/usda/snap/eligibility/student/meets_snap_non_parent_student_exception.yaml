@@ -1418,3 +1418,43 @@
     # Cash aid of $653 a month less the deduction, times 30 percent:
     # (546 - 134) x 9 + (562 - 131) x 3
     snap: 5001
+
+- name: An entered result of the time limit stands for its own person only
+  period: 2026
+  input:
+    people:
+      # One entry makes the result false for everybody without one, so the
+      # children need their own.
+      out1: {age: 43, meets_snap_abawd_work_requirements: false}
+      child1: {age: 15, meets_snap_abawd_work_requirements: true}
+      parent2: {age: 43}
+      child2: {age: 15, meets_snap_abawd_work_requirements: true}
+      out_in_january3:
+        age: 43
+        meets_snap_abawd_work_requirements: {2026-01: false}
+      child3: {age: 15, meets_snap_abawd_work_requirements: true}
+    tax_units:
+      family1: {members: [out1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [out_in_january3, child3]}
+    marital_units:
+      p1: {members: [out1]}
+      c1: {members: [child1]}
+      p2: {members: [parent2]}
+      c2: {members: [child2]}
+      p3: {members: [out_in_january3]}
+      c3: {members: [child3]}
+    spm_units:
+      family1: {members: [out1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [out_in_january3, child3]}
+    households:
+      home1: {members: [out1, child1], state_code: AR}
+      home2: {members: [parent2, child2], state_code: AR}
+      home3: {members: [out_in_january3, child3], state_code: AR}
+  output:
+    meets_snap_work_requirements_person:
+      2026-01: [false, true, true, true, false, true]
+      2026-02: [false, true, true, true, true, true]
+    # 298 x 9 + 306 x 3, 546 x 9 + 562 x 3, and 298 + 546 x 8 + 562 x 3.
+    snap: [3600, 6600, 6352]

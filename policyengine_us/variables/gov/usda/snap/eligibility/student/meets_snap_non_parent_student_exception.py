@@ -9,7 +9,15 @@ def entered_by_person(person, name, period):
     # Core fills missing boolean entries with False. In a situation, check
     # each person's own entry before applying the stored answer. Direct
     # array inputs supply one answer for every person.
-    situation = getattr(person.simulation, "situation_input", None) or {}
+    simulation = person.simulation
+    # A household read from a YAML file keeps its entries under another name.
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    # An entry without a period is for the default period.
+    default = getattr(simulation, "_ltss_builder_default_period", None)
     people = situation.get("people", {})
     if not people:
         return np.ones(person.count, dtype=bool)
@@ -18,11 +26,11 @@ def entered_by_person(person, name, period):
 
     def entered(row):
         value = row.get(name)
-        if isinstance(value, dict):
-            # The periods can be entered as text or as numbers.
-            stored = {str(when): answer for when, answer in value.items()}
-            return stored.get(month) is not None or stored.get(year) is not None
-        return value is not None
+        if not isinstance(value, dict):
+            value = {default: value}
+        # The periods can be entered as text or as numbers.
+        stored = {str(when): answer for when, answer in value.items()}
+        return stored.get(month) is not None or stored.get(year) is not None
 
     # A chart repeats the home and adds the copy's number to each name, so go by
     # the order of the people instead of their names.
