@@ -14,6 +14,7 @@ needs enough paid hours. Only a home without that grant gets the new case's.
 """
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_core.periods import instant
 from policyengine_us.variables.gov.states.mt.dhs.tanf.income.earned.mt_tanf_earned_income_after_disregard_person import (
     earned_after_disregards,
@@ -217,6 +218,20 @@ def dependent_care(spm_unit, period, parameters, outside):
     all_out = spm_unit.any(excluded) & ~spm_unit.any(adult & ~excluded)
     adult_cost = where(all_out, 0, adult_cost)
     child_cost = spm_unit("childcare_expenses", period)
+    # Candidate: us-mt:tanf-care-costs-of-a-child-outside-the-case
+    # A household total can be split evenly by the model. Only individual
+    # bills identify a foster child's share of what the family actually paid.
+    foster = child & person("is_in_foster_care", period)
+    if foster.any() and not has_input_for_period(
+        spm_unit.simulation, "childcare_expenses", year
+    ):
+        pooled = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year) > 0
+        bills = person("pre_subsidy_childcare_expenses", year)
+        total = spm_unit.sum(bills)
+        itemized = ~pooled & (total > 0)
+        share = spm_unit.sum(foster * bills) / where(total > 0, total, 1)
+        child_cost = where(itemized, child_cost * (1 - share), child_cost)
+        child = child & ~(foster & spm_unit.project(itemized))
     p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
     cap = p.amount * spm_unit.sum(child | (adult & ~excluded))
     return min_(child_cost + adult_cost, cap)
@@ -588,7 +603,7 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
     least = where(has_child, with_children, without_children).astype(int)
 
     # ARM 37.78.406(2)(c) takes off care costs only for members of the case and
-    # for those whom SSI keeps out of it. The model takes off every child's.
+    # for those whom SSI keeps out of it. Pooled bills can include other children.
     on_ssi = _on_ssi(person, period)
     helped_child = child & person("mt_tanf_demographic_eligible_person", period)
     helped_adult = filer & ~outside & (paid | on_ssi)

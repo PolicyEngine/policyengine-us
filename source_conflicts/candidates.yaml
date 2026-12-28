@@ -39827,7 +39827,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13258
   state: unreviewed
-  note: The deduction covers every child in the home. A family with too few paid hours gets no grant if the grant is more than twice the one with the smaller deduction. mt_tanf.yaml has this example.
+  note: An individually entered foster child's bill follows ARM 37.78.406(2)(c). Its share of costs and its allowance are excluded. Household totals and costs for a child without qualified immigration status keep their previous treatment.
 - id: us-mt:ui-requalifying-new-job
   program: unemployment-insurance
   years:
