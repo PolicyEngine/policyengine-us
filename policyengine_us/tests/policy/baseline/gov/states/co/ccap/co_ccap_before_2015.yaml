@@ -1,7 +1,7 @@
 # The model's limits for this program start in January 2015. Entries and questions for
 # earlier months don't stop a calculation.
 
-- name: A child's eligibility in 2012 and 2013 follows the age limit alone.
+- name: A child's eligibility in 2012 and 2013 follows age and custody.
   period: 2013-09
   input:
     state_code: {2012: [CO, CO, CO, CO], 2013: [CO, CO, CO, CO]}
