@@ -1,0 +1,95 @@
+- name: A dependent's inherited pension is excluded while an unrelated filer's pension counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        tax_unit_role_input: HEAD
+        age: 35
+        employment_income: 60_000
+      parent:
+        tax_unit_role_input: DEPENDENT
+        age: 58
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 3_500}
+        taxable_federal_pension_income: {2024: 3_500}
+        in_civil_service_survivor_annuity: {2024: 3_500}
+      other:
+        tax_unit_role_input: HEAD
+        age: 58
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 3_500}
+        taxable_federal_pension_income: {2024: 3_500}
+    tax_units:
+      first:
+        members: [filer, parent]
+      second:
+        members: [other]
+    households:
+      one:
+        members: [filer, parent]
+        state_code: IN
+      two:
+        members: [other]
+        state_code: IN
+  output:
+    # Only the second return includes $3,500 grown by the 2024-26 pension ratio.
+    in_civil_service_annuity_deduction_person: [0, 0, 4_481.04]
+    in_civil_service_annuity_deduction: [0, 4_481.04]
+
+- name: A widow keeps her own deduction when her dependent also has a pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow:
+        tax_unit_role_input: HEAD
+        age: 61
+        employment_income: 40_000
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 12_000}
+        taxable_federal_pension_income: {2024: 12_000}
+        in_civil_service_survivor_annuity: {2024: 12_000}
+      parent:
+        tax_unit_role_input: DEPENDENT
+        age: 67
+        taxable_public_pension_income: {2024: 3_000}
+        taxable_federal_pension_income: {2024: 3_000}
+    tax_units:
+      return:
+        members: [widow, parent]
+    households:
+      home:
+        members: [widow, parent]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # $12,000 x (1,981.4 / 352.304) / (1,522.5 / 346.588).
+    in_civil_service_annuity_deduction_person: [15_363.57, 0]
+    in_civil_service_annuity_deduction: 15_363.57
+
+- name: A spouse's inherited pension is included on the joint return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        tax_unit_role_input: HEAD
+        age: 60
+        employment_income: 60_000
+      spouse:
+        tax_unit_role_input: SPOUSE
+        age: 58
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 3_500}
+        taxable_federal_pension_income: {2024: 3_500}
+    tax_units:
+      joint:
+        members: [filer, spouse]
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    in_civil_service_annuity_deduction_person: [0, 4_481.04]
+    in_civil_service_annuity_deduction: 4_481.04
