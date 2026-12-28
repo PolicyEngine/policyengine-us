@@ -540,17 +540,19 @@ NO_RAILROAD_INCOME = {
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
-    # RCW 84.36.383(7)(g) counts Social Security and railroad retirement benefits
-    # that AGI leaves out. PolicyEngine/policyengine-us#10696 splits out the
-    # tax-free railroad amounts and adds them to this list.
-    _STATES + "wa/dor/property_tax_exemption/senior_disabled/income/sources.yaml": (
-        "Main has no tax-free railroad amount for this list to add."
-    ),
     _STATES + "wy/dfs/power/income/sources/unearned.yaml": SSI_RECEIPT,
     "variables/gov/local/ca/cc/ga/eligibility/"
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
+    # Section 5.2 of the county's Standards of Aid: people with a condition that
+    # keeps them from working are work-exempt.
+    "variables/gov/local/ca/marin/general_relief/eligibility/"
+    "ca_marin_general_relief_work_exempt.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
+    # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
+    # ineligible spouse or parent who "receives disability benefits under title II
+    # of the Act".
+    _STATE_CODE + "ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py": SIGNAL,
     _STATE_CODE + "dc/dhs/ccsp/eligibility/qualified_activity_or_need/"
     "dc_ccsp_qualified_need_eligible.py": SIGNAL,
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
@@ -571,6 +573,8 @@ NO_RAILROAD_INCOME = {
     # (mn_mfip_gross_unearned_income, an R1 row).
     _STATE_CODE + "mn/dcyf/mfip/income/unearned/"
     "mn_mfip_rsdi_income_exclusion.py": SOCIAL_SECURITY_ONLY,
+    # The TANF manual, page 207 of the PDF, takes eligibility for "RSDI or SSI benefits
+    # based on disability or blindness" as proof of incapacity.
     _STATE_CODE + "ms/dhs/tanf/eligibility/"
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
@@ -582,6 +586,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
+    _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_tax_exempt_social_security.py": (
+        "RCW 84.36.383(7)(g) also counts untaxed railroad benefits. "
+        "The model has no separate amount for them yet."
+    ),
     # Reads the disability benefit only to infer retirement due to disability.
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_reported_tier.py": SIGNAL,
@@ -824,8 +833,16 @@ FEDERAL_GAPS = {
     # gross income. On main, the list names taxable_social_security and omits
     # the railroad amount.
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    # The school meal income list names social_security and no railroad amount.
+    "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
-    "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
+    # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
+    # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.
+    "filer_tax_exempt_social_security": (
+        "Filer tax-exempt Social Security: IL SCRETD, WA exemption income"
+    ),
+    "tax_unit_social_security_for_taxability": "Filer benefits for WA exemption income",
+    "tax_unit_taxable_social_security": "Taxable benefits for WA exemption income",
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
