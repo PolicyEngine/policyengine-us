@@ -1,5 +1,7 @@
 description: Dallas Area Rapid Transit (DART) charges the reduced fare 31 Day Pass at this price.
 values:
+  # Preserve the prior model before the first documented fare, August 2018.
+  2015-01-01: 63
   2018-08-01: 48
   2025-03-01: 63
 

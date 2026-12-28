@@ -219,3 +219,30 @@
         # 12 x ($96 - $48).
         tx_dart_reduced_fare_benefit: 576
         tx_dart_benefit_person: 576
+
+- name: Preserve the prior model in the absence of fare records for 2017
+  period: 2017
+  input:
+    people:
+      adult: {age: 35, is_veteran: true}
+      child: {age: 4}
+    households:
+      household: {members: [adult, child], state_code: TX}
+    spm_units:
+      unit: {members: [adult, child], snap: 0, tanf: 0}
+  output:
+    tx_dart_benefit_person: [756, 1_512]
+
+- name: Apply the documented fares from August 2018
+  period: 2018
+  input:
+    people:
+      adult: {age: 68}
+      child: {age: 4}
+    households:
+      household: {members: [adult, child], state_code: TX}
+    spm_units:
+      unit: {members: [adult, child], snap: 0, tanf: 0}
+  output:
+    # Seven months at the prior model's rates and five at $48 and $96.
+    tx_dart_benefit_person: [681, 1_362]
