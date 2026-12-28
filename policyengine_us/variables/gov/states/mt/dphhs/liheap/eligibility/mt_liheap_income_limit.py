@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import liheap_smi_limit
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.mt.dphhs.liheap.eligibility._application import (
+    application_months,
+    heating_season,
+)
 
 
 class mt_liheap_income_limit(Variable):
@@ -21,14 +25,19 @@ class mt_liheap_income_limit(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mt.dphhs.liheap.eligibility
         size = spm_unit("mt_liheap_household_size", period)
         state = spm_unit.household("state_code_str", period)
         state_group = spm_unit.household("state_group_str", period)
         # The published 2025-2026 and 2026-2027 tables equal the greater of
         # 60% of state median income and 150% of the prior-year poverty
         # guideline at every size; see smi_rate.yaml for the size-9 wording.
-        smi_limit = liheap_smi_limit(size, state, p.smi_rate, period, parameters)
-        guideline = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
-        fpg_limit = guideline * p.fpg_rate
-        return where(size > 0, max_(smi_limit, fpg_limit), 0)
+        limit = spm_unit.empty_array()
+        for applies, application in application_months(spm_unit, period):
+            season = heating_season(application)
+            p = parameters(season).gov.states.mt.dphhs.liheap.eligibility
+            smi_limit = liheap_smi_limit(size, state, p.smi_rate, season, parameters)
+            guideline = fpg(
+                size, state_group, season, parameters, year_lag=p.fpg_year_lag
+            )
+            limit = where(applies, max_(smi_limit, guideline * p.fpg_rate), limit)
+        return where(size > 0, limit, 0)

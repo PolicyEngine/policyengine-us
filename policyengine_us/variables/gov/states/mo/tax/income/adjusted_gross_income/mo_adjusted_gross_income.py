@@ -29,7 +29,7 @@ class mo_adjusted_gross_income(Variable):
         federal_agi = person("mo_federal_adjusted_gross_income", period)
         additions = person("mo_additions", period)
         income_before_subtractions = federal_agi + additions
-        subtractions = person("mo_agi_subtractions", period)
+        subtractions = person("mo_subtractions", period)
         p = parameters(period).gov.states.mo.tax.income.subtractions
         if p.plan_529_contributions.limited_to_own_agi:
             # Under 12 CSR 10-2.010(4)(A)3 (effective February 29, 2024), each

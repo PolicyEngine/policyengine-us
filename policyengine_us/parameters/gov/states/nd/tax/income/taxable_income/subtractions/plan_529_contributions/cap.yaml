@@ -7,15 +7,17 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: North Dakota Century Code § 57-38-30.3(2)(p)
+  - title: North Dakota Century Code Section 57-38-30.3(2)(m)
     href: https://ndlegis.gov/cencode/t57c38.pdf#page=34
-  - title: 2025 North Dakota income tax instructions
-    href: https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=14
+  - title: 2021 North Dakota income tax instructions, line 12
+    href: https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2021-iit/2021-individual-income-tax-booklet.pdf#page=15
+  - title: 2025 North Dakota income tax instructions, line 12
+    href: https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=15
 
 JOINT:
   2021-01-01: 10_000
 SURVIVING_SPOUSE:
-  2021-01-01: 10_000
+  2021-01-01: 5_000
 SINGLE:
   2021-01-01: 5_000
 HEAD_OF_HOUSEHOLD:

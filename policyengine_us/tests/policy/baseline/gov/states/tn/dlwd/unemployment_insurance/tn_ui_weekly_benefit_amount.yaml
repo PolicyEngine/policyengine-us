@@ -1,0 +1,92 @@
+# Tennessee Code § 50-7-301(b), Benefit Table:
+# https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=285
+
+# ($780 + $780) / 2 = $780, below the first table band.
+- name: Average wages below first band
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 780
+    tn_ui_second_high_quarter_wages: 780
+  output:
+    tn_ui_weekly_benefit_amount: 0
+
+# ($780.01 + $780.01) / 2 = $780.01, first band ($780.01-$806).
+- name: Minimum weekly benefit
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 780.01
+    tn_ui_second_high_quarter_wages: 780.01
+  output:
+    tn_ui_weekly_benefit_amount: 55
+
+# ($812 + $800) / 2 = $806, upper endpoint of first band.
+- name: Last value of first wage band
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 812
+    tn_ui_second_high_quarter_wages: 800
+  output:
+    tn_ui_weekly_benefit_amount: 55
+
+# ($812.02 + $800) / 2 = $806.01, first value of the $56 band.
+- name: Second wage band
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 812.02
+    tn_ui_second_high_quarter_wages: 800
+  output:
+    tn_ui_weekly_benefit_amount: 56
+
+# ($4,500 + $4,340) / 2 = $4,420, last row of lower tier ($194).
+- name: Last row before benefit table jump
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 4_500
+    tn_ui_second_high_quarter_wages: 4_340
+  output:
+    tn_ui_weekly_benefit_amount: 194
+
+# ($4,500.02 + $4,340) / 2 = $4,420.01, first row of upper tier ($220).
+- name: First row after benefit table jump
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 4_500.02
+    tn_ui_second_high_quarter_wages: 4_340
+  output:
+    tn_ui_weekly_benefit_amount: 220
+
+# ($7,200 + $7,100) / 2 = $7,150, last $324 row.
+- name: Average wages one cent below maximum benefit threshold
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 7_200
+    tn_ui_second_high_quarter_wages: 7_100
+  output:
+    tn_ui_weekly_benefit_amount: 324
+
+# ($7,200.02 + $7,100) / 2 = $7,150.01, first $325 row.
+- name: Average wages at maximum benefit threshold
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 7_200.02
+    tn_ui_second_high_quarter_wages: 7_100
+  output:
+    tn_ui_weekly_benefit_amount: 325
+
+# ($12,000 + $10,000) / 2 = $11,000, above $7,150.01.
+- name: Maximum weekly benefit cap
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 12_000
+    tn_ui_second_high_quarter_wages: 10_000
+  output:
+    tn_ui_weekly_benefit_amount: 325

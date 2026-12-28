@@ -1,1 +1,1 @@
-Corrected Illinois TANF active-case budgeting and applicant screening, including whole-dollar amounts, per-person deductions, and the regular-roll grant test.
+Corrected Illinois TANF budgeting for enrolled families and the first income test for applicants, including whole-dollar wages, the published payment levels and employment deductions, and a one-person deduction for an excluded spouse.

@@ -1,0 +1,14 @@
+description: Illinois sets the minimum nonworking spouse allowance at this amount under the Unemployment Insurance program.
+
+values:
+  2010-01-01: 15
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Illinois UI minimum dependent spouse allowance
+  reference:
+    - title: 820 ILCS 405/401(I)(C)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html
+    - title: "IDES 2026 Table of Weekly Benefit Amounts #page 1,19"
+      href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=1

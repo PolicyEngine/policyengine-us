@@ -1054,7 +1054,7 @@ metadata:
     - title: USDA Thrifty Food Plan costs, June 2021 through September 2026
       href: https://fns-prod.azureedge.us/sites/default/files/resource-files/usda-thriftyplan-june2021-sept2026.xlsx
     - title: 7 U.S.C. 2012(u)(2)(I) and (u)(3)(C) (household cap and annual October 1 computation)
-      href: https://www.law.cornell.edu/uscode/text/7/2012#u
+      href: https://uscode.house.gov/us/usc/t7/s2012/
     - title: FNS SNAP Provisions of the One Big Beautiful Bill Act of 2025, September 4, 2025
       href: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-implementation.pdf#page=2
     - title: Public Law 119-21, section 10101 (household adjustments)
@@ -1066,6 +1066,12 @@ metadata:
     # Links to all the above.
     - title: USDA Cost of Living Adjustments
       href: https://www.fns.usda.gov/snap/allotment/COLA
+    - title: 7 CFR 273.10(e)(4)(ii) (each maximum rounded down to a whole dollar)
+      href: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=11
   period: month
-  uprating: gov.usda.snap.uprating
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: downwards
+      interval: 1
   propagate_metadata_to_children: true

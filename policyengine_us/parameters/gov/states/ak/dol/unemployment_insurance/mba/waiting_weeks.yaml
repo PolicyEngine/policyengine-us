@@ -1,0 +1,13 @@
+description: Alaska does not pay benefits for this many waiting weeks under Unemployment Insurance.
+values:
+  2008-01-01: 1
+metadata:
+  unit: week
+  label: Alaska UI unpaid waiting weeks
+  reference:
+    - title: Alaska Statutes § 23.20.375(b)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.375
+    - title: Alaska DOLWD Unemployment Insurance General Information
+      href: https://labor.alaska.gov/unemployment/ui-general-info.htm
+    - title: Alaska Statutes § 23.20.375(b), text current through December 2007; 2008-01-01 is the earliest verified date, not the enactment date
+      href: https://web.archive.org/web/20231003162315/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section375.htm

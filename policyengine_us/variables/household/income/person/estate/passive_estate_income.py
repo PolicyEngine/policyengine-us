@@ -31,5 +31,5 @@ class passive_estate_income(Variable):
         "https://www.irs.gov/pub/irs-prior/f1041sk1--2024.pdf#page=2",
         "https://www.irs.gov/pub/irs-prior/i1041sk1--2024.pdf#page=2",
         "https://www.irs.gov/pub/irs-pdf/p4801.pdf#page=50",
-        "https://www.law.cornell.edu/uscode/text/26/469",
+        "https://uscode.house.gov/us/usc/t26/s469/",
     )

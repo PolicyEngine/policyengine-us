@@ -2,6 +2,7 @@
   absolute_error_margin: 0.01
   period: 2021
   input:
+    state_code: OH
     oh_joint_filing_credit_eligible: true
     oh_modified_agi: 67000
     oh_personal_exemptions: 10000
@@ -25,6 +26,7 @@
   absolute_error_margin: 0.01
   period: 2021
   input:
+    state_code: OH
     oh_joint_filing_credit_eligible: false
     oh_modified_agi: 47000
     oh_personal_exemptions: 10000

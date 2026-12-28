@@ -341,7 +341,7 @@ def test_wi_standard_deduction_maxima_and_crossover_preserve_published_2026():
         "SINGLE": 13_960,
         "HEAD_OF_HOUSEHOLD": 18_030,
         "JOINT": 25_840,
-        "SURVIVING_SPOUSE": 25_840,
+        "SURVIVING_SPOUSE": 18_030,  # Wis. Stat. 71.01(5m)
         "SEPARATE": 12_280,
     }
     assert {status: maxima[status] for status in expected} == expected

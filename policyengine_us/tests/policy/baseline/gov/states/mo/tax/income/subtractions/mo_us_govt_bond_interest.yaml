@@ -12,4 +12,4 @@
         members: [person1]
         state_code: MO
   output:
-    mo_agi_subtractions: 5_000
+    mo_subtractions: 5_000

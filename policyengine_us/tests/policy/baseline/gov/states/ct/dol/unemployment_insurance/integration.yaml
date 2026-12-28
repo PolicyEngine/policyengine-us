@@ -1,0 +1,191 @@
+# Integration tests for Connecticut Unemployment Insurance (ct_ui).
+# References: Conn. Gen. Stat. §§ 31-228, 31-229, 31-231a, 31-231b, 31-234,
+# 31-235; Regs., Conn. State Agencies § 31-222-15; CT DOL benefits guide,
+# Appendix C (2026 minimum $44; worked examples); § 31-231a(b)(4)(A) and CT
+# DOL's 2023 and 2027 rate notices, maximum $721 (frozen until October 2028).
+
+- name: Case 1, CT DOL Appendix C example claimant, 26 weeks of total unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        ct_ui_high_quarter_wages: 4_000
+        ct_ui_second_high_quarter_wages: 3_908
+        ct_ui_base_period_wages: 10_000
+        ct_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # CT DOL Appendix C: ($4,000 + $3,908) / 2 = $3,954; / 26 = $152.08
+        # -> $152.
+        ct_ui_weekly_benefit_amount: 152
+        # CT DOL Appendix C: 40 x $152 = $6,080; $10,000 >= $6,080.
+        ct_ui_monetarily_eligible: true
+        # CT DOL Appendix C: $152 x 26 = $3,952.
+        ct_ui_maximum_benefit_amount: 3_952
+        ct_ui_dependent_allowance: 0
+        ct_ui_weekly_payable: 152
+        # min($152 x 26, $3,952) = $3,952.
+        ct_ui: 3_952
+
+- name: Case 2, maximum-rate claimant with a nonworking spouse and three children, 20 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 48
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 25_000
+        ct_ui_second_high_quarter_wages: 24_000
+        ct_ui_base_period_wages: 90_000
+        ct_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+      person2:
+        age: 46
+        is_tax_unit_dependent: false
+        employment_income: 0
+      person3:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+      person4:
+        age: 15
+        is_tax_unit_dependent: true
+      person5:
+        age: 11
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4, person5]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # ($25,000 + $24,000) / 2 = $24,500; / 26 = $942.31 -> $942 -> $721 max.
+        ct_ui_weekly_benefit_amount: 721
+        # 40 x $721 = $28,840; $90,000 >= $28,840.
+        ct_ui_monetarily_eligible: true
+        # $721 x 26 = $18,746.
+        ct_ui_maximum_benefit_amount: 18_746
+        # Nonworking spouse + student aged 19 + children 15 and 11 = 4 x $15 = $60.
+        ct_ui_dependent_allowance: 60
+        ct_ui_weekly_payable: 721
+        # Benefits: min($721 x 20 = $14,420, $18,746) = $14,420.
+        # Allowance: $60 x min(20, ceil($18,746 / $721) = 26) = $60 x 20 = $1,200.
+        # Total: $14,420 + $1,200 = $15,620.
+        ct_ui: 15_620
+      person2:
+        ct_ui_monetarily_eligible: false
+        ct_ui: 0
+
+- name: Case 3, minimum-rate single parent of three working part time all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 29
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 1_200
+        ct_ui_second_high_quarter_wages: 600
+        ct_ui_base_period_wages: 2_000
+        ct_ui_gross_weekly_earnings: 30
+        weeks_unemployed: 52
+      person2:
+        age: 9
+        is_tax_unit_dependent: true
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+      person4:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # ($1,200 + $600) / 2 = $900; / 26 = $34.62 -> $34 -> $44 minimum.
+        ct_ui_weekly_benefit_amount: 44
+        # 40 x $44 = $1,760 (CT DOL 2026 minimum); $2,000 >= $1,760.
+        ct_ui_monetarily_eligible: true
+        # $44 x 26 = $1,144.
+        ct_ui_maximum_benefit_amount: 1_144
+        # 3 x $15 = $45, capped at 100% of the $44 rate -> $44.
+        ct_ui_dependent_allowance: 44
+        # Limit ceil(1.5 x $44) = $66; $30 < $66. Reduction 2/3 x $30 = $20.
+        # Payable: $44 - $20 = $24.
+        ct_ui_weekly_payable: 24
+        # Benefits: min($24 x 52 = $1,248, $1,144) = $1,144, used up in week
+        # ceil($1,144 / $24) = ceil(47.67) = 48.
+        # Allowance: $44 x min(52, 48) = $2,112. Total: $1,144 + $2,112 = $3,256.
+        ct_ui: 3_256
+
+- name: Case 4, construction worker short of 40 times the high-quarter rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        ct_ui_high_quarter_wages: 10_000
+        ct_ui_second_high_quarter_wages: 3_000
+        ct_ui_base_period_wages: 15_000
+        ct_ui_construction_worker: true
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # $10,000 / 26 = $384.62 -> $384 (§ 31-231a(a)(1)).
+        ct_ui_weekly_benefit_amount: 384
+        # 40 x $384 = $15,360; $15,000 < $15,360 -> not eligible.
+        ct_ui_monetarily_eligible: false
+        ct_ui: 0
+
+- name: Case 5, the same wages qualify a claimant who is not a construction worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        ct_ui_high_quarter_wages: 10_000
+        ct_ui_second_high_quarter_wages: 3_000
+        ct_ui_base_period_wages: 15_000
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # ($10,000 + $3,000) / 2 = $6,500; / 26 = $250.
+        ct_ui_weekly_benefit_amount: 250
+        # 40 x $250 = $10,000; $15,000 >= $10,000.
+        ct_ui_monetarily_eligible: true
+        # min($250 x 12 = $3,000, $250 x 26 = $6,500) = $3,000.
+        ct_ui: 3_000

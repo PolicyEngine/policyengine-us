@@ -271,3 +271,41 @@
     ctc_child_individual_maximum: [0, 0]
     ctc_adult_individual_maximum: [0, 500]
     ctc: 500
+
+- name: A joint return needs one spouse's Social Security number and nothing from the other
+  period: 2026
+  reforms: policyengine_us.reforms.congress.romney.family_security_act_2024.ctc.family_security_act_2024_ctc.family_security_act_2024_ctc
+  input:
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.apply_ctc_structure: true
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.phase_in.income_phase_in_end: 20_000
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.base[0].amount: 4_200
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.base[1].amount: 3_000
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.child_cap: 6
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 60_000}
+      spouse: {age: 38, is_tax_unit_spouse: true, ssn_card_type: NONE, has_tin: false}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child], state_code: TX}}
+  output:
+    # Section 24(e)(1)(A), page 5. Income is above the $20,000 phase-in.
+    ctc: 3_000
+
+- name: A joint return with no Social Security number gets no credit
+  period: 2026
+  reforms: policyengine_us.reforms.congress.romney.family_security_act_2024.ctc.family_security_act_2024_ctc.family_security_act_2024_ctc
+  input:
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.apply_ctc_structure: true
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.phase_in.income_phase_in_end: 20_000
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.base[0].amount: 4_200
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.base[1].amount: 3_000
+    gov.contrib.congress.romney.family_security_act_2_0.ctc.child_cap: 6
+    gov.irs.credits.ctc.amount.adult_dependent: 0
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 60_000, ssn_card_type: NONE, has_tin: true}
+      spouse: {age: 38, is_tax_unit_spouse: true, ssn_card_type: NONE, has_tin: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child], state_code: TX}}
+  output:
+    ctc: 0

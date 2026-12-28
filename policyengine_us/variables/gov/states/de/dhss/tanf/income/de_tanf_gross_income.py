@@ -10,4 +10,4 @@ class de_tanf_gross_income(Variable):
     reference = "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008"
     defined_for = StateCode.DE
 
-    adds = ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+    adds = ["de_tanf_gross_earned_income", "tanf_gross_unearned_income"]

@@ -1,0 +1,65 @@
+# § 48-627.01: BPW >= $5,440, HQ >= $1,850, second quarter >= $800.
+# § 48-602(2): the base period has four quarters, so BPW <= HQ + 3 x second quarter.
+- name: One dollar below base-period threshold
+  period: 2026
+  input:
+    people:
+      person: {ne_ui_base_period_wages: 5439, ne_ui_high_quarter_wages: 2000, ne_ui_second_high_quarter_wages: 1200}
+    households:
+      household: {members: [person], state_code: NE}
+  output:
+    ne_ui_monetarily_eligible: false
+- name: Exactly the base-period threshold
+  period: 2026
+  input:
+    people:
+      person: {ne_ui_base_period_wages: 5440, ne_ui_high_quarter_wages: 2000, ne_ui_second_high_quarter_wages: 1200}
+    households:
+      household: {members: [person], state_code: NE}
+  output:
+    ne_ui_monetarily_eligible: true
+- name: High quarter one dollar below
+  period: 2026
+  input:
+    people:
+      person: {ne_ui_base_period_wages: 5440, ne_ui_high_quarter_wages: 1849, ne_ui_second_high_quarter_wages: 1849}
+    households:
+      household: {members: [person], state_code: NE}
+  output:
+    ne_ui_monetarily_eligible: false
+- name: High quarter exactly at threshold
+  period: 2026
+  input:
+    people:
+      person: {ne_ui_base_period_wages: 5440, ne_ui_high_quarter_wages: 1850, ne_ui_second_high_quarter_wages: 1850}
+    households:
+      household: {members: [person], state_code: NE}
+  output:
+    ne_ui_monetarily_eligible: true
+- name: Second quarter one dollar below
+  period: 2026
+  input:
+    people:
+      person: {ne_ui_base_period_wages: 5440, ne_ui_high_quarter_wages: 3100, ne_ui_second_high_quarter_wages: 799}
+    households:
+      household: {members: [person], state_code: NE}
+  output:
+    ne_ui_monetarily_eligible: false
+- name: Second quarter exactly at threshold
+  period: 2026
+  input:
+    people:
+      person: {ne_ui_base_period_wages: 5440, ne_ui_high_quarter_wages: 3100, ne_ui_second_high_quarter_wages: 800}
+    households:
+      household: {members: [person], state_code: NE}
+  output:
+    ne_ui_monetarily_eligible: true
+- name: Prior claimant exactly meets six-times requalification
+  period: 2026
+  input:
+    people:
+      person: {ne_ui_base_period_wages: 5440, ne_ui_high_quarter_wages: 2000, ne_ui_second_high_quarter_wages: 1200, ne_ui_previous_weekly_benefit_amount: 100, ne_ui_wages_since_previous_claim: 600}
+    households:
+      household: {members: [person], state_code: NE}
+  output:
+    ne_ui_monetarily_eligible: true

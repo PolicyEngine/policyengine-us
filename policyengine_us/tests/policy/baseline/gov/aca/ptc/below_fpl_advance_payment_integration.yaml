@@ -1,0 +1,445 @@
+# 26 CFR 1.36B-2(b)(6) and (b)(7): a taxpayer whose household income for the
+# year ends below 100 percent of the poverty line is treated as an applicable
+# taxpayer when an Exchange estimated income at 100 to 400 percent at
+# enrollment and advance credit payments were made (policyengine-us #12327).
+# Actual household income computes the credit. Advance payments for a
+# person's coverage also carry the Exchange's finding that the person is not
+# eligible for Medicaid, CHIP or a Basic Health Program (45 CFR
+# 155.305(f)(1)(ii)(B)), which holds for the coverage period at any income
+# (26 CFR 1.36B-2(c)(2)(v); Cases 6 to 8, 10 and 11). The input is set for
+# each person whose coverage got advance payments.
+#
+# 2026 coverage uses the 2025 poverty guideline (26 U.S.C. 36B(d)(3)(B)):
+# $15,650 for one person in the 48 contiguous states and DC (gov.hhs.fpg).
+# aca_magi_fraction drops the decimals of the percentage (Form 8962 line 5):
+#   $14,000 / $15,650 = 0.8945 -> 0.89
+#   $70,000 / $15,650 = 4.4728 -> 4.47
+#
+# Harris County, TX has a 2026 benchmark premium of $591.76 a month at age 40
+# (aca_county_slcsp.csv). Texas uses the default age curve, with a factor of
+# 1.6706 at age 40 (gov.aca.age_curves.default), so the premium for someone
+# with a factor of 1 is $591.76 / 1.6706 = $354.2200. Annual benchmark for a
+# 40-year-old:
+#   $591.76 x 12 = $7,101.12
+# Before 2026 the model uses the price for rating area 10, which holds Harris
+# County (Case 9).
+# The 2026 applicable percentage below 133 percent is 2.10 percent
+# (Rev. Proc. 2025-25 sec. 3.01; gov.aca.required_contribution_percentage).
+
+- name: Case 1, Texas adult whose year ends below the poverty line after advance payments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_magi: 14_000
+    aca_fpg: 15_650
+    aca_magi_fraction: 0.89
+    # Below the 100 percent floor of 26 U.S.C. 36B(c)(1)(A).
+    aca_ptc_income_eligible: false
+    aca_ptc_below_fpl_advance_payment_exception: true
+    aca_ptc_below_fpl_exception: true
+    # Texas did not expand Medicaid to adults (adult income limit -inf).
+    is_medicaid_eligible: [false]
+    # The exception lifts the coverage-gap assumption: the person enrolled.
+    is_aca_marketplace_enrollee: [true]
+    is_aca_ptc_eligible_before_premium: [true]
+    is_aca_ptc_eligible: [true]
+    slcsp_rating_area: 10
+    # $591.76 x 12 = $7,101.12
+    slcsp: 7_101.12
+    # 0.89 falls in the 0 to 133 percent bracket: 2.10 percent flat.
+    aca_required_contribution_percentage: 0.021
+    # (b)(7): $7,101.12 - 2.10% x $14,000 = $7,101.12 - $294 = $6,807.12
+    aca_ptc: 6_807.12
+
+- name: Case 2, the same adult without advance payments stays in the coverage gap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_magi_fraction: 0.89
+    aca_ptc_below_fpl_advance_payment_exception: false
+    aca_ptc_below_fpl_exception: false
+    is_aca_marketplace_enrollee: [false]
+    is_aca_ptc_eligible_before_premium: [false]
+    is_aca_ptc_eligible: [false]
+    aca_ptc: 0
+
+- name: Case 3, a married filer filing separately stays ineligible with advance payments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_magi_fraction: 0.89
+    aca_ptc_below_fpl_exception: true
+    # (b)(6)(i)(A): the person enrolled.
+    is_aca_marketplace_enrollee: [true]
+    # (b)(6)(i)(D): a married taxpayer filing separately would not be an
+    # applicable taxpayer at 100 to 400 percent (1.36B-2(b)(2)).
+    is_aca_ptc_eligible_before_premium: [false]
+    is_aca_ptc_eligible: [false]
+    aca_ptc: 0
+
+- name: Case 4, a filer another taxpayer can claim stays ineligible with advance payments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        # For example, a full-time student under 24 whom a parent can claim.
+        age: 22
+        employment_income: 14_000
+        claimable_as_dependent_on_another_return: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # With no tax family, the guideline is the one-person tax unit's: 0.89.
+    aca_magi_fraction: 0.89
+    aca_ptc_below_fpl_exception: true
+    # (b)(6)(i)(D): someone another taxpayer can claim is not an applicable
+    # taxpayer (1.36B-2(b)(3); 26 U.S.C. 36B(c)(1)(D)).
+    is_aca_tax_family_member: [false]
+    is_aca_ptc_eligible_before_premium: [false]
+    is_aca_ptc_eligible: [false]
+    aca_ptc: 0
+
+- name: Case 5, income above 400 percent stays ineligible in 2026 with advance payments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 70_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # $70,000 / $15,650 = 4.4728 -> 4.47, above the 400 percent ceiling that
+    # returns in 2026 (gov.aca.ptc_income_eligibility).
+    aca_magi_fraction: 4.47
+    aca_ptc_income_eligible: false
+    # Above the poverty line the input lifts no income bar: the 400 percent
+    # ceiling still applies.
+    aca_ptc_below_fpl_advance_payment_exception: false
+    aca_ptc_below_fpl_exception: false
+    is_aca_ptc_eligible_before_premium: [false]
+    is_aca_ptc_eligible: [false]
+    aca_ptc: 0
+
+# California cases (6 to 8). With no county input, a California household is
+# in the state's first county, ALAMEDA_COUNTY_CA (first_county_in_state),
+# which is rating area 6 (aca_rating_areas.csv). Its 2026 age-zero benchmark
+# premium is $435 a month (gov.aca.state_rating_area_cost), and California
+# uses the default age curve (no file in gov.aca.age_curves), 1.6706 at age 40.
+# Annual benchmark for a 40-year-old:
+#   $435 x 1.6706 x 12 = $8,720.532
+# California covers adults to 138 percent of the current-year guideline,
+# $15,960 for one person in 2026 (gov.hhs.fpg).
+
+- name: Case 6, a California adult below the poverty line with advance payments gets the credit despite Medicaid eligibility.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_magi_fraction: 0.89
+    aca_ptc_income_eligible: false
+    aca_ptc_below_fpl_advance_payment_exception: true
+    aca_ptc_below_fpl_exception: true
+    # Medicaid eligibility is unchanged: $14,000 / $15,960 = 0.877, under 1.38.
+    is_medicaid_eligible: [true]
+    # The person is enrolled in the Marketplace plan, not in Medicaid.
+    medicaid_enrolled: [false]
+    medicaid: [0]
+    # 26 CFR 1.36B-2(c)(2)(v): the Exchange found the person not eligible
+    # for Medicaid at enrollment, so Medicaid does not bar the credit.
+    is_aca_marketplace_enrollee: [true]
+    is_aca_ptc_eligible_before_premium: [true]
+    is_aca_ptc_eligible: [true]
+    slcsp_rating_area: 6
+    # $435 x 1.6706 x 12 = $8,720.532
+    slcsp: 8_720.53
+    # 0.89 falls in the 0 to 133 percent bracket: 2.10 percent flat, the
+    # lowest 2026 applicable percentage (Rev. Proc. 2025-25 sec. 3.01).
+    aca_required_contribution_percentage: 0.021
+    # (b)(7): $8,720.532 - 2.10% x $14,000 = $8,720.532 - $294 = $8,426.532
+    aca_ptc: 8_426.53
+
+- name: Case 7, the same California adult without advance payments stays barred by Medicaid eligibility.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_magi_fraction: 0.89
+    aca_ptc_below_fpl_exception: false
+    is_medicaid_eligible: [true]
+    medicaid_enrolled: [true]
+    # No Exchange determination: Medicaid eligibility bars the credit
+    # (gov.aca.ineligible_coverage).
+    is_aca_marketplace_enrollee: [false]
+    is_aca_ptc_eligible: [false]
+    aca_ptc: 0
+
+- name: Case 8, the Exchange's Medicaid determination also holds above the poverty line.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # $20,000 / $15,650 = 1.2779 -> 1.27: income-eligible without (b)(6).
+    aca_magi_fraction: 1.27
+    aca_ptc_income_eligible: true
+    aca_ptc_below_fpl_advance_payment_exception: false
+    # $20,000 / $15,960 = 1.253, under California's 1.38 adult limit.
+    is_medicaid_eligible: [true]
+    # 26 CFR 1.36B-2(c)(2)(vi), Example 5: income within the Medicaid
+    # threshold, yet treated as not eligible for Medicaid for the year.
+    is_aca_marketplace_enrollee: [true]
+    is_aca_ptc_eligible: [true]
+    slcsp: 8_720.53
+    # 1.27 is below 1.33: 2.10 percent.
+    aca_required_contribution_percentage: 0.021
+    # $8,720.532 - 2.10% x $20,000 = $8,720.532 - $420 = $8,300.532
+    aca_ptc: 8_300.53
+
+# 2025 coverage uses the 2024 poverty guideline (26 U.S.C. 36B(d)(3)(B)):
+# $15,060 for one person (gov.hhs.fpg). For 2021 to 2025, 26 U.S.C.
+# 36B(b)(3)(A)(iii) sets the applicable percentage to 0 below 150 percent of
+# the poverty line (gov.aca.required_contribution_percentage), so the credit
+# is the full benchmark. Harris County's 2025 age-zero benchmark premium in
+# rating area 10 is $308 a month (gov.aca.state_rating_area_cost); the
+# default age curve is 1.6706 at age 40.
+- name: Case 9, in 2025 the Texas adult below the poverty line gets the full benchmark.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_fpg: 15_060
+    # $14,000 / $15,060 = 0.9296 -> 0.92
+    aca_magi_fraction: 0.92
+    aca_ptc_income_eligible: false
+    aca_ptc_below_fpl_advance_payment_exception: true
+    is_medicaid_eligible: [false]
+    is_aca_marketplace_enrollee: [true]
+    is_aca_ptc_eligible: [true]
+    slcsp_rating_area: 10
+    # $308 x 1.6706 x 12 = $6,174.5376
+    slcsp: 6_174.54
+    aca_required_contribution_percentage: 0
+    # (b)(7): $6,174.5376 - 0% x $14,000 = $6,174.5376
+    aca_ptc: 6_174.54
+
+# Cases 10 and 11: the Exchange's finding is each person's own. An Exchange
+# authorizes advance payments when "one or more applicants" in the family
+# qualify (45 CFR 155.305(f)(1)(ii)), and 26 CFR 1.36B-2(c)(2)(v) treats "an
+# individual" it found not eligible as not eligible. In the example on page 6
+# of the 2025 Form 8962 instructions, Tom and Nicole's tax family enrolled in
+# a qualified health plan with advance payments only for the parents'
+# coverage, after the Marketplace found their children eligible for CHIP.
+# CHIP is minimum essential coverage, so there is no credit for the children's
+# coverage, only for the parents'.
+#
+# The 2025 guideline adds $5,500 for each person after the first (gov.hhs.fpg):
+#   four people: $15,650 + 3 x $5,500 = $32,150
+#   two people: $15,650 + $5,500 = $21,150
+# The default age curve is 1.0 below age 15 and 1.5974 at age 35
+# (gov.aca.age_curves.default), so a child's annual benchmark in Harris
+# County is $354.2200 x 1.0 x 12 = $4,250.64.
+
+- name: Case 10, Texas parents with advance payments get the credit for their own coverage, not their CHIP-eligible children's.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      # The Exchange found the children eligible for CHIP, so their coverage
+      # got no advance payments and the input stays false.
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_magi: 60_000
+    aca_fpg: 32_150
+    # $60,000 / $32,150 = 1.8662 -> 1.86
+    aca_magi_fraction: 1.86
+    is_medicaid_eligible: [false, false, false, false]
+    is_chip_eligible: [false, false, true, true]
+    # CHIP eligibility still bars the children.
+    is_aca_marketplace_enrollee: [true, true, false, false]
+    is_aca_coverage_family_member: [true, true, false, false]
+    chip_enrolled: [false, false, true, true]
+    # Benchmark for the parents only: 2 x $591.76 x 12 = $14,202.24
+    aca_ptc_slcsp: 14_202.24
+    # 1.86 falls in the 150 to 200 percent bracket, 4.19 to 6.60 percent
+    # (Rev. Proc. 2025-25 sec. 3.01):
+    #   4.19% + (1.86 - 1.50) / 0.50 x (6.60% - 4.19%) = 5.9252%,
+    # rounded to the nearest 0.01 percent (26 CFR 1.36B-3(g)(1)): 5.93%.
+    aca_required_contribution_percentage: 0.0593
+    # $14,202.24 - 5.93% x $60,000 = $14,202.24 - $3,558 = $10,644.24
+    # Lifting the children's CHIP bar too would add 2 x $4,250.64 = $8,501.28.
+    aca_ptc: 10_644.24
+
+- name: Case 11, a Texas parent below the poverty line with advance payments gets the credit, and the Medicaid-eligible child stays barred.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 18_000
+        is_tax_unit_head: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      # The Exchange found the child eligible for Medicaid, so the child's
+      # coverage got no advance payments and the input stays false.
+      person2:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_magi: 18_000
+    aca_fpg: 21_150
+    # $18,000 / $21,150 = 0.8511 -> 0.85
+    aca_magi_fraction: 0.85
+    aca_ptc_income_eligible: false
+    # (b)(6): advance payments for the parent's coverage.
+    aca_ptc_below_fpl_advance_payment_exception: true
+    # Texas covers the child under Medicaid, not the parent.
+    is_medicaid_eligible: [false, true]
+    medicaid_enrolled: [false, true]
+    is_aca_marketplace_enrollee: [true, false]
+    # Benchmark for the parent only: $591.76 / 1.6706 x 1.5974 x 12
+    # = $6,789.9731
+    aca_ptc_slcsp: 6_789.97
+    # 0.85 falls in the 0 to 133 percent bracket: 2.10 percent flat.
+    aca_required_contribution_percentage: 0.021
+    # (b)(7): $6,789.9731 - 2.10% x $18,000 = $6,789.9731 - $378 = $6,411.9731
+    # Lifting the child's Medicaid bar too would add $4,250.64. Without advance
+    # payments the parent is in the coverage gap and the credit is 0.
+    aca_ptc: 6_411.97

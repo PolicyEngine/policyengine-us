@@ -10,7 +10,7 @@ class co_chp_eligible(Variable):
 
     def formula(person, period, parameters):
         medicaid_eligible = person("is_medicaid_eligible", period)
-        income_level = person("medicaid_income_level", period)
+        income_level = person("chip_income_level", period)
         p = parameters(period).gov.states.co.hcpf.chp
         in_income_range = income_level <= p.income_limit
         age = person("age", period)

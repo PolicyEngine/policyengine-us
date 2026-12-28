@@ -1,0 +1,89 @@
+# Tests for the Hawaii UI maximum benefit amount, HRS § 383-24:
+#   MBA = 26 x the weekly benefit amount.
+# References:
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0024.htm
+#   https://labor.hawaii.gov/ui/files/2026/01/DLIR-UI-Claimant-Handbook-Rev1.26-with-BABEL.pdf#page=24
+
+# WBA = 10,500 / 21 = $500; MBA = 26 x 500 = 13,000.
+- name: Case 1, mid-range weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_benefit_amount: 500
+        hi_ui_maximum_benefit_amount: 13_000
+
+# WBA = ceil(476.19) = $477; MBA = 26 x 477 = 12,402.
+- name: Case 2, rounded weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_000
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_benefit_amount: 477
+        hi_ui_maximum_benefit_amount: 12_402
+
+# WBA capped at $868; MBA = 26 x 868 = 22,568.
+- name: Case 3, maximum weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 100_000
+        hi_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_benefit_amount: 868
+        hi_ui_maximum_benefit_amount: 22_568
+
+# WBA raised to $5; MBA = 26 x 5 = 130.
+- name: Case 4, minimum weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 84
+        hi_ui_base_period_wages: 130
+        hi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_benefit_amount: 5
+        hi_ui_maximum_benefit_amount: 130

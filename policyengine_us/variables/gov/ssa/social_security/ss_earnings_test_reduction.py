@@ -11,7 +11,7 @@ class ss_earnings_test_reduction(Variable):
     defined_for = "ss_earnings_test_applicable"
     reference = (
         "https://www.ssa.gov/OACT/COLA/rtea.html",
-        "https://www.law.cornell.edu/uscode/text/42/403#f",
+        "https://uscode.house.gov/us/usc/t42/s403/#f",
     )
 
     def formula(person, period, parameters):

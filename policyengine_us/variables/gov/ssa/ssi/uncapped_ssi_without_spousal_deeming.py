@@ -61,7 +61,7 @@ class uncapped_ssi_without_spousal_deeming(Variable):
         )
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         unearned = (

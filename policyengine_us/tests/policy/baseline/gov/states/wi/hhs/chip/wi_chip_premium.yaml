@@ -54,3 +54,62 @@
         state_code: WI
   output:
     wi_chip_premium: 2340.72
+
+- name: Case 4, BadgerCare Plus premiums start above 201 percent FPL and rise at 231 percent.
+  period: 2026
+  input:
+    people:
+      at_entry: {is_chip_eligible_child: true}
+      below_cutoff: {is_chip_eligible_child: true}
+      at_cutoff: {is_chip_eligible_child: true}
+    tax_units:
+      t1: {members: [at_entry], tax_unit_medicaid_income_level: 2.01}
+      t2: {members: [below_cutoff], tax_unit_medicaid_income_level: 2.3099}
+      t3: {members: [at_cutoff], tax_unit_medicaid_income_level: 2.31}
+    households:
+      h1: {members: [at_entry], state_code: WI}
+      h2: {members: [below_cutoff], state_code: WI}
+      h3: {members: [at_cutoff], state_code: WI}
+  output:
+    # Handbook 48.1.1 gives $0 at 201%, $10 at 230.99% and $15 at 231%, times 12.
+    wi_chip_premium: [0, 120, 180]
+
+- name: Case 5, BadgerCare Plus at exactly 251 percent FPL.
+  period: 2026
+  input:
+    state_code: WI
+    is_chip_eligible_child: true
+    tax_unit_medicaid_income_level: 2.51
+  output:
+    # Handbook 48.1.1 gives $34 x 12 months.
+    wi_chip_premium: 408
+
+- name: Case 6, BadgerCare Plus at exactly 261 percent FPL.
+  period: 2026
+  input:
+    state_code: WI
+    is_chip_eligible_child: true
+    tax_unit_medicaid_income_level: 2.61
+  output:
+    # Handbook 48.1.1 gives $44 x 12 months.
+    wi_chip_premium: 528
+
+- name: Case 7, BadgerCare Plus at exactly 281 percent FPL.
+  period: 2026
+  input:
+    state_code: WI
+    is_chip_eligible_child: true
+    tax_unit_medicaid_income_level: 2.81
+  output:
+    # Handbook 48.1.1 gives $68 x 12 months.
+    wi_chip_premium: 816
+
+- name: Case 8, BadgerCare Plus at exactly 301 percent FPL.
+  period: 2026
+  input:
+    state_code: WI
+    is_chip_eligible_child: true
+    tax_unit_medicaid_income_level: 3.01
+  output:
+    # Handbook 48.1.1 gives $97.53 x 12 months.
+    wi_chip_premium: 1170.36

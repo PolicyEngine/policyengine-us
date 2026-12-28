@@ -27,8 +27,8 @@ class snap_work_requirement_weekly_earnings(Variable):
         "year."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#d_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_vii",
+        "https://uscode.house.gov/us/usc/t7/s2015/#d-2",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(vii)",
     )
 
     def formula(person, period, parameters):

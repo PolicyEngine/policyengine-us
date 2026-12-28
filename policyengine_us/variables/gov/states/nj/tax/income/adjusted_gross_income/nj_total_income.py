@@ -19,5 +19,5 @@ class nj_total_income(Variable):
         # Per NJ Statute 54A:5-1 and Form NJ-1040
         gross_income = person("nj_gross_income", period)
         additions = person("nj_additions", period)
-        subtractions = person("nj_agi_subtractions", period)
+        subtractions = person("nj_subtractions", period)
         return max_(0, gross_income + additions - subtractions)

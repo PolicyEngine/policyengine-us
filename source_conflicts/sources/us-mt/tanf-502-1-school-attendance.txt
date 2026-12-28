@@ -1,0 +1,6 @@
+Source: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=2
+Retrieved: 2026-11-30
+Source PDF SHA-256: 052f1ae4f0fd9fb7d9e4e54e3ee14eccfc2787ae5030661a27d6354981b7ecb2
+Extraction: pdftotext, PDF page 2, earned income of children excerpt
+
+Any attendance at elementary or high school qualifies a child as a student

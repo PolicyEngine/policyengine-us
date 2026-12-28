@@ -15,5 +15,4 @@ class il_tanf_initial_employment_deduction_fpg(Variable):
 
     def formula(spm_unit, period, parameters):
         n = spm_unit("il_tanf_assistance_unit_size", period)
-        state_group = spm_unit.household("state_group_str", period)
-        return il_tanf_monthly_fpg(period, parameters, n, state_group, 3)
+        return il_tanf_monthly_fpg(spm_unit, period, parameters, n, update_month=3)

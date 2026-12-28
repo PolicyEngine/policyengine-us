@@ -9,6 +9,7 @@ values:
   2024-01-01: 47_000
   2025-01-01: 48_900
   2026-01-01: 50_700
+  2027-01-01: 52_700
 
 metadata:
   period: year
@@ -35,3 +36,5 @@ metadata:
       href: https://web.archive.org/web/20250113062803/https://jobs.utah.gov/ui/Employer/Public/Questions/TaxRates.aspx
     - title: Utah Department of Workforce Services, Tax Rates (2026)
       href: https://web.archive.org/web/20260116000318/https://jobs.utah.gov/ui/employer/public/Questions/TaxRates.aspx
+    - title: Utah Department of Workforce Services, Tax Rates (2027)
+      href: https://jobs.utah.gov/ui/employer/public/Questions/TaxRates.aspx

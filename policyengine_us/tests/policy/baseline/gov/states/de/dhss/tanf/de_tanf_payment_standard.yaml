@@ -1,7 +1,7 @@
 # Unit tests for Delaware TANF payment standard
 # 16 Del. Admin. Code SS 4000-4008: Payment standard by family size
 # https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008
-# Payment standards by family size:
+# Payment standards by family size before October 2026:
 # Size 1: $201, Size 2: $270, Size 3: $338, Size 4: $407, Size 5: $475
 # Size 6: $544, Size 7: $612, Size 8: $681, Size 9: $750, Size 10: $819
 # Max unit size: 8 (sizes > 8 use base + additional_person)
@@ -150,3 +150,40 @@
     # Additional persons (10-8=2): 2 * $69 = $138
     # Total: $681 + $138 = $819
     de_tanf_payment_standard: 819
+
+- name: Case 7, October 2026 payment standards for family sizes 1 to 9.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    state_code: {2026: [DE, DE, DE, DE, DE, DE, DE, DE, DE]}
+  output:
+    # Delaware TANF State Plan effective October 1, 2026, PDF page 12, prints
+    # sizes 1 to 8 and "For each additional person add: $83":
+    # https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+    # Size 9: $817 + $83 = $900.
+    de_tanf_payment_standard: [241, 324, 405, 488, 570, 652, 734, 817, 900]
+
+- name: Case 8, every earlier payment standard still applies in September 2026.
+  period: 2026-09
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    state_code: {2026: [DE, DE, DE, DE, DE, DE, DE, DE, DE, DE]}
+  output:
+    # Delaware TANF State Plan 2023-2026, in effect to September 30, 2026, PDF
+    # page 9: sizes 1 to 8, then $69 for each additional person.
+    # https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=9
+    # Size 9: $681 + $69 = $750. Size 10: $681 + 2 * $69 = $819.
+    de_tanf_payment_standard: [201, 270, 338, 407, 475, 544, 612, 681, 750, 819]
+
+- name: Case 9, October 2026 payment standard for ten people under the State Plan's rule.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: 10}
+    state_code: {2026: DE}
+  output:
+    # State Plan effective October 1, 2026, PDF page 12: $817 for eight people and
+    # $83 for each additional person. $817 + 2 * $83 = $983.
+    # DHSS's web table for the same months lists $982. The documents don't settle
+    # which controls; source_conflicts/candidates.yaml records the question.
+    # https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+    de_tanf_payment_standard: 983

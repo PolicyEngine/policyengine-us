@@ -1,0 +1,50 @@
+description: Connecticut assigns these towns to the North Central region under the Care 4 Kids program.
+values:
+  2020-01-01:
+    - ANDOVER
+    - AVON
+    - BERLIN
+    - BLOOMFIELD
+    - BOLTON
+    - BRISTOL
+    - BURLINGTON
+    - CANTON
+    - EAST GRANBY
+    - EAST HARTFORD
+    - EAST WINDSOR
+    - ELLINGTON
+    - ENFIELD
+    - FARMINGTON
+    - GLASTONBURY
+    - GRANBY
+    - HARTFORD
+    - HEBRON
+    - MANCHESTER
+    - MARLBOROUGH
+    - NEW BRITAIN
+    - NEWINGTON
+    - PLAINVILLE
+    - PLYMOUTH
+    - ROCKY HILL
+    - SIMSBURY
+    - SOMERS
+    - SOUTHINGTON
+    - SOUTH WINDSOR
+    - STAFFORD
+    - SUFFIELD
+    - TOLLAND
+    - VERNON
+    - WEST HARTFORD
+    - WETHERSFIELD
+    - WINDSOR
+    - WINDSOR LOCKS
+
+metadata:
+  unit: list
+  period: year
+  label: Connecticut C4K North Central region towns
+  reference:
+    - title: Care 4 Kids Payment Rate Table effective January 1, 2015
+      href: https://www.ctcare4kids.com/wp-content/uploads/2014/12/Payment-Rate-Table-2015.pdf#page=2
+    - title: Care 4 Kids Weekly Payment Rates effective January 1, 2026
+      href: https://www.ctcare4kids.com/wp-content/uploads/2025/12/Care-4-Kids-Weekly-Payment-Rates-1.1.26.pdf#page=3

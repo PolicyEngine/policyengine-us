@@ -1,3 +1,6 @@
+# These cases set taxable income directly, so they also set md_must_file: a filer
+# below the Maryland filing level owes no county tax.
+
 # Anne Arundel County Income Tax Tests
 # Covers flat rate years (2021-2022) and progressive rate years (2023+)
 # Filing status groups:
@@ -16,6 +19,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Flat rate in 2021: 50,000 * 0.0281 = 1,405
     md_local_income_tax_before_credits: 1_405
@@ -28,6 +32,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Flat rate in 2021: 100,000 * 0.0281 = 2,810
     md_local_income_tax_before_credits: 2_810
@@ -40,6 +45,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # Flat rate in 2021: 500,000 * 0.0281 = 14,050
     md_local_income_tax_before_credits: 14_050
@@ -56,6 +62,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Flat rate in 2022 (before progressive started in 2023): 50,000 * 0.0281 = 1,405
     md_local_income_tax_before_credits: 1_405
@@ -68,6 +75,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Flat rate in 2022 (before progressive started in 2023): 100,000 * 0.0281 = 2,810
     md_local_income_tax_before_credits: 2_810
@@ -84,6 +92,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     md_local_income_tax_before_credits: 1_350
@@ -96,6 +105,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     md_local_income_tax_before_credits: 1_350
@@ -108,6 +118,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 25,000 * 0.0281 = 702.50
@@ -122,6 +133,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 25,000 * 0.0281 = 702.50
@@ -142,6 +154,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 25_000
+    md_must_file: true
   output:
     # 25,000 * 0.027 = 675
     md_local_income_tax_before_credits: 675
@@ -154,6 +167,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 25_000
+    md_must_file: true
   output:
     # 25,000 * 0.027 = 675
     md_local_income_tax_before_credits: 675
@@ -168,6 +182,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Exactly at first bracket boundary for single
     # 50,000 * 0.027 = 1,350
@@ -181,6 +196,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_001
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 1 * 0.0281 = 0.0281
@@ -195,6 +211,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 25,000 * 0.0281 = 702.50
@@ -209,6 +226,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # 75,000 * 0.027 = 2,025 (first bracket only for joint filing)
     md_local_income_tax_before_credits: 2_025
@@ -223,6 +241,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Exactly at first bracket boundary for joint
     # 75,000 * 0.027 = 2,025
@@ -236,6 +255,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 75_001
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 1 * 0.0281 = 0.0281
@@ -250,6 +270,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 150,000 * 0.0281 = 4,215
@@ -264,6 +285,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 125,000 * 0.0281 = 3,512.50
@@ -280,6 +302,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 400_000
+    md_must_file: true
   output:
     # Exactly at second bracket boundary for single
     # First 50,000 * 0.027 = 1,350
@@ -295,6 +318,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 400_001
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 350,000 * 0.0281 = 9,835
@@ -310,6 +334,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 350,000 * 0.0281 = 9,835
@@ -325,6 +350,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 405,000 * 0.0281 = 11,380.50
@@ -340,6 +366,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 150_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 75,000 * 0.0281 = 2,107.50
@@ -356,6 +383,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SEPARATE
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 25,000 * 0.0281 = 702.50
@@ -370,6 +398,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SEPARATE
     md_taxable_income: 400_000
+    md_must_file: true
   output:
     # Exactly at second bracket boundary (same as single)
     # First 50,000 * 0.027 = 1,350
@@ -385,6 +414,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SEPARATE
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 350,000 * 0.0281 = 9,835
@@ -402,6 +432,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: HEAD_OF_HOUSEHOLD
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Exactly at first bracket boundary (same as joint)
     # 75,000 * 0.027 = 2,025
@@ -415,6 +446,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: HEAD_OF_HOUSEHOLD
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 125,000 * 0.0281 = 3,512.50
@@ -429,6 +461,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: HEAD_OF_HOUSEHOLD
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 405,000 * 0.0281 = 11,380.50
@@ -446,6 +479,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SURVIVING_SPOUSE
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Exactly at first bracket boundary (same as joint)
     # 75,000 * 0.027 = 2,025
@@ -459,6 +493,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SURVIVING_SPOUSE
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 125,000 * 0.0281 = 3,512.50
@@ -473,6 +508,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SURVIVING_SPOUSE
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 405,000 * 0.0281 = 11,380.50
@@ -492,6 +528,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     md_local_income_tax_before_credits: 1_350
@@ -504,6 +541,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     md_local_income_tax_before_credits: 1_350
@@ -516,6 +554,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 50,000 * 0.0294 = 1,470
@@ -530,6 +569,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 25,000 * 0.0294 = 735
@@ -544,6 +584,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 150,000 * 0.0294 = 4,410
@@ -558,6 +599,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 125,000 * 0.0294 = 3,675
@@ -572,6 +614,7 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # First 50,000 * 0.027 = 1,350
     # Next 350,000 * 0.0294 = 10,290
@@ -587,9 +630,23 @@
     county_str: ANNE_ARUNDEL_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # First 75,000 * 0.027 = 2,025
     # Next 405,000 * 0.0294 = 11,907
     # Next 20,000 * 0.032 = 640
     # Total: 14,572
     md_local_income_tax_before_credits: 14_572
+
+- name: Anne Arundel County rates do not change - $500,000 income (2027, single)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: ANNE_ARUNDEL_COUNTY_MD
+    filing_status: SINGLE
+    md_taxable_income: 500_000
+    md_must_file: true
+  output:
+    # 50,000 * 0.027 + 350,000 * 0.0294 + 100,000 * 0.032 = 14,840
+    md_local_income_tax_before_credits: 14_840

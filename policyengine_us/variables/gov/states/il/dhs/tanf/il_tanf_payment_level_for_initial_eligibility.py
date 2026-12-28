@@ -4,19 +4,6 @@ from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_county_group impor
 )
 
 
-def il_tanf_regional_adult_payment_level(p, unit_size, county_group):
-    is_group_i = county_group == ILTANFCountyGroup.GROUP_I
-    is_group_iii = county_group == ILTANFCountyGroup.GROUP_III
-    return select(
-        [is_group_i, is_group_iii],
-        [
-            p.regional.group_i.amount.calc(unit_size),
-            p.regional.group_iii.amount.calc(unit_size),
-        ],
-        default=p.regional.group_ii.amount.calc(unit_size),
-    )
-
-
 class il_tanf_payment_level_for_initial_eligibility(Variable):
     value_type = float
     entity = SPMUnit
@@ -31,9 +18,24 @@ class il_tanf_payment_level_for_initial_eligibility(Variable):
         unit_size = spm_unit("il_tanf_assistance_unit_size", period)
 
         if p.regional_in_effect:
-            county_group = spm_unit("il_tanf_county_group", period)
-            return il_tanf_regional_adult_payment_level(p, unit_size, county_group)
+            return il_tanf_regional_with_adult_payment_level(
+                spm_unit, period, p.regional, unit_size
+            )
 
         fpg = spm_unit("il_tanf_assistance_unit_fpg", period)
         published_amount = p.initial_eligibility_amount.calc(unit_size)
         return where(published_amount > 0, published_amount, p.rate * fpg)
+
+
+def il_tanf_regional_with_adult_payment_level(spm_unit, period, regional, unit_size):
+    county_group = spm_unit("il_tanf_county_group", period)
+    is_group_i = county_group == ILTANFCountyGroup.GROUP_I
+    is_group_iii = county_group == ILTANFCountyGroup.GROUP_III
+    return select(
+        [is_group_i, is_group_iii],
+        [
+            regional.group_i.amount.calc(unit_size),
+            regional.group_iii.amount.calc(unit_size),
+        ],
+        default=regional.group_ii.amount.calc(unit_size),
+    )

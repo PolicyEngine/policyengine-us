@@ -1,6 +1,11 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_county_group import (
     ILTANFCountyGroup,
+)
+from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
+    il_tanf_regional_with_adult_payment_level,
 )
 
 
@@ -11,9 +16,11 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        # 89 Ill. Adm. Code 112.251
-        "https://www.dhs.state.il.us/page.aspx?item=177396",
-        "https://www.dhs.state.il.us/page.aspx?item=138862",
+        "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.251
+        "https://www.dhs.state.il.us/page.aspx?item=12673",
+        "https://www.dhs.state.il.us/page.aspx?item=24040",
+        "https://www.dhs.state.il.us/page.aspx?item=177396",  # MR 26.25
+        "https://www.dhs.state.il.us/page.aspx?item=138862",  # WAG 25-03-02 (3)
     )
     defined_for = StateCode.IL
 
@@ -28,13 +35,8 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
             county_group = spm_unit("il_tanf_county_group", period)
             is_group_i = county_group == ILTANFCountyGroup.GROUP_I
             is_group_iii = county_group == ILTANFCountyGroup.GROUP_III
-            with_adult = select(
-                [is_group_i, is_group_iii],
-                [
-                    p.regional.group_i.amount.calc(unit_size),
-                    p.regional.group_iii.amount.calc(unit_size),
-                ],
-                default=p.regional.group_ii.amount.calc(unit_size),
+            with_adult = il_tanf_regional_with_adult_payment_level(
+                spm_unit, period, p.regional, unit_size
             )
             child_only_amount = select(
                 [is_group_i, is_group_iii],
@@ -52,26 +54,27 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         parent_and_child_present = (parent_count > 0) & (child_count > 0)
         base_payment = p.rate * fpg
         parent_only_payment = p.parent_only_rate * base_payment
-        child_only_payment = p.child_only_rate * base_payment
-        published_payment = p.initial_eligibility_amount.calc(unit_size)
-        has_published_payment = published_payment > 0
-        enrolled = spm_unit("is_tanf_enrolled", period)
-        adult_and_child_payment = where(
-            enrolled & has_published_payment, published_payment, base_payment
-        )
-        # MR 26.25 publishes child-only levels as 75% of the published
-        # adult-and-child levels, rounded to the nearest dollar.
-        published_child_only = np.floor(p.child_only_rate * published_payment + 0.5)
-        child_only_payment = where(
-            has_published_payment, published_child_only, child_only_payment
-        )
+        # Calculate child-only levels from the whole-dollar family standard.
+        whole_base_payment = np.floor(base_payment + 0.5)
+        child_only_payment = np.floor(p.child_only_rate * whole_base_payment + 0.5)
+        # WAG 25-03-05 publishes whole-dollar family levels and a separate
+        # four-child amount starting with the October 2026 schedule.
+        if period.start.date >= date(2026, 10, 1):
+            base_payment = whole_base_payment
+            # Apply the published FY2027 four-child table amount while active (> 0);
+            # FY2028+ resumes the statutory 75% FPG formula.
+            child_only_payment = where(
+                (child_count == 4) & (p.four_child_amount > 0),
+                p.four_child_amount,
+                child_only_payment,
+            )
 
         return select(
             [parent_only, child_only, parent_and_child_present],
             [
                 parent_only_payment,
                 child_only_payment,
-                adult_and_child_payment,
+                base_payment,
             ],
             default=0,
         )
