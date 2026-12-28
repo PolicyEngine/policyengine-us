@@ -10229,6 +10229,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
   note: 'Ruled 2026-12-09: 19. PE-US follows the statute: the age limit is 19.'
+- id: us-wi:works-work-authorized-residents
+  program: wisconsin-works
+  years:
+    from: 2023
+    type: calendar
+  question: Does a lawfully residing applicant authorized to work qualify when the desk guide omits that status?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 49.145(2)(c)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145
+  - kind: regulation
+    citation: Wis. Admin. Code DCF 101.09(2)(c)14
+    url: https://docs.legis.wisconsin.gov/code/admin_code/dcf/101_199/101/09/2/c
+  - kind: guidance
+    citation: Wisconsin DCF, Noncitizen Eligibility Documentation, June 2023
+    url: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/Noncitizen_Eligibility_Documentation.pdf
+  readings:
+    statute: Section 49.145(2)(c) delegates the definition to the department by rule. Item 14 includes “An alien who is lawfully residing in the United States and authorized to work by the immigration and naturalization service.”
+    other: The June 2023 guide says “if their immigration status is one of those listed below” and omits both item 14 and Temporary Protected Status.
+  example: In February 2026 a jobless parent with Temporary Protected Status and a five-year-old citizen child receives $653 under the rule and $0 under the guide.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dcf/works/wi_works_immigration_status_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11568
+  state: unreviewed
 - id: us-wv:medicaid-medically-needy-child-age
   program: medicaid
   years:
@@ -13590,6 +13617,58 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11427
   state: ruled
+- id: us-mn:msa-shared-standard-increase
+  program: msa
+  years:
+    from: 2012
+    type: calendar
+  question: When SSI rises, do the Minnesota Supplemental Aid standards for people living with others rise by the whole
+    increase in whole dollars, or by two thirds of it in dollars and cents?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.44 subd. 1
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards (01/2026)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2025 (01/2025)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-072688.pdf#page=636
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2024 (04/2024)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-066306.pdf#page=17
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Family Assistance (January 2022), MSA standards for 2021
+    url: https://www.house.mn.gov/hrd/pubs/famasst.pdf#page=43
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid (October 2024), MSA standards for 2024
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=6
+  readings:
+    statute: The state standards "must increase by an amount equal to the dollar value, rounded up to the nearest dollar,
+      of any cost of living increases in the Supplemental Security Income program." Subdivision 1 names no smaller
+      increase for people living with others and rounds the increase to whole dollars.
+    other: From 2021 to 2026 the published shared standards rose by two thirds of the SSI increase, without rounding. The
+      couple standard rose from $858 to $1,058, by $200, while the SSI couple rate rose by $300. The individual standard
+      rose from $622 to $755.33 while the individual rate rose by $200. DHS lists $721.33 and $1,007.34 for 2024,
+      $737.33 and $1,030.67 for 2025, and $755.33 and $1,058 for 2026. The couple standard rose by $23.33 and then by
+      $27.33 while the SSI couple rate rose by $35 and then by $41, so DHS does not round the increase up to a whole
+      dollar. House Research's list for 2024 drops the cents, $721 and $1,007.
+  example: In January 2027 the SSI couple rate rises by $53. The standard for a couple living with others goes from $1,058
+    to $1,093.33 with two thirds of it, to $1,094 with two thirds rounded up, and to $1,111 with the whole increase. The
+    individual rate rises by $35. The standard for one person living with others goes from $755.33 to $778.67, to $779.33
+    or to $790.33 in the same three ways.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
+    prs: []
+  state: unreviewed
+  note: The model uses the published 2011, 2019, 2024 and 2026 standards, and for 2024 House Research's whole dollars.
+    Its other shared standards, for 2012 to 2018, 2020 to 2023, 2025 and 2027, follow the same two thirds, and the 2027
+    ones are an estimate until the state's list is out. DHS's list for 2025 agrees with the model's amounts. House
+    Research's lists for 2012, 2015, 2018 and 2021 agree with them in whole dollars. A person in another
+    person's household gets two thirds of the full SSI rate, so two thirds is also the dollar increase in that person's
+    SSI. No source read gives that as the reason.
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:
@@ -14507,6 +14586,45 @@ candidates:
     tax_exempt_retirement_distributions (tax-exempt IRA, 401(k), SEP and 403(b) distributions) in full too. Under the
     instructions' reading the contribution basis of a Roth distribution, or the nondeductible basis of a traditional
     IRA distribution, would be left out. No input separates basis from earnings.
+- id: us-mo:sab-historical-maximum
+  program: supplemental-aid-to-the-blind
+  years:
+    from: 2011
+    to: 2017
+    type: calendar
+  question: Which published figures set the Missouri SAB maximum in January 2011, state fiscal year 2016, and July 2017?
+  sources:
+  - kind: guidance
+    citation: SSA State Assistance Programs for SSI Recipients, January 2011, Missouri, Table 1 note b
+    url: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
+  - kind: instructions
+    citation: Missouri DSS IM-44 (2010), Supplemental Aid to the Blind and Blind Pension Adjustments
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_10/im44_10.html
+  - kind: instructions
+    citation: Missouri DSS IM-61 (2015), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_15/im061_15.html
+  - kind: instructions
+    citation: Missouri DSS IM-37 (2016), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_16/im037_16.html
+  - kind: instructions
+    citation: Missouri DSS IM-68 (2017), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_17/im068_17.html
+  - kind: guidance
+    citation: Missouri DSS FY 2018 Family Support Division Governor's Recommendations, PDF page 213
+    url: https://oa.mo.gov/sites/default/files/FY_2018_DSS_Family_Support_Division_Budget_Gov_Rec.pdf#page=213
+  readings:
+    other: SSA Table 1 reports a combined $510 maximum in January 2011. IM-37 names $711 as the prior rate.
+      The FY 2018 rate increase request describes $610 as the requested SAB maximum.
+    dss: Missouri DSS case instructions use $686 from July 2010, $718 for state fiscal year 2016, and $738 from July 2017.
+  example: For a July 2017 blind RCF I resident with no income and a $1,000 base charge, the $738 SAB maximum exceeds
+    the $156 SNC grant. Adding the $50 personal needs allowance gives $788.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mo/dss/ssp/sab/maximum_payment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11538
+  state: unreviewed
 - id: us-mo:property-tax-credit-rounding
   program: property-tax-credit
   years:
@@ -15404,6 +15522,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the regulation. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-mt:active-duty-pay-entry-from-montana
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does regular active-duty pay qualify when a Montana resident entered active duty from another state?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(3)(c)(i)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2024 Montana Form 2 instructions, PDF pages 10 and 25, Schedule I line 14
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=10
+  - kind: instructions
+    citation: 2025 Montana Form 2 instructions, PDF pages 8 and 24, Schedule I line 12
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=8
+  readings:
+    statute: Regular armed forces salary qualifies for Montana residents who entered active duty from Montana.
+    other: The resident servicemember guidance exempts active-duty basic, special, and incentive pay without an entry location condition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/mt_qualifying_military_pay_share.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11348
+  state: ruled
 - id: us-mt:age-65-subtraction-2026-indexed-amount
   program: income-tax
   years:
@@ -17390,6 +17534,30 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
+- id: us-ne:child-care-subsidy-redetermination-equality
+  program: child-care-subsidy
+  years:
+    from: 2026
+    type: calendar
+  question: Does Nebraska renew transitional child care assistance at exactly 200 percent of the federal poverty level?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 68-1206(2)(b)(i)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1206
+  - kind: guidance
+    citation: Nebraska DHHS Title 392 Child Care Subsidy guidance, Redetermination (PDF page 6)
+    url: https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=6
+  readings:
+    statute: Income must be below 200 percent of the federal poverty level at redetermination.
+    other: DHHS reauthorizes assistance if income does not exceed 200 percent of the federal poverty level.
+  example: In October 2026 a family of four with countable monthly income of $5,500 fails under the statute and qualifies under the guidance if it meets the other requirements.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/dhhs/child_care_subsidy/eligibility/ne_child_care_subsidy_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11574
+  state: ruled
 - id: us-ne:snap-bbce-net-income-test
   program: snap
   years:
@@ -24926,6 +25094,44 @@ candidates:
   state: unreviewed
   note: The model keeps the SSI student exclusion for non-SSI applicants (NOTE in va_ag_countable_income.py). No
     test covers it.
+- id: us-va:ccsp-medicaid-wic-initial-limit
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: At initial application, must a Virginia CCSP family receiving Medicaid or WIC with no child
+    age five or younger before kindergarten also meet a 250% federal poverty guideline limit?
+  sources:
+  - kind: statute
+    citation: Code of Virginia section 22.1-289.08:2
+    url: https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.08:2/
+  - kind: regulation
+    citation: 8VAC20-790-40(F)(1) and (3)
+    url: https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/
+  - kind: manual
+    citation: Proposed VDOE Child Care Subsidy Program guidance, Verifications for Recipients of Medicaid and WIC, PDF pages 72 and 74
+    url: https://townhall.virginia.gov/L/GetFile.cfm?File=C%3A%5CTownHall%5Cdocroot%5CGuidanceDocs_Proposed%5C201%5CGDoc_DOE_8298_20250805.pdf#page=72
+  - kind: guidance
+    citation: HHS 2026 poverty guidelines for the 48 contiguous states and the District of Columbia
+    url: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines
+  readings:
+    statute: Medicaid or WIC satisfies the state income test. The regulation also sets a maximum of 85% of state median income.
+    other: The proposed manual applies 250% of the federal poverty guideline at intake except for families
+      with a child age five or younger before kindergarten. It applies 85% of state median income to those
+      families and at redetermination.
+  example: In October 2026 a parent and a six-year-old receiving Medicaid have $82,952.248 in annual income.
+    This equals $143,516 x 68% x 85%, so they pass under the statute and regulation. They exceed the proposed
+    $21,640 x 250% = $54,100 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/ccsp/eligibility/va_ccsp_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11572
+  state: ruled
+  note: The statute grants categorical income eligibility. The proposed manual cannot add a separate state
+    income test. Both readings retain the 85% ceiling. The example uses the model's October HHS table.
 - id: us-va:claim-of-right-credit-gap-fill
   program: income-tax
   years:
@@ -25643,9 +25849,10 @@ candidates:
     charges such a family the full state rate collects the whole share. No department example states what the family
     owes when the state's payment exceeds tuition, and the test of that case follows section IV A. The August memo
     replaces the January 2026 guidance. Page 2 also directs programs to apply the family share and payment to tuition
-    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. When a
-    household enters each child's charge, the model takes each payment off that child's own bill, since no input says
-    which children share a program. When it enters one bill for the unit, the model takes the payments off that bill
+    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. From 2026,
+    when a household itemizes charges after UPK payments, the model combines bills and payments for children marked
+    vt_ccfap_shares_upk_program in the same SPM unit. Other children keep separate balances. When the household
+    enters one bill for the unit, the model takes the payments off that bill
     together, apart from a payment for a child in reported free care.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
@@ -28506,10 +28713,12 @@ candidates:
   pe_us:
     follows: conflicting-source
     code:
+    - policyengine_us/tests/policy/baseline/household/expense/retirement/elective_deferral_limit.yaml
     - policyengine_us/variables/household/expense/retirement/elective_deferral_limit.py
     - policyengine_us/variables/household/expense/retirement/self_employed_pension_contribution_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10121
+    - https://github.com/PolicyEngine/policyengine-us/pull/11305
   state: unreviewed
   note: elective_deferral_limit adds k401_catch_up_limit to the section 402(g)(1)(B) amount in every year, and the
     self-employed plan limit adds the same catch-up room to its maximum. The regulation binds unless it flatly
@@ -39963,10 +40172,45 @@ candidates:
     code:
     - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_gross_income_test.py
     - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_net_income_test.py
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_below_limit_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. The model lets income exactly at that limit pass too, so that one test applies in every state.
+  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. There income has to be below the limit, as the state's rule says. Whether income that rounds up to the limit is below it is us-or:snap-bbce-limit-rounded-income.
+- id: us-or:snap-bbce-limit-rounded-income
+  program: snap
+  years:
+    from: 2014
+    type: calendar
+  question: Oregon's broad-based categorical eligibility for SNAP needs countable income below 200 percent of the poverty guideline. Is a household below it if its actual income is up to 50 cents a month under the limit and rounds to it, or if its actual income is at the limit and its several incomes, each rounded, add up to less?
+  sources:
+  - kind: regulation
+    citation: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025 (PDF page 3)
+    url: https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf#page=3
+  - kind: regulation
+    citation: Oregon OAR 461-155-0180(6), version effective November 12, 2026
+    url: https://ch461rules.odhs.oregon.gov/rules/461-155-0180.pdf
+  - kind: regulation
+    citation: Oregon OAR 461-160-0060(3)(a), effective July 1, 2023
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0060.pdf#page=1
+  - kind: manual
+    citation: Oregon Programs Eligibility Notebook, July 2026, SNAP benefit calculation (PDF pages 271 and 274)
+    url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=271
+  readings:
+    actual: The categorical eligibility rule needs countable income that "is less than 200 percent of the federal poverty level" and doesn't mention rounding. The rounding rule is titled "Use of Rounding in Calculating Benefit Amount", and the notebook says "The 200 percent categorical eligibility income test is not part of this calculation." Several incomes that add up to the limit are then not below it.
+    rounded: The rounding rule applies "when income and deductions are calculated". The notebook's budget calls its first line, the income that the system rounds, "The amount used to compare to BBCE." Income that rounds to the limit is then not below it. The notebook says "add all pay from the same income source before rounding", so each source rounds by itself, and several incomes that add up to the limit can round to less.
+  example: A family of four with $65,995.20 of wages in 2026 has $5,499.60 a month from March. That is below the $5,500 limit, and rounds to $5,500. A person of 63 with $1,300.49 of wages, $1,000.49 of Social Security and $359.02 of pension a month has $2,660, the limit for one person from March 2026. Rounded one by one, the three are $1,300, $1,000 and $359, or $2,659.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_below_limit_states.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_limit_to_nearest_dollar_states.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_income_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: open
+  note: The model compares the lower of rounded and actual income with the limit, so this family passes, and so does the person of 63, who gets $24 a month with rent of $1,200 and $0 if actual income counts. One income at the limit, or one that only rounds down to it, fails under both readings, and so do two. With three incomes, a household can be up to about 47 cents a month over the limit and pass, and with each further income about 49 cents more. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit is above the exact percentage, and the model lets income up to the exact percentage pass. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. The model still denies income of $12,127, which is below the rule's limit under both readings. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
 - id: us-oh:snap-deduction-rounding
   program: snap
   years:
@@ -40400,6 +40644,32 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11623
   state: unreviewed
+- id: us-il:aabd-2026-grant-adjustment
+  program: aabd
+  years:
+    from: 2026
+    type: calendar
+  question: Which monthly grant adjustment applies to Illinois AABD community budgets from January 2026?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) and (b), August 2025 source note
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: guidance
+    citation: "IDHS MR #26.02, Grant Adjustment Increase"
+    url: https://www.dhs.state.il.us/page.aspx?item=174668
+  readings:
+    regulation: The published August 2025 text lists $788.90.
+    other: IDHS implemented $816.90 on January 1, 2026.
+  example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/grant_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11458
+    - https://github.com/PolicyEngine/policyengine-us/pull/10086
+  state: unreviewed
+  note: The model carries the 2025 rate forward. The review of PR 11458 reports both amounts. Verify the current regulation and implementation date before resolving the difference.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
@@ -40626,3 +40896,26 @@ candidates:
     prs: []
   state: unreviewed
   note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012. Since August 1, 2025, only the manual states the 40% deduction and its condition.
+
+- id: us-mo:snc-allowance-zero-rounded-grant
+  program: supplemental-nursing-care
+  question: Does an eligible resident receive the allowance when rounding leaves no base grant?
+  sources:
+  - kind: statute
+    citation: RSMo § 208.030(5), eligibility for personal needs allowance
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.030
+  - kind: manual
+    citation: Missouri DSS SNC Manual § 0615.010.00, personal needs allowance
+    url: https://dssmanuals.mo.gov/supplemental-nursing-care/0615-000-00/0615-010-00/
+  readings:
+    statute: Eligibility for nursing care assistance qualifies the resident for the allowance.
+    other: Requiring receipt of a nursing home cash payment could exclude a zero rounded grant.
+  example: In July 2026 a $500.49 charge and $500 income leave $0 after rounding. Eligibility gives $50 total,
+    while requiring a positive base payment gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dss/ssp/mo_ssp_personal_needs_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11538
+  state: unreviewed
