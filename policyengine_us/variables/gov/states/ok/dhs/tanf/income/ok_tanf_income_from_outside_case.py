@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
     _receives_ssi,
 )
+from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_left_out_by_age_or_status import (
+    _dependent_at_home,
+)
 
 
 def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
@@ -26,7 +29,7 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     noncitizen = (
         person("ok_tanf_left_out_by_age_or_status", period)
         & ~person("is_citizen_or_legal_immigrant", period.this_year)
-        & ~dependent
+        & ~_dependent_at_home(person, period.this_year)
     )
     # (1): OAC 340:10-3-33(1)(C) sets the lower work expense for a person
     # outside the case, whatever the hours. Half of the rest counts.

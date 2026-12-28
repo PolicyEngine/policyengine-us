@@ -4,6 +4,14 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def _dependent_at_home(person, year):
+    """Dependents whose tax unit's head belongs to the same SPM unit."""
+    spm_unit = person.spm_unit.reference_entity.members_entity_id
+    head = person("is_tax_unit_head", year)
+    head_spm_unit = person.tax_unit.max(where(head, spm_unit, -1))
+    return person("is_tax_unit_dependent", year) & (head_spm_unit == spm_unit)
+
+
 def _left_out(person, period, parameters):
     year = period.this_year
     # OAC 340:10-3-56(a)(3)(F): the alienage requirement.
@@ -27,7 +35,7 @@ def _left_out(person, period, parameters):
         | person("is_in_secondary_school", year)
     )
     adult_dependent = (
-        person("is_tax_unit_dependent", year)
+        _dependent_at_home(person, year)
         & past_child_age
         & ~parent
         & ~person("is_pregnant", year)
@@ -46,8 +54,9 @@ class ok_tanf_left_out_by_age_or_status(Variable):
     label = "Left out of the Oklahoma TANF case for age or immigration status"
     documentation = (
         "True for a person without qualifying immigration status, and for a "
-        "tax dependent past the age limit for children who is neither a "
-        "parent nor pregnant, such as a brother or sister of 19. False for "
+        "tax dependent of somebody in the same SPM unit who is past the age "
+        "limit for children and neither a parent nor pregnant, such as a "
+        "brother or sister of 19. False for "
         "people who are out of the case because of SSI, SSP or "
         "ok_tanf_adult_outside_case. If a dependent of 19 or older has a "
         "child in the home, enter is_parent or own_children_in_household for "

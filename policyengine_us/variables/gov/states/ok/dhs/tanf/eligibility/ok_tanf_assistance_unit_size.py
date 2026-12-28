@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_left_out_by_age_or_status import (
+    _dependent_at_home,
+)
 
 
 def _pregnant_without_child_in_case(person, period):
@@ -6,7 +9,7 @@ def _pregnant_without_child_in_case(person, period):
     year = period.this_year
     member = person("ok_tanf_is_assistance_unit_member", period)
     pregnant = member & person("is_pregnant", year)
-    dependent = person("is_tax_unit_dependent", year)
+    dependent = _dependent_at_home(person, year)
     child = person("ok_tanf_is_dependent_child", period) | dependent
     # A pregnant minor on her own is nobody's child here. A pregnant dependent
     # beside another member stays a child in that member's case.
