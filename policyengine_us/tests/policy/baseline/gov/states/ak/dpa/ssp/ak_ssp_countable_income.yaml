@@ -1,0 +1,158 @@
+- name: Received SSI and wages in DPA 452-1 example 5
+  period: 2027-01
+  input:
+    state_code: AK
+    age: 70
+    employment_income: 7_260
+    ssi: 812
+  output:
+    # (605 - 20 - 65) / 2 + 812
+    ak_ssp_countable_income: 1_072
+    ak_ssp: 319
+
+- name: DPA 452-1 example 6 with an allocation for one child
+  period: 2027-01
+  input:
+    people:
+      claimant: {age: 70, ssi: 499}
+      spouse: {age: 45, employment_income: 25_728}
+      child: {age: 10, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      dependent: {members: [child]}
+    tax_units:
+      family: {members: [claimant, spouse, child]}
+    households:
+      home: {members: [claimant, spouse, child], state_code: AK}
+  output:
+    # (2,144 - 515 - 20 - 65) / 2 + 499
+    ak_ssp_countable_income: [1_271, 0, 0]
+    ak_ssp: [279, 0, 0]
+
+- name: Available spouse income after support and earned exclusions with and without SSI
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, pension_income: 12_240}
+      b: {age: 45, employment_income: 15_600, child_support_expense: 5_700}
+      c: {age: 70, pension_income: 1_440}
+      d: {age: 45, employment_income: 2_400}
+      e: {age: 70, pension_income: 13_200}
+      f: {age: 45, pension_income: 2_400}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+    tax_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: AK}
+      second: {members: [c, d], state_code: AK}
+      third: {members: [e, f], state_code: AK}
+  output:
+    # 1,000 + (1,300 - 475 - 65)/2, 994 + (200 - 65)/2, 1,100 - 20
+    # Third payment capped at 1,515 - 994 - 200 under 7 AAC 40.370(f).
+    ak_ssp_countable_income: [1_380, 0, 1_062, 0, 1_080, 0]
+    ak_ssp: [135, 0, 453, 0, 321, 0]
+
+- name: Medicaid nursing home resident excludes the spouse's pension at home
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      spouse: {age: 60, pension_income: 4_800}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp_countable_income: [30, 0]
+    ak_ssp_eligible: [true, false]
+    ak_ssp: [170, 0]
+
+- name: Known limit - claimant at home keeps the couple standard when the spouse enters care
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70}
+      spouse: {age: 60, pension_income: 4_800, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp_countable_income: [994, 0]
+    # The individual standard would pay $362 under 7 AAC 40.240(c)(3).
+    ak_ssp: [521, 0]
+
+- name: Above SSI standards a small spouse pension is excluded and the cap does not bind
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70, pension_income: 15_840}
+      spouse: {age: 60, pension_income: 2_400}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    # 1,515 - (1,320 - 20) is less than the $321 cap.
+    ak_ssp_countable_income: [1_300, 0]
+    ak_ssp: [215, 0]
+
+- name: Entered annual SSI unearned income counts in the Alaska cash budget
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    ssi_unearned_income: 14_640
+  output:
+    # 14,640 / 12 - 20 = 1,200, leaving 1,356 - 1,200.
+    ak_ssp_countable_income: 1_200
+    ak_ssp: 156
+
+- name: September after the annual working student allowance is spent
+  period: 2026-09
+  input:
+    state_code: {2026: AK}
+    age: {2026: 20}
+    is_blind: {2026: true}
+    is_full_time_student: {2026: true}
+    employment_income: {2026: 52_800}
+  output:
+    ak_ssp_countable_income: 2_158
+    ak_ssp_eligible: false
+    ak_ssp: 0
+
+- name: Only 90 dollars of the annual student exclusion remains in May
+  period: 2026
+  input:
+    people:
+      student: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 52_800}
+      older: {age: 22, is_blind: true, is_full_time_student: true, employment_income: 52_800}
+      worker: {age: 21, is_blind: true, is_full_time_student: false, employment_income: 52_800}
+    households:
+      first: {members: [student], state_code: AK}
+      second: {members: [older], state_code: AK}
+      third: {members: [worker], state_code: AK}
+    tax_units:
+      first: {members: [student]}
+      second: {members: [older]}
+      third: {members: [worker]}
+    marital_units:
+      first: {members: [student]}
+      second: {members: [older]}
+      third: {members: [worker]}
+  output:
+    ak_ssp_countable_income:
+      2026-04: [994, 2_158, 2_158]
+      2026-05: [2_113, 2_158, 2_158]
+      2026-06: [2_158, 2_158, 2_158]

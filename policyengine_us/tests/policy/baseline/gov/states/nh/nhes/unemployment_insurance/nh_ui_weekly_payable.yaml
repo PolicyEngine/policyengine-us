@@ -1,0 +1,107 @@
+# RSA 282-A:14 II: a week counts as partial unemployment only when wages,
+# computed to the nearest dollar, are below the WBA.
+# RSA 282-A:14 III(a): disregard 30% of WBA, then reduce dollar-for-dollar.
+- name: Earnings exactly at disregard
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 33
+  output:
+    # WBA $110; disregard round(30% * $110) = $33; payable $110.
+    nh_ui_weekly_payable: 110
+- name: Earnings above disregard
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 40
+  output:
+    # $110 - ($40 - $33) = $103.
+    nh_ui_weekly_payable: 103
+- name: Earnings one dollar below WBA
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 109
+  output:
+    # $109 < $110 WBA, so the week is partial unemployment.
+    # $110 - ($109 - $33) = $34.
+    nh_ui_weekly_payable: 34
+- name: Earnings equal to WBA
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 110
+  output:
+    # $110 equals the $110 WBA, so the week is not partial unemployment; $0.
+    nh_ui_weekly_payable: 0
+- name: Earnings computing to WBA at the nearest dollar
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 109.6
+  output:
+    # $109.60 computes to $110, which equals the $110 WBA; $0.
+    nh_ui_weekly_payable: 0
+- name: Earnings between WBA and WBA plus disregard
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 120
+  output:
+    # $120 >= $110 WBA, so the week is not partial unemployment; $0.
+    # Reading NHES 0177's WBA+30% column ($143) as the earnings limit would
+    # pay $110 - ($120 - $33) = $23.
+    nh_ui_weekly_payable: 0
+- name: Earnings at WBA plus disregard
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 143
+  output:
+    # $143 >= $110 WBA, so the week is not partial unemployment; $0.
+    nh_ui_weekly_payable: 0
+- name: Half-dollar disregard rounds down at WBA 35
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 3_100
+    nh_ui_high_quarter_wages: 1_700
+    nh_ui_second_high_quarter_wages: 1_400
+    nh_ui_gross_weekly_earnings: 11
+  output:
+    # WBA $35; 30% * $35 = $10.50. NHES 0177 lists $45 = $35 + $10, so the
+    # disregard is $10. $35 - ($11 - $10) = $34 ($35 if rounded half up).
+    nh_ui_weekly_payable: 34
+- name: Half-dollar disregard rounds up at WBA 405
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 39_500
+    nh_ui_high_quarter_wages: 20_000
+    nh_ui_second_high_quarter_wages: 10_000
+    nh_ui_gross_weekly_earnings: 123
+  output:
+    # WBA $405; 30% * $405 = $121.50. NHES 0177 lists $527 = $405 + $122, so
+    # the disregard is $122. $405 - ($123 - $122) = $404 ($403 if rounded down).
+    nh_ui_weekly_payable: 404

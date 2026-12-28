@@ -1,6 +1,7 @@
 description: Oklahoma allocates this monthly amount for each ineligible child under the State Supplemental Payment program.
 values:
   2026-01-01: 498
+  2027-01-01: 516
 
 metadata:
   unit: currency-USD
@@ -16,6 +17,8 @@ metadata:
       interval: 1
   reference:
     - title: OKDHS Appendix C-1 (7/1/2026), Schedule VIII.C
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
+    - title: OKDHS Appendix C-1 (1/1/2027), Schedule VIII.C
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
     - title: OAC 340:15-1-4(9)
       href: https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-4

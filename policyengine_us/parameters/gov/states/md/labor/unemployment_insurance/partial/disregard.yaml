@@ -1,0 +1,24 @@
+description: Maryland disregards this amount of weekly wages before reducing benefits under the Unemployment Insurance program.
+
+values:
+  # Chapter 2 applies the $50 disregard to new benefit years from this date.
+  2011-03-06: 50
+  # The 2021 emergency increase expired when the state of emergency ended.
+  2021-04-09: 200
+  2021-07-01: 50
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Maryland UI partial benefit earnings disregard
+  reference:
+    - title: Md. Code, Lab. & Empl. § 8-803(d)(1)(iii)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=19
+    - title: Maryland Labor, Unemployment Insurance in Maryland
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=15
+    - title: "2010 Md. Laws ch. 2, §§ 5 and 14 #page 20,25"
+      href: https://mgaleg.maryland.gov/2010rs/chapters_noln/ch_2_sb0107t.pdf#page=20
+    - title: "2021 Md. Laws ch. 52, §§ 1 and 2 #page 1-2"
+      href: https://mgaleg.maryland.gov/2021RS/chapters_noln/Ch_52_hb1139T.pdf#page=1
+    - title: Maryland Department of Legislative Services, Major Issues Review 2019–2022
+      href: https://mgaleg.maryland.gov/Pubs/LegisLegal/2022rs-session-major-issues-review.pdf#page=498

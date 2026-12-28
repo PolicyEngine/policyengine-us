@@ -145,3 +145,33 @@
   output:
     il_ihwap_hhs_smi: 172_989
     il_ihwap_income_eligible: false
+
+- name: Case 12, single person whose incomes with cents add to exactly 200% FPL is eligible.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 28_411.71
+    non_sch_d_capital_gains: 798.40
+    taxable_interest_income: 843.89
+    rental_income: 385.35
+    dividend_income: 860.65
+  output:
+    # 28,411.71 + 798.40 + 843.89 + 385.35 + 860.65 = 31,300.00.
+    # 200% FPL = $15,650 × 2 = $31,300.
+    il_ihwap_income_eligible: true
+
+- name: Case 13, single person whose incomes with cents add to a cent above 200% FPL is not eligible.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 28_411.71
+    non_sch_d_capital_gains: 798.40
+    taxable_interest_income: 843.89
+    rental_income: 385.35
+    dividend_income: 860.66
+  output:
+    # 28,411.71 + 798.40 + 843.89 + 385.35 + 860.66 = 31,300.01.
+    # 200% FPL = $15,650 × 2 = $31,300.
+    il_ihwap_income_eligible: false

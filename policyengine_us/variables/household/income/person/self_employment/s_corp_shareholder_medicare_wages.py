@@ -32,9 +32,9 @@ class s_corp_shareholder_medicare_wages(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/162#l_5",
-        "https://www.law.cornell.edu/uscode/text/26/1372",
-        "https://www.law.cornell.edu/uscode/text/26/3121#a_2",
+        "https://uscode.house.gov/us/usc/t26/s162/#l-5",
+        "https://uscode.house.gov/us/usc/t26/s1372/",
+        "https://uscode.house.gov/us/usc/t26/s3121/#a-2",
         "https://www.irs.gov/pub/irs-prior/f7206--2023.pdf#page=1",
         # Notice 2008-1: premiums are box 1 wages but not Social Security
         # or Medicare wages when section 3121(a)(2)(B) applies

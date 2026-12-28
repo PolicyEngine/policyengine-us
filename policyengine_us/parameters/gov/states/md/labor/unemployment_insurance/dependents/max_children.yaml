@@ -1,0 +1,16 @@
+description: Maryland limits the weekly dependent allowance to this number of children under the Unemployment Insurance program.
+
+values:
+  1991-10-01: 5
+
+metadata:
+  unit: person
+  period: year
+  label: Maryland UI maximum children for dependent allowance
+  reference:
+    - title: Maryland Labor and Employment Article § 8-804(b)(1)(i)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-804.pdf#page=1
+    - title: Maryland Department of Labor, Unemployment Insurance in Maryland claimant guide
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=17
+    - title: 1991 Laws of Maryland Ch. 8, § 2, Labor and Employment § 8-804
+      href: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000806/pdf/am806--703.pdf#page=1

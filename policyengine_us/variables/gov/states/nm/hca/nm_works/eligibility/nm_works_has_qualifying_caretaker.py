@@ -26,7 +26,7 @@ class nm_works_has_qualifying_caretaker(Variable):
 
         # Require a co-resident filer in the child's SPM unit.
         adult_filer = person("is_tax_unit_head_or_spouse", year) & (
-            person("monthly_age", period) >= 18
+            person("age_in_month", period) >= 18
         )
         tax_unit = person.tax_unit
         spm_unit_ids = person.spm_unit.reference_entity.members_entity_id

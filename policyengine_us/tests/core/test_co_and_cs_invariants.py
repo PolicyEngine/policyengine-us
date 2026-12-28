@@ -25,6 +25,8 @@ between arrangements in which the client is one. For 2026:
    so a single client in their own household is never paid. Where the client has no
    earnings or at least $20 of unearned income other than SSI, 3.549(A) and
    SSI's exclusions (20 CFR 416.1112, 416.1124) count the same income.
+   Interest is not part of that unearned income: SSI excludes it
+   (20 CFR 416.1124(c)(22)) and 3.520.786(K) exempts what SSI excludes.
 3. Exemption: Medicaid enrollment of a spouse within the SSI limit can only
    lower the client's countable income and raise the supplement.
 4. Monotonicity: more earnings for a non-exempt spouse never raise the
@@ -148,7 +150,7 @@ def assert_properties(cases):
             if eligible[client]:
                 federal = results["ssi_countable_income"][client]
                 assert countable[client] >= federal - TOLERANCE, c
-                other_unearned = c["client_pension"] + c["client_interest"]
+                other_unearned = c["client_pension"]
                 if c["client_earnings"] == 0 or other_unearned >= 20 * 12:
                     assert countable[client] == pytest.approx(federal, abs=TOLERANCE), c
             continue
@@ -206,8 +208,8 @@ def test_clients_who_leave_ssi():
     countable income to compare."""
     single = {
         "client_age": 40,
-        "client_pension": 12_000,
-        "client_interest": 300,
+        "client_pension": 12_300,
+        "client_interest": 0,
         "client_earnings": 0,
         "shelter_support": False,
         "married": False,

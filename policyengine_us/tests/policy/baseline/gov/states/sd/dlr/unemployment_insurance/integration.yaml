@@ -1,0 +1,35 @@
+- name: Eligible full-unemployment household
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 15_600, weeks_unemployed: 11}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # 10 payable weeks * $200 = $2,000.
+        sd_ui: 2_000
+
+- name: Eligible partial-unemployment household
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 15_600, sd_ui_gross_weekly_earnings: 125, weeks_unemployed: 11}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # Weekly payable = $125; 10 payable weeks * $125 = $1,250.
+        sd_ui: 1_250
+
+- name: Ineligible household
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 727, sd_ui_base_period_wages: 2_000, weeks_unemployed: 20}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people: {claimant: {sd_ui: 0}}

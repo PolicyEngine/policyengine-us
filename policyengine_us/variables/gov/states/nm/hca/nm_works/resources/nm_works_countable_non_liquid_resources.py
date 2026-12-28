@@ -11,6 +11,7 @@ class nm_works_countable_non_liquid_resources(Variable):
     reference = (
         "https://www.srca.nm.gov/parts/title08/08.102.0510.html",
         "https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/hb0122.pdf#page=6",
+        "https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=20",
     )
     defined_for = StateCode.NM
 
