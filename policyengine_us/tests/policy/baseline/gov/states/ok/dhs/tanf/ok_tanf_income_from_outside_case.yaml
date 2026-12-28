@@ -250,3 +250,93 @@
     # Two members without income get $225.
     ok_tanf_income_from_outside_case: 0
     ok_tanf: 225
+
+# OAC 340:10-3-26(2): what somebody else receives on behalf of a member counts.
+# https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=561
+
+- name: A grandparent outside the case receives child support for the child
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      older_a: &older
+        age: {2026: 62}
+        ok_tanf_adult_outside_case: true
+        child_support_received: {2026: 3_600}
+      parent_b: *parent
+      child_b: *child
+      older_b: {<<: *older, child_support_received: {2026: 1_200}}
+    tax_units: &with_older
+      family_a: {members: [parent_a, child_a]}
+      return_a: {members: [older_a]}
+      family_b: {members: [parent_b, child_b]}
+      return_b: {members: [older_b]}
+    spm_units: &older_homes
+      a: {members: [parent_a, child_a, older_a]}
+      b: {members: [parent_b, child_b, older_b]}
+    households: &older_oklahoma
+      a: {members: [parent_a, child_a, older_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b, older_b], state_code: {2026: OK}}
+  output:
+    # $300 a month exceeds the $225 for two members. $225 - $100 = $125.
+    ok_tanf_income_from_outside_case: [300, 100]
+    ok_tanf_countable_income: [300, 100]
+    ok_tanf: [0, 125]
+
+- name: A grandparent on SSI receives child support for the child
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      older_a: {<<: *older, receives_ssi: true}
+      parent_b: *parent
+      child_b: *child
+      older_b: {<<: *older, receives_ssi: true, child_support_received: {2026: 1_200}}
+    tax_units: *with_older
+    spm_units: *older_homes
+    households: *older_oklahoma
+  output:
+    # The SSI doesn't count, but the child's support does, as in the case above.
+    ok_tanf_income_from_outside_case: [300, 100]
+    ok_tanf: [0, 125]
+
+- name: Child support entered for the child counts once
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, child_support_received: {2026: 3_600}}
+      older_a: &no_support {age: {2026: 62}, ok_tanf_adult_outside_case: true}
+      parent_b: *parent
+      child_b: {<<: *child, child_support_received: {2026: 1_200}}
+      older_b: *no_support
+    tax_units: *with_older
+    spm_units: *older_homes
+    households: *older_oklahoma
+  output:
+    # The same amounts as in the case above.
+    ok_tanf_income_from_outside_case: [0, 0]
+    ok_tanf_countable_income: [300, 100]
+    ok_tanf: [0, 125]
+
+- name: Stepparent with pay who also receives child support
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      step_a: {<<: *step, employment_income: {2026: 12_000}, child_support_received: {2026: 1_200}}
+      parent_b: *parent
+      child_b: *child
+      step_b: {<<: *step, employment_income: {2026: 0}, child_support_received: {2026: 1_200}}
+    tax_units: *homes
+    marital_units: *couples
+    spm_units: *homes
+    households: *oklahoma
+  output:
+    # The $100 counts once and in full. ($1,000 - $120) / 2 - $398 = $42, so
+    # $142 counts, and $225 - $142 = $83. Without pay, $225 - $100 = $125.
+    ok_tanf_income_from_outside_case: [142, 100]
+    ok_tanf: [83, 125]
