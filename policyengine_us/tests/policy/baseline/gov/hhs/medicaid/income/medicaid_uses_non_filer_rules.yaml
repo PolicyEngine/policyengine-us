@@ -374,3 +374,296 @@
     medicaid_uses_non_filer_rules: [false, false, false]
     medicaid_household_size: [3, 2, 3]
     medicaid_household_income: [60_000, 60_000, 60_000]
+
+# 42 CFR 435.603(f)(1)-(3). A 22-year-old student counts as a dependent
+# but is too old to count as a child in the parents' non-filer household.
+- name: A couple filing only for the premium credit has no stated filing expectation.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input: &couple
+    people: &three
+      parent: &parent {age: 62, own_children_in_household: 1, taxable_pension_income: 30_000}
+      spouse: &spouse {age: 62, own_children_in_household: 1}
+      student: &student {age: 22, is_full_time_student: true, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &unit
+        members: [parent, spouse, student]
+        slcsp: 12_000
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    marital_units: &marriages
+      couple: {members: [parent, spouse]}
+      student: {members: [student]}
+    households:
+      home: &home {members: [parent, spouse, student], state_code: CA}
+  output: &default_result
+    tax_unit_is_filer: false
+    medicaid_expects_to_file: false
+    medicaid_uses_non_filer_rules: [true, true, false]
+    medicaid_household_size: [2, 2, 3]
+    # 30,000 / 21,150 for the parents and 30,000 / 26,650 for the student.
+    medicaid_income_level: [1.4184397, 1.4184397, 1.1257036]
+    is_medicaid_eligible: [false, false, true]
+    # 30,000 / 25,820 < 150% of prior-year poverty. The credit is
+    # the supplied benchmark less zero required contribution.
+    aca_ptc: 12_000
+
+- name: Expecting to file includes the student for both spouses.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input: &filing_couple
+    <<: *couple
+    tax_units:
+      unit: &declared
+        <<: *unit
+        medicaid_applicant_expects_to_file: true
+  output:
+    tax_unit_is_filer: false
+    medicaid_expects_to_file: true
+    medicaid_uses_non_filer_rules: [false, false, false]
+    medicaid_household_size: [3, 3, 3]
+    # 30,000 / 26,650. Monthly 2,500 <= 26,650 x 1.38 / 12 = 3,064.75.
+    medicaid_income_level: [1.1257036, 1.1257036, 1.1257036]
+    is_medicaid_eligible: [true, true, true]
+    aca_ptc: 0
+
+- name: Explicit false gives the same result as no declaration.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *couple
+    tax_units:
+      unit: {<<: *unit, medicaid_applicant_expects_to_file: false}
+  output: *default_result
+
+# 26 USC 6012(f). Gross income must exceed the 2025 joint deduction.
+- name: Pension 31499.99 without an expectation to file.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 31499.99}
+  output:
+    tax_unit_is_filer: false
+    medicaid_expects_to_file: false
+    medicaid_household_size: [2, 2, 3]
+    # 31499.99 / 21150 for the spouses and / 26650 for the student.
+    medicaid_income_level: [1.48936123, 1.48936123, 1.18198837]
+
+- name: Pension 31499.99 with an expectation to file.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *filing_couple
+    people:
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 31499.99}
+  output:
+    tax_unit_is_filer: false
+    medicaid_expects_to_file: true
+    medicaid_household_size: [3, 3, 3]
+    # 31499.99 / 26650 for the spouses and / 26650 for the student.
+    medicaid_income_level: [1.18198837, 1.18198837, 1.18198837]
+
+- name: Pension 31500.00 without an expectation to file.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 31500.00}
+  output:
+    tax_unit_is_filer: false
+    medicaid_expects_to_file: false
+    medicaid_household_size: [2, 2, 3]
+    # 31500.00 / 21150 for the spouses and / 26650 for the student.
+    medicaid_income_level: [1.48936170, 1.48936170, 1.18198874]
+
+- name: Pension 31500.00 with an expectation to file.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *filing_couple
+    people:
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 31500.00}
+  output:
+    tax_unit_is_filer: false
+    medicaid_expects_to_file: true
+    medicaid_household_size: [3, 3, 3]
+    # 31500.00 / 26650 for the spouses and / 26650 for the student.
+    medicaid_income_level: [1.18198874, 1.18198874, 1.18198874]
+
+- name: Pension 31500.01 without an expectation to file.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 31500.01}
+  output:
+    tax_unit_is_filer: true
+    medicaid_expects_to_file: true
+    medicaid_household_size: [3, 3, 3]
+    # 31500.01 / 26650 for the spouses and / 26650 for the student.
+    medicaid_income_level: [1.18198912, 1.18198912, 1.18198912]
+
+- name: Pension 31500.01 with an expectation to file.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *filing_couple
+    people:
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 31500.01}
+  output:
+    tax_unit_is_filer: true
+    medicaid_expects_to_file: true
+    medicaid_household_size: [3, 3, 3]
+    # 31500.01 / 26650 for the spouses and / 26650 for the student.
+    medicaid_income_level: [1.18198912, 1.18198912, 1.18198912]
+
+- name: False cannot override a required return.
+  period: 2025
+  input:
+    <<: *couple
+    tax_units:
+      unit: {<<: *unit, medicaid_applicant_expects_to_file: false}
+    people:
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 31_500.01}
+  output:
+    tax_unit_is_filer: true
+    medicaid_expects_to_file: true
+    medicaid_household_size: [3, 3, 3]
+
+- name: A single parent below the head of household deduction counts only herself.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input: &single
+    people:
+      parent: {age: 50, own_children_in_household: 1, employment_income: 22_000}
+      student: *student
+    tax_units:
+      unit: &single_unit
+        <<: *unit
+        members: [parent, student]
+    households:
+      home: {members: [parent, student], state_code: CA}
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    tax_unit_is_filer: false
+    medicaid_household_size: [1, 2]
+    # 22,000 < 23,625. Divide wages by 15,650 and 21,150 respectively.
+    medicaid_income_level: [1.4057508, 1.0401891]
+
+- name: The single parent expects to file and counts the student.
+  period: 2025
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *single
+    tax_units:
+      unit: {<<: *single_unit, medicaid_applicant_expects_to_file: true}
+  output:
+    tax_unit_is_filer: false
+    medicaid_household_size: [2, 2]
+    # Both use 22,000 / 21,150.
+    medicaid_income_level: [1.0401891, 1.0401891]
+
+- name: Only the second of two otherwise identical couples expects to file.
+  period: 2025
+  input: &neighbors
+    people:
+      <<: *three
+      other_parent: *parent
+      other_spouse: *spouse
+      other_student: *student
+    tax_units:
+      first: *unit
+      second:
+        <<: *declared
+        members: [other_parent, other_spouse, other_student]
+    marital_units:
+      <<: *marriages
+      other_couple: {members: [other_parent, other_spouse]}
+      other_student: {members: [other_student]}
+    families:
+      first: {members: [parent, spouse, student]}
+      second: {members: [other_parent, other_spouse, other_student]}
+    households:
+      first: *home
+      second: {members: [other_parent, other_spouse, other_student], state_code: CA}
+  output:
+    tax_unit_is_filer: [false, false]
+    medicaid_expects_to_file: [false, true]
+    medicaid_household_size: [2, 2, 3, 3, 3, 3]
+    medicaid_uses_non_filer_rules: [true, true, false, false, false, false]
+
+- name: One declaration preserves the neighboring required filer's household.
+  period: 2025
+  input:
+    <<: *neighbors
+    people:
+      <<: *three
+      other_parent: {<<: *parent, taxable_pension_income: 60_000}
+      other_spouse: *spouse
+      other_student: *student
+    tax_units:
+      first: *declared
+      second:
+        <<: *unit
+        members: [other_parent, other_spouse, other_student]
+  output:
+    # 60,000 > 31,500 so the second unit files even without a declaration.
+    tax_unit_is_filer: [false, true]
+    medicaid_expects_to_file: [true, true]
+    medicaid_household_size: [3, 3, 3, 3, 3, 3]
+    medicaid_uses_non_filer_rules: [false, false, false, false, false, false]
+
+- name: Pension below the 2024 joint deduction without a declaration.
+  period: 2024
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *couple
+    people: &prior_year
+      <<: *three
+      parent: {<<: *parent, taxable_pension_income: 29_000}
+  output:
+    tax_unit_is_filer: false
+    medicaid_household_size: [2, 2, 3]
+    # 29,000 < 29,200. Divide by 20,440 for two and 25,820 for three.
+    medicaid_income_level: [1.4187867, 1.4187867, 1.1231603]
+
+- name: The same couple expects to file in 2024.
+  period: 2024
+  absolute_error_margin: 0.0000003
+  input:
+    <<: *filing_couple
+    people: *prior_year
+  output:
+    tax_unit_is_filer: false
+    medicaid_household_size: [3, 3, 3]
+    # 29,000 / 25,820 for everyone.
+    medicaid_income_level: [1.1231603, 1.1231603, 1.1231603]
+
+# 42 CFR 435.603(a)(2). Isolate the start date from historical tax rules.
+- name: A declaration has no effect before 2014.
+  period: 2013
+  input: &start
+    state_code: CA
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+    tax_unit_is_filer: false
+    medicaid_applicant_expects_to_file: true
+  output:
+    medicaid_expects_to_file: false
+
+- name: A declaration counts from 2014.
+  period: 2014
+  input: *start
+  output:
+    medicaid_expects_to_file: true

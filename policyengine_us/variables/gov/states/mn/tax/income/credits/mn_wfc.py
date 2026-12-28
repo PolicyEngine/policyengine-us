@@ -38,6 +38,13 @@ class mn_wfc(Variable):
         reduction = excess_income * p.wfc.pre_cwfc_legislation.phase_out.rate.calc(
             count
         )
+        # This is the credit as it stood through 2022, when subdivision 1(a)
+        # said a filer "must be eligible for a credit under section 32", so the
+        # filer and any spouse need a social security number valid for the EITC.
+        # mn_wfc_eligible asks for it through 2022 only, because the credit that
+        # replaced this one in 2023 reads it too. Asking here keeps the older
+        # credit's own rule in every year.
+        filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)
         # determine credit amount after phaseout if eligible
-        eligible = tax_unit("mn_wfc_eligible", period)
+        eligible = tax_unit("mn_wfc_eligible", period) & filer_has_ssn
         return eligible * max_(0, amount - reduction)

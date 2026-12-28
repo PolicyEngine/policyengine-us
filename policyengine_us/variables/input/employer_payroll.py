@@ -38,20 +38,22 @@ class employer_state_payroll_premium_deduction_share(Variable):
         "Share of the largest employee premium the law lets the employer "
         "deduct from wages that the employer actually deducts, for state "
         "programs where the law caps the deduction and leaves the amount to "
-        "the employer: Colorado FAMLI, Delaware Paid Leave, Hawaii TDI, Maine "
-        "and Massachusetts Paid Family and Medical Leave, Minnesota Paid "
-        "Leave, New York Paid Family Leave and Disability Benefits, the "
-        "Vermont Child Care Contribution and Washington Paid Family and "
+        "the employer: Colorado and Maryland FAMLI, Delaware Paid Leave, "
+        "Hawaii TDI, Maine and Massachusetts Paid Family and Medical Leave, "
+        "Minnesota Paid Leave, New York Paid Family Leave and Disability "
+        "Benefits, the Vermont Child Care Contribution and Washington Paid "
+        "Family and "
         "Medical Leave. 1, the default, deducts the full permitted share; 0 "
         "deducts nothing. Hawaii permits the lesser of half the cost of "
         "coverage and 0.5% of wages. The model holds no cost and uses 0.5%, "
         "so there a share of 1 gives an upper bound. Outside Hawaii and New "
         "York, whose employer cost is not modeled, the employer-side "
         "variables carry any part the employer does not deduct. For the "
-        "state paid family and medical leave funds, the federal treatment of "
-        "an employer's payment of the employee share as the employee's wages "
-        "(Rev. Rul. 2025-4; Notice 2026-6) is not modeled. Values outside 0 "
-        "to 1 are treated as the nearer bound."
+        "state paid family and medical leave funds, federal law treats an "
+        "employer's payment of the employee share as the employee's wages "
+        "(Rev. Rul. 2025-4; Notice 2026-6). The model applies this to "
+        "Maryland FAMLI only. Values outside 0 to 1 are treated as the "
+        "nearer bound."
     )
     unit = "/1"
     definition_period = YEAR
@@ -83,7 +85,11 @@ class employer_total_payroll_tax_gross_wages(Variable):
     label = "Employer total payroll tax gross wages"
     documentation = (
         "Aggregate employer payroll-tax wages for employer-only payroll tax "
-        "calculations."
+        "calculations. For a Maryland employer, include any FAMLI employee "
+        "contributions it pays for its employees, as "
+        "payroll_tax_gross_wages does for each worker: they are federal "
+        "wages (Rev. Rul. 2025-4), and employer_total_cost_of_employment "
+        "counts them from here."
     )
     unit = USD
     definition_period = YEAR
@@ -96,7 +102,9 @@ class employer_total_taxable_earnings_for_social_security(Variable):
     label = "Employer total taxable earnings for Social Security"
     documentation = (
         "Aggregate employer taxable earnings under the Social Security wage "
-        "base for employer-only payroll tax calculations."
+        "base for employer-only payroll tax calculations. For a Maryland "
+        "employer, include any FAMLI employee contributions it pays for "
+        "employees below that wage base."
     )
     unit = USD
     definition_period = YEAR
