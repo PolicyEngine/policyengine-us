@@ -45,7 +45,9 @@ class dc_ccsp_income_test_waived(Variable):
             first, second = co_resident_parent_indices(person, period)
             open_child = child & ((first < 0) | (second < 0))
             # Two IDs name both parents, also a parent who lives elsewhere. If
-            # somebody at home has no person_id, an ID may name that person.
+            # somebody at home has no person_id, an ID may name that person. This
+            # also keeps the waiver if only a child has no person_id, although
+            # the filer's own person_id then shows that no ID names the filer.
             year = period.this_year
             ids = person("parent_1_id", year), person("parent_2_id", year)
             both_named = (ids[0] != 0) & (ids[1] != 0) & (ids[0] != ids[1])
