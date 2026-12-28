@@ -12,8 +12,9 @@ class child_care_subsidies_above_provider_bills(Variable):
         "the provider it goes to. It pays none of another provider's bill. The "
         "model compares payments with bills by provider only in Vermont, when "
         "the household enters each child's charge or reports free care for a "
-        "child. Every other payment counts against the whole unit's bill and "
-        "adds nothing here."
+        "child. From 2026, itemized charges at a reported shared UPK program "
+        "are compared with payments together. Every other payment counts "
+        "against the whole unit's bill and adds nothing here."
     )
     unit = USD
 

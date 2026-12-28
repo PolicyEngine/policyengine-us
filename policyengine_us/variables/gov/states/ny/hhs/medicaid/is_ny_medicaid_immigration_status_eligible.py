@@ -20,11 +20,11 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
     Protected Status or lawful permanent residence pass the state-funded
     test when they fail the federal immigration test. The Essential Plan
     was due to take DACA recipients aged 19 to 64 with income up to 250% of
-    the poverty level from August 1, 2024, so from then on this route covers
-    DACA recipients under 19 or aged 65 or older. This variable is YEAR-defined
-    and reads its parameters at January 1, so every DACA recipient passes
-    through 2024. The model does not apply the return of some adults to
-    Medicaid on July 1, 2026.
+    the poverty level from August 1, 2024. New York returned Essential Plan
+    3 and 4 recipients to Medicaid on July 1, 2026. This annual test reads
+    the schedule on January 1, so only 2025 and 2026 exclude ages 19 to 64.
+    From 2027 all DACA recipients pass this test. Medicaid income limits
+    and other eligibility requirements still apply.
     """
     defined_for = StateCode.NY
 

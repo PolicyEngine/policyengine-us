@@ -1,0 +1,18 @@
+description: Oklahoma disregards the earnings of dependent children who are full-time students under the Temporary Assistance for Needy Families program when this is true.
+
+values:
+  0000-01-01: false
+  # First full month after the September 15, 2021 rule packet date.
+  2021-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Oklahoma TANF full-time student earnings disregard in effect
+  reference:
+    - title: OKDHS 2021 rule packet, OAC 340:10-3-40(17), page 33
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/340-10%20Circulation%20AFS%20TANF%20Perm.pdf#page=33
+    - title: OKDHS 2022 rule packet, OAC 340:10-3-40(17), page 36
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=36
+    - title: Oklahoma TANF State Plan, January 2027, section 3.6, page 8
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/Approved%20TANF%20State%20Plan%20-%2011-03.pdf#page=8

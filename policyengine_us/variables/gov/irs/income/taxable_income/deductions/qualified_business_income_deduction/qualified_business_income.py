@@ -14,6 +14,7 @@ PASSIVE_PARTS = {
     "estate_income": "passive_estate_income",
     "farm_rent_income": "farm_rent_income",
     "rental_income": "rental_income_without_material_participation",
+    "self_employment_income": "self_employment_income_without_material_participation",
 }
 
 
@@ -56,16 +57,17 @@ class passive_qualified_business_income(Variable):
         "section 199A(i) minimum deduction counts only the rest, which is income "
         "from businesses in which the taxpayer materially participates. The "
         "passive sources are passive_partnership_s_corp_income, "
-        "passive_estate_income, rental_income_without_material_participation "
+        "passive_estate_income, rental_income_without_material_participation, "
+        "self_employment_income_without_material_participation "
         "and all farm_rent_income. The first two follow passive status under "
         "section 469, so rent earned through a partnership, S corporation, "
         "estate or trust can count as passive even when the owner materially "
         "participates in the rental. A passive loss makes this amount negative. "
-        "All other income counts as active: self-employment income, farm "
+        "All other income counts as active: remaining self-employment income, farm "
         "operations income, the rest of rental income, and partnership, S "
         "corporation, estate and trust income not reported as passive. "
-        "Self-employment income has no material participation input, so some "
-        "passive income counts as active. Section 199A(i)(2)(B) tests material "
+        "The passive share of positive Schedule C profit bears the same "
+        "share of its deductions. Section 199A(i)(2)(B) tests material "
         "participation within the meaning of section 469(h), so rent counts "
         "when the owner meets that test, even when section 469(c)(2) makes the "
         "rental passive. The draft instructions for the 2026 Form 8995 leave "
@@ -141,7 +143,13 @@ def net_qbi(
     combined = "partnership_s_corp_income"
     if passive_part:
         overlap = person("eitc_passive_income_also_in_earned_income", period)
-        deductions = {combined: partnership * np.clip(share(overlap, partner), 0, 1)}
+        passive_profit = person(PASSIVE_PARTS["self_employment_income"], period)
+        deductions = {
+            "self_employment_income": schedule_c_deductions(
+                np.clip(passive_profit, 0, other)
+            ),
+            combined: partnership * np.clip(share(overlap, partner), 0, 1),
+        }
     else:
         deductions = {
             "self_employment_income": schedule_c_deductions(other),

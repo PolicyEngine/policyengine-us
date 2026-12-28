@@ -1902,3 +1902,24 @@
         state_code: MI
   output:
     mi_household_resources: 30_000
+
+- name: Michigan counts a capital gain entered as a total in household resources.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        capital_gains: 13_000
+      child:
+        age: 7
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: MI
+  output:
+    # MI-1040CR lines 14 and 19: $18,000 wages + $13,000 gain.
+    mi_household_resources: 31_000
