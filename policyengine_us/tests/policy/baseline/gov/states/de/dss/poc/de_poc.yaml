@@ -652,3 +652,102 @@
     de_poc:
       2026-01: 500
       2026-10: 500
+
+- name: A teenager with no school entries is presumed enrolled.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}}
+    tax_units:
+      family: {members: [parent, child, teen]}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, teen], state_code: {2026: DE}}
+  output:
+    # $36,000 is below the waiver threshold.
+    de_poc:
+      2026-01: 1000
+      2026-10: 1000
+
+- name: A teenager who left school has countable wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}, is_in_k12_school: {2026: false}, is_full_time_student: {2026: false}}
+    tax_units:
+      family: {members: [parent, child, teen]}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, teen], state_code: {2026: DE}}
+  output:
+    # $56,000 qualifies only in October. Subtract 7% of $56,000 / 12.
+    de_poc:
+      2026-01: 0
+      2026-10: 673.33
+
+- name: One worker's school entries do not change another family's student status.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      a_teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}, is_in_k12_school: {2026: false}, is_full_time_student: {2026: false}}
+    tax_units:
+      a_family: {members: [a_parent, a_child, a_teen]}
+      b_family: {members: [b_parent, b_child, b_teen]}
+    spm_units:
+      a_family: {members: [a_parent, a_child, a_teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_child, b_teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_child, a_teen], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_child, b_teen], state_code: {2026: DE}}
+  output:
+    # Count $36,000 and $56,000 respectively.
+    de_poc:
+      2026-01: [1000, 0]
+      2026-10: [1000, 673.33]
+
+- name: The outside family entry cannot exclude a minor worker.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}, is_in_k12_school: {2026: false}, is_full_time_student: {2026: false}, de_poc_is_outside_family: {2026: true}}
+    tax_units:
+      family: {members: [parent, child, teen]}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, teen], state_code: {2026: DE}}
+  output:
+    # The 17-year-old's $20,000 still counts.
+    de_poc:
+      2026-01: 0
+      2026-10: 673.33
+
+- name: Pupil earnings first leave monthly income in February 2021.
+  period: 2021-01
+  input:
+    people:
+      parent: {age: {2020: 35, 2021: 36}, employment_income: {2020: 36000, 2021: 36000}}
+      pupil: {age: {2020: 16, 2021: 16}, employment_income: {2020: 12000, 2021: 12000}}
+    tax_units: {unit: {members: [parent, pupil]}}
+    spm_units: {family: {members: [parent, pupil]}}
+    households: {home: {members: [parent, pupil], state_code: {2020: DE, 2021: DE}}}
+  output:
+    # The January 11 rule first applies on February 1. Divide $48,000 or $36,000 by 12.
+    de_poc_countable_income: {2020-12: 4000, 2021-01: 4000, 2021-02: 3000}

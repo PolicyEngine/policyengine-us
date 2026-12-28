@@ -1,5 +1,6 @@
 description: Delaware excludes these earned income sources for minor students under Purchase of Care.
 values:
+  2015-01-01: []
   2021-01-11:
     - employment_income
     - self_employment_income

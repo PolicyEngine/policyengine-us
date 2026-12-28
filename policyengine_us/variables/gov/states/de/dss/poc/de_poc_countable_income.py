@@ -43,8 +43,16 @@ def countable_sources(spm_unit, period, p):
     """Yield each income source and the people whose amounts count."""
     person = spm_unit.members
     year = period.this_year
+    # Restore the K-12 age assumption for missing rows when another
+    # person supplies school status. Keep explicit false entries.
+    age = person("age", year)
+    in_school = where(
+        reported(person, "is_in_k12_school", year),
+        person("is_in_k12_school", year),
+        (age >= 5) & (age <= 17),
+    )
     student = (
-        person("is_in_k12_school", year)
+        in_school
         | person("is_full_time_student", year)
         | person("is_part_time_college_student", year)
         | person("de_poc_has_other_student_enrollment", year)
