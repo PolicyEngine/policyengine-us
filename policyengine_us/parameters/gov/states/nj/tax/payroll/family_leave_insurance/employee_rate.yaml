@@ -2,9 +2,9 @@ description: Employee-side New Jersey family leave insurance contribution rate.
 values:
   # The model starts in 2015. Earlier years read zero.
   0000-01-01: 0
-  # Worker FLI contributions existed before 2018. The model does not encode the
-  # rates of those years, so 2015 to 2017 read the 2018 value.
   2015-01-01: 0.0009
+  2016-01-01: 0.0008
+  2017-01-01: 0.001
   2018-01-01: 0.0009
   2019-01-01: 0.0008
   2020-01-01: 0.0016
