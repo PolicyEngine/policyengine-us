@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    gross_capital_gains,
+)
 
 
 class pa_property_tax_or_rent_rebate_income(Variable):
@@ -185,6 +188,11 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             nonfiler_income = (
                 person("dependent_gross_income", period)
                 - person("dependent_taxable_social_security", period)
+                # Line 8 nets one owner's gains and losses, but a net loss
+                # there can't reduce other income. The dependent's gross
+                # income counts gains before losses.
+                - gross_capital_gains(person, period)
+                + max_(0, person("capital_gains", period))
                 + person_adjustment
             )
         annual_income = where(
