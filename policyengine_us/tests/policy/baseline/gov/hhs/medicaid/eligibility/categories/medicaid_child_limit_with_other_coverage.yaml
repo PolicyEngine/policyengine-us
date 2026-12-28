@@ -1140,3 +1140,26 @@
       second_home: {members: [second], state_code: OH}
   output:
     is_older_child_for_medicaid: [true, false]
+
+# At size 21 the guideline is $15,960 + 20 × $5,680 = $129,560.
+# Rounding 206% and 5% separately gives 12 × ($22,242 + $540) = $273,384.
+# The wages sum to $273,384.01, which stores as $273,384 in single precision.
+- name: Ohio uses the sum before household storage loses the last cent
+  period: 2026
+  input:
+    people:
+      parent: {age: 41, employment_income: 100000.01}
+      spouse: {age: 40, employment_income: 173384}
+      child: {age: 8, medicaid_household_size: 21, has_esi: false}
+    tax_units:
+      unit: {members: [parent, spouse, child]}
+    marital_units:
+      couple: {members: [parent, spouse]}
+    families:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: OH}
+  output:
+    people:
+      child:
+        is_older_child_for_medicaid: false

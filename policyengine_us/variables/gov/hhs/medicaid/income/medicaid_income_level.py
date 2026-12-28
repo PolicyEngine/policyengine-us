@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income import (
     annual_income_in_cents,
-    medicaid_household_income,
+    calculated_medicaid_household_income,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
@@ -217,7 +217,7 @@ def medicaid_income_eligible(
     # on when it stores as the ceiling itself. Reuse the uncast sum there.
     needs_sum = dollars == annual_limit if supplied is None else ~supplied
     if needs_sum.any():
-        calculated = medicaid_household_income.formula(person, period, parameters)
+        calculated = calculated_medicaid_household_income(person, period)
         dollars = where(needs_sum, calculated, dollars)
 
     # The last eligible cent and the next can share a stored ratio. Compare
