@@ -3,8 +3,7 @@
 `per_household.yaml` lists the states that allow one claim per household, and
 `per_child.yaml` those that allow one claim per child under six.
 `meets_snap_parent_exception` reads both. If a state were true in both on the
-same date, the household limit would win and the child limit would do nothing,
-with no test failing.
+same date, the household limit would win and the child limit would do nothing.
 
 Checked: on every date in either file, no state is true in both. Both files
 must also list the same states, so a missing state cannot hide from the check.
