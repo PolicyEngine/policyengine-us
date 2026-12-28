@@ -149,6 +149,7 @@ class meets_snap_categorical_eligibility(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(i)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=28",
     )
 
     def formula(spm_unit, period, parameters):
@@ -202,8 +203,10 @@ class meets_snap_categorical_eligibility(Variable):
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
-        receives_qualifying_benefit = all_members_receive_ssi | (
-            receives_tanf_cash & ~without_cash
+        receives_qualifying_benefit = (
+            all_members_receive_ssi
+            | (receives_tanf_cash & ~without_cash)
+            | spm_unit("ne_adc_has_unissued_grant", period)
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0
