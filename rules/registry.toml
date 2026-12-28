@@ -1573,7 +1573,7 @@ rule = "core.usage.swapped-functions"
 path = "policyengine_us/tools/ltss_inputs.py"
 function = "install_ltss_input_sync"
 finding = "Holder.set_input"
-reason = "It stores the cents that single precision loses in a second variable, and records for whom an age, and that a first eligibility determination or an input with 1989 in its name, was supplied. It drops the results that depend on those two, or on a couple's resources when the spouse entered an institution."
+reason = "It stores the cents that single precision loses in a second variable. It records for whom an age was supplied, and that one of these was: a first eligibility determination, a couple's resources when the spouse entered an institution, New Mexico's earlier award of the resource allowance, or an input with 1989 in its name. It drops the results that depend on a supplied value of one of these, except New Mexico's award."
 until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
 
 [[include.exception]]
